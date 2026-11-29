@@ -1,4 +1,4 @@
-// 초등 3학년 1학기 '4. 곱셈' 그리기 부품 MulOneDraw: 수 모형 묶음·나눠 곱하기·한 줄 세로셈 (docs/math_3-1_mul_spec.md)
+// 초등 3학년 1학기 '4. 곱셈' 그리기 부품 MulOneDraw: 수 모형 묶음·나눠 곱하기·한 줄 세로셈 (docs/math_3-1_mul_spec.md) (3-2 곱셈에서 세 자리 a로 넓힘)
 (function (global) {
   'use strict';
 
@@ -44,15 +44,31 @@
 
   function carryPlan(a, b) {
     var ao = a % 10;
-    var at = (a - ao) / 10;
     var onesProd = ao * b;
     var onesDigit = onesProd % 10;
     var carry = (onesProd - onesDigit) / 10;
-    var tensValue = at * b + carry;
+    if (a < 100) {
+      var at = (a - ao) / 10;
+      var tensValue = at * b + carry;
+      return {
+        onesDigit: onesDigit,
+        carry: carry,
+        tensValue: tensValue,
+        answer: a * b
+      };
+    }
+    var at3 = Math.floor(a / 10) % 10;
+    var ah = Math.floor(a / 100);
+    var tensProd = at3 * b + carry;
+    var tensDigit = tensProd % 10;
+    var carry2 = (tensProd - tensDigit) / 10;
+    var hundredsValue = ah * b + carry2;
     return {
       onesDigit: onesDigit,
       carry: carry,
-      tensValue: tensValue,
+      tensDigit: tensDigit,
+      carry2: carry2,
+      hundredsValue: hundredsValue,
       answer: a * b
     };
   }
@@ -80,7 +96,6 @@
   function carryChoices(a, b, step, rng) {
     var rand = typeof rng === 'function' ? rng : Math.random;
     var p = carryPlan(a, b);
-    var at = Math.floor(a / 10);
     if (step === 'ones') {
       var ans = p.onesDigit;
       var w1 = (ans + 1) % 10;
@@ -89,12 +104,38 @@
       if (w2 === ans || w2 === w1) { w2 = (ans + 3) % 10; }
       return [String(ans), String(w1), String(w2)];
     }
-    var noCarry = at * b;
-    var useCarryFirst = at <= 1 || rand() < 0.5;
-    var second = useCarryFirst
-      ? (at + p.carry) * b
-      : (at - 1) * b + p.carry;
-    return uniquePositive(p.tensValue, noCarry, second, 1);
+    if (a < 100) {
+      var at = Math.floor(a / 10);
+      var noCarry = at * b;
+      var useCarryFirst = at <= 1 || rand() < 0.5;
+      var second = useCarryFirst
+        ? (at + p.carry) * b
+        : (at - 1) * b + p.carry;
+      return uniquePositive(p.tensValue, noCarry, second, 1);
+    }
+    var at3 = Math.floor(a / 10) % 10;
+    if (step === 'tensDigit') {
+      var td = p.tensDigit;
+      var tw1 = (td + 1) % 10;
+      var tw2 = p.carry > 0 ? (at3 * b) % 10 : ((at3 + 1) * b) % 10;
+      if (tw2 === td || tw2 === tw1) { tw2 = (td + 2) % 10; }
+      if (tw2 === td || tw2 === tw1) { tw2 = (td + 3) % 10; }
+      return [String(td), String(tw1), String(tw2)];
+    }
+    var ah = Math.floor(a / 100);
+    var hw1;
+    var hw2;
+    if (p.carry2 > 0) {
+      hw1 = ah * b;
+      var useFirst = ah <= 1 || rand() < 0.5;
+      hw2 = useFirst
+        ? (ah + p.carry2) * b
+        : (ah - 1) * b + p.carry2;
+    } else {
+      hw1 = (ah + 1) * b;
+      hw2 = ah <= 1 ? (ah + 2) * b : (ah - 1) * b;
+    }
+    return uniquePositive(p.hundredsValue, hw1, hw2, 1);
   }
 
   function fillNumber(cells, num) {
@@ -239,14 +280,15 @@
     return root;
   }
 
-  // 한 줄 세로셈 (4관·5관)
+  // 한 줄 세로셈 (4관·5관, 세 자리 a는 3단계)
   function carry(ui, o) {
     var a = o.a;
     var b = o.b;
+    var isThree = a >= 100;
     var plan = carryPlan(a, b);
     var totalDigits = String(a * b).length;
 
-    var root = makeEl('div', 'da-col mx-col-big');
+    var root = makeEl('div', isThree ? 'da-col mx-col-big mo-carry3' : 'da-col mx-col-big');
     var table = makeEl('div', 'da-col-grid');
     var ctrl = makeEl('div', 'da-col-ctrl');
     root.appendChild(table);
@@ -303,6 +345,59 @@
       ctrl.appendChild(ui.choiceQuestion(q2));
     }
 
+    function runHundredsStep() {
+      clearNode(ctrl);
+      var hlCells = [aCells[2], bCells[0], ansCells[2]];
+      if (plan.carry2 > 0 && markCells[2]) { hlCells.push(markCells[2]); }
+      if (plan.hundredsValue >= 10 && ansCells[3]) { hlCells.push(ansCells[3]); }
+      setCellsHighlight(hlCells, true);
+
+      var q3 = {
+        question: plan.carry2 > 0 ? '백의 자리 수에 곱하고 올림을 더하면?' : '백의 자리 수에 곱하면?',
+        choices: carryChoices(a, b, 'hundreds'),
+        answer: 0,
+        hint: plan.carry2 > 0 ? '백의 자리를 곱한 뒤 위 올림 수를 더해요.' : '백의 자리 수와 곱해 봐요.',
+        onSolved: function () {
+          if (plan.hundredsValue >= 10 && ansCells[3]) {
+            ansCells[3].textContent = String(Math.floor(plan.hundredsValue / 10));
+            ansCells[2].textContent = String(plan.hundredsValue % 10);
+          } else if (ansCells[2]) {
+            ansCells[2].textContent = String(plan.hundredsValue);
+          }
+          setCellsHighlight(hlCells, false);
+          clearNode(ctrl);
+          if (o.onDone) { o.onDone(); }
+        }
+      };
+      bindWrong(q3, o.onWrong);
+      ctrl.appendChild(ui.choiceQuestion(q3));
+    }
+
+    function runTensDigitStep() {
+      clearNode(ctrl);
+      var hlCells = [aCells[1], bCells[0], ansCells[1]];
+      if (plan.carry > 0 && markCells[1]) { hlCells.push(markCells[1]); }
+      setCellsHighlight(hlCells, true);
+
+      var q2 = {
+        question: '십의 자리에 쓸 숫자는?',
+        choices: carryChoices(a, b, 'tensDigit'),
+        answer: 0,
+        hint: plan.carry > 0 ? '십의 자리를 곱해 올림을 더한 끝 숫자를 봐요.' : '십의 자리와 곱한 수의 끝 숫자를 봐요.',
+        onSolved: function () {
+          ansCells[1].textContent = String(plan.tensDigit);
+          setCellsHighlight(hlCells, false);
+          if (plan.carry2 > 0 && markCells[2]) {
+            markCells[2].textContent = String(plan.carry2);
+            markCells[2].className = 'da-col-mark mo-carry';
+          }
+          runHundredsStep();
+        }
+      };
+      bindWrong(q2, o.onWrong);
+      ctrl.appendChild(ui.choiceQuestion(q2));
+    }
+
     function runOnesStep() {
       clearNode(ctrl);
       var hlCells = [aCells[0], bCells[0], ansCells[0]];
@@ -320,7 +415,11 @@
             markCells[1].textContent = String(plan.carry);
             markCells[1].className = 'da-col-mark mo-carry';
           }
-          runTensStep();
+          if (isThree) {
+            runTensDigitStep();
+          } else {
+            runTensStep();
+          }
         }
       };
       bindWrong(q1, o.onWrong);
