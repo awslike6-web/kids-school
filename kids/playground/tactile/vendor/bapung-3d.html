@@ -1,0 +1,3518 @@
+<!DOCTYPE html>
+<html lang="ko" data-ui-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>빅텐트 바풍 3D (Big Tent Bapung 3D)</title>
+  <style>
+    /* =========================================================================
+       1. STUDIO MINIMALISM DESIGN TOKENS & FULL-VIEWPORT BASE
+          100% Standalone Vanilla CSS — Zero External CDN Dependencies
+       ========================================================================= */
+    :root {
+      --font-sans: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Malgun Gothic", "Segoe UI", sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --radius-pill: 999px;
+      --radius-dock: 22px;
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    [data-ui-theme="light"] {
+      color-scheme: light;
+      --page-bg: #EFE6D8;
+      --glass-bg: rgba(255, 251, 246, 0.74);
+      --glass-bg-hover: rgba(255, 253, 250, 0.92);
+      --glass-border: rgba(255, 255, 255, 0.86);
+      --glass-ring: rgba(110, 88, 66, 0.14);
+      --glass-shadow: 0 12px 30px -10px rgba(62, 46, 28, 0.18), 0 2px 8px -2px rgba(62, 46, 28, 0.07);
+
+      --ink-primary: #2B221B;
+      --ink-secondary: #635547;
+      --ink-muted: #8E7F70;
+
+      --pill-active-bg: #2B221B;
+      --pill-active-text: #FFFBF5;
+      --chip-bg: rgba(43, 34, 27, 0.075);
+      --swatch-bg: rgba(255, 255, 255, 0.56);
+      --swatch-border: rgba(99, 85, 71, 0.15);
+      --divider: rgba(99, 85, 71, 0.18);
+
+      --fps-good: #227050;
+      --fps-guard: #B86518;
+      --toast-bg: rgba(38, 30, 24, 0.92);
+      --toast-ink: #FFFBF5;
+    }
+
+    [data-ui-theme="dark"] {
+      color-scheme: dark;
+      --page-bg: #12141B;
+      --glass-bg: rgba(24, 27, 38, 0.72);
+      --glass-bg-hover: rgba(36, 41, 56, 0.90);
+      --glass-border: rgba(255, 255, 255, 0.13);
+      --glass-ring: rgba(255, 255, 255, 0.04);
+      --glass-shadow: 0 16px 38px -12px rgba(0, 0, 0, 0.65), 0 2px 8px rgba(0, 0, 0, 0.42);
+
+      --ink-primary: #F4F1EC;
+      --ink-secondary: #AAB0BC;
+      --ink-muted: #747B8B;
+
+      --pill-active-bg: #F4F1EC;
+      --pill-active-text: #151720;
+      --chip-bg: rgba(255, 255, 255, 0.09);
+      --swatch-bg: rgba(255, 255, 255, 0.075);
+      --swatch-border: rgba(255, 255, 255, 0.12);
+      --divider: rgba(255, 255, 255, 0.14);
+
+      --fps-good: #5ED4A0;
+      --fps-guard: #F2B65C;
+      --toast-bg: rgba(244, 241, 236, 0.94);
+      --toast-ink: #151720;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
+      background: var(--page-bg);
+      font-family: var(--font-sans);
+      color: var(--ink-primary);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      user-select: none;
+      -webkit-user-select: none;
+      overscroll-behavior: none;
+    }
+
+    button {
+      font-family: inherit;
+      color: inherit;
+      background: none;
+      border: none;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    button:focus-visible {
+      outline: 2px solid #E27A94;
+      outline-offset: 2px;
+    }
+
+    /* Full-Viewport WebGL1 3D Canvas */
+    #glCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      display: block;
+      z-index: 1;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      cursor: grab;
+    }
+
+    #glCanvas:active {
+      cursor: grabbing;
+    }
+
+    body[data-state="DOME"] #glCanvas {
+      cursor: pointer;
+    }
+
+    /* Lightweight 2D Overlay for Non-Blocking Ghost Demo Hand & Tension Ring */
+    #overlayCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      display: block;
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    /* =========================================================================
+       2. MINIMAL FROSTED-GLASS HUD (Leaves 90%+ Viewport Pure 3D Slime)
+       ========================================================================= */
+    .hud-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: max(10px, env(safe-area-inset-top)) 12px max(10px, env(safe-area-inset-bottom));
+    }
+
+    .hud-dimmable {
+      transition: opacity 240ms var(--ease-out);
+    }
+
+    body.is-interacting .hud-dimmable {
+      opacity: 0.45;
+    }
+
+    .glass-pill {
+      pointer-events: auto;
+      background: var(--glass-bg);
+      backdrop-filter: blur(18px) saturate(1.35);
+      -webkit-backdrop-filter: blur(18px) saturate(1.35);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-shadow), inset 0 0 0 1px var(--glass-ring);
+      border-radius: var(--radius-pill);
+      transition: background 180ms ease, border-color 180ms ease, transform 120ms ease;
+    }
+
+    .top-bar {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .top-left,
+    .top-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .brand-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      min-height: 36px;
+      padding: 4px 12px;
+      flex-wrap: wrap;
+    }
+
+    .flavor-orb {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 28%, #FFE2EA, #F28BA8 65%, #C85376);
+      box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.8), 0 1px 4px rgba(200, 83, 118, 0.4);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 12.5px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+    }
+
+    .pill-sep {
+      width: 1px;
+      height: 12px;
+      background: var(--divider);
+      flex-shrink: 0;
+    }
+
+    .status-chip {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: var(--radius-pill);
+      background: var(--chip-bg);
+      color: var(--ink-primary);
+      white-space: nowrap;
+    }
+
+    .fps-text {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--fps-good);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .fps-text.is-guard {
+      color: var(--fps-guard);
+    }
+
+    .action-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      height: 36px;
+      padding: 0 11px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--ink-primary);
+      white-space: nowrap;
+    }
+
+    .action-btn:hover {
+      background: var(--glass-bg-hover);
+    }
+
+    .action-btn:active {
+      transform: scale(0.95);
+    }
+
+    .action-btn.is-active {
+      background: var(--pill-active-bg);
+      color: var(--pill-active-text);
+      border-color: transparent;
+    }
+
+    .sub-tag {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1.5px 6px;
+      border-radius: var(--radius-pill);
+      background: var(--chip-bg);
+      color: var(--ink-secondary);
+    }
+
+    .action-btn.is-active .sub-tag {
+      background: rgba(128, 128, 128, 0.25);
+      color: var(--pill-active-text);
+    }
+
+    /* =========================================================================
+       3. PLAYFUL SIZE BADGE (e.g. 🏠 120평 바풍 텐트! / 🏰 240평 단독주택!)
+       ========================================================================= */
+    .size-banner-host {
+      position: fixed;
+      top: max(58px, calc(env(safe-area-inset-top) + 50px));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 25;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      width: 92vw;
+      max-width: 420px;
+    }
+
+    .size-badge {
+      padding: 8px 16px;
+      border-radius: var(--radius-pill);
+      background: var(--glass-bg-hover);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-shadow);
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--ink-primary);
+      opacity: 0;
+      transform: translateY(-8px) scale(0.92);
+      transition: opacity 240ms var(--ease-out), transform 280ms var(--ease-out);
+      white-space: nowrap;
+    }
+
+    .size-badge.is-visible {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    .toast-item {
+      padding: 7px 14px;
+      border-radius: var(--radius-pill);
+      background: var(--toast-bg);
+      color: var(--toast-ink);
+      font-size: 11.5px;
+      font-weight: 600;
+      text-align: center;
+      box-shadow: 0 10px 24px -8px rgba(0, 0, 0, 0.34);
+      opacity: 0;
+      transform: translateY(-6px);
+      transition: opacity 180ms ease, transform 200ms var(--ease-out);
+    }
+
+    .toast-item.is-shown {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* =========================================================================
+       4. BOTTOM COMPACT FLAVOR DOCK & SUBTLE GUIDE
+       ========================================================================= */
+    .bottom-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      width: 100%;
+    }
+
+    .flavor-dock {
+      pointer-events: auto;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      flex-wrap: wrap;
+      padding: 7px 9px;
+      border-radius: var(--radius-dock);
+      background: var(--glass-bg);
+      backdrop-filter: blur(20px) saturate(1.38);
+      -webkit-backdrop-filter: blur(20px) saturate(1.38);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-shadow), inset 0 0 0 1px var(--glass-ring);
+      max-width: 100%;
+    }
+
+    .flavor-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      height: 32px;
+      padding: 0 10px 0 7px;
+      border-radius: var(--radius-pill);
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      background: var(--swatch-bg);
+      border: 1px solid var(--swatch-border);
+      white-space: nowrap;
+      transition: background 150ms ease, color 150ms ease, transform 110ms ease, box-shadow 150ms ease;
+    }
+
+    .flavor-btn:hover {
+      color: var(--ink-primary);
+      background: var(--glass-bg-hover);
+    }
+
+    .flavor-btn:active {
+      transform: scale(0.95);
+    }
+
+    .flavor-btn.is-active {
+      background: var(--pill-active-bg);
+      color: var(--pill-active-text);
+      border-color: transparent;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22);
+    }
+
+    .swatch-dot {
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      box-shadow: inset 0 2px 3px rgba(255, 255, 255, 0.72), 0 1px 2px rgba(0, 0, 0, 0.18);
+    }
+
+    .guide-line {
+      pointer-events: none;
+      padding: 4px 12px;
+      border-radius: var(--radius-pill);
+      background: var(--glass-bg);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid var(--glass-ring);
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--ink-secondary);
+      text-align: center;
+      line-height: 1.38;
+      word-break: keep-all;
+      max-width: 94vw;
+      transition: opacity 400ms ease;
+    }
+
+    /* WebGL Unavailable Fallback Box */
+    .fallback-box {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background: var(--page-bg);
+    }
+
+    .fallback-box.is-shown {
+      display: flex;
+    }
+
+    .fallback-card {
+      max-width: 360px;
+      padding: 24px;
+      border-radius: 20px;
+      background: var(--glass-bg-hover);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-shadow);
+      text-align: center;
+      line-height: 1.6;
+    }
+
+    /* Mobile Portrait Tuning (Galaxy S22 / S23) */
+    @media (max-width: 720px) {
+      .hud-layer {
+        padding: max(8px, env(safe-area-inset-top)) 8px max(9px, env(safe-area-inset-bottom));
+      }
+      .brand-pill {
+        min-height: 32px;
+        padding: 3px 9px;
+        gap: 5px;
+      }
+      .brand-title {
+        font-size: 11.5px;
+      }
+      .status-chip {
+        font-size: 10px;
+        padding: 2px 6px;
+      }
+      .fps-text {
+        font-size: 9.5px;
+      }
+      .action-btn {
+        height: 32px;
+        padding: 0 8px;
+        font-size: 11px;
+        gap: 4px;
+      }
+      .sub-tag {
+        font-size: 9.5px;
+        padding: 1px 5px;
+      }
+      .flavor-dock {
+        padding: 6px 7px;
+        gap: 4px;
+        border-radius: 18px;
+      }
+      .flavor-btn {
+        height: 29px;
+        padding: 0 8px 0 6px;
+        font-size: 10.5px;
+      }
+      .swatch-dot {
+        width: 11px;
+        height: 11px;
+      }
+      .guide-line {
+        font-size: 10px;
+      }
+    }
+  </style>
+</head>
+<body data-state="IDLE">
+  <!-- Main WebGL1 3D Studio Canvas -->
+  <canvas id="glCanvas" aria-label="빅텐트 바풍 3D 인터랙션 캔버스"></canvas>
+
+  <!-- Lightweight 2D Overlay for Ghost Demo Hand & Tension Warning Ring -->
+  <canvas id="overlayCanvas" aria-hidden="true"></canvas>
+
+  <!-- Playful Tent Size Badge & Toast Host -->
+  <div class="size-banner-host" aria-live="polite">
+    <div id="sizeBadge" class="size-badge">🏠 140평 바풍 텐트!</div>
+    <div id="toastHost"></div>
+  </div>
+
+  <!-- Minimal Frosted-Glass Studio HUD -->
+  <div class="hud-layer">
+    <header class="top-bar hud-dimmable">
+      <!-- Top-Left: Brand + Live State + FPS/DPR -->
+      <div class="top-left">
+        <div class="glass-pill brand-pill">
+          <span id="flavorOrb" class="flavor-orb" aria-hidden="true"></span>
+          <span class="brand-title">빅텐트 바풍 3D</span>
+          <span class="pill-sep" aria-hidden="true"></span>
+          <span id="statusChip" class="status-chip">앞쪽 슬라임 대기</span>
+          <span class="pill-sep" aria-hidden="true"></span>
+          <span id="fpsText" class="fps-text">60 FPS · 1.75x</span>
+        </div>
+      </div>
+
+      <!-- Top-Right: Camera Angle, Friends Count, Table Theme, Demo, Sound -->
+      <div class="top-right">
+        <button id="camBtn" type="button" class="glass-pill action-btn" title="카메라 각도 전환">
+          <span aria-hidden="true">🎥</span>
+          <span>각도</span>
+          <span id="camTag" class="sub-tag">45°</span>
+        </button>
+
+        <button id="figBtn" type="button" class="glass-pill action-btn" title="테이블 위 피규어 친구 수 전환 (1 / 3 / 5)">
+          <span aria-hidden="true">🧸</span>
+          <span id="figLabel">친구 3</span>
+        </button>
+
+        <button id="tableBtn" type="button" class="glass-pill action-btn" title="테이블 테마 전환">
+          <span aria-hidden="true">🪵</span>
+          <span id="tableTag">우드 테이블</span>
+        </button>
+
+        <button id="demoBtn" type="button" class="glass-pill action-btn" title="빅텐트 바풍 덮기 시범 보기">
+          <span aria-hidden="true">👀</span>
+          <span>시범</span>
+        </button>
+
+        <button id="soundBtn" type="button" class="glass-pill action-btn is-active" aria-pressed="true" title="ASMR 사운드 켜기/끄기">
+          <span aria-hidden="true">🔊</span>
+          <span id="soundTag" class="sub-tag">켜짐</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Bottom Minimal Flavor Dock -->
+    <div class="bottom-wrap hud-dimmable">
+      <nav class="flavor-dock" aria-label="슬라임 맛 선택">
+        <button type="button" class="flavor-btn is-active" data-flavor="strawberry">
+          <span class="swatch-dot" style="background: radial-gradient(circle at 30% 28%, #FFE2EA, #F28BA8 65%, #C85376);"></span>
+          <span>🍓 딸기우유</span>
+        </button>
+        <button type="button" class="flavor-btn" data-flavor="lemon">
+          <span class="swatch-dot" style="background: radial-gradient(circle at 30% 28%, #FFF7CC, #F6DC78 65%, #D2AE38);"></span>
+          <span>🍋 레몬크림</span>
+        </button>
+        <button type="button" class="flavor-btn" data-flavor="mint">
+          <span class="swatch-dot" style="background: radial-gradient(circle at 30% 28%, #DBFFF4, #6FD6BE 65%, #349A86);"></span>
+          <span>🫧 민트소다</span>
+        </button>
+        <button type="button" class="flavor-btn" data-flavor="taro">
+          <span class="swatch-dot" style="background: radial-gradient(circle at 30% 28%, #F0E4FF, #B898DF 65%, #7B5EA6);"></span>
+          <span>💜 타로밀크</span>
+        </button>
+        <button type="button" class="flavor-btn" data-flavor="crystal">
+          <span class="swatch-dot" style="background: radial-gradient(circle at 30% 28%, #FFFFFF, #C8EEFF 52%, #E5C8FF);"></span>
+          <span>✨ 클리어 펄</span>
+        </button>
+      </nav>
+
+      <p id="guideLine" class="guide-line">
+        앞쪽 우유빛 슬라임을 위로 쭉 끌어올려 피규어 너머로 빅텐트 바풍을 덮어보세요 (두 손으로 벌려 올리면 초대형!)
+      </p>
+    </div>
+  </div>
+
+  <!-- WebGL Unavailable Message -->
+  <div id="fallbackBox" class="fallback-box" role="alert">
+    <div class="fallback-card">
+      <h2 style="font-size:17px;margin-bottom:8px;">WebGL 3D를 초기화할 수 없습니다</h2>
+      <p style="font-size:13px;color:var(--ink-secondary);">현재 브라우저에서 WebGL1 하드웨어 가속이 비활성화되어 있습니다. 최신 모바일 브라우저나 PC 크롬·사파리에서 열어주세요.</p>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      /* =======================================================================
+         1. CONFIGURATIONS: FLAVORS, CAMERAS, TABLE THEMES & FIGURE PROFILES
+         ======================================================================= */
+      const GRID_N = 48;            // 48x48 deformable 3D tent membrane grid
+      const MAX_DPR = 1.75;         // Galaxy S22/S23 thermal safety cap
+      const GUARD_DPR = 1.0;        // Auto quality fallback if FPS < 26 for 2s
+      const FBO_SCALE = 0.75;       // 0.75x refraction FBO for 60fps flagship mobile
+
+      const FLAVORS = {
+        strawberry: {
+          name: '🍓 딸기우유',
+          milky:   [0.95, 0.67, 0.75], // Creamy pastel strawberry milk base
+          tint:    [0.98, 0.80, 0.86], // Soft rosy clear canopy tint
+          caustic: [1.00, 0.74, 0.82], // Translucent shadow bounce on table
+          baseOpacity: 0.42,
+          iridStrength: 0.36,
+          orbCss: 'radial-gradient(circle at 30% 28%, #FFE2EA, #F28BA8 65%, #C85376)',
+        },
+        lemon: {
+          name: '🍋 레몬크림',
+          milky:   [0.95, 0.86, 0.56], // Calibrated butter-lemon cream (never clips to white!)
+          tint:    [0.99, 0.93, 0.74],
+          caustic: [1.00, 0.88, 0.54],
+          baseOpacity: 0.40,
+          iridStrength: 0.34,
+          orbCss: 'radial-gradient(circle at 30% 28%, #FFF7CC, #F6DC78 65%, #D2AE38)',
+        },
+        mint: {
+          name: '🫧 민트소다',
+          milky:   [0.54, 0.87, 0.78], // Creamy pastel mint soda
+          tint:    [0.72, 0.96, 0.91],
+          caustic: [0.58, 0.95, 0.86],
+          baseOpacity: 0.38,
+          iridStrength: 0.44,
+          orbCss: 'radial-gradient(circle at 30% 28%, #DBFFF4, #6FD6BE 65%, #349A86)',
+        },
+        taro: {
+          name: '💜 타로밀크',
+          milky:   [0.77, 0.66, 0.89], // Creamy lavender taro milk
+          tint:    [0.88, 0.81, 0.97],
+          caustic: [0.80, 0.70, 0.96],
+          baseOpacity: 0.44,
+          iridStrength: 0.42,
+          orbCss: 'radial-gradient(circle at 30% 28%, #F0E4FF, #B898DF 65%, #7B5EA6)',
+        },
+        crystal: {
+          name: '✨ 클리어 펄',
+          milky:   [0.86, 0.92, 0.97], // Shimmering translucent crystal pearl
+          tint:    [0.94, 0.97, 1.00],
+          caustic: [0.82, 0.94, 1.00],
+          baseOpacity: 0.14,           // Ultra-clear glass canopy!
+          iridStrength: 0.88,          // Strong soap/pearl rainbow iridescence
+          orbCss: 'radial-gradient(circle at 30% 28%, #FFFFFF, #C8EEFF 52%, #E5C8FF)',
+        },
+      };
+
+      const CAMERAS = [
+        { key: 'studio45', label: '45°',     fullName: '45° 스튜디오', eye: [0.0, 2.38, 2.75], target: [0.0, 0.30, -0.05], fov: 42 },
+        { key: 'lowAngle', label: '로우',     fullName: '로우 앵글',    eye: [0.0, 0.82, 2.52], target: [0.0, 0.40, -0.35], fov: 44 },
+        { key: 'topView',  label: '탑뷰',     fullName: '탑뷰',         eye: [0.0, 4.15, 1.35], target: [0.0, 0.08, 0.00],  fov: 40 },
+      ];
+
+      const TABLE_THEMES = [
+        { key: 'wood',   id: 0, name: '우드 테이블', ui: 'light' },
+        { key: 'pastel', id: 1, name: '파스텔 매트', ui: 'light' },
+        { key: 'dark',   id: 2, name: '다크 스튜디오', ui: 'dark' },
+      ];
+
+      const FIGURE_COUNTS = [3, 5, 1];
+
+      // 5 Adorable Procedural Vinyl/Resin Toy Figures
+      const FIGURE_SPECS = [
+        {
+          id: 'bear', name: '파스텔 베어',
+          body: [0.85, 0.69, 0.56], accent: [0.96, 0.88, 0.80], cheek: [0.96, 0.62, 0.68],
+          type: 'bear', slot: [0.00, -0.34], yaw: 0.0, scale: 1.04,
+        },
+        {
+          id: 'bunny', name: '크림 버니',
+          body: [0.96, 0.93, 0.89], accent: [0.98, 0.74, 0.81], cheek: [0.98, 0.65, 0.74],
+          type: 'bunny', slot: [-0.46, -0.24], yaw: 0.24, scale: 0.96,
+        },
+        {
+          id: 'chick', name: '햇살 병아리',
+          body: [0.98, 0.87, 0.46], accent: [0.96, 0.58, 0.28], cheek: [0.97, 0.62, 0.58],
+          type: 'chick', slot: [0.46, -0.22], yaw: -0.22, scale: 0.92,
+        },
+        {
+          id: 'frog', name: '민트 개구리',
+          body: [0.60, 0.86, 0.68], accent: [0.92, 0.96, 0.86], cheek: [0.96, 0.64, 0.70],
+          type: 'frog', slot: [-0.78, -0.52], yaw: 0.34, scale: 0.90,
+        },
+        {
+          id: 'cat', name: '라벤더 냥이',
+          body: [0.81, 0.73, 0.93], accent: [0.96, 0.88, 0.98], cheek: [0.96, 0.64, 0.76],
+          type: 'cat', slot: [0.78, -0.50], yaw: -0.34, scale: 0.94,
+        },
+      ];
+
+      /* =======================================================================
+         2. CUSTOM 3D VECTOR & MATRIX MATH ENGINE (Pure Vanilla JS)
+         ======================================================================= */
+      const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+      const lerp = (a, b, t) => a + (b - a) * t;
+
+      const V3 = {
+        sub: (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]],
+        add: (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]],
+        scale: (a, s) => [a[0] * s, a[1] * s, a[2] * s],
+        dot: (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2],
+        cross: (a, b) => [
+          a[1] * b[2] - a[2] * b[1],
+          a[2] * b[0] - a[0] * b[2],
+          a[0] * b[1] - a[1] * b[0],
+        ],
+        len: (a) => Math.hypot(a[0], a[1], a[2]),
+        norm: (a) => {
+          const l = Math.hypot(a[0], a[1], a[2]) || 1e-6;
+          return [a[0] / l, a[1] / l, a[2] / l];
+        },
+      };
+
+      const M4 = {
+        create: () => new Float32Array([1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1]),
+
+        perspective(out, fovyRad, aspect, near, far) {
+          const f = 1.0 / Math.tan(fovyRad * 0.5);
+          const nf = 1.0 / (near - far);
+          out.fill(0);
+          out[0] = f / Math.max(aspect, 0.01);
+          out[5] = f;
+          out[10] = (far + near) * nf;
+          out[11] = -1;
+          out[14] = 2 * far * near * nf;
+          return out;
+        },
+
+        lookAt(out, eye, center, up) {
+          const z = V3.norm(V3.sub(eye, center));
+          const x = V3.norm(V3.cross(up, z));
+          const y = V3.cross(z, x);
+          out[0] = x[0]; out[1] = y[0]; out[2] = z[0]; out[3] = 0;
+          out[4] = x[1]; out[5] = y[1]; out[6] = z[1]; out[7] = 0;
+          out[8] = x[2]; out[9] = y[2]; out[10] = z[2]; out[11] = 0;
+          out[12] = -V3.dot(x, eye);
+          out[13] = -V3.dot(y, eye);
+          out[14] = -V3.dot(z, eye);
+          out[15] = 1;
+          return out;
+        },
+
+        multiply(out, a, b) {
+          for (let c = 0; c < 4; c++) {
+            const c4 = c * 4;
+            const b0 = b[c4], b1 = b[c4 + 1], b2 = b[c4 + 2], b3 = b[c4 + 3];
+            out[c4]     = a[0] * b0 + a[4] * b1 + a[8]  * b2 + a[12] * b3;
+            out[c4 + 1] = a[1] * b0 + a[5] * b1 + a[9]  * b2 + a[13] * b3;
+            out[c4 + 2] = a[2] * b0 + a[6] * b1 + a[10] * b2 + a[14] * b3;
+            out[c4 + 3] = a[3] * b0 + a[7] * b1 + a[11] * b2 + a[15] * b3;
+          }
+          return out;
+        },
+
+        composeTRS(out, tx, ty, tz, rx, ry, rz, sx, sy, sz) {
+          const cx = Math.cos(rx), sxr = Math.sin(rx);
+          const cy = Math.cos(ry), syr = Math.sin(ry);
+          const cz = Math.cos(rz), szr = Math.sin(rz);
+
+          // R = Ry * Rx * Rz
+          const m00 = cy * cz + syr * sxr * szr;
+          const m01 = cx * szr;
+          const m02 = -syr * cz + cy * sxr * szr;
+
+          const m10 = -cy * szr + syr * sxr * cz;
+          const m11 = cx * cz;
+          const m12 = syr * szr + cy * sxr * cz;
+
+          const m20 = syr * cx;
+          const m21 = -sxr;
+          const m22 = cy * cx;
+
+          out[0] = m00 * sx; out[1] = m01 * sx; out[2] = m02 * sx; out[3] = 0;
+          out[4] = m10 * sy; out[5] = m11 * sy; out[6] = m12 * sy; out[7] = 0;
+          out[8] = m20 * sz; out[9] = m21 * sz; out[10] = m22 * sz; out[11] = 0;
+          out[12] = tx;      out[13] = ty;      out[14] = tz;      out[15] = 1;
+          return out;
+        },
+
+        invert(out, m) {
+          const a00 = m[0], a01 = m[1], a02 = m[2], a03 = m[3];
+          const a10 = m[4], a11 = m[5], a12 = m[6], a13 = m[7];
+          const a20 = m[8], a21 = m[9], a22 = m[10], a23 = m[11];
+          const a30 = m[12], a31 = m[13], a32 = m[14], a33 = m[15];
+
+          const b00 = a00 * a11 - a01 * a10;
+          const b01 = a00 * a12 - a02 * a10;
+          const b02 = a00 * a13 - a03 * a10;
+          const b03 = a01 * a12 - a02 * a11;
+          const b04 = a01 * a13 - a03 * a11;
+          const b05 = a02 * a13 - a03 * a12;
+          const b06 = a20 * a31 - a21 * a30;
+          const b07 = a20 * a32 - a22 * a30;
+          const b08 = a20 * a33 - a23 * a30;
+          const b09 = a21 * a32 - a22 * a31;
+          const b10 = a21 * a33 - a23 * a31;
+          const b11 = a22 * a33 - a23 * a32;
+
+          let det = b00 * b11 - b01 * b10 + b02 * b09 + b03 * b08 - b04 * b07 + b05 * b06;
+          if (!det) return null;
+          det = 1.0 / det;
+
+          out[0]  = (a11 * b11 - a12 * b10 + a13 * b09) * det;
+          out[1]  = (a02 * b10 - a01 * b11 - a03 * b09) * det;
+          out[2]  = (a31 * b05 - a32 * b04 + a33 * b03) * det;
+          out[3]  = (a22 * b04 - a21 * b05 - a23 * b03) * det;
+          out[4]  = (a12 * b08 - a10 * b11 - a13 * b07) * det;
+          out[5]  = (a00 * b11 - a02 * b08 + a03 * b07) * det;
+          out[6]  = (a32 * b02 - a30 * b05 - a33 * b01) * det;
+          out[7]  = (a20 * b05 - a22 * b02 + a23 * b01) * det;
+          out[8]  = (a10 * b10 - a11 * b08 + a13 * b06) * det;
+          out[9]  = (a01 * b08 - a00 * b10 - a03 * b06) * det;
+          out[10] = (a30 * b04 - a31 * b02 + a33 * b00) * det;
+          out[11] = (a21 * b02 - a20 * b04 - a23 * b00) * det;
+          out[12] = (a11 * b07 - a10 * b09 - a12 * b06) * det;
+          out[13] = (a00 * b09 - a01 * b07 + a02 * b06) * det;
+          out[14] = (a31 * b01 - a30 * b03 - a32 * b00) * det;
+          out[15] = (a20 * b03 - a21 * b01 + a22 * b00) * det;
+          return out;
+        },
+
+        transformVec4(m, x, y, z, w) {
+          return [
+            m[0] * x + m[4] * y + m[8]  * z + m[12] * w,
+            m[1] * x + m[5] * y + m[9]  * z + m[13] * w,
+            m[2] * x + m[6] * y + m[10] * z + m[14] * w,
+            m[3] * x + m[7] * y + m[11] * z + m[15] * w,
+          ];
+        },
+      };
+
+      /* =======================================================================
+         3. PROCEDURAL WEB AUDIO API ASMR & HAPTICS ENGINE
+            - Viscous low-pass stretch noise while lifting
+            - Airy whoosh + wet "촥!" seal thump on dome landing
+            - Resonant bouncy rubber-membrane "통- 둥-" + rub noise on dome poke
+            - Juicy "퍽!" tear burst + 15–25 staggered "바사삭·톡·톡" micro-pops
+         ======================================================================= */
+      class BigTentAudioEngine {
+        constructor() {
+          this.ctx = null;
+          this.enabled = true;
+          this.noiseBuf = null;
+
+          this.stretchBP = null;
+          this.stretchLP = null;
+          this.stretchGain = null;
+
+          this.rubBP = null;
+          this.rubGain = null;
+
+          this.tensionOsc = null;
+          this.tensionGain = null;
+
+          this.lastMicroVib = 0;
+        }
+
+        ensureUnlocked() {
+          if (!this.enabled) return false;
+          if (!this.ctx) {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (!AC) return false;
+            try {
+              this.ctx = new AC();
+              this.buildGraph();
+            } catch {
+              return false;
+            }
+          }
+          if (this.ctx && this.ctx.state === 'suspended') {
+            this.ctx.resume().catch(() => {});
+          }
+          return Boolean(this.ctx);
+        }
+
+        buildGraph() {
+          const ctx = this.ctx;
+          const sr = ctx.sampleRate;
+          const len = sr * 2;
+          const buf = ctx.createBuffer(1, len, sr);
+          const ch = buf.getChannelData(0);
+
+          let b0 = 0, b1 = 0, b2 = 0;
+          for (let i = 0; i < len; i++) {
+            const w = Math.random() * 2 - 1;
+            b0 = 0.995 * b0 + w * 0.045;
+            b1 = 0.966 * b1 + w * 0.088;
+            b2 = 0.880 * b2 + w * 0.148;
+            ch[i] = clamp((b0 + b1 + b2 + w * 0.18) * 0.56, -1, 1);
+          }
+          this.noiseBuf = buf;
+
+          // 1) Viscous Stretch Loop
+          const stSrc = ctx.createBufferSource();
+          stSrc.buffer = buf;
+          stSrc.loop = true;
+
+          this.stretchBP = ctx.createBiquadFilter();
+          this.stretchBP.type = 'bandpass';
+          this.stretchBP.frequency.value = 340;
+          this.stretchBP.Q.value = 2.6;
+
+          this.stretchLP = ctx.createBiquadFilter();
+          this.stretchLP.type = 'lowpass';
+          this.stretchLP.frequency.value = 960;
+
+          this.stretchGain = ctx.createGain();
+          this.stretchGain.gain.value = 0.0001;
+
+          stSrc.connect(this.stretchBP);
+          this.stretchBP.connect(this.stretchLP);
+          this.stretchLP.connect(this.stretchGain);
+          this.stretchGain.connect(ctx.destination);
+          stSrc.start();
+
+          // 2) Membrane Rub Loop
+          const rubSrc = ctx.createBufferSource();
+          rubSrc.buffer = buf;
+          rubSrc.loop = true;
+
+          this.rubBP = ctx.createBiquadFilter();
+          this.rubBP.type = 'bandpass';
+          this.rubBP.frequency.value = 520;
+          this.rubBP.Q.value = 3.2;
+
+          this.rubGain = ctx.createGain();
+          this.rubGain.gain.value = 0.0001;
+
+          rubSrc.connect(this.rubBP);
+          this.rubBP.connect(this.rubGain);
+          this.rubGain.connect(ctx.destination);
+          rubSrc.start();
+
+          // 3) Deep Press Tension Hum
+          this.tensionOsc = ctx.createOscillator();
+          this.tensionOsc.type = 'sine';
+          this.tensionOsc.frequency.value = 160;
+          this.tensionGain = ctx.createGain();
+          this.tensionGain.gain.value = 0.0001;
+          this.tensionOsc.connect(this.tensionGain);
+          this.tensionGain.connect(ctx.destination);
+          this.tensionOsc.start();
+        }
+
+        setEnabled(on) {
+          this.enabled = on;
+          if (!on) {
+            this.silenceContinuous();
+          } else {
+            this.ensureUnlocked();
+            this.playDomeBoing(0.5);
+          }
+        }
+
+        silenceContinuous() {
+          if (!this.ctx) return;
+          const now = this.ctx.currentTime;
+          this.stretchGain?.gain.setTargetAtTime(0.0001, now, 0.035);
+          this.rubGain?.gain.setTargetAtTime(0.0001, now, 0.035);
+          this.tensionGain?.gain.setTargetAtTime(0.0001, now, 0.03);
+        }
+
+        updateLiftStretch(speedNorm, progressNorm) {
+          if (!this.enabled || !this.ctx || !this.stretchGain) return;
+          const now = this.ctx.currentTime;
+          const s = clamp(speedNorm, 0, 1);
+          const p = clamp(progressNorm, 0, 1);
+          this.stretchGain.gain.setTargetAtTime(s > 0.02 ? 0.14 * (0.35 + s * 0.65) : 0.0001, now, 0.04);
+          this.stretchBP.frequency.setTargetAtTime(240 + p * 540 + s * 220, now, 0.04);
+          this.stretchLP.frequency.setTargetAtTime(680 + p * 820, now, 0.045);
+        }
+
+        updateDomeRub(speedNorm, tensionNorm) {
+          if (!this.enabled || !this.ctx || !this.rubGain) return;
+          const now = this.ctx.currentTime;
+          const s = clamp(speedNorm, 0, 1);
+          const t = clamp(tensionNorm, 0, 1);
+          this.rubGain.gain.setTargetAtTime(s > 0.02 ? 0.11 * s : 0.0001, now, 0.035);
+          this.rubBP.frequency.setTargetAtTime(340 + s * 560, now, 0.04);
+          this.tensionGain.gain.setTargetAtTime(t > 0.12 ? 0.036 * t : 0.0001, now, 0.035);
+          this.tensionOsc.frequency.setTargetAtTime(145 + t * 210, now, 0.035);
+        }
+
+        /**
+         * Airy whoosh + juicy wet "촥!" seal thump when dome seals onto the table.
+         */
+        playSealThump(sizeNorm = 0.7) {
+          try { navigator.vibrate?.([14, 18, 12]); } catch {}
+          if (!this.enabled || !this.ensureUnlocked()) return;
+          try {
+            const ctx = this.ctx;
+            const now = ctx.currentTime;
+            const s = clamp(sizeNorm, 0.3, 1.2);
+
+            // 1) Airy swoop whoosh
+            if (this.noiseBuf) {
+              const src = ctx.createBufferSource();
+              src.buffer = this.noiseBuf;
+              const bp = ctx.createBiquadFilter();
+              bp.type = 'bandpass';
+              bp.frequency.setValueAtTime(760, now);
+              bp.frequency.exponentialRampToValueAtTime(220, now + 0.16);
+              bp.Q.value = 1.6;
+              const ng = ctx.createGain();
+              ng.gain.setValueAtTime(0.0001, now);
+              ng.gain.exponentialRampToValueAtTime(0.14, now + 0.035);
+              ng.gain.exponentialRampToValueAtTime(0.0001, now + 0.18);
+              src.connect(bp); bp.connect(ng); ng.connect(ctx.destination);
+              src.start(now, Math.random() * 0.6, 0.2);
+            }
+
+            // 2) Juicy wet seal "촥! 둥—" thump
+            const osc = ctx.createOscillator();
+            const g = ctx.createGain();
+            osc.type = 'sine';
+            const f0 = 148 - s * 36;
+            osc.frequency.setValueAtTime(f0 * 1.45, now + 0.03);
+            osc.frequency.exponentialRampToValueAtTime(f0 * 0.65, now + 0.11);
+            osc.frequency.exponentialRampToValueAtTime(f0 * 0.92, now + 0.28);
+
+            g.gain.setValueAtTime(0.0001, now + 0.025);
+            g.gain.exponentialRampToValueAtTime(0.18, now + 0.048);
+            g.gain.exponentialRampToValueAtTime(0.0001, now + 0.32);
+
+            osc.connect(g); g.connect(ctx.destination);
+            osc.start(now + 0.025);
+            osc.stop(now + 0.34);
+          } catch {}
+        }
+
+        /**
+         * Wet elastic snap-back ("쩍!") when released before crossing threshold.
+         */
+        playSnapBack() {
+          try { navigator.vibrate?.(10); } catch {}
+          if (!this.enabled || !this.ensureUnlocked()) return;
+          try {
+            const ctx = this.ctx;
+            const now = ctx.currentTime;
+            const osc = ctx.createOscillator();
+            const g = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(260, now);
+            osc.frequency.exponentialRampToValueAtTime(520, now + 0.028);
+            osc.frequency.exponentialRampToValueAtTime(125, now + 0.085);
+            g.gain.setValueAtTime(0.0001, now);
+            g.gain.exponentialRampToValueAtTime(0.10, now + 0.006);
+            g.gain.exponentialRampToValueAtTime(0.0001, now + 0.095);
+            osc.connect(g); g.connect(ctx.destination);
+            osc.start(now); osc.stop(now + 0.10);
+          } catch {}
+        }
+
+        /**
+         * Resonant hollow rubber-membrane "통- 둥-" bounce when poking dome.
+         */
+        playDomeBoing(intensity = 0.7) {
+          if (!this.enabled || !this.ensureUnlocked()) return;
+          try {
+            const ctx = this.ctx;
+            const now = ctx.currentTime;
+            const f0 = 132 + Math.random() * 26;
+            const osc = ctx.createOscillator();
+            const lfo = ctx.createOscillator();
+            const lfoG = ctx.createGain();
+            const g = ctx.createGain();
+
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(f0 * 0.84, now);
+            osc.frequency.exponentialRampToValueAtTime(f0 * 1.26, now + 0.048);
+            osc.frequency.exponentialRampToValueAtTime(f0 * 0.94, now + 0.24);
+
+            lfo.frequency.value = 13.5;
+            lfoG.gain.setValueAtTime(14 * intensity, now);
+            lfoG.gain.exponentialRampToValueAtTime(0.5, now + 0.24);
+            lfo.connect(lfoG); lfoG.connect(osc.frequency);
+
+            g.gain.setValueAtTime(0.0001, now);
+            g.gain.exponentialRampToValueAtTime(0.11 * clamp(intensity, 0.3, 1), now + 0.012);
+            g.gain.exponentialRampToValueAtTime(0.0001, now + 0.26);
+
+            osc.connect(g); g.connect(ctx.destination);
+            osc.start(now); lfo.start(now);
+            osc.stop(now + 0.28); lfo.stop(now + 0.28);
+          } catch {}
+        }
+
+        /**
+         * Juicy "퍽!" tent rupture burst.
+         */
+        playPopBurst(sizeNorm = 0.8) {
+          try { navigator.vibrate?.([24, 18, 12]); } catch {}
+          if (!this.enabled || !this.ensureUnlocked()) return;
+          try {
+            const ctx = this.ctx;
+            const now = ctx.currentTime;
+            const s = clamp(sizeNorm, 0.4, 1.2);
+
+            const osc = ctx.createOscillator();
+            const g = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(320 - s * 80, now);
+            osc.frequency.exponentialRampToValueAtTime(44, now + 0.095);
+
+            g.gain.setValueAtTime(0.0001, now);
+            g.gain.exponentialRampToValueAtTime(0.28, now + 0.004);
+            g.gain.exponentialRampToValueAtTime(0.0001, now + 0.13);
+
+            osc.connect(g); g.connect(ctx.destination);
+            osc.start(now); osc.stop(now + 0.14);
+
+            if (this.noiseBuf) {
+              const src = ctx.createBufferSource();
+              src.buffer = this.noiseBuf;
+              const bp = ctx.createBiquadFilter();
+              bp.type = 'bandpass';
+              bp.frequency.setValueAtTime(1650, now);
+              bp.frequency.exponentialRampToValueAtTime(420, now + 0.075);
+              bp.Q.value = 1.6;
+              const ng = ctx.createGain();
+              ng.gain.setValueAtTime(0.0001, now);
+              ng.gain.exponentialRampToValueAtTime(0.26, now + 0.004);
+              ng.gain.exponentialRampToValueAtTime(0.0001, now + 0.09);
+              src.connect(bp); bp.connect(ng); ng.connect(ctx.destination);
+              src.start(now, Math.random() * 0.7, 0.11);
+            }
+          } catch {}
+        }
+
+        /**
+         * Staggered crisp "바사삭·톡·톡" micro-bubble crackle pop.
+         */
+        playMicroPop(sizeNorm = 0.5) {
+          const nowMs = performance.now();
+          if (nowMs - this.lastMicroVib > 70) {
+            this.lastMicroVib = nowMs;
+            try { navigator.vibrate?.(5); } catch {}
+          }
+          if (!this.enabled || !this.ensureUnlocked()) return;
+          try {
+            const ctx = this.ctx;
+            const now = ctx.currentTime;
+            if (this.noiseBuf) {
+              const src = ctx.createBufferSource();
+              src.buffer = this.noiseBuf;
+              const bp = ctx.createBiquadFilter();
+              bp.type = 'bandpass';
+              bp.frequency.setValueAtTime(2200 + (1 - sizeNorm) * 2300 + Math.random() * 900, now);
+              bp.Q.value = 5.4 + Math.random() * 3.0;
+              const ng = ctx.createGain();
+              ng.gain.setValueAtTime(0.0001, now);
+              ng.gain.exponentialRampToValueAtTime(0.085 + sizeNorm * 0.05, now + 0.002);
+              ng.gain.exponentialRampToValueAtTime(0.0001, now + 0.025);
+              src.connect(bp); bp.connect(ng); ng.connect(ctx.destination);
+              src.start(now, Math.random() * 1.2, 0.032);
+            }
+
+            const osc = ctx.createOscillator();
+            const og = ctx.createGain();
+            const f0 = 760 + (1 - sizeNorm) * 740 + Math.random() * 260;
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(f0, now);
+            osc.frequency.exponentialRampToValueAtTime(f0 * 1.85, now + 0.022);
+            og.gain.setValueAtTime(0.0001, now);
+            og.gain.exponentialRampToValueAtTime(0.032 + sizeNorm * 0.022, now + 0.0025);
+            og.gain.exponentialRampToValueAtTime(0.0001, now + 0.028);
+            osc.connect(og); og.connect(ctx.destination);
+            osc.start(now); osc.stop(now + 0.032);
+          } catch {}
+        }
+      }
+
+      /* =======================================================================
+         4. PROCEDURAL 3D GEOMETRY BUILDERS (Sphere, Cone, Plane, 48x48 Tent)
+         ======================================================================= */
+      function createSphereMesh(gl, stacks = 16, slices = 22) {
+        const verts = [];
+        const idxs = [];
+        for (let i = 0; i <= stacks; i++) {
+          const v = i / stacks;
+          const phi = v * Math.PI;
+          const sp = Math.sin(phi);
+          const cp = Math.cos(phi);
+          for (let j = 0; j <= slices; j++) {
+            const u = j / slices;
+            const theta = u * Math.PI * 2;
+            const nx = sp * Math.cos(theta);
+            const ny = cp;
+            const nz = sp * Math.sin(theta);
+            verts.push(nx, ny, nz, nx, ny, nz);
+          }
+        }
+        const stride = slices + 1;
+        for (let i = 0; i < stacks; i++) {
+          for (let j = 0; j < slices; j++) {
+            const a = i * stride + j;
+            const b = a + stride;
+            idxs.push(a, b, a + 1, b, b + 1, a + 1);
+          }
+        }
+        const vbo = gl.createBuffer();
+        gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
+        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(verts), gl.STATIC_DRAW);
+
+        const ibo = gl.createBuffer();
+        gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ibo);
+        gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(idxs), gl.STATIC_DRAW);
+        return { vbo, ibo, count: idxs.length };
+      }
+
+      function createConeMesh(gl, slices = 16) {
+        const verts = [];
+        const idxs = [];
+        const slope = 0.4472;
+        const horiz = 0.8944;
+        for (let j = 0; j <= slices; j++) {
+          const a = (j / slices) * Math.PI * 2;
+          const ca = Math.cos(a), sa = Math.sin(a);
+          // Tip
+          verts.push(0, 1, 0, ca * horiz, slope, sa * horiz);
+          // Base rim
+          verts.push(ca, 0, sa, ca * horiz, slope, sa * horiz);
+        }
+        for (let j = 0; j < slices; j++) {
+          const i0 = j * 2;
+          idxs.push(i0, i0 + 1, i0 + 3);
+        }
+        const vbo = gl.createBuffer();
+        gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
+        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(verts), gl.STATIC_DRAW);
+        const ibo = gl.createBuffer();
+        gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ibo);
+        gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(idxs), gl.STATIC_DRAW);
+        return { vbo, ibo, count: idxs.length };
+      }
+
+      function createTablePlaneMesh(gl, halfSize = 11.0) {
+        const verts = new Float32Array([
+          -halfSize, 0, -halfSize,
+           halfSize, 0, -halfSize,
+          -halfSize, 0,  halfSize,
+           halfSize, 0,  halfSize,
+        ]);
+        const vbo = gl.createBuffer();
+        gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
+        gl.bufferData(gl.ARRAY_BUFFER, verts, gl.STATIC_DRAW);
+        return { vbo, count: 4 };
+      }
+
+      /* =======================================================================
+         5. 48x48 DEFORMABLE 3D SLIME TENT MEMBRANE SIMULATION
+            Uses Shirley-Chiu elliptical square-to-disk mapping so there is ZERO
+            pole-pinch at the top of the dome and isotropic 2D spring-wave PDE!
+         ======================================================================= */
+      class SlimeTentMesh {
+        constructor(gl, N = GRID_N) {
+          this.gl = gl;
+          this.N = N;
+          const count = N * N;
+
+          // Precomputed unit disk coordinates (dX, dZ, r) for each grid vertex
+          this.diskX = new Float32Array(count);
+          this.diskZ = new Float32Array(count);
+          this.diskR = new Float32Array(count);
+
+          for (let j = 0; j < N; j++) {
+            const t = (j / (N - 1)) * 2 - 1; // -1 (back) to +1 (front)
+            for (let i = 0; i < N; i++) {
+              const s = (i / (N - 1)) * 2 - 1; // -1 (left) to +1 (right)
+              const idx = j * N + i;
+              // Smooth square-to-disk map (zero singularity, uniform density!)
+              const dx = s * Math.sqrt(Math.max(0, 1.0 - t * t * 0.5));
+              const dz = t * Math.sqrt(Math.max(0, 1.0 - s * s * 0.5));
+              this.diskX[idx] = dx;
+              this.diskZ[idx] = dz;
+              this.diskR[idx] = Math.min(1.0, Math.hypot(dx, dz));
+            }
+          }
+
+          // Real-time 2D spring-wave displacement & velocity (coupled with air pressure)
+          this.disp = new Float32Array(count);
+          this.vel = new Float32Array(count);
+          this.restPos = new Float32Array(count * 3);
+          this.pos = new Float32Array(count * 3);
+          this.norm = new Float32Array(count * 3);
+
+          // Interleaved VBO: pos(3) + norm(3) + radial(1) + localStretch(1) = 8 floats/vert
+          this.interleaved = new Float32Array(count * 8);
+          this.vbo = gl.createBuffer();
+          gl.bindBuffer(gl.ARRAY_BUFFER, this.vbo);
+          gl.bufferData(gl.ARRAY_BUFFER, this.interleaved.byteLength, gl.DYNAMIC_DRAW);
+
+          // Triangle indices
+          const idxs = [];
+          for (let j = 0; j < N - 1; j++) {
+            for (let i = 0; i < N - 1; i++) {
+              const a = j * N + i;
+              const b = a + 1;
+              const c = a + N;
+              const d = c + 1;
+              idxs.push(a, c, b, b, c, d);
+            }
+          }
+          this.indexCount = idxs.length;
+          this.ibo = gl.createBuffer();
+          gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, this.ibo);
+          gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(idxs), gl.STATIC_DRAW);
+        }
+
+        clearWave() {
+          this.disp.fill(0);
+          this.vel.fill(0);
+        }
+
+        /**
+         * Injects a smooth bouncy impulse across the whole dome (e.g. on seal landing).
+         */
+        injectBounceWave(strength = 1.0) {
+          const N = this.N;
+          for (let j = 1; j < N - 1; j++) {
+            for (let i = 1; i < N - 1; i++) {
+              const idx = j * N + i;
+              const r = this.diskR[idx];
+              if (r > 0.94) continue;
+              const w = Math.cos(r * Math.PI * 0.5);
+              this.vel[idx] += w * (Math.cos(r * Math.PI * 1.4) * 0.65 + 0.35) * strength;
+            }
+          }
+        }
+
+        /**
+         * Applies a localized 3D finger dent onto the spring-wave grid (poking/rubbing dome).
+         */
+        applyFingerDent(hitWorld, dentStrength, dt) {
+          const N = this.N;
+          const hx = hitWorld[0], hy = hitWorld[1], hz = hitWorld[2];
+          const rad = 0.42;
+          const invR2 = 1.0 / (rad * rad);
+
+          for (let j = 1; j < N - 1; j++) {
+            for (let i = 1; i < N - 1; i++) {
+              const idx = j * N + i;
+              const r = this.diskR[idx];
+              if (r > 0.93) continue;
+              const p3 = idx * 3;
+              const dx = this.restPos[p3] - hx;
+              const dy = this.restPos[p3 + 1] - hy;
+              const dz = this.restPos[p3 + 2] - hz;
+              const d2 = dx * dx + dy * dy + dz * dz;
+              if (d2 > rad * rad * 2.5) continue;
+
+              const g = Math.exp(-d2 * invR2 * 2.8);
+              const edgeFade = clamp((0.93 - r) / 0.16, 0, 1);
+              const targetDisp = -dentStrength * g * edgeFade;
+              // Soft elastic pull toward indented target + gentle outward rim ring
+              this.disp[idx] += (targetDisp - this.disp[idx]) * Math.min(1.0, dt * 16.0) * g;
+              this.vel[idx] += (targetDisp - this.disp[idx]) * 14.0 * dt * g;
+            }
+          }
+        }
+
+        /**
+         * Steps the 2D spring-wave PDE with global air-pressure volume conservation!
+         * Pushing one spot inward creates positive internal pressure bulging the rest outward.
+         */
+        stepWave(dt, state) {
+          const N = this.N;
+          const disp = this.disp;
+          const vel = this.vel;
+          const subSteps = 2;
+          const hDt = Math.min(dt, 0.032) / subSteps;
+
+          const kSpring = state === 'DOME' ? 38.0 : 54.0;
+          const kWave = state === 'DOME' ? 210.0 : 140.0;
+          const damp = Math.exp(-(state === 'DOME' ? 2.65 : 4.2) * hDt);
+
+          for (let s = 0; s < subSteps; s++) {
+            // Compute net displaced air volume for pressure compensation
+            let netDisp = 0;
+            let activeNodes = 0;
+            for (let j = 1; j < N - 1; j++) {
+              const row = j * N;
+              for (let i = 1; i < N - 1; i++) {
+                const idx = row + i;
+                if (this.diskR[idx] < 0.90) {
+                  netDisp += disp[idx];
+                  activeNodes++;
+                }
+              }
+            }
+            const pressureForce = activeNodes > 0 ? (-netDisp / activeNodes) * 26.0 : 0.0;
+
+            for (let j = 1; j < N - 1; j++) {
+              const row = j * N;
+              for (let i = 1; i < N - 1; i++) {
+                const idx = row + i;
+                const r = this.diskR[idx];
+                if (r >= 0.94) {
+                  disp[idx] = 0;
+                  vel[idx] = 0;
+                  continue;
+                }
+                const c = disp[idx];
+                const lap = 0.25 * (disp[idx - 1] + disp[idx + 1] + disp[idx - N] + disp[idx + N]) - c;
+                const mask = clamp((0.94 - r) / 0.18, 0, 1);
+                const acc = (-kSpring * c + kWave * lap + pressureForce) * mask;
+                vel[idx] = clamp((vel[idx] + acc * hDt) * damp, -3.5, 3.5);
+              }
+            }
+
+            for (let j = 1; j < N - 1; j++) {
+              const row = j * N;
+              for (let i = 1; i < N - 1; i++) {
+                const idx = row + i;
+                if (this.diskR[idx] >= 0.94) continue;
+                disp[idx] = clamp(disp[idx] + vel[idx] * hDt, -0.42, 0.34);
+              }
+            }
+          }
+        }
+
+        /**
+         * Builds the 3D vertex positions and smooth analytical+mesh normals for current state:
+         *  - LIFTING: 3D parabolic canopy arch rising from front puddle up and over the figures!
+         *  - SEALING: Swoops leading edge smoothly onto far table into pressurized DOME!
+         *  - DOME: Full pressurized 3D Big Tent hemisphere + live 48x48 spring-wave denting!
+         *  - POPPING: Remaining torn sheet collapses downward onto table under gravity!
+         */
+        updateGeometry(tent, timeSec) {
+          const N = this.N;
+          const total = N * N;
+          const rest = this.restPos;
+          const pos = this.pos;
+          const norm = this.norm;
+          const disp = this.disp;
+
+          const cx = tent.centerX;
+          const cz = tent.centerZ;
+          const rx = tent.radiusX;
+          const rz = tent.radiusZ;
+          const H = tent.height;
+          const leadLift = tent.leadLift;       // > 0 while lifting in mid-air, 0 once sealed
+          const collapse = tent.collapseFactor; // 0..1 while collapsing after pop
+          const breath = Math.sin(timeSec * 2.2) * 0.015 * (1.0 - collapse);
+          const tremor = tent.tension > 0.35 ? (tent.tension - 0.35) * 0.016 : 0;
+
+          // 1) Compute rest positions & live displaced positions
+          for (let idx = 0; idx < total; idx++) {
+            const dx = this.diskX[idx];
+            const dz = this.diskZ[idx]; // -1 (far leading edge) .. +1 (front puddle anchor)
+            const r = this.diskR[idx];
+            const p3 = idx * 3;
+
+            // Subtle organic perimeter waviness so tent feels like living slime, not rigid plastic
+            const ang = Math.atan2(dz, dx);
+            const skirtWave = 1.0 + 0.022 * Math.sin(ang * 3.0 + 0.5) + 0.014 * Math.cos(ang * 5.0 - 0.8);
+
+            // World X, Z footprint
+            let wx = cx + dx * rx * skirtWave;
+            let wz = cz + dz * rz * skirtWave;
+
+            // Dome elevation profile: plush curved hemisphere with soft table-hugging fillet skirt
+            const r2 = Math.min(1.0, r * r);
+            const domeCurve = Math.pow(Math.max(0.0, 1.0 - r2), 0.54);
+            let wy = (H + breath) * domeCurve;
+
+            // When LIFTING or SEALING: lift the far/back half (dz < 0) into a dramatic 3D parabolic arch!
+            if (leadLift > 0.001) {
+              // tBack = 0 at front puddle anchor (dz = +1), 1 at far leading edge (dz = -1)
+              const tBack = clamp((1.0 - dz) * 0.5, 0.0, 1.0);
+              const lateralEnv = Math.sqrt(Math.max(0.0, 1.0 - dx * dx * 0.88));
+              // Leading lip arches gracefully into the air as user pulls over the figures!
+              const lipLift = leadLift * Math.pow(tBack, 1.25) * lateralEnv * 0.72;
+              const archBillow = leadLift * Math.sin(tBack * Math.PI) * lateralEnv * 0.38;
+              wy = wy * (1.0 - leadLift * 0.25) + lipLift + archBillow;
+
+              // Gently pinch front anchor toward foreground puddle at z = 0.88
+              const frontAnchor = Math.pow(clamp((dz + 0.2) / 1.2, 0, 1), 1.8);
+              wz = lerp(wz, 0.88, frontAnchor * leadLift * 0.42);
+              wx = lerp(wx, wx * 0.86, frontAnchor * leadLift * 0.25);
+            }
+
+            // Smooth collapse downward onto the table after POPPING
+            if (collapse > 0.001) {
+              const sag = 1.0 - Math.pow(collapse, 1.35);
+              wy *= sag;
+              // Slight outward puddle relax on table as tent drops
+              const spread = 1.0 + collapse * 0.08 * (1.0 - r);
+              wx = cx + (wx - cx) * spread;
+              wz = cz + (wz - cz) * spread;
+            }
+
+            // Slight lifted base edge clearance to avoid z-fighting with table plane
+            wy = Math.max(0.004, wy);
+
+            rest[p3] = wx;
+            rest[p3 + 1] = wy;
+            rest[p3 + 2] = wz;
+
+            // Approximate outward dome unit normal for displacement
+            const nx0 = dx * 0.65;
+            const ny0 = Math.max(0.25, 1.0 - r * 0.65);
+            const nz0 = dz * 0.65;
+            const invL = 1.0 / Math.hypot(nx0, ny0, nz0);
+
+            const shiv = tremor > 0 ? Math.sin(ang * 9.0 + timeSec * 52.0 + r * 12.0) * tremor * (1.0 - r) : 0;
+            const dVal = (disp[idx] + shiv) * (1.0 - collapse);
+
+            pos[p3]     = wx + (nx0 * invL) * dVal;
+            pos[p3 + 1] = Math.max(0.004, wy + (ny0 * invL) * dVal);
+            pos[p3 + 2] = wz + (nz0 * invL) * dVal;
+          }
+
+          // 2) Compute smooth per-vertex normals via central differences across grid neighbors
+          const out = this.interleaved;
+          for (let j = 0; j < N; j++) {
+            const jm = j > 0 ? j - 1 : 0;
+            const jp = j < N - 1 ? j + 1 : N - 1;
+            const r0 = j * N;
+            const rm = jm * N;
+            const rp = jp * N;
+
+            for (let i = 0; i < N; i++) {
+              const im = i > 0 ? i - 1 : 0;
+              const ip = i < N - 1 ? i + 1 : N - 1;
+              const idx = r0 + i;
+              const pL = (r0 + im) * 3;
+              const pR = (r0 + ip) * 3;
+              const pU = (rm + i) * 3;
+              const pD = (rp + i) * 3;
+
+              // Tangent along +i (right) and +j (front/+z)
+              const tx = pos[pR] - pos[pL];
+              const ty = pos[pR + 1] - pos[pL + 1];
+              const tz = pos[pR + 2] - pos[pL + 2];
+
+              const bx = pos[pD] - pos[pU];
+              const by = pos[pD + 1] - pos[pU + 1];
+              const bz = pos[pD + 2] - pos[pU + 2];
+
+              // Upward outward normal = B x T (in right-handed Y-up: (+Z) x (+X) = +Y!)
+              let nx = by * tz - bz * ty;
+              let ny = bz * tx - bx * tz;
+              let nz = bx * ty - by * tx;
+              const l = Math.hypot(nx, ny, nz) || 1e-5;
+              nx /= l; ny /= l; nz /= l;
+
+              const p3 = idx * 3;
+              norm[p3] = nx; norm[p3 + 1] = ny; norm[p3 + 2] = nz;
+
+              const o8 = idx * 8;
+              out[o8]     = pos[p3];
+              out[o8 + 1] = pos[p3 + 1];
+              out[o8 + 2] = pos[p3 + 2];
+              out[o8 + 3] = nx;
+              out[o8 + 4] = ny;
+              out[o8 + 5] = nz;
+              out[o8 + 6] = this.diskR[idx];
+              // Local stretch factor (higher near apex & indented regions)
+              out[o8 + 7] = clamp((1.0 - this.diskR[idx]) + Math.abs(disp[idx]) * 2.5, 0, 1.3);
+            }
+          }
+
+          const gl = this.gl;
+          gl.bindBuffer(gl.ARRAY_BUFFER, this.vbo);
+          gl.bufferSubData(gl.ARRAY_BUFFER, 0, out);
+        }
+
+        /**
+         * Raycasts a 3D world ray onto the current deformed 3D dome surface.
+         * Returns closest front-facing hit point [x, y, z] or null.
+         */
+        raycast(rayOrigin, rayDir) {
+          // Fast iterative ray-surface intersection over the 48x48 vertex lattice
+          const pos = this.pos;
+          const total = this.N * this.N;
+          let bestT = Infinity;
+          let bestHit = null;
+
+          // Step by 2 in each grid axis for ultra-fast mobile raycast (~576 checks), then refine
+          const N = this.N;
+          let bestI = -1, bestJ = -1;
+          for (let j = 0; j < N; j += 2) {
+            const row = j * N;
+            for (let i = 0; i < N; i += 2) {
+              const p3 = (row + i) * 3;
+              const vx = pos[p3] - rayOrigin[0];
+              const vy = pos[p3 + 1] - rayOrigin[1];
+              const vz = pos[p3 + 2] - rayOrigin[2];
+              const t = vx * rayDir[0] + vy * rayDir[1] + vz * rayDir[2];
+              if (t <= 0.05 || t >= bestT) continue;
+              const cx = vx - rayDir[0] * t;
+              const cy = vy - rayDir[1] * t;
+              const cz = vz - rayDir[2] * t;
+              const perp2 = cx * cx + cy * cy + cz * cz;
+              if (perp2 < 0.022) {
+                bestT = t;
+                bestI = i;
+                bestJ = j;
+              }
+            }
+          }
+
+          if (bestI === -1) return null;
+
+          // Local 3x3 fine refinement around coarse hit
+          let finePerp2 = Infinity;
+          for (let jj = Math.max(0, bestJ - 2); jj <= Math.min(N - 1, bestJ + 2); jj++) {
+            for (let ii = Math.max(0, bestI - 2); ii <= Math.min(N - 1, bestI + 2); ii++) {
+              const p3 = (jj * N + ii) * 3;
+              const vx = pos[p3] - rayOrigin[0];
+              const vy = pos[p3 + 1] - rayOrigin[1];
+              const vz = pos[p3 + 2] - rayOrigin[2];
+              const t = vx * rayDir[0] + vy * rayDir[1] + vz * rayDir[2];
+              if (t <= 0.05) continue;
+              const cx = vx - rayDir[0] * t;
+              const cy = vy - rayDir[1] * t;
+              const cz = vz - rayDir[2] * t;
+              const p2 = cx * cx + cy * cy + cz * cz;
+              if (p2 < finePerp2) {
+                finePerp2 = p2;
+                bestHit = [pos[p3], pos[p3 + 1], pos[p3 + 2]];
+              }
+            }
+          }
+          return bestHit;
+        }
+      }
+
+      /* =======================================================================
+         6. WEBGL1 GLSL ES 1.00 SHADERS
+            - Shader 1: Studio Tabletop (Wood / Pastel Mat / Dark Studio + Real-Time Contact Shadows & Caustics)
+            - Shader 2: Glossy Vinyl 3D Figures & Opaque Milky Foreground Slime Puddle (with Ring-Light Reflection)
+            - Shader 3: 3D Big Tent Slime Membrane (Pass 1 FBO Refraction + Chromatic Dispersion +
+                        Fresnel Milky-to-Clear Contrast + Exact Overhead Studio Ring-Light Reflection +
+                        Thin-Film Iridescence + Organic Tear Rim + ACES Filmic Tone Mapping)
+         ======================================================================= */
+      const COMMON_GLSL = `
+        vec3 aces(vec3 x) {
+          const float a = 2.51;
+          const float b = 0.03;
+          const float c = 2.43;
+          const float d = 0.59;
+          const float e = 0.14;
+          return clamp((x * (a * x + b)) / (x * (c * x + d) + e), 0.0, 1.0);
+        }
+        vec3 toLinear(vec3 c) { return pow(max(c, vec3(0.0)), vec3(2.2)); }
+        vec3 toSRGB(vec3 c)   { return pow(clamp(c, 0.0, 1.0), vec3(1.0 / 2.2)); }
+
+        // Exact Ray-Plane Studio LED Ring Light + Dual Side Softbox Reflection
+        vec3 sampleStudioEnvironment(vec3 worldPos, vec3 R) {
+          vec3 env = vec3(0.0);
+
+          // 1) Overhead Tilted Circular Studio LED Ring Light (Signature ASMR Highlight!)
+          vec3 ringCenter = vec3(0.10, 3.35, 0.42);
+          vec3 ringNormal = normalize(vec3(-0.06, -1.0, 0.22));
+          float denom = dot(R, ringNormal);
+          if (denom < -0.02) {
+            float t = dot(ringCenter - worldPos, ringNormal) / denom;
+            if (t > 0.0) {
+              vec3 hit = worldPos + R * t;
+              vec3 dVec = hit - ringCenter;
+              float dist = length(dVec);
+              float ringR = 0.92;
+              float ringHalfW = 0.145;
+              float ringBand = 1.0 - smoothstep(ringHalfW * 0.28, ringHalfW, abs(dist - ringR));
+              float softHalo = exp(-pow((dist - ringR) / 0.38, 2.0)) * 0.26;
+              env += vec3(1.0, 0.985, 0.96) * (ringBand * 1.48 + softHalo);
+            }
+          }
+
+          // 2) Left Warm Softbox Panel
+          vec3 leftL = normalize(vec3(-0.82, 0.54, 0.20));
+          float leftBox = pow(max(dot(R, leftL), 0.0), 14.0);
+          env += vec3(1.0, 0.94, 0.86) * leftBox * 0.42;
+
+          // 3) Right Cool Studio Fill Panel
+          vec3 rightL = normalize(vec3(0.84, 0.46, 0.26));
+          float rightBox = pow(max(dot(R, rightL), 0.0), 18.0);
+          env += vec3(0.88, 0.95, 1.0) * rightBox * 0.34;
+
+          return env;
+        }
+      `;
+
+      // --- SHADER 1: STUDIO TABLETOP + REAL-TIME SOFT CONTACT SHADOWS & CAUSTICS ---
+      const TABLE_VERT = `
+        attribute vec3 a_pos;
+        uniform mat4 u_vp;
+        varying vec3 v_worldPos;
+        void main() {
+          v_worldPos = a_pos;
+          gl_Position = u_vp * vec4(a_pos, 1.0);
+        }
+      `;
+
+      const TABLE_FRAG = `
+        #ifdef GL_FRAGMENT_PRECISION_HIGH
+          precision highp float;
+        #else
+          precision mediump float;
+        #endif
+
+        varying vec3 v_worldPos;
+
+        uniform int u_tableTheme;       // 0=wood, 1=pastel, 2=dark
+        uniform vec4 u_figShadow0;      // x, z, radius, active/hop
+        uniform vec4 u_figShadow1;
+        uniform vec4 u_figShadow2;
+        uniform vec4 u_figShadow3;
+        uniform vec4 u_figShadow4;
+        uniform vec4 u_puddleShadow;    // cx, cz, rx, rz
+        uniform vec4 u_domeShadow;      // cx, cz, rx, rz
+        uniform float u_domeAlpha;      // 0..1 shadow strength
+        uniform vec3 u_causticColor;    // flavor translucent shadow tint
+
+        ${COMMON_GLSL}
+
+        float hash21(vec2 p) {
+          p = fract(p * vec2(127.1, 311.7));
+          p += dot(p, p + 34.12);
+          return fract(p.x * p.y);
+        }
+
+        float vnoise(vec2 p) {
+          vec2 i = floor(p);
+          vec2 f = fract(p);
+          vec2 u = f * f * (3.0 - 2.0 * f);
+          return mix(
+            mix(hash21(i), hash21(i + vec2(1.0, 0.0)), u.x),
+            mix(hash21(i + vec2(0.0, 1.0)), hash21(i + vec2(1.0, 1.0)), u.x),
+            u.y
+          );
+        }
+
+        float figureShadow(vec2 xz, vec4 fs) {
+          if (fs.z <= 0.001) return 0.0;
+          float hop = max(0.0, fs.w);
+          vec2 d = xz - (fs.xy + vec2(0.04, -0.03) * (1.0 + hop * 2.0));
+          float r = fs.z * (1.0 + hop * 0.55);
+          float dist = length(d) / r;
+          float contact = exp(-dist * dist * 2.6) * (0.58 - hop * 0.28);
+          float soft = exp(-dist * dist * 0.72) * 0.20;
+          return clamp(contact + soft, 0.0, 0.65);
+        }
+
+        void main() {
+          vec2 xz = v_worldPos.xz;
+          vec3 baseCol;
+
+          if (u_tableTheme == 0) {
+            // 1) Bright Warm Light-Maple Studio Wood Desk
+            vec2 wp = xz * vec2(1.8, 0.45);
+            float warp = vnoise(wp * 1.4) * 1.6 + vnoise(wp * 4.2) * 0.35;
+            float rings = sin((xz.x * 10.5 + warp * 3.8));
+            float grain = 0.5 + 0.5 * rings;
+            float fine = vnoise(xz * vec2(42.0, 5.5));
+            float plankSeam = 1.0 - smoothstep(0.0, 0.014, abs(fract(xz.x * 0.68 + 0.5) - 0.5));
+
+            vec3 mapleLight = vec3(0.92, 0.85, 0.75);
+            vec3 mapleWarm  = vec3(0.84, 0.74, 0.61);
+            baseCol = mix(mapleWarm, mapleLight, grain * 0.65 + fine * 0.35);
+            baseCol *= (1.0 - plankSeam * 0.09);
+          } else if (u_tableTheme == 1) {
+            // 2) Bright Cream Pastel Craft Studio Mat with Delicate Dot Grid
+            baseCol = vec3(0.95, 0.92, 0.88);
+            vec2 g = abs(fract(xz * 2.5 + 0.5) - 0.5);
+            float dotM = 1.0 - smoothstep(0.028, 0.048, length(g));
+            float lineM = 1.0 - smoothstep(0.004, 0.011, min(g.x, g.y));
+            float ringM = 1.0 - smoothstep(0.006, 0.016, abs(length(xz - vec2(0.0, -0.15)) - 1.15));
+            float paperGrain = (vnoise(xz * 28.0) - 0.5) * 0.022;
+            baseCol += vec3(paperGrain);
+            baseCol = mix(baseCol, vec3(0.75, 0.68, 0.62), clamp(dotM * 0.35 + lineM * 0.14 + ringM * 0.24, 0.0, 0.38));
+          } else {
+            // 3) Deep Warm Obsidian Studio Desk
+            baseCol = vec3(0.11, 0.12, 0.155);
+            float brushed = (vnoise(xz * vec2(45.0, 8.0)) - 0.5) * 0.028;
+            vec2 g = abs(fract(xz * 2.2 + 0.5) - 0.5);
+            float gridM = 1.0 - smoothstep(0.004, 0.010, min(g.x, g.y));
+            baseCol += vec3(brushed);
+            baseCol = mix(baseCol, vec3(0.24, 0.27, 0.35), gridM * 0.25);
+          }
+
+          vec3 colLin = toLinear(baseCol);
+
+          // Soft overhead studio spotlight falloff + horizon vignette
+          float radialD = length(xz - vec2(0.0, 0.12));
+          float studioSpot = 1.12 - smoothstep(0.4, 4.8, radialD) * 0.44;
+          colLin *= studioSpot;
+
+          // Subtle matte tabletop sheen from overhead light
+          colLin += vec3(0.04, 0.038, 0.035) * exp(-radialD * radialD * 0.42);
+
+          // Real-Time Soft Contact Shadows: Cute Figures
+          float figSh = 0.0;
+          figSh = max(figSh, figureShadow(xz, u_figShadow0));
+          figSh = max(figSh, figureShadow(xz, u_figShadow1));
+          figSh = max(figSh, figureShadow(xz, u_figShadow2));
+          figSh = max(figSh, figureShadow(xz, u_figShadow3));
+          figSh = max(figSh, figureShadow(xz, u_figShadow4));
+
+          // Foreground Milky Slime Puddle Contact Shadow
+          vec2 pd = (xz - (u_puddleShadow.xy + vec2(0.03, -0.02))) / max(u_puddleShadow.zw, vec2(0.01));
+          float pudDist = length(pd);
+          float pudSh = (1.0 - smoothstep(0.75, 1.16, pudDist)) * 0.36;
+
+          // Giant Big Tent Dome Shadow + Translucent Colored Caustic Pool!
+          float domeSh = 0.0;
+          float domeCaustic = 0.0;
+          if (u_domeAlpha > 0.01 && u_domeShadow.z > 0.05) {
+            vec2 dd = (xz - (u_domeShadow.xy + vec2(0.07, -0.05))) / max(u_domeShadow.zw, vec2(0.01));
+            float dLen = length(dd);
+            // Outer thick milky collar casts soft rim shadow
+            float rimSh = exp(-pow((dLen - 0.96) / 0.16, 2.0)) * 0.44;
+            float bodySh = (1.0 - smoothstep(0.65, 1.12, dLen)) * 0.16;
+            domeSh = (rimSh + bodySh) * u_domeAlpha;
+            // Clear upper dome focuses warm flavor-tinted caustic light onto table!
+            domeCaustic = exp(-dLen * dLen * 1.45) * 0.22 * u_domeAlpha;
+          }
+
+          vec3 shadowTint = (u_tableTheme == 2) ? vec3(0.02, 0.02, 0.03) : vec3(0.28, 0.22, 0.18);
+          float totalSh = clamp(figSh + pudSh * 0.72 + domeSh, 0.0, 0.78);
+          colLin = mix(colLin, colLin * shadowTint, totalSh);
+          colLin += toLinear(u_causticColor) * domeCaustic * (u_tableTheme == 2 ? 0.45 : 0.65);
+
+          // Soft atmospheric studio backdrop fade near far horizon
+          float fogT = smoothstep(3.2, 9.8, length(xz));
+          vec3 fogCol = (u_tableTheme == 2) ? toLinear(vec3(0.07, 0.08, 0.11)) : toLinear(vec3(0.95, 0.92, 0.87));
+          colLin = mix(colLin, fogCol, fogT);
+
+          gl_FragColor = vec4(toSRGB(aces(colLin)), 1.0);
+        }
+      `;
+
+      // --- SHADER 2: GLOSSY VINYL FIGURES & OPAQUE MILKY FOREGROUND SLIME PUDDLE ---
+      const SOLID_VERT = `
+        attribute vec3 a_pos;
+        attribute vec3 a_norm;
+        uniform mat4 u_model;
+        uniform mat4 u_vp;
+        uniform float u_wobbleTime;
+        uniform float u_wobbleAmp;
+        varying vec3 v_worldPos;
+        varying vec3 v_worldNorm;
+        void main() {
+          vec3 p = a_pos;
+          if (u_wobbleAmp > 0.0001) {
+            // Subtle organic gelatinous jiggle on the foreground milky puddle
+            float w = sin(p.x * 5.0 + u_wobbleTime * 6.5) * cos(p.z * 5.0 - u_wobbleTime * 5.2);
+            p.y += w * u_wobbleAmp * max(0.0, p.y + 0.5);
+          }
+          vec4 wp = u_model * vec4(p, 1.0);
+          v_worldPos = wp.xyz;
+          // Works cleanly for uniform & mild non-uniform ellipsoids
+          v_worldNorm = normalize((u_model * vec4(a_norm, 0.0)).xyz);
+          gl_Position = u_vp * wp;
+        }
+      `;
+
+      const SOLID_FRAG = `
+        #ifdef GL_FRAGMENT_PRECISION_HIGH
+          precision highp float;
+        #else
+          precision mediump float;
+        #endif
+
+        varying vec3 v_worldPos;
+        varying vec3 v_worldNorm;
+
+        uniform vec3 u_eyePos;
+        uniform vec3 u_albedo;
+        uniform float u_gloss;       // 0.35 (vinyl toy) .. 1.0 (glossy wet slime puddle)
+        uniform float u_sss;         // Subsurface wrap lighting
+        uniform float u_alpha;       // 1.0 opaque, <1.0 translucent crystal pearl puddle
+
+        ${COMMON_GLSL}
+
+        void main() {
+          vec3 N = normalize(v_worldNorm);
+          vec3 V = normalize(u_eyePos - v_worldPos);
+          vec3 L1 = normalize(vec3(-0.35, 0.88, 0.42));
+          vec3 L2 = normalize(vec3(0.65, 0.48, -0.35));
+
+          vec3 baseLin = toLinear(u_albedo);
+
+          // Soft half-wrap studio key + hemisphere bounce
+          float ndl1 = clamp((dot(N, L1) + u_sss) / (1.0 + u_sss), 0.0, 1.0);
+          float ndl2 = clamp((dot(N, L2) + 0.35) / 1.35, 0.0, 1.0);
+          float hemi = 0.5 + 0.5 * N.y;
+
+          vec3 ambient = mix(vec3(0.32, 0.28, 0.26), vec3(0.56, 0.55, 0.54), hemi);
+          vec3 col = baseLin * (ambient * 0.62 + vec3(0.84, 0.81, 0.77) * ndl1 * 0.74 + vec3(0.24, 0.26, 0.30) * ndl2 * 0.30);
+
+          // Glossy clearcoat + overhead Studio LED Ring-Light Reflection
+          vec3 R = reflect(-V, N);
+          float ndv = max(dot(N, V), 0.001);
+          float fres = pow(1.0 - ndv, 3.2);
+          vec3 envSpec = sampleStudioEnvironment(v_worldPos, R);
+
+          vec3 H1 = normalize(L1 + V);
+          float spec = pow(max(dot(N, H1), 0.0001), mix(28.0, 96.0, u_gloss));
+
+          col += envSpec * (0.14 + 0.38 * u_gloss) * (0.28 + 0.72 * fres);
+          col += vec3(1.0, 0.99, 0.97) * spec * (0.22 + 0.45 * u_gloss);
+
+          // Subtle grounding contact shade near tabletop y=0
+          col *= (0.76 + 0.24 * smoothstep(0.0, 0.14, v_worldPos.y));
+
+          gl_FragColor = vec4(toSRGB(aces(col * 1.04)), u_alpha);
+        }
+      `;
+
+      // --- SHADER 3: 3D BIG TENT SLIME MEMBRANE (FBO Refraction + Ring-Light + Tear Rim) ---
+      const TENT_VERT = `
+        attribute vec3 a_pos;
+        attribute vec3 a_norm;
+        attribute float a_radial;
+        attribute float a_stretch;
+
+        uniform mat4 u_vp;
+
+        varying vec3 v_worldPos;
+        varying vec3 v_worldNorm;
+        varying float v_radial;
+        varying float v_stretch;
+
+        void main() {
+          v_worldPos = a_pos;
+          v_worldNorm = a_norm;
+          v_radial = a_radial;
+          v_stretch = a_stretch;
+          gl_Position = u_vp * vec4(a_pos, 1.0);
+        }
+      `;
+
+      const TENT_FRAG = `
+        #ifdef GL_FRAGMENT_PRECISION_HIGH
+          precision highp float;
+        #else
+          precision mediump float;
+        #endif
+
+        varying vec3 v_worldPos;
+        varying vec3 v_worldNorm;
+        varying float v_radial;
+        varying float v_stretch;
+
+        uniform sampler2D u_refractTex;
+        uniform vec2 u_screenRes;
+        uniform mat4 u_viewMat;
+        uniform vec3 u_eyePos;
+        uniform float u_time;
+
+        // Flavor optics
+        uniform vec3 u_milkyColor;
+        uniform vec3 u_tintColor;
+        uniform float u_baseOpacity;
+        uniform float u_iridStrength;
+        uniform float u_stretchClear;   // 0 (thick sheet) -> 1 (huge crystal-clear tent canopy)
+        uniform float u_globalAlpha;    // 0..1 fade-out after collapse
+
+        // Pop Rupture Tear Hole uniforms
+        uniform vec3 u_tearOrigin;
+        uniform float u_tearRadius;     // <= 0 when intact, expands rapidly on POP!
+
+        ${COMMON_GLSL}
+
+        void main() {
+          // 1) Organic Expanding Tear Hole on POPPING with Thick Rolled-Up Milky Rim!
+          float tearRimFactor = 0.0;
+          if (u_tearRadius > 0.001) {
+            vec3 dTear = v_worldPos - u_tearOrigin;
+            float ang1 = atan(dTear.z, dTear.x);
+            float ang2 = atan(dTear.y, length(dTear.xz) + 0.001);
+            float organicNoise =
+              0.085 * sin(ang1 * 5.0 + 1.1) +
+              0.055 * cos(ang1 * 9.0 - ang2 * 4.0) +
+              0.030 * sin(ang1 * 15.0 + 0.4);
+            float tearDist = length(dTear) + organicNoise * min(1.0, u_tearRadius * 1.4);
+
+            if (tearDist < u_tearRadius) {
+              discard;
+            }
+            // Thickened rolled-up glossy milky slime collar right along tearing edge!
+            tearRimFactor = 1.0 - smoothstep(u_tearRadius, u_tearRadius + 0.16, tearDist);
+          }
+
+          vec3 N = normalize(v_worldNorm);
+          // Handle both front and back faces cleanly if looking inside tear hole
+          if (!gl_FrontFacing) N = -N;
+
+          vec3 V = normalize(u_eyePos - v_worldPos);
+          float ndv = max(dot(N, V), 0.001);
+
+          // 2) Authentic Big Tent Bapung Optical Contrast:
+          //    - Base skirt touching table & grazing Fresnel angles -> Thick creamy opaque milk!
+          //    - Stretched upper canopy -> Crystal-clear glass-like transparency showing 3D figures!
+          float fresnel = pow(1.0 - ndv, 2.35);
+          float skirtMask = smoothstep(0.68, 0.985, v_radial);
+          float canopyClear = clamp(u_stretchClear, 0.0, 1.0);
+
+          float milkiness = clamp(
+            skirtMask * 0.86 +
+            fresnel * (0.72 - 0.12 * canopyClear) +
+            u_baseOpacity * (1.0 - canopyClear * 0.78) * (0.55 + 0.45 * v_radial) +
+            tearRimFactor * 0.90,
+            0.05,
+            0.97
+          );
+
+          // 3) Screen-Space Two-Pass FBO Refraction + Subtle Grazing RGB Chromatic Dispersion
+          vec2 screenUV = gl_FragCoord.xy / max(u_screenRes, vec2(1.0));
+          vec3 Nv = normalize((u_viewMat * vec4(N, 0.0)).xyz);
+
+          float refractAmt = (0.018 + 0.044 * (1.0 - ndv)) * (0.55 + 0.55 * canopyClear);
+          vec2 offG = -Nv.xy * refractAmt;
+          float disp = 1.0 + 0.14 * (1.0 - ndv);
+
+          vec2 uvR = clamp(screenUV + offG * disp, 0.002, 0.998);
+          vec2 uvG = clamp(screenUV + offG,        0.002, 0.998);
+          vec2 uvB = clamp(screenUV + offG / disp, 0.002, 0.998);
+
+          vec3 refractedSRGB = vec3(
+            texture2D(u_refractTex, uvR).r,
+            texture2D(u_refractTex, uvG).g,
+            texture2D(u_refractTex, uvB).b
+          );
+          vec3 refractedLin = toLinear(refractedSRGB);
+
+          // Subtle flavor tint transmitted through clear canopy
+          vec3 tintLin = toLinear(u_tintColor);
+          vec3 milkyLin = toLinear(u_milkyColor);
+          vec3 transmitted = refractedLin * mix(vec3(1.0), tintLin, 0.18 + 0.25 * (1.0 - canopyClear));
+
+          // Creamy shaded milky body for skirt, rim, and rolled tear edge
+          vec3 L1 = normalize(vec3(-0.35, 0.88, 0.42));
+          float wrapDiff = clamp((dot(N, L1) + 0.55) / 1.55, 0.0, 1.0);
+          vec3 shadedMilky = milkyLin * (0.52 + 0.52 * wrapDiff);
+
+          vec3 col = mix(transmitted, shadedMilky, milkiness);
+
+          // 4) Subtle Thin-Film Soap/Slime Iridescence gliding across stretched upper canopy
+          float phase = (1.0 - ndv) * 6.5 + sin(v_worldPos.x * 3.8 + u_time * 0.7) * 0.9 + cos(v_worldPos.z * 3.6 - u_time * 0.6) * 0.7;
+          vec3 rainbow = 0.5 + 0.5 * cos(phase + vec3(0.0, 2.05, 4.10));
+          float iridMask = u_iridStrength * (0.20 + 0.80 * fresnel) * (1.0 - skirtMask * 0.65) * (0.45 + 0.55 * canopyClear);
+          col += toLinear(rainbow) * iridMask * 0.48;
+
+          // 5) Crisp Overhead Studio LED Ring-Light Reflection (Bends & Warps Across Every Dent!)
+          vec3 R = reflect(-V, N);
+          vec3 studioEnv = sampleStudioEnvironment(v_worldPos, R);
+
+          // Ring light reads super crisp & glossy on clear dome AND rolled tear edge
+          float specWeight = (0.34 + 0.66 * fresnel) * (1.0 + tearRimFactor * 0.45);
+          col += studioEnv * specWeight * 0.92;
+
+          // Extra sharp clearcoat catchlight from key direction
+          vec3 H1 = normalize(L1 + V);
+          float sharpSpec = pow(max(dot(N, H1), 0.0001), 160.0) * 0.95;
+          col += vec3(1.0, 0.99, 0.97) * sharpSpec;
+
+          // Rolled-up tear rim bright specular bead
+          col += vec3(1.0, 0.97, 0.95) * tearRimFactor * (0.24 + 0.30 * wrapDiff);
+
+          // Soft smooth alpha fade at outermost skirt fringe & post-collapse melt
+          float outerFade = 1.0 - smoothstep(0.95, 1.0, v_radial);
+          float finalAlpha = clamp(outerFade * u_globalAlpha, 0.0, 1.0);
+
+          gl_FragColor = vec4(toSRGB(aces(col * 1.03)), finalAlpha);
+        }
+      `;
+
+      /* =======================================================================
+         7. MAIN 3D BIG TENT BAPUNG APPLICATION
+         ======================================================================= */
+      class BigTentBapung3D {
+        constructor() {
+          this.canvas = document.getElementById('glCanvas');
+          this.overlayCanvas = document.getElementById('overlayCanvas');
+          this.ovCtx = this.overlayCanvas.getContext('2d');
+          this.audio = new BigTentAudioEngine();
+
+          // WebGL1 state
+          this.gl = null;
+          this.fbo = null;
+          this.fboTex = null;
+          this.fboDepth = null;
+          this.fboW = 0;
+          this.fboH = 0;
+
+          // Viewport & Auto Performance Guard (S22/S23 DPR 1.75 cap)
+          this.cssW = Math.max(320, window.innerWidth);
+          this.cssH = Math.max(320, window.innerHeight);
+          this.dpr = Math.min(window.devicePixelRatio || 1, MAX_DPR);
+          this.perfGuarded = false;
+          this.lowFpsAccum = 0;
+          this.lastFps = 60;
+
+          // User Preferences
+          this.flavorKey = 'strawberry';
+          this.currFlavor = {
+            milky: [...FLAVORS.strawberry.milky],
+            tint: [...FLAVORS.strawberry.tint],
+            caustic: [...FLAVORS.strawberry.caustic],
+            baseOpacity: FLAVORS.strawberry.baseOpacity,
+            iridStrength: FLAVORS.strawberry.iridStrength,
+          };
+
+          this.camIdx = 0;
+          this.camEye = [...CAMERAS[0].eye];
+          this.camTarget = [...CAMERAS[0].target];
+          this.camFov = CAMERAS[0].fov;
+
+          this.tableThemeIdx = 0;
+          this.figCountIdx = 0; // index into FIGURE_COUNTS [3, 5, 1] -> default 3 friends
+
+          // Camera matrices
+          this.projMat = M4.create();
+          this.viewMat = M4.create();
+          this.vpMat = M4.create();
+          this.invVpMat = M4.create();
+          this.tmpModel = M4.create();
+
+          // Cute Figure live animation states (hop velocity, hop height, tilt)
+          this.figures = FIGURE_SPECS.map((spec, idx) => ({
+            spec,
+            hopY: 0,
+            hopV: 0,
+            phase: idx * 1.25 + 0.4,
+            squash: 0,
+          }));
+
+          // Foreground Milky Puddle state
+          this.puddle = {
+            cx: 0.0,
+            cz: 0.90,
+            rx: 0.98,
+            rz: 0.34,
+            height: 0.16,
+            wobbleAmp: 0.015,
+            volumeScale: 1.0,
+          };
+
+          // 3D Big Tent State Machine: IDLE -> LIFTING -> SEALING -> DOME -> POPPING -> GATHERING -> IDLE
+          this.tent = {
+            state: 'IDLE',
+            centerX: 0.0,
+            centerZ: -0.10,
+            radiusX: 1.05,
+            radiusZ: 0.95,
+            height: 0.0,
+            leadLift: 0.0,
+            stretchClear: 0.0,
+            globalAlpha: 0.0,
+            collapseFactor: 0.0,
+            tearOrigin: [0, 0.8, 0],
+            tearRadius: 0.0,
+            tension: 0.0,
+            sealTimer: 0.0,
+            popTimer: 0.0,
+            gatherTimer: 0.0,
+            pyeong: 120,
+            // Lifting targets
+            liftProgress: 0.0,
+            targetCenterX: 0.0,
+            targetRadiusX: 1.05,
+            targetRadiusZ: 0.95,
+            targetHeight: 0.85,
+          };
+
+          // 3D Pop FX: Glossy Flying Droplets & Fizzing Table Micro-Bubbles ("바사삭·톡·톡")
+          this.droplets3D = [];
+          this.microBubbles3D = [];
+
+          // Multi-touch & Pointer Interaction State
+          this.pointers = new Map();
+          this.liftSession = null;
+          this.domePoke = null;
+          this.lastDomeTapTime = 0;
+          this.lastDomeTapPos = null;
+          this.pokeScreenPos = null;
+
+          // Auto Demo State (plays once on first launch & on 👀 시범 click)
+          this.demo = {
+            active: true,
+            t: -0.55,       // Brief 0.55s studio reveal before ghost hand lifts
+            duration: 2.35,
+            handCssX: 0,
+            handCssY: 0,
+            handAlpha: 0,
+          };
+
+          // Loop telemetry
+          this.rafId = 0;
+          this.lastTime = performance.now();
+          this.fpsFrames = 0;
+          this.fpsAccum = 0;
+          this.badgeTimer = 0;
+
+          this.cacheUI();
+          if (!this.initWebGL()) {
+            document.getElementById('fallbackBox').classList.add('is-shown');
+            return;
+          }
+          this.bindEvents();
+          this.initSizing();
+          this.syncUI();
+          this.startLoop();
+        }
+
+        cacheUI() {
+          const $ = (id) => document.getElementById(id);
+          this.ui = {
+            flavorOrb: $('flavorOrb'),
+            statusChip: $('statusChip'),
+            fpsText: $('fpsText'),
+            camBtn: $('camBtn'),
+            camTag: $('camTag'),
+            figBtn: $('figBtn'),
+            figLabel: $('figLabel'),
+            tableBtn: $('tableBtn'),
+            tableTag: $('tableTag'),
+            demoBtn: $('demoBtn'),
+            soundBtn: $('soundBtn'),
+            soundTag: $('soundTag'),
+            sizeBadge: $('sizeBadge'),
+            toastHost: $('toastHost'),
+            guideLine: $('guideLine'),
+            flavorBtns: Array.from(document.querySelectorAll('.flavor-btn')),
+          };
+        }
+
+        /* =====================================================================
+           8. WEBGL1 INITIALIZATION & TWO-PASS FBO SETUP
+           ===================================================================== */
+        initWebGL() {
+          const opts = { alpha: false, antialias: true, depth: true, stencil: false, preserveDrawingBuffer: false };
+          let gl = null;
+          try {
+            gl = this.canvas.getContext('webgl', opts) || this.canvas.getContext('experimental-webgl', opts);
+          } catch {
+            return false;
+          }
+          if (!gl) return false;
+          this.gl = gl;
+
+          // Compile 3 shader programs
+          this.tableProg = this.createProgram(TABLE_VERT, TABLE_FRAG);
+          this.solidProg = this.createProgram(SOLID_VERT, SOLID_FRAG);
+          this.tentProg  = this.createProgram(TENT_VERT, TENT_FRAG);
+          if (!this.tableProg || !this.solidProg || !this.tentProg) return false;
+
+          // Cache uniform & attribute locations
+          this.tLoc = {
+            aPos: gl.getAttribLocation(this.tableProg, 'a_pos'),
+            uVp: gl.getUniformLocation(this.tableProg, 'u_vp'),
+            uTableTheme: gl.getUniformLocation(this.tableProg, 'u_tableTheme'),
+            uFigShadows: [0, 1, 2, 3, 4].map((i) => gl.getUniformLocation(this.tableProg, `u_figShadow${i}`)),
+            uPuddleShadow: gl.getUniformLocation(this.tableProg, 'u_puddleShadow'),
+            uDomeShadow: gl.getUniformLocation(this.tableProg, 'u_domeShadow'),
+            uDomeAlpha: gl.getUniformLocation(this.tableProg, 'u_domeAlpha'),
+            uCausticColor: gl.getUniformLocation(this.tableProg, 'u_causticColor'),
+          };
+
+          this.sLoc = {
+            aPos: gl.getAttribLocation(this.solidProg, 'a_pos'),
+            aNorm: gl.getAttribLocation(this.solidProg, 'a_norm'),
+            uModel: gl.getUniformLocation(this.solidProg, 'u_model'),
+            uVp: gl.getUniformLocation(this.solidProg, 'u_vp'),
+            uWobbleTime: gl.getUniformLocation(this.solidProg, 'u_wobbleTime'),
+            uWobbleAmp: gl.getUniformLocation(this.solidProg, 'u_wobbleAmp'),
+            uEyePos: gl.getUniformLocation(this.solidProg, 'u_eyePos'),
+            uAlbedo: gl.getUniformLocation(this.solidProg, 'u_albedo'),
+            uGloss: gl.getUniformLocation(this.solidProg, 'u_gloss'),
+            uSss: gl.getUniformLocation(this.solidProg, 'u_sss'),
+            uAlpha: gl.getUniformLocation(this.solidProg, 'u_alpha'),
+          };
+
+          this.mLoc = {
+            aPos: gl.getAttribLocation(this.tentProg, 'a_pos'),
+            aNorm: gl.getAttribLocation(this.tentProg, 'a_norm'),
+            aRadial: gl.getAttribLocation(this.tentProg, 'a_radial'),
+            aStretch: gl.getAttribLocation(this.tentProg, 'a_stretch'),
+            uVp: gl.getUniformLocation(this.tentProg, 'u_vp'),
+            uRefractTex: gl.getUniformLocation(this.tentProg, 'u_refractTex'),
+            uScreenRes: gl.getUniformLocation(this.tentProg, 'u_screenRes'),
+            uViewMat: gl.getUniformLocation(this.tentProg, 'u_viewMat'),
+            uEyePos: gl.getUniformLocation(this.tentProg, 'u_eyePos'),
+            uTime: gl.getUniformLocation(this.tentProg, 'u_time'),
+            uMilkyColor: gl.getUniformLocation(this.tentProg, 'u_milkyColor'),
+            uTintColor: gl.getUniformLocation(this.tentProg, 'u_tintColor'),
+            uBaseOpacity: gl.getUniformLocation(this.tentProg, 'u_baseOpacity'),
+            uIridStrength: gl.getUniformLocation(this.tentProg, 'u_iridStrength'),
+            uStretchClear: gl.getUniformLocation(this.tentProg, 'u_stretchClear'),
+            uGlobalAlpha: gl.getUniformLocation(this.tentProg, 'u_globalAlpha'),
+            uTearOrigin: gl.getUniformLocation(this.tentProg, 'u_tearOrigin'),
+            uTearRadius: gl.getUniformLocation(this.tentProg, 'u_tearRadius'),
+          };
+
+          // Build 3D Geometry Buffers
+          this.tableMesh = createTablePlaneMesh(gl, 11.0);
+          this.sphereMesh = createSphereMesh(gl, 16, 22);
+          this.coneMesh = createConeMesh(gl, 14);
+          this.tentMesh = new SlimeTentMesh(gl, GRID_N);
+
+          // Create FBO handles
+          this.fbo = gl.createFramebuffer();
+          this.fboTex = gl.createTexture();
+          this.fboDepth = gl.createRenderbuffer();
+
+          gl.enable(gl.DEPTH_TEST);
+          gl.depthFunc(gl.LEQUAL);
+          return true;
+        }
+
+        createProgram(vsSrc, fsSrc) {
+          const gl = this.gl;
+          const vs = gl.createShader(gl.VERTEX_SHADER);
+          gl.shaderSource(vs, vsSrc);
+          gl.compileShader(vs);
+          if (!gl.getShaderParameter(vs, gl.COMPILE_STATUS)) {
+            console.warn('Vertex shader error:', gl.getShaderInfoLog(vs));
+            return null;
+          }
+          const fs = gl.createShader(gl.FRAGMENT_SHADER);
+          gl.shaderSource(fs, fsSrc);
+          gl.compileShader(fs);
+          if (!gl.getShaderParameter(fs, gl.COMPILE_STATUS)) {
+            console.warn('Fragment shader error:', gl.getShaderInfoLog(fs));
+            return null;
+          }
+          const prog = gl.createProgram();
+          gl.attachShader(prog, vs);
+          gl.attachShader(prog, fs);
+          gl.linkProgram(prog);
+          if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
+            console.warn('Program link error:', gl.getProgramInfoLog(prog));
+            return null;
+          }
+          return prog;
+        }
+
+        resizeFBO(bufW, bufH) {
+          const gl = this.gl;
+          const fw = Math.max(64, Math.floor(bufW * FBO_SCALE));
+          const fh = Math.max(64, Math.floor(bufH * FBO_SCALE));
+          if (fw === this.fboW && fh === this.fboH) return;
+          this.fboW = fw;
+          this.fboH = fh;
+
+          gl.bindTexture(gl.TEXTURE_2D, this.fboTex);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, fw, fh, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+
+          gl.bindRenderbuffer(gl.RENDERBUFFER, this.fboDepth);
+          gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT16, fw, fh);
+
+          gl.bindFramebuffer(gl.FRAMEBUFFER, this.fbo);
+          gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, this.fboTex, 0);
+          gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, this.fboDepth);
+          gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+        }
+
+        initSizing() {
+          const sync = () => {
+            const rect = this.canvas.getBoundingClientRect();
+            const w = Math.max(1, Math.round(rect.width || window.innerWidth || 320));
+            const h = Math.max(1, Math.round(rect.height || window.innerHeight || 320));
+            const dpr = this.perfGuarded ? GUARD_DPR : Math.min(window.devicePixelRatio || 1, MAX_DPR);
+
+            this.cssW = w;
+            this.cssH = h;
+            this.dpr = dpr;
+
+            const pw = Math.max(1, Math.round(w * dpr));
+            const ph = Math.max(1, Math.round(h * dpr));
+            if (this.canvas.width !== pw || this.canvas.height !== ph) {
+              this.canvas.width = pw;
+              this.canvas.height = ph;
+            }
+            if (this.overlayCanvas.width !== pw || this.overlayCanvas.height !== ph) {
+              this.overlayCanvas.width = pw;
+              this.overlayCanvas.height = ph;
+            }
+            this.ovCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+            if (this.gl && !this.gl.isContextLost()) {
+              this.resizeFBO(this.gl.drawingBufferWidth, this.gl.drawingBufferHeight);
+            }
+            this.updateFpsUI();
+          };
+
+          if (typeof ResizeObserver !== 'undefined') {
+            this.ro = new ResizeObserver(sync);
+            this.ro.observe(document.documentElement);
+          }
+          window.addEventListener('resize', sync);
+
+          this.canvas.addEventListener('webglcontextlost', (e) => {
+            e.preventDefault();
+          });
+          this.canvas.addEventListener('webglcontextrestored', () => {
+            if (this.initWebGL()) {
+              this.fboW = 0;
+              sync();
+            }
+          });
+
+          sync();
+        }
+
+        /* =====================================================================
+           9. 3D CAMERA & RAYCASTING HELPERS
+           ===================================================================== */
+        updateCameraMatrices(dt) {
+          const preset = CAMERAS[this.camIdx];
+          // Gently widen FOV slightly on tall portrait phones so 5 figures & wide tent stay framed!
+          const aspect = this.cssW / Math.max(this.cssH, 1);
+          const portraitFovBoost = aspect < 0.85 ? (0.85 - aspect) * 26.0 : 0.0;
+          const targetFov = preset.fov + portraitFovBoost;
+
+          const ease = 1.0 - Math.exp(-dt * 7.5);
+          for (let i = 0; i < 3; i++) {
+            this.camEye[i] += (preset.eye[i] - this.camEye[i]) * ease;
+            this.camTarget[i] += (preset.target[i] - this.camTarget[i]) * ease;
+          }
+          this.camFov += (targetFov - this.camFov) * ease;
+
+          M4.perspective(this.projMat, (this.camFov * Math.PI) / 180, aspect, 0.1, 30.0);
+          M4.lookAt(this.viewMat, this.camEye, this.camTarget, [0, 1, 0]);
+          M4.multiply(this.vpMat, this.projMat, this.viewMat);
+          M4.invert(this.invVpMat, this.vpMat);
+        }
+
+        screenToRay(cssX, cssY) {
+          const ndcX = (cssX / Math.max(this.cssW, 1)) * 2 - 1;
+          const ndcY = 1 - (cssY / Math.max(this.cssH, 1)) * 2;
+          const near = M4.transformVec4(this.invVpMat, ndcX, ndcY, -1, 1);
+          const far  = M4.transformVec4(this.invVpMat, ndcX, ndcY,  1, 1);
+          const p0 = [near[0] / near[3], near[1] / near[3], near[2] / near[3]];
+          const p1 = [far[0] / far[3],   far[1] / far[3],   far[2] / far[3]];
+          return { origin: p0, dir: V3.norm(V3.sub(p1, p0)) };
+        }
+
+        rayPlaneY0(ray) {
+          if (Math.abs(ray.dir[1]) < 1e-4) return null;
+          const t = -ray.origin[1] / ray.dir[1];
+          if (t <= 0) return null;
+          return [ray.origin[0] + ray.dir[0] * t, 0, ray.origin[2] + ray.dir[2] * t];
+        }
+
+        worldToScreen(wx, wy, wz) {
+          const clip = M4.transformVec4(this.vpMat, wx, wy, wz, 1);
+          if (clip[3] <= 0.001) return null;
+          return {
+            x: ((clip[0] / clip[3]) * 0.5 + 0.5) * this.cssW,
+            y: (0.5 - (clip[1] / clip[3]) * 0.5) * this.cssH,
+          };
+        }
+
+        /* =====================================================================
+           10. UI & STATE SYNC
+           ===================================================================== */
+        syncUI() {
+          const theme = TABLE_THEMES[this.tableThemeIdx];
+          document.documentElement.setAttribute('data-ui-theme', theme.ui);
+          this.ui.tableTag.textContent = theme.name;
+
+          const cam = CAMERAS[this.camIdx];
+          this.ui.camTag.textContent = cam.label;
+
+          const count = FIGURE_COUNTS[this.figCountIdx];
+          this.ui.figLabel.textContent = `친구 ${count}`;
+
+          const st = this.tent.state;
+          document.body.setAttribute('data-state', st);
+          if (st === 'IDLE') {
+            this.ui.statusChip.textContent = '앞쪽 슬라임 대기';
+            this.ui.guideLine.textContent = '앞쪽 우유빛 슬라임을 위로 쭉 끌어올려 피규어 너머로 빅텐트 바풍을 덮어보세요 (두 손으로 벌려 올리면 초대형!)';
+          } else if (st === 'LIFTING') {
+            const pct = Math.min(100, Math.round(this.tent.liftProgress * 100));
+            this.ui.statusChip.textContent = pct >= 34 ? `텐트 덮기 준비 ${pct}%` : `슬라임 끌어올리는 중 ${pct}%`;
+            this.ui.guideLine.textContent = pct >= 34 ? '손을 떼면 피규어 위로 빅텐트가 촥— 밀봉됩니다!' : '조금 더 위쪽으로 끌어올려 공기를 담아보세요';
+          } else if (st === 'SEALING') {
+            this.ui.statusChip.textContent = '촥— 빅텐트 밀봉 중!';
+          } else if (st === 'DOME') {
+            this.ui.statusChip.textContent = `🏠 ${this.tent.pyeong}평 텐트 완성`;
+            this.ui.guideLine.textContent = '살살 문질러 링라이트 반사를 휘어보거나, 한 곳을 꾹 누르거나 더블탭으로 퍽! 터뜨려 보세요';
+          } else if (st === 'POPPING' || st === 'GATHERING') {
+            this.ui.statusChip.textContent = '퍽! 바사삭·톡·톡 ✨';
+          }
+        }
+
+        updateFpsUI() {
+          const dprStr = `${this.dpr.toFixed(2).replace(/0$/, '')}x`;
+          this.ui.fpsText.textContent = this.perfGuarded
+            ? `${this.lastFps} FPS · ${dprStr} 절전`
+            : `${this.lastFps} FPS · ${dprStr}`;
+          this.ui.fpsText.classList.toggle('is-guard', this.perfGuarded);
+        }
+
+        showSizeBadge(pyeong) {
+          let label = `🏠 ${pyeong}평 바풍 텐트!`;
+          if (pyeong >= 210) label = `🏰 ${pyeong}평 단독주택 바풍!`;
+          else if (pyeong >= 165) label = `⛺ ${pyeong}평 대형 빅텐트!`;
+          this.ui.sizeBadge.textContent = label;
+          this.ui.sizeBadge.classList.add('is-visible');
+          clearTimeout(this.badgeTimer);
+          this.badgeTimer = setTimeout(() => {
+            this.ui.sizeBadge.classList.remove('is-visible');
+          }, 2600);
+        }
+
+        showToast(msg, ms = 1900) {
+          const el = document.createElement('div');
+          el.className = 'toast-item';
+          el.textContent = msg;
+          this.ui.toastHost.appendChild(el);
+          requestAnimationFrame(() => el.classList.add('is-shown'));
+          setTimeout(() => {
+            el.classList.remove('is-shown');
+            setTimeout(() => el.remove(), 220);
+          }, ms);
+        }
+
+        triggerFigureHops(strength = 1.0) {
+          const activeCount = FIGURE_COUNTS[this.figCountIdx];
+          for (let i = 0; i < activeCount; i++) {
+            const f = this.figures[i];
+            f.hopV = (1.6 + Math.random() * 0.7) * strength;
+            f.squash = 0.22 * strength;
+          }
+        }
+
+        /* =====================================================================
+           11. INTERACTIVE GESTURE & TENT STATE MACHINE
+           ===================================================================== */
+        bindEvents() {
+          // Camera angle switcher
+          this.ui.camBtn.addEventListener('click', () => {
+            this.audio.ensureUnlocked();
+            this.camIdx = (this.camIdx + 1) % CAMERAS.length;
+            this.syncUI();
+            this.showToast(`🎥 ${CAMERAS[this.camIdx].fullName}`);
+          });
+
+          // Toy figure count switcher (3 -> 5 -> 1)
+          this.ui.figBtn.addEventListener('click', () => {
+            this.audio.ensureUnlocked();
+            this.figCountIdx = (this.figCountIdx + 1) % FIGURE_COUNTS.length;
+            const cnt = FIGURE_COUNTS[this.figCountIdx];
+            this.triggerFigureHops(0.9);
+            this.audio.playDomeBoing(0.5);
+            this.syncUI();
+            this.showToast(cnt === 5 ? '🧸 친구 5마리 — 200평 단독주택 파티!' : `🧸 테이블 친구 ${cnt}마리`);
+          });
+
+          // Tabletop theme switcher
+          this.ui.tableBtn.addEventListener('click', () => {
+            this.audio.ensureUnlocked();
+            this.tableThemeIdx = (this.tableThemeIdx + 1) % TABLE_THEMES.length;
+            this.syncUI();
+            this.showToast(`🪵 ${TABLE_THEMES[this.tableThemeIdx].name}`);
+          });
+
+          // Replay non-blocking Auto Demo
+          this.ui.demoBtn.addEventListener('click', () => {
+            this.audio.ensureUnlocked();
+            this.startAutoDemo();
+          });
+
+          // Sound toggle
+          this.ui.soundBtn.addEventListener('click', () => {
+            const next = !this.audio.enabled;
+            this.audio.setEnabled(next);
+            this.ui.soundBtn.classList.toggle('is-active', next);
+            this.ui.soundBtn.setAttribute('aria-pressed', String(next));
+            this.ui.soundTag.textContent = next ? '켜짐' : '꺼짐';
+          });
+
+          // 5 Flavors
+          this.ui.flavorBtns.forEach((btn) => {
+            btn.addEventListener('click', () => {
+              const key = btn.dataset.flavor;
+              if (!FLAVORS[key]) return;
+              this.audio.ensureUnlocked();
+              this.flavorKey = key;
+              this.ui.flavorOrb.style.background = FLAVORS[key].orbCss;
+              this.ui.flavorBtns.forEach((b) => b.classList.toggle('is-active', b === btn));
+              this.audio.playMicroPop(0.75);
+              this.puddle.wobbleAmp = 0.04;
+            });
+          });
+
+          // Pointer Events (Mouse + Touch + Multi-touch)
+          this.canvas.addEventListener('pointerdown', (e) => this.onPointerDown(e));
+          this.canvas.addEventListener('pointermove', (e) => this.onPointerMove(e));
+          this.canvas.addEventListener('pointerup', (e) => this.onPointerUp(e));
+          this.canvas.addEventListener('pointercancel', (e) => this.onPointerUp(e));
+        }
+
+        startAutoDemo() {
+          // Reset tent cleanly if needed so user watches full pull-up & seal
+          this.tent.state = 'IDLE';
+          this.tent.globalAlpha = 0.0;
+          this.tent.tearRadius = 0.0;
+          this.tent.collapseFactor = 0.0;
+          this.tent.tension = 0.0;
+          this.tentMesh.clearWave();
+          this.droplets3D.length = 0;
+          this.microBubbles3D.length = 0;
+
+          this.demo.active = true;
+          this.demo.t = 0.0;
+          this.syncUI();
+        }
+
+        cancelAutoDemo() {
+          if (!this.demo.active) return;
+          this.demo.active = false;
+          this.demo.handAlpha = 0;
+          if (this.tent.state === 'LIFTING' && !this.liftSession) {
+            this.tent.state = 'IDLE';
+            this.tent.globalAlpha = 0;
+            this.syncUI();
+          }
+        }
+
+        getCssPos(e) {
+          const rect = this.canvas.getBoundingClientRect();
+          return {
+            x: clamp(e.clientX - rect.left, 0, this.cssW),
+            y: clamp(e.clientY - rect.top, 0, this.cssH),
+          };
+        }
+
+        onPointerDown(e) {
+          e.preventDefault();
+          this.audio.ensureUnlocked();
+          this.canvas.setPointerCapture?.(e.pointerId);
+          this.cancelAutoDemo();
+
+          const pos = this.getCssPos(e);
+          const pt = {
+            id: e.pointerId,
+            x: pos.x,
+            y: pos.y,
+            prevX: pos.x,
+            prevY: pos.y,
+            downX: pos.x,
+            downY: pos.y,
+            downTime: performance.now(),
+            totalDrag: 0,
+          };
+          this.pointers.set(e.pointerId, pt);
+          document.body.classList.add('is-interacting');
+
+          const st = this.tent.state;
+
+          // Case 1: Interactive Deformable 3D Dome (Gentle poke/rub vs Double-tap or Deep Press Pop!)
+          if (st === 'DOME') {
+            const ray = this.screenToRay(pos.x, pos.y);
+            const hit = this.tentMesh.raycast(ray.origin, ray.dir);
+            if (hit) {
+              const nowMs = performance.now();
+              const isQuickDoubleTap =
+                this.lastDomeTapPos &&
+                (nowMs - this.lastDomeTapTime) < 340 &&
+                Math.hypot(pos.x - this.lastDomeTapPos.x, pos.y - this.lastDomeTapPos.y) < 56;
+
+              if (isQuickDoubleTap) {
+                this.lastDomeTapTime = 0;
+                this.triggerPop(hit);
+                return;
+              }
+
+              this.domePoke = {
+                pointerId: pt.id,
+                hitWorld: hit,
+                holdTime: 0,
+                speed: 0,
+              };
+              this.pokeScreenPos = { x: pos.x, y: pos.y };
+              this.tentMesh.applyFingerDent(hit, 0.16, 0.04);
+              this.audio.playDomeBoing(0.8);
+              return;
+            }
+          }
+
+          // Case 2: Grab Foreground Milky Slime Puddle (IDLE) -> Begin Pull Up & Over!
+          if (st === 'IDLE' || st === 'GATHERING') {
+            const ray = this.screenToRay(pos.x, pos.y);
+            const tableHit = this.rayPlaneY0(ray);
+            const inLowerBand = pos.y >= this.cssH * 0.44;
+            const nearPuddle = tableHit && tableHit[2] > 0.15 && Math.abs(tableHit[0]) < 1.65;
+
+            if (this.pointers.size === 2 && this.liftSession) {
+              // Second finger added -> widen tent footprint ("200평 대형 텐트")!
+              const pts = Array.from(this.pointers.values());
+              this.liftSession.initSpread = Math.max(40, Math.abs(pts[1].x - pts[0].x));
+              return;
+            }
+
+            if (inLowerBand || nearPuddle) {
+              this.puddle.wobbleAmp = 0.055;
+              this.liftSession = {
+                primaryId: pt.id,
+                startY: pos.y,
+                startX: pos.x,
+                initSpread: null,
+                widthBoost: 1.0,
+                lastSpeed: 0,
+              };
+              this.tent.state = 'LIFTING';
+              this.tent.liftProgress = 0.04;
+              this.tent.globalAlpha = 0.92;
+              this.tent.tearRadius = 0.0;
+              this.tent.collapseFactor = 0.0;
+              this.tent.tension = 0.0;
+              this.tentMesh.clearWave();
+              this.syncUI();
+            }
+          }
+        }
+
+        onPointerMove(e) {
+          const pt = this.pointers.get(e.pointerId);
+          if (!pt) return;
+          e.preventDefault();
+
+          const pos = this.getCssPos(e);
+          const dx = pos.x - pt.x;
+          const dy = pos.y - pt.y;
+          const stepDist = Math.hypot(dx, dy);
+
+          pt.prevX = pt.x;
+          pt.prevY = pt.y;
+          pt.x = pos.x;
+          pt.y = pos.y;
+          pt.totalDrag += stepDist;
+
+          // 1) Lifting 3D Parabolic Slime Canopy Up & Over Figures
+          if (this.tent.state === 'LIFTING' && this.liftSession) {
+            const pts = Array.from(this.pointers.values());
+            let avgX = pos.x;
+            let avgY = pos.y;
+            if (pts.length >= 2) {
+              avgX = (pts[0].x + pts[1].x) * 0.5;
+              avgY = (pts[0].y + pts[1].y) * 0.5;
+              const spread = Math.abs(pts[1].x - pts[0].x);
+              if (this.liftSession.initSpread === null) {
+                this.liftSession.initSpread = Math.max(40, spread);
+              }
+              const spreadGain = (spread - this.liftSession.initSpread) / Math.max(this.cssW * 0.45, 160);
+              this.liftSession.widthBoost = clamp(1.08 + spreadGain * 0.95, 0.88, 1.56);
+            }
+
+            // Pull upward progress (screen Y going UP increases liftProgress)
+            const dragUpPx = this.liftSession.startY - avgY;
+            const dragSpan = Math.max(150, this.cssH * 0.46);
+            const prog = clamp(dragUpPx / dragSpan, 0.02, 1.22);
+
+            this.tent.liftProgress = prog;
+            this.liftSession.lastSpeed = lerp(this.liftSession.lastSpeed, clamp(stepDist / 20, 0, 1), 0.35);
+
+            // Sideways shift moves tent center smoothly
+            const sideShift = ((avgX / Math.max(this.cssW, 1)) - 0.5) * 1.15;
+            this.tent.targetCenterX = clamp(sideShift, -0.45, 0.45);
+
+            // Map liftProgress to real 3D parabolic canopy dimensions
+            const wMult = this.liftSession.widthBoost;
+            this.tent.targetRadiusX = clamp((0.86 + prog * 0.42) * wMult, 0.72, 1.62);
+            this.tent.targetRadiusZ = clamp(0.45 + prog * 0.88, 0.42, 1.38);
+            this.tent.targetHeight  = clamp(0.28 + prog * 0.88, 0.25, 1.24);
+
+            this.audio.updateLiftStretch(this.liftSession.lastSpeed, prog);
+            this.syncUI();
+            return;
+          }
+
+          // 2) Interactive Poking & Rubbing the Sealed 3D Dome
+          if (this.tent.state === 'DOME' && this.domePoke && this.domePoke.pointerId === pt.id) {
+            const ray = this.screenToRay(pos.x, pos.y);
+            const hit = this.tentMesh.raycast(ray.origin, ray.dir);
+            if (hit) {
+              this.domePoke.hitWorld = hit;
+              this.domePoke.speed = lerp(this.domePoke.speed, clamp(stepDist / 16, 0, 1), 0.35);
+              this.pokeScreenPos = { x: pos.x, y: pos.y };
+
+              // Gentle rub resets deep-press pop tension while denting & warping the ring-light!
+              if (stepDist > 5.0) {
+                this.tent.tension = Math.max(0, this.tent.tension - 0.05);
+              }
+              this.tentMesh.applyFingerDent(hit, 0.17 + this.tent.tension * 0.16, 0.025);
+              this.audio.updateDomeRub(this.domePoke.speed, this.tent.tension);
+            }
+          }
+        }
+
+        onPointerUp(e) {
+          const pt = this.pointers.get(e.pointerId);
+          if (!pt) return;
+          const heldMs = performance.now() - pt.downTime;
+
+          // Release LIFTING -> SEALING (if past threshold) or Elastic Snap-Back
+          if (this.tent.state === 'LIFTING' && this.liftSession && this.pointers.size <= 1) {
+            const prog = this.tent.liftProgress;
+            this.liftSession = null;
+            this.audio.silenceContinuous();
+
+            if (prog >= 0.34) {
+              this.beginSealing();
+            } else {
+              // Released too early -> snap back elastically into foreground puddle!
+              this.tent.state = 'IDLE';
+              this.tent.globalAlpha = 0.0;
+              this.tent.liftProgress = 0.0;
+              this.puddle.wobbleAmp = 0.085;
+              this.audio.playSnapBack();
+              this.syncUI();
+            }
+          }
+
+          // Release DOME poke
+          if (this.domePoke && this.domePoke.pointerId === pt.id) {
+            if (heldMs < 240 && pt.totalDrag < 20) {
+              this.lastDomeTapTime = performance.now();
+              this.lastDomeTapPos = { x: pt.x, y: pt.y };
+            }
+            this.domePoke = null;
+            this.pokeScreenPos = null;
+            this.audio.silenceContinuous();
+          }
+
+          this.pointers.delete(e.pointerId);
+          if (this.pointers.size === 0) {
+            document.body.classList.remove('is-interacting');
+          }
+        }
+
+        beginSealing() {
+          const t = this.tent;
+          t.state = 'SEALING';
+          t.sealTimer = 0.0;
+
+          // Compute playful Korean apartment size ("80평" .. "240평 단독주택!")
+          const footprint = t.targetRadiusX * t.targetRadiusZ * (0.75 + t.targetHeight * 0.45);
+          t.pyeong = Math.round(clamp(75 + footprint * 82, 80, 240) / 5) * 5;
+          this.syncUI();
+        }
+
+        /**
+         * Rips the 3D dome open right at the 3D touch coordinate, collapsing the
+         * remaining torn sheet downward & spawning 3D droplets + fizzing micro-bubbles!
+         */
+        triggerPop(hitWorld) {
+          if (this.tent.state !== 'DOME') return;
+          const t = this.tent;
+          t.state = 'POPPING';
+          t.popTimer = 0.0;
+          t.tearOrigin = [hitWorld[0], hitWorld[1], hitWorld[2]];
+          t.tearRadius = 0.04;
+          t.tension = 0.0;
+          this.domePoke = null;
+          this.pokeScreenPos = null;
+
+          this.audio.silenceContinuous();
+          this.audio.playPopBurst(t.pyeong / 200);
+          this.triggerFigureHops(1.15);
+
+          // Spawn 20 flying 3D glossy slime droplets
+          for (let i = 0; i < 20; i++) {
+            const ang = (i / 20) * Math.PI * 2 + (Math.random() - 0.5) * 0.4;
+            const spd = 1.1 + Math.random() * 1.9;
+            this.droplets3D.push({
+              x: lerp(hitWorld[0], t.centerX, 0.35) + Math.cos(ang) * 0.25,
+              y: Math.max(0.18, hitWorld[1] * 0.85),
+              z: lerp(hitWorld[2], t.centerZ, 0.35) + Math.sin(ang) * 0.25,
+              vx: Math.cos(ang) * spd,
+              vy: 1.4 + Math.random() * 1.8,
+              vz: Math.sin(ang) * spd,
+              r: 0.025 + Math.random() * 0.035,
+              life: 1.0,
+            });
+          }
+
+          // Spawn 18–24 staggered fizzing surface micro-bubbles ("바사삭·톡·톡" over 0.8s)
+          const mbCount = 18 + Math.floor(Math.random() * 7);
+          for (let i = 0; i < mbCount; i++) {
+            const a = Math.random() * Math.PI * 2;
+            const rr = Math.sqrt(Math.random()) * 0.92;
+            this.microBubbles3D.push({
+              x: t.centerX + Math.cos(a) * t.radiusX * rr,
+              y: 0.025,
+              z: t.centerZ + Math.sin(a) * t.radiusZ * rr,
+              r: 0.028 + Math.random() * 0.048,
+              age: 0.0,
+              delay: 0.10 + (i / mbCount) * 0.68 + Math.random() * 0.08,
+            });
+          }
+
+          this.syncUI();
+        }
+
+        /* =====================================================================
+           12. SIMULATION STEP (Auto Demo, Figures, Puddle, 3D Tent, Droplets)
+           ===================================================================== */
+        step(dt, timeSec) {
+          // 1) Smooth Flavor Optical Interpolation
+          const flTarget = FLAVORS[this.flavorKey];
+          const flT = 1.0 - Math.exp(-dt * 8.0);
+          for (let i = 0; i < 3; i++) {
+            this.currFlavor.milky[i]   += (flTarget.milky[i]   - this.currFlavor.milky[i])   * flT;
+            this.currFlavor.tint[i]    += (flTarget.tint[i]    - this.currFlavor.tint[i])    * flT;
+            this.currFlavor.caustic[i] += (flTarget.caustic[i] - this.currFlavor.caustic[i]) * flT;
+          }
+          this.currFlavor.baseOpacity  += (flTarget.baseOpacity  - this.currFlavor.baseOpacity)  * flT;
+          this.currFlavor.iridStrength += (flTarget.iridStrength - this.currFlavor.iridStrength) * flT;
+
+          // 2) Auto Demo Choreography (lifts a real 3D tent over the figures cleanly!)
+          if (this.demo.active) {
+            this.demo.t += dt;
+            if (this.demo.t >= 0) {
+              const u = clamp(this.demo.t / this.demo.duration, 0, 1);
+              if (u < 0.76) {
+                const p = clamp(u / 0.76, 0, 1);
+                const ease = p * p * (3 - 2 * p);
+                this.tent.state = 'LIFTING';
+                this.tent.liftProgress = 0.05 + ease * 0.84;
+                this.tent.globalAlpha = 0.94;
+                this.tent.targetCenterX = 0.0;
+                this.tent.targetRadiusX = 0.92 + ease * 0.42;
+                this.tent.targetRadiusZ = 0.48 + ease * 0.78;
+                this.tent.targetHeight  = 0.30 + ease * 0.74;
+
+                // Animated ghost fingertip path in CSS coords
+                this.demo.handCssX = this.cssW * 0.5 + Math.sin(ease * Math.PI) * 16;
+                this.demo.handCssY = lerp(this.cssH * 0.78, this.cssH * 0.28, ease);
+                this.demo.handAlpha = Math.min(1, p * 4) * Math.min(1, (1 - p) * 5);
+                this.syncUI();
+              } else {
+                this.demo.active = false;
+                this.demo.handAlpha = 0;
+                this.beginSealing();
+              }
+            }
+          }
+
+          // 3) Step Tent State Machine
+          const t = this.tent;
+          if (t.state === 'IDLE') {
+            t.globalAlpha = 0;
+            this.puddle.volumeScale += (1.0 - this.puddle.volumeScale) * Math.min(1, dt * 6);
+          } else if (t.state === 'LIFTING') {
+            const k = Math.min(1, dt * 11);
+            const frontZ = 0.88;
+            t.centerX += (t.targetCenterX - t.centerX) * k;
+            t.radiusX += (t.targetRadiusX - t.radiusX) * k;
+            t.radiusZ += (t.targetRadiusZ - t.radiusZ) * k;
+            t.height  += (t.targetHeight  - t.height)  * k;
+            // Anchor front rim at frontZ so centerZ shifts smoothly back over figures as radiusZ grows
+            const targetCZ = frontZ - t.radiusZ;
+            t.centerZ += (targetCZ - t.centerZ) * k;
+            t.leadLift += (clamp(0.45 + t.liftProgress * 0.75, 0.3, 1.0) - t.leadLift) * k;
+            t.stretchClear += (clamp(t.liftProgress * 0.72, 0.1, 0.72) - t.stretchClear) * k;
+            t.globalAlpha = 1.0;
+
+            // Shrink foreground puddle slightly as slime mass lifts up
+            const pTarget = clamp(1.0 - t.liftProgress * 0.28, 0.68, 1.0);
+            this.puddle.volumeScale += (pTarget - this.puddle.volumeScale) * k;
+
+            if (this.liftSession) {
+              this.liftSession.lastSpeed *= Math.exp(-dt * 10);
+              this.audio.updateLiftStretch(this.liftSession.lastSpeed, t.liftProgress);
+            }
+          } else if (t.state === 'SEALING') {
+            t.sealTimer += dt;
+            const sProg = clamp(t.sealTimer / 0.34, 0, 1);
+            const ease = 1.0 - Math.pow(1.0 - sProg, 3);
+            t.leadLift = 1.0 - ease;
+            t.stretchClear = lerp(t.stretchClear, 0.96, ease);
+            t.centerZ = lerp(t.centerZ, -0.14, dt * 7.5);
+            t.globalAlpha = 1.0;
+
+            if (sProg >= 1.0) {
+              t.state = 'DOME';
+              t.leadLift = 0.0;
+              t.stretchClear = 0.98;
+              this.tentMesh.injectBounceWave(1.35);
+              this.audio.playSealThump(t.pyeong / 200);
+              this.triggerFigureHops(0.95);
+              this.showSizeBadge(t.pyeong);
+              this.syncUI();
+            }
+          } else if (t.state === 'DOME') {
+            // Deep hold in one spot builds tension -> subtle tremor -> POP!
+            if (this.domePoke) {
+              this.domePoke.holdTime += dt;
+              this.domePoke.speed *= Math.exp(-dt * 10);
+              if (this.domePoke.holdTime > 0.22 && this.domePoke.speed < 0.22) {
+                t.tension = Math.min(1.0, t.tension + dt * 1.15);
+                this.tentMesh.applyFingerDent(this.domePoke.hitWorld, 0.20 + t.tension * 0.20, dt);
+                this.audio.updateDomeRub(this.domePoke.speed, t.tension);
+                if (t.tension >= 1.0) {
+                  this.triggerPop(this.domePoke.hitWorld);
+                }
+              } else {
+                this.audio.updateDomeRub(this.domePoke.speed, t.tension);
+              }
+            } else {
+              t.tension = Math.max(0, t.tension - dt * 2.5);
+            }
+            this.tentMesh.stepWave(dt, 'DOME');
+          } else if (t.state === 'POPPING') {
+            t.popTimer += dt;
+            // Rapidly expand organic tear hole & collapse remaining sheet downward onto table
+            t.tearRadius += dt * 4.4;
+            t.collapseFactor = clamp(t.popTimer / 0.42, 0, 1);
+            t.globalAlpha = clamp(1.0 - Math.max(0, t.popTimer - 0.36) / 0.36, 0, 1);
+            if (t.popTimer >= 0.72) {
+              t.state = 'GATHERING';
+              t.gatherTimer = 0.0;
+              t.globalAlpha = 0.0;
+              this.puddle.wobbleAmp = 0.075;
+            }
+          } else if (t.state === 'GATHERING') {
+            t.gatherTimer += dt;
+            this.puddle.volumeScale += (1.0 - this.puddle.volumeScale) * Math.min(1, dt * 8);
+            if (t.gatherTimer >= 0.45 && this.microBubbles3D.length === 0) {
+              t.state = 'IDLE';
+              this.syncUI();
+            }
+          }
+
+          // Update 48x48 3D Tent Mesh Geometry whenever visible
+          if (t.globalAlpha > 0.005) {
+            this.tentMesh.updateGeometry(t, timeSec);
+          }
+
+          // 4) Step Foreground Puddle Wobble Decay
+          this.puddle.wobbleAmp = lerp(this.puddle.wobbleAmp, 0.012, Math.min(1, dt * 4.2));
+
+          // 5) Step Cute 3D Toy Figures (Idle breathing + Excited Hop Physics)
+          const activeCount = FIGURE_COUNTS[this.figCountIdx];
+          for (let i = 0; i < activeCount; i++) {
+            const f = this.figures[i];
+            if (f.hopY > 0 || f.hopV !== 0) {
+              f.hopV -= 9.5 * dt;
+              f.hopY += f.hopV * dt;
+              if (f.hopY <= 0) {
+                f.hopY = 0;
+                if (Math.abs(f.hopV) > 0.6) {
+                  f.hopV = -f.hopV * 0.34;
+                  f.squash = 0.18;
+                } else {
+                  f.hopV = 0;
+                }
+              }
+            }
+            f.squash *= Math.exp(-dt * 11.0);
+          }
+
+          // 6) Step 3D Flying Glossy Droplets
+          for (let i = this.droplets3D.length - 1; i >= 0; i--) {
+            const d = this.droplets3D[i];
+            d.vy -= 7.8 * dt;
+            d.x += d.vx * dt;
+            d.y += d.vy * dt;
+            d.z += d.vz * dt;
+            if (d.y < d.r) {
+              d.y = d.r;
+              d.vx *= 0.45;
+              d.vz *= 0.45;
+              d.vy = -d.vy * 0.25;
+            }
+            d.life -= dt * 1.15;
+            if (d.life <= 0) this.droplets3D.splice(i, 1);
+          }
+
+          // 7) Step Fizzing Surface Micro-Bubbles ("바사삭·톡·톡")
+          for (let i = this.microBubbles3D.length - 1; i >= 0; i--) {
+            const mb = this.microBubbles3D[i];
+            mb.age += dt;
+            if (mb.age >= mb.delay) {
+              this.audio.playMicroPop((mb.r - 0.025) / 0.05);
+              this.microBubbles3D.splice(i, 1);
+            }
+          }
+        }
+
+        /* =====================================================================
+           13. MULTI-PASS WEBGL1 RENDERING PIPELINE
+               Pass 1: Opaque Scene -> 0.75x Refraction FBO
+               Pass 2: Opaque Scene -> Main Screen (Crisp Resolution)
+               Pass 3: 3D Slime Tent Membrane (Samples Pass 1 FBO + Ring Light)
+               Pass 4: Lightweight 2D Overlay (Ghost Demo Hand + Tension Ring)
+           ===================================================================== */
+        drawSolidPart(mesh, tx, ty, tz, rx, ry, rz, sx, sy, sz, albedo, gloss, sss, alpha = 1.0, wobTime = 0, wobAmp = 0) {
+          const gl = this.gl;
+          const loc = this.sLoc;
+          M4.composeTRS(this.tmpModel, tx, ty, tz, rx, ry, rz, sx, sy, sz);
+          gl.uniformMatrix4fv(loc.uModel, false, this.tmpModel);
+          gl.uniform3fv(loc.uAlbedo, albedo);
+          gl.uniform1f(loc.uGloss, gloss);
+          gl.uniform1f(loc.uSss, sss);
+          gl.uniform1f(loc.uAlpha, alpha);
+          gl.uniform1f(loc.uWobbleTime, wobTime);
+          gl.uniform1f(loc.uWobbleAmp, wobAmp);
+
+          gl.bindBuffer(gl.ARRAY_BUFFER, mesh.vbo);
+          gl.enableVertexAttribArray(loc.aPos);
+          gl.vertexAttribPointer(loc.aPos, 3, gl.FLOAT, false, 24, 0);
+          gl.enableVertexAttribArray(loc.aNorm);
+          gl.vertexAttribPointer(loc.aNorm, 3, gl.FLOAT, false, 24, 12);
+          gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, mesh.ibo);
+          gl.drawElements(gl.TRIANGLES, mesh.count, gl.UNSIGNED_SHORT, 0);
+        }
+
+        drawCuteFigure(fig, timeSec) {
+          const s = fig.spec;
+          const sc = s.scale;
+          const breath = Math.sin(timeSec * 2.4 + fig.phase) * 0.022;
+          const sqY = (1.0 - fig.squash + breath) * sc;
+          const sqXZ = (1.0 + fig.squash * 0.55 - breath * 0.45) * sc;
+
+          const bx = s.slot[0];
+          const bz = s.slot[1];
+          const by = fig.hopY;
+          const yaw = s.yaw + Math.sin(timeSec * 1.1 + fig.phase) * 0.05;
+          const cy = Math.cos(yaw), sy = Math.sin(yaw);
+
+          // Local-to-world helper rotated around figure center
+          const put = (mesh, lx, ly, lz, rrx, rry, rrz, ssx, ssy, ssz, col, gloss = 0.52, sss = 0.35) => {
+            const wx = bx + (lx * cy + lz * sy) * sqXZ;
+            const wy = by + ly * sqY;
+            const wz = bz + (-lx * sy + lz * cy) * sqXZ;
+            this.drawSolidPart(mesh, wx, wy, wz, rrx, yaw + rry, rrz, ssx * sqXZ, ssy * sqY, ssz * sqXZ, col, gloss, sss, 1.0);
+          };
+
+          const eyeCol = [0.09, 0.08, 0.10];
+
+          // Chubby vinyl toy torso
+          put(this.sphereMesh, 0, 0.125, 0, 0, 0, 0, 0.132, 0.128, 0.118, s.body, 0.55, 0.35);
+          // Cream belly patch
+          put(this.sphereMesh, 0, 0.115, 0.092, 0, 0, 0, 0.072, 0.070, 0.042, s.accent, 0.45, 0.35);
+          // Little chubby arms & feet
+          put(this.sphereMesh, -0.118, 0.135, 0.04, 0, 0, 0.4, 0.042, 0.036, 0.042, s.body);
+          put(this.sphereMesh,  0.118, 0.135, 0.04, 0, 0, -0.4, 0.042, 0.036, 0.042, s.body);
+          put(this.sphereMesh, -0.068, 0.034, 0.075, 0, 0, 0, 0.046, 0.034, 0.055, s.body);
+          put(this.sphereMesh,  0.068, 0.034, 0.075, 0, 0, 0, 0.046, 0.034, 0.055, s.body);
+
+          // Big cute head
+          const headY = s.type === 'chick' ? 0.255 : 0.295;
+          const headRx = s.type === 'frog' ? 0.155 : 0.145;
+          const headRy = s.type === 'frog' ? 0.122 : 0.134;
+          put(this.sphereMesh, 0, headY, 0.005, 0, 0, 0, headRx, headRy, 0.136, s.body, 0.60, 0.36);
+
+          // Rosy cheeks
+          put(this.sphereMesh, -0.088, headY - 0.028, 0.110, 0, 0, 0, 0.030, 0.019, 0.016, s.cheek, 0.45, 0.4);
+          put(this.sphereMesh,  0.088, headY - 0.028, 0.110, 0, 0, 0, 0.030, 0.019, 0.016, s.cheek, 0.45, 0.4);
+
+          if (s.type === 'bear') {
+            // Round ears + cream snout + glossy eyes
+            put(this.sphereMesh, -0.106, headY + 0.106, -0.01, 0, 0, 0, 0.048, 0.048, 0.034, s.body);
+            put(this.sphereMesh,  0.106, headY + 0.106, -0.01, 0, 0, 0, 0.048, 0.048, 0.034, s.body);
+            put(this.sphereMesh, 0, headY - 0.022, 0.122, 0, 0, 0, 0.048, 0.036, 0.032, s.accent);
+            put(this.sphereMesh, 0, headY - 0.008, 0.152, 0, 0, 0, 0.016, 0.012, 0.012, eyeCol, 0.92, 0.1);
+            put(this.sphereMesh, -0.056, headY + 0.016, 0.122, 0, 0, 0, 0.020, 0.022, 0.018, eyeCol, 0.96, 0.08);
+            put(this.sphereMesh,  0.056, headY + 0.016, 0.122, 0, 0, 0, 0.020, 0.022, 0.018, eyeCol, 0.96, 0.08);
+          } else if (s.type === 'bunny') {
+            // Tall pastel bunny ears + inner pink ear + glossy eyes
+            put(this.sphereMesh, -0.058, headY + 0.175, -0.01, 0, 0, 0.12, 0.036, 0.105, 0.028, s.body);
+            put(this.sphereMesh,  0.058, headY + 0.175, -0.01, 0, 0, -0.12, 0.036, 0.105, 0.028, s.body);
+            put(this.sphereMesh, -0.058, headY + 0.170, 0.014, 0, 0, 0.12, 0.018, 0.068, 0.012, s.accent);
+            put(this.sphereMesh,  0.058, headY + 0.170, 0.014, 0, 0, -0.12, 0.018, 0.068, 0.012, s.accent);
+            put(this.sphereMesh, 0, headY - 0.014, 0.136, 0, 0, 0, 0.015, 0.011, 0.012, s.accent, 0.85, 0.2);
+            put(this.sphereMesh, -0.055, headY + 0.015, 0.122, 0, 0, 0, 0.020, 0.022, 0.018, eyeCol, 0.96, 0.08);
+            put(this.sphereMesh,  0.055, headY + 0.015, 0.122, 0, 0, 0, 0.020, 0.022, 0.018, eyeCol, 0.96, 0.08);
+          } else if (s.type === 'chick') {
+            // Orange beak + cute head tuft + glossy eyes
+            put(this.coneMesh, 0, headY - 0.016, 0.126, 1.48, 0, 0, 0.026, 0.048, 0.022, s.accent, 0.72, 0.25);
+            put(this.sphereMesh, 0, headY + 0.135, 0.00, 0, 0, 0.2, 0.022, 0.036, 0.022, s.body);
+            put(this.sphereMesh, -0.055, headY + 0.018, 0.120, 0, 0, 0, 0.020, 0.021, 0.018, eyeCol, 0.96, 0.08);
+            put(this.sphereMesh,  0.055, headY + 0.018, 0.120, 0, 0, 0, 0.020, 0.021, 0.018, eyeCol, 0.96, 0.08);
+          } else if (s.type === 'frog') {
+            // Cute raised frog eye bumps + glossy pupils
+            put(this.sphereMesh, -0.075, headY + 0.105, 0.035, 0, 0, 0, 0.044, 0.044, 0.042, s.body);
+            put(this.sphereMesh,  0.075, headY + 0.105, 0.035, 0, 0, 0, 0.044, 0.044, 0.042, s.body);
+            put(this.sphereMesh, -0.075, headY + 0.108, 0.072, 0, 0, 0, 0.021, 0.022, 0.016, eyeCol, 0.96, 0.08);
+            put(this.sphereMesh,  0.075, headY + 0.108, 0.072, 0, 0, 0, 0.021, 0.022, 0.016, eyeCol, 0.96, 0.08);
+          } else if (s.type === 'cat') {
+            // Pointed kitty cone ears + pink nose + glossy eyes
+            put(this.coneMesh, -0.085, headY + 0.082, 0.0, 0, 0, 0.26, 0.046, 0.088, 0.042, s.body);
+            put(this.coneMesh,  0.085, headY + 0.082, 0.0, 0, 0, -0.26, 0.046, 0.088, 0.042, s.body);
+            put(this.sphereMesh, 0, headY - 0.014, 0.136, 0, 0, 0, 0.014, 0.010, 0.012, s.cheek, 0.85, 0.2);
+            put(this.sphereMesh, -0.056, headY + 0.014, 0.122, 0, 0, 0, 0.020, 0.022, 0.018, eyeCol, 0.96, 0.08);
+            put(this.sphereMesh,  0.056, headY + 0.014, 0.122, 0, 0, 0, 0.020, 0.022, 0.018, eyeCol, 0.96, 0.08);
+          }
+        }
+
+        renderOpaqueScene(timeSec, includePopParticles) {
+          const gl = this.gl;
+          const theme = TABLE_THEMES[this.tableThemeIdx];
+          const activeCount = FIGURE_COUNTS[this.figCountIdx];
+
+          // Clear color matching studio backdrop
+          if (theme.id === 2) gl.clearColor(0.07, 0.08, 0.11, 1.0);
+          else gl.clearColor(0.95, 0.92, 0.87, 1.0);
+          gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+
+          gl.disable(gl.BLEND);
+          gl.enable(gl.DEPTH_TEST);
+          gl.depthMask(true);
+
+          // 1) Draw Studio Tabletop Plane with Real-Time Soft Contact Shadows & Caustics
+          gl.useProgram(this.tableProg);
+          gl.uniformMatrix4fv(this.tLoc.uVp, false, this.vpMat);
+          gl.uniform1i(this.tLoc.uTableTheme, theme.id);
+
+          for (let i = 0; i < 5; i++) {
+            if (i < activeCount) {
+              const f = this.figures[i];
+              gl.uniform4f(this.tLoc.uFigShadows[i], f.spec.slot[0], f.spec.slot[1], 0.18 * f.spec.scale, f.hopY);
+            } else {
+              gl.uniform4f(this.tLoc.uFigShadows[i], 0, 0, 0, 0);
+            }
+          }
+
+          const ps = this.puddle.volumeScale;
+          gl.uniform4f(this.tLoc.uPuddleShadow, this.puddle.cx, this.puddle.cz, this.puddle.rx * ps, this.puddle.rz * ps);
+          gl.uniform4f(this.tLoc.uDomeShadow, this.tent.centerX, this.tent.centerZ, this.tent.radiusX, this.tent.radiusZ);
+          gl.uniform1f(this.tLoc.uDomeAlpha, this.tent.globalAlpha * (1.0 - this.tent.collapseFactor * 0.7));
+          gl.uniform3fv(this.tLoc.uCausticColor, this.currFlavor.caustic);
+
+          gl.bindBuffer(gl.ARRAY_BUFFER, this.tableMesh.vbo);
+          gl.enableVertexAttribArray(this.tLoc.aPos);
+          gl.vertexAttribPointer(this.tLoc.aPos, 3, gl.FLOAT, false, 0, 0);
+          gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+
+          // 2) Draw Cute Glossy 3D Vinyl Toy Figures
+          gl.useProgram(this.solidProg);
+          gl.uniformMatrix4fv(this.sLoc.uVp, false, this.vpMat);
+          gl.uniform3fv(this.sLoc.uEyePos, this.camEye);
+
+          for (let i = 0; i < activeCount; i++) {
+            this.drawCuteFigure(this.figures[i], timeSec);
+          }
+
+          // 3) Draw Foreground Milky Glossy Slime Puddle (Softly Translucent for Crystal Pearl)
+          const puddleAlpha = this.flavorKey === 'crystal' ? 0.72 : 1.0;
+          if (puddleAlpha < 0.99) {
+            gl.enable(gl.BLEND);
+            gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+          }
+          const breathY = 1.0 + Math.sin(timeSec * 2.1) * 0.04;
+          const pH = this.puddle.height * ps * breathY;
+          this.drawSolidPart(
+            this.sphereMesh,
+            this.puddle.cx, pH * 0.42, this.puddle.cz,
+            0, 0, 0,
+            this.puddle.rx * ps, pH, this.puddle.rz * ps,
+            this.currFlavor.milky,
+            0.96, 0.52, puddleAlpha,
+            timeSec, this.puddle.wobbleAmp
+          );
+
+          // 4) Optional 3D Flying Slime Droplets & Fizzing Surface Micro-Bubbles (Pass 2 only)
+          if (includePopParticles) {
+            for (let i = 0; i < this.droplets3D.length; i++) {
+              const d = this.droplets3D[i];
+              const s = d.r * clamp(d.life * 1.4, 0, 1);
+              if (s <= 0.002) continue;
+              this.drawSolidPart(this.sphereMesh, d.x, d.y, d.z, 0, 0, 0, s, s * 0.9, s, this.currFlavor.milky, 0.98, 0.5, 1.0);
+            }
+            for (let i = 0; i < this.microBubbles3D.length; i++) {
+              const mb = this.microBubbles3D[i];
+              const grow = clamp(mb.age / 0.06, 0, 1);
+              const r = mb.r * grow;
+              if (r <= 0.002) continue;
+              this.drawSolidPart(this.sphereMesh, mb.x, r * 0.55, mb.z, 0, 0, 0, r, r * 0.72, r, this.currFlavor.tint, 1.0, 0.6, 0.92);
+            }
+          }
+          gl.disable(gl.BLEND);
+        }
+
+        renderFrame(timeSec) {
+          const gl = this.gl;
+          if (!gl || gl.isContextLost()) return;
+
+          const bufW = gl.drawingBufferWidth;
+          const bufH = gl.drawingBufferHeight;
+          if (bufW <= 0 || bufH <= 0) return;
+
+          const showTent = this.tent.globalAlpha > 0.005;
+
+          // --- PASS 1: Render Opaque Scene into 0.75x Refraction FBO (when tent is visible) ---
+          if (showTent) {
+            this.resizeFBO(bufW, bufH);
+            gl.bindFramebuffer(gl.FRAMEBUFFER, this.fbo);
+            gl.viewport(0, 0, this.fboW, this.fboH);
+            this.renderOpaqueScene(timeSec, false);
+            gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+          }
+
+          // --- PASS 2: Render Opaque Scene + Droplets directly to Main Screen ---
+          gl.viewport(0, 0, bufW, bufH);
+          this.renderOpaqueScene(timeSec, true);
+
+          // --- PASS 3: Render 3D Deformable Big Tent Slime Membrane with FBO Refraction & Ring-Light ---
+          if (showTent) {
+            gl.useProgram(this.tentProg);
+            gl.enable(gl.BLEND);
+            gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+            gl.enable(gl.DEPTH_TEST);
+            gl.depthMask(false);
+
+            gl.activeTexture(gl.TEXTURE0);
+            gl.bindTexture(gl.TEXTURE_2D, this.fboTex);
+            gl.uniform1i(this.mLoc.uRefractTex, 0);
+
+            gl.uniformMatrix4fv(this.mLoc.uVp, false, this.vpMat);
+            gl.uniformMatrix4fv(this.mLoc.uViewMat, false, this.viewMat);
+            gl.uniform2f(this.mLoc.uScreenRes, bufW, bufH);
+            gl.uniform3fv(this.mLoc.uEyePos, this.camEye);
+            gl.uniform1f(this.mLoc.uTime, timeSec);
+
+            gl.uniform3fv(this.mLoc.uMilkyColor, this.currFlavor.milky);
+            gl.uniform3fv(this.mLoc.uTintColor, this.currFlavor.tint);
+            gl.uniform1f(this.mLoc.uBaseOpacity, this.currFlavor.baseOpacity);
+            gl.uniform1f(this.mLoc.uIridStrength, this.currFlavor.iridStrength);
+            gl.uniform1f(this.mLoc.uStretchClear, this.tent.stretchClear);
+            gl.uniform1f(this.mLoc.uGlobalAlpha, this.tent.globalAlpha);
+
+            gl.uniform3fv(this.mLoc.uTearOrigin, this.tent.tearOrigin);
+            gl.uniform1f(this.mLoc.uTearRadius, this.tent.tearRadius);
+
+            const stride = 32; // 8 floats * 4 bytes
+            gl.bindBuffer(gl.ARRAY_BUFFER, this.tentMesh.vbo);
+            gl.enableVertexAttribArray(this.mLoc.aPos);
+            gl.vertexAttribPointer(this.mLoc.aPos, 3, gl.FLOAT, false, stride, 0);
+            gl.enableVertexAttribArray(this.mLoc.aNorm);
+            gl.vertexAttribPointer(this.mLoc.aNorm, 3, gl.FLOAT, false, stride, 12);
+            gl.enableVertexAttribArray(this.mLoc.aRadial);
+            gl.vertexAttribPointer(this.mLoc.aRadial, 1, gl.FLOAT, false, stride, 24);
+            gl.enableVertexAttribArray(this.mLoc.aStretch);
+            gl.vertexAttribPointer(this.mLoc.aStretch, 1, gl.FLOAT, false, stride, 28);
+
+            gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, this.tentMesh.ibo);
+            gl.drawElements(gl.TRIANGLES, this.tentMesh.indexCount, gl.UNSIGNED_SHORT, 0);
+
+            gl.depthMask(true);
+            gl.disable(gl.BLEND);
+          }
+
+          // --- PASS 4: Lightweight 2D Overlay (Ghost Demo Hand + Press Tension Ring) ---
+          this.renderOverlay();
+        }
+
+        renderOverlay() {
+          const ctx = this.ovCtx;
+          ctx.clearRect(0, 0, this.cssW, this.cssH);
+
+          // 1) Non-blocking Ghost Demo Fingertip & Upward Arc
+          if (this.demo.active && this.demo.handAlpha > 0.01) {
+            const x = this.demo.handCssX;
+            const y = this.demo.handCssY;
+            const a = this.demo.handAlpha;
+
+            ctx.save();
+            ctx.globalAlpha = a;
+
+            // Subtle dashed upward guide trail
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.72)';
+            ctx.lineWidth = 2.4;
+            ctx.setLineDash([5, 6]);
+            ctx.beginPath();
+            ctx.moveTo(this.cssW * 0.5, this.cssH * 0.78);
+            ctx.quadraticCurveTo(this.cssW * 0.5 + 22, this.cssH * 0.53, x, y);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            // Soft glowing fingertip ring
+            const g = ctx.createRadialGradient(x, y, 2, x, y, 26);
+            g.addColorStop(0, 'rgba(255, 255, 255, 0.95)');
+            g.addColorStop(0.45, 'rgba(255, 224, 236, 0.45)');
+            g.addColorStop(1, 'rgba(255, 255, 255, 0)');
+            ctx.fillStyle = g;
+            ctx.beginPath();
+            ctx.arc(x, y, 26, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = '#FFFFFF';
+            ctx.strokeStyle = 'rgba(220, 108, 140, 0.9)';
+            ctx.lineWidth = 2.4;
+            ctx.beginPath();
+            ctx.arc(x, y, 8.5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            // Crisp compact demo label
+            const txt = '위로 끌어올려 빅텐트 덮기 ↑';
+            ctx.font = '700 12px -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif';
+            const tw = ctx.measureText(txt).width;
+            const pw = tw + 20, ph = 26;
+            const lx = clamp(x - pw * 0.5, 12, this.cssW - pw - 12);
+            const ly = clamp(y - 42, 62, this.cssH - 90);
+            ctx.fillStyle = 'rgba(34, 26, 22, 0.84)';
+            ctx.beginPath();
+            ctx.roundRect ? ctx.roundRect(lx, ly, pw, ph, 13) : ctx.rect(lx, ly, pw, ph);
+            ctx.fill();
+            ctx.fillStyle = '#FFFBF5';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(txt, lx + pw * 0.5, ly + ph * 0.5 + 0.5);
+            ctx.restore();
+          }
+
+          // 2) Subtle Press-to-Pop Tension Ring Warning on Sealed Dome
+          if (this.tent.state === 'DOME' && this.pokeScreenPos && this.tent.tension > 0.14) {
+            const p = this.pokeScreenPos;
+            const t = this.tent.tension;
+            const r = 20 + t * 24;
+            ctx.save();
+            ctx.strokeStyle = `rgba(255, 255, 255, ${(0.35 + t * 0.55).toFixed(3)})`;
+            ctx.lineWidth = 2.4;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, r, -Math.PI * 0.5, -Math.PI * 0.5 + t * Math.PI * 2);
+            ctx.stroke();
+            ctx.restore();
+          }
+        }
+
+        /* =====================================================================
+           14. ANIMATION LOOP & S22/S23 AUTO FPS QUALITY GUARD
+           ===================================================================== */
+        startLoop() {
+          this.lastTime = performance.now();
+          const tick = (now) => {
+            this.rafId = requestAnimationFrame(tick);
+
+            const rawDt = Math.max(0.001, (now - this.lastTime) * 0.001);
+            this.lastTime = now;
+            const dt = Math.min(rawDt, 0.045);
+            const timeSec = now * 0.001;
+
+            this.updateCameraMatrices(dt);
+            this.step(dt, timeSec);
+            this.renderFrame(timeSec);
+
+            // Live FPS Monitor + Auto Guard (if FPS < 26 for 2s -> lower DPR to 1.0)
+            this.fpsFrames++;
+            this.fpsAccum += rawDt;
+            if (this.fpsAccum >= 0.4) {
+              this.lastFps = Math.round(this.fpsFrames / this.fpsAccum);
+              this.updateFpsUI();
+
+              if (!this.perfGuarded && this.dpr > GUARD_DPR + 0.05) {
+                if (this.lastFps < 26) {
+                  this.lowFpsAccum += this.fpsAccum;
+                  if (this.lowFpsAccum >= 2.0) {
+                    this.perfGuarded = true;
+                    this.dpr = GUARD_DPR;
+                    const pw = Math.round(this.cssW * this.dpr);
+                    const ph = Math.round(this.cssH * this.dpr);
+                    this.canvas.width = pw;
+                    this.canvas.height = ph;
+                    this.overlayCanvas.width = pw;
+                    this.overlayCanvas.height = ph;
+                    this.ovCtx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+                    this.resizeFBO(this.gl.drawingBufferWidth, this.gl.drawingBufferHeight);
+                    this.updateFpsUI();
+                    this.showToast('⚡ 부드러운 60fps를 위해 배율을 1.0x로 자동 조정했습니다');
+                  }
+                } else {
+                  this.lowFpsAccum = Math.max(0, this.lowFpsAccum - this.fpsAccum * 0.7);
+                }
+              }
+
+              this.fpsFrames = 0;
+              this.fpsAccum = 0;
+            }
+          };
+
+          this.rafId = requestAnimationFrame(tick);
+        }
+      }
+
+      // Bootstrap cleanly on window load
+      window.addEventListener('load', () => {
+        new BigTentBapung3D();
+      });
+    })();
+  </script>
+</body>
+</html>

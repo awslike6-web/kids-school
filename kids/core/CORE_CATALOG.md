@@ -316,6 +316,11 @@ Stitch AI 신규 시안 3종(민서 구름섬 클레이 파스텔 · 민수 SECT
   - 찰칵등록(`kids/core/quick-uploader.js`) 「🧸 내 캐릭터 (월드 알)」 칩, 메모 칸 = 캐릭터 이름. 로비 `quick-uploader.js?v=20261121-wpn`. 시험 `tests/world-p5.test.mjs`.
 - **🗡️ 내가 그린 무기 (2026-11-21)** — 명세 §18. 갤러리 분류 「무기」(🗡️, 빌더·등록 도구·`ART_CATEGORIES`) 작품의 누끼 그림을 `WorldSprites.collectWeapons`가 모아 아레나 무기 줄 칩으로(모양만, 쓰는 법은 기본 3종 칩으로 고름, 효과는 대표색). `collect`는 무기 작품을 친구에서 뺀다. `arena-render` `drawWeaponBar`는 비율 유지·세로 그림 눕히기. 찰칵등록 「🗡️ 내 무기 (아레나)」 칩. 시험 `tests/world-weapons.test.mjs`.
 
+## 2-0-6. 🧸 촉감 공방 (시제품 장난감 섬, 2026-11-30)
+- 진입: 놀이터 카드 「촉감 공방」, 로비 놀이터 모달 `PLAYGROUND_ITEMS`(민수·민서). 계약: `docs/tactile_toys_spec.md`.
+- `kids/playground/tactile/index.html`(얇은 래퍼) + `tactile-hub.js`(IIFE, 전역 없음): 장난감 13개를 묶음별 작은 카드로 그리고, 누르면 전체 화면 iframe 무대에 `vendor/{id}.html`을 연다. 닫을 때(버튼·폰 뒤로 가기) iframe을 비우고 지워 WebGL·소리 자원을 돌려준다. 아이별 연 횟수만 기기 `tactile_open_counts_v1`에 센다(관찰용, 보상·노션·학습 계측 연결 없음).
+- `vendor/*.html`: 제미니로 만든 시제품 **원본**(단일 HTML, WebGL1·Web Audio, 2,200~3,800줄). 800줄 상한·공통 코어 규칙의 예외 섬이며 고치지 않고 통째로 바꾼다. 본체 코드에서 불러 쓰지 않는다. 학습 화면에 쓸 조각은 견본 삼아 새로 짠다.
+
 ## 2-1. 🌐 교과 공통 & 인터랙션 코어 (Subject & Interaction Engines)
 
 ### 용어사전 공용 공간 JS 분리 (2026-11-01)

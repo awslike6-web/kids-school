@@ -1,0 +1,3382 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Tactile Clay &amp; Pudding Lab v3 — Studio Tone &amp; 16-Bit Relief</title>
+  <style>
+    /* =========================================================================
+       1. ATMOSPHERIC MINIMALIST DESIGN TOKENS & FULLSCREEN BASE
+          Warm Paper (#EFEAE0) + Translucent Frosted Paper Glass HUD
+       ========================================================================= */
+    :root {
+      --font-sans: "Pretendard Variable", "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Segoe UI", sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+      --paper-bg: #EFEAE0;
+      --glass-bg: rgba(251, 248, 241, 0.78);
+      --glass-bg-hover: rgba(254, 252, 247, 0.94);
+      --glass-border: rgba(255, 255, 255, 0.86);
+      --glass-ring: rgba(94, 79, 63, 0.14);
+      --glass-shadow: 0 14px 34px -12px rgba(54, 41, 28, 0.16), 0 2px 8px -2px rgba(54, 41, 28, 0.06);
+
+      --ink-primary: #27211C;
+      --ink-secondary: #5E5246;
+      --ink-muted: #8A7D6F;
+
+      --pill-active-bg: #29221C;
+      --pill-active-text: #FAF7F1;
+
+      --elastic-color: #5B7B9A;
+      --elastic-bg: rgba(91, 123, 154, 0.14);
+      --yield-color: #C86D51;
+      --yield-bg: rgba(200, 109, 81, 0.16);
+
+      --radius-pill: 999px;
+      --radius-dock: 22px;
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: var(--paper-bg);
+      font-family: var(--font-sans);
+      color: var(--ink-primary);
+      -webkit-font-smoothing: antialiased;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    button {
+      font-family: inherit;
+      color: inherit;
+      background: none;
+      border: none;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    button:focus-visible {
+      outline: 2px solid var(--yield-color);
+      outline-offset: 2px;
+    }
+
+    /* Fullscreen Centered WebGL1 / 2D Fallback Canvas */
+    #sculptCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      display: block;
+      z-index: 1;
+      touch-action: none;
+      cursor: grab;
+    }
+
+    #sculptCanvas:active {
+      cursor: grabbing;
+    }
+
+    /* Floating SVG Cursor Pressure Ring Layer */
+    #cursorRingLayer {
+      position: fixed;
+      inset: 0;
+      z-index: 5;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .cursor-ring-node {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 112px;
+      height: 112px;
+      margin-left: -56px;
+      margin-top: -56px;
+      will-change: transform, opacity;
+      opacity: 0;
+      transition: opacity 120ms ease;
+    }
+
+    .cursor-ring-node.is-active {
+      opacity: 1;
+    }
+
+    .cursor-ring-label {
+      position: absolute;
+      left: 50%;
+      top: 102%;
+      transform: translateX(-50%);
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      background: rgba(251, 248, 241, 0.88);
+      border: 1px solid rgba(94, 79, 63, 0.14);
+      box-shadow: 0 3px 8px rgba(45, 34, 24, 0.12);
+      color: var(--elastic-color);
+    }
+
+    .cursor-ring-node.is-yield .cursor-ring-label {
+      color: var(--yield-color);
+      border-color: rgba(200, 109, 81, 0.34);
+    }
+
+    /* =========================================================================
+       2. FLOATING COMPACT HUD (Leaves Central Clay Mound Unobstructed)
+       ========================================================================= */
+    .hud-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: max(12px, env(safe-area-inset-top)) 14px max(12px, env(safe-area-inset-bottom));
+    }
+
+    .hud-fade {
+      transition: opacity 240ms var(--ease-out);
+    }
+
+    body.is-sculpting .hud-fade {
+      opacity: 0.44;
+    }
+
+    .glass-pill {
+      pointer-events: auto;
+      background: var(--glass-bg);
+      backdrop-filter: blur(18px) saturate(1.28);
+      -webkit-backdrop-filter: blur(18px) saturate(1.28);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-shadow), inset 0 0 0 1px var(--glass-ring);
+      border-radius: var(--radius-pill);
+    }
+
+    /* Top Row */
+    .top-bar {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .top-left-stack {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px;
+      max-width: 100%;
+    }
+
+    .top-right-group {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    /* Top-left Compact Title + Status + Pressure Pill */
+    .brand-telemetry-pill {
+      display: inline-flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      min-height: 36px;
+      padding: 4px 13px;
+      transition: border-color 180ms ease, box-shadow 180ms ease;
+    }
+
+    .brand-telemetry-pill.zone-yield {
+      border-color: rgba(200, 109, 81, 0.5);
+      box-shadow: var(--glass-shadow), 0 0 0 2px rgba(200, 109, 81, 0.14);
+    }
+
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 32% 28%, #EFC3AE, #C26B4B 72%, #8F4228);
+      box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.65), 0 1px 4px rgba(143, 66, 40, 0.34);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: var(--ink-primary);
+      white-space: nowrap;
+    }
+
+    .pill-sep {
+      width: 1px;
+      height: 13px;
+      background: rgba(94, 82, 70, 0.22);
+      flex-shrink: 0;
+    }
+
+    .status-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .fps-badge {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #2A6B4D;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .fps-badge.is-idle {
+      color: var(--ink-muted);
+    }
+
+    .tech-tag {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+      padding: 1.5px 6px;
+      border-radius: var(--radius-pill);
+      background: rgba(39, 33, 28, 0.07);
+      color: var(--ink-secondary);
+      white-space: nowrap;
+    }
+
+    /* Compact Inline Pressure Meter */
+    .pressure-inline {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .pressure-track {
+      position: relative;
+      width: 58px;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(39, 33, 28, 0.11);
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .pressure-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: var(--elastic-color);
+      transition: background-color 140ms ease;
+    }
+
+    .brand-telemetry-pill.zone-yield .pressure-fill {
+      background: linear-gradient(90deg, #DC8D68, #C86D51);
+    }
+
+    .pressure-tick {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      left: 40%;
+      background: rgba(39, 33, 28, 0.68);
+      z-index: 2;
+    }
+
+    .zone-chip {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: var(--radius-pill);
+      background: rgba(39, 33, 28, 0.065);
+      color: var(--ink-muted);
+      white-space: nowrap;
+      transition: background 140ms ease, color 140ms ease;
+    }
+
+    .brand-telemetry-pill.zone-elastic .zone-chip {
+      background: var(--elastic-bg);
+      color: var(--elastic-color);
+    }
+
+    .brand-telemetry-pill.zone-yield .zone-chip {
+      background: var(--yield-bg);
+      color: var(--yield-color);
+    }
+
+    .wheel-mult {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    /* Top-right Action Pills */
+    .action-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      height: 36px;
+      padding: 0 12px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-primary);
+      white-space: nowrap;
+      transition: background 150ms ease, color 150ms ease, transform 120ms ease;
+    }
+
+    .action-btn:hover {
+      background: var(--glass-bg-hover);
+    }
+
+    .action-btn:active {
+      transform: scale(0.96);
+    }
+
+    .action-btn.is-active {
+      background: var(--pill-active-bg);
+      color: var(--pill-active-text);
+      border-color: rgba(255, 255, 255, 0.2);
+    }
+
+    .btn-sub {
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 2px 6px;
+      border-radius: var(--radius-pill);
+      background: rgba(39, 33, 28, 0.075);
+      color: var(--ink-secondary);
+    }
+
+    .action-btn.is-active .btn-sub {
+      background: rgba(255, 255, 255, 0.16);
+      color: var(--pill-active-text);
+    }
+
+    /* =========================================================================
+       3. BOTTOM 2-ROW COMPACT FLOATING GLASS DOCK & FIRST-LOAD HINT
+       ========================================================================= */
+    .bottom-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 7px;
+      width: 100%;
+    }
+
+    .intro-hint {
+      pointer-events: none;
+      padding: 7px 14px;
+      border-radius: var(--radius-pill);
+      background: rgba(39, 33, 28, 0.84);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      color: #FAF7F1;
+      font-size: 11.5px;
+      font-weight: 500;
+      text-align: center;
+      line-height: 1.4;
+      word-break: keep-all;
+      max-width: 92vw;
+      box-shadow: 0 10px 24px -8px rgba(39, 33, 28, 0.34);
+      opacity: 1;
+      transform: translateY(0);
+      transition: opacity 420ms var(--ease-out), transform 420ms var(--ease-out);
+    }
+
+    .intro-hint.is-dismissed {
+      opacity: 0;
+      transform: translateY(6px);
+      visibility: hidden;
+    }
+
+    .bottom-dock {
+      pointer-events: auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 7px;
+      padding: 9px 13px;
+      border-radius: var(--radius-dock);
+      background: var(--glass-bg);
+      backdrop-filter: blur(20px) saturate(1.32);
+      -webkit-backdrop-filter: blur(20px) saturate(1.32);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-shadow), inset 0 0 0 1px var(--glass-ring);
+      max-width: 100%;
+    }
+
+    .dock-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+    }
+
+    .dock-divider {
+      width: 100%;
+      height: 1px;
+      background: rgba(94, 82, 70, 0.12);
+    }
+
+    .dock-sep {
+      width: 1px;
+      height: 18px;
+      background: rgba(94, 82, 70, 0.18);
+      flex-shrink: 0;
+    }
+
+    .seg-control {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      padding: 3px;
+      border-radius: var(--radius-pill);
+      background: rgba(39, 33, 28, 0.068);
+    }
+
+    .seg-btn {
+      min-height: 29px;
+      padding: 0 11px;
+      border-radius: var(--radius-pill);
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      white-space: nowrap;
+      transition: background 150ms ease, color 150ms ease, box-shadow 150ms ease, transform 110ms ease;
+    }
+
+    .seg-btn:hover:not(.is-active) {
+      color: var(--ink-primary);
+    }
+
+    .seg-btn:active {
+      transform: scale(0.96);
+    }
+
+    .seg-btn.is-active {
+      background: #FCF9F4;
+      color: var(--ink-primary);
+      box-shadow: 0 2px 6px rgba(39, 33, 28, 0.13);
+    }
+
+    .seg-btn.tool-btn.is-active {
+      background: var(--pill-active-bg);
+      color: var(--pill-active-text);
+      box-shadow: 0 3px 9px rgba(39, 33, 28, 0.22);
+    }
+
+    /* Row 2: 4 Warm Color Swatches with Subtle Pill Labels */
+    .swatch-list {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .swatch-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 30px;
+      padding: 0 10px 0 6px;
+      border-radius: var(--radius-pill);
+      background: rgba(255, 255, 255, 0.48);
+      border: 1px solid rgba(94, 82, 70, 0.12);
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      transition: background 160ms ease, color 160ms ease, border-color 160ms ease, transform 120ms ease, box-shadow 160ms ease;
+      white-space: nowrap;
+    }
+
+    .swatch-pill:hover {
+      background: rgba(255, 255, 255, 0.85);
+      color: var(--ink-primary);
+    }
+
+    .swatch-pill:active {
+      transform: scale(0.96);
+    }
+
+    .swatch-pill.is-active {
+      background: var(--pill-active-bg);
+      color: var(--pill-active-text);
+      border-color: transparent;
+      box-shadow: 0 4px 10px rgba(39, 33, 28, 0.2);
+    }
+
+    .swatch-orb {
+      width: 17px;
+      height: 17px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(255, 255, 255, 0.9);
+      box-shadow: inset 0 2px 3px rgba(255, 255, 255, 0.52), inset 0 -2px 3px rgba(39, 26, 16, 0.22);
+      flex-shrink: 0;
+    }
+
+    .swatch-pill.is-active .swatch-orb {
+      box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.72), inset 0 2px 3px rgba(255, 255, 255, 0.45);
+    }
+
+    /* Non-blocking Toast Host */
+    .toast-host {
+      position: fixed;
+      top: 58px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 30;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      width: 90vw;
+      max-width: 390px;
+    }
+
+    .toast-item {
+      padding: 8px 14px;
+      border-radius: var(--radius-pill);
+      background: rgba(39, 33, 28, 0.92);
+      color: #FAF7F1;
+      font-size: 12px;
+      font-weight: 500;
+      text-align: center;
+      box-shadow: 0 10px 24px -8px rgba(0, 0, 0, 0.28);
+      opacity: 0;
+      transform: translateY(-6px);
+      transition: opacity 180ms ease, transform 200ms var(--ease-out);
+    }
+
+    .toast-item.is-shown {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Mobile Responsive Tuning */
+    @media (max-width: 740px) {
+      .hud-layer {
+        padding: max(9px, env(safe-area-inset-top)) 9px max(10px, env(safe-area-inset-bottom));
+      }
+      .brand-telemetry-pill {
+        min-height: 32px;
+        padding: 4px 10px;
+        gap: 6px;
+      }
+      .brand-title {
+        font-size: 10.5px;
+      }
+      .tech-tag,
+      .wheel-mult,
+      .dock-sep {
+        display: none;
+      }
+      .pressure-track {
+        width: 42px;
+      }
+      .action-btn {
+        height: 32px;
+        padding: 0 9px;
+        font-size: 11px;
+      }
+      .bottom-dock {
+        padding: 8px 9px;
+        gap: 6px;
+        border-radius: 18px;
+      }
+      .seg-btn {
+        min-height: 27px;
+        padding: 0 9px;
+        font-size: 11px;
+      }
+      .swatch-pill {
+        height: 27px;
+        padding: 0 8px 0 5px;
+        font-size: 11px;
+      }
+      .swatch-orb {
+        width: 15px;
+        height: 15px;
+      }
+      .intro-hint {
+        font-size: 11px;
+        padding: 6px 12px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Fullscreen Centered WebGL1 / 2D Fallback Canvas -->
+  <canvas id="sculptCanvas" aria-label="16비트 압력 반응 점토 및 푸딩 촉각 조각 캔버스"></canvas>
+
+  <!-- Floating Vector SVG Cursor Pressure Ring Container -->
+  <div id="cursorRingLayer" aria-hidden="true"></div>
+
+  <!-- Minimal Atmospheric Editorial HUD -->
+  <div class="hud-layer">
+    <header class="top-bar">
+      <!-- Top-Left: Title + Live FPS/Idle + 16-bit ACES + Compact Pressure Meter -->
+      <div class="top-left-stack">
+        <div id="telemetryPill" class="glass-pill brand-telemetry-pill">
+          <span id="brandDot" class="brand-dot" aria-hidden="true"></span>
+          <span class="brand-title">TACTILE CLAY v3</span>
+          <span class="pill-sep" aria-hidden="true"></span>
+
+          <div class="status-group">
+            <span id="fpsBadge" class="fps-badge">60 FPS</span>
+            <span id="techTag" class="tech-tag">16-bit · ACES</span>
+          </div>
+
+          <span class="pill-sep" aria-hidden="true"></span>
+
+          <div class="pressure-inline" title="체류 시간·속도·접촉 면적으로 계산된 실시간 압력 (세로선: 항복 임계값)">
+            <div class="pressure-track" aria-hidden="true">
+              <div id="pressureFill" class="pressure-fill"></div>
+              <div id="pressureTick" class="pressure-tick"></div>
+            </div>
+            <span id="zoneChip" class="zone-chip">대기</span>
+            <span id="wheelMult" class="wheel-mult">1.0x</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Top-Right: Shape + Reset + Sound -->
+      <div class="top-right-group hud-fade">
+        <button id="shapeBtn" type="button" class="glass-pill action-btn" title="기본 모양 전환">
+          <span aria-hidden="true">⬡</span>
+          <span>모양</span>
+          <span id="shapeSub" class="btn-sub">넓은 쿠션 돔</span>
+        </button>
+
+        <button id="resetBtn" type="button" class="glass-pill action-btn" title="현재 모양으로 매끈하게 다시 빚기">
+          <span aria-hidden="true">🫧</span>
+          <span>다시 빚기</span>
+        </button>
+
+        <button id="soundBtn" type="button" class="glass-pill action-btn" aria-pressed="false" title="촉각 사운드 켜기/끄기">
+          <span aria-hidden="true">🔊</span>
+          <span>사운드</span>
+          <span id="soundSub" class="btn-sub">꺼짐</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Bottom 2-Row Frosted Glass Dock + First-Load Hint -->
+    <div class="bottom-wrap">
+      <div id="introHint" class="intro-hint" role="status">
+        가볍게 스치면 탄성 · 지그시 누르면 깊게 빚어집니다 (휠: 강도)
+      </div>
+
+      <nav class="bottom-dock hud-fade" aria-label="질감, 조각 도구, 색상 프리셋">
+        <!-- Row 1: 3 Materials + 3 Tools -->
+        <div class="dock-row">
+          <div class="seg-control" role="group" aria-label="질감 선택">
+            <button type="button" class="seg-btn mat-btn is-active" data-mat="clay">점토</button>
+            <button type="button" class="seg-btn mat-btn" data-mat="butter">버터</button>
+            <button type="button" class="seg-btn mat-btn" data-mat="pudding">푸딩</button>
+          </div>
+
+          <span class="dock-sep" aria-hidden="true"></span>
+
+          <div class="seg-control" role="group" aria-label="조각 도구 선택">
+            <button type="button" class="seg-btn tool-btn is-active" data-tool="pressPush">👆 누르기·밀기</button>
+            <button type="button" class="seg-btn tool-btn" data-tool="pinch">🤏 꼬집기</button>
+            <button type="button" class="seg-btn tool-btn" data-tool="smooth">✨ 다듬기</button>
+          </div>
+        </div>
+
+        <div class="dock-divider" aria-hidden="true"></div>
+
+        <!-- Row 2: 4 Individually Calibrated Color Swatches -->
+        <div class="dock-row">
+          <div class="swatch-list" role="group" aria-label="색상 프리셋">
+            <button type="button" class="swatch-pill is-active" data-color="terracotta">
+              <span class="swatch-orb" style="background: radial-gradient(circle at 32% 28%, #EFC3AE, #C26B4B 72%, #8F4228);"></span>
+              <span>테라코타</span>
+            </button>
+            <button type="button" class="swatch-pill" data-color="butterCream">
+              <span class="swatch-orb" style="background: radial-gradient(circle at 32% 28%, #F8F0DC, #E4D0A7 72%, #B69766);"></span>
+              <span>버터 크림</span>
+            </button>
+            <button type="button" class="swatch-pill" data-color="matchaMochi">
+              <span class="swatch-orb" style="background: radial-gradient(circle at 32% 28%, #CFE0C2, #83A172 72%, #4D6641);"></span>
+              <span>말차 모찌</span>
+            </button>
+            <button type="button" class="swatch-pill" data-color="custard">
+              <span class="swatch-orb" style="background: radial-gradient(circle at 32% 28%, #F8E2A0, #DFB350 72%, #8D4B16);"></span>
+              <span>커스터드</span>
+            </button>
+          </div>
+        </div>
+      </nav>
+    </div>
+  </div>
+
+  <!-- Non-blocking Toast Feedback Host -->
+  <div id="toastHost" class="toast-host" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      /* =======================================================================
+         1. CORE CONSTANTS, MATERIALS & INDIVIDUALLY CALIBRATED OPTICAL PRESETS
+            Every color preset defines sRGB baseColor, warm-shifted shadowColor,
+            deep valley cavityColor, specStrength, roughness, sssStrength, rimStrength
+            so ACES Filmic tone mapping never clips bright presets to white!
+         ======================================================================= */
+      const GRID_N = 144;
+      const SIM_SCALE = 0.92;
+      const MAX_H = 2.2;
+      const SOFT_CAP = 1.55;
+
+      const MATERIALS = {
+        clay: {
+          name: '점토',
+          matType: 0.0,
+          yieldThreshold: 0.40,   // 40% threshold: permanent plastic sculpting
+          maxSlope: 0.13,         // Nonlinear slope-limiting surface tension
+          recoveryRate: 0.0,      // Permanent sculpted retention
+          edgeSoften: 0.0,
+          wobbleK: 138.0,
+          wobbleWave: 42.0,
+          wobbleDamp: 15.0,
+          elasticDent: 0.14,
+          plasticGain: 1.08,
+          cohesionStrength: 0.34,
+          grainAmount: 1.0,
+          specMult: 0.85,
+          roughnessBias: 0.10,
+          sssMult: 0.85,
+          tip: '점토: 압력 40% 이상에서 깊게 빚어지고 형태가 영구 유지됩니다.',
+        },
+        butter: {
+          name: '버터',
+          matType: 1.0,
+          yieldThreshold: 0.32,   // 32% threshold: soft creamy memory-foam feel
+          maxSlope: 0.10,         // Rounder buttery ridges
+          recoveryRate: 0.036,    // Slow relaxation over ~25–35s
+          edgeSoften: 0.10,
+          wobbleK: 82.0,
+          wobbleWave: 92.0,
+          wobbleDamp: 7.4,
+          elasticDent: 0.19,
+          plasticGain: 1.24,
+          cohesionStrength: 0.42,
+          grainAmount: 0.15,
+          specMult: 1.05,
+          roughnessBias: -0.04,
+          sssMult: 1.05,
+          tip: '버터: 압력 32%부터 부드럽게 눌리고 약 30초에 걸쳐 천천히 복원됩니다.',
+        },
+        pudding: {
+          name: '푸딩',
+          matType: 2.0,
+          yieldThreshold: 0.60,   // 60% threshold: playful bouncy wobble first
+          maxSlope: 0.09,         // Smooth gelatinous contours
+          recoveryRate: 0.44,     // Graceful rebound
+          edgeSoften: 0.72,
+          wobbleK: 52.0,
+          wobbleWave: 320.0,      // Rich elastic wave propagation
+          wobbleDamp: 1.85,       // Expressive jiggle resonance
+          elasticDent: 0.25,
+          plasticGain: 0.84,
+          cohesionStrength: 0.46,
+          grainAmount: 0.0,
+          specMult: 1.55,
+          roughnessBias: -0.22,
+          sssMult: 1.40,
+          tip: '푸딩: 60% 미만에서 탱글하게 출렁이고, 지그시 누르면 깊게 눌렸다 복원됩니다.',
+        },
+      };
+
+      // Individually calibrated optical parameters (sRGB 0..1, converted to linear in shader)
+      const COLOR_PRESETS = {
+        terracotta: {
+          name: '테라코타',
+          baseColor:   [0.77, 0.45, 0.33], // Matte warm terracotta ceramic
+          shadowColor: [0.47, 0.24, 0.17], // Roasted umber shadow
+          cavityColor: [0.29, 0.13, 0.09], // Deep sculpted valley umber
+          specStrength: 0.09,
+          roughness: 0.80,
+          sssStrength: 0.14,
+          rimStrength: 0.12,
+          caramel: 0.0,
+          dotCss: 'radial-gradient(circle at 32% 28%, #EFC3AE, #C26B4B 72%, #8F4228)',
+        },
+        butterCream: {
+          name: '버터 크림',
+          baseColor:   [0.89, 0.82, 0.68], // Rich creamy butter (calibrated below pure white!)
+          shadowColor: [0.66, 0.55, 0.39], // Warm golden-ochre shadow for clear 3D readability
+          cavityColor: [0.46, 0.36, 0.23], // Deep creamy valley AO
+          specStrength: 0.16,              // Subtle waxy satin sheen — zero harsh glare
+          roughness: 0.56,
+          sssStrength: 0.11,               // Restrained SSS so peaks NEVER clip to white
+          rimStrength: 0.09,
+          caramel: 0.0,
+          dotCss: 'radial-gradient(circle at 32% 28%, #F8F0DC, #E4D0A7 72%, #B69766)',
+        },
+        matchaMochi: {
+          name: '말차 모찌',
+          baseColor:   [0.57, 0.69, 0.50], // Soft artisanal stone-ground matcha
+          shadowColor: [0.31, 0.42, 0.26], // Deep moss shadow
+          cavityColor: [0.19, 0.28, 0.15], // Rich shadowed fold
+          specStrength: 0.13,
+          roughness: 0.62,
+          sssStrength: 0.16,
+          rimStrength: 0.11,
+          caramel: 0.0,
+          dotCss: 'radial-gradient(circle at 32% 28%, #CFE0C2, #83A172 72%, #4D6641)',
+        },
+        custard: {
+          name: '커스터드',
+          baseColor:   [0.90, 0.76, 0.43], // Soft creamy vanilla-custard body
+          shadowColor: [0.66, 0.47, 0.19], // Warm honey-amber shadow
+          cavityColor: [0.44, 0.27, 0.09], // Deep toasted honey valley
+          specStrength: 0.22,
+          roughness: 0.44,
+          sssStrength: 0.22,
+          rimStrength: 0.15,
+          caramel: 1.0,                    // Activates glossy dark-amber caramel glaze on upper dome
+          dotCss: 'radial-gradient(circle at 32% 28%, #F8E2A0, #DFB350 72%, #8D4B16)',
+        },
+      };
+
+      const SHAPES = [
+        { key: 'cushion', name: '넓은 쿠션 돔' },
+        { key: 'block',   name: '두툼 찰흙 덩어리' },
+        { key: 'pudding', name: '카라멜 푸딩' },
+      ];
+
+      const TOOLS = {
+        pressPush: { name: '누르기·밀기', tip: '👆 누르기·밀기: 지그시 누르면 깊게 패이고, 천천히 밀면 두터운 능선이 밀려납니다.' },
+        pinch:     { name: '꼬집기',      tip: '🤏 꼬집기: 임계값 이상으로 누르면 주변 살을 안쪽 위로 모아 봉우리를 세웁니다.' },
+        smooth:    { name: '다듬기',      tip: '✨ 다듬기: 거친 주름과 자국을 버터처럼 매끈하게 문질러 정리합니다.' },
+      };
+
+      /* =======================================================================
+         2. MULTI-SIGNAL PRESSURE ENGINE
+            - Dwell time ramp: 0 -> 1 over ~0.55s while holding
+            - Inverse velocity: fast swipe stays in Elastic Zone; slow drag builds pressure
+            - Touch contact area (width * height normalized) + real stylus e.pressure
+            - PC Mouse Wheel multiplier (0.6x .. 1.5x) & Shift boost
+         ======================================================================= */
+      class PressureEngine {
+        constructor() {
+          this.multiplier = 1.0;
+          this.shiftDown = false;
+          this.pointers = new Map();
+          this.displayP = 0.0;
+          this.zone = 'idle'; // 'idle' | 'elastic' | 'yield'
+        }
+
+        adjustWheel(deltaY) {
+          const step = deltaY < 0 ? 0.1 : -0.1;
+          this.multiplier = Math.round(Math.max(0.6, Math.min(1.5, this.multiplier + step)) * 10) / 10;
+          return this.multiplier;
+        }
+
+        isRealStylus(e) {
+          return e.pointerType === 'pen' && typeof e.pressure === 'number' && e.pressure > 0 && Math.abs(e.pressure - 0.5) > 0.002;
+        }
+
+        down(e, simU, simV, cssX, cssY) {
+          const realPen = this.isRealStylus(e);
+          const isTouch = e.pointerType === 'touch';
+          const area = Math.max(1, (e.width || 24) * (e.height || 24));
+
+          const p = {
+            id: e.pointerId,
+            simU,
+            simV,
+            prevSimU: simU,
+            prevSimV: simV,
+            cssX,
+            cssY,
+            holdTime: 0.0,
+            speedSmooth: 0.0,
+            frameMoveDist: 0.0,
+            dirX: 0.0,
+            dirY: 0.0,
+            isPen: realPen,
+            hwPressure: realPen ? e.pressure : 0.0,
+            isTouch,
+            baseArea: area,
+            currArea: area,
+            pressure: realPen ? Math.max(0.12, e.pressure) : 0.12,
+            inYield: false,
+            justCrossedYield: false,
+          };
+
+          this.pointers.set(e.pointerId, p);
+          return p;
+        }
+
+        move(e, simU, simV, cssX, cssY) {
+          const p = this.pointers.get(e.pointerId);
+          if (!p) return null;
+
+          const dx = simU - p.simU;
+          const dy = simV - p.simV;
+          const dist = Math.hypot(dx, dy);
+
+          p.prevSimU = p.simU;
+          p.prevSimV = p.simV;
+          p.simU = simU;
+          p.simV = simV;
+          p.cssX = cssX;
+          p.cssY = cssY;
+          p.frameMoveDist += dist;
+
+          if (dist > 0.00035) {
+            const nx = dx / dist;
+            const ny = dy / dist;
+            p.dirX = p.dirX * 0.4 + nx * 0.6;
+            p.dirY = p.dirY * 0.4 + ny * 0.6;
+            const len = Math.hypot(p.dirX, p.dirY);
+            if (len > 1e-4) {
+              p.dirX /= len;
+              p.dirY /= len;
+            }
+          }
+
+          if (this.isRealStylus(e)) {
+            p.isPen = true;
+            p.hwPressure = e.pressure;
+          }
+
+          if (p.isTouch) {
+            const area = Math.max(1, (e.width || 24) * (e.height || 24));
+            p.currArea = area;
+            if (area < p.baseArea) {
+              p.baseArea = p.baseArea * 0.86 + area * 0.14;
+            }
+          }
+          return p;
+        }
+
+        up(pointerId) {
+          this.pointers.delete(pointerId);
+        }
+
+        update(dt, effThreshold) {
+          let maxP = 0.0;
+
+          this.pointers.forEach((p) => {
+            p.holdTime += dt;
+
+            const instSpeed = p.frameMoveDist / Math.max(dt, 0.008);
+            p.speedSmooth += (instSpeed - p.speedSmooth) * Math.min(1.0, dt * 13.0);
+
+            // (a) Dwell time ramp: smooth 0.12 -> 1.0 over ~0.55s
+            const dwellNorm = Math.min(1.0, p.holdTime / 0.55);
+            const dwellP = 0.12 + 0.88 * (1.0 - Math.pow(1.0 - dwellNorm, 2.2));
+
+            // (b) Movement speed inverse: fast swipe stays below yield threshold
+            const speedT = Math.max(0.0, Math.min(1.0, (p.speedSmooth - 0.14) / 0.88));
+            const speedFactor = 1.06 - speedT * 0.78; // 1.06 (slow/still) -> 0.28 (fast swipe)
+
+            // (c) Touch contact area boost
+            let areaBoost = 0.0;
+            if (p.isTouch && p.baseArea > 1) {
+              const ratio = p.currArea / p.baseArea;
+              areaBoost = Math.max(0.0, Math.min(0.32, (ratio - 1.05) * 0.50));
+            }
+
+            let rawP = p.isPen
+              ? (p.hwPressure * 0.82 + dwellP * 0.18)
+              : (dwellP * speedFactor + areaBoost);
+
+            // (d) PC Wheel multiplier + Shift boost
+            rawP *= this.multiplier;
+            if (this.shiftDown) {
+              rawP = Math.max(rawP, 0.90);
+            }
+
+            const targetP = Math.max(0.0, Math.min(1.0, rawP));
+            const rate = targetP < p.pressure ? 16.0 : 12.0;
+            p.pressure += (targetP - p.pressure) * Math.min(1.0, dt * rate);
+
+            const wasYield = p.inYield;
+            p.inYield = p.pressure >= effThreshold;
+            p.justCrossedYield = !wasYield && p.inYield;
+
+            if (p.pressure > maxP) maxP = p.pressure;
+          });
+
+          if (this.pointers.size === 0) {
+            this.displayP += (0.0 - this.displayP) * Math.min(1.0, dt * 16.0);
+            if (this.displayP < 0.004) this.displayP = 0.0;
+            this.zone = 'idle';
+          } else {
+            this.displayP = maxP;
+            this.zone = maxP >= effThreshold ? 'yield' : 'elastic';
+          }
+
+          return { maxP: this.displayP, zone: this.zone };
+        }
+
+        clearFrameDistances() {
+          this.pointers.forEach((p) => {
+            p.frameMoveDist = 0.0;
+          });
+        }
+      }
+
+      /* =======================================================================
+         3. 144x144 FLOAT32 TWO-LAYER COHESIVE SCULPTING ENGINE
+            Upgrades over v2:
+            - 16-bit Height Packing (u_heightTex: R=hi, G=lo, B=AO, A=stress)
+            - Dedicated Smooth Normal Texture (u_normalTex: R=nx, G=ny, B=nz, A=hProxy)
+            - Soft Cap Lateral Overflow (SOFT_CAP=1.55, MAX_H=2.2): excess mass flows
+              organically sideways into 8 neighbors instead of clipping flat!
+            - Nonlinear Slope-Limiting Surface Tension: rounds only cliffs exceeding
+              material maxSlope while preserving crisp sculpted details.
+         ======================================================================= */
+      class ReliefClaySimulation {
+        constructor(size = GRID_N) {
+          this.N = size;
+          const total = size * size;
+
+          this.baseH = new Float32Array(total);
+          this.tempH = new Float32Array(total);
+          this.targetRestH = new Float32Array(total);
+          this.wobble = new Float32Array(total);
+          this.wobbleVel = new Float32Array(total);
+          this.totalH = new Float32Array(total);
+
+          // Dual RGBA/UNSIGNED_BYTE textures for WebGL1
+          this.heightTexData = new Uint8Array(total * 4); // NEAREST: R=hi16, G=lo16, B=AO, A=stress
+          this.normalTexData = new Uint8Array(total * 4); // LINEAR:  R=nx,   G=ny,   B=nz, A=h8Proxy
+
+          this.material = MATERIALS.clay;
+          this.shapeIndex = 0;
+          this.isMorphing = false;
+          this.settleTimer = 0.0;
+          this.isSettled = false;
+
+          this.buildShapeTarget(SHAPES[0].key);
+          this.baseH.set(this.targetRestH);
+          this.composeAndPack();
+        }
+
+        /**
+         * Builds centered inviting clay mass (~68% of sim square, peak ~1.36 below SOFT_CAP=1.55).
+         */
+        buildShapeTarget(shapeKey) {
+          const N = this.N;
+          const dst = this.targetRestH;
+
+          for (let y = 0; y < N; y++) {
+            const dy = y / (N - 1) - 0.5;
+            const row = y * N;
+            for (let x = 0; x < N; x++) {
+              const dx = x / (N - 1) - 0.5;
+              let h = 0.0;
+
+              if (shapeKey === 'cushion') {
+                // 1) 넓은 쿠션 돔: generous diameter ~68% (radius 0.355), thick inviting profile
+                const r = Math.hypot(dx, dy) / 0.355;
+                if (r < 1.0) {
+                  const wall = Math.pow(1.0 - r * r, 0.37);
+                  const crown = 0.88 + 0.12 * Math.cos(r * Math.PI * 0.5);
+                  h = 1.36 * wall * crown;
+                }
+              } else if (shapeKey === 'block') {
+                // 2) 두툼 찰흙 덩어리: organic rounded sculpting pillow slab
+                const nx = dx / 0.365;
+                const ny = dy / 0.322;
+                const ang = Math.atan2(dy, dx);
+                const organic = 1.0 + 0.016 * Math.sin(ang * 3.0 + 0.6) + 0.010 * Math.cos(ang * 5.0 - 0.5);
+                const d = Math.pow(Math.pow(Math.abs(nx), 4.2) + Math.pow(Math.abs(ny), 4.2), 1.0 / 4.2) / organic;
+                if (d < 1.0) {
+                  const bevel = Math.pow(1.0 - Math.pow(d, 2.5), 0.36);
+                  const pillow = 0.90 + 0.10 * Math.cos(d * Math.PI * 0.5);
+                  h = 1.32 * bevel * pillow;
+                }
+              } else if (shapeKey === 'pudding') {
+                // 3) 카라멜 푸딩: classic fluted tall pudding crown
+                const dist = Math.hypot(dx, dy);
+                const ang = Math.atan2(dy, dx);
+                const flute = Math.cos(ang * 10.0);
+                const rad = 0.348 * (1.0 + 0.042 * flute);
+                const u = dist / rad;
+                if (u < 1.0) {
+                  const skirt = Math.pow(1.0 - Math.pow(u, 2.85), 0.38);
+                  const rib = 1.0 + 0.028 * flute * Math.pow(u, 1.6) * (1.0 - u * 0.28);
+                  h = 1.40 * skirt * rib;
+                }
+              }
+
+              dst[row + x] = h;
+            }
+          }
+        }
+
+        wake() {
+          this.settleTimer = 0.0;
+          this.isSettled = false;
+        }
+
+        setMaterial(key) {
+          if (!MATERIALS[key]) return;
+          this.material = MATERIALS[key];
+          if (key === 'pudding') {
+            this.injectJiggleWave(0.75);
+          }
+          this.wake();
+        }
+
+        cycleShape() {
+          this.shapeIndex = (this.shapeIndex + 1) % SHAPES.length;
+          const shape = SHAPES[this.shapeIndex];
+          this.buildShapeTarget(shape.key);
+          this.triggerMorph();
+          return shape;
+        }
+
+        triggerMorph() {
+          this.isMorphing = true;
+          this.injectJiggleWave(this.material.matType > 1.5 ? 0.80 : 0.22);
+          this.wake();
+        }
+
+        injectJiggleWave(strength) {
+          const N = this.N;
+          for (let y = 1; y < N - 1; y++) {
+            const dy = y / (N - 1) - 0.5;
+            const row = y * N;
+            for (let x = 1; x < N - 1; x++) {
+              const dx = x / (N - 1) - 0.5;
+              const i = row + x;
+              if (this.baseH[i] < 0.05 && this.targetRestH[i] < 0.05) continue;
+              const r = Math.hypot(dx, dy) / 0.355;
+              this.wobbleVel[i] += Math.cos(Math.min(1.5, r) * Math.PI) * strength * 1.6;
+            }
+          }
+        }
+
+        /**
+         * Initial reversible elastic pat on touch down (zero permanent scar).
+         */
+        applyElasticTap(simU, simV, initialP) {
+          this.wake();
+          const N = this.N;
+          const cx = simU * (N - 1);
+          const cy = simV * (N - 1);
+          const R = 17.5;
+          const minX = Math.max(2, Math.floor(cx - R * 1.6));
+          const maxX = Math.min(N - 3, Math.ceil(cx + R * 1.6));
+          const minY = Math.max(2, Math.floor(cy - R * 1.6));
+          const maxY = Math.min(N - 3, Math.ceil(cy + R * 1.6));
+
+          const kick = (0.85 + initialP * 1.15) * (this.material.matType > 1.5 ? 2.3 : 1.0);
+
+          for (let y = minY; y <= maxY; y++) {
+            const dy = y - cy;
+            const row = y * N;
+            for (let x = minX; x <= maxX; x++) {
+              const dx = x - cx;
+              const r = Math.hypot(dx, dy) / R;
+              if (r >= 1.6) continue;
+              const i = row + x;
+              if (this.baseH[i] < 0.05) continue;
+
+              const core = Math.exp(-r * r * 2.4);
+              const collar = Math.exp(-Math.pow((r - 1.05) / 0.38, 2)) * 0.42;
+              this.wobbleVel[i] += (-core + collar) * kick;
+            }
+          }
+        }
+
+        /**
+         * Reversible elastic surface depression + lateral swipe wobble.
+         */
+        applyElasticPush(p, dt, toolKey) {
+          this.wake();
+          const N = this.N;
+          const cx = p.simU * (N - 1);
+          const cy = p.simV * (N - 1);
+          const m = this.material;
+
+          const R = 17.0 + p.pressure * 4.5;
+          const ROuter = R * 1.75;
+          const minX = Math.max(2, Math.floor(cx - ROuter));
+          const maxX = Math.min(N - 3, Math.ceil(cx + ROuter));
+          const minY = Math.max(2, Math.floor(cy - ROuter));
+          const maxY = Math.min(N - 3, Math.ceil(cy + ROuter));
+
+          const sign = toolKey === 'pinch' ? 0.65 : -1.0;
+          const targetDepth = m.elasticDent * (0.24 + p.pressure * 0.96) * sign;
+          const pull = Math.min(1.0, dt * 16.0);
+          const swipeKick = Math.min(2.4, p.speedSmooth * (m.matType > 1.5 ? 2.6 : 0.78));
+
+          for (let y = minY; y <= maxY; y++) {
+            const dy = y - cy;
+            const row = y * N;
+            for (let x = minX; x <= maxX; x++) {
+              const dx = x - cx;
+              const r = Math.hypot(dx, dy) / R;
+              if (r >= 1.75) continue;
+
+              const i = row + x;
+              const h = this.baseH[i];
+              if (h < 0.05) continue;
+
+              const hMask = Math.min(1.0, (h - 0.05) / 0.25);
+              const bell = Math.exp(-r * r * 2.1);
+              const rim = Math.exp(-Math.pow((r - 1.15) / 0.42, 2)) * 0.26;
+              const desired = (bell - rim) * targetDepth * hMask;
+              this.wobble[i] += (desired - this.wobble[i]) * pull * 0.65;
+
+              if (p.frameMoveDist > 0.0004 && r < 1.35) {
+                const align = (dx / R) * p.dirX + (dy / R) * p.dirY;
+                this.wobbleVel[i] += align * (1.0 - r / 1.35) * swipeKick * hMask * dt * 28.0;
+              }
+            }
+          }
+        }
+
+        /**
+         * Dispatches elastic feedback + plastic sculpting strictly gated by Yield Threshold.
+         */
+        applyPointerSculpt(p, dt, toolKey, mult) {
+          this.applyElasticPush(p, dt, toolKey);
+
+          const m = this.material;
+          const effThreshold = toolKey === 'smooth' ? m.yieldThreshold * 0.42 : m.yieldThreshold;
+          if (p.pressure < effThreshold) {
+            return; // Below yield threshold -> purely elastic response!
+          }
+
+          this.isMorphing = false;
+          const excess = Math.max(0.0, Math.min(1.0, (p.pressure - effThreshold) / Math.max(0.05, 1.0 - effThreshold)));
+          const yieldCurve = excess * (0.45 + 0.55 * excess);
+          const brushScale = 0.90 + (mult - 0.6) * 0.24;
+
+          if (toolKey === 'pressPush') {
+            this.sculptPressAndPush(p, dt, yieldCurve, brushScale);
+          } else if (toolKey === 'pinch') {
+            this.sculptPinch(p, dt, yieldCurve, brushScale);
+          } else if (toolKey === 'smooth') {
+            this.sculptSmooth(p, dt, yieldCurve, brushScale);
+          }
+        }
+
+        /**
+         * Tool 1: 👆 누르기·밀기 — Broad mass-conserving thumbpress & directional cohesive wave.
+         * Followed immediately by Soft Cap lateral overflow + nonlinear slope-limiting pass.
+         */
+        sculptPressAndPush(p, dt, yieldCurve, brushScale) {
+          const N = this.N;
+          const m = this.material;
+          const baseH = this.baseH;
+          const dist = p.frameMoveDist;
+          const isDragging = dist > 0.00055;
+
+          const subSteps = isDragging ? Math.max(1, Math.min(8, Math.ceil(dist * 64))) : 1;
+          const stepDist = dist / subSteps;
+
+          const R = (16.5 + yieldCurve * 4.2) * brushScale;
+          const ROuter = R * 2.15;
+
+          for (let s = 1; s <= subSteps; s++) {
+            const t = s / subSteps;
+            const cx = (isDragging ? (p.prevSimU + (p.simU - p.prevSimU) * t) : p.simU) * (N - 1);
+            const cy = (isDragging ? (p.prevSimV + (p.simV - p.prevSimV) * t) : p.simV) * (N - 1);
+
+            const minX = Math.max(2, Math.floor(cx - ROuter));
+            const maxX = Math.min(N - 3, Math.ceil(cx + ROuter));
+            const minY = Math.max(2, Math.floor(cy - ROuter));
+            const maxY = Math.min(N - 3, Math.ceil(cy + ROuter));
+
+            const moveBlend = isDragging ? Math.min(1.0, stepDist * 48.0) : 0.0;
+            const pressAmt = isDragging
+              ? Math.min(0.24, (0.032 + stepDist * 10.6) * yieldCurve * m.plasticGain)
+              : dt * 1.16 * yieldCurve * m.plasticGain;
+
+            let totalDisplaced = 0.0;
+            let depositWeightSum = 0.0;
+
+            for (let y = minY; y <= maxY; y++) {
+              const dy = y - cy;
+              const row = y * N;
+              for (let x = minX; x <= maxX; x++) {
+                const dx = x - cx;
+                const r = Math.hypot(dx, dy) / R;
+                if (r >= 2.15) continue;
+
+                const i = row + x;
+                const h = baseH[i];
+                const ox = dx / R;
+                const oy = dy / R;
+                const align = ox * p.dirX + oy * p.dirY;
+                const side = Math.abs(ox * -p.dirY + oy * p.dirX);
+
+                if (r < 1.12 && h > 0.08) {
+                  const wCore = Math.exp(-r * r * 2.25) * (1.0 - Math.pow(r / 1.12, 4.0));
+                  const dirBias = isDragging ? Math.max(0.25, 0.80 - align * 0.45 * moveBlend) : 1.0;
+                  const remove = Math.min((h - 0.08) * 0.34, pressAmt * wCore * dirBias * Math.min(1.0, h * 0.92));
+                  if (remove > 0) {
+                    baseH[i] = h - remove;
+                    totalDisplaced += remove;
+                  }
+                }
+
+                let wRim = 0.0;
+                if (r > 0.76 && r < 2.12) {
+                  const ringT = (r - 1.36) / 0.48;
+                  wRim = Math.exp(-ringT * ringT);
+                }
+                const ahead = Math.exp(-Math.pow((align - 0.98) / 0.66, 2)) * Math.exp(-Math.pow(side / 1.05, 2));
+                const wDep = (wRim * (1.0 - 0.62 * moveBlend) + ahead * (1.28 * moveBlend)) * (h > 0.04 ? 1.0 : 0.34);
+                if (wDep > 0.002) {
+                  depositWeightSum += wDep;
+                }
+              }
+            }
+
+            if (totalDisplaced > 1e-6 && depositWeightSum > 1e-6) {
+              const scale = totalDisplaced / depositWeightSum;
+              for (let y = minY; y <= maxY; y++) {
+                const dy = y - cy;
+                const row = y * N;
+                for (let x = minX; x <= maxX; x++) {
+                  const dx = x - cx;
+                  const r = Math.hypot(dx, dy) / R;
+                  if (r >= 2.15) continue;
+
+                  const i = row + x;
+                  const h = baseH[i];
+                  const ox = dx / R;
+                  const oy = dy / R;
+                  const align = ox * p.dirX + oy * p.dirY;
+                  const side = Math.abs(ox * -p.dirY + oy * p.dirX);
+
+                  let wRim = 0.0;
+                  if (r > 0.76 && r < 2.12) {
+                    const ringT = (r - 1.36) / 0.48;
+                    wRim = Math.exp(-ringT * ringT);
+                  }
+                  const ahead = Math.exp(-Math.pow((align - 0.98) / 0.66, 2)) * Math.exp(-Math.pow(side / 1.05, 2));
+                  const wDep = (wRim * (1.0 - 0.62 * moveBlend) + ahead * (1.28 * moveBlend)) * (h > 0.04 ? 1.0 : 0.34);
+                  if (wDep > 0.002) {
+                    // Allow temporary bulge above SOFT_CAP; lateral overflow distributes it organically!
+                    baseH[i] = Math.min(MAX_H - 0.05, h + scale * wDep);
+                  }
+                }
+              }
+            }
+
+            // Soft Cap lateral overflow + nonlinear slope limiter + gentle cohesion
+            this.softCapOverflowPass(cx, cy, ROuter + 6, 3);
+            this.slopeLimitPass(cx, cy, ROuter + 4, m.maxSlope, 2);
+            this.cohesiveTensionPass(cx, cy, ROuter * 0.88, m.cohesionStrength * 0.44, 1);
+          }
+        }
+
+        /**
+         * Tool 2: 🤏 꼬집기 — Gathers surrounding clay inward into a plump rounded peak.
+         * Uses Soft Cap lateral overflow so piling never clips into a flat plateau.
+         */
+        sculptPinch(p, dt, yieldCurve, brushScale) {
+          const N = this.N;
+          const m = this.material;
+          const baseH = this.baseH;
+          const cx = p.simU * (N - 1);
+          const cy = p.simV * (N - 1);
+
+          const R = (16.5 + yieldCurve * 3.0) * brushScale;
+          const ROuter = R * 2.12;
+          const minX = Math.max(2, Math.floor(cx - ROuter));
+          const maxX = Math.min(N - 3, Math.ceil(cx + ROuter));
+          const minY = Math.max(2, Math.floor(cy - ROuter));
+          const maxY = Math.min(N - 3, Math.ceil(cy + ROuter));
+
+          const gatherAmt = dt * 1.15 * yieldCurve * m.plasticGain;
+          let totalGathered = 0.0;
+          let peakSum = 0.0;
+
+          for (let y = minY; y <= maxY; y++) {
+            const dy = y - cy;
+            const row = y * N;
+            for (let x = minX; x <= maxX; x++) {
+              const dx = x - cx;
+              const r = Math.hypot(dx, dy) / R;
+              if (r >= 2.12) continue;
+
+              const i = row + x;
+              const h = baseH[i];
+
+              if (r > 0.68 && r < 2.10 && h > 0.08) {
+                const collarT = (r - 1.34) / 0.46;
+                const wGather = Math.exp(-collarT * collarT);
+                const take = Math.min((h - 0.07) * 0.30, gatherAmt * wGather);
+                if (take > 0) {
+                  baseH[i] = h - take;
+                  totalGathered += take;
+                }
+              }
+
+              if (r < 0.98) {
+                peakSum += Math.exp(-r * r * 2.35);
+              }
+            }
+          }
+
+          if (totalGathered > 1e-6 && peakSum > 1e-6) {
+            const scale = totalGathered / peakSum;
+            for (let y = minY; y <= maxY; y++) {
+              const dy = y - cy;
+              const row = y * N;
+              for (let x = minX; x <= maxX; x++) {
+                const dx = x - cx;
+                const r = Math.hypot(dx, dy) / R;
+                if (r >= 0.98) continue;
+
+                const i = row + x;
+                baseH[i] = Math.min(MAX_H - 0.05, baseH[i] + scale * Math.exp(-r * r * 2.35));
+              }
+            }
+          }
+
+          this.softCapOverflowPass(cx, cy, ROuter + 6, 3);
+          this.slopeLimitPass(cx, cy, ROuter + 4, m.maxSlope, 2);
+          this.cohesiveTensionPass(cx, cy, ROuter * 0.85, 0.34, 1);
+        }
+
+        /**
+         * Tool 3: ✨ 다듬기 — Smooths creases & bumps while conserving volume.
+         */
+        sculptSmooth(p, dt, yieldCurve, brushScale) {
+          const N = this.N;
+          const cx = p.simU * (N - 1);
+          const cy = p.simV * (N - 1);
+          const radius = (20.0 + yieldCurve * 5.2) * brushScale;
+          const strength = Math.min(0.62, dt * 16.0 * (0.42 + yieldCurve * 0.85));
+          this.cohesiveTensionPass(cx, cy, radius, strength, 2);
+        }
+
+        /**
+         * UPGRADE 3: Soft Cap Lateral Overflow (SOFT_CAP = 1.55, MAX_H = 2.2)
+         * Instead of hard-clipping flat when mass piles up, excess height above SOFT_CAP
+         * smoothly flows outward into the 8 neighboring cells (mass-conserving lateral spread).
+         */
+        softCapOverflowPass(cx, cy, radius, iterations = 2) {
+          const N = this.N;
+          const baseH = this.baseH;
+          const tempH = this.tempH;
+
+          const minX = Math.max(2, Math.floor(cx - radius));
+          const maxX = Math.min(N - 3, Math.ceil(cx + radius));
+          const minY = Math.max(2, Math.floor(cy - radius));
+          const maxY = Math.min(N - 3, Math.ceil(cy + radius));
+
+          const offsets = [
+            -1, 1, -N, N,
+            -N - 1, -N + 1, N - 1, N + 1,
+          ];
+          const baseWeights = [1.0, 1.0, 1.0, 1.0, 0.5, 0.5, 0.5, 0.5];
+
+          for (let it = 0; it < iterations; it++) {
+            let hadOverflow = false;
+            // Copy local working patch
+            for (let y = minY - 1; y <= maxY + 1; y++) {
+              const row = y * N;
+              for (let x = minX - 1; x <= maxX + 1; x++) {
+                tempH[row + x] = baseH[row + x];
+              }
+            }
+
+            for (let y = minY; y <= maxY; y++) {
+              const row = y * N;
+              for (let x = minX; x <= maxX; x++) {
+                const i = row + x;
+                const h = baseH[i];
+                if (h <= SOFT_CAP) continue;
+
+                hadOverflow = true;
+                const excess = h - SOFT_CAP;
+                // Smoothly shed excess laterally; stronger flow the higher it rises above SOFT_CAP
+                const flowRatio = Math.min(0.62, 0.34 + excess * 0.35);
+                const outAmount = excess * flowRatio;
+
+                // Weight outflow slightly toward lower neighbors for natural dough spreading
+                let wSum = 0.0;
+                const wArr = [0, 0, 0, 0, 0, 0, 0, 0];
+                for (let k = 0; k < 8; k++) {
+                  const nh = baseH[i + offsets[k]];
+                  const downhill = Math.max(0.18, 0.55 + (h - nh) * 0.9);
+                  const w = baseWeights[k] * downhill;
+                  wArr[k] = w;
+                  wSum += w;
+                }
+
+                if (wSum > 1e-5) {
+                  tempH[i] -= outAmount;
+                  const invW = outAmount / wSum;
+                  for (let k = 0; k < 8; k++) {
+                    const ni = i + offsets[k];
+                    tempH[ni] = Math.min(MAX_H - 0.02, tempH[ni] + wArr[k] * invW);
+                  }
+                }
+              }
+            }
+
+            if (!hadOverflow) break;
+            for (let y = minY - 1; y <= maxY + 1; y++) {
+              const row = y * N;
+              for (let x = minX - 1; x <= maxX + 1; x++) {
+                baseH[row + x] = Math.max(0.0, Math.min(MAX_H - 0.02, tempH[row + x]));
+              }
+            }
+          }
+        }
+
+        /**
+         * UPGRADE 4: Nonlinear Slope-Limiting Surface Tension
+         * Strictly mass-conserving pairwise exchange that ONLY activates where
+         * |baseH[i] - baseH[neighbor]| > maxSlope. Keeps gentle sculpted details crisp
+         * while eliminating jagged grid cliffs under heavy piling!
+         */
+        slopeLimitPass(cx, cy, radius, maxSlope, iterations = 2) {
+          const N = this.N;
+          const baseH = this.baseH;
+          const minX = Math.max(2, Math.floor(cx - radius));
+          const maxX = Math.min(N - 3, Math.ceil(cx + radius));
+          const minY = Math.max(2, Math.floor(cy - radius));
+          const maxY = Math.min(N - 3, Math.ceil(cy + radius));
+
+          const diagSlope = maxSlope * 1.414;
+          const relax = 0.28;
+
+          for (let it = 0; it < iterations; it++) {
+            for (let y = minY; y <= maxY; y++) {
+              const row = y * N;
+              for (let x = minX; x <= maxX; x++) {
+                const i = row + x;
+
+                // Check 4 forward neighbors (right, down, down-right, down-left) to cover all pairs once
+                // 1) Right
+                {
+                  const j = i + 1;
+                  const hA = baseH[i];
+                  const hB = baseH[j];
+                  if (hA > 0.03 || hB > 0.03) {
+                    // Allow a slightly steeper rounded meniscus at the outer base rim
+                    const lim = (hA < 0.14 || hB < 0.14) ? maxSlope * 1.85 : maxSlope;
+                    const diff = hA - hB;
+                    const ad = Math.abs(diff);
+                    if (ad > lim) {
+                      const transfer = Math.sign(diff) * (ad - lim) * relax;
+                      baseH[i] = hA - transfer;
+                      baseH[j] = hB + transfer;
+                    }
+                  }
+                }
+                // 2) Down
+                {
+                  const j = i + N;
+                  const hA = baseH[i];
+                  const hB = baseH[j];
+                  if (hA > 0.03 || hB > 0.03) {
+                    const lim = (hA < 0.14 || hB < 0.14) ? maxSlope * 1.85 : maxSlope;
+                    const diff = hA - hB;
+                    const ad = Math.abs(diff);
+                    if (ad > lim) {
+                      const transfer = Math.sign(diff) * (ad - lim) * relax;
+                      baseH[i] = hA - transfer;
+                      baseH[j] = hB + transfer;
+                    }
+                  }
+                }
+                // 3) Down-Right
+                {
+                  const j = i + N + 1;
+                  const hA = baseH[i];
+                  const hB = baseH[j];
+                  if (hA > 0.03 || hB > 0.03) {
+                    const lim = (hA < 0.14 || hB < 0.14) ? diagSlope * 1.85 : diagSlope;
+                    const diff = hA - hB;
+                    const ad = Math.abs(diff);
+                    if (ad > lim) {
+                      const transfer = Math.sign(diff) * (ad - lim) * (relax * 0.72);
+                      baseH[i] = hA - transfer;
+                      baseH[j] = hB + transfer;
+                    }
+                  }
+                }
+                // 4) Down-Left
+                {
+                  const j = i + N - 1;
+                  const hA = baseH[i];
+                  const hB = baseH[j];
+                  if (hA > 0.03 || hB > 0.03) {
+                    const lim = (hA < 0.14 || hB < 0.14) ? diagSlope * 1.85 : diagSlope;
+                    const diff = hA - hB;
+                    const ad = Math.abs(diff);
+                    if (ad > lim) {
+                      const transfer = Math.sign(diff) * (ad - lim) * (relax * 0.72);
+                      baseH[i] = hA - transfer;
+                      baseH[j] = hB + transfer;
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+
+        /**
+         * Localized volume-conserving cohesive smoothing.
+         */
+        cohesiveTensionPass(cx, cy, radius, strength, passes = 1) {
+          if (strength <= 0.002) return;
+          const N = this.N;
+          const baseH = this.baseH;
+          const tempH = this.tempH;
+
+          const minX = Math.max(2, Math.floor(cx - radius));
+          const maxX = Math.min(N - 3, Math.ceil(cx + radius));
+          const minY = Math.max(2, Math.floor(cy - radius));
+          const maxY = Math.min(N - 3, Math.ceil(cy + radius));
+
+          for (let pass = 0; pass < passes; pass++) {
+            let massBefore = 0.0;
+            let massAfter = 0.0;
+            let wetWeightSum = 0.0;
+
+            for (let y = minY; y <= maxY; y++) {
+              const dy = y - cy;
+              const row = y * N;
+              for (let x = minX; x <= maxX; x++) {
+                const dx = x - cx;
+                const r = Math.hypot(dx, dy) / radius;
+                const i = row + x;
+                const h = baseH[i];
+
+                if (r >= 1.0) {
+                  tempH[i] = h;
+                  continue;
+                }
+
+                const wMask = (1.0 - r * r) * (1.0 - r * r);
+                const w = wMask * strength;
+                const avg = (
+                  baseH[i - 1] + baseH[i + 1] + baseH[i - N] + baseH[i + N] +
+                  0.5 * (baseH[i - N - 1] + baseH[i - N + 1] + baseH[i + N - 1] + baseH[i + N + 1])
+                ) / 6.0;
+
+                const nh = h + (avg - h) * w;
+                tempH[i] = nh;
+                massBefore += h;
+                massAfter += nh;
+                if (nh > 0.06) wetWeightSum += wMask;
+              }
+            }
+
+            const corr = wetWeightSum > 1e-5 ? (massBefore - massAfter) / wetWeightSum : 0.0;
+            for (let y = minY; y <= maxY; y++) {
+              const dy = y - cy;
+              const row = y * N;
+              for (let x = minX; x <= maxX; x++) {
+                const dx = x - cx;
+                const r = Math.hypot(dx, dy) / radius;
+                if (r >= 1.0) continue;
+
+                const i = row + x;
+                let nh = tempH[i];
+                if (nh > 0.06) {
+                  const wMask = (1.0 - r * r) * (1.0 - r * r);
+                  nh = Math.max(0.0, Math.min(MAX_H - 0.02, nh + corr * wMask));
+                }
+                baseH[i] = nh;
+              }
+            }
+          }
+        }
+
+        step(rawDt, hasActivePointer) {
+          const dt = Math.min(rawDt, 0.020);
+          const N = this.N;
+          const m = this.material;
+
+          const baseH = this.baseH;
+          const tempH = this.tempH;
+          const targetRestH = this.targetRestH;
+          const wobble = this.wobble;
+          const wobbleVel = this.wobbleVel;
+
+          let maxActivity = 0.0;
+
+          // 1) Smooth Shape Morph / Reset
+          if (this.isMorphing) {
+            const alpha = 1.0 - Math.exp(-dt * 9.0);
+            let maxDiff = 0.0;
+            for (let i = 0; i < N * N; i++) {
+              const d = targetRestH[i] - baseH[i];
+              baseH[i] += d * alpha;
+              const ad = Math.abs(d);
+              if (ad > maxDiff) maxDiff = ad;
+            }
+            maxActivity = Math.max(maxActivity, maxDiff * 4.5);
+            if (maxDiff < 0.0022) {
+              baseH.set(targetRestH);
+              this.isMorphing = false;
+            }
+          } else if (m.recoveryRate > 0.0 || m.edgeSoften > 0.0) {
+            // 2) Viscoelastic Recovery (Butter ~25-35s, Pudding ~6s, Clay permanent)
+            const relaxAlpha = 1.0 - Math.exp(-m.recoveryRate * dt);
+            const softenAlpha = Math.min(0.18, m.edgeSoften * dt);
+            let maxDelta = 0.0;
+
+            for (let y = 1; y < N - 1; y++) {
+              const row = y * N;
+              for (let x = 1; x < N - 1; x++) {
+                const i = row + x;
+                const h = baseH[i];
+                const avg = 0.25 * (baseH[i - 1] + baseH[i + 1] + baseH[i - N] + baseH[i + N]);
+                let nh = h + (avg - h) * softenAlpha;
+                nh += (targetRestH[i] - nh) * relaxAlpha;
+                tempH[i] = nh;
+                const ad = Math.abs(nh - h);
+                if (ad > maxDelta) maxDelta = ad;
+              }
+            }
+            for (let y = 1; y < N - 1; y++) {
+              const row = y * N;
+              for (let x = 1; x < N - 1; x++) {
+                baseH[row + x] = tempH[row + x];
+              }
+            }
+            if (maxDelta > 0.000035) {
+              maxActivity = Math.max(maxActivity, maxDelta * 190.0);
+            }
+          }
+
+          // 3) Gentle global Soft Cap settling if any peaks remain above SOFT_CAP
+          let peakAboveSoft = 0.0;
+          for (let i = 0; i < N * N; i++) {
+            if (baseH[i] > SOFT_CAP + 0.025) {
+              peakAboveSoft = Math.max(peakAboveSoft, baseH[i] - SOFT_CAP);
+            }
+          }
+          if (peakAboveSoft > 0.025) {
+            this.softCapOverflowPass(N * 0.5, N * 0.5, N * 0.46, 1);
+            maxActivity = Math.max(maxActivity, peakAboveSoft * 0.35);
+          }
+
+          // 4) 2D Coupled Elastic Wave Equation (2 substeps for crisp Pudding jiggle)
+          const subDt = dt * 0.5;
+          const kSpring = m.wobbleK;
+          const kWave = m.wobbleWave;
+          const damp = Math.exp(-m.wobbleDamp * subDt);
+
+          for (let sub = 0; sub < 2; sub++) {
+            for (let y = 1; y < N - 1; y++) {
+              const row = y * N;
+              for (let x = 1; x < N - 1; x++) {
+                const i = row + x;
+                const h = baseH[i];
+                if (h < 0.03) {
+                  wobble[i] = 0.0;
+                  wobbleVel[i] = 0.0;
+                  continue;
+                }
+                const eC = wobble[i];
+                const lap = 0.25 * (wobble[i - 1] + wobble[i + 1] + wobble[i - N] + wobble[i + N]) - eC;
+                const mask = Math.min(1.0, (h - 0.03) / 0.24);
+                const acc = -kSpring * eC + kWave * lap * mask;
+                let nv = (wobbleVel[i] + acc * subDt) * damp;
+                nv = Math.max(-3.0, Math.min(3.0, nv));
+                wobbleVel[i] = nv;
+              }
+            }
+
+            for (let y = 1; y < N - 1; y++) {
+              const row = y * N;
+              for (let x = 1; x < N - 1; x++) {
+                const i = row + x;
+                if (baseH[i] < 0.03) continue;
+                const ne = Math.max(-0.48, Math.min(0.48, wobble[i] + wobbleVel[i] * subDt));
+                wobble[i] = ne;
+                const eEnergy = Math.abs(ne) + Math.abs(wobbleVel[i]) * 0.16;
+                if (eEnergy > maxActivity) maxActivity = eEnergy;
+              }
+            }
+          }
+
+          this.composeAndPack();
+
+          if (hasActivePointer || this.isMorphing || maxActivity > 0.0034) {
+            this.settleTimer = 0.0;
+            this.isSettled = false;
+          } else {
+            this.settleTimer += rawDt;
+            if (this.settleTimer >= 1.5) {
+              this.isSettled = true;
+            }
+          }
+        }
+
+        /**
+         * UPGRADE 2: Dual-Texture Packing (16-Bit Height + Smooth Float32 Sobel Normals)
+         * - heightTexData (NEAREST): R=hi16, G=lo16, B=multi-scale valley AO, A=elastic stress
+         * - normalTexData (LINEAR):  R=nx*0.5+0.5, G=ny*0.5+0.5, B=nz, A=smooth 8-bit height proxy
+         */
+        composeAndPack() {
+          const N = this.N;
+          const total = N * N;
+          const baseH = this.baseH;
+          const wobble = this.wobble;
+          const totalH = this.totalH;
+          const hTex = this.heightTexData;
+          const nTex = this.normalTexData;
+
+          for (let i = 0; i < total; i++) {
+            totalH[i] = baseH[i] > 0.008
+              ? Math.max(0.0, Math.min(MAX_H, baseH[i] + wobble[i]))
+              : 0.0;
+          }
+
+          const invMaxH = 1.0 / MAX_H;
+          const slopeGain = 9.2; // Tuned for 144x144 plush sculpted curvature
+
+          for (let y = 0; y < N; y++) {
+            const ym1 = y > 0 ? y - 1 : 0;
+            const yp1 = y < N - 1 ? y + 1 : N - 1;
+            const ym2 = y > 1 ? y - 2 : 0;
+            const yp2 = y < N - 2 ? y + 2 : N - 1;
+            const ym4 = y > 3 ? y - 4 : 0;
+            const yp4 = y < N - 4 ? y + 4 : N - 1;
+
+            const rM1 = ym1 * N;
+            const r0  = y * N;
+            const rP1 = yp1 * N;
+            const rM2 = ym2 * N;
+            const rP2 = yp2 * N;
+            const rM4 = ym4 * N;
+            const rP4 = yp4 * N;
+
+            for (let x = 0; x < N; x++) {
+              const xm1 = x > 0 ? x - 1 : 0;
+              const xp1 = x < N - 1 ? x + 1 : N - 1;
+              const xm2 = x > 1 ? x - 2 : 0;
+              const xp2 = x < N - 2 ? x + 2 : N - 1;
+              const xm4 = x > 3 ? x - 4 : 0;
+              const xp4 = x < N - 4 ? x + 4 : N - 1;
+
+              const i = r0 + x;
+              const o = i * 4;
+              const hC = totalH[i];
+
+              // 1) 16-bit Quantized Height (65,536 precision steps)
+              const hNorm = Math.max(0.0, Math.min(1.0, hC * invMaxH));
+              const q16 = Math.round(hNorm * 65535.0);
+              const hiByte = (q16 >> 8) & 255;
+              const loByte = q16 & 255;
+
+              // 2) Multi-scale Float32 Laplacian Cavity AO (darker in concave dents, brighter on ridges)
+              let ao = 1.0;
+              if (hC > 0.025) {
+                const avg1 = 0.25 * (totalH[r0 + xm1] + totalH[r0 + xp1] + totalH[rM1 + x] + totalH[rP1 + x]);
+                const avg2 = 0.25 * (totalH[r0 + xm2] + totalH[r0 + xp2] + totalH[rM2 + x] + totalH[rP2 + x]);
+                const avg4 = 0.25 * (totalH[r0 + xm4] + totalH[r0 + xp4] + totalH[rM4 + x] + totalH[rP4 + x]);
+
+                // Positive when neighboring surface stands higher (concave dent/crease)
+                // Negative on convex ridges (slightly brightens ridge crests for appetizing contrast)
+                const lap = (avg1 - hC) * 4.4 + (avg2 - hC) * 3.8 + (avg4 - hC) * 2.2;
+                ao = Math.max(0.10, Math.min(1.0, 0.92 - lap * 1.45));
+              }
+
+              // 3) Elastic stress / stretch mask
+              const stress = Math.max(0.0, Math.min(1.0, Math.abs(wobble[i]) * 4.2));
+
+              hTex[o]     = hiByte;
+              hTex[o + 1] = loByte;
+              hTex[o + 2] = (ao * 255.0 + 0.5) | 0;
+              hTex[o + 3] = (stress * 255.0 + 0.5) | 0;
+
+              // 4) Float32 3x3 Sobel Smoothed Normal -> u_normalTex (LINEAR safe!)
+              const gx = (
+                (totalH[rM1 + xp1] + 2.0 * totalH[r0 + xp1] + totalH[rP1 + xp1]) -
+                (totalH[rM1 + xm1] + 2.0 * totalH[r0 + xm1] + totalH[rP1 + xm1])
+              ) * 0.125;
+
+              const gy = (
+                (totalH[rP1 + xm1] + 2.0 * totalH[rP1 + x] + totalH[rP1 + xp1]) -
+                (totalH[rM1 + xm1] + 2.0 * totalH[rM1 + x] + totalH[rM1 + xp1])
+              ) * 0.125;
+
+              const sx = -gx * slopeGain;
+              const sy = -gy * slopeGain;
+              const invLen = 1.0 / Math.sqrt(sx * sx + sy * sy + 1.0);
+              const nx = sx * invLen;
+              const ny = sy * invLen;
+              const nz = invLen;
+
+              nTex[o]     = (Math.max(0.0, Math.min(1.0, nx * 0.5 + 0.5)) * 255.0 + 0.5) | 0;
+              nTex[o + 1] = (Math.max(0.0, Math.min(1.0, ny * 0.5 + 0.5)) * 255.0 + 0.5) | 0;
+              nTex[o + 2] = (Math.max(0.0, Math.min(1.0, nz)) * 255.0 + 0.5) | 0;
+              nTex[o + 3] = (hNorm * 255.0 + 0.5) | 0;
+            }
+          }
+        }
+      }
+
+      /* =======================================================================
+         4. PROCEDURAL WEB AUDIO ASMR SYNTHESIZER (Zero External Sound URLs)
+            Synthesizes clay squelch, yield thud, pudding boing & pressure hum.
+         ======================================================================= */
+      class TactileSoundEngine {
+        constructor() {
+          this.ctx = null;
+          this.enabled = false;
+          this.squelchGain = null;
+          this.squelchFilter = null;
+          this.humOsc = null;
+          this.humGain = null;
+          this.energy = 0;
+          this.wobbleCooldown = 0;
+          this.matKey = 'clay';
+        }
+
+        setMaterial(key) {
+          this.matKey = key;
+        }
+
+        initContext() {
+          if (this.ctx) return true;
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return false;
+          try {
+            this.ctx = new AC();
+            const sr = this.ctx.sampleRate;
+            const len = sr * 2;
+            const buf = this.ctx.createBuffer(1, len, sr);
+            const ch = buf.getChannelData(0);
+
+            // Warm filtered brown-pink noise for soft dough/clay squelch
+            let b0 = 0, b1 = 0;
+            for (let i = 0; i < len; i++) {
+              const w = Math.random() * 2 - 1;
+              b0 = (b0 + 0.042 * w) / 1.042;
+              b1 = (b1 + 0.016 * b0) / 1.016;
+              ch[i] = (b0 * 0.65 + b1 * 1.45) * 1.9;
+            }
+
+            const src = this.ctx.createBufferSource();
+            src.buffer = buf;
+            src.loop = true;
+
+            this.squelchFilter = this.ctx.createBiquadFilter();
+            this.squelchFilter.type = 'lowpass';
+            this.squelchFilter.frequency.value = 240;
+            this.squelchFilter.Q.value = 2.2;
+
+            this.squelchGain = this.ctx.createGain();
+            this.squelchGain.gain.value = 0.0001;
+
+            src.connect(this.squelchFilter);
+            this.squelchFilter.connect(this.squelchGain);
+            this.squelchGain.connect(this.ctx.destination);
+            src.start();
+
+            // Subtle low tactile pressure hum (rises gently as pressure builds)
+            this.humOsc = this.ctx.createOscillator();
+            this.humOsc.type = 'sine';
+            this.humOsc.frequency.value = 68;
+
+            this.humGain = this.ctx.createGain();
+            this.humGain.gain.value = 0.0001;
+
+            this.humOsc.connect(this.humGain);
+            this.humGain.connect(this.ctx.destination);
+            this.humOsc.start();
+
+            return true;
+          } catch {
+            return false;
+          }
+        }
+
+        toggle() {
+          if (!this.enabled) {
+            if (!this.initContext()) return false;
+            if (this.ctx.state === 'suspended') {
+              this.ctx.resume().catch(() => {});
+            }
+            this.enabled = true;
+            this.playElasticPat(0.5);
+            return true;
+          }
+          this.enabled = false;
+          if (this.ctx) {
+            const now = this.ctx.currentTime;
+            this.squelchGain?.gain.setTargetAtTime(0.0001, now, 0.04);
+            this.humGain?.gain.setTargetAtTime(0.0001, now, 0.04);
+          }
+          return false;
+        }
+
+        playElasticPat(strength = 0.7) {
+          if (!this.enabled || !this.ctx) return;
+          try {
+            if (this.matKey === 'pudding') {
+              this.playPuddingBoing(strength * 0.85);
+              return;
+            }
+            const now = this.ctx.currentTime;
+            const osc = this.ctx.createOscillator();
+            const filter = this.ctx.createBiquadFilter();
+            const gain = this.ctx.createGain();
+
+            filter.type = 'lowpass';
+            filter.frequency.value = this.matKey === 'butter' ? 300 : 230;
+
+            osc.type = 'sine';
+            const f0 = (this.matKey === 'butter' ? 156 : 134) + Math.random() * 18;
+            osc.frequency.setValueAtTime(f0, now);
+            osc.frequency.exponentialRampToValueAtTime(62, now + 0.068);
+
+            gain.gain.setValueAtTime(0.0001, now);
+            gain.gain.exponentialRampToValueAtTime(0.062 * strength, now + 0.01);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.075);
+
+            osc.connect(filter);
+            filter.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(now);
+            osc.stop(now + 0.085);
+          } catch {
+            // Safe ignore
+          }
+        }
+
+        playYieldThud(excess = 0.5) {
+          if (!this.enabled || !this.ctx) return;
+          try {
+            const now = this.ctx.currentTime;
+            const osc = this.ctx.createOscillator();
+            const sub = this.ctx.createOscillator();
+            const filter = this.ctx.createBiquadFilter();
+            const gain = this.ctx.createGain();
+
+            filter.type = 'lowpass';
+            filter.frequency.setValueAtTime(215 + excess * 170, now);
+            filter.frequency.exponentialRampToValueAtTime(105, now + 0.14);
+            filter.Q.value = 2.4;
+
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(98 + excess * 26, now);
+            osc.frequency.exponentialRampToValueAtTime(46, now + 0.14);
+
+            sub.type = 'sine';
+            sub.frequency.setValueAtTime(70, now);
+            sub.frequency.exponentialRampToValueAtTime(36, now + 0.14);
+
+            const vol = 0.082 + excess * 0.062;
+            gain.gain.setValueAtTime(0.0001, now);
+            gain.gain.exponentialRampToValueAtTime(vol, now + 0.018);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.16);
+
+            osc.connect(filter);
+            sub.connect(filter);
+            filter.connect(gain);
+            gain.connect(this.ctx.destination);
+
+            osc.start(now);
+            sub.start(now);
+            osc.stop(now + 0.17);
+            sub.stop(now + 0.17);
+          } catch {
+            // Safe ignore
+          }
+        }
+
+        playPuddingBoing(strength = 0.8) {
+          if (!this.enabled || !this.ctx) return;
+          try {
+            const now = this.ctx.currentTime;
+            const osc = this.ctx.createOscillator();
+            const lfo = this.ctx.createOscillator();
+            const lfoGain = this.ctx.createGain();
+            const gain = this.ctx.createGain();
+
+            const baseF = 138 + Math.random() * 22;
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(baseF * 0.86, now);
+            osc.frequency.exponentialRampToValueAtTime(baseF * 1.16, now + 0.06);
+            osc.frequency.exponentialRampToValueAtTime(baseF * 0.96, now + 0.36);
+
+            lfo.type = 'sine';
+            lfo.frequency.setValueAtTime(11.2, now);
+            lfoGain.gain.setValueAtTime(15.5 * strength, now);
+            lfoGain.gain.exponentialRampToValueAtTime(0.5, now + 0.36);
+            lfo.connect(lfoGain);
+            lfoGain.connect(osc.frequency);
+
+            gain.gain.setValueAtTime(0.0001, now);
+            gain.gain.exponentialRampToValueAtTime(0.072 * strength, now + 0.016);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.38);
+
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+
+            osc.start(now);
+            lfo.start(now);
+            osc.stop(now + 0.40);
+            lfo.stop(now + 0.40);
+          } catch {
+            // Safe ignore
+          }
+        }
+
+        updateContinuous(pressure, effThresh, speed, dt) {
+          if (!this.enabled || !this.ctx || !this.squelchGain) return;
+          const now = this.ctx.currentTime;
+          const inYield = pressure >= effThresh;
+          const excess = inYield ? (pressure - effThresh) / Math.max(0.05, 1.0 - effThresh) : 0.0;
+
+          // Subtle pressure hum responds smoothly to sustained hold pressure
+          const humTarget = pressure > 0.08 ? Math.min(0.022, pressure * 0.020) : 0.0001;
+          this.humGain.gain.setTargetAtTime(Math.max(0.0001, humTarget), now, 0.05);
+          this.humOsc.frequency.setTargetAtTime(58 + pressure * 36, now, 0.06);
+
+          if (this.matKey === 'pudding') {
+            this.wobbleCooldown = Math.max(0, this.wobbleCooldown - dt);
+            if (speed > 0.32 && this.wobbleCooldown <= 0) {
+              this.playPuddingBoing(Math.min(1.0, 0.36 + speed * 0.54));
+              this.wobbleCooldown = 0.24;
+            }
+            const targetG = inYield ? 0.042 * excess : 0.0001;
+            this.squelchGain.gain.setTargetAtTime(Math.max(0.0001, targetG), now, 0.045);
+            this.squelchFilter.frequency.setTargetAtTime(210 + excess * 210, now, 0.05);
+          } else {
+            const targetEnergy = inYield
+              ? Math.min(1.0, excess * (0.45 + Math.min(1.0, speed * 2.5) * 0.75))
+              : 0.0;
+            this.energy += (targetEnergy - this.energy) * Math.min(1.0, dt * 11.0);
+            const vol = this.energy * (this.matKey === 'butter' ? 0.13 : 0.16);
+            const cutoff = 175 + this.energy * 330;
+            this.squelchGain.gain.setTargetAtTime(Math.max(0.0001, vol), now, 0.04);
+            this.squelchFilter.frequency.setTargetAtTime(cutoff, now, 0.045);
+          }
+        }
+      }
+
+      /* =======================================================================
+         5. DUAL-TEXTURE WEBGL1 RENDERER (16-Bit Bilinear Height + ACES Filmic)
+            - u_heightTex (GL_NEAREST): decoded manually across 4 texels for
+              exact 65,536-level smooth elevation with zero byte-wrap seams.
+            - u_normalTex (GL_LINEAR): ultra-silky Float32 Sobel normals +
+              8-bit height proxy for fast 8-step raymarched shadows.
+            - ACES Filmic Tone Mapping + strict energy conservation + warm-shifted
+              shadow & cavity colors prevent bright preset blowout ("빛덩이" fix).
+         ======================================================================= */
+      const VERT_SRC = `
+        attribute vec2 a_pos;
+        varying vec2 v_uv;
+        void main() {
+          v_uv = a_pos * 0.5 + 0.5;
+          gl_Position = vec4(a_pos, 0.0, 1.0);
+        }
+      `;
+
+      const FRAG_SRC = `
+        #ifdef GL_FRAGMENT_PRECISION_HIGH
+          precision highp float;
+        #else
+          precision mediump float;
+        #endif
+
+        varying vec2 v_uv;
+
+        uniform sampler2D u_heightTex; // NEAREST: R=hi16, G=lo16, B=AO, A=stress
+        uniform sampler2D u_normalTex; // LINEAR:  R=nx,   G=ny,   B=nz, A=h8Proxy
+        uniform vec2 u_res;            // Exact gl.drawingBufferWidth, gl.drawingBufferHeight
+        uniform float u_simScale;      // 0.92
+
+        // Per-preset optical parameters (passed as sRGB, converted to linear internally)
+        uniform vec3 u_baseColor;
+        uniform vec3 u_shadowColor;
+        uniform vec3 u_cavityColor;
+        uniform float u_specStrength;
+        uniform float u_roughness;
+        uniform float u_sssStrength;
+        uniform float u_rimStrength;
+        uniform float u_caramelAmount;
+
+        // Material physical finish blend (0=Clay, 1=Butter, 2=Pudding)
+        uniform float u_matType;
+        uniform float u_grainAmount;
+
+        const float GRID_N = 144.0;
+        const float INV_GRID = 1.0 / 144.0;
+        const float MAX_H = 2.2;
+
+        // Exact ACES Filmic Tone Mapping curve (Narkowicz 2015)
+        vec3 aces(vec3 x) {
+          const float a = 2.51;
+          const float b = 0.03;
+          const float c = 2.43;
+          const float d = 0.59;
+          const float e = 0.14;
+          return clamp((x * (a * x + b)) / (x * (c * x + d) + e), 0.0, 1.0);
+        }
+
+        vec3 toLinear(vec3 srgb) {
+          return pow(max(srgb, vec3(0.0)), vec3(2.2));
+        }
+
+        vec3 toSRGB(vec3 lin) {
+          return pow(clamp(lin, 0.0, 1.0), vec3(1.0 / 2.2));
+        }
+
+        float hash21(vec2 p) {
+          p = fract(p * vec2(127.1, 311.7));
+          p += dot(p, p + 34.23);
+          return fract(p.x * p.y);
+        }
+
+        float valueNoise(vec2 p) {
+          vec2 i = floor(p);
+          vec2 f = fract(p);
+          vec2 u = f * f * (3.0 - 2.0 * f);
+          float a = hash21(i);
+          float b = hash21(i + vec2(1.0, 0.0));
+          float c = hash21(i + vec2(0.0, 1.0));
+          float d = hash21(i + vec2(1.0, 1.0));
+          return mix(mix(a, b, u.x), mix(c, d, u.x), u.y);
+        }
+
+        // Decode 16-bit R+G unsigned height from a NEAREST texel cleanly
+        float unpackH16(vec4 t) {
+          float hi = floor(t.r * 255.0 + 0.5);
+          float lo = floor(t.g * 255.0 + 0.5);
+          return (hi * 256.0 + lo) / 65535.0;
+        }
+
+        // Manual bilinear interpolation over 16-bit height, cavity AO, and elastic stress
+        // Guarantees 65,536-step smooth precision with zero GPU byte-wrap seams!
+        vec3 decodeH16Bilinear(vec2 uv) {
+          vec2 clamped = clamp(uv, vec2(0.5 * INV_GRID), vec2(1.0 - 0.5 * INV_GRID));
+          vec2 texelPos = clamped * GRID_N - 0.5;
+          vec2 f = fract(texelPos);
+          vec2 base = (floor(texelPos) + 0.5) * INV_GRID;
+
+          vec4 t00 = texture2D(u_heightTex, base);
+          vec4 t10 = texture2D(u_heightTex, base + vec2(INV_GRID, 0.0));
+          vec4 t01 = texture2D(u_heightTex, base + vec2(0.0, INV_GRID));
+          vec4 t11 = texture2D(u_heightTex, base + vec2(INV_GRID, INV_GRID));
+
+          float h00 = unpackH16(t00);
+          float h10 = unpackH16(t10);
+          float h01 = unpackH16(t01);
+          float h11 = unpackH16(t11);
+
+          float h      = mix(mix(h00, h10, f.x), mix(h01, h11, f.x), f.y) * MAX_H;
+          float ao     = mix(mix(t00.b, t10.b, f.x), mix(t01.b, t11.b, f.x), f.y);
+          float stress = mix(mix(t00.a, t10.a, f.x), mix(t01.a, t11.a, f.x), f.y);
+          return vec3(h, ao, stress);
+        }
+
+        // Fast linear height proxy for 8-step raymarched self-shadow & drop-shadow
+        float sampleProxyH(vec2 uv) {
+          if (uv.x < 0.004 || uv.x > 0.996 || uv.y < 0.004 || uv.y > 0.996) return 0.0;
+          return texture2D(u_normalTex, uv).a * MAX_H;
+        }
+
+        // Warm Paper (#EFEAE0) drafting tabletop across the full viewport
+        vec3 renderWarmPaper(vec2 screenTopDownUv, vec2 simUV, float simPxSize) {
+          vec3 paper = vec3(0.937, 0.918, 0.878); // #EFEAE0
+
+          // Soft warm studio overhead-left lamp falloff
+          float lampDist = length((screenTopDownUv - vec2(0.24, 0.19)) * vec2(1.06, 1.0));
+          paper *= (1.032 - lampDist * 0.082);
+
+          // Tactile paper fiber grain computed from v_uv * u_res (never gl_FragCoord)
+          vec2 bufPx = v_uv * u_res;
+          float g1 = valueNoise(bufPx * 0.52);
+          float g2 = hash21(bufPx);
+          float grain = (g1 * 0.62 + g2 * 0.38 - 0.5) * 0.019;
+          paper += vec3(grain, grain * 0.96, grain * 0.90);
+
+          // Delicate architectural drafting grid & concentric measurement rings
+          vec2 c = simUV - 0.5;
+          float px = 1.0 / max(simPxSize, 1.0);
+          float lw = max(px * 1.12, 0.0011);
+
+          vec2 gMaj = abs(fract(c * 8.0 + 0.5) - 0.5) / 8.0;
+          float majorLine = 1.0 - smoothstep(0.0, lw, min(gMaj.x, gMaj.y));
+
+          vec2 gDot = (fract(c * 16.0 + 0.5) - 0.5) / 16.0;
+          float dots = 1.0 - smoothstep(lw * 1.05, lw * 2.0, length(gDot));
+
+          float r = length(c);
+          float ringInner = 1.0 - smoothstep(0.0, lw * 1.25, abs(r - 0.382));
+          float ringOuter = 1.0 - smoothstep(0.0, lw * 1.10, abs(r - 0.456));
+
+          float ang = atan(c.y, c.x);
+          float tick = 1.0 - smoothstep(0.0, 0.009, abs(fract(ang / 0.5235987 + 0.5) - 0.5));
+          float ticks = tick * smoothstep(0.448, 0.451, r) * (1.0 - smoothstep(0.462, 0.465, r));
+
+          float inkMask = clamp(
+            majorLine * 0.088 + dots * 0.135 + ringInner * 0.175 + ringOuter * 0.105 + ticks * 0.17,
+            0.0,
+            0.24
+          );
+          vec3 inkCol = vec3(0.54, 0.48, 0.42);
+          return mix(paper, inkCol, inkMask);
+        }
+
+        void main() {
+          float minDim = max(min(u_res.x, u_res.y), 1.0);
+          float simPxSize = minDim * u_simScale;
+
+          // 100% Symmetric Centered Aspect-Normalized UV (Matches JS pointer mapping)
+          vec2 screenTopDownUv = vec2(v_uv.x, 1.0 - v_uv.y);
+          vec2 simUV = vec2(0.5) + ((screenTopDownUv - 0.5) * u_res) / simPxSize;
+
+          bool insideSim = (simUV.x >= 0.002 && simUV.x <= 0.998 && simUV.y >= 0.002 && simUV.y <= 0.998);
+
+          vec3 hData = insideSim ? decodeH16Bilinear(simUV) : vec3(0.0, 1.0, 0.0);
+          float h = hData.x;
+          float cavityAO = hData.y;
+          float elasticStress = hData.z;
+
+          // Studio lights in top-down space (+x right, +y down, +z viewer)
+          vec3 L1 = normalize(vec3(-0.46, -0.52, 0.72)); // Soft warm studio key light
+          vec3 L2 = normalize(vec3(0.58, 0.46, 0.67));   // Subtle cool-warm bounce fill
+          vec3 V  = vec3(0.0, 0.0, 1.0);
+
+          float wClay    = clamp(1.0 - u_matType, 0.0, 1.0);
+          float wButter  = clamp(1.0 - abs(u_matType - 1.0), 0.0, 1.0);
+          float wPudding = clamp(u_matType - 1.0, 0.0, 1.0);
+
+          // ===================================================================
+          // 1) 8-STEP RAYMARCHED SOFT DIRECTIONAL CAST SHADOW & SELF-SHADOWING
+          // ===================================================================
+          vec2 marchVec = vec2(L1.x, L1.y) * 0.122;
+          float dropShadow = 0.0;
+          float selfShadow = 0.0;
+          float causticAcc = 0.0;
+
+          for (int i = 1; i <= 8; i++) {
+            float fi = float(i) / 8.0;
+            vec2 suv = simUV + marchVec * fi;
+            float sh = sampleProxyH(suv);
+
+            float rayH = h + fi * 0.76;
+            float diff = sh - rayH;
+            if (diff > 0.0) {
+              float weight = 1.20 - fi * 0.65;
+              dropShadow += smoothstep(0.0, 0.26, diff) * weight;
+              selfShadow += smoothstep(0.0, 0.17, diff) * (1.24 - fi * 0.68);
+            }
+            causticAcc += smoothstep(0.45, 1.35, sh) * (1.0 - abs(fi - 0.50) * 1.45);
+          }
+
+          dropShadow = clamp(dropShadow * 0.22, 0.0, 0.88);
+          selfShadow = clamp(selfShadow * 0.24, 0.0, 0.76);
+
+          // Soft contact ambient occlusion hugging the base perimeter
+          float nearH = max(
+            max(sampleProxyH(simUV + vec2(0.008, 0.0)), sampleProxyH(simUV - vec2(0.008, 0.0))),
+            max(sampleProxyH(simUV + vec2(0.0, 0.008)), sampleProxyH(simUV - vec2(0.0, 0.008)))
+          );
+          float contactAO = smoothstep(0.03, 0.42, nearH) * (1.0 - smoothstep(0.025, 0.13, h)) * 0.46;
+
+          // Compose Warm Paper + Directional Cast Shadow + Subtle Warm Bounce
+          vec3 paperColor = renderWarmPaper(screenTopDownUv, simUV, simPxSize);
+          vec3 paperShadowTint = mix(vec3(0.44, 0.39, 0.34), u_shadowColor * 0.88, 0.34 + 0.24 * wPudding);
+          float totalShadow = clamp(dropShadow * 0.60 + contactAO, 0.0, 0.76);
+          paperColor *= mix(vec3(1.0), paperShadowTint, totalShadow);
+
+          // Warm subtle bounce glow onto paper underneath thick mass
+          float bounceHalo = smoothstep(0.04, 0.65, dropShadow) * (1.0 - smoothstep(0.02, 0.12, h));
+          paperColor += u_baseColor * bounceHalo * (0.045 + 0.055 * wPudding);
+          paperColor += u_baseColor * clamp(causticAcc * 0.042, 0.0, 0.16) * wPudding * (1.0 - smoothstep(0.02, 0.12, h));
+
+          // Ultra-clean 16-bit anti-aliased silhouette transition
+          float silhouette = smoothstep(0.024, 0.072, h);
+          if (silhouette <= 0.001) {
+            gl_FragColor = vec4(paperColor, 1.0);
+            return;
+          }
+
+          // ===================================================================
+          // 2) SILKY FLOAT32 SOBEL NORMAL + SUBTLE TERRACOTTA MINERAL GRAIN
+          // ===================================================================
+          vec4 nSample = texture2D(u_normalTex, simUV);
+          vec3 N = normalize(vec3(nSample.rg * 2.0 - 1.0, max(0.025, nSample.b)));
+
+          float gFine1 = valueNoise(simUV * 260.0) - 0.5;
+          float gFine2 = valueNoise(simUV * 540.0 + 17.1) - 0.5;
+          float mineralGrain = gFine1 * 0.64 + gFine2 * 0.36;
+
+          if (u_grainAmount > 0.01) {
+            N = normalize(N + vec3(gFine1, gFine2, 0.0) * 0.044 * u_grainAmount);
+          }
+
+          // ===================================================================
+          // 3) LINEAR ALBEDO, CARAMEL CROWN GLAZE & SHADOW/CAVITY DRIVEN VOLUME
+          // ===================================================================
+          vec3 baseLin   = toLinear(u_baseColor);
+          vec3 shadowLin = toLinear(u_shadowColor);
+          vec3 cavityLin = toLinear(u_cavityColor);
+
+          // Subtle fine ceramic-clay mineral speckling
+          baseLin *= (1.0 + mineralGrain * 0.055 * u_grainAmount);
+
+          // Realistic translucent dark-amber caramel glaze flowing over upper Custard dome
+          float caramelMask = 0.0;
+          if (u_caramelAmount > 0.01) {
+            float crownAng = atan(simUV.y - 0.5, simUV.x - 0.5);
+            float drip = 0.092 * sin(crownAng * 7.0 + 0.55)
+                       + 0.055 * cos(crownAng * 11.0 - 1.05)
+                       + 0.030 * sin(crownAng * 17.0 + 2.1);
+            float crownH = smoothstep(0.96 + drip, 1.20 + drip, h);
+            float topFace = smoothstep(0.32, 0.78, N.z);
+            caramelMask = clamp(crownH * (0.60 + 0.40 * topFace) * u_caramelAmount, 0.0, 0.94);
+
+            vec3 caramelEdge = toLinear(vec3(0.58, 0.25, 0.06));
+            vec3 caramelDeep = toLinear(vec3(0.28, 0.09, 0.02));
+            vec3 glazeBody = mix(caramelEdge, caramelDeep, smoothstep(0.18, 0.85, caramelMask));
+
+            baseLin   = mix(baseLin,   glazeBody, caramelMask * 0.90);
+            shadowLin = mix(shadowLin, toLinear(vec3(0.16, 0.05, 0.01)), caramelMask * 0.90);
+            cavityLin = mix(cavityLin, toLinear(vec3(0.09, 0.025, 0.005)), caramelMask * 0.90);
+          }
+
+          // ===================================================================
+          // 4) ENERGY-CONSERVING STUDIO LIGHTING (NO NAIVE ADDITIVE BLOWOUT)
+          // ===================================================================
+          float ndl1 = dot(N, L1);
+          float ndl2 = dot(N, L2);
+          float ndv  = max(dot(N, V), 0.001);
+
+          // Directional Lambertian half-wrap shading (drives clear 3D form even on bright Butter Cream)
+          float wrap = mix(0.34, mix(0.46, 0.58, wPudding), 1.0 - wClay);
+          float diffKey = clamp((ndl1 + wrap) / (1.0 + wrap), 0.0, 1.0);
+          float diffFill = clamp((ndl2 + 0.32) / 1.32, 0.0, 1.0);
+
+          // Soft self-shadowing darkens crater floors & leeward ridges cleanly
+          float shadowMask = 1.0 - selfShadow * mix(0.76, 0.46, wPudding);
+          float litFactor = clamp(diffKey * shadowMask, 0.0, 1.0);
+
+          // Energy conservation: specular reflection reduces diffuse fraction cleanly
+          float rough = clamp(mix(u_roughness, 0.14, caramelMask * 0.85), 0.10, 0.95);
+          float specWeight = mix(u_specStrength, 0.56, caramelMask * 0.82);
+
+          float fresnel = pow(max(1.0 - ndv, 0.0001), 3.4);
+          float kD = 1.0 - clamp(fresnel * specWeight * 1.45, 0.0, 0.42);
+
+          // Blend smoothly from warm-shifted shadowColor -> creamy baseColor
+          vec3 surfaceTone = mix(shadowLin, baseLin, smoothstep(0.04, 0.94, litFactor));
+
+          // Rich valley / finger-dent Cavity Ambient Occlusion
+          float aoCurve = smoothstep(0.10, 0.94, cavityAO);
+          surfaceTone = mix(cavityLin, surfaceTone, mix(0.24, 1.0, aoCurve));
+
+          // Balanced key + gentle studio bounce fill (keeps HDR values naturally below clipping)
+          float keyEnergy  = 0.56 + 0.52 * litFactor;
+          float fillEnergy = 0.12 * diffFill * aoCurve;
+          vec3 hdrColor = surfaceTone * kD * (keyEnergy + fillEnergy);
+
+          // Restrained Subsurface Scattering (tapered on bright presets so highlights never blow out)
+          float backScatter = clamp(dot(V, -L1 + N * 0.52), 0.0, 1.0);
+          float edgeThin = smoothstep(0.05, 0.52, h) * (1.0 - smoothstep(0.55, 1.45, h) * 0.45);
+          vec3 sssTint = mix(baseLin, shadowLin * 1.35 + vec3(0.08, 0.03, 0.0), 0.45);
+          float sssAmt = u_sssStrength * (1.0 - caramelMask * 0.70) * (0.45 + 0.55 * aoCurve);
+          hdrColor += sssTint * (backScatter * 0.42 + edgeThin * 0.28 + elasticStress * 0.14) * sssAmt;
+
+          // Normalized Blinn-Phong Specular (smooth waxy sheen on Butter, gloss on Caramel/Pudding)
+          vec3 H1 = normalize(L1 + V);
+          vec3 H2 = normalize(L2 + V);
+          float ndh1 = max(dot(N, H1), 0.0001);
+          float ndh2 = max(dot(N, H2), 0.0001);
+
+          float shininess = mix(110.0, 8.0, rough * rough);
+          float normFactor = (shininess + 8.0) / 36.0;
+          float specMain = pow(ndh1, shininess) * normFactor * 0.34 * shadowMask;
+          float specSoft = pow(ndh1, max(6.0, shininess * 0.22)) * 0.08 * shadowMask;
+          float specFill = pow(ndh2, max(10.0, shininess * 0.45)) * 0.06;
+
+          // Crisp liquid catchlight ONLY on Pudding / Caramel glaze layer
+          float wetGlint = smoothstep(0.980, 0.996, ndh1) * (wPudding * 0.48 + caramelMask * 0.52) * shadowMask;
+
+          vec3 specLightCol = vec3(1.0, 0.98, 0.94);
+          hdrColor += specLightCol * ((specMain + specSoft + specFill) * specWeight + wetGlint) * (0.40 + 0.60 * aoCurve);
+
+          // Restrained Grazing Rim Light (anchors silhouette without glowing halo)
+          vec3 rimCol = mix(baseLin, vec3(0.95, 0.91, 0.85), 0.35);
+          hdrColor += rimCol * fresnel * u_rimStrength * (0.35 + 0.65 * diffKey) * aoCurve;
+
+          // Subtle grounding contact shade right at base contact skirt
+          hdrColor *= (0.80 + 0.20 * smoothstep(0.025, 0.18, h));
+
+          // ===================================================================
+          // 5) ACES FILMIC TONE MAPPING + sRGB GAMMA OUTPUT
+          // ===================================================================
+          vec3 toneMapped = aces(hdrColor * 1.06);
+          vec3 claySRGB = toSRGB(toneMapped);
+
+          vec3 finalColor = mix(paperColor, claySRGB, silhouette);
+          gl_FragColor = vec4(finalColor, 1.0);
+        }
+      `;
+
+      class WebGL1DualTexRenderer {
+        constructor(canvas, sim) {
+          this.canvas = canvas;
+          this.sim = sim;
+          this.gl = null;
+
+          this.curr = this.buildOpticalState(COLOR_PRESETS.terracotta, MATERIALS.clay, SHAPES[0].key);
+          this.target = this.buildOpticalState(COLOR_PRESETS.terracotta, MATERIALS.clay, SHAPES[0].key);
+        }
+
+        buildOpticalState(preset, mat, shapeKey) {
+          const caramelOn = preset.caramel > 0.5;
+          return {
+            baseColor:    [...preset.baseColor],
+            shadowColor:  [...preset.shadowColor],
+            cavityColor:  [...preset.cavityColor],
+            specStrength: Math.max(0.04, Math.min(0.85, preset.specStrength * mat.specMult)),
+            roughness:    Math.max(0.14, Math.min(0.92, preset.roughness + mat.roughnessBias)),
+            sssStrength:  Math.max(0.04, Math.min(0.55, preset.sssStrength * mat.sssMult)),
+            rimStrength:  Math.max(0.05, Math.min(0.32, preset.rimStrength * (mat.matType > 1.5 ? 1.35 : 1.0))),
+            caramel:      caramelOn ? (mat.matType > 1.5 || shapeKey === 'pudding' ? 1.0 : 0.74) : 0.0,
+            matType:      mat.matType,
+            grainAmount:  mat.grainAmount * (preset === COLOR_PRESETS.terracotta ? 1.0 : 0.35),
+          };
+        }
+
+        setVisuals(colorKey, matKey, shapeKey) {
+          const preset = COLOR_PRESETS[colorKey] || COLOR_PRESETS.terracotta;
+          const mat = MATERIALS[matKey] || MATERIALS.clay;
+          this.target = this.buildOpticalState(preset, mat, shapeKey);
+        }
+
+        isTransitioning() {
+          const scalarKeys = ['specStrength', 'roughness', 'sssStrength', 'rimStrength', 'caramel', 'matType', 'grainAmount'];
+          for (const k of scalarKeys) {
+            if (Math.abs(this.curr[k] - this.target[k]) > 0.003) return true;
+          }
+          for (const k of ['baseColor', 'shadowColor', 'cavityColor']) {
+            for (let i = 0; i < 3; i++) {
+              if (Math.abs(this.curr[k][i] - this.target[k][i]) > 0.0025) return true;
+            }
+          }
+          return false;
+        }
+
+        init() {
+          const opts = { alpha: false, antialias: true, depth: false, stencil: false, preserveDrawingBuffer: false };
+          let gl = null;
+          try {
+            gl = this.canvas.getContext('webgl', opts) || this.canvas.getContext('experimental-webgl', opts);
+          } catch {
+            return false;
+          }
+          if (!gl) return false;
+          this.gl = gl;
+
+          const vs = this.compile(gl.VERTEX_SHADER, VERT_SRC);
+          const fs = this.compile(gl.FRAGMENT_SHADER, FRAG_SRC);
+          if (!vs || !fs) return false;
+
+          const prog = gl.createProgram();
+          gl.attachShader(prog, vs);
+          gl.attachShader(prog, fs);
+          gl.linkProgram(prog);
+          if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
+            console.warn('WebGL1 link failed:', gl.getProgramInfoLog(prog));
+            gl.deleteProgram(prog);
+            return false;
+          }
+          this.prog = prog;
+
+          this.quadBuf = gl.createBuffer();
+          gl.bindBuffer(gl.ARRAY_BUFFER, this.quadBuf);
+          gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+
+          this.loc = {
+            aPos:          gl.getAttribLocation(prog, 'a_pos'),
+            uHeightTex:    gl.getUniformLocation(prog, 'u_heightTex'),
+            uNormalTex:    gl.getUniformLocation(prog, 'u_normalTex'),
+            uRes:          gl.getUniformLocation(prog, 'u_res'),
+            uSimScale:     gl.getUniformLocation(prog, 'u_simScale'),
+            uBaseColor:    gl.getUniformLocation(prog, 'u_baseColor'),
+            uShadowColor:  gl.getUniformLocation(prog, 'u_shadowColor'),
+            uCavityColor:  gl.getUniformLocation(prog, 'u_cavityColor'),
+            uSpecStrength: gl.getUniformLocation(prog, 'u_specStrength'),
+            uRoughness:    gl.getUniformLocation(prog, 'u_roughness'),
+            uSSSStrength:  gl.getUniformLocation(prog, 'u_sssStrength'),
+            uRimStrength:  gl.getUniformLocation(prog, 'u_rimStrength'),
+            uCaramel:      gl.getUniformLocation(prog, 'u_caramelAmount'),
+            uMatType:      gl.getUniformLocation(prog, 'u_matType'),
+            uGrainAmount:  gl.getUniformLocation(prog, 'u_grainAmount'),
+          };
+
+          gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+          gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+
+          // Texture 0: u_heightTex (CRITICAL: gl.NEAREST so 16-bit hi/lo channels never corrupt!)
+          this.heightTex = gl.createTexture();
+          gl.activeTexture(gl.TEXTURE0);
+          gl.bindTexture(gl.TEXTURE_2D, this.heightTex);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+          gl.texImage2D(
+            gl.TEXTURE_2D, 0, gl.RGBA,
+            this.sim.N, this.sim.N, 0,
+            gl.RGBA, gl.UNSIGNED_BYTE, this.sim.heightTexData
+          );
+
+          // Texture 1: u_normalTex (gl.LINEAR for ultra-silky normals & fast shadow raymarching)
+          this.normalTex = gl.createTexture();
+          gl.activeTexture(gl.TEXTURE1);
+          gl.bindTexture(gl.TEXTURE_2D, this.normalTex);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+          gl.texImage2D(
+            gl.TEXTURE_2D, 0, gl.RGBA,
+            this.sim.N, this.sim.N, 0,
+            gl.RGBA, gl.UNSIGNED_BYTE, this.sim.normalTexData
+          );
+
+          return true;
+        }
+
+        compile(type, src) {
+          const gl = this.gl;
+          const sh = gl.createShader(type);
+          gl.shaderSource(sh, src);
+          gl.compileShader(sh);
+          if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
+            console.warn('WebGL1 shader error:', gl.getShaderInfoLog(sh));
+            gl.deleteShader(sh);
+            return null;
+          }
+          return sh;
+        }
+
+        resize(cssW, cssH, dpr) {
+          const w = Math.max(1, Math.round(cssW * dpr));
+          const h = Math.max(1, Math.round(cssH * dpr));
+          if (this.canvas.width !== w || this.canvas.height !== h) {
+            this.canvas.width = w;
+            this.canvas.height = h;
+          }
+        }
+
+        render(dt) {
+          const gl = this.gl;
+          if (!gl || gl.isContextLost()) return;
+
+          const bufW = gl.drawingBufferWidth;
+          const bufH = gl.drawingBufferHeight;
+          if (bufW <= 0 || bufH <= 0) return;
+
+          // Update viewport EVERY frame from exact drawingBuffer size
+          gl.viewport(0, 0, bufW, bufH);
+
+          // Smoothly interpolate optical presets
+          const t = 1.0 - Math.exp(-dt * 8.5);
+          for (const k of ['baseColor', 'shadowColor', 'cavityColor']) {
+            for (let i = 0; i < 3; i++) {
+              this.curr[k][i] += (this.target[k][i] - this.curr[k][i]) * t;
+            }
+          }
+          for (const k of ['specStrength', 'roughness', 'sssStrength', 'rimStrength', 'caramel', 'matType', 'grainAmount']) {
+            this.curr[k] += (this.target[k] - this.curr[k]) * t;
+          }
+
+          // Upload both RGBA/UNSIGNED_BYTE textures
+          gl.activeTexture(gl.TEXTURE0);
+          gl.bindTexture(gl.TEXTURE_2D, this.heightTex);
+          gl.texSubImage2D(
+            gl.TEXTURE_2D, 0, 0, 0,
+            this.sim.N, this.sim.N,
+            gl.RGBA, gl.UNSIGNED_BYTE, this.sim.heightTexData
+          );
+
+          gl.activeTexture(gl.TEXTURE1);
+          gl.bindTexture(gl.TEXTURE_2D, this.normalTex);
+          gl.texSubImage2D(
+            gl.TEXTURE_2D, 0, 0, 0,
+            this.sim.N, this.sim.N,
+            gl.RGBA, gl.UNSIGNED_BYTE, this.sim.normalTexData
+          );
+
+          gl.useProgram(this.prog);
+          gl.bindBuffer(gl.ARRAY_BUFFER, this.quadBuf);
+          gl.enableVertexAttribArray(this.loc.aPos);
+          gl.vertexAttribPointer(this.loc.aPos, 2, gl.FLOAT, false, 0, 0);
+
+          gl.uniform1i(this.loc.uHeightTex, 0);
+          gl.uniform1i(this.loc.uNormalTex, 1);
+          gl.uniform2f(this.loc.uRes, bufW, bufH);
+          gl.uniform1f(this.loc.uSimScale, SIM_SCALE);
+
+          gl.uniform3fv(this.loc.uBaseColor, this.curr.baseColor);
+          gl.uniform3fv(this.loc.uShadowColor, this.curr.shadowColor);
+          gl.uniform3fv(this.loc.uCavityColor, this.curr.cavityColor);
+          gl.uniform1f(this.loc.uSpecStrength, this.curr.specStrength);
+          gl.uniform1f(this.loc.uRoughness, this.curr.roughness);
+          gl.uniform1f(this.loc.uSSSStrength, this.curr.sssStrength);
+          gl.uniform1f(this.loc.uRimStrength, this.curr.rimStrength);
+          gl.uniform1f(this.loc.uCaramel, this.curr.caramel);
+          gl.uniform1f(this.loc.uMatType, this.curr.matType);
+          gl.uniform1f(this.loc.uGrainAmount, this.curr.grainAmount);
+
+          gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+        }
+      }
+
+      /* =======================================================================
+         6. AUTOMATIC 2D CANVAS FALLBACK RENDERER
+            Shares identical centered square coordinate mapping & ACES-toned
+            per-preset shading so the app never renders a blank screen.
+         ======================================================================= */
+      class Canvas2DFallbackRenderer {
+        constructor(canvas, sim) {
+          this.canvas = canvas;
+          this.sim = sim;
+          this.ctx = null;
+
+          this.off = document.createElement('canvas');
+          this.off.width = sim.N;
+          this.off.height = sim.N;
+          this.offCtx = this.off.getContext('2d');
+          this.img = this.offCtx.createImageData(sim.N, sim.N);
+
+          this.preset = COLOR_PRESETS.terracotta;
+          this.mat = MATERIALS.clay;
+          this.caramelOn = false;
+        }
+
+        init() {
+          this.ctx = this.canvas.getContext('2d');
+          return Boolean(this.ctx);
+        }
+
+        setVisuals(colorKey, matKey, shapeKey) {
+          this.preset = COLOR_PRESETS[colorKey] || COLOR_PRESETS.terracotta;
+          this.mat = MATERIALS[matKey] || MATERIALS.clay;
+          this.caramelOn = this.preset.caramel > 0.5 && (this.mat.matType > 1.5 || shapeKey === 'pudding' || true);
+        }
+
+        isTransitioning() { return false; }
+
+        resize(cssW, cssH, dpr) {
+          const w = Math.max(1, Math.round(cssW * dpr));
+          const h = Math.max(1, Math.round(cssH * dpr));
+          if (this.canvas.width !== w || this.canvas.height !== h) {
+            this.canvas.width = w;
+            this.canvas.height = h;
+          }
+        }
+
+        acesScalar(x) {
+          return Math.max(0, Math.min(1, (x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14)));
+        }
+
+        render() {
+          const ctx = this.ctx;
+          if (!ctx) return;
+
+          const W = this.canvas.width;
+          const Hpx = this.canvas.height;
+          if (W <= 0 || Hpx <= 0) return;
+
+          ctx.setTransform(1, 0, 0, 1, 0, 0);
+
+          const minDim = Math.min(W, Hpx);
+          const simDrawSize = minDim * SIM_SCALE;
+          const offsetX = (W - simDrawSize) * 0.5;
+          const offsetY = (Hpx - simDrawSize) * 0.5;
+
+          // Warm Paper (#EFEAE0) + Drafting Grid + Concentric Rings
+          ctx.fillStyle = '#EFEAE0';
+          ctx.fillRect(0, 0, W, Hpx);
+
+          const gridStep = simDrawSize / 8;
+          ctx.strokeStyle = 'rgba(136, 120, 102, 0.14)';
+          ctx.lineWidth = Math.max(1, minDim * 0.0012);
+          ctx.beginPath();
+          for (let gx = (W * 0.5) % gridStep; gx < W; gx += gridStep) {
+            ctx.moveTo(gx, 0); ctx.lineTo(gx, Hpx);
+          }
+          for (let gy = (Hpx * 0.5) % gridStep; gy < Hpx; gy += gridStep) {
+            ctx.moveTo(0, gy); ctx.lineTo(W, gy);
+          }
+          ctx.stroke();
+
+          ctx.strokeStyle = 'rgba(132, 116, 98, 0.22)';
+          ctx.beginPath();
+          ctx.arc(W * 0.5, Hpx * 0.5, simDrawSize * 0.382, 0, Math.PI * 2);
+          ctx.stroke();
+
+          ctx.strokeStyle = 'rgba(132, 116, 98, 0.13)';
+          ctx.beginPath();
+          ctx.arc(W * 0.5, Hpx * 0.5, simDrawSize * 0.456, 0, Math.PI * 2);
+          ctx.stroke();
+
+          // Shade offscreen 144x144 clay volume
+          const N = this.sim.N;
+          const totalH = this.sim.totalH;
+          const hTex = this.sim.heightTexData;
+          const nTex = this.sim.normalTexData;
+          const out = this.img.data;
+          const p = this.preset;
+          const hasCaramel = p.caramel > 0.5;
+
+          const baseLin = p.baseColor.map((c) => Math.pow(c, 2.2));
+          const shadLin = p.shadowColor.map((c) => Math.pow(c, 2.2));
+          const cavLin  = p.cavityColor.map((c) => Math.pow(c, 2.2));
+
+          for (let y = 0; y < N; y++) {
+            const row = y * N;
+            const sy = Math.max(0, y - 7) * N;
+            for (let x = 0; x < N; x++) {
+              const i = row + x;
+              const o = i * 4;
+              const h = totalH[i];
+
+              if (h < 0.028) {
+                const sh = totalH[sy + Math.max(0, x - 7)];
+                if (sh > 0.08) {
+                  const sa = Math.min(0.42, sh * 0.24);
+                  out[o] = 94; out[o + 1] = 80; out[o + 2] = 66; out[o + 3] = (sa * 255) | 0;
+                } else {
+                  out[o + 3] = 0;
+                }
+                continue;
+              }
+
+              const nx = (nTex[o] / 255) * 2 - 1;
+              const ny = (nTex[o + 1] / 255) * 2 - 1;
+              const nz = nTex[o + 2] / 255;
+              const ao = hTex[o + 2] / 255;
+
+              const ndl = Math.max(0, (nx * -0.46 + ny * -0.52 + nz * 0.72 + 0.40) / 1.40);
+              const ndh = Math.max(0, nx * -0.25 + ny * -0.28 + nz * 0.93);
+              const spec = Math.pow(ndh, this.mat.matType > 1.5 ? 44 : 18) * p.specStrength * 0.45;
+
+              let rL = shadLin[0] + (baseLin[0] - shadLin[0]) * ndl;
+              let gL = shadLin[1] + (baseLin[1] - shadLin[1]) * ndl;
+              let bL = shadLin[2] + (baseLin[2] - shadLin[2]) * ndl;
+
+              if (hasCaramel && h > 1.05) {
+                const cm = Math.min(0.88, (h - 1.05) * 3.4);
+                rL = rL * (1 - cm) + 0.14 * cm;
+                gL = gL * (1 - cm) + 0.03 * cm;
+                bL = bL * (1 - cm) + 0.005 * cm;
+              }
+
+              const aoMix = 0.28 + 0.72 * ao;
+              rL = (cavLin[0] + (rL - cavLin[0]) * aoMix) * (0.62 + 0.48 * ndl) + spec;
+              gL = (cavLin[1] + (gL - cavLin[1]) * aoMix) * (0.62 + 0.48 * ndl) + spec;
+              bL = (cavLin[2] + (bL - cavLin[2]) * aoMix) * (0.62 + 0.48 * ndl) + spec;
+
+              const alpha = Math.min(1, (h - 0.028) / 0.05);
+              out[o]     = (Math.pow(this.acesScalar(rL * 1.06), 1 / 2.2) * 255) | 0;
+              out[o + 1] = (Math.pow(this.acesScalar(gL * 1.06), 1 / 2.2) * 255) | 0;
+              out[o + 2] = (Math.pow(this.acesScalar(bL * 1.06), 1 / 2.2) * 255) | 0;
+              out[o + 3] = (alpha * 255) | 0;
+            }
+          }
+
+          this.offCtx.putImageData(this.img, 0, 0);
+          ctx.imageSmoothingEnabled = true;
+          ctx.drawImage(this.off, offsetX, offsetY, simDrawSize, simDrawSize);
+        }
+      }
+
+      /* =======================================================================
+         7. REAL-TIME FLOATING SVG/DOM CURSOR PRESSURE RING CONTROLLER
+            Switches smoothly from Slate Blue (#5B7B9A, "탄성 버팀") to
+            Warm Terracotta (#C86D51, "깊은 빚기") when crossing the yield tick.
+         ======================================================================= */
+      class FloatingSVGRingController {
+        constructor(hostEl) {
+          this.host = hostEl;
+          this.nodes = new Map();
+          this.CIRC = 2 * Math.PI * 36; // r = 36 SVG arc circumference
+        }
+
+        createNode() {
+          const wrap = document.createElement('div');
+          wrap.className = 'cursor-ring-node';
+          wrap.innerHTML = `
+            <svg width="112" height="112" viewBox="0 0 112 112" fill="none" aria-hidden="true">
+              <!-- Outer Track -->
+              <circle cx="56" cy="56" r="36" stroke="rgba(39,33,28,0.12)" stroke-width="2.2" />
+              <!-- Pressure Arc Fill -->
+              <circle class="arc-fill" cx="56" cy="56" r="36"
+                      stroke="#5B7B9A" stroke-width="2.8" stroke-linecap="round"
+                      stroke-dasharray="${this.CIRC.toFixed(2)}"
+                      stroke-dashoffset="${this.CIRC.toFixed(2)}"
+                      transform="rotate(-90 56 56)" />
+              <!-- Yield Threshold Tick Mark -->
+              <line class="yield-tick" x1="56" y1="15.5" x2="56" y2="24.5"
+                    stroke="rgba(39,33,28,0.72)" stroke-width="2" stroke-linecap="round"
+                    transform="rotate(144 56 56)" />
+              <!-- Expanding Inner Tactile Ring -->
+              <circle class="inner-halo" cx="56" cy="56" r="22"
+                      fill="rgba(91,123,154,0.08)" stroke="#5B7B9A" stroke-width="1.8" />
+            </svg>
+            <div class="cursor-ring-label">탄성 버팀</div>
+          `;
+          this.host.appendChild(wrap);
+          return {
+            wrap,
+            arcFill: wrap.querySelector('.arc-fill'),
+            yieldTick: wrap.querySelector('.yield-tick'),
+            innerHalo: wrap.querySelector('.inner-halo'),
+            label: wrap.querySelector('.cursor-ring-label'),
+          };
+        }
+
+        sync(pointers, effThresh, activeTool) {
+          // Remove released pointers
+          for (const [id, node] of this.nodes.entries()) {
+            if (!pointers.has(id)) {
+              node.wrap.remove();
+              this.nodes.delete(id);
+            }
+          }
+
+          const tickDeg = (effThresh * 360).toFixed(1);
+
+          pointers.forEach((p, id) => {
+            let node = this.nodes.get(id);
+            if (!node) {
+              node = this.createNode();
+              this.nodes.set(id, node);
+            }
+
+            const P = p.pressure;
+            const inYield = P >= effThresh;
+            const offset = this.CIRC * (1.0 - P);
+            const innerR = 14 + P * 18;
+            const color = inYield ? '#C86D51' : '#5B7B9A';
+            const fillCol = inYield ? 'rgba(200, 109, 81, 0.14)' : 'rgba(91, 123, 154, 0.08)';
+
+            node.wrap.style.transform = `translate3d(${p.cssX.toFixed(1)}px, ${p.cssY.toFixed(1)}px, 0)`;
+            node.wrap.classList.add('is-active');
+            node.wrap.classList.toggle('is-yield', inYield);
+
+            node.arcFill.style.stroke = color;
+            node.arcFill.style.strokeDashoffset = offset.toFixed(2);
+            node.yieldTick.setAttribute('transform', `rotate(${tickDeg} 56 56)`);
+
+            node.innerHalo.setAttribute('r', innerR.toFixed(1));
+            node.innerHalo.setAttribute('stroke', color);
+            node.innerHalo.setAttribute('fill', fillCol);
+            node.innerHalo.setAttribute('stroke-width', (inYield ? 2.4 : 1.7).toFixed(1));
+
+            node.label.textContent = inYield
+              ? (activeTool === 'smooth' ? '매끈 다듬기' : '깊은 빚기')
+              : '탄성 버팀';
+          });
+        }
+      }
+
+      /* =======================================================================
+         8. MAIN APP CONTROLLER: COORDINATE SYMMETRY, EVENTS & IDLE SLEEP LOOP
+         ======================================================================= */
+      const sculptCanvasEl = document.getElementById('sculptCanvas');
+      const cursorRingLayerEl = document.getElementById('cursorRingLayer');
+
+      const sim = new ReliefClaySimulation(GRID_N);
+      const pressure = new PressureEngine();
+      const sound = new TactileSoundEngine();
+      const cursorRings = new FloatingSVGRingController(cursorRingLayerEl);
+
+      const els = {
+        telemetryPill: document.getElementById('telemetryPill'),
+        brandDot:      document.getElementById('brandDot'),
+        fpsBadge:      document.getElementById('fpsBadge'),
+        techTag:       document.getElementById('techTag'),
+        pressureFill:  document.getElementById('pressureFill'),
+        pressureTick:  document.getElementById('pressureTick'),
+        zoneChip:      document.getElementById('zoneChip'),
+        wheelMult:     document.getElementById('wheelMult'),
+        shapeBtn:      document.getElementById('shapeBtn'),
+        shapeSub:      document.getElementById('shapeSub'),
+        resetBtn:      document.getElementById('resetBtn'),
+        soundBtn:      document.getElementById('soundBtn'),
+        soundSub:      document.getElementById('soundSub'),
+        introHint:     document.getElementById('introHint'),
+        toastHost:     document.getElementById('toastHost'),
+        matBtns:       Array.from(document.querySelectorAll('.mat-btn')),
+        toolBtns:      Array.from(document.querySelectorAll('.tool-btn')),
+        swatchPills:   Array.from(document.querySelectorAll('.swatch-pill')),
+      };
+
+      // Initialize WebGL1 Dual-Texture Renderer with guaranteed automatic 2D Canvas Fallback
+      let renderer = new WebGL1DualTexRenderer(sculptCanvasEl, sim);
+      let isFallback = false;
+
+      if (!renderer.init()) {
+        const fresh = sculptCanvasEl.cloneNode(false);
+        sculptCanvasEl.parentNode.replaceChild(fresh, sculptCanvasEl);
+        renderer = new Canvas2DFallbackRenderer(fresh, sim);
+        renderer.init();
+        isFallback = true;
+        els.techTag.textContent = '2D · ACES';
+      }
+
+      const activeCanvas = renderer.canvas;
+
+      let activeMat = 'clay';
+      let activeTool = 'pressPush';
+      let activeColor = 'terracotta';
+      let activeShape = SHAPES[0].key;
+      let introDismissed = false;
+
+      function dismissIntroHint() {
+        if (introDismissed) return;
+        introDismissed = true;
+        els.introHint.classList.add('is-dismissed');
+      }
+
+      function showToast(msg) {
+        const div = document.createElement('div');
+        div.className = 'toast-item';
+        div.textContent = msg;
+        els.toastHost.appendChild(div);
+        requestAnimationFrame(() => div.classList.add('is-shown'));
+        setTimeout(() => {
+          div.classList.remove('is-shown');
+          setTimeout(() => div.remove(), 200);
+        }, 2000);
+      }
+
+      function getEffectiveThreshold() {
+        const m = MATERIALS[activeMat];
+        return activeTool === 'smooth' ? m.yieldThreshold * 0.42 : m.yieldThreshold;
+      }
+
+      function updateYieldTick() {
+        els.pressureTick.style.left = `${Math.round(getEffectiveThreshold() * 100)}%`;
+      }
+
+      function updatePressureHUD(pVal, zone) {
+        const pct = Math.round(pVal * 100);
+        els.pressureFill.style.width = `${pct}%`;
+
+        els.telemetryPill.classList.toggle('zone-elastic', zone === 'elastic');
+        els.telemetryPill.classList.toggle('zone-yield', zone === 'yield');
+
+        if (zone === 'idle') {
+          els.zoneChip.textContent = '대기';
+        } else if (zone === 'elastic') {
+          els.zoneChip.textContent = '탄성 버팀';
+        } else {
+          els.zoneChip.textContent = activeTool === 'smooth' ? '매끈 다듬기' : '깊은 빚기';
+        }
+      }
+
+      // Responsive DPR-aware canvas sizing
+      function syncViewport() {
+        const rect = activeCanvas.getBoundingClientRect();
+        const cssW = Math.max(1, rect.width || window.innerWidth || 320);
+        const cssH = Math.max(1, rect.height || window.innerHeight || 320);
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        renderer.resize(cssW, cssH, dpr);
+        wakeLoop();
+      }
+
+      if (typeof ResizeObserver !== 'undefined') {
+        const ro = new ResizeObserver(() => syncViewport());
+        ro.observe(activeCanvas);
+        ro.observe(document.documentElement);
+      }
+      window.addEventListener('resize', syncViewport);
+
+      if (!isFallback) {
+        activeCanvas.addEventListener('webglcontextlost', (e) => e.preventDefault());
+        activeCanvas.addEventListener('webglcontextrestored', () => {
+          if (renderer.init()) syncViewport();
+        });
+      }
+
+      // 100% Symmetric Centered UV Pointer Transform (Matches GLSL & 2D Fallback exactly)
+      function pointerToSimUV(e) {
+        const rect = activeCanvas.getBoundingClientRect();
+        const vw = Math.max(1, rect.width);
+        const vh = Math.max(1, rect.height);
+        const cssX = e.clientX - rect.left;
+        const cssY = e.clientY - rect.top;
+        const scale = Math.min(vw, vh) * SIM_SCALE;
+        const simU = 0.5 + (cssX - vw * 0.5) / scale;
+        const simV = 0.5 + (cssY - vh * 0.5) / scale;
+        return { simU, simV, cssX, cssY };
+      }
+
+      // --- HUD Event Bindings ---
+      els.shapeBtn.addEventListener('click', () => {
+        dismissIntroHint();
+        const next = sim.cycleShape();
+        activeShape = next.key;
+        els.shapeSub.textContent = next.name;
+        renderer.setVisuals(activeColor, activeMat, activeShape);
+        sound.playElasticPat(0.7);
+        showToast(`⬡ 모양: ${next.name}`);
+        wakeLoop();
+      });
+
+      els.resetBtn.addEventListener('click', () => {
+        dismissIntroHint();
+        sim.triggerMorph();
+        sound.playElasticPat(0.8);
+        showToast('🫧 현재 모양으로 매끈하게 다시 빚는 중입니다.');
+        wakeLoop();
+      });
+
+      els.soundBtn.addEventListener('click', () => {
+        const on = sound.toggle();
+        els.soundBtn.classList.toggle('is-active', on);
+        els.soundBtn.setAttribute('aria-pressed', String(on));
+        els.soundSub.textContent = on ? '켜짐' : '꺼짐';
+        showToast(on ? '🔊 촉각 사운드를 켰습니다.' : '🔇 사운드를 껐습니다.');
+      });
+
+      els.matBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          dismissIntroHint();
+          const key = btn.dataset.mat;
+          if (!MATERIALS[key]) return;
+          activeMat = key;
+          sim.setMaterial(key);
+          sound.setMaterial(key);
+          renderer.setVisuals(activeColor, activeMat, activeShape);
+          els.matBtns.forEach((b) => b.classList.toggle('is-active', b === btn));
+          updateYieldTick();
+          sound.playElasticPat(0.7);
+          showToast(MATERIALS[key].tip);
+          wakeLoop();
+        });
+      });
+
+      els.toolBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          dismissIntroHint();
+          const key = btn.dataset.tool;
+          if (!TOOLS[key]) return;
+          activeTool = key;
+          els.toolBtns.forEach((b) => b.classList.toggle('is-active', b === btn));
+          updateYieldTick();
+          showToast(TOOLS[key].tip);
+        });
+      });
+
+      els.swatchPills.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          dismissIntroHint();
+          const key = btn.dataset.color;
+          if (!COLOR_PRESETS[key]) return;
+          activeColor = key;
+          renderer.setVisuals(activeColor, activeMat, activeShape);
+          els.brandDot.style.background = COLOR_PRESETS[key].dotCss;
+          els.swatchPills.forEach((b) => b.classList.toggle('is-active', b === btn));
+          sound.playElasticPat(0.5);
+          showToast(`색상: ${COLOR_PRESETS[key].name}`);
+          wakeLoop();
+        });
+      });
+
+      // PC Shift boost & Mouse Wheel multiplier (0.6x .. 1.5x)
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Shift') pressure.shiftDown = true;
+      });
+      window.addEventListener('keyup', (e) => {
+        if (e.key === 'Shift') pressure.shiftDown = false;
+      });
+      window.addEventListener('blur', () => {
+        pressure.shiftDown = false;
+      });
+
+      activeCanvas.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        dismissIntroHint();
+        const mult = pressure.adjustWheel(e.deltaY);
+        els.wheelMult.textContent = `${mult.toFixed(1)}x`;
+        showToast(`압력 배율: ${mult.toFixed(1)}x`);
+        wakeLoop();
+      }, { passive: false });
+
+      // --- Multi-Touch & Mouse Pointer Interaction ---
+      let fadeTimer = null;
+
+      function setSculptingVisual(active) {
+        if (active) {
+          document.body.classList.add('is-sculpting');
+          if (fadeTimer) clearTimeout(fadeTimer);
+        } else {
+          if (fadeTimer) clearTimeout(fadeTimer);
+          fadeTimer = setTimeout(() => {
+            if (pressure.pointers.size === 0) {
+              document.body.classList.remove('is-sculpting');
+            }
+          }, 260);
+        }
+      }
+
+      activeCanvas.addEventListener('pointerdown', (e) => {
+        dismissIntroHint();
+        activeCanvas.setPointerCapture?.(e.pointerId);
+        const pos = pointerToSimUV(e);
+        const p = pressure.down(e, pos.simU, pos.simV, pos.cssX, pos.cssY);
+
+        sim.applyElasticTap(pos.simU, pos.simV, p.pressure);
+        sound.playElasticPat(0.75);
+        setSculptingVisual(true);
+        wakeLoop();
+      });
+
+      activeCanvas.addEventListener('pointermove', (e) => {
+        if (!pressure.pointers.has(e.pointerId)) return;
+        const pos = pointerToSimUV(e);
+        pressure.move(e, pos.simU, pos.simV, pos.cssX, pos.cssY);
+        wakeLoop();
+      });
+
+      function onPointerEnd(e) {
+        pressure.up(e.pointerId);
+        if (pressure.pointers.size === 0) {
+          setSculptingVisual(false);
+        }
+        wakeLoop();
+      }
+
+      activeCanvas.addEventListener('pointerup', onPointerEnd);
+      activeCanvas.addEventListener('pointercancel', onPointerEnd);
+
+      // --- Auto Idle Sleep Animation Loop ---
+      let rafId = 0;
+      let isRunning = false;
+      let lastTime = 0;
+      let fpsFrames = 0;
+      let fpsAccum = 0;
+
+      function wakeLoop() {
+        sim.wake();
+        if (!isRunning) {
+          isRunning = true;
+          lastTime = performance.now();
+          fpsFrames = 0;
+          fpsAccum = 0;
+          els.fpsBadge.classList.remove('is-idle');
+          rafId = requestAnimationFrame(tick);
+        }
+      }
+
+      function enterIdleSleep() {
+        isRunning = false;
+        if (rafId) cancelAnimationFrame(rafId);
+        rafId = 0;
+        sound.updateContinuous(0, 0.5, 0, 0.05);
+        updatePressureHUD(0, 'idle');
+        cursorRings.sync(pressure.pointers, getEffectiveThreshold(), activeTool);
+        els.fpsBadge.textContent = '절전 대기';
+        els.fpsBadge.classList.add('is-idle');
+      }
+
+      function tick(now) {
+        if (!isRunning) return;
+
+        const rawDt = Math.max(0.001, (now - lastTime) * 0.001);
+        lastTime = now;
+        const dt = Math.min(rawDt, 0.05);
+
+        const effThresh = getEffectiveThreshold();
+        const hasPointers = pressure.pointers.size > 0;
+
+        // 1) Update multi-signal pressure state
+        const summary = pressure.update(dt, effThresh);
+        updatePressureHUD(summary.maxP, summary.zone);
+
+        // 2) Apply elastic response + threshold-gated cohesive sculpting
+        let maxSpeed = 0.0;
+        pressure.pointers.forEach((p) => {
+          if (p.justCrossedYield && activeTool !== 'smooth') {
+            const excess = Math.max(0.15, (p.pressure - effThresh) / Math.max(0.05, 1.0 - effThresh));
+            sound.playYieldThud(excess);
+          }
+          sim.applyPointerSculpt(p, dt, activeTool, pressure.multiplier);
+          if (p.speedSmooth > maxSpeed) maxSpeed = p.speedSmooth;
+        });
+
+        // 3) Advance 144x144 physics, upload dual textures, render ACES shading + SVG rings
+        sim.step(dt, hasPointers);
+        renderer.render(dt);
+        cursorRings.sync(pressure.pointers, effThresh, activeTool);
+
+        // 4) Procedural tactile sound
+        sound.updateContinuous(summary.maxP, effThresh, maxSpeed, dt);
+        pressure.clearFrameDistances();
+
+        // 5) Live FPS counter
+        fpsFrames++;
+        fpsAccum += rawDt;
+        if (fpsAccum >= 0.35) {
+          const fps = Math.round(fpsFrames / fpsAccum);
+          els.fpsBadge.textContent = `${fps} FPS`;
+          fpsFrames = 0;
+          fpsAccum = 0;
+        }
+
+        // 6) Auto Idle Sleep once untouched & settled
+        if (sim.isSettled && !hasPointers && pressure.displayP < 0.004 && !renderer.isTransitioning()) {
+          enterIdleSleep();
+          return;
+        }
+
+        rafId = requestAnimationFrame(tick);
+      }
+
+      // Bootstrap
+      renderer.setVisuals(activeColor, activeMat, activeShape);
+      updateYieldTick();
+      updatePressureHUD(0, 'idle');
+      syncViewport();
+    })();
+  </script>
+</body>
+</html>

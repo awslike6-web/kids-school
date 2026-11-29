@@ -1,0 +1,3606 @@
+<!DOCTYPE html>
+<html lang="ko" data-ui-mode="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>포켓 비트패드 3D (Pocket Beatpad 3D)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700;800&family=Noto+Sans+KR:wght@500;700;800&display=swap" rel="stylesheet" />
+  <style>
+    /* =========================================================================
+       1. INDUSTRIAL STUDIO DESIGN TOKENS & BASE LAYOUT
+          Tuned for Galaxy S22/S23 Mobile & Desktop PC
+       ========================================================================= */
+    :root {
+      --font-sans: "Noto Sans KR", "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --radius-pill: 999px;
+      --radius-dock: 22px;
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    [data-ui-mode="dark"] {
+      color-scheme: dark;
+      --bg-fallback: #0B0D13;
+      --glass-bg: rgba(18, 21, 31, 0.74);
+      --glass-bg-hover: rgba(30, 35, 52, 0.90);
+      --glass-border: rgba(255, 255, 255, 0.12);
+      --glass-ring: rgba(56, 189, 248, 0.08);
+      --glass-shadow: 0 16px 38px -12px rgba(0, 0, 0, 0.74), 0 2px 8px rgba(0, 0, 0, 0.45);
+
+      --ink-main: #F2F5FC;
+      --ink-sub: #9CA6BC;
+      --ink-muted: #69738B;
+
+      --pill-active-bg: #22D3EE;
+      --pill-active-ink: #07131B;
+      --accent-solid: #22D3EE;
+      --accent-soft: rgba(34, 211, 238, 0.16);
+      --accent-ink: #67E8F9;
+      --demo-active-bg: #F43F5E;
+      --demo-active-ink: #FFFFFF;
+      --chip-bg: rgba(255, 255, 255, 0.08);
+      --divider: rgba(255, 255, 255, 0.14);
+      --toast-bg: rgba(242, 245, 252, 0.94);
+      --toast-ink: #0C0F18;
+    }
+
+    [data-ui-mode="light"] {
+      color-scheme: light;
+      --bg-fallback: #ECE7DF;
+      --glass-bg: rgba(252, 249, 244, 0.78);
+      --glass-bg-hover: rgba(255, 253, 250, 0.95);
+      --glass-border: rgba(255, 255, 255, 0.88);
+      --glass-ring: rgba(88, 76, 62, 0.13);
+      --glass-shadow: 0 12px 30px -10px rgba(48, 38, 28, 0.16), 0 2px 8px -2px rgba(48, 38, 28, 0.06);
+
+      --ink-main: #231F1C;
+      --ink-sub: #655B51;
+      --ink-muted: #93877B;
+
+      --pill-active-bg: #22242C;
+      --pill-active-ink: #FAF8F4;
+      --accent-solid: #E06242;
+      --accent-soft: rgba(224, 98, 66, 0.15);
+      --accent-ink: #B54224;
+      --demo-active-bg: #E06242;
+      --demo-active-ink: #FFFFFF;
+      --chip-bg: rgba(35, 31, 28, 0.068);
+      --divider: rgba(88, 76, 62, 0.16);
+      --toast-bg: rgba(33, 30, 27, 0.92);
+      --toast-ink: #FAF8F4;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
+      background-color: var(--bg-fallback);
+      font-family: var(--font-sans);
+      color: var(--ink-main);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      user-select: none;
+      -webkit-user-select: none;
+      overscroll-behavior: none;
+      transition: background-color 260ms ease, color 220ms ease;
+    }
+
+    button {
+      font-family: inherit;
+      color: inherit;
+      background: none;
+      border: none;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+
+    button:focus-visible {
+      outline: 2px solid var(--accent-solid);
+      outline-offset: 2px;
+    }
+
+    /* Full-Viewport Pure WebGL1 3D Canvas */
+    #padCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      display: block;
+      z-index: 1;
+      touch-action: none;
+      cursor: pointer;
+    }
+
+    /* =========================================================================
+       2. FLOATING COMPACT HUD CHROME
+       ========================================================================= */
+    .hud-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: max(10px, env(safe-area-inset-top)) 12px max(10px, env(safe-area-inset-bottom));
+    }
+
+    .glass-pill {
+      pointer-events: auto;
+      background: var(--glass-bg);
+      backdrop-filter: blur(18px) saturate(1.35);
+      -webkit-backdrop-filter: blur(18px) saturate(1.35);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-shadow), inset 0 0 0 1px var(--glass-ring);
+      border-radius: var(--radius-pill);
+      transition: background 170ms ease, border-color 170ms ease, transform 110ms ease, color 170ms ease;
+    }
+
+    /* Top Bar */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .brand-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      height: 36px;
+      padding: 0 14px;
+    }
+
+    .brand-led {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent-solid);
+      box-shadow: 0 0 9px var(--accent-solid);
+      flex-shrink: 0;
+      transition: transform 90ms ease, box-shadow 90ms ease;
+    }
+
+    .brand-led.is-beat {
+      transform: scale(1.42);
+      box-shadow: 0 0 14px var(--accent-solid);
+    }
+
+    .brand-title {
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+    }
+
+    .brand-telemetry {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--ink-muted);
+      padding-left: 7px;
+      border-left: 1px solid var(--divider);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .action-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      height: 36px;
+      padding: 0 12px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink-main);
+      white-space: nowrap;
+    }
+
+    .action-btn:hover {
+      background: var(--glass-bg-hover);
+    }
+
+    .action-btn:active {
+      transform: scale(0.95);
+    }
+
+    .action-btn.is-muted {
+      color: var(--ink-muted);
+    }
+
+    .icon-btn {
+      width: 36px;
+      height: 36px;
+      padding: 0;
+      justify-content: center;
+    }
+
+    /* =========================================================================
+       3. COMPACT BOTTOM FLOATING DOCK & HINT PILL
+       ========================================================================= */
+    .bottom-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      width: 100%;
+    }
+
+    .hint-pill {
+      pointer-events: none;
+      padding: 5px 14px;
+      border-radius: var(--radius-pill);
+      background: var(--glass-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-shadow);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--ink-sub);
+      text-align: center;
+      max-width: 94vw;
+      line-height: 1.38;
+      word-break: keep-all;
+      opacity: 1;
+      transform: translateY(0);
+      transition: opacity 480ms var(--ease-out), transform 480ms var(--ease-out);
+    }
+
+    .hint-pill.is-faded {
+      opacity: 0;
+      transform: translateY(6px);
+      visibility: hidden;
+    }
+
+    .bottom-dock {
+      pointer-events: auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 11px;
+      border-radius: var(--radius-dock);
+      background: var(--glass-bg);
+      backdrop-filter: blur(20px) saturate(1.38);
+      -webkit-backdrop-filter: blur(20px) saturate(1.38);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-shadow), inset 0 0 0 1px var(--glass-ring);
+      max-width: 100%;
+    }
+
+    .dock-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .dock-divider {
+      width: 100%;
+      height: 1px;
+      background: var(--divider);
+      opacity: 0.72;
+    }
+
+    .seg-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 3px;
+      border-radius: var(--radius-pill);
+      background: var(--chip-bg);
+    }
+
+    .seg-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      height: 28px;
+      padding: 0 11px;
+      border-radius: var(--radius-pill);
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--ink-sub);
+      white-space: nowrap;
+      transition: background 150ms ease, color 150ms ease, transform 110ms ease, box-shadow 150ms ease;
+    }
+
+    .seg-btn:hover:not(.is-active) {
+      color: var(--ink-main);
+    }
+
+    .seg-btn:active {
+      transform: scale(0.95);
+    }
+
+    .seg-btn.is-active {
+      background: var(--pill-active-bg);
+      color: var(--pill-active-ink);
+      box-shadow: 0 2px 9px rgba(0, 0, 0, 0.22);
+    }
+
+    .vert-sep {
+      width: 1px;
+      height: 18px;
+      background: var(--divider);
+      margin: 0 2px;
+    }
+
+    .transport-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      height: 32px;
+      padding: 0 12px;
+      border-radius: var(--radius-pill);
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--ink-main);
+      background: var(--chip-bg);
+      border: 1px solid var(--glass-ring);
+      white-space: nowrap;
+      transition: background 150ms ease, color 150ms ease, border-color 150ms ease, transform 110ms ease, box-shadow 150ms ease;
+    }
+
+    .transport-btn:hover {
+      background: var(--glass-bg-hover);
+    }
+
+    .transport-btn:active {
+      transform: scale(0.95);
+    }
+
+    .transport-btn.is-playing {
+      background: var(--demo-active-bg);
+      color: var(--demo-active-ink);
+      border-color: transparent;
+      box-shadow: 0 4px 14px rgba(244, 63, 94, 0.36);
+    }
+
+    .kit-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      height: 30px;
+      padding: 0 11px;
+      border-radius: var(--radius-pill);
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--ink-sub);
+      background: var(--chip-bg);
+      white-space: nowrap;
+      transition: background 150ms ease, color 150ms ease, transform 110ms ease, box-shadow 150ms ease;
+    }
+
+    .kit-btn:hover:not(.is-active) {
+      color: var(--ink-main);
+      background: var(--glass-bg-hover);
+    }
+
+    .kit-btn:active {
+      transform: scale(0.95);
+    }
+
+    .kit-btn.is-active {
+      background: var(--pill-active-bg);
+      color: var(--pill-active-ink);
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.22);
+    }
+
+    /* Non-blocking Toast Host */
+    .toast-host {
+      position: fixed;
+      top: max(54px, calc(env(safe-area-inset-top) + 46px));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 30;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      max-width: 92vw;
+    }
+
+    .toast-item {
+      padding: 6px 14px;
+      border-radius: var(--radius-pill);
+      background: var(--toast-bg);
+      color: var(--toast-ink);
+      font-size: 11.5px;
+      font-weight: 700;
+      box-shadow: 0 10px 24px -8px rgba(0, 0, 0, 0.36);
+      opacity: 0;
+      transform: translateY(-6px);
+      transition: opacity 180ms ease, transform 200ms var(--ease-out);
+      white-space: nowrap;
+    }
+
+    .toast-item.is-shown {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* WebGL Unavailable Graceful Fallback */
+    .fallback-box {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background: var(--bg-fallback);
+    }
+
+    .fallback-box.is-shown {
+      display: flex;
+    }
+
+    .fallback-card {
+      max-width: 360px;
+      padding: 24px;
+      border-radius: 20px;
+      background: var(--glass-bg-hover);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-shadow);
+      text-align: center;
+      line-height: 1.6;
+    }
+
+    /* Mobile Portrait & Landscape Optimizations (Galaxy S22 / S23) */
+    @media (max-width: 680px) {
+      .hud-layer {
+        padding: max(8px, env(safe-area-inset-top)) 8px max(9px, env(safe-area-inset-bottom));
+      }
+      .brand-pill, .action-btn {
+        height: 32px;
+        padding: 0 10px;
+        font-size: 11px;
+      }
+      .icon-btn {
+        width: 32px;
+        height: 32px;
+      }
+      .brand-title {
+        font-size: 12px;
+      }
+      .brand-telemetry {
+        display: none;
+      }
+      .bottom-dock {
+        padding: 6px 8px;
+        gap: 5px;
+        border-radius: 18px;
+      }
+      .seg-btn {
+        height: 26px;
+        padding: 0 9px;
+        font-size: 10.5px;
+      }
+      .transport-btn {
+        height: 30px;
+        padding: 0 10px;
+        font-size: 10.5px;
+      }
+      .kit-btn {
+        height: 27px;
+        padding: 0 8.5px;
+        font-size: 10.5px;
+      }
+      .vert-sep {
+        display: none;
+      }
+      .hint-pill {
+        font-size: 10px;
+        padding: 4px 10px;
+      }
+    }
+
+    @media (max-height: 460px) and (orientation: landscape) {
+      .hud-layer {
+        padding: 6px 10px;
+      }
+      .bottom-dock {
+        flex-direction: row;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        padding: 5px 8px;
+        border-radius: 999px;
+      }
+      .dock-divider, .hint-pill {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Full-Viewport Pure WebGL1 3D Beatpad Canvas -->
+  <canvas id="padCanvas" aria-label="포켓 비트패드 3D 실리콘 런치패드 캔버스"></canvas>
+
+  <!-- Floating Non-blocking Toast Feedback -->
+  <div id="toastHost" class="toast-host" aria-live="polite"></div>
+
+  <!-- Minimal Studio Overlay HUD -->
+  <div class="hud-layer">
+    <!-- Top Compact Bar -->
+    <header class="top-bar">
+      <div class="glass-pill brand-pill">
+        <span id="brandLed" class="brand-led" aria-hidden="true"></span>
+        <h1 class="brand-title">포켓 비트패드 3D</h1>
+        <span id="brandTelemetry" class="brand-telemetry">122 BPM · 60 FPS</span>
+      </div>
+
+      <div class="top-actions">
+        <button id="camBtn" type="button" class="glass-pill action-btn" title="카메라 각도 전환">
+          <span aria-hidden="true">📐</span>
+          <span id="camLabel">45° 스튜디오</span>
+        </button>
+
+        <button id="themeBtn" type="button" class="glass-pill action-btn" title="섀시 컬러웨이 전환">
+          <span aria-hidden="true">🎨</span>
+          <span id="themeLabel">옵시디언</span>
+        </button>
+
+        <button id="muteBtn" type="button" class="glass-pill action-btn icon-btn" aria-label="소리 끄기" aria-pressed="true" title="사운드 켜기/끄기">
+          <svg id="soundOnSvg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+          </svg>
+          <svg id="soundOffSvg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display:none;" aria-hidden="true">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <line x1="23" y1="9" x2="17" y2="15"></line>
+            <line x1="17" y1="9" x2="23" y2="15"></line>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Bottom Compact Floating Dock -->
+    <footer class="bottom-wrap">
+      <div id="hintPill" class="hint-pill" role="status">
+        패드를 두드리거나 루프 믹서로 나만의 비트를 쌓아보세요 · 상단 노브를 돌려 필터 조절!
+      </div>
+
+      <nav class="bottom-dock" aria-label="연주 모드, 루프 제어 및 사운드 킷 선택">
+        <!-- Row 1: Play Mode Switcher + Demo Beat + Clear -->
+        <div class="dock-row">
+          <div class="seg-group" role="tablist" aria-label="연주 모드">
+            <button id="modeOneshotBtn" type="button" role="tab" aria-selected="true" class="seg-btn is-active">👆 원샷 연주</button>
+            <button id="modeLoopBtn" type="button" role="tab" aria-selected="false" class="seg-btn">🔁 루프 믹서</button>
+          </div>
+
+          <span class="vert-sep" aria-hidden="true"></span>
+
+          <button id="demoBtn" type="button" class="transport-btn" title="장르별 그루브 프리셋 바로 재생/정지 (Space)">
+            <span id="demoIcon" aria-hidden="true">▶</span>
+            <span id="demoLabel">데모 비트</span>
+          </button>
+
+          <button id="clearBtn" type="button" class="transport-btn" title="켜진 모든 루프 끄기">
+            <span aria-hidden="true">⏹</span>
+            <span>초기화</span>
+          </button>
+        </div>
+
+        <div class="dock-divider" aria-hidden="true"></div>
+
+        <!-- Row 2: 4 Genre Sound Kits -->
+        <div class="dock-row" role="group" aria-label="사운드 킷 선택">
+          <button type="button" class="kit-btn is-active" data-kit="neonFuture">⚡ 네온 퓨처</button>
+          <button type="button" class="kit-btn" data-kit="lofiChill">☕ 로파이 칠</button>
+          <button type="button" class="kit-btn" data-kit="arcadeChip">🕹️ 아케이드 칩</button>
+          <button type="button" class="kit-btn" data-kit="candyPop">🍬 캔디 팝</button>
+        </div>
+      </nav>
+    </footer>
+  </div>
+
+  <!-- Graceful Fallback if WebGL1 is Unavailable -->
+  <div id="fallbackBox" class="fallback-box" role="alert">
+    <div class="fallback-card">
+      <h2 style="font-size:17px;margin-bottom:8px;">WebGL 3D를 초기화할 수 없습니다</h2>
+      <p style="font-size:13px;color:var(--ink-sub);">현재 브라우저에서 WebGL1 하드웨어 가속을 사용할 수 없습니다. 최신 모바일 브라우저나 PC 크롬·사파리에서 열어주세요.</p>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      /* =======================================================================
+         1. HARDWARE LAYOUT, 16 PAD SPECS, 3 CHASSIS FINISHES & 4 GENRE KITS
+         ======================================================================= */
+      const MAX_DPR = 1.75;   // Galaxy S22/S23 thermal safety cap
+      const GUARD_DPR = 1.0;  // Auto performance guard DPR
+
+      // 4×4 Silicone Pad Grid Specs (Row 0 = Top Melodies, Row 3 = Bottom Drums)
+      const PAD_W = 0.88;
+      const PAD_D = 0.88;
+      const PAD_H = 0.34;
+      const PAD_PITCH = 1.02;
+      const GRID_Z0 = -1.04; // Row 0 Z center
+
+      // Pad Definitions (Index 0..15, row-major top-left -> bottom-right)
+      const PAD_SPECS = [
+        // Row 0 (Top): Melodies & FX — Mint / Gold
+        { id: 0,  row: 0, col: 0, label: 'PLUCK 1', icon: '✦',  pc: '1', role: 'pluck1', rowCat: 0 },
+        { id: 1,  row: 0, col: 1, label: 'PLUCK 2', icon: '✧',  pc: '2', role: 'pluck2', rowCat: 0 },
+        { id: 2,  row: 0, col: 2, label: 'ARP',     icon: '∿',  pc: '3', role: 'arp',    rowCat: 0 },
+        { id: 3,  row: 0, col: 3, label: 'FX',      icon: '⚡', pc: '4', role: 'fx',     rowCat: 0 },
+        // Row 1: Chords — Violet / Purple
+        { id: 4,  row: 1, col: 0, label: 'CHORD I',  icon: '◈', pc: 'q', role: 'chord1', rowCat: 1 },
+        { id: 5,  row: 1, col: 1, label: 'CHORD IV', icon: '◇', pc: 'w', role: 'chord2', rowCat: 1 },
+        { id: 6,  row: 1, col: 2, label: 'CHORD V',  icon: '❖', pc: 'e', role: 'chord3', rowCat: 1 },
+        { id: 7,  row: 1, col: 3, label: 'CHORD vi', icon: '◉', pc: 'r', role: 'chord4', rowCat: 1 },
+        // Row 2: Bass & Perc — Electric Blue / Cyan
+        { id: 8,  row: 2, col: 0, label: 'BASS 1',  icon: '▼',  pc: 'a', role: 'bass1',  rowCat: 2 },
+        { id: 9,  row: 2, col: 1, label: 'BASS 2',  icon: '▽',  pc: 's', role: 'bass2',  rowCat: 2 },
+        { id: 10, row: 2, col: 2, label: 'PERC',    icon: '◎',  pc: 'd', role: 'perc',   rowCat: 2 },
+        { id: 11, row: 2, col: 3, label: 'CRASH',   icon: '✴',  pc: 'f', role: 'crash',  rowCat: 2 },
+        // Row 3 (Bottom): Core Drums — Coral / Orange
+        { id: 12, row: 3, col: 0, label: 'KICK',    icon: '●',  pc: 'z', role: 'kick',   rowCat: 3 },
+        { id: 13, row: 3, col: 1, label: 'SNARE',   icon: '▣',  pc: 'x', role: 'snare',  rowCat: 3 },
+        { id: 14, row: 3, col: 2, label: 'CLAP',    icon: '✦',  pc: 'c', role: 'clap',   rowCat: 3 },
+        { id: 15, row: 3, col: 3, label: 'HAT',     icon: '×',  pc: 'v', role: 'hat',    rowCat: 3 },
+      ];
+
+      PAD_SPECS.forEach((p) => {
+        p.cx = (p.col - 1.5) * PAD_PITCH;
+        p.cz = GRID_Z0 + p.row * PAD_PITCH;
+      });
+
+      const PC_KEY_TO_PAD = {};
+      PAD_SPECS.forEach((p) => { PC_KEY_TO_PAD[p.pc] = p.id; });
+
+      // Top Control Bezel Hardware Specs (z around -2.14, deck top y = 0.24)
+      const OLED_SPEC = { cx: -0.92, cz: -2.14, w: 2.08, d: 0.82 };
+      const KNOB_SPECS = [
+        { id: 0, key: 'bpm',    name: 'BPM 노브',  cx: 0.62, cz: -2.14, r: 0.25, h: 0.34 },
+        { id: 1, key: 'filter', name: '필터 노브', cx: 1.28, cz: -2.14, r: 0.25, h: 0.34 },
+        { id: 2, key: 'reverb', name: '잔향 노브', cx: 1.94, cz: -2.14, r: 0.25, h: 0.34 },
+      ];
+
+      // 3 Studio Chassis Finishes
+      const CHASSIS_THEMES = [
+        {
+          key: 'obsidian',
+          name: '옵시디언',
+          uiMode: 'dark',
+          deskBg:    [0.05, 0.06, 0.09],
+          deskMat:   [0.08, 0.09, 0.13],
+          caseCol:   [0.11, 0.12, 0.15], // Matte black CNC anodized aluminum
+          caseMetal: 0.56,
+          caseRough: 0.30,
+          wellCol:   [0.025, 0.03, 0.04],
+          siliconeIdle: [0.22, 0.24, 0.29], // Frosted dark translucent silicone
+          knobCol:   [0.19, 0.21, 0.26],
+          knobRings: [[0.98, 0.44, 0.32], [0.20, 0.88, 1.00], [0.68, 0.44, 1.00]],
+          oledMain:  '#3CEBFF',
+          oledSub:   '#FF6896',
+          rowColors: [
+            [0.24, 0.96, 0.72], // Row 0: Mint / Gold Melodies & FX
+            [0.66, 0.38, 1.00], // Row 1: Violet / Purple Chords
+            [0.12, 0.82, 1.00], // Row 2: Electric Blue / Cyan Bass & Perc
+            [1.00, 0.42, 0.30], // Row 3: Coral / Orange Drums
+          ],
+          legendInk: 'rgba(255, 255, 255, 0.90)',
+        },
+        {
+          key: 'cream',
+          name: '크림 스튜디오',
+          uiMode: 'light',
+          deskBg:    [0.92, 0.89, 0.84],
+          deskMat:   [0.85, 0.81, 0.76],
+          caseCol:   [0.89, 0.87, 0.83], // Warm ivory Dieter Rams / OP-1 aluminum
+          caseMetal: 0.24,
+          caseRough: 0.34,
+          wellCol:   [0.18, 0.17, 0.16],
+          siliconeIdle: [0.92, 0.90, 0.86], // Frosted milk-white translucent silicone
+          knobCol:   [0.82, 0.79, 0.75],
+          knobRings: [[0.92, 0.44, 0.30], [0.24, 0.66, 0.86], [0.58, 0.44, 0.84]],
+          oledMain:  '#FFE6BE',
+          oledSub:   '#72DFC5',
+          rowColors: [
+            [0.18, 0.84, 0.66], // Soft Mint-Gold
+            [0.64, 0.45, 0.94], // Pastel Lavender-Violet
+            [0.22, 0.70, 0.96], // Sky Cyan
+            [0.96, 0.46, 0.34], // Warm Coral-Orange
+          ],
+          legendInk: 'rgba(34, 30, 26, 0.82)',
+        },
+        {
+          key: 'cyber',
+          name: '사이버 미드나잇',
+          uiMode: 'dark',
+          deskBg:    [0.04, 0.05, 0.11],
+          deskMat:   [0.07, 0.09, 0.18],
+          caseCol:   [0.13, 0.16, 0.27], // Deep slate-indigo anodized aluminum
+          caseMetal: 0.64,
+          caseRough: 0.26,
+          wellCol:   [0.03, 0.04, 0.09],
+          siliconeIdle: [0.20, 0.24, 0.37],
+          knobCol:   [0.21, 0.26, 0.40],
+          knobRings: [[0.14, 0.94, 1.00], [1.00, 0.24, 0.76], [0.98, 0.82, 0.22]],
+          oledMain:  '#22F0FF',
+          oledSub:   '#FF45C6',
+          rowColors: [
+            [1.00, 0.84, 0.24], // Electric Gold-Mint
+            [1.00, 0.26, 0.78], // Neon Magenta-Violet
+            [0.10, 0.92, 1.00], // Cyber Cyan
+            [1.00, 0.38, 0.46], // Neon Coral-Pink
+          ],
+          legendInk: 'rgba(242, 248, 255, 0.94)',
+        },
+      ];
+
+      // 3 Camera Angles
+      const CAMERAS = [
+        { key: 'studio45', label: '45° 스튜디오', eye: [0.85, 5.50, 5.65], target: [0.0, 0.14, 0.12], fov: 38 },
+        { key: 'low28',    label: '28° 로우 앵글', eye: [1.45, 2.75, 6.25], target: [0.0, 0.26, 0.08], fov: 36 },
+        { key: 'topView',  label: '탑뷰',          eye: [0.00, 7.80, 1.35], target: [0.0, 0.02, 0.12], fov: 38 },
+      ];
+
+      // 4 Rich Genre Sound Kits (All mathematically in-key, with curated 16-step groove patterns!)
+      const KITS = {
+        neonFuture: {
+          key: 'neonFuture',
+          name: '네온 퓨처',
+          oledName: 'NEON FUTURE',
+          defaultBpm: 122,
+          // C minor / Eb major (Future Bass / K-Pop)
+          bassNotes:  [36, 43],                      // C2, G2
+          chords: [
+            [48, 55, 58, 63], // Cm7
+            [53, 60, 63, 68], // Fm7
+            [55, 62, 65, 70], // Gm7
+            [56, 63, 67, 72], // Abmaj7
+          ],
+          pluckNotes: [72, 75, 79, 82],              // C5, Eb5, G5, Bb5
+          arpSeq:     [60, 63, 67, 70, 72, 75, 79, 75],
+          demoPads:   [12, 13, 15, 8, 4, 0],         // Kick, Snare, Hat, Bass 1, Chord I, Pluck 1
+          patterns: {
+            12: [1,0,0,0, 0,0,1,0, 0,0,1,0, 0,0,0,0], // Syncopated Future Kick
+            13: [0,0,0,0, 1,0,0,0, 0,0,0,0, 1,0,0,0], // Snappy Backbeat Snare
+            14: [0,0,0,0, 1,0,0,0, 0,0,0,0, 1,0,0,1], // Crisp Layered Clap
+            15: [1,0,1,0, 1,0,1,1, 1,0,1,0, 1,1,1,0], // Tight Trap-Pop Hats
+            8:  [1,0,0,0, 0,0,1,0, 0,0,1,0, 0,0,0,0], // 808 Sub Bass Root
+            9:  [0,0,0,1, 0,0,0,0, 0,0,0,0, 0,0,1,0], // Bass Groove Accent
+            10: [0,0,1,0, 0,1,0,0, 0,0,1,0, 0,1,0,1], // Crisp Rim Perc
+            11: [1,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0], // Bar-1 Shimmer Crash
+            4:  [1,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0], // Lush Supersaw Cm7
+            5:  [0,0,0,0, 0,0,1,0, 0,0,0,0, 0,0,0,0], // Fm7 Push
+            6:  [0,0,0,0, 0,0,0,0, 1,0,0,0, 0,0,0,0], // Gm7
+            7:  [0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,1,0], // Abmaj7 Lift
+            0:  [1,0,0,1, 0,0,1,0, 0,1,0,0, 1,0,0,0], // Sparkly Pluck 1
+            1:  [0,0,1,0, 0,1,0,0, 1,0,0,1, 0,0,1,0], // Counter Pluck 2
+            2:  [1,1,0,1, 1,0,1,1, 1,1,0,1, 1,0,1,0], // Sparkling Arp
+            3:  [0,0,0,0, 0,0,0,0, 0,0,0,0, 1,0,0,0], // Riser Sweep FX
+          },
+        },
+        lofiChill: {
+          key: 'lofiChill',
+          name: '로파이 칠',
+          oledName: 'LO-FI CHILL',
+          defaultBpm: 88,
+          // F major 9 (Warm Jazzy Lo-Fi Hip-Hop)
+          bassNotes:  [41, 48],                      // F2, C3
+          chords: [
+            [53, 57, 60, 64, 67], // Fmaj9
+            [58, 62, 65, 69],     // Bbmaj7
+            [55, 58, 62, 65],     // Gm7
+            [50, 53, 57, 60],     // Dm7
+          ],
+          pluckNotes: [69, 72, 74, 77],              // A4, C5, D5, F5
+          arpSeq:     [65, 69, 72, 76, 74, 72, 69, 65],
+          demoPads:   [12, 13, 15, 8, 4, 7, 0],      // Cozy boom-bap + Rhodes + Bell
+          patterns: {
+            12: [1,0,0,0, 0,0,0,1, 0,0,1,0, 0,0,0,0], // Dusty Boom-Bap Kick
+            13: [0,0,0,0, 1,0,0,0, 0,0,0,0, 1,0,0,0], // Soft Brushed Snare
+            14: [0,0,0,0, 0,0,0,0, 0,1,0,0, 0,0,0,1], // Mellow Soft Snap
+            15: [1,0,1,0, 1,0,1,0, 1,0,1,0, 1,0,1,1], // Dusty Shaker Hat
+            8:  [1,0,0,0, 0,0,0,0, 0,0,1,0, 0,0,0,0], // Warm Sine Bass F2
+            9:  [0,0,0,0, 0,0,1,0, 0,0,0,0, 0,0,1,0], // Warm Sine Bass C3
+            10: [0,0,1,0, 0,0,0,0, 0,0,0,1, 0,1,0,0], // Wood Rimshot Perc
+            11: [1,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0], // Soft Wash Cymbal
+            4:  [1,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0], // Rhodes Fmaj9
+            5:  [0,0,0,0, 0,0,1,0, 0,0,0,0, 0,0,0,0], // Rhodes Bbmaj7
+            6:  [0,0,0,0, 0,0,0,0, 1,0,0,0, 0,0,0,0], // Rhodes Gm7
+            7:  [0,0,0,0, 0,0,0,0, 0,0,1,0, 0,0,0,0], // Rhodes Dm7
+            0:  [0,0,1,0, 0,0,0,1, 0,0,0,0, 0,1,0,0], // Cozy Bell Pluck 1
+            1:  [0,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1], // Cozy Bell Pluck 2
+            2:  [1,0,1,0, 0,1,0,1, 1,0,1,0, 0,1,0,0], // Mellow Rhodes Arp
+            3:  [0,0,0,0, 0,0,0,0, 1,0,0,0, 0,0,0,0], // Vinyl Tape Sweep FX
+          },
+        },
+        arcadeChip: {
+          key: 'arcadeChip',
+          name: '아케이드 칩',
+          oledName: 'ARCADE CHIP',
+          defaultBpm: 134,
+          // A minor (8-Bit Retro Cyber)
+          bassNotes:  [45, 40],                      // A2, E2
+          chords: [
+            [57, 60, 64], // Am
+            [53, 57, 60], // F
+            [55, 59, 62], // G
+            [52, 55, 59], // Em
+          ],
+          pluckNotes: [72, 76, 79, 81],              // C5, E5, G5, A5
+          arpSeq:     [69, 72, 76, 81, 79, 76, 72, 69],
+          demoPads:   [12, 13, 15, 8, 9, 2],         // Energetic 8-bit groove + chiptune arp!
+          patterns: {
+            12: [1,0,0,0, 1,0,0,0, 1,0,0,0, 1,0,1,0], // Driving 8-bit Kick
+            13: [0,0,0,0, 1,0,0,0, 0,0,0,0, 1,0,0,0], // Crunchy Noise Snare
+            14: [0,0,1,0, 0,0,1,0, 0,0,1,0, 0,0,1,0], // Bit Clap
+            15: [1,1,1,1, 1,1,1,1, 1,1,1,1, 1,1,1,1], // Crisp 16th Chip Hats
+            8:  [1,0,1,0, 0,0,1,0, 1,0,0,0, 0,0,0,0], // Square Bass A2
+            9:  [0,0,0,0, 0,0,0,0, 0,0,1,0, 1,0,1,0], // Square Bass E2
+            10: [0,1,0,0, 0,0,0,1, 0,1,0,0, 0,0,0,1], // Retro Blip Perc
+            11: [1,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0], // Noise Crash
+            4:  [1,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0], // Chiptune Am
+            5:  [0,0,0,0, 1,0,0,0, 0,0,0,0, 0,0,0,0], // Chiptune F
+            6:  [0,0,0,0, 0,0,0,0, 1,0,0,0, 0,0,0,0], // Chiptune G
+            7:  [0,0,0,0, 0,0,0,0, 0,0,0,0, 1,0,0,0], // Chiptune Em
+            0:  [1,0,0,1, 0,0,1,0, 0,0,1,0, 0,1,0,0], // 8-bit Lead Pluck 1
+            1:  [0,0,1,0, 0,1,0,0, 1,0,0,0, 1,0,1,0], // 8-bit Lead Pluck 2
+            2:  [1,1,1,0, 1,1,1,0, 1,1,1,0, 1,0,1,0], // Classic Rapid Chiptune Arp
+            3:  [0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,1,0], // Retro Laser Zap FX
+          },
+        },
+        candyPop: {
+          key: 'candyPop',
+          name: '캔디 팝',
+          oledName: 'CANDY POP',
+          defaultBpm: 114,
+          // C major pentatonic (Playful Marimba & Bubbly Pop)
+          bassNotes:  [48, 43],                      // C3, G2
+          chords: [
+            [60, 64, 67], // C
+            [65, 69, 72], // F
+            [67, 71, 74], // G
+            [57, 60, 64], // Am
+          ],
+          pluckNotes: [72, 74, 76, 79],              // C5, D5, E5, G5
+          arpSeq:     [72, 74, 76, 79, 81, 79, 76, 74],
+          demoPads:   [12, 14, 15, 8, 4, 0, 1],      // Bouncy Pop + Marimba + Bubbly Bells
+          patterns: {
+            12: [1,0,0,0, 1,0,0,0, 1,0,0,0, 1,0,0,0], // Bouncy 4-on-the-Floor Pop Kick
+            13: [0,0,0,0, 1,0,0,0, 0,0,0,0, 1,0,0,0], // Woody Pop Snare
+            14: [0,0,0,0, 1,0,0,0, 0,0,0,0, 1,0,1,0], // Bright Hand Clap
+            15: [0,0,1,0, 0,0,1,0, 0,0,1,0, 0,0,1,1], // Bouncy Offbeat Hat
+            8:  [1,0,0,1, 0,0,1,0, 0,0,0,0, 0,0,0,0], // Round Pop Bass C3
+            9:  [0,0,0,0, 0,0,0,0, 1,0,0,1, 0,0,1,0], // Round Pop Bass G2
+            10: [0,1,0,0, 0,0,1,0, 0,1,0,0, 0,0,0,1], // Woodblock Perc
+            11: [1,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0], // Bright Pop Sparkle Crash
+            4:  [1,0,0,0, 0,0,1,0, 0,0,0,0, 0,0,0,0], // Marimba Chord C
+            5:  [0,0,0,0, 1,0,0,0, 0,0,0,0, 0,0,0,0], // Marimba Chord F
+            6:  [0,0,0,0, 0,0,0,0, 1,0,0,0, 0,0,0,0], // Marimba Chord G
+            7:  [0,0,0,0, 0,0,0,0, 0,0,0,0, 1,0,0,0], // Marimba Chord Am
+            0:  [1,0,1,0, 0,0,1,0, 0,1,0,0, 1,0,0,0], // Bubbly Bell 1
+            1:  [0,0,0,1, 0,1,0,0, 1,0,0,1, 0,0,1,0], // Bubbly Bell 2
+            2:  [1,0,1,1, 0,1,1,0, 1,0,1,1, 0,1,0,1], // Kalimba Candy Arp
+            3:  [0,0,0,0, 0,0,0,0, 0,0,0,0, 1,0,0,0], // Magic Sparkle FX
+          },
+        },
+      };
+
+      /* =======================================================================
+         2. 3D VECTOR & COLUMN-MAJOR MATRIX MATH (Zero External Libraries)
+         ======================================================================= */
+      const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+      const lerp = (a, b, t) => a + (b - a) * t;
+
+      const V3 = {
+        sub: (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]],
+        dot: (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2],
+        cross: (a, b) => [
+          a[1] * b[2] - a[2] * b[1],
+          a[2] * b[0] - a[0] * b[2],
+          a[0] * b[1] - a[1] * b[0],
+        ],
+        norm: (a) => {
+          const l = Math.hypot(a[0], a[1], a[2]) || 1e-6;
+          return [a[0] / l, a[1] / l, a[2] / l];
+        },
+      };
+
+      const M4 = {
+        create: () => new Float32Array([1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1]),
+
+        perspective(out, fovyRad, aspect, near, far) {
+          const f = 1.0 / Math.tan(fovyRad * 0.5);
+          const nf = 1.0 / (near - far);
+          out.fill(0);
+          out[0] = f / Math.max(aspect, 0.01);
+          out[5] = f;
+          out[10] = (far + near) * nf;
+          out[11] = -1;
+          out[14] = 2 * far * near * nf;
+          return out;
+        },
+
+        lookAt(out, eye, center, up) {
+          const z = V3.norm(V3.sub(eye, center));
+          const x = V3.norm(V3.cross(up, z));
+          const y = V3.cross(z, x);
+          out[0] = x[0]; out[1] = y[0]; out[2] = z[0]; out[3] = 0;
+          out[4] = x[1]; out[5] = y[1]; out[6] = z[1]; out[7] = 0;
+          out[8] = x[2]; out[9] = y[2]; out[10] = z[2]; out[11] = 0;
+          out[12] = -V3.dot(x, eye);
+          out[13] = -V3.dot(y, eye);
+          out[14] = -V3.dot(z, eye);
+          out[15] = 1;
+          return out;
+        },
+
+        multiply(out, a, b) {
+          for (let c = 0; c < 4; c++) {
+            const c4 = c * 4;
+            const b0 = b[c4], b1 = b[c4 + 1], b2 = b[c4 + 2], b3 = b[c4 + 3];
+            out[c4]     = a[0] * b0 + a[4] * b1 + a[8]  * b2 + a[12] * b3;
+            out[c4 + 1] = a[1] * b0 + a[5] * b1 + a[9]  * b2 + a[13] * b3;
+            out[c4 + 2] = a[2] * b0 + a[6] * b1 + a[10] * b2 + a[14] * b3;
+            out[c4 + 3] = a[3] * b0 + a[7] * b1 + a[11] * b2 + a[15] * b3;
+          }
+          return out;
+        },
+
+        composeTRS(out, tx, ty, tz, rx, ry, rz, sx, sy, sz) {
+          const cx = Math.cos(rx), sxr = Math.sin(rx);
+          const cy = Math.cos(ry), syr = Math.sin(ry);
+          const cz = Math.cos(rz), szr = Math.sin(rz);
+
+          const r00 = cy * cz + syr * sxr * szr;
+          const r10 = cx * szr;
+          const r20 = -syr * cz + cy * sxr * szr;
+
+          const r01 = -cy * szr + syr * sxr * cz;
+          const r11 = cx * cz;
+          const r21 = syr * szr + cy * sxr * cz;
+
+          const r02 = syr * cx;
+          const r12 = -sxr;
+          const r22 = cy * cx;
+
+          out[0] = r00 * sx; out[1] = r10 * sx; out[2] = r20 * sx; out[3] = 0;
+          out[4] = r01 * sy; out[5] = r11 * sy; out[6] = r21 * sy; out[7] = 0;
+          out[8] = r02 * sz; out[9] = r12 * sz; out[10] = r22 * sz; out[11] = 0;
+          out[12] = tx;      out[13] = ty;      out[14] = tz;      out[15] = 1;
+          return out;
+        },
+
+        invert(out, m) {
+          const a00 = m[0], a01 = m[1], a02 = m[2], a03 = m[3];
+          const a10 = m[4], a11 = m[5], a12 = m[6], a13 = m[7];
+          const a20 = m[8], a21 = m[9], a22 = m[10], a23 = m[11];
+          const a30 = m[12], a31 = m[13], a32 = m[14], a33 = m[15];
+
+          const b00 = a00 * a11 - a01 * a10;
+          const b01 = a00 * a12 - a02 * a10;
+          const b02 = a00 * a13 - a03 * a10;
+          const b03 = a01 * a12 - a02 * a11;
+          const b04 = a01 * a13 - a03 * a11;
+          const b05 = a02 * a13 - a03 * a12;
+          const b06 = a20 * a31 - a21 * a30;
+          const b07 = a20 * a32 - a22 * a30;
+          const b08 = a20 * a33 - a23 * a30;
+          const b09 = a21 * a32 - a22 * a31;
+          const b10 = a21 * a33 - a23 * a31;
+          const b11 = a22 * a33 - a23 * a32;
+
+          let det = b00 * b11 - b01 * b10 + b02 * b09 + b03 * b08 - b04 * b07 + b05 * b06;
+          if (!det) return null;
+          det = 1.0 / det;
+
+          out[0]  = (a11 * b11 - a12 * b10 + a13 * b09) * det;
+          out[1]  = (a02 * b10 - a01 * b11 - a03 * b09) * det;
+          out[2]  = (a31 * b05 - a32 * b04 + a33 * b03) * det;
+          out[3]  = (a22 * b04 - a21 * b05 - a23 * b03) * det;
+          out[4]  = (a12 * b08 - a10 * b11 - a13 * b07) * det;
+          out[5]  = (a00 * b11 - a02 * b08 + a03 * b07) * det;
+          out[6]  = (a32 * b02 - a30 * b05 - a33 * b01) * det;
+          out[7]  = (a20 * b05 - a22 * b02 + a23 * b01) * det;
+          out[8]  = (a10 * b10 - a11 * b08 + a13 * b06) * det;
+          out[9]  = (a01 * b08 - a00 * b10 - a03 * b06) * det;
+          out[10] = (a30 * b04 - a31 * b02 + a33 * b00) * det;
+          out[11] = (a21 * b02 - a20 * b04 - a23 * b00) * det;
+          out[12] = (a11 * b07 - a10 * b09 - a12 * b06) * det;
+          out[13] = (a00 * b09 - a01 * b07 + a02 * b06) * det;
+          out[14] = (a31 * b01 - a30 * b03 - a32 * b00) * det;
+          out[15] = (a20 * b03 - a21 * b01 + a22 * b00) * det;
+          return out;
+        },
+
+        transformVec4(m, x, y, z, w) {
+          return [
+            m[0] * x + m[4] * y + m[8]  * z + m[12] * w,
+            m[1] * x + m[5] * y + m[9]  * z + m[13] * w,
+            m[2] * x + m[6] * y + m[10] * z + m[14] * w,
+            m[3] * x + m[7] * y + m[11] * z + m[15] * w,
+          ];
+        },
+      };
+
+      /* =======================================================================
+         3. PROCEDURAL WEB AUDIO ENGINE (4 Complete Genre Kits + Master FX)
+            - DynamicsCompressor Limiter
+            - Master Resonant Low-Pass Filter (Knob 2: 필터)
+            - Stereo Feedback Delay + Algorithmic Shimmer Hall Reverb (Knob 3: 잔향)
+            - Live AnalyserNode for Mini OLED Spectrum Bars
+            - Tactile Silicone Pad-Tap Thud + Ratchet Knob Click
+         ======================================================================= */
+      class BeatpadAudioEngine {
+        constructor() {
+          this.ctx = null;
+          this.enabled = true;
+          this.kitKey = 'neonFuture';
+
+          this.filterNorm = 0.88; // 0 (warm lo-fi 320Hz) .. 1 (bright open 16kHz)
+          this.reverbNorm = 0.30; // 0 .. 1 wetness
+          this.arpIndex = 0;
+
+          this.synthBus = null;
+          this.masterFilter = null;
+          this.dryGain = null;
+          this.wetGain = null;
+          this.delayNode = null;
+          this.delayFB = null;
+          this.analyser = null;
+          this.freqBins = new Uint8Array(32);
+          this.noiseBuf = null;
+        }
+
+        ensureContext() {
+          if (!this.enabled) return null;
+          if (!this.ctx) {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (!AC) return null;
+            try {
+              this.ctx = new AC({ latencyHint: 'interactive' });
+              this.buildMasterChain();
+            } catch {
+              try {
+                this.ctx = new AC();
+                this.buildMasterChain();
+              } catch {
+                return null;
+              }
+            }
+          }
+          if (this.ctx && this.ctx.state === 'suspended') {
+            this.ctx.resume().catch(() => {});
+          }
+          return this.ctx;
+        }
+
+        buildMasterChain() {
+          const ctx = this.ctx;
+
+          // Pre-build 1.0s crisp white noise buffer for snares, claps, hats, crashes, FX
+          const nLen = Math.floor(ctx.sampleRate * 1.0);
+          this.noiseBuf = ctx.createBuffer(1, nLen, ctx.sampleRate);
+          const nd = this.noiseBuf.getChannelData(0);
+          for (let i = 0; i < nLen; i++) nd[i] = Math.random() * 2 - 1;
+
+          // Input bus -> Master Resonant Low-Pass Filter (Knob 2)
+          this.synthBus = ctx.createGain();
+          this.synthBus.gain.value = 0.90;
+
+          this.masterFilter = ctx.createBiquadFilter();
+          this.masterFilter.type = 'lowpass';
+          this.masterFilter.frequency.value = 12000;
+          this.masterFilter.Q.value = 1.0;
+
+          // Dry + Wet (Algorithmic Shimmer Hall Reverb + Synced Ping-Pong-feel Delay)
+          this.dryGain = ctx.createGain();
+          this.wetGain = ctx.createGain();
+
+          const convolver = ctx.createConvolver();
+          convolver.buffer = this.createShimmerHallIR(ctx, 2.2);
+
+          const wetFilter = ctx.createBiquadFilter();
+          wetFilter.type = 'bandpass';
+          wetFilter.frequency.value = 1800;
+          wetFilter.Q.value = 0.55;
+
+          this.delayNode = ctx.createDelay(1.0);
+          this.delayNode.delayTime.value = 0.245;
+          this.delayFB = ctx.createGain();
+          this.delayFB.gain.value = 0.30;
+          const delayLP = ctx.createBiquadFilter();
+          delayLP.type = 'lowpass';
+          delayLP.frequency.value = 3200;
+
+          this.delayNode.connect(delayLP);
+          delayLP.connect(this.delayFB);
+          this.delayFB.connect(this.delayNode);
+
+          // Master Punchy Glue Compressor
+          const comp = ctx.createDynamicsCompressor();
+          comp.threshold.value = -9;
+          comp.knee.value = 16;
+          comp.ratio.value = 4.5;
+          comp.attack.value = 0.003;
+          comp.release.value = 0.12;
+
+          // Live FFT Analyser for Mini OLED Spectrum Bars
+          this.analyser = ctx.createAnalyser();
+          this.analyser.fftSize = 64;
+          this.analyser.smoothingTimeConstant = 0.72;
+          this.freqBins = new Uint8Array(this.analyser.frequencyBinCount);
+
+          // Routing
+          this.synthBus.connect(this.masterFilter);
+          this.masterFilter.connect(this.dryGain);
+          this.dryGain.connect(comp);
+
+          this.masterFilter.connect(convolver);
+          convolver.connect(wetFilter);
+          wetFilter.connect(this.wetGain);
+
+          this.masterFilter.connect(this.delayNode);
+          delayLP.connect(this.wetGain);
+
+          this.wetGain.connect(comp);
+          comp.connect(this.analyser);
+          this.analyser.connect(ctx.destination);
+
+          this.applyFilterParam();
+          this.applyReverbParam();
+        }
+
+        createShimmerHallIR(ctx, durSec) {
+          const sr = ctx.sampleRate;
+          const len = Math.floor(sr * durSec);
+          const ir = ctx.createBuffer(2, len, sr);
+          for (let ch = 0; ch < 2; ch++) {
+            const d = ir.getChannelData(ch);
+            let lp = 0;
+            for (let i = 0; i < len; i++) {
+              const t = i / len;
+              const env = (i < sr * 0.01 ? i / (sr * 0.01) : 1.0) * Math.pow(1.0 - t, 2.8);
+              const w = Math.random() * 2 - 1;
+              lp += (0.28 - t * 0.18) * (w - lp);
+              d[i] = lp * env * 0.62;
+            }
+          }
+          return ir;
+        }
+
+        setFilterNorm(val) {
+          this.filterNorm = clamp(val, 0.0, 1.0);
+          this.applyFilterParam();
+        }
+
+        applyFilterParam() {
+          if (!this.ctx || !this.masterFilter) return;
+          const now = this.ctx.currentTime;
+          // Logarithmic sweep: 320 Hz (muffled warm lo-fi) -> 16500 Hz (bright crisp open)
+          const freq = 320 * Math.pow(16500 / 320, this.filterNorm);
+          // Slight resonant bump in mid-sweep for iconic DJ filter sweep feel!
+          const midRes = Math.sin(this.filterNorm * Math.PI);
+          const q = 0.8 + midRes * 4.2;
+          this.masterFilter.frequency.setTargetAtTime(freq, now, 0.025);
+          this.masterFilter.Q.setTargetAtTime(q, now, 0.03);
+        }
+
+        setReverbNorm(val) {
+          this.reverbNorm = clamp(val, 0.0, 1.0);
+          this.applyReverbParam();
+        }
+
+        applyReverbParam() {
+          if (!this.ctx || !this.wetGain) return;
+          const now = this.ctx.currentTime;
+          const r = this.reverbNorm;
+          this.dryGain.gain.setTargetAtTime(1.0 - r * 0.24, now, 0.03);
+          this.wetGain.gain.setTargetAtTime(r * 0.64, now, 0.03);
+          this.delayFB.gain.setTargetAtTime(0.16 + r * 0.34, now, 0.04);
+        }
+
+        syncDelayToBpm(bpm) {
+          if (!this.ctx || !this.delayNode) return;
+          // Dotted 8th / 8th groove echo synced cleanly to BPM
+          const eighthSec = 30.0 / clamp(bpm, 80, 150);
+          this.delayNode.delayTime.setTargetAtTime(eighthSec * 0.75, this.ctx.currentTime, 0.05);
+        }
+
+        midiToFreq(m) {
+          return 440.0 * Math.pow(2, (m - 69) / 12);
+        }
+
+        /**
+         * Soft tactile rubbery silicone pad-tap thud (played on physical finger taps).
+         */
+        playRubberTapThud(time) {
+          if (!this.ctx || !this.synthBus) return;
+          const ctx = this.ctx;
+          const osc = ctx.createOscillator();
+          const g = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(135, time);
+          osc.frequency.exponentialRampToValueAtTime(52, time + 0.026);
+          g.gain.setValueAtTime(0.0001, time);
+          g.gain.linearRampToValueAtTime(0.08, time + 0.002);
+          g.gain.exponentialRampToValueAtTime(0.0002, time + 0.030);
+          osc.connect(g);
+          g.connect(this.synthBus);
+          osc.start(time);
+          osc.stop(time + 0.035);
+        }
+
+        playKnobRatchet(pitchShift = 1.0) {
+          try { navigator.vibrate?.(7); } catch {}
+          const ctx = this.ensureContext();
+          if (!ctx || !this.synthBus) return;
+          const now = ctx.currentTime;
+
+          if (this.noiseBuf) {
+            const src = ctx.createBufferSource();
+            src.buffer = this.noiseBuf;
+            const bp = ctx.createBiquadFilter();
+            bp.type = 'bandpass';
+            bp.frequency.value = 3200 * pitchShift;
+            bp.Q.value = 4.6;
+            const g = ctx.createGain();
+            g.gain.setValueAtTime(0.16, now);
+            g.gain.exponentialRampToValueAtTime(0.0004, now + 0.009);
+            src.connect(bp); bp.connect(g); g.connect(this.synthBus);
+            src.start(now, Math.random() * 0.4, 0.015);
+          }
+
+          const osc = ctx.createOscillator();
+          const og = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(940 * pitchShift, now);
+          osc.frequency.exponentialRampToValueAtTime(420 * pitchShift, now + 0.016);
+          og.gain.setValueAtTime(0.10, now);
+          og.gain.exponentialRampToValueAtTime(0.0004, now + 0.018);
+          osc.connect(og); og.connect(this.synthBus);
+          osc.start(now); osc.stop(now + 0.022);
+        }
+
+        /**
+         * Core Procedural Trigger for all 16 Pads across all 4 Genre Kits!
+         */
+        triggerPad(padIdx, scheduledTime = null, isPhysicalTap = false) {
+          if (isPhysicalTap) {
+            try { navigator.vibrate?.(10); } catch {}
+          }
+          const ctx = this.ensureContext();
+          if (!ctx || !this.synthBus) return;
+
+          const t = scheduledTime !== null ? scheduledTime : ctx.currentTime;
+          const kit = KITS[this.kitKey];
+          const spec = PAD_SPECS[padIdx];
+          if (!spec) return;
+
+          if (isPhysicalTap) this.playRubberTapThud(t);
+
+          const role = spec.role;
+          if (role === 'kick')        this.synthKick(ctx, t, kit.key);
+          else if (role === 'snare')  this.synthSnare(ctx, t, kit.key);
+          else if (role === 'clap')   this.synthClap(ctx, t, kit.key);
+          else if (role === 'hat')    this.synthHat(ctx, t, kit.key);
+          else if (role === 'bass1')  this.synthBass(ctx, t, kit.bassNotes[0], kit.key);
+          else if (role === 'bass2')  this.synthBass(ctx, t, kit.bassNotes[1], kit.key);
+          else if (role === 'perc')   this.synthPerc(ctx, t, kit.key);
+          else if (role === 'crash')  this.synthCrash(ctx, t, kit.key);
+          else if (role === 'chord1') this.synthChord(ctx, t, kit.chords[0], kit.key);
+          else if (role === 'chord2') this.synthChord(ctx, t, kit.chords[1], kit.key);
+          else if (role === 'chord3') this.synthChord(ctx, t, kit.chords[2], kit.key);
+          else if (role === 'chord4') this.synthChord(ctx, t, kit.chords[3], kit.key);
+          else if (role === 'pluck1') this.synthPluck(ctx, t, kit.pluckNotes[0], kit.key);
+          else if (role === 'pluck2') this.synthPluck(ctx, t, kit.pluckNotes[2], kit.key);
+          else if (role === 'arp') {
+            const note = kit.arpSeq[this.arpIndex % kit.arpSeq.length];
+            this.arpIndex++;
+            this.synthPluck(ctx, t, note, kit.key, true);
+          } else if (role === 'fx')   this.synthFX(ctx, t, kit.key);
+        }
+
+        // --- SYNTHESIS VOICES ---
+        synthKick(ctx, t, k) {
+          const osc = ctx.createOscillator();
+          const g = ctx.createGain();
+          osc.type = k === 'arcadeChip' ? 'triangle' : 'sine';
+
+          const startF = k === 'neonFuture' ? 165 : k === 'lofiChill' ? 128 : k === 'arcadeChip' ? 190 : 155;
+          const endF   = k === 'neonFuture' ? 42  : k === 'lofiChill' ? 48  : k === 'arcadeChip' ? 46  : 54;
+          const dur    = k === 'neonFuture' ? 0.36 : k === 'lofiChill' ? 0.24 : k === 'arcadeChip' ? 0.18 : 0.22;
+
+          osc.frequency.setValueAtTime(startF, t);
+          osc.frequency.exponentialRampToValueAtTime(endF, t + 0.068);
+          osc.frequency.exponentialRampToValueAtTime(endF * 0.85, t + dur);
+
+          g.gain.setValueAtTime(0.0001, t);
+          g.gain.linearRampToValueAtTime(0.68, t + 0.004);
+          g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+
+          osc.connect(g);
+          g.connect(this.synthBus);
+          osc.start(t);
+          osc.stop(t + dur + 0.03);
+
+          // Crisp beater punch click
+          const click = ctx.createOscillator();
+          const cg = ctx.createGain();
+          click.type = 'triangle';
+          click.frequency.setValueAtTime(k === 'lofiChill' ? 420 : 980, t);
+          click.frequency.exponentialRampToValueAtTime(140, t + 0.015);
+          cg.gain.setValueAtTime(0.20, t);
+          cg.gain.exponentialRampToValueAtTime(0.001, t + 0.018);
+          click.connect(cg); cg.connect(this.synthBus);
+          click.start(t); click.stop(t + 0.022);
+        }
+
+        synthSnare(ctx, t, k) {
+          // Noise snap body
+          if (this.noiseBuf) {
+            const src = ctx.createBufferSource();
+            src.buffer = this.noiseBuf;
+            const flt = ctx.createBiquadFilter();
+            flt.type = k === 'lofiChill' ? 'bandpass' : 'highpass';
+            flt.frequency.value = k === 'lofiChill' ? 1450 : k === 'arcadeChip' ? 1850 : 1200;
+            flt.Q.value = k === 'lofiChill' ? 1.1 : 0.8;
+
+            const dur = k === 'lofiChill' ? 0.14 : k === 'arcadeChip' ? 0.12 : 0.19;
+            const g = ctx.createGain();
+            g.gain.setValueAtTime(0.0001, t);
+            g.gain.linearRampToValueAtTime(k === 'lofiChill' ? 0.28 : 0.42, t + 0.003);
+            g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+
+            src.connect(flt); flt.connect(g); g.connect(this.synthBus);
+            src.start(t, Math.random() * 0.4, dur + 0.02);
+          }
+          // Pitched snare shell knock
+          const body = ctx.createOscillator();
+          const bg = ctx.createGain();
+          body.type = k === 'candyPop' ? 'sine' : 'triangle';
+          body.frequency.setValueAtTime(k === 'candyPop' ? 275 : 215, t);
+          body.frequency.exponentialRampToValueAtTime(118, t + 0.075);
+          bg.gain.setValueAtTime(0.32, t);
+          bg.gain.exponentialRampToValueAtTime(0.001, t + 0.11);
+          body.connect(bg); bg.connect(this.synthBus);
+          body.start(t); body.stop(t + 0.12);
+        }
+
+        synthClap(ctx, t, k) {
+          if (!this.noiseBuf) return;
+          // Classic multi-burst layered hand clap (3 tight flames + tail)
+          const offsets = [0, 0.011, 0.022, 0.032];
+          offsets.forEach((off, idx) => {
+            const src = ctx.createBufferSource();
+            src.buffer = this.noiseBuf;
+            const bp = ctx.createBiquadFilter();
+            bp.type = 'bandpass';
+            bp.frequency.value = k === 'lofiChill' ? 1150 : 1650;
+            bp.Q.value = 1.8;
+
+            const g = ctx.createGain();
+            const isTail = idx === offsets.length - 1;
+            const dur = isTail ? 0.17 : 0.024;
+            g.gain.setValueAtTime(0.0001, t + off);
+            g.gain.linearRampToValueAtTime(isTail ? 0.34 : 0.24, t + off + 0.002);
+            g.gain.exponentialRampToValueAtTime(0.001, t + off + dur);
+
+            src.connect(bp); bp.connect(g); g.connect(this.synthBus);
+            src.start(t + off, Math.random() * 0.5, dur + 0.02);
+          });
+        }
+
+        synthHat(ctx, t, k) {
+          if (!this.noiseBuf) return;
+          const src = ctx.createBufferSource();
+          src.buffer = this.noiseBuf;
+          const hp = ctx.createBiquadFilter();
+          hp.type = 'highpass';
+          hp.frequency.value = k === 'lofiChill' ? 5400 : 7600;
+          const dur = k === 'lofiChill' ? 0.048 : 0.058;
+          const g = ctx.createGain();
+          g.gain.setValueAtTime(0.0001, t);
+          g.gain.linearRampToValueAtTime(k === 'lofiChill' ? 0.16 : 0.22, t + 0.0018);
+          g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+          src.connect(hp); hp.connect(g); g.connect(this.synthBus);
+          src.start(t, Math.random() * 0.5, dur + 0.02);
+        }
+
+        synthBass(ctx, t, midi, k) {
+          const freq = this.midiToFreq(midi);
+          const osc = ctx.createOscillator();
+          const lp = ctx.createBiquadFilter();
+          const g = ctx.createGain();
+
+          osc.type = k === 'arcadeChip' ? 'square' : k === 'neonFuture' ? 'sawtooth' : 'sine';
+          osc.frequency.setValueAtTime(freq, t);
+          if (k === 'neonFuture') {
+            osc.frequency.setValueAtTime(freq * 1.15, t);
+            osc.frequency.exponentialRampToValueAtTime(freq, t + 0.04);
+          }
+
+          lp.type = 'lowpass';
+          lp.frequency.setValueAtTime(k === 'arcadeChip' ? 1450 : k === 'neonFuture' ? 520 : 380, t);
+          lp.frequency.exponentialRampToValueAtTime(k === 'arcadeChip' ? 680 : 190, t + 0.28);
+          lp.Q.value = k === 'neonFuture' ? 2.4 : 1.0;
+
+          const dur = k === 'arcadeChip' ? 0.24 : 0.36;
+          g.gain.setValueAtTime(0.0001, t);
+          g.gain.linearRampToValueAtTime(k === 'arcadeChip' ? 0.28 : 0.44, t + 0.008);
+          g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+
+          osc.connect(lp); lp.connect(g); g.connect(this.synthBus);
+          osc.start(t); osc.stop(t + dur + 0.03);
+        }
+
+        synthPerc(ctx, t, k) {
+          const osc = ctx.createOscillator();
+          const g = ctx.createGain();
+          osc.type = k === 'arcadeChip' ? 'square' : 'triangle';
+          const f0 = k === 'candyPop' ? 680 : k === 'lofiChill' ? 420 : k === 'arcadeChip' ? 920 : 540;
+          osc.frequency.setValueAtTime(f0, t);
+          osc.frequency.exponentialRampToValueAtTime(f0 * 0.48, t + 0.055);
+          g.gain.setValueAtTime(0.0001, t);
+          g.gain.linearRampToValueAtTime(0.24, t + 0.003);
+          g.gain.exponentialRampToValueAtTime(0.001, t + 0.075);
+          osc.connect(g); g.connect(this.synthBus);
+          osc.start(t); osc.stop(t + 0.085);
+        }
+
+        synthCrash(ctx, t, k) {
+          if (!this.noiseBuf) return;
+          const src = ctx.createBufferSource();
+          src.buffer = this.noiseBuf;
+          const bp = ctx.createBiquadFilter();
+          bp.type = 'bandpass';
+          bp.frequency.value = k === 'lofiChill' ? 4200 : 6600;
+          bp.Q.value = 0.9;
+          const dur = 0.68;
+          const g = ctx.createGain();
+          g.gain.setValueAtTime(0.0001, t);
+          g.gain.linearRampToValueAtTime(0.24, t + 0.006);
+          g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+          src.connect(bp); bp.connect(g); g.connect(this.synthBus);
+          src.start(t, Math.random() * 0.2, dur + 0.04);
+        }
+
+        synthChord(ctx, t, notes, k) {
+          const out = ctx.createGain();
+          const lp = ctx.createBiquadFilter();
+          lp.type = 'lowpass';
+          const dur = k === 'neonFuture' ? 0.62 : k === 'lofiChill' ? 0.78 : k === 'arcadeChip' ? 0.34 : 0.48;
+
+          if (k === 'neonFuture') {
+            // Lush detuned Future Bass supersaw 7th chord swell!
+            lp.frequency.setValueAtTime(540, t);
+            lp.frequency.exponentialRampToValueAtTime(4200, t + 0.06);
+            lp.frequency.exponentialRampToValueAtTime(980, t + dur);
+            lp.Q.value = 1.8;
+          } else if (k === 'lofiChill') {
+            // Warm Rhodes electric piano chord
+            lp.frequency.setValueAtTime(2200, t);
+            lp.frequency.exponentialRampToValueAtTime(900, t + dur);
+          } else {
+            lp.frequency.setValueAtTime(3600, t);
+          }
+
+          out.gain.setValueAtTime(0.0001, t);
+          out.gain.linearRampToValueAtTime(k === 'arcadeChip' ? 0.16 : 0.24, t + (k === 'neonFuture' ? 0.024 : 0.008));
+          out.gain.exponentialRampToValueAtTime(0.001, t + dur);
+
+          lp.connect(out);
+          out.connect(this.synthBus);
+
+          notes.forEach((m, idx) => {
+            const f = this.midiToFreq(m);
+            const o = ctx.createOscillator();
+            o.type = k === 'neonFuture' ? 'sawtooth' : k === 'arcadeChip' ? 'square' : k === 'candyPop' ? 'sine' : 'triangle';
+            o.frequency.setValueAtTime(f, t);
+            if (k === 'neonFuture') o.detune.value = (idx % 2 === 0 ? -9 : 9);
+            const og = ctx.createGain();
+            og.gain.value = 1.0 / notes.length;
+            o.connect(og); og.connect(lp);
+            o.start(t); o.stop(t + dur + 0.04);
+
+            // Extra warm overtone ping for Candy Pop marimba chords
+            if (k === 'candyPop') {
+              const ov = ctx.createOscillator();
+              const ovg = ctx.createGain();
+              ov.type = 'sine';
+              ov.frequency.setValueAtTime(f * 3.0, t);
+              ovg.gain.setValueAtTime(0.14 / notes.length, t);
+              ovg.gain.exponentialRampToValueAtTime(0.0005, t + 0.09);
+              ov.connect(ovg); ovg.connect(lp);
+              ov.start(t); ov.stop(t + 0.11);
+            }
+          });
+        }
+
+        synthPluck(ctx, t, midi, k, isArp = false) {
+          const f = this.midiToFreq(midi);
+          const osc = ctx.createOscillator();
+          const lp = ctx.createBiquadFilter();
+          const g = ctx.createGain();
+
+          osc.type = k === 'arcadeChip' ? 'square' : k === 'neonFuture' ? 'sawtooth' : k === 'candyPop' ? 'sine' : 'triangle';
+          osc.frequency.setValueAtTime(f, t);
+
+          lp.type = 'lowpass';
+          lp.frequency.setValueAtTime(Math.min(7600, f * 5.2), t);
+          lp.frequency.exponentialRampToValueAtTime(f * 1.4, t + 0.18);
+
+          const dur = isArp ? 0.22 : (k === 'lofiChill' ? 0.42 : 0.34);
+          g.gain.setValueAtTime(0.0001, t);
+          g.gain.linearRampToValueAtTime(isArp ? 0.19 : 0.24, t + 0.004);
+          g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+
+          osc.connect(lp); lp.connect(g); g.connect(this.synthBus);
+          osc.start(t); osc.stop(t + dur + 0.03);
+
+          // Bell octave sparkle harmonic
+          if (k === 'candyPop' || k === 'lofiChill' || k === 'neonFuture') {
+            const bell = ctx.createOscillator();
+            const bg = ctx.createGain();
+            bell.type = 'sine';
+            bell.frequency.setValueAtTime(f * 2.0, t);
+            bg.gain.setValueAtTime(0.08, t);
+            bg.gain.exponentialRampToValueAtTime(0.0005, t + 0.14);
+            bell.connect(bg); bg.connect(this.synthBus);
+            bell.start(t); bell.stop(t + 0.16);
+          }
+        }
+
+        synthFX(ctx, t, k) {
+          if (k === 'arcadeChip') {
+            // Retro Laser Zap!
+            const osc = ctx.createOscillator();
+            const g = ctx.createGain();
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(1650, t);
+            osc.frequency.exponentialRampToValueAtTime(180, t + 0.24);
+            g.gain.setValueAtTime(0.24, t);
+            g.gain.exponentialRampToValueAtTime(0.001, t + 0.26);
+            osc.connect(g); g.connect(this.synthBus);
+            osc.start(t); osc.stop(t + 0.28);
+          } else if (k === 'candyPop') {
+            // Ascending Magic Pentatonic Sparkle Arpeggio
+            [72, 76, 79, 84, 88].forEach((m, i) => {
+              const o = ctx.createOscillator();
+              const g = ctx.createGain();
+              o.type = 'sine';
+              o.frequency.setValueAtTime(this.midiToFreq(m), t + i * 0.038);
+              g.gain.setValueAtTime(0.0001, t + i * 0.038);
+              g.gain.linearRampToValueAtTime(0.14, t + i * 0.038 + 0.005);
+              g.gain.exponentialRampToValueAtTime(0.0005, t + i * 0.038 + 0.24);
+              o.connect(g); g.connect(this.synthBus);
+              o.start(t + i * 0.038); o.stop(t + i * 0.038 + 0.26);
+            });
+          } else {
+            // Smooth Sweeping White-Noise Riser FX
+            if (!this.noiseBuf) return;
+            const src = ctx.createBufferSource();
+            src.buffer = this.noiseBuf;
+            const bp = ctx.createBiquadFilter();
+            bp.type = 'bandpass';
+            bp.Q.value = 3.2;
+            bp.frequency.setValueAtTime(320, t);
+            bp.frequency.exponentialRampToValueAtTime(4800, t + 0.42);
+            const g = ctx.createGain();
+            g.gain.setValueAtTime(0.0001, t);
+            g.gain.linearRampToValueAtTime(0.24, t + 0.34);
+            g.gain.exponentialRampToValueAtTime(0.001, t + 0.48);
+            src.connect(bp); bp.connect(g); g.connect(this.synthBus);
+            src.start(t, 0, 0.52);
+          }
+        }
+
+        sampleSpectrum() {
+          if (!this.analyser) return this.freqBins;
+          this.analyser.getByteFrequencyData(this.freqBins);
+          return this.freqBins;
+        }
+      }
+
+      /* =======================================================================
+         4. DYNAMIC 2D TEXTURE ATLASES (16-Pad Labels & Live Mini OLED)
+         ======================================================================= */
+      function buildPadAtlasCanvas(theme) {
+        const size = 1024;
+        const c = document.createElement('canvas');
+        c.width = size;
+        c.height = size;
+        const ctx = c.getContext('2d');
+        ctx.clearRect(0, 0, size, size);
+
+        const cell = size / 4;
+
+        PAD_SPECS.forEach((sp) => {
+          const x0 = sp.col * cell;
+          const y0 = sp.row * cell;
+          const cx = x0 + cell * 0.5;
+          const cy = y0 + cell * 0.5;
+
+          ctx.save();
+          // Subtle inner frosted perimeter ring
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.30)';
+          ctx.lineWidth = 4;
+          const m = 22;
+          ctx.strokeRect(x0 + m, y0 + m, cell - m * 2, cell - m * 2);
+
+          // Minimal geometric symbol in center
+          ctx.fillStyle = '#FFFFFF';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.font = '700 66px "Noto Sans KR", -apple-system, sans-serif';
+          ctx.fillText(sp.icon, cx, cy - 14);
+
+          // Crisp Pad Label below icon
+          ctx.font = '800 30px "JetBrains Mono", ui-monospace, monospace';
+          ctx.fillText(sp.label, cx, cy + 56);
+
+          // Micro PC keycap hint in top-left corner
+          ctx.globalAlpha = 0.52;
+          ctx.font = '700 24px "JetBrains Mono", ui-monospace, monospace';
+          ctx.textAlign = 'left';
+          ctx.fillText(sp.pc.toUpperCase(), x0 + 34, y0 + 44);
+          ctx.restore();
+        });
+
+        return c;
+      }
+
+      /**
+       * Live Mini OLED Display (256x112) embedded into the top-left aluminum chassis!
+       */
+      class BeatpadOLED {
+        constructor() {
+          this.canvas = document.createElement('canvas');
+          this.canvas.width = 256;
+          this.canvas.height = 112;
+          this.ctx = this.canvas.getContext('2d');
+
+          this.bars = new Float32Array(12);
+          this.kitName = 'NEON FUTURE';
+          this.bpm = 122;
+          this.isPlaying = false;
+          this.playMode = 'oneshot';
+          this.currentStep = -1;
+          this.activeLoopCount = 0;
+          this.filterPct = 88;
+          this.reverbPct = 30;
+          this.mainCol = '#3CEBFF';
+          this.subCol = '#FF6896';
+        }
+
+        boostHit(padRow) {
+          // Boost relevant low/mid/high spectrum bars on pad hits for punchy responsiveness
+          const center = padRow === 3 ? 2 : padRow === 2 ? 4 : padRow === 1 ? 7 : 10;
+          for (let i = 0; i < 12; i++) {
+            const falloff = Math.exp(-Math.pow((i - center) / 2.6, 2));
+            this.bars[i] = Math.min(1.0, this.bars[i] + falloff * 0.72);
+          }
+        }
+
+        draw(freqBins, dt) {
+          const ctx = this.ctx;
+          const W = this.canvas.width;
+          const H = this.canvas.height;
+
+          // Blend real Web Audio FFT bins with hit-energy bars
+          for (let i = 0; i < 12; i++) {
+            const fftVal = (freqBins[i] || 0) / 255;
+            this.bars[i] = Math.max(fftVal * 1.15, this.bars[i] * Math.exp(-dt * 8.5));
+          }
+
+          // Pitch-black OLED background
+          ctx.fillStyle = '#05070C';
+          ctx.fillRect(0, 0, W, H);
+
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.14)';
+          ctx.lineWidth = 2;
+          ctx.strokeRect(3, 3, W - 6, H - 6);
+
+          // --- ROW 1: GENRE KIT NAME + BPM ---
+          ctx.fillStyle = this.mainCol;
+          ctx.font = '800 14px "JetBrains Mono", ui-monospace, monospace';
+          ctx.textAlign = 'left';
+          ctx.textBaseline = 'top';
+          ctx.fillText(this.kitName, 11, 10);
+
+          ctx.fillStyle = this.subCol;
+          ctx.textAlign = 'right';
+          ctx.fillText(`${Math.round(this.bpm)} BPM`, W - 11, 10);
+
+          // --- ROW 2: PLAY / MODE STATUS + FLT / RVB ---
+          ctx.font = '700 10.5px "JetBrains Mono", ui-monospace, monospace';
+          ctx.textAlign = 'left';
+          ctx.fillStyle = this.isPlaying ? '#4ADE80' : 'rgba(255,255,255,0.52)';
+          const statusStr = this.isPlaying
+            ? `▶ LOOP (${this.activeLoopCount})`
+            : (this.playMode === 'loop' ? '● LOOP READY' : '● FREE JAM');
+          ctx.fillText(statusStr, 11, 29);
+
+          ctx.textAlign = 'right';
+          ctx.fillStyle = 'rgba(255,255,255,0.62)';
+          ctx.fillText(`FLT ${this.filterPct}%  RVB ${this.reverbPct}%`, W - 11, 29);
+
+          // --- CENTER: 12-BAR REAL-TIME BOUNCING AUDIO SPECTRUM ---
+          const specBaseY = 82;
+          const maxBarH = 34;
+          for (let i = 0; i < 12; i++) {
+            const v = clamp(this.bars[i], 0, 1);
+            const bh = Math.max(3, Math.round(v * maxBarH));
+            const bx = 12 + i * 19.6;
+            ctx.fillStyle = i < 4 ? this.subCol : this.mainCol;
+            ctx.globalAlpha = 0.28 + v * 0.72;
+            ctx.fillRect(bx, specBaseY - bh, 14, bh);
+          }
+          ctx.globalAlpha = 1.0;
+
+          // --- BOTTOM: 16-STEP RUNNING LED PLAYHEAD BAR ---
+          const stepY = 91;
+          const stepW = (W - 24 - 15 * 3) / 16;
+          for (let s = 0; s < 16; s++) {
+            const sx = 12 + s * (stepW + 3);
+            const isBeatHead = (s % 4 === 0);
+            const isCurr = this.isPlaying && (s === this.currentStep);
+            if (isCurr) {
+              ctx.fillStyle = '#FFFFFF';
+              ctx.fillRect(sx, stepY - 2, stepW, 11);
+            } else {
+              ctx.fillStyle = isBeatHead ? 'rgba(255,255,255,0.34)' : 'rgba(255,255,255,0.14)';
+              ctx.fillRect(sx, stepY, stepW, 8);
+            }
+          }
+
+          // Subtle OLED scanlines
+          ctx.fillStyle = 'rgba(0,0,0,0.22)';
+          for (let y = 0; y < H; y += 4) ctx.fillRect(0, y, W, 1);
+        }
+      }
+
+      /* =======================================================================
+         5. PROCEDURAL 3D MESH BUILDERS (WebGL1 VBO/IBO)
+            - Beveled CNC Rounded Slab
+            - True 3D Beveled Translucent Silicone Pad (distinct top UVs + hNorm!)
+            - Knurled 3D Aluminum Rotary Knob + Glowing Base Ring
+         ======================================================================= */
+      function sampleRoundedRect(hw, hd, radius, seg = 5) {
+        const r = Math.min(radius, hw * 0.92, hd * 0.92);
+        const ix = hw - r, iz = hd - r;
+        const pts = [];
+        const corners = [
+          { cx:  ix, cz:  iz, a0: 0,             a1: Math.PI * 0.5 },
+          { cx: -ix, cz:  iz, a0: Math.PI * 0.5, a1: Math.PI },
+          { cx: -ix, cz: -iz, a0: Math.PI,       a1: Math.PI * 1.5 },
+          { cx:  ix, cz: -iz, a0: Math.PI * 1.5, a1: Math.PI * 2.0 },
+        ];
+        for (let c = 0; c < 4; c++) {
+          const co = corners[c];
+          for (let s = 0; s < seg; s++) {
+            const a = lerp(co.a0, co.a1, s / seg);
+            pts.push([co.cx + Math.cos(a) * r, co.cz + Math.sin(a) * r]);
+          }
+        }
+        return pts;
+      }
+
+      function computeSmoothNormals(pos, idx) {
+        const norm = new Float32Array(pos.length);
+        for (let i = 0; i < idx.length; i += 3) {
+          const i0 = idx[i] * 3, i1 = idx[i + 1] * 3, i2 = idx[i + 2] * 3;
+          const ux = pos[i1] - pos[i0], uy = pos[i1 + 1] - pos[i0 + 1], uz = pos[i1 + 2] - pos[i0 + 2];
+          const vx = pos[i2] - pos[i0], vy = pos[i2 + 1] - pos[i0 + 1], vz = pos[i2 + 2] - pos[i0 + 2];
+          const nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
+          norm[i0] += nx; norm[i0 + 1] += ny; norm[i0 + 2] += nz;
+          norm[i1] += nx; norm[i1 + 1] += ny; norm[i1 + 2] += nz;
+          norm[i2] += nx; norm[i2 + 1] += ny; norm[i2 + 2] += nz;
+        }
+        for (let i = 0; i < norm.length; i += 3) {
+          const l = Math.hypot(norm[i], norm[i + 1], norm[i + 2]) || 1e-6;
+          norm[i] /= l; norm[i + 1] /= l; norm[i + 2] /= l;
+        }
+        return norm;
+      }
+
+      /**
+       * Packs vertices into 10 floats (40 bytes): [px, py, pz, nx, ny, nz, u, v, isTop, hNorm]
+       */
+      function uploadMesh(gl, pos, norm, uvs, isTopArr, hNormArr, idx) {
+        const count = pos.length / 3;
+        const data = new Float32Array(count * 10);
+        for (let i = 0; i < count; i++) {
+          const o = i * 10;
+          data[o]     = pos[i * 3];
+          data[o + 1] = pos[i * 3 + 1];
+          data[o + 2] = pos[i * 3 + 2];
+          data[o + 3] = norm[i * 3];
+          data[o + 4] = norm[i * 3 + 1];
+          data[o + 5] = norm[i * 3 + 2];
+          data[o + 6] = uvs[i * 2];
+          data[o + 7] = uvs[i * 2 + 1];
+          data[o + 8] = isTopArr[i];
+          data[o + 9] = hNormArr[i];
+        }
+        const vbo = gl.createBuffer();
+        gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
+        gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
+
+        const ibo = gl.createBuffer();
+        gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ibo);
+        gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(idx), gl.STATIC_DRAW);
+        return { vbo, ibo, count: idx.length };
+      }
+
+      function createBeveledSlab(gl, w, h, d, cornerR = 0.20, bevel = 0.04) {
+        const hw = w * 0.5, hd = d * 0.5;
+        const b = Math.min(bevel, h * 0.36, hw * 0.3, hd * 0.3);
+        const seg = 5;
+        const profile = [
+          { y: 0,     ins: b },
+          { y: b,     ins: 0 },
+          { y: h - b, ins: 0 },
+          { y: h,     ins: b },
+        ];
+        const P = sampleRoundedRect(hw, hd, cornerR, seg).length;
+        const pos = [], uvs = [], isTop = [], hNorm = [], idx = [];
+
+        profile.forEach((pf) => {
+          const pts = sampleRoundedRect(
+            Math.max(0.01, hw - pf.ins),
+            Math.max(0.01, hd - pf.ins),
+            Math.max(0.01, cornerR - pf.ins * 0.5),
+            seg
+          );
+          for (let i = 0; i < P; i++) {
+            pos.push(pts[i][0], pf.y, pts[i][1]);
+            uvs.push(pts[i][0] / w + 0.5, pts[i][1] / d + 0.5);
+            isTop.push(0.0);
+            hNorm.push(pf.y / Math.max(h, 0.001));
+          }
+        });
+
+        for (let r = 0; r < profile.length - 1; r++) {
+          const rA = r * P, rB = (r + 1) * P;
+          for (let i = 0; i < P; i++) {
+            const ni = (i + 1) % P;
+            idx.push(rA + i, rA + ni, rB + i, rB + i, rA + ni, rB + ni);
+          }
+        }
+        const topC = pos.length / 3;
+        pos.push(0, h, 0); uvs.push(0.5, 0.5); isTop.push(1.0); hNorm.push(1.0);
+        const topR = (profile.length - 1) * P;
+        for (let i = 0; i < P; i++) idx.push(topR + i, topR + ((i + 1) % P), topC);
+
+        const botC = pos.length / 3;
+        pos.push(0, 0, 0); uvs.push(0.5, 0.5); isTop.push(0.0); hNorm.push(0.0);
+        for (let i = 0; i < P; i++) idx.push((i + 1) % P, i, botC);
+
+        const norm = computeSmoothNormals(pos, idx);
+        return uploadMesh(gl, pos, norm, uvs, isTop, hNorm, idx);
+      }
+
+      /**
+       * Genuine 3D Cushioned Translucent Silicone Pad Mesh:
+       * Tall rounded side walls (`y=0..0.34`), soft chamfered shoulder, slightly crowned
+       * matte rubbery top face with clean [0..1] UVs for atlas icon/label mapping.
+       */
+      function createSiliconePadMesh(gl, w, h, d) {
+        const hw = w * 0.5, hd = d * 0.5;
+        const seg = 6;
+        const P = sampleRoundedRect(hw, hd, 0.14, seg).length;
+
+        const wallRings = [
+          { y: 0.00,      sc: 1.00, cr: 0.13 },
+          { y: h * 0.70,  sc: 0.98, cr: 0.135 },
+          { y: h * 0.88,  sc: 0.94, cr: 0.145 },
+          { y: h * 0.97,  sc: 0.89, cr: 0.15 },
+          { y: h,         sc: 0.86, cr: 0.15 },
+        ];
+
+        const pos = [], uvs = [], isTop = [], hNorm = [], idx = [];
+
+        wallRings.forEach((rg) => {
+          const pts = sampleRoundedRect(hw * rg.sc, hd * rg.sc, rg.cr, seg);
+          for (let i = 0; i < P; i++) {
+            pos.push(pts[i][0], rg.y, pts[i][1]);
+            uvs.push(0.5, 0.5);
+            isTop.push(0.0);
+            hNorm.push(rg.y / h);
+          }
+        });
+
+        for (let r = 0; r < wallRings.length - 1; r++) {
+          const rA = r * P, rB = (r + 1) * P;
+          for (let i = 0; i < P; i++) {
+            const ni = (i + 1) % P;
+            idx.push(rA + i, rA + ni, rB + i, rB + i, rA + ni, rB + ni);
+          }
+        }
+
+        // Dedicated crisp top face rings (isTop = 1.0) with gentle tactile silicone crown
+        const topHw = hw * 0.86, topHd = hd * 0.86;
+        const topRimStart = pos.length / 3;
+        const topOuterPts = sampleRoundedRect(topHw, topHd, 0.15, seg);
+        for (let i = 0; i < P; i++) {
+          const x = topOuterPts[i][0], z = topOuterPts[i][1];
+          pos.push(x, h, z);
+          uvs.push(x / (topHw * 2) + 0.5, z / (topHd * 2) + 0.5);
+          isTop.push(1.0);
+          hNorm.push(1.0);
+        }
+
+        const topMidStart = pos.length / 3;
+        const topMidPts = sampleRoundedRect(topHw * 0.52, topHd * 0.52, 0.08, seg);
+        for (let i = 0; i < P; i++) {
+          const x = topMidPts[i][0], z = topMidPts[i][1];
+          pos.push(x, h + 0.012, z);
+          uvs.push(x / (topHw * 2) + 0.5, z / (topHd * 2) + 0.5);
+          isTop.push(1.0);
+          hNorm.push(1.0);
+        }
+
+        const topCenter = pos.length / 3;
+        pos.push(0, h + 0.018, 0);
+        uvs.push(0.5, 0.5);
+        isTop.push(1.0);
+        hNorm.push(1.0);
+
+        for (let i = 0; i < P; i++) {
+          const ni = (i + 1) % P;
+          idx.push(topRimStart + i, topRimStart + ni, topMidStart + i);
+          idx.push(topMidStart + i, topRimStart + ni, topMidStart + ni);
+          idx.push(topMidStart + i, topMidStart + ni, topCenter);
+        }
+
+        const norm = computeSmoothNormals(pos, idx);
+        return uploadMesh(gl, pos, norm, uvs, isTop, hNorm, idx);
+      }
+
+      function createKnurledKnob(gl, radius, height) {
+        const flutes = 24;
+        const P = flutes * 2;
+        const rings = [
+          { y: 0,             rMul: 0.96, k: 0.00 },
+          { y: 0.025,         rMul: 1.00, k: 0.044 },
+          { y: height - 0.04, rMul: 1.00, k: 0.044 },
+          { y: height,        rMul: 0.88, k: 0.00 },
+        ];
+        const pos = [], uvs = [], isTop = [], hNorm = [], idx = [];
+
+        rings.forEach((rg) => {
+          for (let i = 0; i < P; i++) {
+            const a = (i / P) * Math.PI * 2;
+            const rr = radius * (rg.rMul + (i % 2 === 0 ? 1 : -1) * rg.k);
+            pos.push(Math.cos(a) * rr, rg.y, Math.sin(a) * rr);
+            uvs.push(0.5 + Math.cos(a) * 0.5, 0.5 + Math.sin(a) * 0.5);
+            isTop.push(0.0);
+            hNorm.push(rg.y / height);
+          }
+        });
+        for (let r = 0; r < rings.length - 1; r++) {
+          const rA = r * P, rB = (r + 1) * P;
+          for (let i = 0; i < P; i++) {
+            const ni = (i + 1) % P;
+            idx.push(rA + i, rA + ni, rB + i, rB + i, rA + ni, rB + ni);
+          }
+        }
+        const topBase = (rings.length - 1) * P;
+        const topC = pos.length / 3;
+        pos.push(0, height - 0.008, 0); uvs.push(0.5, 0.5); isTop.push(1.0); hNorm.push(1.0);
+        for (let i = 0; i < P; i++) idx.push(topBase + i, topBase + ((i + 1) % P), topC);
+
+        const norm = computeSmoothNormals(pos, idx);
+        return uploadMesh(gl, pos, norm, uvs, isTop, hNorm, idx);
+      }
+
+      function createCylinder(gl, radius, height, segs = 24) {
+        const pos = [], uvs = [], isTop = [], hNorm = [], idx = [];
+        for (let r = 0; r < 2; r++) {
+          const y = r * height;
+          for (let i = 0; i < segs; i++) {
+            const a = (i / segs) * Math.PI * 2;
+            pos.push(Math.cos(a) * radius, y, Math.sin(a) * radius);
+            uvs.push(0.5 + Math.cos(a) * 0.5, 0.5 + Math.sin(a) * 0.5);
+            isTop.push(r);
+            hNorm.push(r);
+          }
+        }
+        for (let i = 0; i < segs; i++) {
+          const ni = (i + 1) % segs;
+          idx.push(i, ni, segs + i, segs + i, ni, segs + ni);
+        }
+        const topC = pos.length / 3;
+        pos.push(0, height, 0); uvs.push(0.5, 0.5); isTop.push(1.0); hNorm.push(1.0);
+        for (let i = 0; i < segs; i++) idx.push(segs + i, segs + ((i + 1) % segs), topC);
+        const norm = computeSmoothNormals(pos, idx);
+        return uploadMesh(gl, pos, norm, uvs, isTop, hNorm, idx);
+      }
+
+      function createXZQuad(gl, w, d) {
+        const hw = w * 0.5, hd = d * 0.5;
+        const pos = [-hw,0,-hd, hw,0,-hd, -hw,0,hd, hw,0,hd];
+        const norm = [0,1,0, 0,1,0, 0,1,0, 0,1,0];
+        const uvs = [0,0, 1,0, 0,1, 1,1];
+        const isTop = [1,1,1,1];
+        const hNorm = [1,1,1,1];
+        const idx = [0,2,1, 1,2,3];
+        return uploadMesh(gl, pos, norm, uvs, isTop, hNorm, idx);
+      }
+
+      /* =======================================================================
+         6. WEBGL1 GLSL ES 1.00 SHADERS
+            - Shader 1: Studio Desk Surface + Contact Shadow + Ambient Beatpad Glow
+            - Shader 2: CNC Aluminum Chassis & Hardware + Translucent Matte Silicone
+                        Pads with Subsurface RGB Core, Side-Wall Illumination,
+                        Neighbor Light Bleed & 3D Atlas Icons!
+            - Shader 3: Recessed Live Mini OLED Display
+         ======================================================================= */
+      const COMMON_GLSL = `
+        vec3 aces(vec3 x) {
+          const float a = 2.51;
+          const float b = 0.03;
+          const float c = 2.43;
+          const float d = 0.59;
+          const float e = 0.14;
+          return clamp((x * (a * x + b)) / (x * (c * x + d) + e), 0.0, 1.0);
+        }
+        vec3 toLinear(vec3 c) { return pow(max(c, vec3(0.0)), vec3(2.2)); }
+        vec3 toSRGB(vec3 c)   { return pow(clamp(c, 0.0, 1.0), vec3(1.0 / 2.2)); }
+        float hash21(vec2 p) {
+          p = fract(p * vec2(127.1, 311.7));
+          p += dot(p, p + 34.12);
+          return fract(p.x * p.y);
+        }
+      `;
+
+      // --- SHADER 1: STUDIO DESK SURFACE ---
+      const DESK_VERT = `
+        attribute vec3 a_pos;
+        uniform mat4 u_vp;
+        varying vec3 v_worldPos;
+        void main() {
+          v_worldPos = a_pos;
+          gl_Position = u_vp * vec4(a_pos, 1.0);
+        }
+      `;
+
+      const DESK_FRAG = `
+        #ifdef GL_FRAGMENT_PRECISION_HIGH
+          precision highp float;
+        #else
+          precision mediump float;
+        #endif
+
+        varying vec3 v_worldPos;
+        uniform vec3 u_deskBg;
+        uniform vec3 u_deskMat;
+        uniform vec3 u_glowColor;
+        uniform float u_glowPower;
+
+        ${COMMON_GLSL}
+
+        void main() {
+          vec2 p = v_worldPos.xz;
+          vec3 bgLin = toLinear(u_deskBg);
+          vec3 matLin = toLinear(u_deskMat);
+
+          vec2 q = abs(p - vec2(0.0, 0.06)) - vec2(4.5, 4.1);
+          float matD = length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - 0.6;
+          float inMat = 1.0 - smoothstep(-0.02, 0.06, matD);
+          float grain = (hash21(floor(p * 68.0)) - 0.5) * 0.018;
+
+          vec3 col = mix(bgLin, matLin + vec3(grain), inMat);
+          col *= (1.07 - smoothstep(0.8, 10.5, length(p)) * 0.42);
+
+          // Soft CNC Beatpad Chassis Contact Drop Shadow
+          vec2 sp = abs(p - vec2(0.09, 0.06)) - vec2(2.26, 2.74);
+          float boxD = length(max(sp, 0.0)) + min(max(sp.x, sp.y), 0.0) - 0.25;
+          float tightAO = 1.0 - smoothstep(-0.10, 0.40, boxD);
+          float softDrop = 1.0 - smoothstep(-0.10, 1.55, boxD);
+          col *= (1.0 - clamp(tightAO * 0.56 + softDrop * 0.25, 0.0, 0.74));
+
+          // Subtle colored RGB light bounce around the beatpad perimeter
+          float halo = (1.0 - smoothstep(0.0, 1.85, boxD)) * smoothstep(-0.35, 0.35, boxD);
+          col += toLinear(u_glowColor) * halo * u_glowPower * 0.34;
+
+          gl_FragColor = vec4(toSRGB(aces(col)), 1.0);
+        }
+      `;
+
+      // --- SHADER 2: CNC ALUMINUM CHASSIS + TRANSLUCENT SUBSURFACE SILICONE PADS ---
+      const OBJ_VERT = `
+        attribute vec3 a_pos;
+        attribute vec3 a_norm;
+        attribute vec2 a_uv;
+        attribute float a_isTop;
+        attribute float a_hNorm;
+
+        uniform mat4 u_model;
+        uniform mat4 u_vp;
+
+        varying vec3 v_worldPos;
+        varying vec3 v_localPos;
+        varying vec3 v_worldNorm;
+        varying vec2 v_uv;
+        varying float v_isTop;
+        varying float v_hNorm;
+
+        void main() {
+          vec4 wp = u_model * vec4(a_pos, 1.0);
+          v_worldPos = wp.xyz;
+          v_localPos = a_pos;
+          v_worldNorm = normalize((u_model * vec4(a_norm, 0.0)).xyz);
+          v_uv = a_uv;
+          v_isTop = a_isTop;
+          v_hNorm = a_hNorm;
+          gl_Position = u_vp * wp;
+        }
+      `;
+
+      const OBJ_FRAG = `
+        #ifdef GL_FRAGMENT_PRECISION_HIGH
+          precision highp float;
+        #else
+          precision mediump float;
+        #endif
+
+        varying vec3 v_worldPos;
+        varying vec3 v_localPos;
+        varying vec3 v_worldNorm;
+        varying vec2 v_uv;
+        varying float v_isTop;
+        varying float v_hNorm;
+
+        uniform vec3 u_eyePos;
+        uniform vec3 u_albedo;
+        uniform float u_roughness;
+        uniform float u_metallic;
+        uniform float u_isSilicone;     // 1.0 for 16 translucent rubbery silicone pads
+        uniform float u_pressDepth;     // 0..1 physical depression into recessed well
+        uniform vec3 u_ledColor;        // Row / ripple RGB color
+        uniform float u_ledIntensity;   // Internal subsurface RGB LED intensity (0.12 idle .. 2.2 flash)
+        uniform vec3 u_bleedColor;      // Colored RGB light bleed from neighboring pads / bezel!
+        uniform float u_bleedIntensity;
+        uniform vec3 u_emissive;        // Direct emissive (knob base ring, notch)
+
+        // Pad Top Face Texture Atlas
+        uniform sampler2D u_atlasTex;
+        uniform vec4 u_atlasRect;       // (u0, v0, uW, vH) — uW <= 0 disables
+        uniform vec3 u_labelColor;
+
+        ${COMMON_GLSL}
+
+        void main() {
+          vec3 N = normalize(v_worldNorm);
+          vec3 V = normalize(u_eyePos - v_worldPos);
+
+          vec3 L1 = normalize(vec3(-0.42, 0.85, 0.44));
+          vec3 L2 = normalize(vec3(0.75, 0.45, 0.32));
+          vec3 L3 = normalize(vec3(0.05, 0.50, -0.86));
+
+          // Subtle frosted silicone / brushed aluminum micro-grain
+          float grain = (hash21(floor(v_localPos.xz * 72.0 + v_localPos.y * 42.0)) - 0.5) * (u_isSilicone > 0.5 ? 0.025 : 0.015);
+          vec3 baseLin = toLinear(u_albedo) * (1.0 + grain);
+          vec3 ledLin = toLinear(u_ledColor);
+
+          // Sample crisp Pad Icon + Label Atlas onto top face of silicone pad
+          float labelMask = 0.0;
+          if (u_atlasRect.z > 0.001 && v_isTop > 0.5) {
+            vec2 luv = u_atlasRect.xy + clamp(v_uv, 0.01, 0.99) * u_atlasRect.zw;
+            labelMask = texture2D(u_atlasTex, luv).a;
+          }
+
+          // Cavity shading deepens inside recessed well as pad depresses
+          float cavityAO = mix(0.62 - u_pressDepth * 0.24, 1.0, smoothstep(0.0, 0.72, v_hNorm));
+
+          float ndl1 = clamp((dot(N, L1) + 0.30) / 1.30, 0.0, 1.0);
+          float ndl2 = clamp((dot(N, L2) + 0.32) / 1.32, 0.0, 1.0);
+          float hemi = 0.5 + 0.5 * N.y;
+
+          vec3 ambient = mix(vec3(0.22, 0.22, 0.24), vec3(0.52, 0.52, 0.54), hemi);
+          vec3 diffLight = ambient * 0.54 + vec3(0.95, 0.92, 0.88) * ndl1 * 0.78 + vec3(0.32, 0.38, 0.48) * ndl2 * 0.30;
+
+          vec3 H1 = normalize(L1 + V);
+          vec3 H2 = normalize(L2 + V);
+          vec3 H3 = normalize(L3 + V);
+          float ndv = max(dot(N, V), 0.001);
+          float fres = pow(1.0 - ndv, 3.2);
+
+          float specExp = mix(110.0, 14.0, u_roughness * u_roughness);
+          float specNorm = (specExp + 8.0) / 36.0;
+          float spec1 = pow(max(dot(N, H1), 0.0001), specExp) * specNorm * 0.28;
+          float spec2 = pow(max(dot(N, H2), 0.0001), max(10.0, specExp * 0.45)) * 0.14;
+          float rimSpec = pow(max(dot(N, H3), 0.0001), 20.0) * 0.26 * (0.35 + 0.65 * fres);
+
+          vec3 specTint = mix(vec3(1.0, 0.99, 0.97), baseLin * 1.45, u_metallic);
+          float kD = 1.0 - clamp(u_metallic * 0.62 + fres * 0.24, 0.0, 0.75);
+
+          vec3 col = baseLin * kD * diffLight * cavityAO;
+          col += specTint * (spec1 + spec2 + rimSpec) * (1.0 - u_roughness * 0.48);
+
+          // === TRANSLUCENT SILICONE SUBSURFACE RGB LED & SIDE-WALL GLOW ===
+          if (u_isSilicone > 0.5) {
+            vec2 radialUV = (v_uv - 0.5) * 2.0;
+            float rCenter = length(radialUV);
+
+            // 1) Internal Subsurface LED core radiating from pad center outward on top face!
+            float sssCore = exp(-rCenter * rCenter * 1.65) * v_isTop;
+            // 2) Soft frosted perimeter rim ring glow (visible even when idle!)
+            float rimRing = smoothstep(0.62, 0.96, rCenter) * v_isTop;
+            // 3) Luminous translucent side walls (dramatic in 45° and 28° Low Angle!)
+            float sideWallGlow = (1.0 - v_isTop) * (0.58 + 0.42 * (1.0 - v_hNorm));
+
+            // Combine idle tinted ring + intense fired subsurface core + glowing side walls
+            float idleRim = 0.22 * (rimRing * 0.85 + sideWallGlow * 0.65);
+            float activeSSS = u_ledIntensity * (sssCore * 0.95 + sideWallGlow * 0.98 + rimRing * 0.55);
+
+            // Blend slight translucent color shift into silicone body when lit
+            col = mix(col, ledLin * 0.85, clamp(u_ledIntensity * 0.36, 0.0, 0.62));
+            col += ledLin * (idleRim + activeSSS);
+            // Hot bright core center flash on strong triggers
+            col += vec3(1.0, 0.98, 0.96) * sssCore * max(0.0, u_ledIntensity - 0.85) * 0.48;
+
+            // Colored light bleed cast onto this pad's edges from bright neighboring pads!
+            col += toLinear(u_bleedColor) * u_bleedIntensity * (sideWallGlow * 0.55 + rimRing * 0.38);
+
+            // Crisp backlit pad icon + label legend
+            if (labelMask > 0.02) {
+              vec3 legCol = mix(toLinear(u_labelColor), vec3(1.0), clamp(u_ledIntensity * 0.65, 0.0, 1.0));
+              col = mix(col, legCol * (0.85 + u_ledIntensity * 0.45), labelMask * 0.88);
+            }
+          } else {
+            // Subtle colored light bleed reflected onto the anodized aluminum bezel & well!
+            col += toLinear(u_bleedColor) * u_bleedIntensity * (0.28 + fres * 0.42);
+          }
+
+          col += toLinear(u_emissive);
+          gl_FragColor = vec4(toSRGB(aces(col * 1.02)), 1.0);
+        }
+      `;
+
+      // --- SHADER 3: RECESSED MINI OLED SPECTRUM & SEQUENCER DISPLAY ---
+      const OLED_VERT = `
+        attribute vec3 a_pos;
+        attribute vec2 a_uv;
+        uniform mat4 u_model;
+        uniform mat4 u_vp;
+        varying vec2 v_uv;
+        varying vec3 v_worldPos;
+        void main() {
+          vec4 wp = u_model * vec4(a_pos, 1.0);
+          v_worldPos = wp.xyz;
+          v_uv = a_uv;
+          gl_Position = u_vp * wp;
+        }
+      `;
+
+      const OLED_FRAG = `
+        #ifdef GL_FRAGMENT_PRECISION_HIGH
+          precision highp float;
+        #else
+          precision mediump float;
+        #endif
+
+        varying vec2 v_uv;
+        varying vec3 v_worldPos;
+        uniform sampler2D u_oledTex;
+        uniform vec3 u_eyePos;
+
+        void main() {
+          vec3 screenCol = texture2D(u_oledTex, v_uv).rgb;
+          float diag = smoothstep(0.30, 0.45, v_uv.x * 0.72 + v_uv.y * 0.52) *
+                       (1.0 - smoothstep(0.45, 0.58, v_uv.x * 0.72 + v_uv.y * 0.52));
+          float fres = pow(1.0 - max(normalize(u_eyePos - v_worldPos).y, 0.0), 3.0);
+          vec3 finalCol = screenCol * 1.15 + vec3(0.86, 0.93, 1.0) * (diag * 0.13 + fres * 0.12);
+          gl_FragColor = vec4(clamp(finalCol, 0.0, 1.0), 1.0);
+        }
+      `;
+
+      /* =======================================================================
+         7. MAIN 3D POCKET BEATPAD APPLICATION
+            - Quantized 16-Step Lookahead Sequencer
+            - Dual Modes (One-Shot Jam / Live Loop Mixer) + Demo Beat
+            - Multi-Touch + Finger-Slide Glissando + 3D Rotary Knobs + PC Keys
+         ======================================================================= */
+      class PocketBeatpad3DApp {
+        constructor() {
+          this.canvas = document.getElementById('padCanvas');
+          this.audio = new BeatpadAudioEngine();
+          this.oled = new BeatpadOLED();
+
+          // Settings & State
+          this.camIdx = 0;        // 0: 45° 스튜디오, 1: 28° 로우 앵글, 2: 탑뷰
+          this.themeIdx = 0;      // 0: 옵시디언, 1: 크림 스튜디오, 2: 사이버 미드나잇
+          this.kitKey = 'neonFuture';
+          this.playMode = 'oneshot'; // 'oneshot' | 'loop'
+          this.bpm = KITS.neonFuture.defaultBpm;
+          this.hasInteracted = false;
+
+          // Quantized 16-Step Sequencer State
+          this.isPlaying = false;
+          this.currentStep = 0;
+          this.nextStepTime = 0;
+          this.visualStep = -1;
+          this.scheduledVisuals = []; // { time, step, pads }
+          this.armedLoops = new Array(16).fill(false);
+
+          // Viewport & Auto FPS Guard
+          this.cssW = Math.max(320, window.innerWidth);
+          this.cssH = Math.max(320, window.innerHeight);
+          this.dpr = Math.min(window.devicePixelRatio || 1, MAX_DPR);
+          this.perfGuarded = false;
+          this.lowFpsAccum = 0;
+          this.lastFps = 60;
+          this.fpsFrames = 0;
+          this.fpsAccum = 0;
+
+          // Smooth Camera & Desk Recoil
+          this.camEye = [...CAMERAS[0].eye];
+          this.camTarget = [...CAMERAS[0].target];
+          this.camFov = CAMERAS[0].fov;
+          this.parX = 0;
+          this.parY = 0;
+          this.recoilY = 0;
+          this.recoilVy = 0;
+
+          // 3 Interactive 3D Knobs
+          this.knobs = [
+            { angle: this.bpmToKnobAngle(this.bpm), targetAngle: this.bpmToKnobAngle(this.bpm), press: 0, pressV: 0 },
+            { angle: (this.audio.filterNorm - 0.5) * 4.6, targetAngle: (this.audio.filterNorm - 0.5) * 4.6, press: 0, pressV: 0 },
+            { angle: (this.audio.reverbNorm - 0.5) * 4.6, targetAngle: (this.audio.reverbNorm - 0.5) * 4.6, press: 0, pressV: 0 },
+          ];
+
+          // 16 Translucent Silicone Pads Physics & RGB State
+          this.pads = PAD_SPECS.map((spec) => ({
+            spec,
+            depth: 0,          // 0 (up) -> 1 (squashed into recessed well)
+            vel: 0,
+            heldCount: 0,
+            pulseTimer: 0,     // brief spring dip when triggered by sequencer
+            ledIntensity: 0.1,
+            ledColor: [...CHASSIS_THEMES[0].rowColors[spec.rowCat]],
+            bleedColor: [0, 0, 0],
+            bleedIntensity: 0,
+          }));
+
+          // Radiating RGB Light Wave Ripples across the 4×4 grid
+          this.rgbRipples = [];
+
+          // Multi-touch & PC Keyboard Tracking
+          this.pointers = new Map();
+          this.pcHeldKeys = new Map();
+
+          // Matrices
+          this.projMat = M4.create();
+          this.viewMat = M4.create();
+          this.vpMat = M4.create();
+          this.invVpMat = M4.create();
+          this.padMat = M4.create();
+          this.invPadMat = M4.create();
+          this.tmpM1 = M4.create();
+          this.tmpM2 = M4.create();
+
+          this.cacheUI();
+          if (!this.initWebGL()) {
+            document.getElementById('fallbackBox').classList.add('is-shown');
+            return;
+          }
+
+          this.bindEvents();
+          this.initSizing();
+          this.applyTheme(0, false);
+          this.syncOLEDMeta();
+          this.startLoop();
+        }
+
+        cacheUI() {
+          const $ = (id) => document.getElementById(id);
+          this.ui = {
+            brandLed: $('brandLed'),
+            brandTelemetry: $('brandTelemetry'),
+            camBtn: $('camBtn'),
+            camLabel: $('camLabel'),
+            themeBtn: $('themeBtn'),
+            themeLabel: $('themeLabel'),
+            muteBtn: $('muteBtn'),
+            soundOnSvg: $('soundOnSvg'),
+            soundOffSvg: $('soundOffSvg'),
+            hintPill: $('hintPill'),
+            modeOneshotBtn: $('modeOneshotBtn'),
+            modeLoopBtn: $('modeLoopBtn'),
+            demoBtn: $('demoBtn'),
+            demoIcon: $('demoIcon'),
+            demoLabel: $('demoLabel'),
+            clearBtn: $('clearBtn'),
+            toastHost: $('toastHost'),
+            kitBtns: Array.from(document.querySelectorAll('.kit-btn')),
+          };
+        }
+
+        bpmToKnobAngle(bpm) {
+          return ((clamp(bpm, 80, 150) - 80) / 70 - 0.5) * 4.6;
+        }
+
+        /* =====================================================================
+           8. WEBGL1 ENGINE SETUP & PROCEDURAL 3D MESHES
+           ===================================================================== */
+        initWebGL() {
+          const opts = { alpha: false, antialias: true, depth: true, stencil: false, preserveDrawingBuffer: false };
+          let gl = null;
+          try {
+            gl = this.canvas.getContext('webgl', opts) || this.canvas.getContext('experimental-webgl', opts);
+          } catch {
+            return false;
+          }
+          if (!gl) return false;
+          this.gl = gl;
+
+          this.deskProg = this.createProgram(DESK_VERT, DESK_FRAG);
+          this.objProg  = this.createProgram(OBJ_VERT, OBJ_FRAG);
+          this.oledProg = this.createProgram(OLED_VERT, OLED_FRAG);
+          if (!this.deskProg || !this.objProg || !this.oledProg) return false;
+
+          this.dLoc = {
+            aPos: gl.getAttribLocation(this.deskProg, 'a_pos'),
+            uVp: gl.getUniformLocation(this.deskProg, 'u_vp'),
+            uDeskBg: gl.getUniformLocation(this.deskProg, 'u_deskBg'),
+            uDeskMat: gl.getUniformLocation(this.deskProg, 'u_deskMat'),
+            uGlowColor: gl.getUniformLocation(this.deskProg, 'u_glowColor'),
+            uGlowPower: gl.getUniformLocation(this.deskProg, 'u_glowPower'),
+          };
+
+          this.oLoc = {
+            aPos: gl.getAttribLocation(this.objProg, 'a_pos'),
+            aNorm: gl.getAttribLocation(this.objProg, 'a_norm'),
+            aUv: gl.getAttribLocation(this.objProg, 'a_uv'),
+            aIsTop: gl.getAttribLocation(this.objProg, 'a_isTop'),
+            aHNorm: gl.getAttribLocation(this.objProg, 'a_hNorm'),
+            uModel: gl.getUniformLocation(this.objProg, 'u_model'),
+            uVp: gl.getUniformLocation(this.objProg, 'u_vp'),
+            uEyePos: gl.getUniformLocation(this.objProg, 'u_eyePos'),
+            uAlbedo: gl.getUniformLocation(this.objProg, 'u_albedo'),
+            uRoughness: gl.getUniformLocation(this.objProg, 'u_roughness'),
+            uMetallic: gl.getUniformLocation(this.objProg, 'u_metallic'),
+            uIsSilicone: gl.getUniformLocation(this.objProg, 'u_isSilicone'),
+            uPressDepth: gl.getUniformLocation(this.objProg, 'u_pressDepth'),
+            uLedColor: gl.getUniformLocation(this.objProg, 'u_ledColor'),
+            uLedIntensity: gl.getUniformLocation(this.objProg, 'u_ledIntensity'),
+            uBleedColor: gl.getUniformLocation(this.objProg, 'u_bleedColor'),
+            uBleedIntensity: gl.getUniformLocation(this.objProg, 'u_bleedIntensity'),
+            uEmissive: gl.getUniformLocation(this.objProg, 'u_emissive'),
+            uAtlasTex: gl.getUniformLocation(this.objProg, 'u_atlasTex'),
+            uAtlasRect: gl.getUniformLocation(this.objProg, 'u_atlasRect'),
+            uLabelColor: gl.getUniformLocation(this.objProg, 'u_labelColor'),
+          };
+
+          this.sLoc = {
+            aPos: gl.getAttribLocation(this.oledProg, 'a_pos'),
+            aUv: gl.getAttribLocation(this.oledProg, 'a_uv'),
+            uModel: gl.getUniformLocation(this.oledProg, 'u_model'),
+            uVp: gl.getUniformLocation(this.oledProg, 'u_vp'),
+            uOledTex: gl.getUniformLocation(this.oledProg, 'u_oledTex'),
+            uEyePos: gl.getUniformLocation(this.oledProg, 'u_eyePos'),
+          };
+
+          // Build Procedural CNC Aluminum & Translucent Silicone 3D Meshes
+          this.meshes = {
+            desk:        createXZQuad(gl, 26.0, 26.0),
+            // Thick CNC Lower Unibody Chassis (w=4.74, h=0.66, d=5.68)
+            caseBase:    createBeveledSlab(gl, 4.74, 0.66, 5.68, 0.28, 0.055),
+            // Upper Control Deck (OLED + 3 Knobs)
+            deckTop:     createBeveledSlab(gl, 4.74, 0.24, 1.24, 0.22, 0.035),
+            // Perimeter Bezel Walls framing the recessed 4×4 silicone pad well
+            bezelSide:   createBeveledSlab(gl, 0.30, 0.24, 4.52, 0.09, 0.03),
+            bezelFront:  createBeveledSlab(gl, 4.74, 0.24, 0.26, 0.12, 0.03),
+            // Recessed Dark Pad Matrix Well Floor & Individual Socket Wells
+            wellFloor:   createBeveledSlab(gl, 4.20, 0.04, 4.20, 0.10, 0.01),
+            socketWell:  createBeveledSlab(gl, 0.94, 0.04, 0.94, 0.14, 0.01),
+            // Front-Edge Recessed USB-C Port Detail
+            usbcRim:     createBeveledSlab(gl, 0.44, 0.15, 0.08, 0.06, 0.012),
+            usbcHole:    createBeveledSlab(gl, 0.34, 0.085, 0.09, 0.035, 0.008),
+            usbcTongue:  createBeveledSlab(gl, 0.22, 0.022, 0.08, 0.01, 0.004),
+            // Mini OLED Bezel & Screen
+            oledFrame:   createBeveledSlab(gl, OLED_SPEC.w + 0.14, 0.045, OLED_SPEC.d + 0.14, 0.09, 0.012),
+            oledScreen:  createXZQuad(gl, OLED_SPEC.w, OLED_SPEC.d),
+            // 3D Knurled Rotary Knobs + Glowing Base Rings + Top Notches
+            knobRing:    createCylinder(gl, 0.295, 0.035, 24),
+            knobBody:    createKnurledKnob(gl, 0.25, 0.34),
+            knobNotch:   createBeveledSlab(gl, 0.046, 0.028, 0.13, 0.016, 0.004),
+            // Genuine 3D Beveled Translucent Silicone Pad
+            pad:         createSiliconePadMesh(gl, PAD_W, PAD_H, PAD_D),
+          };
+
+          // Upload 4×4 Pad Icon/Label Texture Atlas (TEXTURE0)
+          const atlasCanvas = buildPadAtlasCanvas(CHASSIS_THEMES[0]);
+          this.atlasTex = gl.createTexture();
+          gl.activeTexture(gl.TEXTURE0);
+          gl.bindTexture(gl.TEXTURE_2D, this.atlasTex);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, atlasCanvas);
+
+          // Upload Live Mini OLED Texture (TEXTURE1)
+          this.oled.draw(this.audio.freqBins, 0.016);
+          this.oledTex = gl.createTexture();
+          gl.activeTexture(gl.TEXTURE1);
+          gl.bindTexture(gl.TEXTURE_2D, this.oledTex);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, this.oled.canvas);
+
+          gl.enable(gl.DEPTH_TEST);
+          gl.depthFunc(gl.LEQUAL);
+          return true;
+        }
+
+        createProgram(vsSrc, fsSrc) {
+          const gl = this.gl;
+          const vs = gl.createShader(gl.VERTEX_SHADER);
+          gl.shaderSource(vs, vsSrc);
+          gl.compileShader(vs);
+          if (!gl.getShaderParameter(vs, gl.COMPILE_STATUS)) {
+            console.warn('VS compile error:', gl.getShaderInfoLog(vs));
+            return null;
+          }
+          const fs = gl.createShader(gl.FRAGMENT_SHADER);
+          gl.shaderSource(fs, fsSrc);
+          gl.compileShader(fs);
+          if (!gl.getShaderParameter(fs, gl.COMPILE_STATUS)) {
+            console.warn('FS compile error:', gl.getShaderInfoLog(fs));
+            return null;
+          }
+          const prog = gl.createProgram();
+          gl.attachShader(prog, vs);
+          gl.attachShader(prog, fs);
+          gl.linkProgram(prog);
+          if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
+            console.warn('Program link error:', gl.getProgramInfoLog(prog));
+            return null;
+          }
+          return prog;
+        }
+
+        initSizing() {
+          const sync = () => {
+            const rect = this.canvas.getBoundingClientRect();
+            const w = Math.max(1, Math.round(rect.width || window.innerWidth || 320));
+            const h = Math.max(1, Math.round(rect.height || window.innerHeight || 320));
+            const dpr = this.perfGuarded ? GUARD_DPR : Math.min(window.devicePixelRatio || 1, MAX_DPR);
+
+            this.cssW = w;
+            this.cssH = h;
+            this.dpr = dpr;
+
+            const pw = Math.max(1, Math.round(w * dpr));
+            const ph = Math.max(1, Math.round(h * dpr));
+            if (this.canvas.width !== pw || this.canvas.height !== ph) {
+              this.canvas.width = pw;
+              this.canvas.height = ph;
+            }
+          };
+
+          if (typeof ResizeObserver !== 'undefined') {
+            this.ro = new ResizeObserver(sync);
+            this.ro.observe(document.documentElement);
+          }
+          window.addEventListener('resize', sync);
+
+          this.canvas.addEventListener('webglcontextlost', (e) => e.preventDefault());
+          this.canvas.addEventListener('webglcontextrestored', () => {
+            if (this.initWebGL()) sync();
+          });
+
+          sync();
+        }
+
+        /* =====================================================================
+           9. EXACT 3D RAYCASTING IN BEATPAD LOCAL SPACE (16 Pads + 3 Knobs)
+           ===================================================================== */
+        screenToLocalRay(cssX, cssY) {
+          const ndcX = (cssX / Math.max(this.cssW, 1)) * 2 - 1;
+          const ndcY = 1 - (cssY / Math.max(this.cssH, 1)) * 2;
+          const nearW = M4.transformVec4(this.invVpMat, ndcX, ndcY, -1, 1);
+          const farW  = M4.transformVec4(this.invVpMat, ndcX, ndcY,  1, 1);
+          const p0W = [nearW[0] / nearW[3], nearW[1] / nearW[3], nearW[2] / nearW[3]];
+          const p1W = [farW[0] / farW[3],   farW[1] / farW[3],   farW[2] / farW[3]];
+
+          const p0L = M4.transformVec4(this.invPadMat, p0W[0], p0W[1], p0W[2], 1);
+          const p1L = M4.transformVec4(this.invPadMat, p1W[0], p1W[1], p1W[2], 1);
+          const orig = [p0L[0], p0L[1], p0L[2]];
+          const dir = V3.norm(V3.sub([p1L[0], p1L[1], p1L[2]], orig));
+          return { orig, dir };
+        }
+
+        intersectAABB(orig, dir, minX, maxX, minY, maxY, minZ, maxZ) {
+          let tmin = -Infinity, tmax = Infinity;
+          const axes = [
+            [orig[0], dir[0], minX, maxX],
+            [orig[1], dir[1], minY, maxY],
+            [orig[2], dir[2], minZ, maxZ],
+          ];
+          for (let i = 0; i < 3; i++) {
+            const o = axes[i][0], d = axes[i][1], lo = axes[i][2], hi = axes[i][3];
+            if (Math.abs(d) < 1e-6) {
+              if (o < lo || o > hi) return null;
+            } else {
+              let t1 = (lo - o) / d;
+              let t2 = (hi - o) / d;
+              if (t1 > t2) { const tmp = t1; t1 = t2; t2 = tmp; }
+              tmin = Math.max(tmin, t1);
+              tmax = Math.min(tmax, t2);
+              if (tmin > tmax) return null;
+            }
+          }
+          if (tmax < 0) return null;
+          return tmin >= 0 ? tmin : tmax;
+        }
+
+        pick3D(cssX, cssY) {
+          const ray = this.screenToLocalRay(cssX, cssY);
+          let bestT = Infinity;
+          let bestHit = null;
+
+          // 1) Test 3 Knurled 3D Rotary Knobs on top-right bezel
+          for (let i = 0; i < KNOB_SPECS.length; i++) {
+            const k = KNOB_SPECS[i];
+            const pad = k.r + 0.08;
+            const t = this.intersectAABB(
+              ray.orig, ray.dir,
+              k.cx - pad, k.cx + pad,
+              0.20, 0.24 + k.h + 0.08,
+              k.cz - pad, k.cz + pad
+            );
+            if (t !== null && t < bestT) {
+              bestT = t;
+              bestHit = { type: 'knob', id: i };
+            }
+          }
+
+          // 2) Test all 16 3D Translucent Silicone Pads
+          for (let i = 0; i < PAD_SPECS.length; i++) {
+            const sp = PAD_SPECS[i];
+            const st = this.pads[i];
+            const travelY = -st.depth * 0.16;
+            const margin = 0.04;
+            const t = this.intersectAABB(
+              ray.orig, ray.dir,
+              sp.cx - PAD_W * 0.5 - margin, sp.cx + PAD_W * 0.5 + margin,
+              Math.max(0.0, 0.02 + travelY), PAD_H + 0.05 + travelY,
+              sp.cz - PAD_D * 0.5 - margin, sp.cz + PAD_D * 0.5 + margin
+            );
+            if (t !== null && t < bestT) {
+              bestT = t;
+              bestHit = { type: 'pad', id: i };
+            }
+          }
+
+          return bestHit;
+        }
+
+        /* =====================================================================
+           10. PAD TRIGGERING, RGB RIPPLES & 16-STEP LOOKAHEAD SEQUENCER
+           ===================================================================== */
+        dismissHint() {
+          if (this.hasInteracted) return;
+          this.hasInteracted = true;
+          this.ui.hintPill.classList.add('is-faded');
+        }
+
+        spawnRgbRipple(padIdx, strength = 1.0) {
+          const sp = PAD_SPECS[padIdx];
+          const theme = CHASSIS_THEMES[this.themeIdx];
+          const col = theme.rowColors[sp.rowCat];
+          if (this.rgbRipples.length >= 6) this.rgbRipples.shift();
+          this.rgbRipples.push({
+            x: sp.cx,
+            z: sp.cz,
+            radius: 0.0,
+            maxRadius: 5.2,
+            color: [...col],
+            strength,
+          });
+        }
+
+        /**
+         * Physical user press on Pad `padIdx`:
+         *  - In One-Shot mode: plays instant sound + spring squash + RGB wave ripple!
+         *  - In Loop Mixer mode: toggles that pad's quantized 16-step groove layer (and starts transport)!
+         */
+        handlePadDown(padIdx) {
+          const st = this.pads[padIdx];
+          if (!st) return;
+          this.dismissHint();
+
+          const wasUp = st.heldCount === 0;
+          st.heldCount++;
+
+          if (wasUp) {
+            st.vel = Math.max(st.vel, 16.0);
+            this.recoilVy -= st.spec.rowCat === 3 ? 0.28 : 0.16;
+
+            if (this.playMode === 'loop') {
+              const nowArmed = !this.armedLoops[padIdx];
+              this.armedLoops[padIdx] = nowArmed;
+              this.spawnRgbRipple(padIdx, nowArmed ? 1.1 : 0.45);
+
+              if (nowArmed) {
+                // Play instant preview tap so user immediately feels what they added
+                this.audio.triggerPad(padIdx, null, true);
+                this.oled.boostHit(st.spec.rowCat);
+                st.ledIntensity = 2.0;
+                if (!this.isPlaying) {
+                  this.startSequencer();
+                }
+              } else {
+                this.audio.playKnobRatchet(0.85);
+                if (!this.armedLoops.some(Boolean)) {
+                  this.stopSequencer();
+                }
+              }
+              this.syncOLEDMeta();
+              this.syncTransportUI();
+            } else {
+              // One-Shot Free Jam: zero-latency hit!
+              this.audio.triggerPad(padIdx, null, true);
+              this.oled.boostHit(st.spec.rowCat);
+              this.spawnRgbRipple(padIdx, 1.15);
+              st.ledIntensity = 2.2;
+            }
+          }
+        }
+
+        handlePadUp(padIdx) {
+          const st = this.pads[padIdx];
+          if (!st || st.heldCount <= 0) return;
+          st.heldCount--;
+        }
+
+        startSequencer() {
+          const ctx = this.audio.ensureContext();
+          if (!ctx) return;
+          this.isPlaying = true;
+          this.currentStep = 0;
+          this.visualStep = 0;
+          this.nextStepTime = ctx.currentTime + 0.04;
+          this.scheduledVisuals = [];
+          this.audio.syncDelayToBpm(this.bpm);
+          this.syncTransportUI();
+          this.syncOLEDMeta();
+        }
+
+        stopSequencer() {
+          this.isPlaying = false;
+          this.visualStep = -1;
+          this.scheduledVisuals = [];
+          this.syncTransportUI();
+          this.syncOLEDMeta();
+        }
+
+        /**
+         * Rock-solid Web Audio Lookahead Scheduler (100ms lookahead window).
+         */
+        runSequencerScheduler() {
+          if (!this.isPlaying || !this.audio.ctx) return;
+          const ctx = this.audio.ctx;
+          const lookahead = 0.095;
+          const sixteenthSec = 15.0 / clamp(this.bpm, 80, 150);
+          const kit = KITS[this.kitKey];
+
+          while (this.nextStepTime < ctx.currentTime + lookahead) {
+            const step = this.currentStep;
+            const firedPads = [];
+
+            for (let i = 0; i < 16; i++) {
+              if (!this.armedLoops[i]) continue;
+              const pat = kit.patterns[i];
+              if (pat && pat[step]) {
+                this.audio.triggerPad(i, this.nextStepTime, false);
+                firedPads.push(i);
+              }
+            }
+
+            this.scheduledVisuals.push({ time: this.nextStepTime, step, pads: firedPads });
+            this.currentStep = (this.currentStep + 1) % 16;
+            this.nextStepTime += sixteenthSec;
+          }
+
+          // Flush scheduled visuals at exact audio playback timestamp
+          const now = ctx.currentTime;
+          while (this.scheduledVisuals.length > 0 && this.scheduledVisuals[0].time <= now + 0.012) {
+            const ev = this.scheduledVisuals.shift();
+            this.visualStep = ev.step;
+            this.oled.currentStep = ev.step;
+
+            // Beat indicator LED pulse on quarter notes
+            if (ev.step % 4 === 0) {
+              this.ui.brandLed.classList.add('is-beat');
+              setTimeout(() => this.ui.brandLed.classList.remove('is-beat'), 110);
+            }
+
+            // Physically pulse down & flash every pad triggered on this step!
+            ev.pads.forEach((padIdx) => {
+              const st = this.pads[padIdx];
+              st.pulseTimer = 0.085;
+              st.vel = Math.max(st.vel, 11.5);
+              st.ledIntensity = 2.15;
+              this.oled.boostHit(st.spec.rowCat);
+              if (st.spec.rowCat === 3) {
+                this.recoilVy -= 0.16;
+                this.spawnRgbRipple(padIdx, 0.72);
+              }
+            });
+          }
+        }
+
+        /* =====================================================================
+           11. INTERACTIVE 3D ROTARY KNOBS & UI CONTROLS
+           ===================================================================== */
+        turnKnob(knobId, dir, isContinuous) {
+          this.dismissHint();
+          const k = this.knobs[knobId];
+          k.pressV = -3.4;
+
+          if (knobId === 0) {
+            // Knob 1: BPM (80–150 BPM)
+            const delta = isContinuous ? dir * 2 : dir * 6;
+            this.bpm = clamp(Math.round(this.bpm + delta), 80, 150);
+            k.targetAngle = this.bpmToKnobAngle(this.bpm);
+            this.audio.syncDelayToBpm(this.bpm);
+            this.audio.playKnobRatchet(0.85 + (this.bpm - 80) / 140);
+            this.syncOLEDMeta();
+            if (!isContinuous) this.showToast(`🎛️ 템포: ${this.bpm} BPM`);
+          } else if (knobId === 1) {
+            // Knob 2: Master Resonant Low-Pass Filter Sweep
+            const delta = isContinuous ? dir * 0.045 : 0.25;
+            let nextF = this.audio.filterNorm + delta;
+            if (!isContinuous && nextF > 1.05) nextF = 0.15;
+            this.audio.setFilterNorm(nextF);
+            k.targetAngle = (this.audio.filterNorm - 0.5) * 4.6;
+            this.audio.playKnobRatchet(0.75 + this.audio.filterNorm * 0.6);
+            this.syncOLEDMeta();
+            if (!isContinuous) this.showToast(`🎛️ 마스터 필터: ${Math.round(this.audio.filterNorm * 100)}%`);
+          } else {
+            // Knob 3: Reverb / Delay Wetness (0–100%)
+            const delta = isContinuous ? dir * 0.045 : 0.25;
+            let nextR = this.audio.reverbNorm + delta;
+            if (!isContinuous && nextR > 1.05) nextR = 0.0;
+            this.audio.setReverbNorm(nextR);
+            k.targetAngle = (this.audio.reverbNorm - 0.5) * 4.6;
+            this.audio.playKnobRatchet(0.85 + this.audio.reverbNorm * 0.45);
+            this.syncOLEDMeta();
+            if (!isContinuous) this.showToast(`🎛️ 공간 잔향: ${Math.round(this.audio.reverbNorm * 100)}%`);
+          }
+        }
+
+        toggleDemoBeat() {
+          this.dismissHint();
+          this.audio.ensureContext();
+          if (this.isPlaying) {
+            this.stopSequencer();
+            this.showToast('⏸ 비트 일시정지');
+            return;
+          }
+          // If no loops are currently armed, load the current kit's signature multi-layer Demo Beat!
+          if (!this.armedLoops.some(Boolean)) {
+            const demoPads = KITS[this.kitKey].demoPads;
+            demoPads.forEach((idx) => { this.armedLoops[idx] = true; });
+            // Switch to Loop Mixer mode automatically so user can immediately toggle layers
+            this.setPlayMode('loop', false);
+          }
+          this.startSequencer();
+          this.showToast(`▶ '${KITS[this.kitKey].name}' 데모 비트 재생! 패드를 눌러 믹스해 보세요`);
+        }
+
+        clearAllLoops() {
+          this.dismissHint();
+          this.armedLoops.fill(false);
+          this.stopSequencer();
+          this.audio.playKnobRatchet(0.82);
+          this.showToast('⏹ 모든 루프를 깔끔하게 껐습니다');
+        }
+
+        setPlayMode(mode, notify = true) {
+          this.playMode = mode;
+          const isLoop = mode === 'loop';
+          this.ui.modeOneshotBtn.classList.toggle('is-active', !isLoop);
+          this.ui.modeOneshotBtn.setAttribute('aria-selected', String(!isLoop));
+          this.ui.modeLoopBtn.classList.toggle('is-active', isLoop);
+          this.ui.modeLoopBtn.setAttribute('aria-selected', String(isLoop));
+          this.syncOLEDMeta();
+          if (notify) {
+            this.audio.playKnobRatchet(1.05);
+            this.showToast(isLoop
+              ? '🔁 루프 믹서: 패드를 누르면 자동 비트 레이어가 켜지고 꺼집니다'
+              : '👆 원샷 연주: 누르는 즉시 자유롭게 연주하세요');
+          }
+        }
+
+        selectKit(kitKey) {
+          if (!KITS[kitKey]) return;
+          this.dismissHint();
+          this.kitKey = kitKey;
+          const kit = KITS[kitKey];
+          this.bpm = kit.defaultBpm;
+          this.knobs[0].targetAngle = this.bpmToKnobAngle(this.bpm);
+          this.audio.kitKey = kitKey;
+          this.audio.syncDelayToBpm(this.bpm);
+          this.audio.arpIndex = 0;
+
+          this.ui.kitBtns.forEach((b) => b.classList.toggle('is-active', b.dataset.kit === kitKey));
+
+          // If sequencer is actively playing, refresh armed demo layers to match new kit vibe
+          if (this.isPlaying && this.armedLoops.some(Boolean)) {
+            this.armedLoops.fill(false);
+            kit.demoPads.forEach((i) => { this.armedLoops[i] = true; });
+          }
+
+          this.syncOLEDMeta();
+          // Play quick signature chord preview
+          this.audio.triggerPad(4, null, false);
+          this.spawnRgbRipple(4, 0.9);
+          this.showToast(`사운드 킷: ${kit.name} (${kit.defaultBpm} BPM)`);
+        }
+
+        applyTheme(idx, notify = true) {
+          this.themeIdx = idx % CHASSIS_THEMES.length;
+          const th = CHASSIS_THEMES[this.themeIdx];
+          document.documentElement.setAttribute('data-ui-mode', th.uiMode);
+          this.ui.themeLabel.textContent = th.name;
+          this.oled.mainCol = th.oledMain;
+          this.oled.subCol = th.oledSub;
+
+          // Update resting pad colors
+          this.pads.forEach((st) => {
+            st.ledColor = [...th.rowColors[st.spec.rowCat]];
+          });
+
+          if (notify) {
+            this.audio.playKnobRatchet(1.1);
+            this.showToast(`🎨 섀시 마감: ${th.name}`);
+          }
+        }
+
+        syncTransportUI() {
+          this.ui.demoBtn.classList.toggle('is-playing', this.isPlaying);
+          this.ui.demoIcon.textContent = this.isPlaying ? '⏸' : '▶';
+          this.ui.demoLabel.textContent = this.isPlaying ? '정지' : '데모 비트';
+        }
+
+        syncOLEDMeta() {
+          this.oled.kitName = KITS[this.kitKey].oledName;
+          this.oled.bpm = this.bpm;
+          this.oled.isPlaying = this.isPlaying;
+          this.oled.playMode = this.playMode;
+          this.oled.activeLoopCount = this.armedLoops.filter(Boolean).length;
+          this.oled.filterPct = Math.round(this.audio.filterNorm * 100);
+          this.oled.reverbPct = Math.round(this.audio.reverbNorm * 100);
+          this.ui.brandTelemetry.textContent = `${Math.round(this.bpm)} BPM · ${this.lastFps} FPS`;
+        }
+
+        showToast(msg) {
+          const el = document.createElement('div');
+          el.className = 'toast-item';
+          el.textContent = msg;
+          this.ui.toastHost.appendChild(el);
+          requestAnimationFrame(() => el.classList.add('is-shown'));
+          setTimeout(() => {
+            el.classList.remove('is-shown');
+            setTimeout(() => el.remove(), 200);
+          }, 1900);
+        }
+
+        bindEvents() {
+          // Top Bar Controls
+          this.ui.camBtn.addEventListener('click', () => {
+            this.dismissHint();
+            this.camIdx = (this.camIdx + 1) % CAMERAS.length;
+            this.ui.camLabel.textContent = CAMERAS[this.camIdx].label;
+            this.audio.playKnobRatchet(1.0);
+          });
+
+          this.ui.themeBtn.addEventListener('click', () => {
+            this.dismissHint();
+            this.applyTheme(this.themeIdx + 1, true);
+          });
+
+          this.ui.muteBtn.addEventListener('click', () => {
+            this.audio.enabled = !this.audio.enabled;
+            const on = this.audio.enabled;
+            this.ui.muteBtn.classList.toggle('is-muted', !on);
+            this.ui.muteBtn.setAttribute('aria-pressed', String(on));
+            this.ui.muteBtn.setAttribute('aria-label', on ? '소리 끄기' : '소리 켜기');
+            this.ui.soundOnSvg.style.display = on ? 'block' : 'none';
+            this.ui.soundOffSvg.style.display = on ? 'none' : 'block';
+            if (on) this.audio.playKnobRatchet(1.0);
+            this.showToast(on ? '🔊 오디오 켜짐' : '🔇 음소거');
+          });
+
+          // Bottom Dock Controls
+          this.ui.modeOneshotBtn.addEventListener('click', () => this.setPlayMode('oneshot', true));
+          this.ui.modeLoopBtn.addEventListener('click', () => this.setPlayMode('loop', true));
+          this.ui.demoBtn.addEventListener('click', () => this.toggleDemoBeat());
+          this.ui.clearBtn.addEventListener('click', () => this.clearAllLoops());
+
+          this.ui.kitBtns.forEach((btn) => {
+            btn.addEventListener('click', () => this.selectKit(btn.dataset.kit));
+          });
+
+          // Multi-Touch + Finger-Slide Glissando + 3D Rotary Knob Drag on Canvas
+          this.canvas.addEventListener('pointerdown', (e) => {
+            e.preventDefault();
+            this.audio.ensureContext();
+            this.canvas.setPointerCapture?.(e.pointerId);
+
+            const rect = this.canvas.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+            const hit = this.pick3D(x, y);
+
+            if (hit && hit.type === 'knob') {
+              this.pointers.set(e.pointerId, {
+                type: 'knob',
+                knobId: hit.id,
+                lastX: x,
+                lastY: y,
+                dragged: false,
+              });
+              this.knobs[hit.id].pressV = -3.4;
+              return;
+            }
+
+            if (hit && hit.type === 'pad') {
+              this.pointers.set(e.pointerId, { type: 'pad', padId: hit.id });
+              this.handlePadDown(hit.id);
+            } else {
+              this.pointers.set(e.pointerId, { type: 'pad', padId: -1 });
+            }
+          });
+
+          this.canvas.addEventListener('pointermove', (e) => {
+            const rect = this.canvas.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+
+            if (e.pointerType === 'mouse' && this.pointers.size === 0) {
+              this.parX = ((x / Math.max(this.cssW, 1)) - 0.5) * 2;
+              this.parY = ((y / Math.max(this.cssH, 1)) - 0.5) * 2;
+            }
+
+            const pt = this.pointers.get(e.pointerId);
+            if (!pt) return;
+            e.preventDefault();
+
+            if (pt.type === 'knob') {
+              const delta = (x - pt.lastX) - (y - pt.lastY) * 0.8;
+              const thresh = pt.knobId === 0 ? 12 : 9;
+              if (Math.abs(delta) >= thresh) {
+                pt.lastX = x;
+                pt.lastY = y;
+                pt.dragged = true;
+                this.turnKnob(pt.knobId, delta > 0 ? 1 : -1, true);
+              }
+              return;
+            }
+
+            // Finger-Slide across pads (only in One-Shot mode so Loop mode doesn't accidentally toggle neighbors!)
+            if (this.playMode === 'oneshot') {
+              const hit = this.pick3D(x, y);
+              const nextPad = (hit && hit.type === 'pad') ? hit.id : -1;
+              if (nextPad !== pt.padId) {
+                if (pt.padId !== -1) this.handlePadUp(pt.padId);
+                pt.padId = nextPad;
+                if (nextPad !== -1) this.handlePadDown(nextPad);
+              }
+            }
+          });
+
+          const endPointer = (e) => {
+            const pt = this.pointers.get(e.pointerId);
+            if (!pt) return;
+            if (pt.type === 'knob') {
+              if (!pt.dragged) this.turnKnob(pt.knobId, 1, false);
+            } else if (pt.padId !== -1) {
+              this.handlePadUp(pt.padId);
+            }
+            this.pointers.delete(e.pointerId);
+          };
+
+          this.canvas.addEventListener('pointerup', endPointer);
+          this.canvas.addEventListener('pointercancel', endPointer);
+          this.canvas.addEventListener('pointerleave', () => {
+            this.parX = 0;
+            this.parY = 0;
+          });
+
+          // Full PC Keyboard Mapping: 1234 / QWER / ASDF / ZXCV + Space (Demo Beat Toggle)
+          window.addEventListener('keydown', (e) => {
+            if (e.metaKey || e.ctrlKey || e.altKey) return;
+            const k = e.key.toLowerCase();
+            if (k === ' ') {
+              e.preventDefault();
+              if (!e.repeat) this.toggleDemoBeat();
+              return;
+            }
+            if (!(k in PC_KEY_TO_PAD)) return;
+            e.preventDefault();
+            if (e.repeat || this.pcHeldKeys.has(k)) return;
+            const padIdx = PC_KEY_TO_PAD[k];
+            this.pcHeldKeys.set(k, padIdx);
+            this.handlePadDown(padIdx);
+          });
+
+          window.addEventListener('keyup', (e) => {
+            const k = e.key.toLowerCase();
+            if (!this.pcHeldKeys.has(k)) return;
+            e.preventDefault();
+            const padIdx = this.pcHeldKeys.get(k);
+            this.pcHeldKeys.delete(k);
+            this.handlePadUp(padIdx);
+          });
+
+          window.addEventListener('blur', () => {
+            this.pcHeldKeys.forEach((padIdx) => this.handlePadUp(padIdx));
+            this.pcHeldKeys.clear();
+          });
+        }
+
+        /* =====================================================================
+           12. SIMULATION STEP (Springs, RGB Wave Ripples, Neighbor Light Bleed)
+           ===================================================================== */
+        step(dt, timeSec) {
+          // 1) Run Quantized 16-Step Sequencer
+          this.runSequencerScheduler();
+
+          // 2) Responsive Camera Framing (Centers cleanly in Portrait S22/S23 & Wide PC)
+          const cam = CAMERAS[this.camIdx];
+          const aspect = this.cssW / Math.max(this.cssH, 1);
+          const portraitScale = aspect < 0.96 ? clamp(0.96 / Math.max(aspect, 0.44), 1.0, 2.02) : 1.0;
+
+          const targetEye = [
+            cam.eye[0] * portraitScale + this.parX * 0.25,
+            cam.eye[1] * portraitScale - this.parY * 0.16,
+            cam.eye[2] * portraitScale,
+          ];
+          const camEase = 1.0 - Math.exp(-dt * 7.5);
+          for (let i = 0; i < 3; i++) {
+            this.camEye[i] += (targetEye[i] - this.camEye[i]) * camEase;
+            this.camTarget[i] += (cam.target[i] - this.camTarget[i]) * camEase;
+          }
+          this.camFov += (cam.fov - this.camFov) * camEase;
+
+          // 3) Desk Gasket Recoil & 3D Rotary Knob Springs
+          const rAcc = -290 * this.recoilY - 24 * this.recoilVy;
+          this.recoilVy += rAcc * dt;
+          this.recoilY = clamp(this.recoilY + this.recoilVy * dt, -0.05, 0.02);
+
+          for (let i = 0; i < 3; i++) {
+            const k = this.knobs[i];
+            k.angle += (k.targetAngle - k.angle) * Math.min(1, dt * 18);
+            const acc = -320 * k.press - 24 * k.pressV;
+            k.pressV += acc * dt;
+            k.press = clamp(k.press + k.pressV * dt, -0.06, 0.015);
+          }
+
+          // 4) Step RGB Wave Ripples
+          for (let i = this.rgbRipples.length - 1; i >= 0; i--) {
+            const rp = this.rgbRipples[i];
+            rp.radius += dt * 7.8;
+            if (rp.radius > rp.maxRadius) this.rgbRipples.splice(i, 1);
+          }
+
+          // 5) Step 16 Silicone Pad Cushioned Spring Physics & Internal RGB LED Intensity
+          const theme = CHASSIS_THEMES[this.themeIdx];
+          const beatPulse = 0.5 + 0.5 * Math.sin(timeSec * (this.bpm / 60) * Math.PI * 2);
+
+          for (let i = 0; i < 16; i++) {
+            const st = this.pads[i];
+            const sp = st.spec;
+            if (st.pulseTimer > 0) st.pulseTimer = Math.max(0, st.pulseTimer - dt);
+
+            const isDown = st.heldCount > 0 || st.pulseTimer > 0;
+            const targetDepth = isDown ? 1.0 : 0.0;
+
+            // Cushioned rubbery silicone spring-damper physics
+            const kSpring = isDown ? 620.0 : 420.0;
+            const kDamp   = isDown ? 34.0  : 19.5;
+            const acc = kSpring * (targetDepth - st.depth) - kDamp * st.vel;
+            st.vel += acc * dt;
+            st.depth = clamp(st.depth + st.vel * dt, -0.10, 1.06);
+
+            // Base color & rhythmic breathing for armed loops
+            const rowCol = theme.rowColors[sp.rowCat];
+            const armedBase = this.armedLoops[i] ? (0.48 + 0.34 * beatPulse) : 0.06;
+
+            // Accumulate radiating RGB wave ripples passing through this pad
+            let ripI = 0;
+            let cR = rowCol[0] * Math.max(0.15, armedBase);
+            let cG = rowCol[1] * Math.max(0.15, armedBase);
+            let cB = rowCol[2] * Math.max(0.15, armedBase);
+
+            for (let r = 0; r < this.rgbRipples.length; r++) {
+              const rp = this.rgbRipples[r];
+              const d = Math.hypot(sp.cx - rp.x, sp.cz - rp.z);
+              const ring = Math.exp(-Math.pow((d - rp.radius) / 0.72, 2));
+              const fade = Math.max(0, 1.0 - rp.radius / rp.maxRadius);
+              const add = ring * fade * rp.strength * 1.15;
+              ripI += add;
+              cR += rp.color[0] * add;
+              cG += rp.color[1] * add;
+              cB += rp.color[2] * add;
+            }
+
+            const targetI = Math.max(armedBase, st.ledIntensity * Math.exp(-dt * 6.8)) + ripI * 0.45;
+            st.ledIntensity = clamp(isDown ? Math.max(targetI, 1.65) : targetI, 0.06, 2.25);
+
+            const normW = Math.max(0.01, Math.max(0.15, armedBase) + ripI);
+            st.ledColor[0] = lerp(st.ledColor[0], clamp(cR / normW, 0, 1), Math.min(1, dt * 16));
+            st.ledColor[1] = lerp(st.ledColor[1], clamp(cG / normW, 0, 1), Math.min(1, dt * 16));
+            st.ledColor[2] = lerp(st.ledColor[2], clamp(cB / normW, 0, 1), Math.min(1, dt * 16));
+          }
+
+          // 6) Compute Neighboring Pad RGB Light Bleed onto adjacent pad edges!
+          for (let i = 0; i < 16; i++) {
+            const st = this.pads[i];
+            const r = st.spec.row, c = st.spec.col;
+            let bR = 0, bG = 0, bB = 0, bSum = 0;
+            const dirs = [[-1,0],[1,0],[0,-1],[0,1]];
+            for (let d = 0; d < 4; d++) {
+              const nr = r + dirs[d][0], nc = c + dirs[d][1];
+              if (nr < 0 || nr > 3 || nc < 0 || nc > 3) continue;
+              const nb = this.pads[nr * 4 + nc];
+              const glow = Math.max(0, nb.ledIntensity - 0.25);
+              if (glow > 0.01) {
+                bR += nb.ledColor[0] * glow;
+                bG += nb.ledColor[1] * glow;
+                bB += nb.ledColor[2] * glow;
+                bSum += glow;
+              }
+            }
+            if (bSum > 0.01) {
+              st.bleedColor[0] = bR / bSum;
+              st.bleedColor[1] = bG / bSum;
+              st.bleedColor[2] = bB / bSum;
+              st.bleedIntensity = clamp(bSum * 0.24, 0, 0.72);
+            } else {
+              st.bleedIntensity = 0;
+            }
+          }
+
+          // 7) Update Live Mini OLED Spectrum & Sequencer Playhead
+          const bins = this.audio.sampleSpectrum();
+          this.oled.draw(bins, dt);
+
+          // 8) Compute World / View / Beatpad Matrices (Ergonomic 6° Forward Tilt!)
+          M4.perspective(this.projMat, (this.camFov * Math.PI) / 180, aspect, 0.1, 45.0);
+          M4.lookAt(this.viewMat, this.camEye, this.camTarget, [0, 1, 0]);
+          M4.multiply(this.vpMat, this.projMat, this.viewMat);
+          M4.invert(this.invVpMat, this.vpMat);
+
+          const tiltRad = (6.0 * Math.PI) / 180;
+          M4.composeTRS(this.padMat, 0, 0.72 + this.recoilY, 0.06, tiltRad, 0, 0, 1, 1, 1);
+          M4.invert(this.invPadMat, this.padMat);
+        }
+
+        /* =====================================================================
+           13. WEBGL1 3D RENDER PASS
+           ===================================================================== */
+        bindObjMesh(mesh) {
+          const gl = this.gl;
+          const loc = this.oLoc;
+          const stride = 40;
+          gl.bindBuffer(gl.ARRAY_BUFFER, mesh.vbo);
+          gl.enableVertexAttribArray(loc.aPos);
+          gl.vertexAttribPointer(loc.aPos, 3, gl.FLOAT, false, stride, 0);
+          gl.enableVertexAttribArray(loc.aNorm);
+          gl.vertexAttribPointer(loc.aNorm, 3, gl.FLOAT, false, stride, 12);
+          gl.enableVertexAttribArray(loc.aUv);
+          gl.vertexAttribPointer(loc.aUv, 2, gl.FLOAT, false, stride, 24);
+          gl.enableVertexAttribArray(loc.aIsTop);
+          gl.vertexAttribPointer(loc.aIsTop, 1, gl.FLOAT, false, stride, 32);
+          gl.enableVertexAttribArray(loc.aHNorm);
+          gl.vertexAttribPointer(loc.aHNorm, 1, gl.FLOAT, false, stride, 36);
+          gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, mesh.ibo);
+        }
+
+        drawObj(mesh, localMat, opts) {
+          const gl = this.gl;
+          const loc = this.oLoc;
+          M4.multiply(this.tmpM2, this.padMat, localMat);
+          gl.uniformMatrix4fv(loc.uModel, false, this.tmpM2);
+          gl.uniform3fv(loc.uAlbedo, opts.albedo);
+          gl.uniform1f(loc.uRoughness, opts.roughness ?? 0.36);
+          gl.uniform1f(loc.uMetallic, opts.metallic ?? 0.0);
+          gl.uniform1f(loc.uIsSilicone, opts.isSilicone ?? 0.0);
+          gl.uniform1f(loc.uPressDepth, opts.pressDepth ?? 0.0);
+          gl.uniform3fv(loc.uLedColor, opts.ledColor || [0, 0, 0]);
+          gl.uniform1f(loc.uLedIntensity, opts.ledIntensity ?? 0.0);
+          gl.uniform3fv(loc.uBleedColor, opts.bleedColor || [0, 0, 0]);
+          gl.uniform1f(loc.uBleedIntensity, opts.bleedIntensity ?? 0.0);
+          gl.uniform3fv(loc.uEmissive, opts.emissive || [0, 0, 0]);
+
+          if (opts.atlasRect) {
+            gl.uniform4fv(loc.uAtlasRect, opts.atlasRect);
+            gl.uniform3fv(loc.uLabelColor, opts.labelColor);
+          } else {
+            gl.uniform4f(loc.uAtlasRect, 0, 0, 0, 0);
+          }
+
+          this.bindObjMesh(mesh);
+          gl.drawElements(gl.TRIANGLES, mesh.count, gl.UNSIGNED_SHORT, 0);
+        }
+
+        render() {
+          const gl = this.gl;
+          if (!gl || gl.isContextLost()) return;
+          const bufW = gl.drawingBufferWidth;
+          const bufH = gl.drawingBufferHeight;
+          if (bufW <= 0 || bufH <= 0) return;
+
+          // Update viewport every frame
+          gl.viewport(0, 0, bufW, bufH);
+
+          const th = CHASSIS_THEMES[this.themeIdx];
+          gl.clearColor(th.deskBg[0], th.deskBg[1], th.deskBg[2], 1.0);
+          gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+
+          // Aggregate global pad RGB energy for desk halo & aluminum bezel light bleed
+          let totalI = 0, gR = 0, gG = 0, gB = 0;
+          for (let i = 0; i < 16; i++) {
+            const st = this.pads[i];
+            const w = Math.max(0, st.ledIntensity - 0.12);
+            totalI += w;
+            gR += st.ledColor[0] * w;
+            gG += st.ledColor[1] * w;
+            gB += st.ledColor[2] * w;
+          }
+          const avgGlow = clamp(totalI / 7.5, 0, 1.4);
+          const avgCol = totalI > 0.01 ? [gR / totalI, gG / totalI, gB / totalI] : th.rowColors[2];
+
+          // --- 1) STUDIO DESK SURFACE + CONTACT SHADOW + AMBIENT HALO ---
+          gl.useProgram(this.deskProg);
+          gl.uniformMatrix4fv(this.dLoc.uVp, false, this.vpMat);
+          gl.uniform3fv(this.dLoc.uDeskBg, th.deskBg);
+          gl.uniform3fv(this.dLoc.uDeskMat, th.deskMat);
+          gl.uniform3fv(this.dLoc.uGlowColor, avgCol);
+          gl.uniform1f(this.dLoc.uGlowPower, avgGlow * (th.uiMode === 'dark' ? 1.15 : 0.45));
+
+          gl.bindBuffer(gl.ARRAY_BUFFER, this.meshes.desk.vbo);
+          gl.enableVertexAttribArray(this.dLoc.aPos);
+          gl.vertexAttribPointer(this.dLoc.aPos, 3, gl.FLOAT, false, 40, 0);
+          gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, this.meshes.desk.ibo);
+          gl.drawElements(gl.TRIANGLES, this.meshes.desk.count, gl.UNSIGNED_SHORT, 0);
+
+          // --- 2) CNC CHASSIS, USB-C, 3 ROTARY KNOBS & 16 TRANSLUCENT SILICONE PADS ---
+          gl.useProgram(this.objProg);
+          gl.uniformMatrix4fv(this.oLoc.uVp, false, this.vpMat);
+          gl.uniform3fv(this.oLoc.uEyePos, this.camEye);
+
+          gl.activeTexture(gl.TEXTURE0);
+          gl.bindTexture(gl.TEXTURE_2D, this.atlasTex);
+          gl.uniform1i(this.oLoc.uAtlasTex, 0);
+
+          const caseOpts = {
+            albedo: th.caseCol,
+            roughness: th.caseRough,
+            metallic: th.caseMetal,
+            bleedColor: avgCol,
+            bleedIntensity: avgGlow * (th.uiMode === 'dark' ? 0.36 : 0.16),
+          };
+
+          // Main CNC Lower Chassis (y: -0.66 .. 0.0)
+          M4.composeTRS(this.tmpM1, 0, -0.66, -0.02, 0, 0, 0, 1, 1, 1);
+          this.drawObj(this.meshes.caseBase, this.tmpM1, caseOpts);
+
+          // Top Control Deck Bezel (OLED + 3 Knobs, z: -2.86 .. -1.62)
+          M4.composeTRS(this.tmpM1, 0, -0.02, -2.24, 0, 0, 0, 1, 1, 1);
+          this.drawObj(this.meshes.deckTop, this.tmpM1, caseOpts);
+
+          // Left, Right & Front Bezel Perimeter Walls forming recessed 4×4 pad cavity!
+          M4.composeTRS(this.tmpM1, -2.22, -0.02, 0.52, 0, 0, 0, 1, 1, 1);
+          this.drawObj(this.meshes.bezelSide, this.tmpM1, caseOpts);
+          M4.composeTRS(this.tmpM1,  2.22, -0.02, 0.52, 0, 0, 0, 1, 1, 1);
+          this.drawObj(this.meshes.bezelSide, this.tmpM1, caseOpts);
+          M4.composeTRS(this.tmpM1,  0.00, -0.02, 2.68, 0, 0, 0, 1, 1, 1);
+          this.drawObj(this.meshes.bezelFront, this.tmpM1, caseOpts);
+
+          // Recessed Dark Pad Matrix Floor
+          M4.composeTRS(this.tmpM1, 0, -0.03, 0.49, 0, 0, 0, 1, 1, 1);
+          this.drawObj(this.meshes.wellFloor, this.tmpM1, {
+            albedo: th.wellCol,
+            roughness: 0.58,
+            bleedColor: avgCol,
+            bleedIntensity: avgGlow * 0.55,
+          });
+
+          // Subtle Front-Edge Recessed USB-C Port Detail
+          M4.composeTRS(this.tmpM1, 0, -0.38, 2.81, 0, 0, 0, 1, 1, 1);
+          this.drawObj(this.meshes.usbcRim, this.tmpM1, { albedo: [0.36, 0.38, 0.44], roughness: 0.24, metallic: 0.72 });
+          M4.composeTRS(this.tmpM1, 0, -0.35, 2.825, 0, 0, 0, 1, 1, 1);
+          this.drawObj(this.meshes.usbcHole, this.tmpM1, { albedo: [0.03, 0.03, 0.04], roughness: 0.72 });
+          M4.composeTRS(this.tmpM1, 0, -0.32, 2.832, 0, 0, 0, 1, 1, 1);
+          this.drawObj(this.meshes.usbcTongue, this.tmpM1, { albedo: [0.64, 0.56, 0.40], roughness: 0.28, metallic: 0.8 });
+
+          // Recessed Mini OLED Bezel Frame
+          M4.composeTRS(this.tmpM1, OLED_SPEC.cx, 0.20, OLED_SPEC.cz, 0, 0, 0, 1, 1, 1);
+          this.drawObj(this.meshes.oledFrame, this.tmpM1, { albedo: [0.05, 0.06, 0.08], roughness: 0.22, metallic: 0.25 });
+
+          // 3 Interactive 3D Knurled Metallic Rotary Knobs + Glowing Base Rings
+          for (let i = 0; i < 3; i++) {
+            const ks = KNOB_SPECS[i];
+            const kv = this.knobs[i];
+            const ringCol = th.knobRings[i];
+
+            // Glowing LED Ring around knob base
+            M4.composeTRS(this.tmpM1, ks.cx, 0.205, ks.cz, 0, 0, 0, 1, 1, 1);
+            this.drawObj(this.meshes.knobRing, this.tmpM1, {
+              albedo: ringCol,
+              roughness: 0.2,
+              emissive: [ringCol[0] * 0.75, ringCol[1] * 0.75, ringCol[2] * 0.75],
+            });
+
+            // Knurled Metallic Cylinder Body
+            const ky = 0.22 + kv.press;
+            M4.composeTRS(this.tmpM1, ks.cx, ky, ks.cz, 0, kv.angle, 0, 1, 1, 1);
+            this.drawObj(this.meshes.knobBody, this.tmpM1, {
+              albedo: th.knobCol,
+              roughness: 0.24,
+              metallic: 0.72,
+            });
+
+            // Top Indicator Notch rotating smoothly with knob
+            const nr = ks.r * 0.46;
+            const nx = ks.cx - Math.sin(kv.angle) * nr;
+            const nz = ks.cz - Math.cos(kv.angle) * nr;
+            M4.composeTRS(this.tmpM1, nx, ky + ks.h - 0.012, nz, 0, kv.angle, 0, 1, 1, 1);
+            this.drawObj(this.meshes.knobNotch, this.tmpM1, {
+              albedo: ringCol,
+              roughness: 0.2,
+              emissive: [ringCol[0] * 0.85, ringCol[1] * 0.85, ringCol[2] * 0.85],
+            });
+          }
+
+          // --- 3) 16 RECESSED SOCKET WELLS & 16 TRANSLUCENT SILICONE PADS ---
+          const labelCol = th.uiMode === 'dark' ? [0.92, 0.95, 1.0] : [0.22, 0.20, 0.18];
+
+          for (let i = 0; i < 16; i++) {
+            const st = this.pads[i];
+            const sp = st.spec;
+            const travelY = -st.depth * 0.16;
+            // Subtle rubbery squash scale when bottomed out!
+            const squashXZ = 1.0 + Math.max(0, st.depth) * 0.028;
+            const squashY  = 1.0 - Math.max(0, st.depth) * 0.065;
+
+            // Individual Recessed Dark Well around each pad
+            M4.composeTRS(this.tmpM1, sp.cx, -0.01, sp.cz, 0, 0, 0, 1, 1, 1);
+            this.drawObj(this.meshes.socketWell, this.tmpM1, {
+              albedo: th.wellCol,
+              roughness: 0.70,
+              bleedColor: st.ledColor,
+              bleedIntensity: st.ledIntensity * 0.55,
+            });
+
+            // Genuine 3D Translucent Matte Silicone Pad
+            const atlasRect = [sp.col * 0.25, sp.row * 0.25, 0.25, 0.25];
+            M4.composeTRS(this.tmpM1, sp.cx, 0.04 + travelY, sp.cz, 0, 0, 0, squashXZ, squashY, squashXZ);
+            this.drawObj(this.meshes.pad, this.tmpM1, {
+              albedo: th.siliconeIdle,
+              roughness: 0.48, // Soft matte translucent rubbery silicone sheen
+              metallic: 0.0,
+              isSilicone: 1.0,
+              pressDepth: clamp(st.depth, 0, 1),
+              ledColor: st.ledColor,
+              ledIntensity: st.ledIntensity,
+              bleedColor: st.bleedColor,
+              bleedIntensity: st.bleedIntensity,
+              atlasRect,
+              labelColor: labelCol,
+            });
+          }
+
+          // --- 4) UPLOAD & DRAW LIVE MINI OLED DISPLAY ---
+          gl.activeTexture(gl.TEXTURE1);
+          gl.bindTexture(gl.TEXTURE_2D, this.oledTex);
+          gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, gl.RGBA, gl.UNSIGNED_BYTE, this.oled.canvas);
+
+          gl.useProgram(this.oledProg);
+          gl.uniformMatrix4fv(this.sLoc.uVp, false, this.vpMat);
+          gl.uniform3fv(this.sLoc.uEyePos, this.camEye);
+          gl.uniform1i(this.sLoc.uOledTex, 1);
+
+          M4.composeTRS(this.tmpM1, OLED_SPEC.cx, 0.247, OLED_SPEC.cz, 0, 0, 0, 1, 1, 1);
+          M4.multiply(this.tmpM2, this.padMat, this.tmpM1);
+          gl.uniformMatrix4fv(this.sLoc.uModel, false, this.tmpM2);
+
+          gl.bindBuffer(gl.ARRAY_BUFFER, this.meshes.oledScreen.vbo);
+          gl.enableVertexAttribArray(this.sLoc.aPos);
+          gl.vertexAttribPointer(this.sLoc.aPos, 3, gl.FLOAT, false, 40, 0);
+          gl.enableVertexAttribArray(this.sLoc.aUv);
+          gl.vertexAttribPointer(this.sLoc.aUv, 2, gl.FLOAT, false, 40, 24);
+          gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, this.meshes.oledScreen.ibo);
+          gl.drawElements(gl.TRIANGLES, this.meshes.oledScreen.count, gl.UNSIGNED_SHORT, 0);
+        }
+
+        /* =====================================================================
+           14. ANIMATION LOOP & AUTO FPS PERFORMANCE GUARD (Galaxy S22/S23)
+           ===================================================================== */
+        startLoop() {
+          this.lastTime = performance.now();
+          const tick = (now) => {
+            this.rafId = requestAnimationFrame(tick);
+            const rawDt = Math.max(0.001, (now - this.lastTime) * 0.001);
+            this.lastTime = now;
+            const dt = Math.min(rawDt, 0.045);
+
+            this.step(dt, now * 0.001);
+            this.render();
+
+            // Live FPS Monitor & Automatic Thermal Guard (< 28 FPS for 2s -> DPR 1.0)
+            this.fpsFrames++;
+            this.fpsAccum += rawDt;
+            if (this.fpsAccum >= 0.4) {
+              this.lastFps = Math.round(this.fpsFrames / this.fpsAccum);
+              this.ui.brandTelemetry.textContent = this.perfGuarded
+                ? `${Math.round(this.bpm)} BPM · ${this.lastFps} FPS (절전)`
+                : `${Math.round(this.bpm)} BPM · ${this.lastFps} FPS`;
+
+              if (!this.perfGuarded && this.dpr > GUARD_DPR + 0.05) {
+                if (this.lastFps < 28) {
+                  this.lowFpsAccum += this.fpsAccum;
+                  if (this.lowFpsAccum >= 2.0) {
+                    this.perfGuarded = true;
+                    this.dpr = GUARD_DPR;
+                    this.canvas.width = Math.max(1, Math.round(this.cssW * this.dpr));
+                    this.canvas.height = Math.max(1, Math.round(this.cssH * this.dpr));
+                    this.showToast('⚡ 부드러운 비트를 위해 화면 배율을 1.0x로 자동 조정했습니다');
+                  }
+                } else {
+                  this.lowFpsAccum = Math.max(0, this.lowFpsAccum - this.fpsAccum * 0.7);
+                }
+              }
+              this.fpsFrames = 0;
+              this.fpsAccum = 0;
+            }
+          };
+          this.rafId = requestAnimationFrame(tick);
+        }
+      }
+
+      // Bootstrap cleanly on window load
+      window.addEventListener('load', () => {
+        new PocketBeatpad3DApp();
+      });
+    })();
+  </script>
+</body>
+</html>

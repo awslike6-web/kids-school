@@ -1,0 +1,3822 @@
+<!DOCTYPE html>
+<html lang="ko" data-mood="studio">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>3D 물레 도자기 공방 (Pottery Wheel Studio 3D)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700&family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  <style>
+    /* =========================================================================
+       1. CERAMIC WORKSHOP & GALLERY DESIGN TOKENS
+          Warm ivory workshop glassmorphism + dark kiln/gallery frosted glass
+       ========================================================================= */
+    :root {
+      --font-sans: "Noto Sans KR", "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      --radius-pill: 999px;
+      --radius-dock: 20px;
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    [data-mood="studio"] {
+      color-scheme: light;
+      --bg-fallback: #EFE9DF;
+      --glass-bg: rgba(253, 250, 244, 0.82);
+      --glass-bg-hover: rgba(255, 253, 250, 0.96);
+      --glass-border: rgba(255, 255, 255, 0.90);
+      --glass-ring: rgba(96, 78, 60, 0.14);
+      --glass-shadow: 0 10px 26px -10px rgba(54, 40, 26, 0.18), 0 2px 8px -2px rgba(54, 40, 26, 0.08);
+
+      --ink-main: #261E18;
+      --ink-sub: #64564A;
+      --ink-muted: #928375;
+
+      --pill-active-bg: #292019;
+      --pill-active-ink: #FCF9F4;
+      --accent-solid: #C8643C;
+      --accent-soft: rgba(200, 100, 60, 0.16);
+      --accent-ink: #9E4420;
+      --chip-bg: rgba(38, 30, 24, 0.068);
+      --divider: rgba(96, 78, 60, 0.17);
+      --toast-bg: rgba(34, 26, 20, 0.93);
+      --toast-ink: #FCF9F4;
+    }
+
+    [data-mood="gallery"],
+    [data-mood="kiln"] {
+      color-scheme: dark;
+      --bg-fallback: #101015;
+      --glass-bg: rgba(24, 21, 24, 0.80);
+      --glass-bg-hover: rgba(38, 34, 38, 0.94);
+      --glass-border: rgba(255, 255, 255, 0.14);
+      --glass-ring: rgba(255, 198, 138, 0.11);
+      --glass-shadow: 0 14px 36px -12px rgba(0, 0, 0, 0.78), 0 2px 8px rgba(0, 0, 0, 0.46);
+
+      --ink-main: #F5F1EB;
+      --ink-sub: #B8AEA3;
+      --ink-muted: #80766D;
+
+      --pill-active-bg: #F3E8D6;
+      --pill-active-ink: #1C1713;
+      --accent-solid: #F28C4B;
+      --accent-soft: rgba(242, 140, 75, 0.22);
+      --accent-ink: #FFB885;
+      --chip-bg: rgba(255, 255, 255, 0.09);
+      --divider: rgba(255, 255, 255, 0.14);
+      --toast-bg: rgba(245, 241, 235, 0.94);
+      --toast-ink: #1B1612;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: var(--bg-fallback);
+      font-family: var(--font-sans);
+      color: var(--ink-main);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      user-select: none;
+      -webkit-user-select: none;
+      overscroll-behavior: none;
+      transition: background-color 280ms ease, color 220ms ease;
+    }
+
+    button {
+      font-family: inherit;
+      color: inherit;
+      background: none;
+      border: none;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+
+    button:focus-visible {
+      outline: 2px solid var(--accent-solid);
+      outline-offset: 2px;
+    }
+
+    /* Full-Viewport Fixed WebGL1 Canvas */
+    #potteryCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      display: block;
+      touch-action: none;
+      z-index: 0;
+      cursor: grab;
+    }
+
+    #potteryCanvas:active {
+      cursor: grabbing;
+    }
+
+    /* =========================================================================
+       2. FLOATING COMPACT STUDIO HUD
+       ========================================================================= */
+    .hud-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: max(10px, env(safe-area-inset-top)) 12px max(14px, env(safe-area-inset-bottom));
+    }
+
+    .hud-fade {
+      transition: opacity 180ms var(--ease-out);
+    }
+
+    body.is-working .hud-fade {
+      opacity: 0.56;
+    }
+
+    .glass-pill {
+      pointer-events: auto;
+      background: var(--glass-bg);
+      backdrop-filter: blur(16px) saturate(1.32);
+      -webkit-backdrop-filter: blur(16px) saturate(1.32);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-shadow), inset 0 0 0 1px var(--glass-ring);
+      border-radius: var(--radius-pill);
+      transition: background 150ms ease, border-color 150ms ease, transform 110ms ease, color 150ms ease;
+    }
+
+    /* Top Bar */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .top-left,
+    .top-center,
+    .top-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .brand-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      height: 36px;
+      padding: 0 13px;
+    }
+
+    .brand-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #F4C4A8, #C8643C 72%, #8C3B1A);
+      box-shadow: 0 0 7px rgba(200, 100, 60, 0.45);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+    }
+
+    /* 3-Stage Stepper */
+    .stepper-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      padding: 3px;
+      height: 36px;
+    }
+
+    .step-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      height: 28px;
+      padding: 0 11px;
+      border-radius: var(--radius-pill);
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--ink-sub);
+      white-space: nowrap;
+      transition: background 150ms ease, color 150ms ease, box-shadow 150ms ease, transform 110ms ease;
+    }
+
+    .step-btn:hover:not(.is-active) {
+      color: var(--ink-main);
+      background: var(--chip-bg);
+    }
+
+    .step-btn:active {
+      transform: scale(0.95);
+    }
+
+    .step-btn.is-active {
+      background: var(--pill-active-bg);
+      color: var(--pill-active-ink);
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.22);
+    }
+
+    .step-arrow {
+      font-size: 10px;
+      color: var(--ink-muted);
+      padding: 0 1px;
+    }
+
+    .action-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      height: 36px;
+      padding: 0 11px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--ink-main);
+      white-space: nowrap;
+    }
+
+    .action-btn:hover {
+      background: var(--glass-bg-hover);
+    }
+
+    .action-btn:active {
+      transform: scale(0.95);
+    }
+
+    .action-btn.is-muted {
+      color: var(--ink-muted);
+    }
+
+    .icon-btn {
+      width: 36px;
+      height: 36px;
+      padding: 0;
+      justify-content: center;
+    }
+
+    /* =========================================================================
+       3. LIVE DIMENSION PILL, GUIDE, KILN GAUGE & TOASTS
+       ========================================================================= */
+    .mid-overlay-host {
+      position: fixed;
+      top: max(54px, calc(env(safe-area-inset-top) + 46px));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 15;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      width: 94vw;
+      max-width: 480px;
+    }
+
+    .status-strip-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .dim-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 11px;
+      border-radius: var(--radius-pill);
+      background: var(--glass-bg-hover);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-shadow);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--ink-main);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      transition: border-color 150ms ease;
+    }
+
+    .dim-pill.is-hidden {
+      display: none;
+    }
+
+    .dim-pill.is-active-pull {
+      border-color: var(--accent-solid);
+    }
+
+    .dim-sep {
+      color: var(--ink-muted);
+    }
+
+    .guide-pill {
+      padding: 4px 11px;
+      border-radius: var(--radius-pill);
+      background: var(--glass-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-shadow);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--ink-sub);
+      text-align: center;
+      line-height: 1.35;
+      word-break: keep-all;
+    }
+
+    /* Live Kiln Temperature Gauge */
+    .kiln-gauge {
+      display: none;
+      align-items: center;
+      gap: 9px;
+      padding: 7px 14px;
+      border-radius: var(--radius-pill);
+      background: rgba(24, 14, 10, 0.90);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 162, 82, 0.56);
+      box-shadow: 0 12px 30px rgba(240, 88, 22, 0.36);
+      color: #FFF4E4;
+      white-space: nowrap;
+    }
+
+    .kiln-gauge.is-visible {
+      display: inline-flex;
+    }
+
+    .kiln-temp-val {
+      font-family: var(--font-mono);
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #FFB45C;
+      min-width: 62px;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .kiln-phase-tag {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #FFE8CC;
+    }
+
+    .kiln-bar-track {
+      width: 82px;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      overflow: hidden;
+    }
+
+    .kiln-bar-fill {
+      width: 0%;
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #E25822, #FF9D3B, #FFF0A6);
+      transition: width 60ms linear;
+    }
+
+    .toast-item {
+      padding: 6px 14px;
+      border-radius: var(--radius-pill);
+      background: var(--toast-bg);
+      color: var(--toast-ink);
+      font-size: 11.5px;
+      font-weight: 700;
+      box-shadow: 0 10px 24px -8px rgba(0, 0, 0, 0.36);
+      opacity: 0;
+      transform: translateY(-6px);
+      transition: opacity 180ms ease, transform 200ms var(--ease-out);
+      white-space: nowrap;
+    }
+
+    .toast-item.is-shown {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* =========================================================================
+       4. BOTTOM COMPACT STUDIO DOCK
+       ========================================================================= */
+    .bottom-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 100%;
+    }
+
+    .bottom-dock {
+      pointer-events: auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 9px;
+      border-radius: var(--radius-dock);
+      background: var(--glass-bg);
+      backdrop-filter: blur(18px) saturate(1.35);
+      -webkit-backdrop-filter: blur(18px) saturate(1.35);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-shadow), inset 0 0 0 1px var(--glass-ring);
+      max-width: 100%;
+    }
+
+    .stage-panel {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      width: 100%;
+    }
+
+    .stage-panel.is-hidden {
+      display: none;
+    }
+
+    .dock-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+
+    .dock-divider {
+      width: 100%;
+      height: 1px;
+      background: var(--divider);
+      opacity: 0.72;
+    }
+
+    .vert-sep {
+      width: 1px;
+      height: 16px;
+      background: var(--divider);
+      margin: 0 2px;
+    }
+
+    .seg-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      padding: 2.5px;
+      border-radius: var(--radius-pill);
+      background: var(--chip-bg);
+    }
+
+    .seg-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      height: 27px;
+      padding: 0 9px;
+      border-radius: var(--radius-pill);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--ink-sub);
+      white-space: nowrap;
+      transition: background 150ms ease, color 150ms ease, transform 110ms ease, box-shadow 150ms ease;
+    }
+
+    .seg-btn:hover:not(.is-active) {
+      color: var(--ink-main);
+    }
+
+    .seg-btn:active {
+      transform: scale(0.95);
+    }
+
+    .seg-btn.is-active {
+      background: var(--pill-active-bg);
+      color: var(--pill-active-ink);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.20);
+    }
+
+    .chip-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      height: 29px;
+      padding: 0 10px;
+      border-radius: var(--radius-pill);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--ink-main);
+      background: var(--chip-bg);
+      border: 1px solid var(--glass-ring);
+      white-space: nowrap;
+      transition: background 150ms ease, color 150ms ease, border-color 150ms ease, transform 110ms ease;
+    }
+
+    .chip-btn:hover {
+      background: var(--glass-bg-hover);
+    }
+
+    .chip-btn:active {
+      transform: scale(0.95);
+    }
+
+    .chip-btn.is-active-toggle {
+      background: var(--accent-soft);
+      color: var(--accent-ink);
+      border-color: var(--accent-solid);
+    }
+
+    .chip-btn.is-primary {
+      background: var(--accent-solid);
+      color: #FFFFFF;
+      border-color: transparent;
+      box-shadow: 0 4px 12px rgba(200, 100, 60, 0.34);
+    }
+
+    .chip-btn.is-primary:hover {
+      filter: brightness(1.07);
+    }
+
+    .swatch-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2.5px 6px;
+      border-radius: var(--radius-pill);
+      background: var(--chip-bg);
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .swatch-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      height: 25px;
+      padding: 0 7px 0 4px;
+      border-radius: var(--radius-pill);
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--ink-sub);
+      transition: background 150ms ease, color 150ms ease, transform 120ms ease;
+      white-space: nowrap;
+    }
+
+    .swatch-btn.is-active {
+      background: var(--pill-active-bg);
+      color: var(--pill-active-ink);
+    }
+
+    .swatch-circle {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(255, 255, 255, 0.88);
+      box-shadow: inset 0 2px 3px rgba(255, 255, 255, 0.45), 0 1px 3px rgba(0, 0, 0, 0.22);
+      flex-shrink: 0;
+    }
+
+    .glaze-dot {
+      width: 23px;
+      height: 23px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.88);
+      box-shadow: inset 0 2px 4px rgba(255, 255, 255, 0.55), 0 2px 5px rgba(0, 0, 0, 0.22);
+      transition: transform 150ms var(--ease-out), box-shadow 150ms ease;
+    }
+
+    .glaze-dot:hover {
+      transform: scale(1.1);
+    }
+
+    .glaze-dot.is-active {
+      transform: scale(1.16);
+      box-shadow: 0 0 0 2.5px var(--accent-solid), 0 3px 8px rgba(0, 0, 0, 0.28);
+    }
+
+    .glaze-name-tag {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--ink-sub);
+      padding: 0 4px;
+      white-space: nowrap;
+    }
+
+    /* Visible On-Screen Shader/WebGL Error Banner (never fails silently) */
+    .error-banner {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 60;
+      display: none;
+      width: min(92vw, 400px);
+      padding: 20px;
+      border-radius: 18px;
+      background: rgba(28, 18, 16, 0.95);
+      color: #FFF4EE;
+      border: 1px solid rgba(255, 118, 92, 0.55);
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
+      line-height: 1.5;
+    }
+
+    .error-banner.is-shown {
+      display: block;
+    }
+
+    .error-banner-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: #FF8E72;
+      margin-bottom: 8px;
+    }
+
+    .error-banner-log {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      white-space: pre-wrap;
+      word-break: break-word;
+      padding: 10px;
+      border-radius: 10px;
+      background: rgba(0, 0, 0, 0.42);
+      color: #FFDCD2;
+      max-height: 220px;
+      overflow-y: auto;
+    }
+
+    /* Mobile Portrait Tuning (Galaxy S22 / S23) — 68px Bottom Clearance! */
+    @media (max-width: 768px) {
+      .hud-layer {
+        padding: max(8px, env(safe-area-inset-top)) 8px max(68px, calc(env(safe-area-inset-bottom) + 64px));
+      }
+      .top-bar {
+        justify-content: space-between;
+        gap: 4px;
+      }
+      .brand-pill {
+        display: none;
+      }
+      .stepper-pill, .action-btn {
+        height: 32px;
+      }
+      .icon-btn {
+        width: 32px;
+        height: 32px;
+      }
+      .step-btn {
+        height: 26px;
+        padding: 0 8px;
+        font-size: 11px;
+      }
+      .action-btn {
+        padding: 0 9px;
+        font-size: 11px;
+      }
+      .mid-overlay-host {
+        top: max(46px, calc(env(safe-area-inset-top) + 38px));
+      }
+      .dim-pill, .guide-pill {
+        font-size: 10px;
+        padding: 3.5px 9px;
+      }
+      .bottom-dock {
+        padding: 6px 7px;
+        gap: 5px;
+        border-radius: 16px;
+      }
+      .seg-btn {
+        height: 25px;
+        padding: 0 7px;
+        font-size: 10.5px;
+      }
+      .chip-btn {
+        height: 26px;
+        padding: 0 7.5px;
+        font-size: 10.5px;
+      }
+      .swatch-btn {
+        height: 23px;
+        padding: 0 5.5px 0 3px;
+        font-size: 10px;
+      }
+      .swatch-circle {
+        width: 12px;
+        height: 12px;
+      }
+      .glaze-dot {
+        width: 21px;
+        height: 21px;
+      }
+      .vert-sep {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Full-Viewport Fixed WebGL1 3D Pottery Canvas -->
+  <canvas id="potteryCanvas" aria-label="3D 물레 도자기 공방 인터랙션 캔버스"></canvas>
+
+  <!-- Live Dimension Pill, Guide Pill, Kiln Gauge & Toasts -->
+  <div class="mid-overlay-host" aria-live="polite">
+    <div class="status-strip-row">
+      <div id="dimPill" class="dim-pill" title="현재 도자기 높이와 폭">
+        <span>↕ 높이 <strong id="dimH">15.5</strong>cm</span>
+        <span class="dim-sep">·</span>
+        <span>↔ 폭 <strong id="dimW">12.4</strong>cm</span>
+      </div>
+      <div id="guidePill" class="guide-pill">
+        좌우로 폭 · 위아래로 높이 빚기
+      </div>
+    </div>
+
+    <div id="kilnGauge" class="kiln-gauge" role="status">
+      <span aria-hidden="true">🔥</span>
+      <span id="kilnPhaseTag" class="kiln-phase-tag">가마 예열 중</span>
+      <div class="kiln-bar-track" aria-hidden="true">
+        <div id="kilnBarFill" class="kiln-bar-fill"></div>
+      </div>
+      <span id="kilnTempVal" class="kiln-temp-val">25°C</span>
+    </div>
+
+    <div id="toastHost"></div>
+  </div>
+
+  <!-- Floating Compact Studio HUD -->
+  <div class="hud-layer">
+    <!-- Top Bar: Brand + 3-Stage Stepper + Camera & Sound -->
+    <header class="top-bar hud-fade">
+      <div class="top-left">
+        <div class="glass-pill brand-pill">
+          <span class="brand-dot" aria-hidden="true"></span>
+          <h1 class="brand-title">3D 물레 도자기 공방</h1>
+        </div>
+      </div>
+
+      <div class="top-center">
+        <div class="glass-pill stepper-pill" role="tablist" aria-label="도자기 제작 3단계">
+          <button type="button" role="tab" aria-selected="true" class="step-btn is-active" data-stage="1">1. 빚기</button>
+          <span class="step-arrow" aria-hidden="true">›</span>
+          <button type="button" role="tab" aria-selected="false" class="step-btn" data-stage="2">2. 유약</button>
+          <span class="step-arrow" aria-hidden="true">›</span>
+          <button type="button" role="tab" aria-selected="false" class="step-btn" data-stage="3">3. 굽기</button>
+        </div>
+      </div>
+
+      <div class="top-right">
+        <button id="camBtn" type="button" class="glass-pill action-btn" title="카메라 시점 전환">
+          <span aria-hidden="true">📐</span>
+          <span id="camLabel">45° 스튜디오</span>
+        </button>
+
+        <button id="soundBtn" type="button" class="glass-pill action-btn icon-btn" aria-label="소리 끄기" aria-pressed="true" title="공방 ASMR 사운드 켜기/끄기">
+          <svg id="soundOnSvg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+          </svg>
+          <svg id="soundOffSvg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display:none;" aria-hidden="true">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <line x1="23" y1="9" x2="17" y2="15"></line>
+            <line x1="17" y1="9" x2="23" y2="15"></line>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Bottom Contextual Dock (Cleared above mobile preview controls!) -->
+    <footer class="bottom-wrap hud-fade">
+      <nav class="bottom-dock" aria-label="단계별 도자기 공방 도구">
+
+        <!-- ================= STAGE 1: 1. 빚기 ================= -->
+        <div id="panelStage1" class="stage-panel">
+          <div class="dock-row">
+            <div class="seg-group" role="group" aria-label="성형 도구">
+              <button type="button" class="seg-btn sculpt-tool-btn is-active" data-tool="hand">👐 손 빚기</button>
+              <button type="button" class="seg-btn sculpt-tool-btn" data-tool="sponge">🧽 물 스펀지</button>
+              <button type="button" class="seg-btn sculpt-tool-btn" data-tool="rib">🪵 나무 헤라</button>
+            </div>
+
+            <span class="vert-sep" aria-hidden="true"></span>
+
+            <button id="wheelSpeedBtn" type="button" class="chip-btn" title="물레 회전 속도 조절">
+              <span aria-hidden="true">🎡</span>
+              <span id="wheelSpeedLabel">물레 보통</span>
+            </button>
+
+            <button id="sculptUndoBtn" type="button" class="chip-btn" title="이전 형태로 되돌리기">↩ 되돌리기</button>
+            <button id="toStage2Btn" type="button" class="chip-btn is-primary">다음: 유약 →</button>
+          </div>
+
+          <div class="dock-divider" aria-hidden="true"></div>
+
+          <div class="dock-row">
+            <div class="swatch-row" role="group" aria-label="태토 선택">
+              <button type="button" class="swatch-btn clay-btn is-active" data-clay="terracotta">
+                <span class="swatch-circle" style="background: radial-gradient(circle at 30% 30%, #DA8B66, #A85434 75%);"></span>
+                <span>적토</span>
+              </button>
+              <button type="button" class="swatch-btn clay-btn" data-clay="porcelain">
+                <span class="swatch-circle" style="background: radial-gradient(circle at 30% 30%, #F7F4EC, #DCD6C8 75%);"></span>
+                <span>백토</span>
+              </button>
+              <button type="button" class="swatch-btn clay-btn" data-clay="stoneware">
+                <span class="swatch-circle" style="background: radial-gradient(circle at 30% 30%, #B8B5AA, #838075 75%);"></span>
+                <span>회토</span>
+              </button>
+              <button type="button" class="swatch-btn clay-btn" data-clay="obsidian">
+                <span class="swatch-circle" style="background: radial-gradient(circle at 30% 30%, #625852, #362E2A 75%);"></span>
+                <span>흑토</span>
+              </button>
+            </div>
+
+            <span class="vert-sep" aria-hidden="true"></span>
+
+            <div class="dock-row" role="group" aria-label="빠른 형태 프리셋">
+              <button type="button" class="chip-btn preset-btn" data-preset="moonjar">달항아리</button>
+              <button type="button" class="chip-btn preset-btn" data-preset="vase">꽃병</button>
+              <button type="button" class="chip-btn preset-btn" data-preset="mug">머그컵</button>
+              <button type="button" class="chip-btn preset-btn" data-preset="teacup">찻잔</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ================= STAGE 2: 2. 유약 ================= -->
+        <div id="panelStage2" class="stage-panel is-hidden">
+          <div class="dock-row">
+            <div class="seg-group" role="group" aria-label="유약 채색 모드">
+              <button type="button" class="seg-btn paint-mode-btn is-active" data-pmode="full">🌊 전체 유약</button>
+              <button type="button" class="seg-btn paint-mode-btn" data-pmode="band">🖌️ 물레 띠</button>
+              <button type="button" class="seg-btn paint-mode-btn" data-pmode="free">✨ 자유 문양</button>
+              <button type="button" class="seg-btn paint-mode-btn" data-pmode="speckle">🫧 철점</button>
+            </div>
+
+            <span class="vert-sep" aria-hidden="true"></span>
+
+            <button id="paintSpinToggleBtn" type="button" class="chip-btn" title="물레 회전 켜기/정지">▶ 물레 회전</button>
+            <button id="brushSizeBtn" type="button" class="chip-btn" title="붓 굵기 조절">붓: 보통</button>
+            <button id="paintUndoBtn" type="button" class="chip-btn" title="채색 되돌리기">↩ 되돌리기</button>
+            <button id="washGlazeBtn" type="button" class="chip-btn" title="유약 씻어내기">🧼 씻기</button>
+            <button id="toStage3Btn" type="button" class="chip-btn is-primary">🔥 가마 굽기 →</button>
+          </div>
+
+          <div class="dock-divider" aria-hidden="true"></div>
+
+          <div class="dock-row">
+            <div class="swatch-row" role="group" aria-label="7종 도자기 유약">
+              <button type="button" class="glaze-dot is-active" data-glaze="celadon" title="고려 비색 청자" aria-label="고려 비색 청자" style="background: radial-gradient(circle at 30% 28%, #BEE0D2, #6FA593 70%, #447062);"></button>
+              <button type="button" class="glaze-dot" data-glaze="porcelain" title="조선 순백자" aria-label="조선 순백자" style="background: radial-gradient(circle at 30% 28%, #FFFFFF, #ECEBE4 72%, #C9C7BC);"></button>
+              <button type="button" class="glaze-dot" data-glaze="cobalt" title="코발트 청화" aria-label="코발트 청화" style="background: radial-gradient(circle at 30% 28%, #7BA7E8, #2855A8 70%, #15316B);"></button>
+              <button type="button" class="glaze-dot" data-glaze="apricot" title="살구 피치" aria-label="살구 피치" style="background: radial-gradient(circle at 30% 28%, #FFE2CE, #EA9E78 70%, #B86842);"></button>
+              <button type="button" class="glaze-dot" data-glaze="rose" title="테라코타 로즈" aria-label="테라코타 로즈" style="background: radial-gradient(circle at 30% 28%, #F2B5B5, #C76868 70%, #8A3939);"></button>
+              <button type="button" class="glaze-dot" data-glaze="galaxy" title="미드나잇 갤럭시" aria-label="미드나잇 갤럭시" style="background: radial-gradient(circle at 30% 28%, #5D6BB8, #212652 70%, #0E1128);"></button>
+              <button type="button" class="glaze-dot" data-glaze="gold" title="24K 금선 (메탈릭)" aria-label="24K 금선" style="background: radial-gradient(circle at 30% 28%, #FFF6C4, #E4B648 62%, #9C7018);"></button>
+            </div>
+            <span id="glazeNameTag" class="glaze-name-tag">고려 비색 청자</span>
+          </div>
+        </div>
+
+        <!-- ================= STAGE 3: 3. 굽기 ================= -->
+        <div id="panelStage3" class="stage-panel is-hidden">
+          <div class="dock-row">
+            <div class="seg-group" role="group" aria-label="전시 조명">
+              <button type="button" class="seg-btn mood-btn is-active" data-mood-pick="studio">☀️ 따뜻한 공방</button>
+              <button type="button" class="seg-btn mood-btn" data-mood-pick="gallery">🏛️ 갤러리 조명</button>
+            </div>
+
+            <span class="vert-sep" aria-hidden="true"></span>
+
+            <button id="pingPotBtn" type="button" class="chip-btn" title="구워진 도자기 울림 듣기">🔔 맑게 두드리기</button>
+          </div>
+
+          <div class="dock-row">
+            <button id="savePngBtn" type="button" class="chip-btn is-primary">📸 작품 저장</button>
+            <button id="newPotBtn" type="button" class="chip-btn">🏺 새 작품 빚기</button>
+          </div>
+        </div>
+
+      </nav>
+    </footer>
+  </div>
+
+  <!-- Explicit On-Screen WebGL Error Banner -->
+  <div id="errorBanner" class="error-banner" role="alert">
+    <div class="error-banner-title">WebGL1 3D 초기화 / 셰이더 오류</div>
+    <div id="errorBannerLog" class="error-banner-log"></div>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      /* =======================================================================
+         1. CONSTANTS, LATHE TOPOLOGY (2,842 VERTICES), CLAYS, GLAZES & CAMERAS
+            - Strictly Uint16Array (< 4,000 vertices)
+            - 48 radial segments = 49 columns x 58 profile rings = 2,842 verts
+         ======================================================================= */
+      const MAX_DPR = 1.75;       // Galaxy S22 / S23 thermal safety cap
+      const GUARD_DPR = 1.0;
+
+      const OUTER_RINGS = 30;
+      const RIM_RINGS = 6;
+      const INNER_RINGS = 19;
+      const BASE_RINGS = 3;
+      const TOTAL_PROFILE_RINGS = OUTER_RINGS + RIM_RINGS + INNER_RINGS + BASE_RINGS; // 58 rings
+      const RADIAL_SEGS = 48;     // 49 columns -> 49 * 58 = 2,842 vertices!
+
+      const MIN_HEIGHT = 0.55;    // 5.5 cm
+      const MAX_HEIGHT = 2.40;    // 24.0 cm
+      const MIN_RADIUS = 0.14;
+      const MAX_RADIUS = 1.05;
+
+      const TEX_SIZE = 512;       // Power-of-two 512x512 textures
+
+      const CLAY_BODIES = {
+        terracotta: { name: '적토', wet: [0.66, 0.36, 0.24], fired: [0.76, 0.44, 0.30], speckle: 0.14 },
+        porcelain:  { name: '백토', wet: [0.85, 0.82, 0.77], fired: [0.93, 0.91, 0.87], speckle: 0.04 },
+        stoneware:  { name: '회토', wet: [0.58, 0.57, 0.53], fired: [0.73, 0.72, 0.68], speckle: 0.18 },
+        obsidian:   { name: '흑토', wet: [0.24, 0.22, 0.20], fired: [0.35, 0.32, 0.29], speckle: 0.24 },
+      };
+
+      const GLAZES = {
+        celadon:   { name: '고려 비색 청자',   hex: '#77AD9A', isGold: false },
+        porcelain: { name: '조선 순백자',     hex: '#F1F0EA', isGold: false },
+        cobalt:    { name: '코발트 청화',     hex: '#2F5DB5', isGold: false },
+        apricot:   { name: '살구 피치',       hex: '#EA9E78', isGold: false },
+        rose:      { name: '테라코타 로즈',   hex: '#C76868', isGold: false },
+        galaxy:    { name: '미드나잇 갤럭시', hex: '#232B5E', isGold: false },
+        gold:      { name: '24K 금선',        hex: '#E6BA4C', isGold: true },
+      };
+
+      // 3 Camera Presets with comfortable headroom for tall 24cm vases
+      const CAMERAS = [
+        { key: 'studio45', label: '45° 스튜디오', eye: [0.0, 3.65, 4.45], target: [0.0, 0.96, 0.0], fov: 42 },
+        { key: 'low26',    label: '26° 로우',     eye: [0.0, 2.05, 4.85], target: [0.0, 1.02, 0.0], fov: 41 },
+        { key: 'top65',    label: '65° 탑뷰',     eye: [0.0, 5.35, 2.65], target: [0.0, 0.84, 0.0], fov: 42 },
+      ];
+
+      const WHEEL_SPEEDS = [
+        { label: '물레 보통',   radPerSec: 2.35 },
+        { label: '물레 빠르게', radPerSec: 4.10 },
+        { label: '물레 느리게', radPerSec: 1.05 },
+      ];
+
+      const BRUSH_SIZES = [
+        { label: '붓: 보통',   px: 20 },
+        { label: '붓: 굵게',   px: 34 },
+        { label: '붓: 가늘게', px: 10 },
+      ];
+
+      /* =======================================================================
+         2. 3D VECTOR & COLUMN-MAJOR MATRIX MATH (NaN-Guarded)
+         ======================================================================= */
+      const clamp = (v, lo, hi) => (Number.isFinite(v) ? Math.max(lo, Math.min(hi, v)) : lo);
+      const lerp = (a, b, t) => a + (b - a) * t;
+      const smoothstep = (e0, e1, x) => {
+        const t = clamp((x - e0) / (e1 - e0), 0, 1);
+        return t * t * (3 - 2 * t);
+      };
+
+      const V3 = {
+        sub: (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]],
+        dot: (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2],
+        cross: (a, b) => [
+          a[1] * b[2] - a[2] * b[1],
+          a[2] * b[0] - a[0] * b[2],
+          a[0] * b[1] - a[1] * b[0],
+        ],
+        norm: (a) => {
+          const l = Math.hypot(a[0], a[1], a[2]);
+          if (!Number.isFinite(l) || l < 1e-5) return [0, 1, 0];
+          return [a[0] / l, a[1] / l, a[2] / l];
+        },
+      };
+
+      const M4 = {
+        create: () => new Float32Array([1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1]),
+
+        perspective(out, fovyRad, aspect, near, far) {
+          const safeAspect = Number.isFinite(aspect) && aspect > 0.05 ? aspect : 1.0;
+          const f = 1.0 / Math.tan(fovyRad * 0.5);
+          const nf = 1.0 / (near - far);
+          out.fill(0);
+          out[0] = f / safeAspect;
+          out[5] = f;
+          out[10] = (far + near) * nf;
+          out[11] = -1;
+          out[14] = 2 * far * near * nf;
+          return out;
+        },
+
+        lookAt(out, eye, center, up) {
+          const z = V3.norm(V3.sub(eye, center));
+          const x = V3.norm(V3.cross(up, z));
+          const y = V3.cross(z, x);
+          out[0] = x[0]; out[1] = y[0]; out[2] = z[0]; out[3] = 0;
+          out[4] = x[1]; out[5] = y[1]; out[6] = z[1]; out[7] = 0;
+          out[8] = x[2]; out[9] = y[2]; out[10] = z[2]; out[11] = 0;
+          out[12] = -V3.dot(x, eye);
+          out[13] = -V3.dot(y, eye);
+          out[14] = -V3.dot(z, eye);
+          out[15] = 1;
+          return out;
+        },
+
+        multiply(out, a, b) {
+          for (let c = 0; c < 4; c++) {
+            const c4 = c * 4;
+            const b0 = b[c4], b1 = b[c4 + 1], b2 = b[c4 + 2], b3 = b[c4 + 3];
+            out[c4]     = a[0] * b0 + a[4] * b1 + a[8]  * b2 + a[12] * b3;
+            out[c4 + 1] = a[1] * b0 + a[5] * b1 + a[9]  * b2 + a[13] * b3;
+            out[c4 + 2] = a[2] * b0 + a[6] * b1 + a[10] * b2 + a[14] * b3;
+            out[c4 + 3] = a[3] * b0 + a[7] * b1 + a[11] * b2 + a[15] * b3;
+          }
+          return out;
+        },
+
+        composeTRS(out, tx, ty, tz, rx, ry, rz, sx, sy, sz) {
+          const cx = Math.cos(rx), sxr = Math.sin(rx);
+          const cy = Math.cos(ry), syr = Math.sin(ry);
+          const cz = Math.cos(rz), szr = Math.sin(rz);
+
+          const r00 = cy * cz + syr * sxr * szr;
+          const r10 = cx * szr;
+          const r20 = -syr * cz + cy * sxr * szr;
+
+          const r01 = -cy * szr + syr * sxr * cz;
+          const r11 = cx * cz;
+          const r21 = syr * szr + cy * sxr * cz;
+
+          const r02 = syr * cx;
+          const r12 = -sxr;
+          const r22 = cy * cx;
+
+          out[0] = r00 * sx; out[1] = r10 * sx; out[2] = r20 * sx; out[3] = 0;
+          out[4] = r01 * sy; out[5] = r11 * sy; out[6] = r21 * sy; out[7] = 0;
+          out[8] = r02 * sz; out[9] = r12 * sz; out[10] = r22 * sz; out[11] = 0;
+          out[12] = tx;      out[13] = ty;      out[14] = tz;      out[15] = 1;
+          return out;
+        },
+
+        invert(out, m) {
+          const a00 = m[0], a01 = m[1], a02 = m[2], a03 = m[3];
+          const a10 = m[4], a11 = m[5], a12 = m[6], a13 = m[7];
+          const a20 = m[8], a21 = m[9], a22 = m[10], a23 = m[11];
+          const a30 = m[12], a31 = m[13], a32 = m[14], a33 = m[15];
+
+          const b00 = a00 * a11 - a01 * a10;
+          const b01 = a00 * a12 - a02 * a10;
+          const b02 = a00 * a13 - a03 * a10;
+          const b03 = a01 * a12 - a02 * a11;
+          const b04 = a01 * a13 - a03 * a11;
+          const b05 = a02 * a13 - a03 * a12;
+          const b06 = a20 * a31 - a21 * a30;
+          const b07 = a20 * a32 - a22 * a30;
+          const b08 = a20 * a33 - a23 * a30;
+          const b09 = a21 * a32 - a22 * a31;
+          const b10 = a21 * a33 - a23 * a31;
+          const b11 = a22 * a33 - a23 * a32;
+
+          let det = b00 * b11 - b01 * b10 + b02 * b09 + b03 * b08 - b04 * b07 + b05 * b06;
+          if (!Number.isFinite(det) || Math.abs(det) < 1e-9) return null;
+          det = 1.0 / det;
+
+          out[0]  = (a11 * b11 - a12 * b10 + a13 * b09) * det;
+          out[1]  = (a02 * b10 - a01 * b11 - a03 * b09) * det;
+          out[2]  = (a31 * b05 - a32 * b04 + a33 * b03) * det;
+          out[3]  = (a22 * b04 - a21 * b05 - a23 * b03) * det;
+          out[4]  = (a12 * b08 - a10 * b11 - a13 * b07) * det;
+          out[5]  = (a00 * b11 - a02 * b08 + a03 * b07) * det;
+          out[6]  = (a32 * b02 - a30 * b05 - a33 * b01) * det;
+          out[7]  = (a20 * b05 - a22 * b02 + a23 * b01) * det;
+          out[8]  = (a10 * b10 - a11 * b08 + a13 * b06) * det;
+          out[9]  = (a01 * b08 - a00 * b10 - a03 * b06) * det;
+          out[10] = (a30 * b04 - a31 * b02 + a33 * b00) * det;
+          out[11] = (a21 * b02 - a20 * b04 - a23 * b00) * det;
+          out[12] = (a11 * b07 - a10 * b09 - a12 * b06) * det;
+          out[13] = (a00 * b09 - a01 * b07 + a02 * b06) * det;
+          out[14] = (a31 * b01 - a30 * b03 - a32 * b00) * det;
+          out[15] = (a20 * b03 - a21 * b01 + a22 * b00) * det;
+          return out;
+        },
+
+        transformVec4(m, x, y, z, w) {
+          return [
+            m[0] * x + m[4] * y + m[8]  * z + m[12] * w,
+            m[1] * x + m[5] * y + m[9]  * z + m[13] * w,
+            m[2] * x + m[6] * y + m[10] * z + m[14] * w,
+            m[3] * x + m[7] * y + m[11] * z + m[15] * w,
+          ];
+        },
+      };
+
+      /* =======================================================================
+         3. PROCEDURAL WEB AUDIO ASMR ENGINE (Zero External Audio Files)
+            - Height & speed reactive wet clay friction
+            - Electric wheel hum
+            - Soft glaze brush & dip splash
+            - Kiln fire roar + rising harmonic hum + crystalline cooling chime
+            - Harmonic ceramic ping scaled by pot height & width
+         ======================================================================= */
+      class PotteryAudioEngine {
+        constructor() {
+          this.ctx = null;
+          this.enabled = true;
+          this.noiseBuf = null;
+          this.pinkBuf = null;
+
+          this.wheelOsc = null;
+          this.wheelGain = null;
+
+          this.clayBP = null;
+          this.clayLP = null;
+          this.clayGain = null;
+
+          this.kilnLP = null;
+          this.kilnGain = null;
+          this.kilnHumOsc = null;
+          this.kilnHumGain = null;
+          this.crackleTimer = 0;
+        }
+
+        ensureContext() {
+          if (!this.enabled) return null;
+          if (!this.ctx) {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (!AC) return null;
+            try {
+              this.ctx = new AC({ latencyHint: 'interactive' });
+              this.buildGraph();
+            } catch {
+              try {
+                this.ctx = new AC();
+                this.buildGraph();
+              } catch {
+                return null;
+              }
+            }
+          }
+          if (this.ctx && this.ctx.state === 'suspended') {
+            this.ctx.resume().catch(() => {});
+          }
+          return this.ctx;
+        }
+
+        buildGraph() {
+          const ctx = this.ctx;
+          const sr = ctx.sampleRate;
+          const len = sr * 2;
+
+          this.noiseBuf = ctx.createBuffer(1, len, sr);
+          this.pinkBuf = ctx.createBuffer(1, len, sr);
+          const wd = this.noiseBuf.getChannelData(0);
+          const pd = this.pinkBuf.getChannelData(0);
+          let b0 = 0, b1 = 0, b2 = 0;
+          for (let i = 0; i < len; i++) {
+            const w = Math.random() * 2 - 1;
+            wd[i] = w;
+            b0 = 0.994 * b0 + w * 0.048;
+            b1 = 0.962 * b1 + w * 0.095;
+            b2 = 0.860 * b2 + w * 0.16;
+            pd[i] = clamp((b0 + b1 + b2 + w * 0.16) * 0.56, -1, 1);
+          }
+
+          // 1) Electric Pottery Wheel Hum
+          this.wheelOsc = ctx.createOscillator();
+          this.wheelOsc.type = 'sine';
+          this.wheelOsc.frequency.value = 60;
+          const wheelSub = ctx.createOscillator();
+          wheelSub.type = 'triangle';
+          wheelSub.frequency.value = 120;
+          const wheelLP = ctx.createBiquadFilter();
+          wheelLP.type = 'lowpass';
+          wheelLP.frequency.value = 160;
+          this.wheelGain = ctx.createGain();
+          this.wheelGain.gain.value = 0.0001;
+
+          this.wheelOsc.connect(wheelLP);
+          wheelSub.connect(wheelLP);
+          wheelLP.connect(this.wheelGain);
+          this.wheelGain.connect(ctx.destination);
+          this.wheelOsc.start();
+          wheelSub.start();
+
+          // 2) Wet Clay / Sponge / Wood Rib / Glaze Brush Bandpass Friction
+          const claySrc = ctx.createBufferSource();
+          claySrc.buffer = this.pinkBuf;
+          claySrc.loop = true;
+
+          this.clayBP = ctx.createBiquadFilter();
+          this.clayBP.type = 'bandpass';
+          this.clayBP.frequency.value = 460;
+          this.clayBP.Q.value = 2.1;
+
+          this.clayLP = ctx.createBiquadFilter();
+          this.clayLP.type = 'lowpass';
+          this.clayLP.frequency.value = 1800;
+
+          this.clayGain = ctx.createGain();
+          this.clayGain.gain.value = 0.0001;
+
+          claySrc.connect(this.clayBP);
+          this.clayBP.connect(this.clayLP);
+          this.clayLP.connect(this.clayGain);
+          this.clayGain.connect(ctx.destination);
+          claySrc.start();
+
+          // 3) Kiln Fire Roar + Rising Resonant Hum
+          const kilnSrc = ctx.createBufferSource();
+          kilnSrc.buffer = this.pinkBuf;
+          kilnSrc.loop = true;
+
+          this.kilnLP = ctx.createBiquadFilter();
+          this.kilnLP.type = 'lowpass';
+          this.kilnLP.frequency.value = 240;
+
+          this.kilnGain = ctx.createGain();
+          this.kilnGain.gain.value = 0.0001;
+
+          kilnSrc.connect(this.kilnLP);
+          this.kilnLP.connect(this.kilnGain);
+          this.kilnGain.connect(ctx.destination);
+          kilnSrc.start();
+
+          this.kilnHumOsc = ctx.createOscillator();
+          this.kilnHumOsc.type = 'sine';
+          this.kilnHumOsc.frequency.value = 95;
+          this.kilnHumGain = ctx.createGain();
+          this.kilnHumGain.gain.value = 0.0001;
+          this.kilnHumOsc.connect(this.kilnHumGain);
+          this.kilnHumGain.connect(ctx.destination);
+          this.kilnHumOsc.start();
+        }
+
+        silenceAll() {
+          if (!this.ctx) return;
+          const now = this.ctx.currentTime;
+          this.wheelGain?.gain.setTargetAtTime(0.0001, now, 0.05);
+          this.clayGain?.gain.setTargetAtTime(0.0001, now, 0.04);
+          this.kilnGain?.gain.setTargetAtTime(0.0001, now, 0.06);
+          this.kilnHumGain?.gain.setTargetAtTime(0.0001, now, 0.06);
+        }
+
+        updateWheelHum(radPerSec) {
+          if (!this.enabled || !this.ctx || !this.wheelGain) return;
+          const now = this.ctx.currentTime;
+          const norm = clamp(Math.abs(radPerSec) / 4.2, 0, 1);
+          this.wheelGain.gain.setTargetAtTime(norm > 0.05 ? (0.008 + norm * 0.012) : 0.0001, now, 0.08);
+          this.wheelOsc.frequency.setTargetAtTime(54 + norm * 28, now, 0.08);
+        }
+
+        updateTactileFriction(activity, modeType, heightNorm) {
+          if (!this.enabled || !this.ctx || !this.clayGain) return;
+          const now = this.ctx.currentTime;
+          const a = clamp(activity, 0, 1);
+          const hPitch = lerp(0.72, 1.48, clamp(heightNorm, 0, 1));
+
+          if (a < 0.02) {
+            this.clayGain.gain.setTargetAtTime(0.0001, now, 0.04);
+            return;
+          }
+
+          if (modeType === 'sponge') {
+            this.clayBP.frequency.setTargetAtTime((940 + a * 540) * hPitch, now, 0.04);
+            this.clayBP.Q.setTargetAtTime(1.15, now, 0.05);
+            this.clayLP.frequency.setTargetAtTime(2400, now, 0.05);
+            this.clayGain.gain.setTargetAtTime(0.105 * a, now, 0.035);
+          } else if (modeType === 'rib') {
+            this.clayBP.frequency.setTargetAtTime((620 + a * 440) * hPitch, now, 0.035);
+            this.clayBP.Q.setTargetAtTime(3.6, now, 0.04);
+            this.clayLP.frequency.setTargetAtTime(2200, now, 0.05);
+            this.clayGain.gain.setTargetAtTime(0.115 * a, now, 0.03);
+          } else if (modeType === 'brush') {
+            this.clayBP.frequency.setTargetAtTime(1550 + a * 640, now, 0.04);
+            this.clayBP.Q.setTargetAtTime(1.4, now, 0.04);
+            this.clayLP.frequency.setTargetAtTime(3200, now, 0.05);
+            this.clayGain.gain.setTargetAtTime(0.068 * a, now, 0.035);
+          } else {
+            this.clayBP.frequency.setTargetAtTime((330 + a * 310) * hPitch, now, 0.04);
+            this.clayBP.Q.setTargetAtTime(2.3, now, 0.05);
+            this.clayLP.frequency.setTargetAtTime(1450 * hPitch, now, 0.05);
+            this.clayGain.gain.setTargetAtTime(0.13 * a, now, 0.035);
+          }
+        }
+
+        playGlazeDip() {
+          try { navigator.vibrate?.(12); } catch {}
+          const ctx = this.ensureContext();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+
+          const osc = ctx.createOscillator();
+          const g = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(185, now);
+          osc.frequency.exponentialRampToValueAtTime(430, now + 0.09);
+          osc.frequency.exponentialRampToValueAtTime(240, now + 0.19);
+          g.gain.setValueAtTime(0.0001, now);
+          g.gain.linearRampToValueAtTime(0.11, now + 0.014);
+          g.gain.exponentialRampToValueAtTime(0.0004, now + 0.22);
+          osc.connect(g); g.connect(ctx.destination);
+          osc.start(now); osc.stop(now + 0.24);
+        }
+
+        updateKilnFire(heatNorm, dt) {
+          if (!this.enabled || !this.ctx || !this.kilnGain) return;
+          const ctx = this.ctx;
+          const now = ctx.currentTime;
+          const h = clamp(heatNorm, 0, 1);
+
+          this.kilnGain.gain.setTargetAtTime(h > 0.02 ? (0.04 + h * 0.16) : 0.0001, now, 0.08);
+          this.kilnLP.frequency.setTargetAtTime(160 + h * 360, now, 0.08);
+
+          this.kilnHumGain.gain.setTargetAtTime(h > 0.02 ? (0.015 + h * 0.045) : 0.0001, now, 0.08);
+          this.kilnHumOsc.frequency.setTargetAtTime(88 + h * 118, now, 0.08);
+
+          if (h > 0.15 && this.noiseBuf) {
+            this.crackleTimer -= dt;
+            if (this.crackleTimer <= 0) {
+              this.crackleTimer = 0.07 + Math.random() * 0.18;
+              const src = this.ctx.createBufferSource();
+              src.buffer = this.noiseBuf;
+              const bp = ctx.createBiquadFilter();
+              bp.type = 'bandpass';
+              bp.frequency.value = 1800 + Math.random() * 2400;
+              bp.Q.value = 4.2;
+              const g = ctx.createGain();
+              g.gain.setValueAtTime(0.0001, now);
+              g.gain.linearRampToValueAtTime(0.05 + h * 0.06, now + 0.002);
+              g.gain.exponentialRampToValueAtTime(0.0003, now + 0.022);
+              src.connect(bp); bp.connect(g); g.connect(this.ctx.destination);
+              src.start(now, Math.random() * 0.8, 0.03);
+            }
+          }
+        }
+
+        playKilnCompleteChime() {
+          try { navigator.vibrate?.([14, 24, 22]); } catch {}
+          const ctx = this.ensureContext();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+          [587.33, 739.99, 880.0, 1174.66, 1760.0].forEach((f, idx) => {
+            const t0 = now + idx * 0.078;
+            const osc = ctx.createOscillator();
+            const g = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(f, t0);
+            g.gain.setValueAtTime(0.0001, t0);
+            g.gain.linearRampToValueAtTime(idx === 4 ? 0.065 : 0.105, t0 + 0.012);
+            g.gain.exponentialRampToValueAtTime(0.0004, t0 + 0.78);
+            osc.connect(g); g.connect(ctx.destination);
+            osc.start(t0); osc.stop(t0 + 0.82);
+          });
+        }
+
+        playCeramicPing(potHeight, avgRadius) {
+          try { navigator.vibrate?.(10); } catch {}
+          const ctx = this.ensureContext();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+
+          const sizeFactor = Math.pow(clamp(potHeight / 1.50, 0.36, 1.85), 0.56) *
+                             Math.pow(clamp(avgRadius / 0.56, 0.38, 1.85), 0.66);
+          const baseFreq = clamp(820 / sizeFactor, 360, 1480);
+
+          const partials = [
+            { ratio: 1.00, amp: 0.24, dec: 1.42 },
+            { ratio: 2.32, amp: 0.11, dec: 0.58 },
+            { ratio: 3.88, amp: 0.045, dec: 0.22 },
+          ];
+          partials.forEach((pt) => {
+            const osc = ctx.createOscillator();
+            const g = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(baseFreq * pt.ratio, now);
+            g.gain.setValueAtTime(0.0001, now);
+            g.gain.linearRampToValueAtTime(pt.amp, now + 0.0025);
+            g.gain.exponentialRampToValueAtTime(0.0003, now + pt.dec);
+            osc.connect(g); g.connect(ctx.destination);
+            osc.start(now); osc.stop(now + pt.dec + 0.04);
+          });
+
+          if (this.noiseBuf) {
+            const src = ctx.createBufferSource();
+            src.buffer = this.noiseBuf;
+            const bp = ctx.createBiquadFilter();
+            bp.type = 'bandpass';
+            bp.frequency.value = Math.min(6200, baseFreq * 3.4);
+            bp.Q.value = 5.5;
+            const ng = ctx.createGain();
+            ng.gain.setValueAtTime(0.0001, now);
+            ng.gain.linearRampToValueAtTime(0.14, now + 0.0015);
+            ng.gain.exponentialRampToValueAtTime(0.0003, now + 0.014);
+            src.connect(bp); bp.connect(ng); ng.connect(ctx.destination);
+            src.start(now, Math.random() * 0.4, 0.02);
+          }
+        }
+      }
+
+      /* =======================================================================
+         4. 3D HOLLOW LATHE POTTERY MESH (2,842 VERTICES — Uint16Array SAFE)
+            - 30 outer wall rings + 6 rounded rim rings + 19 inner wall rings + 3 inner base rings
+            - 48 radial segments = 49 columns x 58 rings = 2,842 vertices (< 4,000)
+            - Every coordinate & normal strictly guarded against NaN / 0-division
+            - Uploaded with gl.bufferData(..., gl.DYNAMIC_DRAW)
+         ======================================================================= */
+      class PotteryLatheMesh {
+        constructor(gl) {
+          this.gl = gl;
+          this.N = OUTER_RINGS; // 30
+
+          this.height = 1.48;
+          this.targetHeight = 1.48;
+          this.r = new Float32Array(this.N);
+          this.targetR = new Float32Array(this.N);
+          this.ribDepth = new Float32Array(this.N);
+          this.wetness = new Float32Array(this.N);
+
+          this.totalProfileRings = TOTAL_PROFILE_RINGS; // 58
+          this.cols = RADIAL_SEGS + 1;                  // 49
+          this.vertCount = this.totalProfileRings * this.cols; // 2,842
+
+          // Interleaved VBO: aPos(3) + aNorm(3) + aUV(2) + aMeta(3: wallPart, rib, ao) = 11 floats (44 bytes)
+          this.strideFloats = 11;
+          this.verts = new Float32Array(this.vertCount * this.strideFloats);
+
+          const indices = [];
+          for (let s = 0; s < this.totalProfileRings - 1; s++) {
+            const rowA = s * this.cols;
+            const rowB = (s + 1) * this.cols;
+            for (let j = 0; j < RADIAL_SEGS; j++) {
+              const a = rowA + j;
+              const b = rowB + j;
+              const c = rowA + j + 1;
+              const d = rowB + j + 1;
+              indices.push(a, b, c, b, d, c);
+            }
+          }
+          this.indexCount = indices.length;
+          this.count = indices.length;
+
+          this.vbo = gl.createBuffer();
+          gl.bindBuffer(gl.ARRAY_BUFFER, this.vbo);
+          gl.bufferData(gl.ARRAY_BUFFER, this.verts.byteLength, gl.DYNAMIC_DRAW);
+
+          this.ibo = gl.createBuffer();
+          gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, this.ibo);
+          gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(indices), gl.STATIC_DRAW);
+
+          this.profR = new Float32Array(this.totalProfileRings);
+          this.profY = new Float32Array(this.totalProfileRings);
+          this.profV = new Float32Array(this.totalProfileRings);
+          this.profPart = new Float32Array(this.totalProfileRings);
+          this.profRib = new Float32Array(this.totalProfileRings);
+          this.profAO = new Float32Array(this.totalProfileRings);
+          this.profNr = new Float32Array(this.totalProfileRings);
+          this.profNy = new Float32Array(this.totalProfileRings);
+
+          this.cosT = new Float32Array(this.cols);
+          this.sinT = new Float32Array(this.cols);
+          for (let j = 0; j < this.cols; j++) {
+            const th = (j / RADIAL_SEGS) * Math.PI * 2;
+            this.cosT[j] = Math.cos(th);
+            this.sinT[j] = Math.sin(th);
+          }
+
+          this.applyPreset('cylinder', true);
+          this.rebuildAndUpload();
+        }
+
+        getPresetData(key) {
+          const N = this.N;
+          const outR = new Float32Array(N);
+          let H = 1.48;
+
+          for (let i = 0; i < N; i++) {
+            const t = i / (N - 1);
+            let rv = 0.56;
+
+            if (key === 'cylinder') {
+              H = 1.48;
+              const foot = t < 0.08 ? lerp(0.50, 0.56, t / 0.08) : 0.56;
+              rv = foot + Math.sin(t * Math.PI) * 0.032;
+            } else if (key === 'moonjar') {
+              H = 1.76;
+              const foot = 0.40;
+              const belly = Math.sin(Math.pow(t, 0.88) * Math.PI) * 0.52;
+              const collar = t > 0.88 ? Math.pow((t - 0.88) / 0.12, 1.5) * 0.055 : 0;
+              rv = foot + belly + collar;
+            } else if (key === 'vase') {
+              H = 2.18;
+              const body = 0.42 + Math.sin(Math.min(1, t * 1.45) * Math.PI) * 0.34;
+              const neck = t > 0.52 ? -Math.sin(((t - 0.52) / 0.48) * Math.PI * 0.85) * 0.25 : 0;
+              const flare = t > 0.82 ? Math.pow((t - 0.82) / 0.18, 2.0) * 0.22 : 0;
+              rv = clamp(body + neck + flare, 0.22, 1.02);
+            } else if (key === 'mug') {
+              H = 1.28;
+              const foot = t < 0.08 ? lerp(0.48, 0.56, t / 0.08) : 0.56;
+              const belly = Math.sin(t * Math.PI) * 0.05;
+              const lip = t > 0.88 ? ((t - 0.88) / 0.12) * 0.03 : 0;
+              rv = foot + belly + lip;
+            } else if (key === 'teacup') {
+              H = 0.80;
+              const foot = t < 0.12 ? lerp(0.32, 0.40, t / 0.12) : 0.40;
+              const bowl = Math.pow(t, 0.68) * 0.40;
+              rv = foot + bowl;
+            }
+
+            outR[i] = clamp(rv, MIN_RADIUS, MAX_RADIUS);
+          }
+
+          return { height: clamp(H, MIN_HEIGHT, MAX_HEIGHT), radii: outR };
+        }
+
+        applyPreset(key, instant = false) {
+          const p = this.getPresetData(key);
+          this.targetHeight = p.height;
+          this.targetR.set(p.radii);
+          if (instant) {
+            this.height = p.height;
+            this.r.set(p.radii);
+            this.ribDepth.fill(0.34);
+            this.wetness.fill(0.55);
+          } else {
+            for (let i = 0; i < this.N; i++) {
+              this.ribDepth[i] = lerp(this.ribDepth[i], 0.32, 0.5);
+            }
+          }
+        }
+
+        snapshotState() {
+          return {
+            height: this.targetHeight,
+            targetR: new Float32Array(this.targetR),
+            ribDepth: new Float32Array(this.ribDepth),
+            wetness: new Float32Array(this.wetness),
+          };
+        }
+
+        restoreSnapshot(snap) {
+          if (!snap) return;
+          this.targetHeight = clamp(snap.height, MIN_HEIGHT, MAX_HEIGHT);
+          for (let i = 0; i < this.N; i++) {
+            this.targetR[i] = clamp(snap.targetR[i], MIN_RADIUS, MAX_RADIUS);
+          }
+          this.ribDepth.set(snap.ribDepth);
+          this.wetness.set(snap.wetness);
+        }
+
+        /**
+         * 1:1 Vertical Height + Horizontal Gaussian Radial Sculpting
+         * with subtle volume-conserving squish
+         */
+        sculptAt(vNorm, deltaR, deltaH, tool) {
+          const N = this.N;
+          const centerIdx = clamp(vNorm, 0, 1) * (N - 1);
+
+          // 1) Vertical Height Pull (+) / Compress (-) with Volume-Conserving Squish
+          if (Number.isFinite(deltaH) && Math.abs(deltaH) > 0.00005 && tool !== 'sponge') {
+            const oldH = this.targetHeight;
+            const newH = clamp(oldH + deltaH, MIN_HEIGHT, MAX_HEIGHT);
+            const actualDH = newH - oldH;
+            this.targetHeight = newH;
+
+            if (Math.abs(actualDH) > 0.00005) {
+              for (let i = 2; i < N; i++) {
+                const t = i / (N - 1);
+                if (actualDH > 0) {
+                  const wDraw = smoothstep(0.14, 0.80, t);
+                  this.targetR[i] = clamp(this.targetR[i] - actualDH * 0.062 * wDraw, MIN_RADIUS, MAX_RADIUS);
+                } else {
+                  const wBelly = Math.sin(t * Math.PI);
+                  this.targetR[i] = clamp(this.targetR[i] + (-actualDH) * 0.078 * wBelly, MIN_RADIUS, MAX_RADIUS);
+                }
+                this.ribDepth[i] = clamp(this.ribDepth[i] + Math.abs(actualDH) * 0.24, 0.10, 1.0);
+              }
+            }
+          }
+
+          // 2) Horizontal Radial Sculpting or Wet Sponge Polishing
+          if (tool === 'sponge') {
+            const sigma = 4.0;
+            const temp = new Float32Array(this.targetR);
+            for (let i = 1; i < N - 1; i++) {
+              const d = (i - centerIdx) / sigma;
+              const g = Math.exp(-0.5 * d * d);
+              if (g < 0.01) continue;
+              const avg = 0.25 * this.targetR[i - 1] + 0.5 * this.targetR[i] + 0.25 * this.targetR[i + 1];
+              temp[i] = clamp(lerp(this.targetR[i], avg, g * 0.52), MIN_RADIUS, MAX_RADIUS);
+              this.ribDepth[i] = Math.max(0.04, this.ribDepth[i] - g * 0.12);
+              this.wetness[i] = Math.min(1.0, this.wetness[i] + g * 0.24);
+            }
+            this.targetR.set(temp);
+          } else if (Number.isFinite(deltaR) && Math.abs(deltaR) > 0.00005) {
+            const sigma = tool === 'rib' ? 1.5 : 3.4;
+            const ribGain = tool === 'rib' ? 0.19 : 0.065;
+
+            for (let i = 0; i < N; i++) {
+              const d = (i - centerIdx) / sigma;
+              const g = Math.exp(-0.5 * d * d);
+              if (g < 0.008) continue;
+              const footPin = i < 2 ? (0.42 + i * 0.28) : 1.0;
+              this.targetR[i] = clamp(this.targetR[i] + deltaR * g * footPin, MIN_RADIUS, MAX_RADIUS);
+              this.ribDepth[i] = clamp(this.ribDepth[i] + Math.abs(deltaR) * g * ribGain * 6.0, 0.08, 1.0);
+              this.wetness[i] = clamp(this.wetness[i] - Math.abs(deltaR) * g * 0.12, 0.24, 1.0);
+            }
+
+            const passes = tool === 'rib' ? 1 : 2;
+            const smoothK = tool === 'rib' ? 0.10 : 0.22;
+            for (let p = 0; p < passes; p++) {
+              for (let i = 1; i < N - 1; i++) {
+                const avg = 0.5 * (this.targetR[i - 1] + this.targetR[i + 1]);
+                this.targetR[i] = clamp(lerp(this.targetR[i], avg, smoothK), MIN_RADIUS, MAX_RADIUS);
+              }
+            }
+          }
+        }
+
+        getMaxRadius() {
+          let m = MIN_RADIUS;
+          for (let i = 0; i < this.N; i++) if (this.r[i] > m) m = this.r[i];
+          return m;
+        }
+
+        getAverageRadius() {
+          let s = 0;
+          for (let i = 0; i < this.N; i++) s += this.r[i];
+          return s / this.N;
+        }
+
+        step(dt) {
+          const ease = 1.0 - Math.exp(-dt * 20.0);
+          let maxDiff = Math.abs(this.targetHeight - this.height);
+          this.height = clamp(this.height + (this.targetHeight - this.height) * ease, MIN_HEIGHT, MAX_HEIGHT);
+
+          for (let i = 0; i < this.N; i++) {
+            const d = this.targetR[i] - this.r[i];
+            if (Math.abs(d) > maxDiff) maxDiff = Math.abs(d);
+            this.r[i] = clamp(this.r[i] + d * ease, MIN_RADIUS, MAX_RADIUS);
+          }
+
+          if (maxDiff > 0.00025) {
+            this.rebuildAndUpload();
+            return true;
+          }
+          return false;
+        }
+
+        rebuildAndUpload() {
+          const N = this.N; // 30
+          const H = clamp(this.height, MIN_HEIGHT, MAX_HEIGHT);
+          const wallThick = 0.078;
+          const floorY = Math.min(0.13, H * 0.20);
+
+          let idx = 0;
+
+          // 1) 30 Outer Wall Rings (base y=0.0 -> rim y=H)
+          for (let i = 0; i < OUTER_RINGS; i++) {
+            const t = i / (OUTER_RINGS - 1);
+            this.profR[idx] = clamp(this.r[i], MIN_RADIUS, MAX_RADIUS);
+            this.profY[idx] = t * H;
+            this.profV[idx] = 1.0 - t;
+            this.profPart[idx] = 0.0;
+            this.profRib[idx] = clamp(this.ribDepth[i], 0, 1);
+            this.profAO[idx] = i < 2 ? lerp(0.70, 1.0, i / 2) : 1.0;
+            idx++;
+          }
+
+          // 2) 6 Rounded Rim / Lip Rings
+          const rimOuterR = clamp(this.r[N - 1], MIN_RADIUS, MAX_RADIUS);
+          const rimThick = Math.min(wallThick, rimOuterR * 0.44);
+          const rimCenterR = rimOuterR - rimThick * 0.5;
+          const rimHalf = rimThick * 0.5;
+          for (let k = 1; k <= RIM_RINGS; k++) {
+            const frac = k / RIM_RINGS;
+            const ang = frac * Math.PI;
+            this.profR[idx] = Math.max(0.05, rimCenterR + Math.cos(ang) * rimHalf);
+            this.profY[idx] = H + Math.sin(ang) * (rimHalf * 0.90);
+            this.profV[idx] = 0.015 * (1.0 - frac);
+            this.profPart[idx] = 1.0;
+            this.profRib[idx] = 0.08;
+            this.profAO[idx] = lerp(1.0, 0.92, frac);
+            idx++;
+          }
+
+          // 3) 19 Inner Hollow Wall Rings (down to floorY)
+          for (let k = 1; k <= INNER_RINGS; k++) {
+            const frac = k / INNER_RINGS;
+            const y = lerp(H, floorY, frac);
+            const outerT = clamp(y / H, 0, 1);
+            const fi = outerT * (N - 1);
+            const i0 = Math.floor(fi);
+            const i1 = Math.min(N - 1, i0 + 1);
+            const rOut = lerp(this.r[i0], this.r[i1], fi - i0);
+            const rIn = Math.max(0.055, rOut - rimThick);
+
+            this.profR[idx] = rIn;
+            this.profY[idx] = y;
+            this.profV[idx] = 0.02 + frac * 0.5;
+            this.profPart[idx] = 2.0;
+            this.profRib[idx] = 0.16;
+            this.profAO[idx] = lerp(0.86, 0.24, Math.pow(frac, 0.82));
+            idx++;
+          }
+
+          // 4) 3 Inner Base Floor Rings (closing cleanly to center r=0.002)
+          const floorEdgeR = this.profR[idx - 1];
+          for (let k = 1; k <= BASE_RINGS; k++) {
+            const frac = k / BASE_RINGS;
+            this.profR[idx] = Math.max(0.002, lerp(floorEdgeR, 0.002, frac));
+            this.profY[idx] = floorY;
+            this.profV[idx] = 0.55;
+            this.profPart[idx] = 2.0;
+            this.profRib[idx] = 0.04 * (1.0 - frac);
+            this.profAO[idx] = lerp(0.24, 0.20, frac);
+            idx++;
+          }
+
+          // Guarded Smooth Profile Normals (length strictly >= 1e-5)
+          const total = this.totalProfileRings;
+          for (let s = 0; s < total; s++) {
+            const sm = Math.max(0, s - 1);
+            const sp = Math.min(total - 1, s + 1);
+            const dr = this.profR[sp] - this.profR[sm];
+            const dy = this.profY[sp] - this.profY[sm];
+            const len = Math.hypot(dr, dy);
+            if (Number.isFinite(len) && len >= 1e-5) {
+              this.profNr[s] = dy / len;
+              this.profNy[s] = -dr / len;
+            } else {
+              this.profNr[s] = 0.0;
+              this.profNy[s] = 1.0;
+            }
+          }
+
+          const verts = this.verts;
+          const stride = this.strideFloats;
+          const cols = this.cols;
+          const cosT = this.cosT;
+          const sinT = this.sinT;
+
+          for (let s = 0; s < total; s++) {
+            const rv = this.profR[s];
+            const yv = this.profY[s];
+            const vv = this.profV[s];
+            const part = this.profPart[s];
+            const rib = this.profRib[s];
+            const ao = this.profAO[s];
+            const nr = this.profNr[s];
+            const ny = this.profNy[s];
+
+            const rowBase = s * cols;
+            for (let j = 0; j < cols; j++) {
+              const c = cosT[j];
+              const sn = sinT[j];
+              const o = (rowBase + j) * stride;
+
+              verts[o]     = rv * c;
+              verts[o + 1] = yv;
+              verts[o + 2] = rv * sn;
+              verts[o + 3] = nr * c;
+              verts[o + 4] = ny;
+              verts[o + 5] = nr * sn;
+              verts[o + 6] = j / RADIAL_SEGS;
+              verts[o + 7] = vv;
+              verts[o + 8] = part;
+              verts[o + 9] = rib;
+              verts[o + 10] = ao;
+            }
+          }
+
+          const gl = this.gl;
+          gl.bindBuffer(gl.ARRAY_BUFFER, this.vbo);
+          gl.bufferSubData(gl.ARRAY_BUFFER, 0, verts);
+        }
+      }
+
+      /* =======================================================================
+         5. STATIC 3D WHEEL HEAD, SPLASH PAN & TABLE MESH BUILDER (Uint16Array)
+            Interleaved: aPos(3) + aNorm(3) + aUV(2: partTag, radial) = 8 floats (32 bytes)
+         ======================================================================= */
+      function createStageLatheMesh(gl, profilePts, radialSegs = 48) {
+        const P = profilePts.length;
+        const cols = radialSegs + 1;
+        const verts = new Float32Array(P * cols * 8);
+        const idx = [];
+
+        const nrArr = new Float32Array(P);
+        const nyArr = new Float32Array(P);
+        for (let s = 0; s < P; s++) {
+          const sm = Math.max(0, s - 1);
+          const sp = Math.min(P - 1, s + 1);
+          const dr = profilePts[sp][0] - profilePts[sm][0];
+          const dy = profilePts[sp][1] - profilePts[sm][1];
+          const len = Math.hypot(dr, dy);
+          if (len >= 1e-5) {
+            nrArr[s] = dy / len;
+            nyArr[s] = -dr / len;
+          } else {
+            nrArr[s] = 0.0;
+            nyArr[s] = 1.0;
+          }
+        }
+
+        for (let s = 0; s < P; s++) {
+          const rv = profilePts[s][0];
+          const yv = profilePts[s][1];
+          const tag = profilePts[s][2];
+          const nr = nrArr[s];
+          const ny = nyArr[s];
+          for (let j = 0; j < cols; j++) {
+            const th = (j / radialSegs) * Math.PI * 2;
+            const c = Math.cos(th), sn = Math.sin(th);
+            const o = (s * cols + j) * 8;
+            verts[o]     = rv * c;
+            verts[o + 1] = yv;
+            verts[o + 2] = rv * sn;
+            verts[o + 3] = nr * c;
+            verts[o + 4] = ny;
+            verts[o + 5] = nr * sn;
+            verts[o + 6] = tag;
+            verts[o + 7] = rv;
+          }
+        }
+
+        for (let s = 0; s < P - 1; s++) {
+          const rA = s * cols, rB = (s + 1) * cols;
+          for (let j = 0; j < radialSegs; j++) {
+            idx.push(rA + j, rB + j, rA + j + 1, rB + j, rB + j + 1, rA + j + 1);
+          }
+        }
+
+        const vbo = gl.createBuffer();
+        gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
+        gl.bufferData(gl.ARRAY_BUFFER, verts, gl.STATIC_DRAW);
+
+        const ibo = gl.createBuffer();
+        gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ibo);
+        gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(idx), gl.STATIC_DRAW);
+        return { vbo, ibo, count: idx.length };
+      }
+
+      /* =======================================================================
+         6. STRICT MOBILE-SAFE GLSL ES 1.00 SHADERS
+            - IDENTICAL precision block at the very top of EVERY VS and FS
+            - EVERY pow(x, y) strictly guards x with max(x, 0.0001) (ZERO NaNs!)
+            - Zero dFdx/dFdy/GL_OES_standard_derivatives
+            - Pottery FS flips normal via gl_FrontFacing for double-sided rendering
+         ======================================================================= */
+      const PRECISION_HEADER = `#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
+precision mediump float;
+#endif`;
+
+      const COMMON_GLSL = `
+        vec3 aces(vec3 x) {
+          float a = 2.51;
+          float b = 0.03;
+          float c = 2.43;
+          float d = 0.59;
+          float e = 0.14;
+          vec3 cx = max(x, vec3(0.0));
+          return clamp((cx * (a * cx + b)) / (cx * (c * cx + d) + e), 0.0, 1.0);
+        }
+
+        vec3 toLinear(vec3 c) {
+          return pow(max(c, vec3(0.0001)), vec3(2.2));
+        }
+
+        vec3 toSRGB(vec3 c) {
+          return pow(max(clamp(c, 0.0, 1.0), vec3(0.0001)), vec3(0.45454545));
+        }
+
+        float hash21(vec2 p) {
+          vec3 p3 = fract(vec3(p.xyx) * vec3(0.1031, 0.1030, 0.0973));
+          p3 += dot(p3, p3.yzx + 33.33);
+          return fract((p3.x + p3.y) * p3.z);
+        }
+
+        float vnoise(vec2 p) {
+          vec2 i = floor(p);
+          vec2 f = fract(p);
+          vec2 u = f * f * (3.0 - 2.0 * f);
+          float a = hash21(i);
+          float b = hash21(i + vec2(1.0, 0.0));
+          float c = hash21(i + vec2(0.0, 1.0));
+          float d = hash21(i + vec2(1.0, 1.0));
+          return mix(mix(a, b, u.x), mix(c, d, u.x), u.y);
+        }
+
+        vec3 sampleStudioEnv(vec3 R, float galleryMode) {
+          vec3 env = vec3(0.0);
+          vec3 w1 = normalize(vec3(-0.62, 0.68, 0.42));
+          float d1 = max(dot(R, w1), 0.0001);
+          float b1 = pow(d1, mix(18.0, 34.0, galleryMode));
+          float c1 = smoothstep(0.92, 0.985, d1);
+          env += vec3(1.0, 0.96, 0.90) * (b1 * 0.55 + c1 * 1.15);
+
+          vec3 w2 = normalize(vec3(0.76, 0.46, 0.45));
+          float d2 = max(dot(R, w2), 0.0001);
+          float b2 = pow(d2, 26.0);
+          float c2 = smoothstep(0.94, 0.99, d2);
+          env += vec3(0.84, 0.92, 1.0) * (b2 * 0.36 + c2 * 0.65);
+
+          float topGlow = pow(max(R.y, 0.0001), 4.0) * mix(0.28, 0.14, galleryMode);
+          env += vec3(0.96, 0.94, 0.90) * topGlow;
+          return env;
+        }
+      `;
+
+      // --- SHADER 1: WHEEL HEAD, SPLASH PAN & TABLE ---
+      const STAGE_VERT = `${PRECISION_HEADER}
+        attribute vec3 aPos;
+        attribute vec3 aNorm;
+        attribute vec2 aUV;
+
+        uniform mat4 uModel;
+        uniform mat4 uVP;
+
+        varying vec3 vWorldPos;
+        varying vec3 vLocalPos;
+        varying vec3 vNorm;
+        varying vec2 vUV;
+
+        void main() {
+          vec4 wp = uModel * vec4(aPos, 1.0);
+          vWorldPos = wp.xyz;
+          vLocalPos = aPos;
+          vNorm = (uModel * vec4(aNorm, 0.0)).xyz;
+          vUV = aUV;
+          gl_Position = uVP * wp;
+        }
+      `;
+
+      const STAGE_FRAG = `${PRECISION_HEADER}
+        varying vec3 vWorldPos;
+        varying vec3 vLocalPos;
+        varying vec3 vNorm;
+        varying vec2 vUV;
+
+        uniform vec3 uEyePos;
+        uniform float uPotBaseR;
+        uniform float uPotMaxR;
+        uniform float uKilnDim;
+        uniform float uGalleryMode;
+        uniform vec3 uClaySlipCol;
+
+        ${COMMON_GLSL}
+
+        void main() {
+          vec3 N = normalize(vNorm);
+          vec3 V = normalize(uEyePos - vWorldPos);
+          vec3 L1 = normalize(vec3(-0.46, 0.84, 0.44));
+          vec3 L2 = normalize(vec3(0.72, 0.48, 0.36));
+
+          float part = vUV.x;
+          float r = length(vLocalPos.xz);
+          vec3 baseLin = vec3(0.5);
+          float rough = 0.48;
+          float metal = 0.0;
+
+          if (part < 0.5) {
+            // Brushed aluminum pottery wheel head with concentric throwing grooves
+            float grooves = 0.5 + 0.5 * sin(r * 64.0);
+            float c1 = 1.0 - smoothstep(0.008, 0.022, abs(r - 0.48));
+            float c2 = 1.0 - smoothstep(0.008, 0.022, abs(r - 0.84));
+            float c3 = 1.0 - smoothstep(0.008, 0.022, abs(r - 1.18));
+            float rings = clamp(c1 + c2 + c3, 0.0, 1.0);
+
+            float ang = atan(vLocalPos.z, vLocalPos.x);
+            float streak = sin(ang * 24.0 + r * 8.0) * 0.025;
+
+            vec3 slateMetal = toLinear(mix(vec3(0.58, 0.59, 0.61), vec3(0.46, 0.47, 0.50), grooves * 0.45));
+            slateMetal *= (1.0 - rings * 0.34 + streak);
+
+            float slipDist = max(0.0, r - uPotBaseR) / 0.46;
+            float slipFilm = exp(-slipDist * slipDist) * 0.34 * (1.0 - uGalleryMode * 0.78);
+            baseLin = mix(slateMetal, toLinear(uClaySlipCol) * 0.72, slipFilm);
+            rough = mix(0.28, 0.16, slipFilm);
+            metal = mix(0.60, 0.25, slipFilm);
+          } else if (part < 1.5) {
+            // Sculpted circular splash pan
+            vec3 basinCol = mix(vec3(0.84, 0.80, 0.75), vec3(0.15, 0.145, 0.165), uGalleryMode);
+            float gr = (vnoise(vLocalPos.xz * 24.0) - 0.5) * 0.024;
+            baseLin = toLinear(basinCol) * (1.0 + gr);
+            float cavity = smoothstep(-0.40, 0.05, vLocalPos.y);
+            baseLin *= mix(0.54, 1.0, cavity);
+            rough = 0.52;
+            metal = 0.05;
+          } else {
+            // Warm wooden workshop table / dark gallery stone plinth
+            vec2 wp = vWorldPos.xz;
+            float warp = vnoise(wp * vec2(1.4, 0.45)) * 1.4;
+            float grain = 0.5 + 0.5 * sin(wp.x * 8.5 + warp * 3.4);
+            vec3 studioWood = mix(vec3(0.86, 0.79, 0.70), vec3(0.93, 0.88, 0.81), grain * 0.6 + 0.4);
+            vec3 galleryStone = mix(vec3(0.08, 0.085, 0.10), vec3(0.12, 0.125, 0.145), grain * 0.5);
+            baseLin = toLinear(mix(studioWood, galleryStone, uGalleryMode));
+            baseLin *= (1.08 - smoothstep(1.8, 10.5, length(wp)) * 0.52);
+            rough = mix(0.54, 0.32, uGalleryMode);
+            metal = uGalleryMode * 0.15;
+          }
+
+          // Dynamic subtle AO contact shadow directly underneath the pot's base radius
+          float potShadow = 0.0;
+          if (part < 1.5) {
+            vec2 sd = vWorldPos.xz - vec2(0.09, -0.07);
+            float dPot = length(sd);
+            float tight = 1.0 - smoothstep(uPotBaseR * 0.82, uPotBaseR + 0.22, dPot);
+            float soft  = 1.0 - smoothstep(uPotMaxR * 0.52, uPotMaxR + 0.62, dPot);
+            potShadow = clamp(tight * 0.64 + soft * 0.26, 0.0, 0.76);
+          } else {
+            float dBasin = length(vWorldPos.xz - vec2(0.12, -0.06));
+            potShadow = (1.0 - smoothstep(1.80, 2.58, dBasin)) * 0.50;
+          }
+
+          float ndl1 = clamp((dot(N, L1) + 0.30) / 1.30, 0.0, 1.0);
+          float ndl2 = clamp((dot(N, L2) + 0.32) / 1.32, 0.0, 1.0);
+          float radSq = dot(vWorldPos.xz, vWorldPos.xz);
+          float spotFocus = mix(1.0, exp(-radSq * 0.18) * 1.45 + 0.12, uGalleryMode);
+
+          vec3 ambient = mix(vec3(0.46, 0.44, 0.41), vec3(0.12, 0.13, 0.16), uGalleryMode);
+          vec3 diff = (ambient * 0.52 + vec3(0.96, 0.91, 0.85) * ndl1 * 0.78 + vec3(0.32, 0.38, 0.46) * ndl2 * 0.28) * spotFocus;
+
+          vec3 H1 = normalize(L1 + V);
+          vec3 R = reflect(-V, N);
+          float ndv = clamp(dot(N, V), 0.0001, 1.0);
+          float fres = pow(max(1.0 - ndv, 0.0001), 3.2);
+
+          float specExp = mix(110.0, 16.0, rough * rough);
+          float spec = pow(max(dot(N, H1), 0.0001), specExp) * ((specExp + 8.0) / 36.0) * 0.28;
+          vec3 envSpec = sampleStudioEnv(R, uGalleryMode) * (0.12 + metal * 0.45) * (0.3 + 0.7 * fres);
+
+          vec3 col = baseLin * (1.0 - metal * 0.55) * diff * (1.0 - potShadow);
+          col += mix(vec3(1.0, 0.98, 0.95), baseLin * 1.4, metal) * (spec + envSpec) * (1.0 - potShadow * 0.65);
+
+          if (uKilnDim > 0.005) {
+            float emberBounce = exp(-radSq * 0.40);
+            vec3 kilnFloor = col * 0.14 + vec3(1.0, 0.36, 0.06) * emberBounce * uKilnDim * 0.75;
+            col = mix(col, kilnFloor, uKilnDim);
+          }
+
+          float farFade = smoothstep(5.6, 13.5, length(vWorldPos.xz));
+          vec3 studioFog = toLinear(mix(vec3(0.93, 0.90, 0.86), vec3(0.06, 0.065, 0.085), uGalleryMode));
+          vec3 kilnFog = toLinear(vec3(0.11, 0.045, 0.02));
+          col = mix(col, mix(studioFog, kilnFog, uKilnDim), farFade);
+
+          gl_FragColor = vec4(toSRGB(aces(col * 1.02)), 1.0);
+        }
+      `;
+
+      // --- SHADER 2: 3D CERAMIC POTTERY VESSEL (DOUBLE-SIDED, ZERO NaN!) ---
+      const POT_VERT = `${PRECISION_HEADER}
+        attribute vec3 aPos;
+        attribute vec3 aNorm;
+        attribute vec2 aUV;
+        attribute vec3 aMeta;
+
+        uniform mat4 uModel;
+        uniform mat4 uVP;
+
+        varying vec3 vWorldPos;
+        varying vec3 vLocalPos;
+        varying vec3 vNorm;
+        varying vec2 vUV;
+        varying vec3 vMeta;
+
+        void main() {
+          vec4 wp = uModel * vec4(aPos, 1.0);
+          vWorldPos = wp.xyz;
+          vLocalPos = aPos;
+          vNorm = (uModel * vec4(aNorm, 0.0)).xyz;
+          vUV = aUV;
+          vMeta = aMeta;
+          gl_Position = uVP * wp;
+        }
+      `;
+
+      const POT_FRAG = `${PRECISION_HEADER}
+        varying vec3 vWorldPos;
+        varying vec3 vLocalPos;
+        varying vec3 vNorm;
+        varying vec2 vUV;
+        varying vec3 vMeta;
+
+        uniform vec3 uEyePos;
+        uniform sampler2D uGlazeTex;
+        uniform sampler2D uFxTex;
+
+        uniform vec3 uClayWetCol;
+        uniform vec3 uClayFiredCol;
+        uniform float uClaySpeckle;
+        uniform float uPotHeight;
+
+        uniform float uWetSlip;
+        uniform float uFiredMix;
+        uniform float uKilnHeat;
+        uniform float uGalleryMode;
+        uniform float uPingShimmer;
+
+        ${COMMON_GLSL}
+
+        void main() {
+          // Double-sided safe normal (works cleanly with gl.disable(gl.CULL_FACE))
+          vec3 N = gl_FrontFacing ? normalize(vNorm) : -normalize(vNorm);
+          vec3 V = normalize(uEyePos - vWorldPos);
+
+          float wallPart = vMeta.x;
+          float ribDepth = vMeta.y;
+          float geomAO   = vMeta.z;
+
+          // Concentric wet throwing-ring micro-texture
+          float yNorm = clamp(vLocalPos.y / max(uPotHeight, 0.4), 0.0, 1.0);
+          float spiralPhase = vLocalPos.y * 54.0 + vUV.x * 12.5663706;
+          float ribWave = sin(spiralPhase) * 0.65 + sin(spiralPhase * 2.15 + 1.1) * 0.35;
+          float ribSlope = cos(spiralPhase) * 0.65 + cos(spiralPhase * 2.15 + 1.1) * 0.75;
+
+          float ribAmp = ribDepth * mix(0.085, 0.032, uFiredMix);
+          N = normalize(N + vec3(0.0, ribSlope * ribAmp, 0.0));
+
+          // Sample 512x512 POT Glaze & FX Textures
+          vec2 safeUV = clamp(vUV, vec2(0.002), vec2(0.998));
+          vec4 glazeSample = texture2D(uGlazeTex, safeUV);
+          vec4 fxSample    = texture2D(uFxTex, safeUV);
+
+          float glazeMask = glazeSample.a;
+          float goldMask = fxSample.r;
+          float specklePaint = fxSample.g;
+
+          // Inner hollow cavity picks up rim glaze softly without stray gold paint
+          if (wallPart > 1.5) {
+            vec4 rimGlaze = texture2D(uGlazeTex, vec2(safeUV.x, 0.04));
+            glazeMask = rimGlaze.a * 0.86;
+            glazeSample.rgb = rimGlaze.rgb;
+            goldMask = 0.0;
+            specklePaint *= 0.25;
+          }
+
+          // Clay body color + subtle ceramic grain & iron speckles
+          float clayGrain = (vnoise(vec2(vUV.x * 150.0, yNorm * 105.0)) - 0.5) * 0.055;
+          vec3 clayCol = mix(toLinear(uClayWetCol), toLinear(uClayFiredCol), uFiredMix) * (1.0 + clayGrain);
+
+          float spNoise = hash21(floor(vec2(vUV.x * 240.0, yNorm * 170.0)));
+          float natSpeck = smoothstep(0.992 - uClaySpeckle * 0.025, 0.998, spNoise);
+          float ironMask = clamp(natSpeck * 0.65 + specklePaint * 0.92, 0.0, 1.0);
+          vec3 ironDark = toLinear(vec3(0.14, 0.09, 0.06));
+
+          // Glaze transition: softly matte/chalky before firing -> deeply glossy vitrified after firing
+          vec3 rawGlazeLin = toLinear(glazeSample.rgb) * 0.90 + vec3(0.065);
+          float groovePool = smoothstep(-0.6, 0.8, -ribWave) * 0.16;
+          vec3 firedGlazeLin = toLinear(glazeSample.rgb) * (1.0 - groovePool * 0.55);
+          vec3 glazeLin = mix(rawGlazeLin, firedGlazeLin, uFiredMix);
+
+          vec3 baseLin = mix(clayCol, glazeLin, glazeMask);
+          baseLin = mix(baseLin, ironDark, ironMask * 0.82);
+
+          // 24K Metallic Gold glaze shines vividly after kiln firing
+          vec3 goldRawLin = toLinear(vec3(0.76, 0.62, 0.34));
+          vec3 goldFiredLin = toLinear(vec3(0.97, 0.78, 0.28));
+          baseLin = mix(baseLin, mix(goldRawLin, goldFiredLin, uFiredMix), goldMask * 0.96);
+
+          float clayRough = mix(0.64 - uWetSlip * 0.28, 0.72, uFiredMix);
+          float glazeRough = mix(0.80, 0.08, uFiredMix);
+          float rough = mix(clayRough, glazeRough, glazeMask);
+          rough = mix(rough, mix(0.56, 0.10, uFiredMix), goldMask);
+          float metallic = goldMask * mix(0.15, 0.92, uFiredMix);
+
+          // Studio Key / Fill / Rim Lighting
+          vec3 L1 = normalize(vec3(-0.46, 0.82, 0.46));
+          vec3 L2 = normalize(vec3(0.74, 0.46, 0.34));
+          vec3 L3 = normalize(vec3(0.04, 0.54, -0.86));
+
+          float ndl1 = clamp((dot(N, L1) + 0.30) / 1.30, 0.0, 1.0);
+          float ndl2 = clamp((dot(N, L2) + 0.32) / 1.32, 0.0, 1.0);
+
+          vec3 amb = mix(vec3(0.44, 0.41, 0.38), vec3(0.16, 0.17, 0.21), uGalleryMode);
+          vec3 keyCol = mix(vec3(0.96, 0.91, 0.85), vec3(1.0, 0.95, 0.88) * 1.15, uGalleryMode);
+          vec3 fillCol = mix(vec3(0.32, 0.38, 0.46), vec3(0.22, 0.28, 0.38), uGalleryMode);
+
+          vec3 diffLight = amb * 0.52 + keyCol * ndl1 * 0.78 + fillCol * ndl2 * 0.30;
+          float totalAO = geomAO * (1.0 - max(0.0, -ribWave) * ribDepth * 0.12);
+
+          vec3 H1 = normalize(L1 + V);
+          vec3 H2 = normalize(L2 + V);
+          vec3 H3 = normalize(L3 + V);
+          vec3 R = reflect(-V, N);
+          float ndv = clamp(dot(N, V), 0.0001, 1.0);
+          float fres = pow(max(1.0 - ndv, 0.0001), 3.2);
+
+          float specExp = mix(165.0, 12.0, rough * rough);
+          float specNorm = (specExp + 8.0) / 36.0;
+          float spec1 = pow(max(dot(N, H1), 0.0001), specExp) * specNorm * 0.30;
+          float spec2 = pow(max(dot(N, H2), 0.0001), max(12.0, specExp * 0.42)) * 0.12;
+          float rimSpec = pow(max(dot(N, H3), 0.0001), 22.0) * 0.26 * (0.35 + 0.65 * fres);
+
+          // Vitrified Ceramic Fresnel Sheen & Wet Slip Reflections
+          float clearcoatWeight = glazeMask * uFiredMix * 0.94 + uWetSlip * (1.0 - glazeMask) * 0.30 + goldMask * uFiredMix * 0.72;
+          vec3 envRefl = sampleStudioEnv(R, uGalleryMode) * clearcoatWeight * (0.24 + 0.76 * fres);
+
+          vec3 specTint = mix(vec3(1.0, 0.99, 0.96), baseLin * 1.45, metallic);
+          float kD = 1.0 - clamp(metallic * 0.72 + clearcoatWeight * fres * 0.34, 0.0, 0.82);
+
+          vec3 col = baseLin * kD * diffLight * totalAO;
+          col += specTint * (spec1 + spec2 + rimSpec) * (1.0 - rough * 0.55) * totalAO;
+          col += envRefl * totalAO;
+
+          // Subtle Harmonic Ring Shimmer when tapped in Stage 3
+          if (uPingShimmer > 0.005) {
+            float waveY = 1.0 - uPingShimmer;
+            float ringDist = (yNorm - waveY) / 0.16;
+            float ring = exp(-ringDist * ringDist) * sin(uPingShimmer * 3.1415926);
+            col += vec3(1.0, 0.96, 0.88) * ring * (0.42 + fres * 0.55);
+          }
+
+          // Incandescent 1,250°C Kiln Glow (pow strictly guarded!)
+          if (uKilnHeat > 0.005) {
+            float localHeat = clamp(uKilnHeat * 1.45 - yNorm * 0.40, 0.0, 1.0);
+            vec3 emberDark = vec3(0.86, 0.14, 0.02);
+            vec3 emberBright = vec3(1.0, 0.62, 0.12);
+            vec3 emberCore = vec3(1.0, 0.93, 0.62);
+            vec3 glow = mix(emberDark, emberBright, smoothstep(0.0, 0.65, localHeat));
+            glow = mix(glow, emberCore, smoothstep(0.62, 1.0, localHeat));
+            col *= (1.0 - uKilnHeat * 0.70);
+            col += glow * pow(max(localHeat, 0.0001), 1.35) * (1.35 + fres * 0.55);
+          }
+
+          gl_FragColor = vec4(toSRGB(aces(col * 1.03)), 1.0);
+        }
+      `;
+
+      // --- SHADER 3: 3D PARTICLES (Wet Clay Slip Droplets + Golden Kiln Embers) ---
+      const PARTICLE_VERT = `${PRECISION_HEADER}
+        attribute vec3 aPos;
+        attribute vec3 aColor;
+        attribute vec2 aParams;
+
+        uniform mat4 uVP;
+        uniform float uDpr;
+
+        varying float vAlpha;
+        varying vec3 vColor;
+
+        void main() {
+          vAlpha = aParams.y;
+          vColor = aColor;
+          gl_Position = uVP * vec4(aPos, 1.0);
+          gl_PointSize = clamp(aParams.x * uDpr / max(0.8, gl_Position.w * 0.24), 2.0, 30.0);
+        }
+      `;
+
+      const PARTICLE_FRAG = `${PRECISION_HEADER}
+        varying float vAlpha;
+        varying vec3 vColor;
+
+        void main() {
+          vec2 p = gl_PointCoord - vec2(0.5);
+          float d = length(p);
+          if (d > 0.5) discard;
+          float core = exp(-d * d * 16.0);
+          float soft = 1.0 - smoothstep(0.18, 0.5, d);
+          vec3 col = mix(vColor, vec3(1.0, 0.97, 0.92), core * 0.55);
+          gl_FragColor = vec4(col, soft * vAlpha);
+        }
+      `;
+
+      /* =======================================================================
+         7. MAIN 3D POTTERY WHEEL STUDIO APPLICATION
+         ======================================================================= */
+      class PotteryWheelStudio3D {
+        constructor() {
+          this.canvas = document.getElementById('potteryCanvas');
+          this.audio = new PotteryAudioEngine();
+
+          // Stage & Preferences
+          this.stage = 1; // 1: 빚기, 2: 유약, 3: 굽기
+          this.camIdx = 0;
+          this.clayKey = 'terracotta';
+          this.sculptTool = 'hand';
+          this.wheelSpeedIdx = 0;
+
+          this.paintMode = 'full';
+          this.paintSpinning = false;
+          this.glazeKey = 'celadon';
+          this.brushSizeIdx = 0;
+
+          this.lightingMood = 'studio';
+
+          // Wheel Rotation
+          this.wheelAngle = 0;
+          this.wheelVel = WHEEL_SPEEDS[0].radPerSec;
+          this.showcaseSpinVel = 0.42;
+
+          // Kiln Firing State (3.5s)
+          this.isFiring = false;
+          this.firingTime = 0;
+          this.firingDuration = 3.5;
+          this.kilnHeat = 0;
+          this.kilnDim = 0;
+          this.firedMix = 0;
+          this.pingShimmer = 0;
+
+          // 3D Particles (Wet Slip Droplets + Golden Kiln Embers)
+          this.slipCount = 44;
+          this.slips = [];
+          for (let i = 0; i < this.slipCount; i++) {
+            this.slips.push({ x: 0, y: -10, z: 0, vx: 0, vy: 0, vz: 0, size: 4, life: 0, r: 0.9, g: 0.85, b: 0.8 });
+          }
+          this.slipCursor = 0;
+
+          this.emberCount = 60;
+          this.embers = [];
+          for (let i = 0; i < this.emberCount; i++) {
+            this.embers.push({ x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, size: 6, life: 0, phase: Math.random() * 6.28 });
+          }
+          this.particleBufData = new Float32Array(Math.max(this.slipCount, this.emberCount) * 8);
+
+          // 512x512 POT Offscreen Canvases (initialized BEFORE first frame!)
+          this.paintCanvas = document.createElement('canvas');
+          this.paintCanvas.width = TEX_SIZE;
+          this.paintCanvas.height = TEX_SIZE;
+          this.paintCtx = this.paintCanvas.getContext('2d', { willReadFrequently: true });
+          this.paintCtx.clearRect(0, 0, TEX_SIZE, TEX_SIZE);
+
+          this.fxCanvas = document.createElement('canvas');
+          this.fxCanvas.width = TEX_SIZE;
+          this.fxCanvas.height = TEX_SIZE;
+          this.fxCtx = this.fxCanvas.getContext('2d', { willReadFrequently: true });
+          this.fxCtx.clearRect(0, 0, TEX_SIZE, TEX_SIZE);
+          this.paintDirty = false;
+
+          // Undo Stacks
+          this.sculptUndo = [];
+          this.paintUndo = [];
+
+          // Viewport & FPS Guard
+          this.cssW = Math.max(1, window.innerWidth || 360);
+          this.cssH = Math.max(1, window.innerHeight || 640);
+          this.dpr = Math.min(window.devicePixelRatio || 1, MAX_DPR);
+          this.perfGuarded = false;
+          this.lowFpsAccum = 0;
+          this.fpsFrames = 0;
+          this.fpsAccum = 0;
+
+          // Camera State
+          this.camEye = [...CAMERAS[0].eye];
+          this.camTarget = [...CAMERAS[0].target];
+          this.camFov = CAMERAS[0].fov;
+
+          // Pointer & Friction Audio State
+          this.activePointer = null;
+          this.frictionEnergy = 0;
+          this.frictionMode = 'hand';
+          this.lastVibAt = 0;
+
+          // Matrices
+          this.projMat = M4.create();
+          this.viewMat = M4.create();
+          this.vpMat = M4.create();
+          this.invVpMat = M4.create();
+          this.tmpM = M4.create();
+
+          this.cacheUI();
+
+          const initError = this.initWebGL();
+          if (initError) {
+            this.showErrorBanner(initError);
+            return;
+          }
+
+          this.bindEvents();
+          this.syncCanvasDimensions();
+          this.syncStageUI();
+          this.updateDimensionPill();
+          this.startLoop();
+        }
+
+        cacheUI() {
+          const $ = (id) => document.getElementById(id);
+          this.ui = {
+            dimPill: $('dimPill'),
+            dimH: $('dimH'),
+            dimW: $('dimW'),
+            guidePill: $('guidePill'),
+            kilnGauge: $('kilnGauge'),
+            kilnPhaseTag: $('kilnPhaseTag'),
+            kilnBarFill: $('kilnBarFill'),
+            kilnTempVal: $('kilnTempVal'),
+            toastHost: $('toastHost'),
+            camBtn: $('camBtn'),
+            camLabel: $('camLabel'),
+            soundBtn: $('soundBtn'),
+            soundOnSvg: $('soundOnSvg'),
+            soundOffSvg: $('soundOffSvg'),
+            stepBtns: Array.from(document.querySelectorAll('.step-btn')),
+            panel1: $('panelStage1'),
+            panel2: $('panelStage2'),
+            panel3: $('panelStage3'),
+            // Stage 1
+            sculptToolBtns: Array.from(document.querySelectorAll('.sculpt-tool-btn')),
+            wheelSpeedBtn: $('wheelSpeedBtn'),
+            wheelSpeedLabel: $('wheelSpeedLabel'),
+            sculptUndoBtn: $('sculptUndoBtn'),
+            toStage2Btn: $('toStage2Btn'),
+            clayBtns: Array.from(document.querySelectorAll('.clay-btn')),
+            presetBtns: Array.from(document.querySelectorAll('.preset-btn')),
+            // Stage 2
+            paintModeBtns: Array.from(document.querySelectorAll('.paint-mode-btn')),
+            paintSpinToggleBtn: $('paintSpinToggleBtn'),
+            brushSizeBtn: $('brushSizeBtn'),
+            paintUndoBtn: $('paintUndoBtn'),
+            washGlazeBtn: $('washGlazeBtn'),
+            toStage3Btn: $('toStage3Btn'),
+            glazeDots: Array.from(document.querySelectorAll('.glaze-dot')),
+            glazeNameTag: $('glazeNameTag'),
+            // Stage 3
+            moodBtns: Array.from(document.querySelectorAll('.mood-btn')),
+            pingPotBtn: $('pingPotBtn'),
+            savePngBtn: $('savePngBtn'),
+            newPotBtn: $('newPotBtn'),
+          };
+        }
+
+        showErrorBanner(detail) {
+          const banner = document.getElementById('errorBanner');
+          const logEl = document.getElementById('errorBannerLog');
+          if (logEl) logEl.textContent = String(detail);
+          if (banner) banner.classList.add('is-shown');
+        }
+
+        /* =====================================================================
+           8. ROCK-SOLID MOBILE WEBGL1 INITIALIZATION
+              - Explicit gl.bindAttribLocation BEFORE gl.linkProgram
+              - Clean attribute-slot helper (enables active, disables unused)
+              - 512x512 POT textures uploaded BEFORE first frame
+           ===================================================================== */
+        initWebGL() {
+          const opts = {
+            alpha: false,
+            antialias: true,
+            depth: true,
+            stencil: false,
+            preserveDrawingBuffer: false,
+            powerPreference: 'high-performance',
+          };
+
+          let gl = null;
+          try {
+            gl = this.canvas.getContext('webgl', opts) || this.canvas.getContext('experimental-webgl', opts);
+          } catch (err) {
+            return `WebGL1 getContext exception: ${err?.message || err}`;
+          }
+          if (!gl) {
+            return 'WebGL1 context is null (hardware acceleration unavailable).';
+          }
+          this.gl = gl;
+
+          // Build Programs with EXPLICIT gl.bindAttribLocation BEFORE gl.linkProgram!
+          const stProg = this.createProgram('STAGE', STAGE_VERT, STAGE_FRAG, [
+            [0, 'aPos'], [1, 'aNorm'], [2, 'aUV'],
+          ]);
+          if (typeof stProg === 'string') return stProg;
+          this.stageProg = stProg;
+
+          const pProg = this.createProgram('POT', POT_VERT, POT_FRAG, [
+            [0, 'aPos'], [1, 'aNorm'], [2, 'aUV'], [3, 'aMeta'],
+          ]);
+          if (typeof pProg === 'string') return pProg;
+          this.potProg = pProg;
+
+          const ptProg = this.createProgram('PARTICLE', PARTICLE_VERT, PARTICLE_FRAG, [
+            [0, 'aPos'], [1, 'aColor'], [2, 'aParams'],
+          ]);
+          if (typeof ptProg === 'string') return ptProg;
+          this.particleProg = ptProg;
+
+          this.stLoc = {
+            uModel: gl.getUniformLocation(this.stageProg, 'uModel'),
+            uVP: gl.getUniformLocation(this.stageProg, 'uVP'),
+            uEyePos: gl.getUniformLocation(this.stageProg, 'uEyePos'),
+            uPotBaseR: gl.getUniformLocation(this.stageProg, 'uPotBaseR'),
+            uPotMaxR: gl.getUniformLocation(this.stageProg, 'uPotMaxR'),
+            uKilnDim: gl.getUniformLocation(this.stageProg, 'uKilnDim'),
+            uGalleryMode: gl.getUniformLocation(this.stageProg, 'uGalleryMode'),
+            uClaySlipCol: gl.getUniformLocation(this.stageProg, 'uClaySlipCol'),
+          };
+
+          this.pLoc = {
+            uModel: gl.getUniformLocation(this.potProg, 'uModel'),
+            uVP: gl.getUniformLocation(this.potProg, 'uVP'),
+            uEyePos: gl.getUniformLocation(this.potProg, 'uEyePos'),
+            uGlazeTex: gl.getUniformLocation(this.potProg, 'uGlazeTex'),
+            uFxTex: gl.getUniformLocation(this.potProg, 'uFxTex'),
+            uClayWetCol: gl.getUniformLocation(this.potProg, 'uClayWetCol'),
+            uClayFiredCol: gl.getUniformLocation(this.potProg, 'uClayFiredCol'),
+            uClaySpeckle: gl.getUniformLocation(this.potProg, 'uClaySpeckle'),
+            uPotHeight: gl.getUniformLocation(this.potProg, 'uPotHeight'),
+            uWetSlip: gl.getUniformLocation(this.potProg, 'uWetSlip'),
+            uFiredMix: gl.getUniformLocation(this.potProg, 'uFiredMix'),
+            uKilnHeat: gl.getUniformLocation(this.potProg, 'uKilnHeat'),
+            uGalleryMode: gl.getUniformLocation(this.potProg, 'uGalleryMode'),
+            uPingShimmer: gl.getUniformLocation(this.potProg, 'uPingShimmer'),
+          };
+
+          this.ptLoc = {
+            uVP: gl.getUniformLocation(this.particleProg, 'uVP'),
+            uDpr: gl.getUniformLocation(this.particleProg, 'uDpr'),
+          };
+
+          // Build 3D Lathe Vessel (2,842 vertices) & Wheel Hardware
+          this.potMesh = new PotteryLatheMesh(gl);
+
+          this.wheelMesh = createStageLatheMesh(gl, [
+            [1.30, -0.22, 0.0],
+            [1.34, -0.18, 0.0],
+            [1.34, -0.025, 0.0],
+            [1.30,  0.00, 0.0],
+            [0.80,  0.00, 0.0],
+            [0.34,  0.00, 0.0],
+            [0.002, 0.00, 0.0],
+          ], 48);
+
+          this.basinMesh = createStageLatheMesh(gl, [
+            [0.01, -0.34, 1.0],
+            [1.46, -0.34, 1.0],
+            [1.64, -0.28, 1.0],
+            [1.78,  0.06, 1.0],
+            [1.84,  0.11, 1.0],
+            [1.94,  0.11, 1.0],
+            [2.00,  0.05, 1.0],
+            [2.06, -0.38, 1.0],
+            [2.12, -0.40, 2.0],
+            [5.50, -0.40, 2.0],
+            [15.0, -0.40, 2.0],
+          ], 48);
+
+          this.particleVbo = gl.createBuffer();
+          gl.bindBuffer(gl.ARRAY_BUFFER, this.particleVbo);
+          gl.bufferData(gl.ARRAY_BUFFER, this.particleBufData.byteLength, gl.DYNAMIC_DRAW);
+
+          // Upload 512x512 POT Textures BEFORE Frame 1 (CLAMP_TO_EDGE, LINEAR, NO mipmaps)
+          this.glazeTex = this.createPOTTexture(gl, 0, this.paintCanvas);
+          this.fxTex    = this.createPOTTexture(gl, 1, this.fxCanvas);
+
+          return null;
+        }
+
+        createPOTTexture(gl, unit, canvas) {
+          const tex = gl.createTexture();
+          gl.activeTexture(gl.TEXTURE0 + unit);
+          gl.bindTexture(gl.TEXTURE_2D, tex);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, canvas);
+          return tex;
+        }
+
+        createProgram(label, vsSrc, fsSrc, attribBindings) {
+          const gl = this.gl;
+          const vs = gl.createShader(gl.VERTEX_SHADER);
+          gl.shaderSource(vs, vsSrc);
+          gl.compileShader(vs);
+          if (!gl.getShaderParameter(vs, gl.COMPILE_STATUS)) {
+            const log = gl.getShaderInfoLog(vs) || 'Unknown VS compile error';
+            console.error(`[${label} VS]`, log);
+            return `[${label} Vertex Shader]\n${log}`;
+          }
+
+          const fs = gl.createShader(gl.FRAGMENT_SHADER);
+          gl.shaderSource(fs, fsSrc);
+          gl.compileShader(fs);
+          if (!gl.getShaderParameter(fs, gl.COMPILE_STATUS)) {
+            const log = gl.getShaderInfoLog(fs) || 'Unknown FS compile error';
+            console.error(`[${label} FS]`, log);
+            return `[${label} Fragment Shader]\n${log}`;
+          }
+
+          const prog = gl.createProgram();
+          gl.attachShader(prog, vs);
+          gl.attachShader(prog, fs);
+
+          // Explicit attribute location bindings BEFORE gl.linkProgram!
+          for (let i = 0; i < attribBindings.length; i++) {
+            gl.bindAttribLocation(prog, attribBindings[i][0], attribBindings[i][1]);
+          }
+
+          gl.linkProgram(prog);
+          if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
+            const log = gl.getProgramInfoLog(prog) || 'Unknown program link error';
+            console.error(`[${label} LINK]`, log);
+            return `[${label} Program Link]\n${log}`;
+          }
+          return prog;
+        }
+
+        /**
+         * Cleanly enables ONLY the active program's attribute slots (0..count-1)
+         * and disables all unused slots up to 4 before every draw call.
+         */
+        setActiveAttribCount(count) {
+          const gl = this.gl;
+          for (let i = 0; i < 4; i++) {
+            if (i < count) gl.enableVertexAttribArray(i);
+            else gl.disableVertexAttribArray(i);
+          }
+        }
+
+        /**
+         * Syncs canvas pixel dimensions (>= 1px) and gl.viewport EVERY frame inside RAF.
+         */
+        syncCanvasDimensions() {
+          const gl = this.gl;
+          if (!gl || gl.isContextLost()) return false;
+
+          const cw = this.canvas.clientWidth || window.innerWidth || 360;
+          const ch = this.canvas.clientHeight || window.innerHeight || 640;
+          const safeCssW = Math.max(1, Math.round(cw));
+          const safeCssH = Math.max(1, Math.round(ch));
+
+          const dpr = this.perfGuarded ? GUARD_DPR : Math.min(window.devicePixelRatio || 1, MAX_DPR);
+          const targetW = Math.max(1, Math.round(safeCssW * dpr));
+          const targetH = Math.max(1, Math.round(safeCssH * dpr));
+
+          this.cssW = safeCssW;
+          this.cssH = safeCssH;
+          this.dpr = dpr;
+
+          if (this.canvas.width !== targetW || this.canvas.height !== targetH) {
+            this.canvas.width = targetW;
+            this.canvas.height = targetH;
+          }
+
+          const bw = Math.max(1, gl.drawingBufferWidth);
+          const bh = Math.max(1, gl.drawingBufferHeight);
+          gl.viewport(0, 0, bw, bh);
+          return true;
+        }
+
+        /* =====================================================================
+           9. SCREEN-SPACE PROJECTION & 3D SURFACE RAYCASTING
+           ===================================================================== */
+        worldToScreen(wx, wy, wz) {
+          const c = M4.transformVec4(this.vpMat, wx, wy, wz, 1.0);
+          const w = Number.isFinite(c[3]) && Math.abs(c[3]) > 1e-4 ? c[3] : 1.0;
+          return {
+            x: ((c[0] / w) * 0.5 + 0.5) * this.cssW,
+            y: (0.5 - (c[1] / w) * 0.5) * this.cssH,
+          };
+        }
+
+        getPotScreenMetrics() {
+          const H = this.potMesh.height;
+          const base = this.worldToScreen(0, 0, 0);
+          const top  = this.worldToScreen(0, H, 0);
+          const unitX = this.worldToScreen(1.0, H * 0.5, 0);
+
+          const rawSpanY = base.y - top.y;
+          const spanY = Number.isFinite(rawSpanY) ? Math.max(48, rawSpanY) : 140;
+          const pxPerWorldY = Number.isFinite(spanY / Math.max(H, 0.35))
+            ? clamp(spanY / Math.max(H, 0.35), 48, 600)
+            : 120;
+          const rawPxX = Math.abs(unitX.x - base.x);
+          const pxPerWorldX = Number.isFinite(rawPxX) ? clamp(rawPxX, 48, 600) : 110;
+
+          return {
+            centerScreenX: Number.isFinite(base.x) ? base.x : this.cssW * 0.5,
+            yBaseScreen: Number.isFinite(base.y) ? base.y : this.cssH * 0.65,
+            yTopScreen: Number.isFinite(top.y) ? top.y : this.cssH * 0.35,
+            spanY,
+            pxPerWorldY,
+            pxPerWorldX,
+          };
+        }
+
+        screenToWorldRay(cssX, cssY) {
+          const ndcX = (cssX / Math.max(this.cssW, 1)) * 2 - 1;
+          const ndcY = 1 - (cssY / Math.max(this.cssH, 1)) * 2;
+          const near = M4.transformVec4(this.invVpMat, ndcX, ndcY, -1, 1);
+          const far  = M4.transformVec4(this.invVpMat, ndcX, ndcY,  1, 1);
+          const nw = Math.abs(near[3]) > 1e-5 ? near[3] : 1.0;
+          const fw = Math.abs(far[3]) > 1e-5 ? far[3] : 1.0;
+          const p0 = [near[0] / nw, near[1] / nw, near[2] / nw];
+          const p1 = [far[0] / fw,  far[1] / fw,  far[2] / fw];
+          return { orig: p0, dir: V3.norm(V3.sub(p1, p0)) };
+        }
+
+        raycastPotSurface(cssX, cssY) {
+          const ray = this.screenToWorldRay(cssX, cssY);
+          const H = this.potMesh.height;
+          const rArr = this.potMesh.r;
+          const N = this.potMesh.N;
+
+          const evalSDF = (t) => {
+            const px = ray.orig[0] + ray.dir[0] * t;
+            const py = ray.orig[1] + ray.dir[1] * t;
+            const pz = ray.orig[2] + ray.dir[2] * t;
+            const yn = clamp(py / H, 0, 1);
+            const fi = yn * (N - 1);
+            const i0 = Math.floor(fi);
+            const i1 = Math.min(N - 1, i0 + 1);
+            const rPot = lerp(rArr[i0], rArr[i1], fi - i0);
+            const dRad = Math.hypot(px, pz) - rPot;
+            const dY = Math.max(-0.02 - py, py - (H + 0.04));
+            return Math.max(dRad, dY);
+          };
+
+          const tStep = 0.045;
+          let prevVal = 1.0;
+          let prevT = 0.8;
+
+          for (let t = 1.2; t < 13.0; t += tStep) {
+            const val = evalSDF(t);
+            if (val <= 0.0 && prevVal > 0.0 && prevVal < 50.0) {
+              let lo = prevT, hi = t;
+              for (let it = 0; it < 6; it++) {
+                const mid = (lo + hi) * 0.5;
+                if (evalSDF(mid) <= 0.0) hi = mid;
+                else lo = mid;
+              }
+              const hitT = (lo + hi) * 0.5;
+              const wx = ray.orig[0] + ray.dir[0] * hitT;
+              const wy = ray.orig[1] + ray.dir[1] * hitT;
+              const wz = ray.orig[2] + ray.dir[2] * hitT;
+
+              const ca = Math.cos(this.wheelAngle);
+              const sa = Math.sin(this.wheelAngle);
+              const lx = wx * ca - wz * sa;
+              const lz = wx * sa + wz * ca;
+
+              let ang = Math.atan2(lz, lx);
+              if (ang < 0) ang += Math.PI * 2;
+              const u = ang / (Math.PI * 2);
+              const v = clamp(1.0 - wy / H, 0, 1);
+              return { u, v, worldPos: [wx, wy, wz] };
+            }
+            prevVal = val;
+            prevT = t;
+          }
+          return null;
+        }
+
+        /* =====================================================================
+           10. WET SLIP DROPLETS & GOLDEN KILN EMBERS
+           ===================================================================== */
+        spawnWetSlipDroplet(vNorm, sideSign) {
+          const p = this.slips[this.slipCursor];
+          this.slipCursor = (this.slipCursor + 1) % this.slipCount;
+
+          const H = this.potMesh.height;
+          const idx = Math.round(clamp(vNorm, 0, 1) * (this.potMesh.N - 1));
+          const rad = this.potMesh.r[idx];
+          const ang = (sideSign > 0 ? 0.0 : Math.PI) + (Math.random() - 0.5) * 0.8;
+          const spinSign = this.wheelVel >= 0 ? 1 : -1;
+
+          p.x = Math.cos(ang) * (rad + 0.03);
+          p.y = clamp(vNorm * H + (Math.random() - 0.5) * 0.14, 0.05, H + 0.04);
+          p.z = Math.sin(ang) * (rad + 0.03);
+
+          const tanX = -Math.sin(ang) * spinSign;
+          const tanZ =  Math.cos(ang) * spinSign;
+          const spd = 0.6 + Math.random() * 1.1;
+          p.vx = (Math.cos(ang) * 0.6 + tanX * 0.8) * spd;
+          p.vy = 0.55 + Math.random() * 0.95;
+          p.vz = (Math.sin(ang) * 0.6 + tanZ * 0.8) * spd;
+          p.size = 3.2 + Math.random() * 3.6;
+          p.life = 1.0;
+
+          const clay = CLAY_BODIES[this.clayKey].wet;
+          const isSponge = this.sculptTool === 'sponge';
+          p.r = isSponge ? 0.88 : lerp(clay[0], 0.92, 0.45);
+          p.g = isSponge ? 0.93 : lerp(clay[1], 0.90, 0.45);
+          p.b = isSponge ? 0.97 : lerp(clay[2], 0.88, 0.45);
+        }
+
+        resetEmber(e, randomY = false) {
+          const ang = Math.random() * Math.PI * 2;
+          const rad = 0.42 + Math.random() * 1.38;
+          e.x = Math.cos(ang) * rad;
+          e.z = Math.sin(ang) * rad;
+          e.y = randomY ? Math.random() * 2.8 : -0.15;
+          e.vx = (Math.random() - 0.5) * 0.32;
+          e.vy = 0.72 + Math.random() * 1.15;
+          e.vz = (Math.random() - 0.5) * 0.32;
+          e.size = 4.2 + Math.random() * 6.0;
+          e.life = randomY ? Math.random() : 1.0;
+        }
+
+        /* =====================================================================
+           11. STAGE 2 GLAZE & PATTERN PAINTING (512x512 POT Canvas)
+           ===================================================================== */
+        pushPaintUndo() {
+          if (this.paintUndo.length >= 14) this.paintUndo.shift();
+          this.paintUndo.push({
+            paint: this.paintCtx.getImageData(0, 0, TEX_SIZE, TEX_SIZE),
+            fx: this.fxCtx.getImageData(0, 0, TEX_SIZE, TEX_SIZE),
+          });
+        }
+
+        undoPaint() {
+          const snap = this.paintUndo.pop();
+          if (!snap) {
+            this.showToast('되돌릴 채색 기록이 없습니다');
+            return;
+          }
+          this.paintCtx.putImageData(snap.paint, 0, 0);
+          this.fxCtx.putImageData(snap.fx, 0, 0);
+          this.paintDirty = true;
+          this.showToast('↩ 이전 채색으로 되돌렸습니다');
+        }
+
+        washAllGlaze() {
+          this.pushPaintUndo();
+          this.paintCtx.clearRect(0, 0, TEX_SIZE, TEX_SIZE);
+          this.fxCtx.clearRect(0, 0, TEX_SIZE, TEX_SIZE);
+          this.paintDirty = true;
+          this.audio.playGlazeDip();
+          this.showToast('🧼 유약을 깨끗하게 씻어냈습니다');
+        }
+
+        applyFullOrDipGlaze(fromTop, cutV = 1.0) {
+          const glz = GLAZES[this.glazeKey];
+          const pCtx = this.paintCtx;
+          const fCtx = this.fxCtx;
+
+          if (cutV >= 0.96 && fromTop) {
+            pCtx.fillStyle = glz.hex;
+            pCtx.fillRect(0, 0, TEX_SIZE, TEX_SIZE);
+            if (glz.isGold) {
+              fCtx.fillStyle = 'rgba(255, 0, 0, 1)';
+              fCtx.fillRect(0, 0, TEX_SIZE, TEX_SIZE);
+            }
+          } else {
+            const cutY = clamp(cutV, 0.08, 0.92) * TEX_SIZE;
+            const feather = 40;
+            const grad = fromTop
+              ? pCtx.createLinearGradient(0, Math.max(0, cutY - feather), 0, Math.min(TEX_SIZE, cutY + feather))
+              : pCtx.createLinearGradient(0, Math.min(TEX_SIZE, cutY + feather), 0, Math.max(0, cutY - feather));
+            grad.addColorStop(0.0, glz.hex);
+            grad.addColorStop(1.0, 'rgba(0, 0, 0, 0)');
+
+            pCtx.fillStyle = grad;
+            if (fromTop) pCtx.fillRect(0, 0, TEX_SIZE, Math.min(TEX_SIZE, cutY + feather));
+            else pCtx.fillRect(0, Math.max(0, cutY - feather), TEX_SIZE, TEX_SIZE - Math.max(0, cutY - feather));
+
+            if (glz.isGold) {
+              const gGrad = fromTop
+                ? fCtx.createLinearGradient(0, Math.max(0, cutY - feather), 0, Math.min(TEX_SIZE, cutY + feather))
+                : fCtx.createLinearGradient(0, Math.min(TEX_SIZE, cutY + feather), 0, Math.max(0, cutY - feather));
+              gGrad.addColorStop(0.0, 'rgba(255, 0, 0, 1)');
+              gGrad.addColorStop(1.0, 'rgba(255, 0, 0, 0)');
+              fCtx.fillStyle = gGrad;
+              if (fromTop) fCtx.fillRect(0, 0, TEX_SIZE, Math.min(TEX_SIZE, cutY + feather));
+              else fCtx.fillRect(0, Math.max(0, cutY - feather), TEX_SIZE, TEX_SIZE - Math.max(0, cutY - feather));
+            }
+          }
+
+          this.paintDirty = true;
+        }
+
+        paintBrushDab(u, v, radiusPx) {
+          const glz = GLAZES[this.glazeKey];
+          const x = (((u % 1) + 1) % 1) * TEX_SIZE;
+          const y = clamp(v, 0, 1) * TEX_SIZE;
+          const ry = radiusPx * 1.45;
+
+          const drawWrappedEllipse = (ctx, cx, cy, rx, radiusY, styleFn) => {
+            const stamp = (px) => {
+              ctx.fillStyle = typeof styleFn === 'function' ? styleFn(px) : styleFn;
+              ctx.beginPath();
+              ctx.ellipse(px, cy, rx, radiusY, 0, 0, Math.PI * 2);
+              ctx.fill();
+            };
+            stamp(cx);
+            if (cx - rx < 0) stamp(cx + TEX_SIZE);
+            if (cx + rx > TEX_SIZE) stamp(cx - TEX_SIZE);
+          };
+
+          if (this.paintMode === 'speckle') {
+            const count = 4 + Math.floor(radiusPx * 0.24);
+            for (let i = 0; i < count; i++) {
+              const ox = (Math.random() - 0.5) * radiusPx * 2.8;
+              const oy = (Math.random() - 0.5) * ry * 2.2;
+              const sr = 1.0 + Math.random() * 2.1;
+              drawWrappedEllipse(
+                this.fxCtx,
+                (x + ox + TEX_SIZE) % TEX_SIZE,
+                clamp(y + oy, 0, TEX_SIZE),
+                sr,
+                sr * 1.4,
+                'rgba(0, 255, 0, 0.86)'
+              );
+            }
+          } else {
+            drawWrappedEllipse(this.paintCtx, x, y, radiusPx, ry, (px) => {
+              const g = this.paintCtx.createRadialGradient(px, y, radiusPx * 0.2, px, y, Math.max(radiusPx, ry));
+              g.addColorStop(0.0, glz.hex);
+              g.addColorStop(0.72, glz.hex);
+              g.addColorStop(1.0, 'rgba(0,0,0,0)');
+              return g;
+            });
+
+            if (glz.isGold) {
+              drawWrappedEllipse(this.fxCtx, x, y, radiusPx * 0.84, ry * 0.84, 'rgba(255, 0, 0, 0.92)');
+            }
+          }
+
+          this.paintDirty = true;
+        }
+
+        paintStrokeBetween(u0, v0, u1, v1, radiusPx) {
+          let du = u1 - u0;
+          if (du > 0.5) du -= 1.0;
+          if (du < -0.5) du += 1.0;
+          const dv = v1 - v0;
+          const distPx = Math.hypot(du * TEX_SIZE, dv * TEX_SIZE);
+          const steps = Math.max(1, Math.ceil(distPx / Math.max(3.0, radiusPx * 0.28)));
+          for (let s = 1; s <= steps; s++) {
+            const f = s / steps;
+            this.paintBrushDab(u0 + du * f, v0 + dv * f, radiusPx);
+          }
+        }
+
+        /* =====================================================================
+           12. STAGE 3 KILN FIRING, SHOWCASE PING & SYNCHRONOUS PNG EXPORT
+           ===================================================================== */
+        startKilnFiring() {
+          this.isFiring = true;
+          this.firingTime = 0.0;
+          this.kilnHeat = 0.0;
+          this.kilnDim = 0.0;
+          this.firedMix = 0.0;
+          this.wheelVel = 0.55;
+
+          this.embers.forEach((e) => this.resetEmber(e, true));
+
+          document.documentElement.setAttribute('data-mood', 'kiln');
+          this.ui.kilnGauge.classList.add('is-visible');
+          this.ui.dimPill.classList.add('is-hidden');
+          this.ui.guidePill.textContent = '1,250°C 가마에서 도자기가 유리질 광택으로 구워지고 있어요...';
+          this.audio.ensureContext();
+        }
+
+        triggerPotPing() {
+          this.pingShimmer = 1.0;
+          this.audio.playCeramicPing(this.potMesh.height, this.potMesh.getAverageRadius());
+        }
+
+        downloadSnapshotPNG() {
+          try {
+            this.syncCanvasDimensions();
+            this.renderFrame();
+            const dataUrl = this.canvas.toDataURL('image/png');
+            const a = document.createElement('a');
+            a.href = dataUrl;
+            a.download = `pottery-3d-${Date.now().toString().slice(-5)}.png`;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            this.showToast('📸 완성된 3D 도자기 작품을 PNG로 저장했습니다!');
+          } catch {
+            this.showToast('현재 브라우저에서 이미지 저장이 제한되어 있습니다');
+          }
+        }
+
+        /* =====================================================================
+           13. UI SYNC & EVENT HANDLERS
+           ===================================================================== */
+        updateDimensionPill() {
+          const hCm = (this.potMesh.height * 10.0).toFixed(1);
+          const wCm = (this.potMesh.getMaxRadius() * 20.0).toFixed(1);
+          this.ui.dimH.textContent = hCm;
+          this.ui.dimW.textContent = wCm;
+        }
+
+        syncPaintSpinButton() {
+          this.ui.paintSpinToggleBtn.textContent = this.paintSpinning ? '⏸ 물레 정지' : '▶ 물레 회전';
+          this.ui.paintSpinToggleBtn.classList.toggle('is-active-toggle', this.paintSpinning);
+        }
+
+        setStage(nextStage) {
+          if (this.stage === nextStage && !(nextStage === 3 && !this.isFiring && this.firedMix < 0.5)) return;
+          this.stage = nextStage;
+          this.activePointer = null;
+          this.frictionEnergy = 0;
+          this.audio.updateTactileFriction(0, 'hand', 0.5);
+
+          if (nextStage === 1) {
+            this.isFiring = false;
+            this.kilnHeat = 0;
+            this.kilnDim = 0;
+            this.firedMix = 0;
+            this.ui.kilnGauge.classList.remove('is-visible');
+            document.documentElement.setAttribute('data-mood', 'studio');
+          } else if (nextStage === 2) {
+            this.isFiring = false;
+            this.kilnHeat = 0;
+            this.kilnDim = 0;
+            this.firedMix = 0;
+            this.paintSpinning = (this.paintMode === 'band');
+            this.syncPaintSpinButton();
+            this.ui.kilnGauge.classList.remove('is-visible');
+            document.documentElement.setAttribute('data-mood', 'studio');
+          } else if (nextStage === 3) {
+            this.startKilnFiring();
+          }
+
+          this.syncStageUI();
+        }
+
+        syncStageUI() {
+          this.ui.stepBtns.forEach((b) => {
+            const active = Number(b.dataset.stage) === this.stage;
+            b.classList.toggle('is-active', active);
+            b.setAttribute('aria-selected', String(active));
+          });
+
+          this.ui.panel1.classList.toggle('is-hidden', this.stage !== 1);
+          this.ui.panel2.classList.toggle('is-hidden', this.stage !== 2);
+          this.ui.panel3.classList.toggle('is-hidden', this.stage !== 3);
+          this.ui.dimPill.classList.toggle('is-hidden', this.stage !== 1);
+
+          if (this.stage === 1) {
+            this.ui.guidePill.textContent = '좌우로 폭 · 위아래로 높이 빚기';
+            this.updateDimensionPill();
+          } else if (this.stage === 2) {
+            if (this.paintMode === 'full') {
+              this.ui.guidePill.textContent = '도자기 탭: 전체 유약 · 위아래 드래그: 투톤 담금';
+            } else if (this.paintMode === 'band') {
+              this.ui.guidePill.textContent = '붓을 대고 있으면 물레가 돌며 매끈한 가로 띠가 그려져요';
+            } else if (this.paintMode === 'free') {
+              this.ui.guidePill.textContent = '자유롭게 문양 그리기 · 배경 드래그로 회전';
+            } else {
+              this.ui.guidePill.textContent = '표면에 톡톡 문질러 철점을 뿌려보세요';
+            }
+          } else if (this.stage === 3 && !this.isFiring) {
+            this.ui.guidePill.textContent = '좌우 드래그 360° 감상 · 도자기 탭으로 맑은 울림 듣기';
+          }
+        }
+
+        showToast(msg) {
+          const el = document.createElement('div');
+          el.className = 'toast-item';
+          el.textContent = msg;
+          this.ui.toastHost.appendChild(el);
+          requestAnimationFrame(() => el.classList.add('is-shown'));
+          setTimeout(() => {
+            el.classList.remove('is-shown');
+            setTimeout(() => el.remove(), 200);
+          }, 1900);
+        }
+
+        bindEvents() {
+          this.canvas.addEventListener('webglcontextlost', (e) => {
+            e.preventDefault();
+          });
+          this.canvas.addEventListener('webglcontextrestored', () => {
+            const prevSnap = this.potMesh ? this.potMesh.snapshotState() : null;
+            const err = this.initWebGL();
+            if (!err) {
+              if (prevSnap) {
+                this.potMesh.restoreSnapshot(prevSnap);
+                this.potMesh.height = this.potMesh.targetHeight;
+                this.potMesh.r.set(this.potMesh.targetR);
+                this.potMesh.rebuildAndUpload();
+              }
+              this.paintDirty = true;
+              this.syncCanvasDimensions();
+            }
+          });
+
+          this.ui.stepBtns.forEach((btn) => {
+            btn.addEventListener('click', () => {
+              this.audio.ensureContext();
+              this.setStage(Number(btn.dataset.stage));
+            });
+          });
+
+          this.ui.camBtn.addEventListener('click', () => {
+            this.camIdx = (this.camIdx + 1) % CAMERAS.length;
+            this.ui.camLabel.textContent = CAMERAS[this.camIdx].label;
+          });
+
+          this.ui.soundBtn.addEventListener('click', () => {
+            this.audio.enabled = !this.audio.enabled;
+            const on = this.audio.enabled;
+            this.ui.soundBtn.classList.toggle('is-muted', !on);
+            this.ui.soundBtn.setAttribute('aria-pressed', String(on));
+            this.ui.soundBtn.setAttribute('aria-label', on ? '소리 끄기' : '소리 켜기');
+            this.ui.soundOnSvg.style.display = on ? 'block' : 'none';
+            this.ui.soundOffSvg.style.display = on ? 'none' : 'block';
+            if (!on) this.audio.silenceAll();
+            else this.audio.ensureContext();
+            this.showToast(on ? '🔊 공방 ASMR 사운드 켜짐' : '🔇 음소거');
+          });
+
+          // Stage 1
+          this.ui.sculptToolBtns.forEach((btn) => {
+            btn.addEventListener('click', () => {
+              this.sculptTool = btn.dataset.tool;
+              this.ui.sculptToolBtns.forEach((b) => b.classList.toggle('is-active', b === btn));
+            });
+          });
+
+          this.ui.wheelSpeedBtn.addEventListener('click', () => {
+            this.wheelSpeedIdx = (this.wheelSpeedIdx + 1) % WHEEL_SPEEDS.length;
+            this.ui.wheelSpeedLabel.textContent = WHEEL_SPEEDS[this.wheelSpeedIdx].label;
+          });
+
+          this.ui.sculptUndoBtn.addEventListener('click', () => {
+            const snap = this.sculptUndo.pop();
+            if (!snap) {
+              this.showToast('되돌릴 성형 기록이 없습니다');
+              return;
+            }
+            this.potMesh.restoreSnapshot(snap);
+            this.showToast('↩ 이전 형태로 되돌렸습니다');
+          });
+
+          this.ui.toStage2Btn.addEventListener('click', () => {
+            this.audio.ensureContext();
+            this.setStage(2);
+          });
+
+          this.ui.clayBtns.forEach((btn) => {
+            btn.addEventListener('click', () => {
+              this.clayKey = btn.dataset.clay;
+              this.ui.clayBtns.forEach((b) => b.classList.toggle('is-active', b === btn));
+              this.showToast(`태토: ${CLAY_BODIES[this.clayKey].name}`);
+            });
+          });
+
+          this.ui.presetBtns.forEach((btn) => {
+            btn.addEventListener('click', () => {
+              this.audio.ensureContext();
+              this.sculptUndo.push(this.potMesh.snapshotState());
+              if (this.sculptUndo.length > 20) this.sculptUndo.shift();
+              this.potMesh.applyPreset(btn.dataset.preset, false);
+              this.showToast(`🏺 '${btn.textContent}' 형태로 빚는 중...`);
+            });
+          });
+
+          // Stage 2
+          this.ui.paintModeBtns.forEach((btn) => {
+            btn.addEventListener('click', () => {
+              this.paintMode = btn.dataset.pmode;
+              this.ui.paintModeBtns.forEach((b) => b.classList.toggle('is-active', b === btn));
+              if (this.paintMode === 'band') this.paintSpinning = true;
+              else if (this.paintMode === 'free') this.paintSpinning = false;
+              this.syncPaintSpinButton();
+              this.syncStageUI();
+            });
+          });
+
+          this.ui.paintSpinToggleBtn.addEventListener('click', () => {
+            this.paintSpinning = !this.paintSpinning;
+            this.syncPaintSpinButton();
+          });
+
+          this.ui.brushSizeBtn.addEventListener('click', () => {
+            this.brushSizeIdx = (this.brushSizeIdx + 1) % BRUSH_SIZES.length;
+            this.ui.brushSizeBtn.textContent = BRUSH_SIZES[this.brushSizeIdx].label;
+          });
+
+          this.ui.paintUndoBtn.addEventListener('click', () => this.undoPaint());
+          this.ui.washGlazeBtn.addEventListener('click', () => this.washAllGlaze());
+          this.ui.toStage3Btn.addEventListener('click', () => {
+            this.audio.ensureContext();
+            this.setStage(3);
+          });
+
+          this.ui.glazeDots.forEach((dot) => {
+            dot.addEventListener('click', () => {
+              this.glazeKey = dot.dataset.glaze;
+              this.ui.glazeDots.forEach((d) => d.classList.toggle('is-active', d === dot));
+              this.ui.glazeNameTag.textContent = GLAZES[this.glazeKey].name;
+            });
+          });
+
+          // Stage 3
+          this.ui.moodBtns.forEach((btn) => {
+            btn.addEventListener('click', () => {
+              this.lightingMood = btn.dataset.moodPick;
+              this.ui.moodBtns.forEach((b) => b.classList.toggle('is-active', b === btn));
+              if (!this.isFiring) {
+                document.documentElement.setAttribute('data-mood', this.lightingMood);
+              }
+            });
+          });
+
+          this.ui.pingPotBtn.addEventListener('click', () => {
+            if (!this.isFiring) this.triggerPotPing();
+          });
+          this.ui.savePngBtn.addEventListener('click', () => this.downloadSnapshotPNG());
+          this.ui.newPotBtn.addEventListener('click', () => {
+            this.sculptUndo = [];
+            this.paintUndo = [];
+            this.paintCtx.clearRect(0, 0, TEX_SIZE, TEX_SIZE);
+            this.fxCtx.clearRect(0, 0, TEX_SIZE, TEX_SIZE);
+            this.paintDirty = true;
+            this.potMesh.applyPreset('cylinder', false);
+            this.setStage(1);
+            this.showToast('🏺 새 흙을 물레 위에 올렸습니다');
+          });
+
+          // Canvas Pointer Events
+          this.canvas.addEventListener('pointerdown', (e) => this.onPointerDown(e));
+          this.canvas.addEventListener('pointermove', (e) => this.onPointerMove(e));
+          this.canvas.addEventListener('pointerup', (e) => this.onPointerUp(e));
+          this.canvas.addEventListener('pointercancel', (e) => this.onPointerUp(e));
+        }
+
+        getCssPos(e) {
+          const rect = this.canvas.getBoundingClientRect();
+          const w = Math.max(1, rect.width || this.cssW);
+          const h = Math.max(1, rect.height || this.cssH);
+          return {
+            x: clamp(e.clientX - rect.left, 0, w),
+            y: clamp(e.clientY - rect.top, 0, h),
+          };
+        }
+
+        onPointerDown(e) {
+          e.preventDefault();
+          this.audio.ensureContext();
+          this.canvas.setPointerCapture?.(e.pointerId);
+          const pos = this.getCssPos(e);
+
+          // Stage 1: Direct 1:1 Vertical & Horizontal Sculpting
+          if (this.stage === 1) {
+            const m = this.getPotScreenMetrics();
+            const maxPotW = this.potMesh.getMaxRadius() * m.pxPerWorldX + 120;
+            const inZone =
+              Math.abs(pos.x - m.centerScreenX) <= Math.max(maxPotW, this.cssW * 0.46) &&
+              pos.y >= m.yTopScreen - 120 &&
+              pos.y <= m.yBaseScreen + 80;
+
+            if (!inZone) return;
+
+            this.sculptUndo.push(this.potMesh.snapshotState());
+            if (this.sculptUndo.length > 20) this.sculptUndo.shift();
+
+            this.activePointer = {
+              id: e.pointerId,
+              mode: 'sculpt',
+              lastX: pos.x,
+              lastY: pos.y,
+              sideSign: pos.x >= m.centerScreenX ? 1 : -1,
+            };
+            this.ui.dimPill.classList.add('is-active-pull');
+            document.body.classList.add('is-working');
+            return;
+          }
+
+          // Stage 2: Glazing & Painting
+          if (this.stage === 2) {
+            const hit = this.raycastPotSurface(pos.x, pos.y);
+            if (!hit) {
+              this.activePointer = { id: e.pointerId, mode: 'rotate', lastX: pos.x };
+              return;
+            }
+
+            this.pushPaintUndo();
+
+            if (this.paintMode === 'full') {
+              this.activePointer = {
+                id: e.pointerId,
+                mode: 'dip',
+                downV: hit.v,
+                dragged: false,
+                basePaint: this.paintCtx.getImageData(0, 0, TEX_SIZE, TEX_SIZE),
+                baseFx: this.fxCtx.getImageData(0, 0, TEX_SIZE, TEX_SIZE),
+              };
+              document.body.classList.add('is-working');
+            } else {
+              const rPx = BRUSH_SIZES[this.brushSizeIdx].px;
+              this.paintBrushDab(hit.u, hit.v, rPx);
+              this.activePointer = {
+                id: e.pointerId,
+                mode: 'paint',
+                lastU: hit.u,
+                lastV: hit.v,
+                holdV: hit.v,
+              };
+              this.frictionEnergy = 0.65;
+              this.frictionMode = 'brush';
+              document.body.classList.add('is-working');
+            }
+            return;
+          }
+
+          // Stage 3: 360° Showcase Spin & Tap-to-Ping
+          if (this.stage === 3 && !this.isFiring) {
+            this.activePointer = {
+              id: e.pointerId,
+              mode: 'showcase',
+              downX: pos.x,
+              downY: pos.y,
+              lastX: pos.x,
+              totalDrag: 0,
+            };
+          }
+        }
+
+        onPointerMove(e) {
+          const pt = this.activePointer;
+          if (!pt || pt.id !== e.pointerId) return;
+          e.preventDefault();
+          const pos = this.getCssPos(e);
+
+          if (pt.mode === 'sculpt') {
+            const dx = pos.x - pt.lastX;
+            const dy = pos.y - pt.lastY;
+            pt.lastX = pos.x;
+            pt.lastY = pos.y;
+
+            const moveDist = Math.hypot(dx, dy);
+            if (moveDist < 0.2) return;
+
+            const m = this.getPotScreenMetrics();
+            if (pos.x - m.centerScreenX > 16) pt.sideSign = 1;
+            else if (m.centerScreenX - pos.x > 16) pt.sideSign = -1;
+
+            const vNorm = clamp((m.yBaseScreen - pos.y) / Math.max(48, m.spanY), 0.0, 1.0);
+
+            const upDelta = -dy;
+            const absDx = Math.abs(dx);
+            const absDy = Math.abs(dy);
+            const vertRatio = absDy / (absDx + absDy + 0.0001);
+
+            let heightGain = 1.0;
+            if (vNorm < 0.4 && vertRatio < 0.55) {
+              heightGain = lerp(0.55, 1.0, smoothstep(0.18, 0.55, vertRatio));
+            }
+            const dH = (upDelta / m.pxPerWorldY) * heightGain;
+            const horizGain = vertRatio > 0.85 ? 0.25 : 1.0;
+            const dR = ((dx * pt.sideSign) / m.pxPerWorldX) * horizGain;
+
+            this.potMesh.sculptAt(vNorm, dR, dH, this.sculptTool);
+            this.updateDimensionPill();
+
+            if (Math.abs(this.wheelVel) > 0.4 && moveDist > 1.8 && Math.random() < (this.sculptTool === 'sponge' ? 0.52 : 0.28)) {
+              this.spawnWetSlipDroplet(vNorm, pt.sideSign);
+            }
+
+            this.frictionEnergy = clamp(this.frictionEnergy * 0.65 + (moveDist / 16) * 0.65, 0, 1);
+            this.frictionMode = this.sculptTool;
+
+            if (this.sculptTool === 'rib' && moveDist > 4.5 && performance.now() - this.lastVibAt > 110) {
+              this.lastVibAt = performance.now();
+              try { navigator.vibrate?.(5); } catch {}
+            }
+            return;
+          }
+
+          if (pt.mode === 'rotate') {
+            this.wheelAngle += (pos.x - pt.lastX) * 0.014;
+            pt.lastX = pos.x;
+            return;
+          }
+
+          if (pt.mode === 'dip') {
+            const hit = this.raycastPotSurface(pos.x, pos.y);
+            if (!hit) return;
+            if (Math.abs(hit.v - pt.downV) > 0.04) {
+              pt.dragged = true;
+              this.paintCtx.putImageData(pt.basePaint, 0, 0);
+              this.fxCtx.putImageData(pt.baseFx, 0, 0);
+              const fromTop = pt.downV < 0.5;
+              this.applyFullOrDipGlaze(fromTop, hit.v);
+            }
+            return;
+          }
+
+          if (pt.mode === 'paint') {
+            const hit = this.raycastPotSurface(pos.x, pos.y);
+            if (!hit) return;
+            const rPx = BRUSH_SIZES[this.brushSizeIdx].px;
+            this.paintStrokeBetween(pt.lastU, pt.lastV, hit.u, hit.v, rPx);
+            pt.lastU = hit.u;
+            pt.lastV = hit.v;
+            pt.holdV = hit.v;
+            this.frictionEnergy = 0.80;
+            this.frictionMode = 'brush';
+            return;
+          }
+
+          if (pt.mode === 'showcase') {
+            const dx = pos.x - pt.lastX;
+            pt.totalDrag += Math.abs(dx) + Math.abs(pos.y - pt.downY) * 0.1;
+            this.wheelAngle += dx * 0.013;
+            this.showcaseSpinVel = clamp(dx * 0.14, -4.5, 4.5);
+            pt.lastX = pos.x;
+          }
+        }
+
+        onPointerUp(e) {
+          const pt = this.activePointer;
+          if (!pt || pt.id !== e.pointerId) return;
+
+          if (pt.mode === 'sculpt') {
+            this.ui.dimPill.classList.remove('is-active-pull');
+          }
+
+          if (pt.mode === 'dip') {
+            if (!pt.dragged) {
+              this.applyFullOrDipGlaze(true, 1.0);
+              this.showToast(`🌊 '${GLAZES[this.glazeKey].name}' 전체 유약 시유 완료!`);
+            } else {
+              this.showToast(`🌊 '${GLAZES[this.glazeKey].name}' 투톤 담금 유약 완료!`);
+            }
+            this.audio.playGlazeDip();
+          }
+
+          if (pt.mode === 'showcase' && pt.totalDrag < 14) {
+            const pos = this.getCssPos(e);
+            if (this.raycastPotSurface(pos.x, pos.y)) {
+              this.triggerPotPing();
+            }
+          }
+
+          this.activePointer = null;
+          document.body.classList.remove('is-working');
+        }
+
+        /* =====================================================================
+           14. SIMULATION STEP (Portrait-Aware Framing, Wheel, Kiln & Particles)
+           ===================================================================== */
+        step(dt, timeSec) {
+          const cam = CAMERAS[this.camIdx];
+          const aspect = Math.max(0.2, this.cssW / Math.max(this.cssH, 1));
+          const isPortrait = aspect < 0.85;
+          const portraitPull = isPortrait ? clamp(0.85 / Math.max(aspect, 0.44), 1.0, 1.56) : 1.0;
+
+          // On portrait phones, lower target Y slightly so pot centers nicely above the bottom dock!
+          const targetY = isPortrait ? (cam.target[1] - 0.16) : cam.target[1];
+          const targetEye = [
+            cam.eye[0] * portraitPull,
+            cam.eye[1] * portraitPull,
+            cam.eye[2] * portraitPull,
+          ];
+          const targetCenter = [cam.target[0], targetY, cam.target[2]];
+
+          const camEase = 1.0 - Math.exp(-dt * 6.5);
+          for (let i = 0; i < 3; i++) {
+            this.camEye[i] += (targetEye[i] - this.camEye[i]) * camEase;
+            this.camTarget[i] += (targetCenter[i] - this.camTarget[i]) * camEase;
+          }
+          this.camFov += (cam.fov - this.camFov) * camEase;
+
+          // Wheel Speed
+          let targetWheelVel = 0;
+          if (this.stage === 1) {
+            targetWheelVel = WHEEL_SPEEDS[this.wheelSpeedIdx].radPerSec;
+          } else if (this.stage === 2) {
+            targetWheelVel = this.paintSpinning ? 2.45 : 0.0;
+          } else if (this.stage === 3) {
+            if (this.isFiring) {
+              targetWheelVel = 0.55;
+            } else if (!this.activePointer) {
+              this.showcaseSpinVel += (0.42 - this.showcaseSpinVel) * Math.min(1, dt * 1.8);
+              targetWheelVel = this.showcaseSpinVel;
+            }
+          }
+          this.wheelVel += (targetWheelVel - this.wheelVel) * Math.min(1, dt * 7.5);
+          this.wheelAngle += this.wheelVel * dt;
+
+          // Continuous Band Painting on spinning wheel
+          if (this.stage === 2 && this.paintSpinning && this.activePointer && this.activePointer.mode === 'paint') {
+            const pt = this.activePointer;
+            const prevU = pt.lastU;
+            const nextU = (prevU + (this.wheelVel * dt) / (Math.PI * 2) + 1.0) % 1.0;
+            const rPx = BRUSH_SIZES[this.brushSizeIdx].px;
+            this.paintStrokeBetween(prevU, pt.holdV, nextU, pt.holdV, rPx);
+            pt.lastU = nextU;
+            this.frictionEnergy = 0.72;
+            this.frictionMode = 'brush';
+          }
+
+          // Smooth Clay Mesh Deformation
+          if (this.potMesh.step(dt) && this.stage === 1) {
+            this.updateDimensionPill();
+          }
+
+          const heightNorm = clamp((this.potMesh.height - MIN_HEIGHT) / (MAX_HEIGHT - MIN_HEIGHT), 0, 1);
+          this.audio.updateWheelHum(this.stage === 1 || (this.stage === 2 && this.paintSpinning) ? this.wheelVel : 0);
+          this.frictionEnergy *= Math.exp(-dt * 11.0);
+          this.audio.updateTactileFriction(this.frictionEnergy, this.frictionMode, heightNorm);
+
+          // Wet Slip Droplets
+          for (let i = 0; i < this.slipCount; i++) {
+            const p = this.slips[i];
+            if (p.life <= 0) continue;
+            p.vy -= 4.8 * dt;
+            p.x += p.vx * dt;
+            p.y += p.vy * dt;
+            p.z += p.vz * dt;
+            p.life -= dt * 1.85;
+            if (p.y < -0.25) p.life = 0;
+          }
+
+          // Stage 3 3.5-Second Kiln Firing Sequence
+          if (this.isFiring) {
+            this.firingTime += dt;
+            const u = clamp(this.firingTime / this.firingDuration, 0, 1);
+
+            let tempC = 25;
+            let phaseText = '가마 예열 중';
+            if (u < 0.22) {
+              const p = u / 0.22;
+              this.kilnDim = p;
+              this.kilnHeat = p * 0.28;
+              tempC = lerp(25, 450, p);
+              phaseText = '가마 예열 중';
+            } else if (u < 0.56) {
+              const p = (u - 0.22) / 0.34;
+              this.kilnDim = 1.0;
+              this.kilnHeat = lerp(0.28, 1.0, p);
+              this.firedMix = clamp((p - 0.25) / 0.75, 0, 1);
+              tempC = lerp(450, 1250, p);
+              phaseText = tempC < 920 ? '850°C 초벌' : '1,250°C 본벌 소성!';
+            } else if (u < 0.72) {
+              this.kilnDim = 1.0;
+              this.kilnHeat = 1.0;
+              this.firedMix = 1.0;
+              tempC = 1250;
+              phaseText = '1,250°C 본벌 소성!';
+            } else {
+              const p = (u - 0.72) / 0.28;
+              const ease = p * p * (3 - 2 * p);
+              this.kilnDim = 1.0 - ease;
+              this.kilnHeat = 1.0 - ease;
+              this.firedMix = 1.0;
+              tempC = lerp(1250, 28, ease);
+              phaseText = '냉각 · 완성';
+            }
+
+            this.ui.kilnTempVal.textContent = `${Math.round(tempC).toLocaleString()}°C`;
+            this.ui.kilnPhaseTag.textContent = phaseText;
+            this.ui.kilnBarFill.style.width = `${Math.round(clamp((tempC - 25) / 1225, 0, 1) * 100)}%`;
+            this.audio.updateKilnFire(this.kilnHeat, dt);
+
+            for (let i = 0; i < this.emberCount; i++) {
+              const e = this.embers[i];
+              e.x += (e.vx + Math.sin(timeSec * 3.5 + e.phase) * 0.24) * dt;
+              e.y += e.vy * dt;
+              e.z += (e.vz + Math.cos(timeSec * 3.2 + e.phase) * 0.24) * dt;
+              e.life -= dt * 0.55;
+              if (e.life <= 0 || e.y > 3.5) this.resetEmber(e, false);
+            }
+
+            if (u >= 1.0) {
+              this.isFiring = false;
+              this.kilnHeat = 0;
+              this.kilnDim = 0;
+              this.firedMix = 1.0;
+              this.audio.updateKilnFire(0, dt);
+              this.audio.playKilnCompleteChime();
+              this.ui.kilnGauge.classList.remove('is-visible');
+              document.documentElement.setAttribute('data-mood', this.lightingMood);
+              this.syncStageUI();
+              this.showToast('✨ 1,250°C 본벌 완성! 도자기를 톡 두드려 소리를 들어보세요');
+            }
+          } else {
+            this.audio.updateKilnFire(0, dt);
+          }
+
+          this.pingShimmer = this.pingShimmer > 0.004 ? Math.max(0, this.pingShimmer - dt * 1.45) : 0;
+
+          M4.perspective(this.projMat, (this.camFov * Math.PI) / 180, aspect, 0.1, 45.0);
+          M4.lookAt(this.viewMat, this.camEye, this.camTarget, [0, 1, 0]);
+          M4.multiply(this.vpMat, this.projMat, this.viewMat);
+          M4.invert(this.invVpMat, this.vpMat);
+        }
+
+        /* =====================================================================
+           15. WEBGL1 3D RENDER PASS (STRICT STATE RESET BEFORE gl.clear!)
+           ===================================================================== */
+        renderFrame() {
+          const gl = this.gl;
+          if (!gl || gl.isContextLost()) return;
+
+          // CRITICAL FIX #4: Reset GL state BEFORE gl.clear EVERY SINGLE FRAME!
+          gl.depthMask(true);
+          gl.enable(gl.DEPTH_TEST);
+          gl.depthFunc(gl.LEQUAL);
+          gl.disable(gl.BLEND);
+          gl.disable(gl.CULL_FACE);
+
+          const galleryF = (!this.isFiring && this.stage === 3 && this.lightingMood === 'gallery') ? 1.0 : 0.0;
+          const bgR = lerp(lerp(0.93, 0.06, galleryF), 0.11, this.kilnDim);
+          const bgG = lerp(lerp(0.90, 0.065, galleryF), 0.045, this.kilnDim);
+          const bgB = lerp(lerp(0.86, 0.085, galleryF), 0.02, this.kilnDim);
+          gl.clearColor(bgR, bgG, bgB, 1.0);
+          gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+
+          const clay = CLAY_BODIES[this.clayKey];
+          const potMaxR = this.potMesh.getMaxRadius();
+
+          // --- 1) RENDER WHEEL HEAD, SPLASH PAN & TABLE (Attribs 0, 1, 2) ---
+          gl.useProgram(this.stageProg);
+          this.setActiveAttribCount(3);
+          gl.uniformMatrix4fv(this.stLoc.uVP, false, this.vpMat);
+          gl.uniform3fv(this.stLoc.uEyePos, this.camEye);
+          gl.uniform1f(this.stLoc.uPotBaseR, this.potMesh.r[0]);
+          gl.uniform1f(this.stLoc.uPotMaxR, potMaxR);
+          gl.uniform1f(this.stLoc.uKilnDim, this.kilnDim);
+          gl.uniform1f(this.stLoc.uGalleryMode, galleryF);
+          gl.uniform3fv(this.stLoc.uClaySlipCol, clay.wet);
+
+          const drawStageMesh = (mesh, rotY) => {
+            M4.composeTRS(this.tmpM, 0, 0, 0, 0, rotY, 0, 1, 1, 1);
+            gl.uniformMatrix4fv(this.stLoc.uModel, false, this.tmpM);
+            gl.bindBuffer(gl.ARRAY_BUFFER, mesh.vbo);
+            gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 32, 0);
+            gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 32, 12);
+            gl.vertexAttribPointer(2, 2, gl.FLOAT, false, 32, 24);
+            gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, mesh.ibo);
+            gl.drawElements(gl.TRIANGLES, mesh.count, gl.UNSIGNED_SHORT, 0);
+          };
+
+          drawStageMesh(this.basinMesh, 0.0);
+          drawStageMesh(this.wheelMesh, this.wheelAngle);
+
+          // --- 2) SYNC 512x512 POT TEXTURES & RENDER 3D POTTERY VESSEL (Attribs 0, 1, 2, 3) ---
+          if (this.paintDirty) {
+            this.paintDirty = false;
+            gl.activeTexture(gl.TEXTURE0);
+            gl.bindTexture(gl.TEXTURE_2D, this.glazeTex);
+            gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, gl.RGBA, gl.UNSIGNED_BYTE, this.paintCanvas);
+
+            gl.activeTexture(gl.TEXTURE1);
+            gl.bindTexture(gl.TEXTURE_2D, this.fxTex);
+            gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, gl.RGBA, gl.UNSIGNED_BYTE, this.fxCanvas);
+          }
+
+          gl.useProgram(this.potProg);
+          this.setActiveAttribCount(4);
+
+          M4.composeTRS(this.tmpM, 0, 0.002, 0, 0, this.wheelAngle, 0, 1, 1, 1);
+          gl.uniformMatrix4fv(this.pLoc.uModel, false, this.tmpM);
+          gl.uniformMatrix4fv(this.pLoc.uVP, false, this.vpMat);
+          gl.uniform3fv(this.pLoc.uEyePos, this.camEye);
+
+          gl.activeTexture(gl.TEXTURE0);
+          gl.bindTexture(gl.TEXTURE_2D, this.glazeTex);
+          gl.uniform1i(this.pLoc.uGlazeTex, 0);
+
+          gl.activeTexture(gl.TEXTURE1);
+          gl.bindTexture(gl.TEXTURE_2D, this.fxTex);
+          gl.uniform1i(this.pLoc.uFxTex, 1);
+
+          let avgWet = 0;
+          if (this.stage === 1) {
+            for (let i = 0; i < this.potMesh.N; i++) avgWet += this.potMesh.wetness[i];
+            avgWet /= this.potMesh.N;
+          }
+
+          gl.uniform3fv(this.pLoc.uClayWetCol, clay.wet);
+          gl.uniform3fv(this.pLoc.uClayFiredCol, clay.fired);
+          gl.uniform1f(this.pLoc.uClaySpeckle, clay.speckle);
+          gl.uniform1f(this.pLoc.uPotHeight, this.potMesh.height);
+          gl.uniform1f(this.pLoc.uWetSlip, avgWet);
+          gl.uniform1f(this.pLoc.uFiredMix, this.firedMix);
+          gl.uniform1f(this.pLoc.uKilnHeat, this.kilnHeat);
+          gl.uniform1f(this.pLoc.uGalleryMode, galleryF);
+          gl.uniform1f(this.pLoc.uPingShimmer, this.pingShimmer);
+
+          const pStride = 44; // 11 floats * 4 bytes
+          gl.bindBuffer(gl.ARRAY_BUFFER, this.potMesh.vbo);
+          gl.vertexAttribPointer(0, 3, gl.FLOAT, false, pStride, 0);  // aPos
+          gl.vertexAttribPointer(1, 3, gl.FLOAT, false, pStride, 12); // aNorm
+          gl.vertexAttribPointer(2, 2, gl.FLOAT, false, pStride, 24); // aUV
+          gl.vertexAttribPointer(3, 3, gl.FLOAT, false, pStride, 32); // aMeta
+          gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, this.potMesh.ibo);
+          gl.drawElements(gl.TRIANGLES, this.potMesh.indexCount, gl.UNSIGNED_SHORT, 0);
+
+          // --- 3) RENDER 3D PARTICLES (Attribs 0, 1, 2) ---
+          let activePartCount = 0;
+          let additiveBlend = false;
+
+          if (this.kilnDim > 0.02) {
+            additiveBlend = true;
+            for (let i = 0; i < this.emberCount; i++) {
+              const e = this.embers[i];
+              const o = activePartCount * 8;
+              this.particleBufData[o]     = e.x;
+              this.particleBufData[o + 1] = e.y;
+              this.particleBufData[o + 2] = e.z;
+              this.particleBufData[o + 3] = 1.0;
+              this.particleBufData[o + 4] = 0.44;
+              this.particleBufData[o + 5] = 0.08;
+              this.particleBufData[o + 6] = e.size;
+              this.particleBufData[o + 7] = clamp(e.life, 0, 1) * this.kilnDim;
+              activePartCount++;
+            }
+          } else if (this.stage === 1) {
+            for (let i = 0; i < this.slipCount; i++) {
+              const p = this.slips[i];
+              if (p.life <= 0.02) continue;
+              const o = activePartCount * 8;
+              this.particleBufData[o]     = p.x;
+              this.particleBufData[o + 1] = p.y;
+              this.particleBufData[o + 2] = p.z;
+              this.particleBufData[o + 3] = p.r;
+              this.particleBufData[o + 4] = p.g;
+              this.particleBufData[o + 5] = p.b;
+              this.particleBufData[o + 6] = p.size;
+              this.particleBufData[o + 7] = clamp(p.life, 0, 1) * 0.72;
+              activePartCount++;
+            }
+          }
+
+          if (activePartCount > 0) {
+            gl.useProgram(this.particleProg);
+            this.setActiveAttribCount(3);
+            gl.enable(gl.BLEND);
+            gl.blendFunc(gl.SRC_ALPHA, additiveBlend ? gl.ONE : gl.ONE_MINUS_SRC_ALPHA);
+            gl.depthMask(false);
+
+            gl.uniformMatrix4fv(this.ptLoc.uVP, false, this.vpMat);
+            gl.uniform1f(this.ptLoc.uDpr, this.dpr);
+
+            gl.bindBuffer(gl.ARRAY_BUFFER, this.particleVbo);
+            gl.bufferSubData(gl.ARRAY_BUFFER, 0, this.particleBufData.subarray(0, activePartCount * 8));
+
+            const ptStride = 32; // aPos(3) + aColor(3) + aParams(2)
+            gl.vertexAttribPointer(0, 3, gl.FLOAT, false, ptStride, 0);
+            gl.vertexAttribPointer(1, 3, gl.FLOAT, false, ptStride, 12);
+            gl.vertexAttribPointer(2, 2, gl.FLOAT, false, ptStride, 24);
+
+            gl.drawArrays(gl.POINTS, 0, activePartCount);
+            gl.depthMask(true);
+            gl.disable(gl.BLEND);
+          }
+        }
+
+        /* =====================================================================
+           16. MAIN ANIMATION LOOP (Per-Frame Size Sync + Thermal FPS Guard)
+           ===================================================================== */
+        startLoop() {
+          this.lastTime = performance.now();
+          const tick = (now) => {
+            this.rafId = requestAnimationFrame(tick);
+
+            if (!this.syncCanvasDimensions()) return;
+
+            const rawDt = Math.max(0.001, (now - this.lastTime) * 0.001);
+            this.lastTime = now;
+            const dt = Math.min(rawDt, 0.045);
+
+            this.step(dt, now * 0.001);
+            this.renderFrame();
+
+            // Thermal FPS Guard (< 26 FPS for 2s -> lower DPR to 1.0)
+            this.fpsFrames++;
+            this.fpsAccum += rawDt;
+            if (this.fpsAccum >= 0.45) {
+              const fps = Math.round(this.fpsFrames / this.fpsAccum);
+              if (!this.perfGuarded && this.dpr > GUARD_DPR + 0.05) {
+                if (fps < 26) {
+                  this.lowFpsAccum += this.fpsAccum;
+                  if (this.lowFpsAccum >= 2.0) {
+                    this.perfGuarded = true;
+                    this.showToast('⚡ 부드러운 물레 회전을 위해 화면 배율을 1.0x로 조정했습니다');
+                  }
+                } else {
+                  this.lowFpsAccum = Math.max(0, this.lowFpsAccum - this.fpsAccum * 0.7);
+                }
+              }
+              this.fpsFrames = 0;
+              this.fpsAccum = 0;
+            }
+          };
+          this.rafId = requestAnimationFrame(tick);
+        }
+      }
+
+      window.addEventListener('load', () => {
+        new PotteryWheelStudio3D();
+      });
+    })();
+  </script>
+</body>
+</html>

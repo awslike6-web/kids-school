@@ -1,0 +1,3411 @@
+<!DOCTYPE html>
+<html lang="ko" data-ui-mode="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>포켓 칼림바 3D (Pocket Kalimba 3D)</title>
+  <style>
+    /* =========================================================================
+       1. ACOUSTIC STUDIO DESIGN TOKENS (Minimalist Frosted Glass HUD)
+          100% Standalone Vanilla CSS — Zero External Dependencies
+       ========================================================================= */
+    :root {
+      --font-sans: "Pretendard Variable", "Pretendard", "Noto Sans KR", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --radius-pill: 999px;
+      --radius-dock: 22px;
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    [data-ui-mode="light"] {
+      color-scheme: light;
+      --bg-fallback: #EFEAE1;
+      --glass-bg: rgba(252, 249, 243, 0.76);
+      --glass-bg-hover: rgba(255, 253, 249, 0.94);
+      --glass-border: rgba(255, 255, 255, 0.88);
+      --glass-ring: rgba(94, 76, 58, 0.14);
+      --glass-shadow: 0 12px 30px -10px rgba(56, 40, 24, 0.16), 0 2px 8px -2px rgba(56, 40, 24, 0.06);
+
+      --ink-main: #261E18;
+      --ink-sub: #66584C;
+      --ink-muted: #938477;
+
+      --pill-active-bg: #29201A;
+      --pill-active-ink: #FCF9F4;
+      --accent-solid: #C96A3B;
+      --accent-soft: rgba(201, 106, 59, 0.14);
+      --accent-ink: #9E481F;
+      --mint-soft: rgba(16, 152, 114, 0.15);
+      --mint-ink: #0C7859;
+      --chip-bg: rgba(38, 30, 24, 0.065);
+      --divider: rgba(94, 76, 58, 0.16);
+      --toast-bg: rgba(34, 26, 20, 0.92);
+      --toast-ink: #FCF9F4;
+    }
+
+    [data-ui-mode="dark"] {
+      color-scheme: dark;
+      --bg-fallback: #101116;
+      --glass-bg: rgba(22, 23, 30, 0.76);
+      --glass-bg-hover: rgba(34, 36, 48, 0.92);
+      --glass-border: rgba(255, 255, 255, 0.12);
+      --glass-ring: rgba(236, 198, 128, 0.10);
+      --glass-shadow: 0 16px 38px -12px rgba(0, 0, 0, 0.72), 0 2px 8px rgba(0, 0, 0, 0.44);
+
+      --ink-main: #F3EFE9;
+      --ink-sub: #ABA59D;
+      --ink-muted: #76716B;
+
+      --pill-active-bg: #E6C180;
+      --pill-active-ink: #171410;
+      --accent-solid: #E6C180;
+      --accent-soft: rgba(230, 193, 128, 0.18);
+      --accent-ink: #F5DCA8;
+      --mint-soft: rgba(52, 211, 153, 0.18);
+      --mint-ink: #6EE7B7;
+      --chip-bg: rgba(255, 255, 255, 0.08);
+      --divider: rgba(255, 255, 255, 0.14);
+      --toast-bg: rgba(243, 239, 233, 0.94);
+      --toast-ink: #161412;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
+      background-color: var(--bg-fallback);
+      font-family: var(--font-sans);
+      color: var(--ink-main);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      user-select: none;
+      -webkit-user-select: none;
+      overscroll-behavior: none;
+      transition: background-color 260ms ease, color 220ms ease;
+    }
+
+    button {
+      font-family: inherit;
+      color: inherit;
+      background: none;
+      border: none;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+
+    button:focus-visible {
+      outline: 2px solid var(--accent-solid);
+      outline-offset: 2px;
+    }
+
+    /* Full-Viewport WebGL1 3D Kalimba Canvas */
+    #kalimbaCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      display: block;
+      z-index: 1;
+      touch-action: none;
+      cursor: pointer;
+    }
+
+    /* =========================================================================
+       2. MINIMAL FLOATING STUDIO HUD
+       ========================================================================= */
+    .hud-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: max(10px, env(safe-area-inset-top)) 12px max(10px, env(safe-area-inset-bottom));
+    }
+
+    .glass-pill {
+      pointer-events: auto;
+      background: var(--glass-bg);
+      backdrop-filter: blur(18px) saturate(1.32);
+      -webkit-backdrop-filter: blur(18px) saturate(1.32);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-shadow), inset 0 0 0 1px var(--glass-ring);
+      border-radius: var(--radius-pill);
+      transition: background 170ms ease, border-color 170ms ease, transform 110ms ease, color 170ms ease;
+    }
+
+    /* Top Compact Bar */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .top-left,
+    .top-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .brand-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      height: 36px;
+      padding: 0 13px;
+    }
+
+    .brand-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent-solid);
+      box-shadow: 0 0 8px var(--accent-solid);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+    }
+
+    .fps-chip {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--ink-muted);
+      padding-left: 6px;
+      border-left: 1px solid var(--divider);
+      white-space: nowrap;
+    }
+
+    /* Body Finish Swatch Pills */
+    .finish-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 36px;
+      padding: 0 9px;
+    }
+
+    .finish-swatch {
+      width: 21px;
+      height: 21px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.86);
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.22);
+      transition: transform 150ms var(--ease-out), box-shadow 150ms ease;
+    }
+
+    .finish-swatch:hover {
+      transform: scale(1.1);
+    }
+
+    .finish-swatch.is-active {
+      transform: scale(1.18);
+      box-shadow: 0 0 0 2px var(--accent-solid), 0 3px 8px rgba(0, 0, 0, 0.26);
+    }
+
+    .action-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      height: 36px;
+      padding: 0 12px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink-main);
+      white-space: nowrap;
+    }
+
+    .action-btn:hover {
+      background: var(--glass-bg-hover);
+    }
+
+    .action-btn:active {
+      transform: scale(0.95);
+    }
+
+    .action-btn.is-active {
+      background: var(--pill-active-bg);
+      color: var(--pill-active-ink);
+      border-color: transparent;
+    }
+
+    /* =========================================================================
+       3. FLOATING NOTE READOUT, FOLLOW-ALONG PILL & GESTURE HINT
+       ========================================================================= */
+    .floating-status-host {
+      position: fixed;
+      top: max(54px, calc(env(safe-area-inset-top) + 46px));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 15;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      max-width: 92vw;
+    }
+
+    .readout-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .note-readout {
+      padding: 5px 14px;
+      border-radius: var(--radius-pill);
+      background: var(--glass-bg);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-shadow);
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--ink-main);
+      opacity: 0;
+      transform: translateY(-4px) scale(0.94);
+      transition: opacity 220ms ease, transform 220ms var(--ease-out);
+      white-space: nowrap;
+    }
+
+    .note-readout.is-shown {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    .guide-pill {
+      display: none;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: var(--radius-pill);
+      background: var(--glass-bg-hover);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--accent-solid);
+      box-shadow: var(--glass-shadow);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink-main);
+      white-space: nowrap;
+    }
+
+    .guide-pill.is-active {
+      display: inline-flex;
+    }
+
+    .guide-next-note {
+      font-family: var(--font-mono);
+      padding: 2px 8px;
+      border-radius: var(--radius-pill);
+      background: var(--accent-soft);
+      color: var(--accent-ink);
+      font-weight: 800;
+    }
+
+    .guide-dots {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .g-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--divider);
+      transition: background 180ms ease, transform 180ms ease;
+    }
+
+    .g-dot.is-done {
+      background: var(--mint-ink);
+    }
+
+    .g-dot.is-curr {
+      background: var(--accent-solid);
+      transform: scale(1.35);
+    }
+
+    .toast-item {
+      padding: 6px 14px;
+      border-radius: var(--radius-pill);
+      background: var(--toast-bg);
+      color: var(--toast-ink);
+      font-size: 12px;
+      font-weight: 600;
+      box-shadow: 0 10px 24px -8px rgba(0, 0, 0, 0.34);
+      opacity: 0;
+      transform: translateY(-6px);
+      transition: opacity 180ms ease, transform 200ms var(--ease-out);
+      white-space: nowrap;
+    }
+
+    .toast-item.is-shown {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* =========================================================================
+       4. BOTTOM COMPACT DOCK & GESTURE HINT
+       ========================================================================= */
+    .bottom-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      width: 100%;
+    }
+
+    .hint-pill {
+      pointer-events: none;
+      padding: 5px 13px;
+      border-radius: var(--radius-pill);
+      background: var(--glass-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-shadow);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--ink-sub);
+      text-align: center;
+      line-height: 1.4;
+      word-break: keep-all;
+      max-width: 94vw;
+      opacity: 1;
+      transform: translateY(0);
+      transition: opacity 480ms var(--ease-out), transform 480ms var(--ease-out);
+    }
+
+    .hint-pill.is-faded {
+      opacity: 0;
+      transform: translateY(6px);
+      visibility: hidden;
+    }
+
+    .bottom-dock {
+      pointer-events: auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 11px;
+      border-radius: var(--radius-dock);
+      background: var(--glass-bg);
+      backdrop-filter: blur(20px) saturate(1.38);
+      -webkit-backdrop-filter: blur(20px) saturate(1.38);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-shadow), inset 0 0 0 1px var(--glass-ring);
+      max-width: 100%;
+    }
+
+    .dock-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .dock-divider {
+      width: 100%;
+      height: 1px;
+      background: var(--divider);
+      opacity: 0.7;
+    }
+
+    .mode-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      height: 30px;
+      padding: 0 10px;
+      border-radius: var(--radius-pill);
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--ink-sub);
+      background: var(--chip-bg);
+      white-space: nowrap;
+      transition: background 150ms ease, color 150ms ease, transform 110ms ease, box-shadow 150ms ease;
+    }
+
+    .mode-btn:hover:not(.is-active) {
+      color: var(--ink-main);
+      background: var(--glass-bg-hover);
+    }
+
+    .mode-btn:active {
+      transform: scale(0.95);
+    }
+
+    .mode-btn.is-active {
+      background: var(--pill-active-bg);
+      color: var(--pill-active-ink);
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.20);
+    }
+
+    .mode-btn.is-healing.is-active {
+      background: var(--mint-ink);
+      color: #FFFFFF;
+    }
+
+    .tool-chip-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      height: 30px;
+      padding: 0 11px;
+      border-radius: var(--radius-pill);
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--ink-main);
+      background: var(--chip-bg);
+      border: 1px solid var(--glass-ring);
+      white-space: nowrap;
+      transition: background 150ms ease, color 150ms ease, border-color 150ms ease, transform 110ms ease;
+    }
+
+    .tool-chip-btn:hover {
+      background: var(--glass-bg-hover);
+    }
+
+    .tool-chip-btn:active {
+      transform: scale(0.95);
+    }
+
+    .tool-chip-btn.is-on {
+      background: var(--accent-soft);
+      color: var(--accent-ink);
+      border-color: var(--accent-solid);
+    }
+
+    .tool-chip-btn.is-muted {
+      color: var(--ink-muted);
+    }
+
+    .vert-sep {
+      width: 1px;
+      height: 18px;
+      background: var(--divider);
+      margin: 0 2px;
+    }
+
+    /* WebGL Unavailable Fallback Box */
+    .fallback-box {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background: var(--bg-fallback);
+    }
+
+    .fallback-box.is-shown {
+      display: flex;
+    }
+
+    .fallback-card {
+      max-width: 360px;
+      padding: 24px;
+      border-radius: 20px;
+      background: var(--glass-bg-hover);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-shadow);
+      text-align: center;
+      line-height: 1.6;
+    }
+
+    /* Mobile Portrait & Landscape Optimizations (Galaxy S22 / S23) */
+    @media (max-width: 680px) {
+      .hud-layer {
+        padding: max(8px, env(safe-area-inset-top)) 8px max(9px, env(safe-area-inset-bottom));
+      }
+      .brand-pill, .finish-group, .action-btn {
+        height: 32px;
+        padding: 0 9px;
+        font-size: 11px;
+      }
+      .finish-swatch {
+        width: 18px;
+        height: 18px;
+      }
+      .brand-title {
+        font-size: 11.5px;
+      }
+      .fps-chip {
+        display: none;
+      }
+      .bottom-dock {
+        padding: 6px 8px;
+        gap: 5px;
+        border-radius: 18px;
+      }
+      .mode-btn, .tool-chip-btn {
+        height: 27px;
+        padding: 0 8.5px;
+        font-size: 10.5px;
+      }
+      .vert-sep {
+        display: none;
+      }
+      .hint-pill {
+        font-size: 10px;
+        padding: 4px 10px;
+      }
+    }
+
+    @media (max-height: 460px) and (orientation: landscape) {
+      .hud-layer {
+        padding: 6px 10px;
+      }
+      .bottom-dock {
+        flex-direction: row;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        padding: 5px 9px;
+        border-radius: 999px;
+      }
+      .dock-divider, .hint-pill {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Full-Viewport Pure WebGL1 3D Kalimba Canvas -->
+  <canvas id="kalimbaCanvas" aria-label="포켓 칼림바 3D 어쿠스틱 엄지 피아노 캔버스"></canvas>
+
+  <!-- Floating Note Readout, Follow-Along Guide Pill & Toast Host -->
+  <div class="floating-status-host" aria-live="polite">
+    <div class="readout-row">
+      <div id="noteReadout" class="note-readout">C4 · 도</div>
+      <div id="guidePill" class="guide-pill">
+        <span id="guideTitle">작은 별</span>
+        <span id="guideNextNote" class="guide-next-note">1 · C4</span>
+        <div id="guideDots" class="guide-dots" aria-hidden="true"></div>
+      </div>
+    </div>
+    <div id="toastHost"></div>
+  </div>
+
+  <!-- Minimal Studio Overlay HUD -->
+  <div class="hud-layer">
+    <!-- Top Compact Bar -->
+    <header class="top-bar">
+      <div class="top-left">
+        <div class="glass-pill brand-pill">
+          <span class="brand-dot" aria-hidden="true"></span>
+          <h1 class="brand-title">포켓 칼림바 3D</h1>
+          <span id="fpsChip" class="fps-chip">60 FPS</span>
+        </div>
+
+        <!-- 4 Body Finish Swatch Pills -->
+        <div class="glass-pill finish-group" role="group" aria-label="바디 마감 선택">
+          <button type="button" class="finish-swatch is-active" data-finish="mahogany" aria-label="마호가니 우드" title="마호가니 우드" style="background: linear-gradient(135deg, #9E4D31 20%, #5B2314 100%);"></button>
+          <button type="button" class="finish-swatch" data-finish="acacia" aria-label="아카시아 크림" title="아카시아 크림" style="background: linear-gradient(135deg, #EFE0C1 20%, #C69E68 100%);"></button>
+          <button type="button" class="finish-swatch" data-finish="crystal" aria-label="크리스탈 아크릴" title="크리스탈 아크릴" style="background: linear-gradient(135deg, #E8FAFF 10%, #B8E0FF 52%, #E8C8FF 100%);"></button>
+          <button type="button" class="finish-swatch" data-finish="walnut" aria-label="미드나잇 월넛" title="미드나잇 월넛" style="background: linear-gradient(135deg, #3A2C24 25%, #1A1412 68%, #D9B46A 100%);"></button>
+        </div>
+      </div>
+
+      <div class="top-right">
+        <button id="camBtn" type="button" class="glass-pill action-btn" title="카메라 시점 전환 (45° / 26° 로우 / 탑뷰)">
+          <span aria-hidden="true">📐</span>
+          <span id="camLabel">45° 스튜디오</span>
+        </button>
+
+        <button id="keysBtn" type="button" class="glass-pill action-btn" title="17키 정통 / 11키 빅엄지 전환">
+          <span aria-hidden="true">🎹</span>
+          <span id="keysLabel">17키 정통</span>
+        </button>
+
+        <button id="demoBtn" type="button" class="glass-pill action-btn" title="칼림바 힐링 자동 연주 재생/정지">
+          <span aria-hidden="true">🎵</span>
+          <span id="demoLabel">자동 연주</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Bottom Compact Dock & Gesture Hint -->
+    <footer class="bottom-wrap">
+      <div id="hintPill" class="hint-pill" role="status">
+        엄지로 건반을 아래로 살짝 당겼다 놓거나 쓱 훑어보세요 · 중앙 구멍을 문지르면 와우 공명!
+      </div>
+
+      <nav class="bottom-dock" aria-label="사운드 모드, 따라 튕기기, 공간감 설정">
+        <!-- Row 1: 4 Sound / Scale Modes -->
+        <div class="dock-row" role="group" aria-label="사운드 및 음계 모드">
+          <button type="button" class="mode-btn is-active" data-mode="acoustic">🪵 어쿠스틱</button>
+          <button type="button" class="mode-btn" data-mode="crystal">💎 크리스탈</button>
+          <button type="button" class="mode-btn" data-mode="dream">🌙 드림 로파이</button>
+          <button type="button" class="mode-btn is-healing" data-mode="healing">✨ 5음계 힐링</button>
+        </div>
+
+        <div class="dock-divider" aria-hidden="true"></div>
+
+        <!-- Row 2: Errorless Follow-Along, Reverb & Sound Mute -->
+        <div class="dock-row">
+          <button id="melodyBtn" type="button" class="tool-chip-btn" title="에러리스 불빛 따라 튕기기 멜로디 선택">
+            <span aria-hidden="true">✨</span>
+            <span id="melodyLabel">따라 튕기기: 끄기</span>
+          </button>
+
+          <span class="vert-sep" aria-hidden="true"></span>
+
+          <button id="reverbBtn" type="button" class="tool-chip-btn is-on" aria-pressed="true" title="어쿠스틱 홀 잔향 강도 조절">
+            <span aria-hidden="true">🌌</span>
+            <span id="reverbLabel">잔향 보통</span>
+          </button>
+
+          <button id="muteBtn" type="button" class="tool-chip-btn" aria-pressed="true" title="오디오 음소거 전환">
+            <span id="muteIcon" aria-hidden="true">🔊</span>
+            <span id="muteLabel">소리 켜짐</span>
+          </button>
+        </div>
+      </nav>
+    </footer>
+  </div>
+
+  <!-- WebGL1 Unavailable Graceful Fallback -->
+  <div id="fallbackBox" class="fallback-box" role="alert">
+    <div class="fallback-card">
+      <h2 style="font-size:17px;margin-bottom:8px;">WebGL 3D를 초기화할 수 없습니다</h2>
+      <p style="font-size:13px;color:var(--ink-sub);">현재 브라우저에서 WebGL1 하드웨어 가속을 사용할 수 없습니다. 최신 모바일 브라우저나 PC 크롬·사파리에서 열어주세요.</p>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      /* =======================================================================
+         1. HARDWARE CONSTANTS, TUNINGS, FINISHES, CAMERAS & MELODIES
+         ======================================================================= */
+      const MAX_DPR = 1.75;   // Galaxy S22 / S23 thermal safety cap
+      const GUARD_DPR = 1.0;  // Automatic FPS guard DPR fallback
+
+      // Physical Geometry in Kalimba Local Space (Y=0 is wood top surface, +Z is bottom tip)
+      const SADDLE_Z = -1.16;       // Lower bridge saddle rod where tines clamp & bend
+      const TINE_CLAMP_Y = 0.205;   // Resting height of tine bottom face over saddle
+      const SOUND_HOLE_Z = 0.86;    // Central acoustic sound hole center Z
+      const SOUND_HOLE_R = 0.64;    // Sound hole radius
+
+      // Standard 17-Key C-Major Alternating V-Shaped Layout (Left to Right)
+      // D6, B5, G5, E5, C5, A4, F4, D4, [C4 center], E4, G4, B4, D5, F5, A5, C6, E6
+      const C_MAJOR_17_MIDI = [
+        86, 83, 79, 76, 72, 69, 65, 62,
+        60, // Index 8 = Center C4 (Longest tine!)
+        64, 67, 71, 74, 77, 81, 84, 88,
+      ];
+
+      // Lush C-Major Pentatonic Healing Tuning (G, A, C, D, E alternating V-shape)
+      // Every random sweep or thumb jam yields zero dissonance & pure warm harmony!
+      const PENTATONIC_17_MIDI = [
+        93, 88, 84, 79, 74, 69, 64, 60,
+        55, // Index 8 = Warm Low G3 root (or 60..91) -> let's use pure C4 center!
+        57, 62, 67, 72, 76, 81, 86, 91,
+      ];
+      // Let's keep C4 (60) proudly at the center tine for intuitive root grounding:
+      // Center 8: C4(60), R9: D4(62), L7: E4(64), R10: G4(67), L6: A4(69),
+      // R11: C5(72), L5: D5(74), R12: E5(76), L4: G5(79), R13: A5(81),
+      // L3: C6(84), R14: D6(86), L2: E6(88), R15: G6(91), L1: A5(81), R16: G5(79), L0: E6(88)
+      // Better yet: strictly symmetric ascending C-major pentatonic from C4(60) center up to G6(91) with warm octave A3/G3?
+      // Let's use pure ascending C-major pentatonic from C4(60) center outward:
+      // 0:E6(88) 1:D6(86) 2:C6(84) 3:A5(81) 4:G5(79) 5:E5(76) 6:D5(74) 7:E4(64) 8:C4(60) 9:D4(62) 10:G4(67) 11:A4(69) 12:C5(72) 13:D5(74) 14:E5(76) 15:G5(79) 16:A5(81)
+      // Wait: alternating V-shape means step 0=center, 1=R, 2=L, 3=R, 4=L...
+      const HEALING_PENTA_17_MIDI = [
+        91, 86, 81, 76, 72, 67, 62, 57, // Left side (A3..G6? No, let's check ascending order)
+        55, // G3
+        60, 64, 69, 74, 79, 84, 88, 93,
+      ];
+      // Verify: sorted = [55(G3), 57(A3), 60(C4), 62(D4), 64(E4), 67(G4), 69(A4), 72(C5), 74(D5), 76(E5), 79(G5), 81(A5), 84(C6), 86(D6), 88(E6), 91(G6), 93(A6)]
+      // Wait! Check alternating V order:
+      // dist 0 (idx 8): 55(G3) -> warm resonant bass center
+      // dist 1: idx 7=60(C4), idx 9=57(A3) -> even better: idx 8=60(C4), idx 9=62(D4), idx 7=64(E4)...
+      // Let's build the exact clean alternating array from 17 ascending pure C-major pentatonic notes [55..93]:
+      const PENTA_ASC = [55, 57, 60, 62, 64, 67, 69, 72, 74, 76, 79, 81, 84, 86, 88, 91, 93];
+      const PENTA_17_V = new Array(17);
+      PENTA_17_V[8] = PENTA_ASC[0]; // G3 center
+      for (let k = 1; k <= 8; k++) {
+        PENTA_17_V[8 + k] = PENTA_ASC[2 * k - 1];
+        PENTA_17_V[8 - k] = PENTA_ASC[2 * k];
+      }
+      // Check PENTA_17_V:
+      // Left 0..7: 93(A6), 88(E6), 84(C6), 79(G5), 74(D5), 69(A4), 64(E4), 60(C4)
+      // Center 8:  55(G3)
+      // Right 9..16: 57(A3), 62(D4), 67(G4), 72(C5), 76(E5), 81(A5), 86(D6), 91(G6)
+      // Every single note is a pure C-major pentatonic note (C, D, E, G, A), strictly V-shaped in length & pitch!
+
+      const NOTE_MAP = {
+        0:  { letter: 'C', num: '1', kr: '도' },
+        2:  { letter: 'D', num: '2', kr: '레' },
+        4:  { letter: 'E', num: '3', kr: '미' },
+        5:  { letter: 'F', num: '4', kr: '파' },
+        7:  { letter: 'G', num: '5', kr: '솔' },
+        9:  { letter: 'A', num: '6', kr: '라' },
+        11: { letter: 'B', num: '7', kr: '시' },
+      };
+
+      function getNoteInfo(midi) {
+        const pc = ((midi % 12) + 12) % 12;
+        const oct = Math.floor(midi / 12) - 1;
+        const base = NOTE_MAP[pc] || { letter: 'C', num: '1', kr: '도' };
+        const dots = Math.max(0, oct - 4); // C4..B4 -> 0 dots, C5..B5 -> 1 dot, C6+ -> 2 dots
+        const lowDot = oct < 4;            // G3, A3 -> lower dot
+        return {
+          midi,
+          letter: base.letter,
+          num: base.num,
+          kr: base.kr,
+          oct,
+          dots,
+          lowDot,
+          fullName: `${base.letter}${oct}`,
+          readout: `${base.letter}${oct} · ${base.kr}`,
+        };
+      }
+
+      // Desktop Keyboard Bindings mapped symmetrically left-to-right across tines
+      const DESKTOP_KEYS_17 = ['q', 'a', 'w', 's', 'e', 'd', 'r', 'f', 't', 'g', 'y', 'h', 'u', 'j', 'i', 'k', 'o'];
+      const DESKTOP_KEYS_11 = ['a', 's', 'd', 'f', 'g', 'h', 'j', 'k', 'l', ';', "'"];
+      // Also allow top row Q-P for 11-key seamlessly
+      const DESKTOP_KEYS_11_ALT = ['q', 'w', 'e', 'r', 't', 'y', 'u', 'i', 'o', 'p', '['];
+
+      // 4 Boutique Body Finishes
+      const FINISHES = {
+        mahogany: {
+          id: 0,
+          name: '마호가니 우드',
+          uiMode: 'light',
+          deskBg:   [0.92, 0.89, 0.84],
+          deskMat:  [0.86, 0.82, 0.76],
+          woodA:    [0.54, 0.23, 0.14], // Rich warm mahogany light grain
+          woodB:    [0.31, 0.11, 0.06], // Deep mahogany dark grain
+          hardware: [0.84, 0.86, 0.90], // Brushed chrome
+          rosette:  [0.88, 0.75, 0.56], // Warm maple rosette inlay
+          glowCol:  [1.00, 0.72, 0.42],
+          stripHex: ['#E8A87C', '#8EC5B6', '#F2C97D'],
+          crystal:  0.0,
+        },
+        acacia: {
+          id: 1,
+          name: '아카시아 크림',
+          uiMode: 'light',
+          deskBg:   [0.94, 0.92, 0.88],
+          deskMat:  [0.88, 0.85, 0.80],
+          woodA:    [0.88, 0.77, 0.59], // Warm honey pale acacia
+          woodB:    [0.68, 0.53, 0.34], // Golden grain streaks
+          hardware: [0.88, 0.89, 0.92], // Satin silver
+          rosette:  [0.50, 0.34, 0.20], // Walnut rosette inlay
+          glowCol:  [0.98, 0.76, 0.40],
+          stripHex: ['#9AD2CB', '#F4B6C2', '#F7D794'],
+          crystal:  0.0,
+        },
+        crystal: {
+          id: 2,
+          name: '크리스탈 아크릴',
+          uiMode: 'light',
+          deskBg:   [0.93, 0.95, 0.98],
+          deskMat:  [0.87, 0.90, 0.95],
+          woodA:    [0.80, 0.91, 0.98], // Iridescent crystal tint
+          woodB:    [0.88, 0.80, 0.98], // Soft lavender internal refraction
+          hardware: [0.92, 0.95, 0.99], // Mirror chrome
+          rosette:  [0.96, 0.98, 1.00], // Frosted etched crystal ring
+          glowCol:  [0.42, 0.88, 1.00],
+          stripHex: ['#8CE2FF', '#C4A8FF', '#8FF2D4'],
+          crystal:  1.0,
+        },
+        walnut: {
+          id: 3,
+          name: '미드나잇 월넛',
+          uiMode: 'dark',
+          deskBg:   [0.06, 0.07, 0.09],
+          deskMat:  [0.10, 0.11, 0.14],
+          woodA:    [0.24, 0.17, 0.13], // Deep dark walnut
+          woodB:    [0.11, 0.08, 0.06], // Rich espresso grain
+          hardware: [0.85, 0.72, 0.46], // Brushed champagne gold!
+          rosette:  [0.86, 0.73, 0.46], // Gold inlay ring
+          glowCol:  [0.96, 0.76, 0.42],
+          stripHex: ['#D9B46A', '#6EC4A8', '#D98A7C'],
+          crystal:  0.0,
+        },
+      };
+
+      // 3 Switchable Camera Angles
+      const CAMERAS = [
+        { key: 'studio45', label: '45° 스튜디오', eye: [0.00, 5.25, 5.30], target: [0.0, 0.06, 0.12], fov: 39 },
+        { key: 'low26',    label: '26° 로우 앵글', eye: [0.85, 2.55, 5.85], target: [0.0, 0.22, 0.02], fov: 37 },
+        { key: 'topView',  label: '탑뷰',          eye: [0.00, 7.60, 1.65], target: [0.0, 0.00, 0.10], fov: 38 },
+      ];
+
+      // 4 Sound / Scale Modes
+      const SOUND_MODES = {
+        acoustic: { name: '어쿠스틱',   pentatonic: false, defaultReverb: 0.34 },
+        crystal:  { name: '크리스탈',   pentatonic: false, defaultReverb: 0.50 },
+        dream:    { name: '드림 로파이', pentatonic: false, defaultReverb: 0.78 },
+        healing:  { name: '5음계 힐링', pentatonic: true,  defaultReverb: 0.58 },
+      };
+
+      // Errorless Follow-Along Melodies (stored by MIDI note so they map to exact tines!)
+      const MELODIES = [
+        { key: 'off', name: '끄기', notes: [] },
+        {
+          key: 'twinkle',
+          name: '작은 별',
+          notes: [60, 60, 67, 67, 69, 69, 67, 65, 65, 64, 64, 62, 62, 60],
+        },
+        {
+          key: 'butterfly',
+          name: '나비야',
+          notes: [67, 64, 64, 65, 62, 62, 60, 62, 64, 65, 67, 67, 67],
+        },
+        {
+          key: 'spirited',
+          name: '언제나 몇 번이라도',
+          notes: [72, 74, 76, 72, 79, 76, 74, 79, 74, 72, 69, 71, 72, 74, 72],
+        },
+        {
+          key: 'canon',
+          name: '캐논',
+          notes: [76, 74, 72, 71, 69, 67, 69, 71, 72, 76, 67, 71, 69, 72, 67, 72],
+        },
+      ];
+
+      // Soothing 8.5s Auto-Play Demo Sequence (MIDI notes + timing in seconds)
+      const AUTO_DEMO_SEQ = [
+        { t: 0.10, midi: 60, vel: 0.76 }, { t: 0.34, midi: 64, vel: 0.70 }, { t: 0.58, midi: 67, vel: 0.74 }, { t: 0.82, midi: 72, vel: 0.82 },
+        { t: 1.18, midi: 76, vel: 0.84 }, { t: 1.54, midi: 74, vel: 0.72 }, { t: 1.88, midi: 72, vel: 0.76 },
+        { t: 2.26, midi: 67, vel: 0.78 }, { t: 2.50, midi: 71, vel: 0.70 }, { t: 2.74, midi: 74, vel: 0.75 }, { t: 3.00, midi: 79, vel: 0.82 },
+        { t: 3.38, midi: 76, vel: 0.74 }, { t: 3.74, midi: 74, vel: 0.70 },
+        { t: 4.12, midi: 69, vel: 0.78 }, { t: 4.36, midi: 72, vel: 0.72 }, { t: 4.60, midi: 76, vel: 0.76 }, { t: 4.86, midi: 81, vel: 0.82 },
+        { t: 5.24, midi: 79, vel: 0.76 }, { t: 5.58, midi: 76, vel: 0.72 }, { t: 5.92, midi: 74, vel: 0.70 },
+        { t: 6.26, midi: 65, vel: 0.76 }, { t: 6.50, midi: 69, vel: 0.72 }, { t: 6.74, midi: 72, vel: 0.78 }, { t: 7.00, midi: 76, vel: 0.80 },
+        { t: 7.34, midi: 74, vel: 0.74 },
+        // Final lush Cmaj9 rolling glissando chord
+        { t: 7.72, midi: 60, vel: 0.82 }, { t: 7.80, midi: 64, vel: 0.78 }, { t: 7.88, midi: 67, vel: 0.80 },
+        { t: 7.96, midi: 71, vel: 0.76 }, { t: 8.04, midi: 74, vel: 0.78 }, { t: 8.12, midi: 76, vel: 0.84 },
+      ];
+
+      /* =======================================================================
+         2. 3D VECTOR & COLUMN-MAJOR MATRIX MATH (Pure Vanilla JS)
+         ======================================================================= */
+      const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+      const lerp = (a, b, t) => a + (b - a) * t;
+
+      const V3 = {
+        sub: (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]],
+        dot: (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2],
+        cross: (a, b) => [
+          a[1] * b[2] - a[2] * b[1],
+          a[2] * b[0] - a[0] * b[2],
+          a[0] * b[1] - a[1] * b[0],
+        ],
+        norm: (a) => {
+          const l = Math.hypot(a[0], a[1], a[2]) || 1e-6;
+          return [a[0] / l, a[1] / l, a[2] / l];
+        },
+      };
+
+      const M4 = {
+        create: () => new Float32Array([1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1]),
+
+        perspective(out, fovyRad, aspect, near, far) {
+          const f = 1.0 / Math.tan(fovyRad * 0.5);
+          const nf = 1.0 / (near - far);
+          out.fill(0);
+          out[0] = f / Math.max(aspect, 0.01);
+          out[5] = f;
+          out[10] = (far + near) * nf;
+          out[11] = -1;
+          out[14] = 2 * far * near * nf;
+          return out;
+        },
+
+        lookAt(out, eye, center, up) {
+          const z = V3.norm(V3.sub(eye, center));
+          const x = V3.norm(V3.cross(up, z));
+          const y = V3.cross(z, x);
+          out[0] = x[0]; out[1] = y[0]; out[2] = z[0]; out[3] = 0;
+          out[4] = x[1]; out[5] = y[1]; out[6] = z[1]; out[7] = 0;
+          out[8] = x[2]; out[9] = y[2]; out[10] = z[2]; out[11] = 0;
+          out[12] = -V3.dot(x, eye);
+          out[13] = -V3.dot(y, eye);
+          out[14] = -V3.dot(z, eye);
+          out[15] = 1;
+          return out;
+        },
+
+        multiply(out, a, b) {
+          for (let c = 0; c < 4; c++) {
+            const c4 = c * 4;
+            const b0 = b[c4], b1 = b[c4 + 1], b2 = b[c4 + 2], b3 = b[c4 + 3];
+            out[c4]     = a[0] * b0 + a[4] * b1 + a[8]  * b2 + a[12] * b3;
+            out[c4 + 1] = a[1] * b0 + a[5] * b1 + a[9]  * b2 + a[13] * b3;
+            out[c4 + 2] = a[2] * b0 + a[6] * b1 + a[10] * b2 + a[14] * b3;
+            out[c4 + 3] = a[3] * b0 + a[7] * b1 + a[11] * b2 + a[15] * b3;
+          }
+          return out;
+        },
+
+        composeTRS(out, tx, ty, tz, rx, ry, rz, sx, sy, sz) {
+          const cx = Math.cos(rx), sxr = Math.sin(rx);
+          const cy = Math.cos(ry), syr = Math.sin(ry);
+          const cz = Math.cos(rz), szr = Math.sin(rz);
+
+          const r00 = cy * cz + syr * sxr * szr;
+          const r10 = cx * szr;
+          const r20 = -syr * cz + cy * sxr * szr;
+
+          const r01 = -cy * szr + syr * sxr * cz;
+          const r11 = cx * cz;
+          const r21 = syr * szr + cy * sxr * cz;
+
+          const r02 = syr * cx;
+          const r12 = -sxr;
+          const r22 = cy * cx;
+
+          out[0] = r00 * sx; out[1] = r10 * sx; out[2] = r20 * sx; out[3] = 0;
+          out[4] = r01 * sy; out[5] = r11 * sy; out[6] = r21 * sy; out[7] = 0;
+          out[8] = r02 * sz; out[9] = r12 * sz; out[10] = r22 * sz; out[11] = 0;
+          out[12] = tx;      out[13] = ty;      out[14] = tz;      out[15] = 1;
+          return out;
+        },
+
+        invert(out, m) {
+          const a00 = m[0], a01 = m[1], a02 = m[2], a03 = m[3];
+          const a10 = m[4], a11 = m[5], a12 = m[6], a13 = m[7];
+          const a20 = m[8], a21 = m[9], a22 = m[10], a23 = m[11];
+          const a30 = m[12], a31 = m[13], a32 = m[14], a33 = m[15];
+
+          const b00 = a00 * a11 - a01 * a10;
+          const b01 = a00 * a12 - a02 * a10;
+          const b02 = a00 * a13 - a03 * a10;
+          const b03 = a01 * a12 - a02 * a11;
+          const b04 = a01 * a13 - a03 * a11;
+          const b05 = a02 * a13 - a03 * a12;
+          const b06 = a20 * a31 - a21 * a30;
+          const b07 = a20 * a32 - a22 * a30;
+          const b08 = a20 * a33 - a23 * a30;
+          const b09 = a21 * a32 - a22 * a31;
+          const b10 = a21 * a33 - a23 * a31;
+          const b11 = a22 * a33 - a23 * a32;
+
+          let det = b00 * b11 - b01 * b10 + b02 * b09 + b03 * b08 - b04 * b07 + b05 * b06;
+          if (!det) return null;
+          det = 1.0 / det;
+
+          out[0]  = (a11 * b11 - a12 * b10 + a13 * b09) * det;
+          out[1]  = (a02 * b10 - a01 * b11 - a03 * b09) * det;
+          out[2]  = (a31 * b05 - a32 * b04 + a33 * b03) * det;
+          out[3]  = (a22 * b04 - a21 * b05 - a23 * b03) * det;
+          out[4]  = (a12 * b08 - a10 * b11 - a13 * b07) * det;
+          out[5]  = (a00 * b11 - a02 * b08 + a03 * b07) * det;
+          out[6]  = (a32 * b02 - a30 * b05 - a33 * b01) * det;
+          out[7]  = (a20 * b05 - a22 * b02 + a23 * b01) * det;
+          out[8]  = (a10 * b10 - a11 * b08 + a13 * b06) * det;
+          out[9]  = (a01 * b08 - a00 * b10 - a03 * b06) * det;
+          out[10] = (a30 * b04 - a31 * b02 + a33 * b00) * det;
+          out[11] = (a21 * b02 - a20 * b04 - a23 * b00) * det;
+          out[12] = (a11 * b07 - a10 * b09 - a12 * b06) * det;
+          out[13] = (a00 * b09 - a01 * b07 + a02 * b06) * det;
+          out[14] = (a31 * b01 - a30 * b03 - a32 * b00) * det;
+          out[15] = (a20 * b03 - a21 * b01 + a22 * b00) * det;
+          return out;
+        },
+
+        transformVec4(m, x, y, z, w) {
+          return [
+            m[0] * x + m[4] * y + m[8]  * z + m[12] * w,
+            m[1] * x + m[5] * y + m[9]  * z + m[13] * w,
+            m[2] * x + m[6] * y + m[10] * z + m[14] * w,
+            m[3] * x + m[7] * y + m[11] * z + m[15] * w,
+          ];
+        },
+      };
+
+      /* =======================================================================
+         3. BOUTIQUE PROCEDURAL WEB AUDIO KALIMBA SYNTHESIZER
+            - Authentic cantilever bar partials (1.0x, ~2.76x, ~5.40x)
+            - Thumbnail pluck click impulse + wooden box EQ resonance bump
+            - StereoPannerNode matching physical left-to-right tine position
+            - Real-time Sound Hole "Wah-Wah" BiquadFilterNode bus
+            - Algorithmic Stereo Hall ConvolverNode Reverb + Limiter
+         ======================================================================= */
+      class KalimbaAudioEngine {
+        constructor() {
+          this.ctx = null;
+          this.enabled = true;
+          this.soundMode = 'acoustic'; // 'acoustic' | 'crystal' | 'dream' | 'healing'
+          this.reverbLevel = 1;        // 0=약하게, 1=보통, 2=깊게
+
+          this.wahFilter = null;
+          this.boxBodyEQ = null;
+          this.dryGain = null;
+          this.wetGain = null;
+          this.noiseBuf = null;
+          this.wahTargetFreq = 7200;
+          this.wahTargetQ = 0.8;
+        }
+
+        ensureContext() {
+          if (!this.enabled) return null;
+          if (!this.ctx) {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (!AC) return null;
+            try {
+              this.ctx = new AC({ latencyHint: 'interactive' });
+              this.buildGraph();
+            } catch {
+              try {
+                this.ctx = new AC();
+                this.buildGraph();
+              } catch {
+                return null;
+              }
+            }
+          }
+          if (this.ctx && this.ctx.state === 'suspended') {
+            this.ctx.resume().catch(() => {});
+          }
+          return this.ctx;
+        }
+
+        buildGraph() {
+          const ctx = this.ctx;
+
+          // Short crisp noise buffer for thumbnail/metal initial attack click
+          const nLen = Math.floor(ctx.sampleRate * 0.25);
+          this.noiseBuf = ctx.createBuffer(1, nLen, ctx.sampleRate);
+          const nd = this.noiseBuf.getChannelData(0);
+          for (let i = 0; i < nLen; i++) nd[i] = Math.random() * 2 - 1;
+
+          // Sound Hole Wah-Wah Resonant Lowpass Bus (affects all ringing notes!)
+          this.wahFilter = ctx.createBiquadFilter();
+          this.wahFilter.type = 'lowpass';
+          this.wahFilter.frequency.value = 7200;
+          this.wahFilter.Q.value = 0.8;
+
+          // Warm Wooden Acoustic Box Resonance EQ Bump (~280 Hz)
+          this.boxBodyEQ = ctx.createBiquadFilter();
+          this.boxBodyEQ.type = 'peaking';
+          this.boxBodyEQ.frequency.value = 285;
+          this.boxBodyEQ.Q.value = 1.4;
+          this.boxBodyEQ.gain.value = 3.2;
+
+          // Algorithmic Stereo Hall Convolver Reverb (2.5s warm studio space)
+          const convolver = ctx.createConvolver();
+          convolver.buffer = this.createHallIR(ctx, 2.5);
+
+          const wetFilter = ctx.createBiquadFilter();
+          wetFilter.type = 'lowpass';
+          wetFilter.frequency.value = 4600;
+
+          this.dryGain = ctx.createGain();
+          this.wetGain = ctx.createGain();
+
+          // Gentle Master Limiter
+          const comp = ctx.createDynamicsCompressor();
+          comp.threshold.value = -9;
+          comp.knee.value = 18;
+          comp.ratio.value = 4.2;
+          comp.attack.value = 0.004;
+          comp.release.value = 0.14;
+
+          this.wahFilter.connect(this.boxBodyEQ);
+          this.boxBodyEQ.connect(this.dryGain);
+          this.dryGain.connect(comp);
+
+          this.boxBodyEQ.connect(convolver);
+          convolver.connect(wetFilter);
+          wetFilter.connect(this.wetGain);
+          this.wetGain.connect(comp);
+
+          comp.connect(ctx.destination);
+          this.updateMix();
+        }
+
+        createHallIR(ctx, durSec) {
+          const sr = ctx.sampleRate;
+          const len = Math.floor(sr * durSec);
+          const ir = ctx.createBuffer(2, len, sr);
+          for (let ch = 0; ch < 2; ch++) {
+            const d = ir.getChannelData(ch);
+            let lp = 0;
+            for (let i = 0; i < len; i++) {
+              const t = i / len;
+              const env = (i < sr * 0.012 ? i / (sr * 0.012) : 1.0) * Math.pow(1.0 - t, 3.0);
+              const w = Math.random() * 2 - 1;
+              lp += (0.24 - t * 0.15) * (w - lp);
+              d[i] = lp * env * 0.62;
+            }
+            const taps = ch === 0 ? [0.017, 0.036, 0.059] : [0.022, 0.044, 0.068];
+            taps.forEach((sec, idx) => {
+              const p = Math.floor(sec * sr);
+              if (p < len) d[p] += (0.26 - idx * 0.06) * (idx % 2 === 0 ? 1 : -1);
+            });
+          }
+          return ir;
+        }
+
+        updateMix() {
+          if (!this.ctx || !this.dryGain) return;
+          const now = this.ctx.currentTime;
+          const modeBase = SOUND_MODES[this.soundMode]?.defaultReverb ?? 0.36;
+          const revScale = this.reverbLevel === 0 ? 0.25 : this.reverbLevel === 1 ? 1.0 : 1.55;
+          const wet = clamp(modeBase * revScale, 0.08, 0.85);
+          this.dryGain.gain.setTargetAtTime(1.0 - wet * 0.24, now, 0.04);
+          this.wetGain.gain.setTargetAtTime(wet * 0.72, now, 0.04);
+
+          // Adjust body warmth EQ per sound mode
+          const boxGain = this.soundMode === 'crystal' ? 0.5 : this.soundMode === 'dream' ? 4.4 : 3.2;
+          this.boxBodyEQ.gain.setTargetAtTime(boxGain, now, 0.05);
+        }
+
+        /**
+         * Modulates the Sound Hole Wah-Wah resonant filter in real time!
+         * @param {number} coverAmount 0 (open) .. 1 (covered/rubbing)
+         * @param {number} rubWave optional LFO/motion offset (-1..1)
+         */
+        setWahModulation(coverAmount, rubWave = 0) {
+          if (!this.ctx || !this.wahFilter) return;
+          const now = this.ctx.currentTime;
+          const c = clamp(coverAmount, 0, 1);
+          if (c < 0.02) {
+            this.wahFilter.frequency.setTargetAtTime(7600, now, 0.05);
+            this.wahFilter.Q.setTargetAtTime(0.8, now, 0.05);
+          } else {
+            // Sweeps resonant cavity filter between ~480Hz (covered) and ~2100Hz (half-open rub)
+            const freq = clamp(1850 - c * 1150 + rubWave * 420, 420, 3200);
+            const q = 2.4 + c * 3.4;
+            this.wahFilter.frequency.setTargetAtTime(freq, now, 0.025);
+            this.wahFilter.Q.setTargetAtTime(q, now, 0.03);
+          }
+        }
+
+        midiToFreq(midi) {
+          return 440.0 * Math.pow(2, (midi - 69) / 12);
+        }
+
+        /**
+         * Plucks a single kalimba tine with authentic cantilever bar acoustics & stereo pan.
+         */
+        pluck(midi, velocity = 0.78, panVal = 0) {
+          try { navigator.vibrate?.(8); } catch {}
+          const ctx = this.ensureContext();
+          if (!ctx || !this.wahFilter) return;
+
+          const now = ctx.currentTime;
+          const freq = this.midiToFreq(midi);
+          const v = clamp(velocity, 0.22, 1.0);
+          const mode = this.soundMode;
+
+          // Stereo Panner matching tine's left-to-right position on the kalimba
+          let dest = this.wahFilter;
+          if (typeof ctx.createStereoPanner === 'function') {
+            const panner = ctx.createStereoPanner();
+            panner.pan.setValueAtTime(clamp(panVal, -0.78, 0.78), now);
+            panner.connect(this.wahFilter);
+            dest = panner;
+          }
+
+          // Pitch-dependent natural sustain (lower long tines sing longer than short high tines)
+          const pitchNorm = clamp((midi - 55) / 36, 0, 1);
+          const baseDecay = lerp(2.55, 1.18, pitchNorm) * (mode === 'dream' ? 1.25 : mode === 'crystal' ? 1.15 : 1.0);
+
+          // 1) Pure Singing Fundamental (Sine + subtle warm Triangle body)
+          const fund = ctx.createOscillator();
+          const fundGain = ctx.createGain();
+          fund.type = 'sine';
+          fund.frequency.setValueAtTime(freq * (1.0 + 0.0025 * v), now);
+          fund.frequency.exponentialRampToValueAtTime(freq, now + 0.024); // subtle initial pitch tension settle!
+
+          fundGain.gain.setValueAtTime(0.0001, now);
+          fundGain.gain.linearRampToValueAtTime(0.32 * v, now + (mode === 'dream' ? 0.011 : 0.0035));
+          fundGain.gain.exponentialRampToValueAtTime(0.11 * v, now + baseDecay * 0.34);
+          fundGain.gain.exponentialRampToValueAtTime(0.0004, now + baseDecay);
+
+          fund.connect(fundGain);
+          fundGain.connect(dest);
+          fund.start(now);
+          fund.stop(now + baseDecay + 0.06);
+
+          // Warm wooden body triangle layer (muted in crystal, soft in dream)
+          const tri = ctx.createOscillator();
+          const triLP = ctx.createBiquadFilter();
+          const triGain = ctx.createGain();
+          tri.type = 'triangle';
+          tri.frequency.setValueAtTime(freq, now);
+          triLP.type = 'lowpass';
+          triLP.frequency.value = mode === 'dream' ? freq * 1.9 : freq * 3.1;
+          const triAmp = mode === 'crystal' ? 0.04 : mode === 'dream' ? 0.11 : 0.085;
+          triGain.gain.setValueAtTime(0.0001, now);
+          triGain.gain.linearRampToValueAtTime(triAmp * v, now + 0.005);
+          triGain.gain.exponentialRampToValueAtTime(0.0004, now + baseDecay * 0.55);
+
+          tri.connect(triLP);
+          triLP.connect(triGain);
+          triGain.connect(dest);
+          tri.start(now);
+          tri.stop(now + baseDecay * 0.6 + 0.04);
+
+          // 2) Authentic Cantilever Bar Inharmonic Partials (~2.756x and ~5.404x fundamental)
+          const p2Amp = (mode === 'crystal' ? 0.13 : mode === 'dream' ? 0.035 : 0.082) * (0.45 + v * 0.75);
+          const p2Dec = mode === 'crystal' ? 0.55 : 0.24;
+          const p2 = ctx.createOscillator();
+          const p2Gain = ctx.createGain();
+          p2.type = 'sine';
+          p2.frequency.setValueAtTime(freq * 2.756, now);
+          p2Gain.gain.setValueAtTime(0.0001, now);
+          p2Gain.gain.linearRampToValueAtTime(p2Amp, now + 0.0022);
+          p2Gain.gain.exponentialRampToValueAtTime(0.0003, now + p2Dec);
+          p2.connect(p2Gain); p2Gain.connect(dest);
+          p2.start(now); p2.stop(now + p2Dec + 0.03);
+
+          const p3Freq = freq * 5.404;
+          if (p3Freq < 11500) {
+            const p3Amp = (mode === 'crystal' ? 0.065 : mode === 'dream' ? 0.012 : 0.032) * v;
+            const p3Dec = mode === 'crystal' ? 0.22 : 0.085;
+            const p3 = ctx.createOscillator();
+            const p3Gain = ctx.createGain();
+            p3.type = 'sine';
+            p3.frequency.setValueAtTime(p3Freq, now);
+            p3Gain.gain.setValueAtTime(0.0001, now);
+            p3Gain.gain.linearRampToValueAtTime(p3Amp, now + 0.0018);
+            p3Gain.gain.exponentialRampToValueAtTime(0.0003, now + p3Dec);
+            p3.connect(p3Gain); p3Gain.connect(dest);
+            p3.start(now); p3.stop(now + p3Dec + 0.02);
+          }
+
+          // Extra crystalline bell octave sparkle in Crystal or Healing mode
+          if (mode === 'crystal' || mode === 'healing') {
+            const bell = ctx.createOscillator();
+            const bellG = ctx.createGain();
+            bell.type = 'sine';
+            bell.frequency.setValueAtTime(freq * 2.0, now);
+            const bAmp = (mode === 'crystal' ? 0.085 : 0.042) * v;
+            bellG.gain.setValueAtTime(0.0001, now);
+            bellG.gain.linearRampToValueAtTime(bAmp, now + 0.004);
+            bellG.gain.exponentialRampToValueAtTime(0.0003, now + 0.72);
+            bell.connect(bellG); bellG.connect(dest);
+            bell.start(now); bell.stop(now + 0.76);
+          }
+
+          // 3) Crisp Thumbnail / Steel Initial Pluck Attack Impulse + Hollow Wooden Thump
+          if (this.noiseBuf) {
+            const src = ctx.createBufferSource();
+            src.buffer = this.noiseBuf;
+            const bp = ctx.createBiquadFilter();
+            bp.type = 'bandpass';
+            bp.frequency.setValueAtTime(mode === 'dream' ? 1400 : (2800 + pitchNorm * 2200), now);
+            bp.Q.value = mode === 'crystal' ? 4.2 : 2.5;
+            const ng = ctx.createGain();
+            const clickAmp = (mode === 'dream' ? 0.045 : 0.11) * (0.4 + v * 0.7);
+            ng.gain.setValueAtTime(0.0001, now);
+            ng.gain.linearRampToValueAtTime(clickAmp, now + 0.0015);
+            ng.gain.exponentialRampToValueAtTime(0.0003, now + 0.015);
+            src.connect(bp); bp.connect(ng); ng.connect(dest);
+            src.start(now, Math.random() * 0.15, 0.022);
+          }
+
+          // Subtle hollow wood resonator knock (authentic acoustic thump)
+          if (mode !== 'crystal') {
+            const knock = ctx.createOscillator();
+            const kG = ctx.createGain();
+            knock.type = 'sine';
+            knock.frequency.setValueAtTime(215 - pitchNorm * 35, now);
+            knock.frequency.exponentialRampToValueAtTime(92, now + 0.036);
+            kG.gain.setValueAtTime(0.0001, now);
+            kG.gain.linearRampToValueAtTime(0.068 * v, now + 0.003);
+            kG.gain.exponentialRampToValueAtTime(0.0003, now + 0.044);
+            knock.connect(kG); kG.connect(dest);
+            knock.start(now); knock.stop(now + 0.05);
+          }
+        }
+
+        playCompletionShimmer() {
+          try { navigator.vibrate?.([14, 24, 14, 24, 34]); } catch {}
+          const notes = [60, 64, 67, 72, 76, 79, 84];
+          notes.forEach((m, idx) => {
+            setTimeout(() => {
+              this.pluck(m, 0.72, (idx - 3) * 0.22);
+            }, idx * 72);
+          });
+        }
+      }
+
+      /* =======================================================================
+         4. HIGH-RES 2D CANVAS TEXTURE ATLAS FOR METAL TINE ENGRAVINGS
+            1024x1024 Atlas (17 vertical strip columns):
+            Engraved Jianpu number + octave dots + letter note + beginner color strips
+         ======================================================================= */
+      function buildTineAtlasCanvas(tines, finishSpec) {
+        const W = 1024;
+        const H = 512;
+        const c = document.createElement('canvas');
+        c.width = W;
+        c.height = H;
+        const ctx = c.getContext('2d');
+        ctx.clearRect(0, 0, W, H);
+
+        const count = tines.length;
+        const slotW = W / 17; // Always allocate 17 clean columns
+
+        tines.forEach((tine, idx) => {
+          const x0 = idx * slotW;
+          const cx = x0 + slotW * 0.5;
+          const info = tine.noteInfo;
+
+          // 1) Subtle Beginner Color-Coded Pastel Strip on every 3rd tine (like real kalimbas!)
+          if (tine.hasColorStrip) {
+            const stripCol = finishSpec.stripHex[tine.stripPaletteIdx % finishSpec.stripHex.length];
+            ctx.fillStyle = stripCol;
+            ctx.globalAlpha = 0.52;
+            ctx.fillRect(x0 + 3, H * 0.14, slotW - 6, H * 0.42);
+            ctx.globalAlpha = 1.0;
+          }
+
+          // 2) Crisp Laser-Engraved Markings near the lower third of the tine (just above curved tip)
+          const labelY = H * 0.72;
+          ctx.fillStyle = '#1C1B1E';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+
+          // Octave dots above Jianpu number
+          if (info.dots === 1) {
+            ctx.beginPath();
+            ctx.arc(cx, labelY - 40, 4.2, 0, Math.PI * 2);
+            ctx.fill();
+          } else if (info.dots >= 2) {
+            ctx.beginPath();
+            ctx.arc(cx, labelY - 48, 3.8, 0, Math.PI * 2);
+            ctx.arc(cx, labelY - 36, 3.8, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          // Jianpu Number (1..7)
+          ctx.font = '800 38px ui-monospace, SFMono-Regular, Menlo, sans-serif';
+          ctx.fillText(info.num, cx, labelY - 6);
+
+          // Low octave dot below Jianpu number (for G3/A3 in healing pentatonic)
+          if (info.lowDot) {
+            ctx.beginPath();
+            ctx.arc(cx, labelY + 18, 4.0, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          // Horizontal micro divider line
+          ctx.fillStyle = 'rgba(28, 27, 30, 0.45)';
+          ctx.fillRect(cx - 12, labelY + 28, 24, 2.5);
+
+          // Note Letter (C, D, E...)
+          ctx.fillStyle = '#1C1B1E';
+          ctx.font = '800 28px ui-monospace, SFMono-Regular, Menlo, sans-serif';
+          ctx.fillText(info.letter, cx, labelY + 52);
+        });
+
+        return c;
+      }
+
+      /* =======================================================================
+         5. PROCEDURAL 3D MESH BUILDERS (Pure WebGL1 VBO/IBO)
+            - Sculpted Ergonomic Trapezoidal Wooden Resonator Box
+            - Multi-Segment Cantilever Spring-Steel Tine (14 length segments + curved lip!)
+            - Bridge Backrest Bar, Z-Bracket, Saddle Rod, 5 Rounded Screws, Rosette Ring
+         ======================================================================= */
+      function computeSmoothNormals(pos, idx) {
+        const norm = new Float32Array(pos.length);
+        for (let i = 0; i < idx.length; i += 3) {
+          const i0 = idx[i] * 3, i1 = idx[i + 1] * 3, i2 = idx[i + 2] * 3;
+          const ux = pos[i1] - pos[i0], uy = pos[i1 + 1] - pos[i0 + 1], uz = pos[i1 + 2] - pos[i0 + 2];
+          const vx = pos[i2] - pos[i0], vy = pos[i2 + 1] - pos[i0 + 1], vz = pos[i2 + 2] - pos[i0 + 2];
+          const nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
+          norm[i0] += nx; norm[i0 + 1] += ny; norm[i0 + 2] += nz;
+          norm[i1] += nx; norm[i1 + 1] += ny; norm[i1 + 2] += nz;
+          norm[i2] += nx; norm[i2 + 1] += ny; norm[i2 + 2] += nz;
+        }
+        for (let i = 0; i < norm.length; i += 3) {
+          const l = Math.hypot(norm[i], norm[i + 1], norm[i + 2]) || 1e-6;
+          norm[i] /= l; norm[i + 1] /= l; norm[i + 2] /= l;
+        }
+        return norm;
+      }
+
+      /**
+       * Packs vertices: [px, py, pz, nx, ny, nz, u, v, isTop] = 9 floats (36 bytes)
+       */
+      function uploadSolidMesh(gl, pos, norm, uvs, isTopArr, idx) {
+        const count = pos.length / 3;
+        const data = new Float32Array(count * 9);
+        for (let i = 0; i < count; i++) {
+          const o = i * 9;
+          data[o]     = pos[i * 3];
+          data[o + 1] = pos[i * 3 + 1];
+          data[o + 2] = pos[i * 3 + 2];
+          data[o + 3] = norm[i * 3];
+          data[o + 4] = norm[i * 3 + 1];
+          data[o + 5] = norm[i * 3 + 2];
+          data[o + 6] = uvs[i * 2];
+          data[o + 7] = uvs[i * 2 + 1];
+          data[o + 8] = isTopArr[i];
+        }
+        const vbo = gl.createBuffer();
+        gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
+        gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
+
+        const ibo = gl.createBuffer();
+        gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ibo);
+        gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(idx), gl.STATIC_DRAW);
+        return { vbo, ibo, count: idx.length };
+      }
+
+      /**
+       * Samples an authentic ergonomic kalimba silhouette:
+       * Slightly narrower at top (-Z), wider & softer rounded palm curves at bottom (+Z).
+       */
+      function sampleKalimbaPerimeter(scaleXZ = 1.0, seg = 7) {
+        const hwTop = 2.04 * scaleXZ;
+        const hwBot = 2.34 * scaleXZ;
+        const hd = 2.48 * scaleXZ;
+        const rTop = 0.42 * scaleXZ;
+        const rBot = 0.56 * scaleXZ;
+
+        const pts = [];
+        const corners = [
+          { cx:  hwBot - rBot, cz:  hd - rBot, r: rBot, a0: 0,             a1: Math.PI * 0.5 },
+          { cx: -hwBot + rBot, cz:  hd - rBot, r: rBot, a0: Math.PI * 0.5, a1: Math.PI },
+          { cx: -hwTop + rTop, cz: -hd + rTop, r: rTop, a0: Math.PI,       a1: Math.PI * 1.5 },
+          { cx:  hwTop - rTop, cz: -hd + rTop, r: rTop, a0: Math.PI * 1.5, a1: Math.PI * 2.0 },
+        ];
+        for (let c = 0; c < 4; c++) {
+          const co = corners[c];
+          for (let s = 0; s < seg; s++) {
+            const a = lerp(co.a0, co.a1, s / seg);
+            pts.push([co.cx + Math.cos(a) * co.r, co.cz + Math.sin(a) * co.r]);
+          }
+        }
+        return pts;
+      }
+
+      /**
+       * Builds the 3D Beveled Kalimba Acoustic Resonator Box (top surface cleanly at y = 0.0).
+       */
+      function createKalimbaBoxMesh(gl) {
+        const H = 0.90;
+        const rings = [
+          { y: -H,        sc: 0.965 },
+          { y: -H + 0.08, sc: 1.000 },
+          { y: -0.075,    sc: 1.000 },
+          { y: -0.025,    sc: 0.985 },
+          { y:  0.000,    sc: 0.960 },
+        ];
+        const P = sampleKalimbaPerimeter(1.0, 7).length;
+        const pos = [], uvs = [], isTop = [], idx = [];
+
+        rings.forEach((rg) => {
+          const pts = sampleKalimbaPerimeter(rg.sc, 7);
+          for (let i = 0; i < P; i++) {
+            pos.push(pts[i][0], rg.y, pts[i][1]);
+            uvs.push(pts[i][0] / 4.8 + 0.5, pts[i][1] / 5.0 + 0.5);
+            isTop.push(rg.y >= -0.005 ? 1.0 : 0.0);
+          }
+        });
+
+        for (let r = 0; r < rings.length - 1; r++) {
+          const rA = r * P, rB = (r + 1) * P;
+          for (let i = 0; i < P; i++) {
+            const ni = (i + 1) % P;
+            idx.push(rA + i, rA + ni, rB + i, rB + i, rA + ni, rB + ni);
+          }
+        }
+
+        // Subdivided flat top soundboard cap (2 inner rings for crisp specular & shading)
+        const topBase = (rings.length - 1) * P;
+        const innerRingPts = sampleKalimbaPerimeter(0.55, 7);
+        const innerStart = pos.length / 3;
+        for (let i = 0; i < P; i++) {
+          pos.push(innerRingPts[i][0], 0.0, innerRingPts[i][1]);
+          uvs.push(innerRingPts[i][0] / 4.8 + 0.5, innerRingPts[i][1] / 5.0 + 0.5);
+          isTop.push(1.0);
+        }
+        for (let i = 0; i < P; i++) {
+          const ni = (i + 1) % P;
+          idx.push(topBase + i, topBase + ni, innerStart + i, innerStart + i, topBase + ni, innerStart + ni);
+        }
+
+        const topC = pos.length / 3;
+        pos.push(0, 0.0, 0); uvs.push(0.5, 0.5); isTop.push(1.0);
+        for (let i = 0; i < P; i++) idx.push(innerStart + i, innerStart + ((i + 1) % P), topC);
+
+        // Bottom cap
+        const botC = pos.length / 3;
+        pos.push(0, -H, 0); uvs.push(0.5, 0.5); isTop.push(0.0);
+        for (let i = 0; i < P; i++) idx.push((i + 1) % P, i, botC);
+
+        const norm = computeSmoothNormals(pos, idx);
+        return uploadSolidMesh(gl, pos, norm, uvs, isTop, idx);
+      }
+
+      /**
+       * Generic Beveled Box (for backrest bar & Z-bracket pressure bar).
+       */
+      function createBeveledBarMesh(gl, w, h, d, bevel = 0.02) {
+        const hw = w * 0.5, hd = d * 0.5;
+        const b = Math.min(bevel, h * 0.35, hw * 0.3, hd * 0.3);
+        const seg = 3;
+        const sampleRect = (rx, rz, cr) => {
+          const r = Math.min(cr, rx * 0.9, rz * 0.9);
+          const ix = rx - r, iz = rz - r;
+          const out = [];
+          const cs = [
+            [ ix,  iz, 0, Math.PI * 0.5],
+            [-ix,  iz, Math.PI * 0.5, Math.PI],
+            [-ix, -iz, Math.PI, Math.PI * 1.5],
+            [ ix, -iz, Math.PI * 1.5, Math.PI * 2],
+          ];
+          cs.forEach(([cx, cz, a0, a1]) => {
+            for (let s = 0; s < seg; s++) {
+              const a = lerp(a0, a1, s / seg);
+              out.push([cx + Math.cos(a) * r, cz + Math.sin(a) * r]);
+            }
+          });
+          return out;
+        };
+
+        const rings = [
+          { y: 0,     ins: b },
+          { y: b,     ins: 0 },
+          { y: h - b, ins: 0 },
+          { y: h,     ins: b },
+        ];
+        const P = seg * 4;
+        const pos = [], uvs = [], isTop = [], idx = [];
+        rings.forEach((rg) => {
+          const pts = sampleRect(hw - rg.ins, hd - rg.ins, 0.045);
+          for (let i = 0; i < P; i++) {
+            pos.push(pts[i][0], rg.y, pts[i][1]);
+            uvs.push(pts[i][0] / w + 0.5, pts[i][1] / d + 0.5);
+            isTop.push(rg.y >= h - 0.001 ? 1.0 : 0.0);
+          }
+        });
+        for (let r = 0; r < rings.length - 1; r++) {
+          const rA = r * P, rB = (r + 1) * P;
+          for (let i = 0; i < P; i++) {
+            const ni = (i + 1) % P;
+            idx.push(rA + i, rA + ni, rB + i, rB + i, rA + ni, rB + ni);
+          }
+        }
+        const topC = pos.length / 3;
+        pos.push(0, h, 0); uvs.push(0.5, 0.5); isTop.push(1.0);
+        const topR = (rings.length - 1) * P;
+        for (let i = 0; i < P; i++) idx.push(topR + i, topR + ((i + 1) % P), topC);
+
+        const norm = computeSmoothNormals(pos, idx);
+        return uploadSolidMesh(gl, pos, norm, uvs, isTop, idx);
+      }
+
+      /**
+       * Horizontal Metallic Bridge Saddle Rod along X axis.
+       */
+      function createHorizontalRodMesh(gl, length, radius, segs = 16) {
+        const hl = length * 0.5;
+        const pos = [], uvs = [], isTop = [], idx = [];
+        for (let side = 0; side < 2; side++) {
+          const x = side === 0 ? -hl : hl;
+          for (let i = 0; i < segs; i++) {
+            const a = (i / segs) * Math.PI * 2;
+            pos.push(x, Math.sin(a) * radius, Math.cos(a) * radius);
+            uvs.push(side, i / segs);
+            isTop.push(0.0);
+          }
+        }
+        for (let i = 0; i < segs; i++) {
+          const ni = (i + 1) % segs;
+          idx.push(i, segs + i, ni, ni, segs + i, segs + ni);
+        }
+        const norm = computeSmoothNormals(pos, idx);
+        return uploadSolidMesh(gl, pos, norm, uvs, isTop, idx);
+      }
+
+      /**
+       * Dome-Headed Chrome/Gold Bridge Screw Mesh.
+       */
+      function createScrewMesh(gl, radius = 0.055, height = 0.055) {
+        const stacks = 6, slices = 14;
+        const pos = [], uvs = [], isTop = [], idx = [];
+        for (let i = 0; i <= stacks; i++) {
+          const phi = (i / stacks) * (Math.PI * 0.5);
+          const r = radius * Math.sin(phi);
+          const y = height * Math.cos(phi);
+          for (let j = 0; j <= slices; j++) {
+            const th = (j / slices) * Math.PI * 2;
+            pos.push(Math.cos(th) * r, y, Math.sin(th) * r);
+            uvs.push(j / slices, i / stacks);
+            isTop.push(1.0);
+          }
+        }
+        const stride = slices + 1;
+        for (let i = 0; i < stacks; i++) {
+          for (let j = 0; j < slices; j++) {
+            const a = i * stride + j, b = a + stride;
+            idx.push(a, b, a + 1, b, b + 1, a + 1);
+          }
+        }
+        const norm = computeSmoothNormals(pos, idx);
+        return uploadSolidMesh(gl, pos, norm, uvs, isTop, idx);
+      }
+
+      /**
+       * Multi-Segment Cantilever Spring-Steel Tine Mesh (Normalized unit width=1, length=1):
+       *  - 3 rear anchor segments behind saddle (`t = -0.24 .. 0.0`, stationary clamped)
+       *  - 14 active vibrating cantilever segments (`t = 0.0 .. 1.0`, free tip with subtle curved lip!)
+       *  - Packs [px, py, pz, nx, ny, nz, u, v, bendT] = 9 floats/vert so GPU bends & vibrates
+       *    each tine effortlessly at 60fps with zero CPU mesh rebuild!
+       */
+      function createCantileverTineMesh(gl) {
+        const rearSegs = 3;
+        const frontSegs = 14;
+        const totalSegs = rearSegs + frontSegs;
+        const thick = 0.036;
+
+        // Cross-section around each Z slice: 6 vertices (rounded top edges + bottom)
+        const sec = [
+          { x: -0.50, y: 0.0,         nx: -1.0, ny:  0.0, u: 0.0 },
+          { x: -0.47, y: thick,       nx: -0.4, ny:  0.92, u: 0.05 },
+          { x:  0.00, y: thick * 1.06,nx:  0.0, ny:  1.0, u: 0.50 },
+          { x:  0.47, y: thick,       nx:  0.4, ny:  0.92, u: 0.95 },
+          { x:  0.50, y: 0.0,         nx:  1.0, ny:  0.0, u: 1.0 },
+          { x:  0.00, y: -0.002,      nx:  0.0, ny: -1.0, u: 0.5 },
+        ];
+        const S = sec.length;
+
+        const pos = [], norm = [], uvs = [], bendTArr = [], idx = [];
+
+        for (let s = 0; s <= totalSegs; s++) {
+          let zNorm;
+          if (s <= rearSegs) {
+            zNorm = lerp(-0.24, 0.0, s / rearSegs);
+          } else {
+            zNorm = (s - rearSegs) / frontSegs; // 0.0 (saddle clamp) .. 1.0 (free tip)
+          }
+
+          const bendT = Math.max(0.0, zNorm);
+          // Realistic subtle downward-curved thumb lip near the free tip (zNorm > 0.84)
+          let lipY = 0.0;
+          let widthScale = 1.0;
+          if (zNorm > 0.84) {
+            const lt = (zNorm - 0.84) / 0.16;
+            lipY = -0.052 * lt * lt; // graceful curved ergonomic tip lip!
+            widthScale = 1.0 - 0.18 * lt * lt; // softly rounded tip corners
+          }
+
+          for (let k = 0; k < S; k++) {
+            const p = sec[k];
+            pos.push(p.x * widthScale, p.y + lipY, zNorm);
+            // Tilt tip normal slightly forward for authentic glossy lip highlight
+            const tipNz = zNorm > 0.84 ? ((zNorm - 0.84) / 0.16) * 0.42 : 0.0;
+            const nLen = Math.hypot(p.nx, p.ny, tipNz) || 1;
+            norm.push(p.nx / nLen, p.ny / nLen, tipNz / nLen);
+            // Map top face UV cleanly to [0..1] along active cantilever portion
+            const isTopFace = (k >= 1 && k <= 3 && zNorm >= 0.0);
+            uvs.push(isTopFace ? p.u : -1.0, isTopFace ? zNorm : -1.0);
+            bendTArr.push(bendT);
+          }
+        }
+
+        for (let s = 0; s < totalSegs; s++) {
+          const rA = s * S;
+          const rB = (s + 1) * S;
+          for (let k = 0; k < S; k++) {
+            const nk = (k + 1) % S;
+            idx.push(rA + k, rB + k, rA + nk, rA + nk, rB + k, rB + nk);
+          }
+        }
+
+        // Front rounded tip cap
+        const tipBase = totalSegs * S;
+        const tipCenter = pos.length / 3;
+        pos.push(0, thick * 0.45 - 0.052, 1.015);
+        norm.push(0, 0.25, 0.96);
+        uvs.push(-1, -1);
+        bendTArr.push(1.0);
+        for (let k = 0; k < S; k++) {
+          idx.push(tipBase + k, tipCenter, tipBase + ((k + 1) % S));
+        }
+
+        // Pack into interleaved VBO (36 bytes/vert)
+        const count = pos.length / 3;
+        const data = new Float32Array(count * 9);
+        for (let i = 0; i < count; i++) {
+          const o = i * 9;
+          data[o]     = pos[i * 3];
+          data[o + 1] = pos[i * 3 + 1];
+          data[o + 2] = pos[i * 3 + 2];
+          data[o + 3] = norm[i * 3];
+          data[o + 4] = norm[i * 3 + 1];
+          data[o + 5] = norm[i * 3 + 2];
+          data[o + 6] = uvs[i * 2];
+          data[o + 7] = uvs[i * 2 + 1];
+          data[o + 8] = bendTArr[i];
+        }
+        const vbo = gl.createBuffer();
+        gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
+        gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
+
+        const ibo = gl.createBuffer();
+        gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ibo);
+        gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(idx), gl.STATIC_DRAW);
+        return { vbo, ibo, count: idx.length };
+      }
+
+      function createDeskQuad(gl, w, d) {
+        const hw = w * 0.5, hd = d * 0.5;
+        const pos = [-hw,0,-hd, hw,0,-hd, -hw,0,hd, hw,0,hd];
+        const norm = [0,1,0, 0,1,0, 0,1,0, 0,1,0];
+        const uvs = [0,0, 1,0, 0,1, 1,1];
+        const isTop = [1,1,1,1];
+        const idx = [0,2,1, 1,2,3];
+        return uploadSolidMesh(gl, pos, norm, uvs, isTop, idx);
+      }
+
+      /* =======================================================================
+         6. WEBGL1 GLSL ES 1.00 SHADERS
+            - Shader 1: Studio Desk Surface + Soft Kalimba Contact Shadow
+            - Shader 2: Wooden / Crystal Resonator Box + Sound Hole Parallax Cavity +
+                        Rosette Ring + Expanding Acoustic Ripple Waves + Hardware
+            - Shader 3: Cantilever Bending & Vibrating Spring-Steel Tines +
+                        Brushed Metallic Anisotropic Shimmer + Atlas Engravings + Tip Glow
+         ======================================================================= */
+      const COMMON_GLSL = `
+        vec3 aces(vec3 x) {
+          const float a = 2.51;
+          const float b = 0.03;
+          const float c = 2.43;
+          const float d = 0.59;
+          const float e = 0.14;
+          return clamp((x * (a * x + b)) / (x * (c * x + d) + e), 0.0, 1.0);
+        }
+        vec3 toLinear(vec3 c) { return pow(max(c, vec3(0.0)), vec3(2.2)); }
+        vec3 toSRGB(vec3 c)   { return pow(clamp(c, 0.0, 1.0), vec3(1.0 / 2.2)); }
+
+        float hash21(vec2 p) {
+          p = fract(p * vec2(127.1, 311.7));
+          p += dot(p, p + 34.12);
+          return fract(p.x * p.y);
+        }
+
+        float vnoise(vec2 p) {
+          vec2 i = floor(p);
+          vec2 f = fract(p);
+          vec2 u = f * f * (3.0 - 2.0 * f);
+          return mix(
+            mix(hash21(i), hash21(i + vec2(1.0, 0.0)), u.x),
+            mix(hash21(i + vec2(0.0, 1.0)), hash21(i + vec2(1.0, 1.0)), u.x),
+            u.y
+          );
+        }
+      `;
+
+      // --- SHADER 1: STUDIO DESK MAT + SOFT DROP SHADOW ---
+      const DESK_VERT = `
+        attribute vec3 a_pos;
+        uniform mat4 u_vp;
+        varying vec3 v_worldPos;
+        void main() {
+          v_worldPos = a_pos;
+          gl_Position = u_vp * vec4(a_pos, 1.0);
+        }
+      `;
+
+      const DESK_FRAG = `
+        #ifdef GL_FRAGMENT_PRECISION_HIGH
+          precision highp float;
+        #else
+          precision mediump float;
+        #endif
+
+        varying vec3 v_worldPos;
+        uniform vec3 u_deskBg;
+        uniform vec3 u_deskMat;
+        uniform vec3 u_glowColor;
+        uniform float u_glowPower;
+
+        ${COMMON_GLSL}
+
+        void main() {
+          vec2 p = v_worldPos.xz;
+          vec3 bgLin = toLinear(u_deskBg);
+          vec3 matLin = toLinear(u_deskMat);
+
+          // Studio desk mat footprint
+          vec2 q = abs(p - vec2(0.0, 0.08)) - vec2(3.8, 3.6);
+          float matD = length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - 0.65;
+          float inMat = 1.0 - smoothstep(-0.02, 0.06, matD);
+          float grain = (hash21(floor(p * 70.0)) - 0.5) * 0.018;
+
+          vec3 col = mix(bgLin, matLin + vec3(grain), inMat);
+          col *= (1.07 - smoothstep(1.0, 10.5, length(p)) * 0.42);
+
+          // Soft Kalimba Contact Drop Shadow on Desk
+          vec2 sp = abs(p - vec2(0.10, 0.06)) - vec2(1.88, 2.15);
+          float boxD = length(max(sp, 0.0)) + min(max(sp.x, sp.y), 0.0) - 0.35;
+          float tightAO = 1.0 - smoothstep(-0.10, 0.38, boxD);
+          float softDrop = 1.0 - smoothstep(-0.10, 1.45, boxD);
+          col *= (1.0 - clamp(tightAO * 0.56 + softDrop * 0.25, 0.0, 0.74));
+
+          // Soft warm acoustic halo around crystal/midnight kalimba
+          float halo = (1.0 - smoothstep(0.0, 1.6, boxD)) * smoothstep(-0.35, 0.35, boxD);
+          col += toLinear(u_glowColor) * halo * u_glowPower * 0.24;
+
+          gl_FragColor = vec4(toSRGB(aces(col)), 1.0);
+        }
+      `;
+
+      // --- SHADER 2: RESONATOR BOX (WOOD / CRYSTAL) + SOUND HOLE + HARDWARE ---
+      const BOX_VERT = `
+        attribute vec3 a_pos;
+        attribute vec3 a_norm;
+        attribute vec2 a_uv;
+        attribute float a_isTop;
+
+        uniform mat4 u_model;
+        uniform mat4 u_vp;
+
+        varying vec3 v_worldPos;
+        varying vec3 v_localPos;
+        varying vec3 v_worldNorm;
+        varying float v_isTop;
+
+        void main() {
+          vec4 wp = u_model * vec4(a_pos, 1.0);
+          v_worldPos = wp.xyz;
+          v_localPos = a_pos;
+          v_worldNorm = normalize((u_model * vec4(a_norm, 0.0)).xyz);
+          v_isTop = a_isTop;
+          gl_Position = u_vp * wp;
+        }
+      `;
+
+      const BOX_FRAG = `
+        #ifdef GL_FRAGMENT_PRECISION_HIGH
+          precision highp float;
+        #else
+          precision mediump float;
+        #endif
+
+        varying vec3 v_worldPos;
+        varying vec3 v_localPos;
+        varying vec3 v_worldNorm;
+        varying float v_isTop;
+
+        uniform vec3 u_eyePos;
+        uniform int u_partType;         // 0=Resonator Box, 1=Wooden Bar, 2=Metal Hardware
+        uniform vec3 u_woodA;
+        uniform vec3 u_woodB;
+        uniform vec3 u_hardwareCol;
+        uniform vec3 u_rosetteCol;
+        uniform vec3 u_glowCol;
+        uniform float u_isCrystal;      // 1.0 for Crystal Acrylic body
+        uniform float u_time;
+
+        // Sound hole ripple & wah-wah modulation uniforms
+        uniform vec4 u_ripples;         // up to 4 active expanding ring radii (<=0 inactive)
+        uniform float u_wahCover;       // 0..1 when user rubs/covers sound hole
+        uniform float u_resonance;      // overall ringing acoustic energy
+
+        ${COMMON_GLSL}
+
+        void main() {
+          vec3 N = normalize(v_worldNorm);
+          vec3 V = normalize(u_eyePos - v_worldPos);
+          vec3 L1 = normalize(vec3(-0.42, 0.85, 0.42));
+          vec3 L2 = normalize(vec3(0.74, 0.44, 0.30));
+          vec3 L3 = normalize(vec3(0.05, 0.52, -0.85));
+
+          vec3 baseLin = vec3(0.5);
+          float rough = 0.34;
+          float metal = 0.0;
+          vec3 extraEmissive = vec3(0.0);
+
+          if (u_partType == 2) {
+            // Brushed Chrome / Champagne Gold Hardware (Z-bracket, saddle rod, screws)
+            baseLin = toLinear(u_hardwareCol);
+            rough = 0.18;
+            metal = 0.84;
+          } else {
+            // Procedural Wood Grain OR Iridescent Crystal Acrylic
+            vec2 gp = v_localPos.xz;
+            float warp = vnoise(gp * vec2(2.6, 0.7) + 3.1) * 1.35 + vnoise(gp * vec2(7.5, 1.8)) * 0.32;
+            float grain = 0.5 + 0.5 * sin(gp.x * 13.5 + warp * 4.4);
+            float pores = vnoise(gp * vec2(48.0, 6.5));
+            vec3 woodLin = mix(toLinear(u_woodB), toLinear(u_woodA), grain * 0.72 + pores * 0.28);
+
+            if (u_isCrystal > 0.5 && u_partType == 0) {
+              // Translucent Iridescent Crystal Acrylic Body
+              float ndv = max(dot(N, V), 0.001);
+              float fres = pow(1.0 - ndv, 2.4);
+              vec3 irid = 0.5 + 0.5 * cos((1.0 - ndv) * 6.2 + v_localPos.x * 1.4 - v_localPos.z * 1.1 + vec3(0.0, 2.05, 4.10));
+              vec3 cBase = mix(toLinear(u_woodA), toLinear(u_woodB), 0.5 + 0.5 * sin(v_localPos.z * 1.2 + v_localPos.x));
+              baseLin = mix(cBase * 0.92, toLinear(irid), 0.24 + fres * 0.46);
+              // Subtle internal refracted acoustic luminescence when ringing
+              extraEmissive += toLinear(u_glowCol) * (0.08 + fres * 0.38) * (0.15 + u_resonance * 0.75);
+              rough = 0.12;
+              metal = 0.08;
+            } else {
+              baseLin = woodLin;
+              rough = 0.32;
+              metal = 0.04;
+            }
+
+            // Central Acoustic Sound Hole (공명구) + Decorative Rosette + Acoustic Ripples on Box Top
+            if (u_partType == 0 && v_isTop > 0.5) {
+              vec2 hc = vec2(0.0, 0.86);
+              vec2 dh = v_localPos.xz - hc;
+              float r = length(dh);
+              float holeR = 0.64;
+
+              // Concentric Decorative Rosette Inlay Ring around Sound Hole
+              float rosOuter = 1.0 - smoothstep(0.012, 0.024, abs(r - (holeR + 0.145)));
+              float rosInner = 1.0 - smoothstep(0.010, 0.020, abs(r - (holeR + 0.072)));
+              float ang = atan(dh.y, dh.x);
+              float motif = smoothstep(0.1, 0.9, sin(ang * 24.0)) *
+                            smoothstep(holeR + 0.08, holeR + 0.095, r) *
+                            (1.0 - smoothstep(holeR + 0.128, holeR + 0.140, r));
+              float rosMask = clamp(rosOuter + rosInner * 0.85 + motif * 0.55, 0.0, 1.0);
+              baseLin = mix(baseLin, toLinear(u_rosetteCol), rosMask * 0.82);
+
+              // Glowing Acoustic Sound Ripples expanding from sound hole!
+              float ripGlow = 0.0;
+              if (u_ripples.x > 0.01) ripGlow += exp(-pow((r - u_ripples.x) / 0.08, 2.0)) * max(0.0, 1.0 - u_ripples.x / 2.2);
+              if (u_ripples.y > 0.01) ripGlow += exp(-pow((r - u_ripples.y) / 0.08, 2.0)) * max(0.0, 1.0 - u_ripples.y / 2.2);
+              if (u_ripples.z > 0.01) ripGlow += exp(-pow((r - u_ripples.z) / 0.08, 2.0)) * max(0.0, 1.0 - u_ripples.z / 2.2);
+              if (u_ripples.w > 0.01) ripGlow += exp(-pow((r - u_ripples.w) / 0.08, 2.0)) * max(0.0, 1.0 - u_ripples.w / 2.2);
+              extraEmissive += toLinear(u_glowCol) * ripGlow * (u_isCrystal > 0.5 ? 0.85 : 0.58);
+
+              // Sound Hole Wah-Wah Active Pulse Ring
+              if (u_wahCover > 0.02) {
+                float wahRing = exp(-pow((r - (holeR + 0.04)) / 0.09, 2.0));
+                extraEmissive += toLinear(u_glowCol) * wahRing * u_wahCover * (0.75 + 0.25 * sin(u_time * 16.0));
+              }
+
+              // Deep Recessed Hollow Sound Hole Interior with Realistic View-Parallax Rim Wall!
+              if (r < holeR) {
+                // Parallax inner floor offset using view direction
+                vec2 innerWallD = dh + V.xz * 0.14;
+                float rInner = length(innerWallD);
+                float isRimWall = smoothstep(holeR - 0.10, holeR, rInner);
+
+                // Wood rim cut edge vs deep shadowed hollow soundbox interior
+                vec3 rimCol = mix(toLinear(u_woodB) * 0.55, toLinear(u_woodA) * 0.42, clamp(dot(normalize(dh), L1.xz) * 0.5 + 0.5, 0.0, 1.0));
+                vec3 hollowDark = u_isCrystal > 0.5 ? toLinear(u_woodA) * 0.22 : vec3(0.015, 0.011, 0.009);
+
+                // Soft inner acoustic glow pulsing inside the cavity when notes resonate
+                float centerGlow = exp(-r * r * 3.2) * (u_resonance * 0.22 + u_wahCover * 0.30);
+                vec3 cavityCol = mix(hollowDark, rimCol, isRimWall * 0.85);
+                cavityCol += toLinear(u_glowCol) * centerGlow;
+
+                float edgeAA = smoothstep(holeR, holeR - 0.024, r);
+                baseLin = mix(baseLin, cavityCol, edgeAA);
+                rough = mix(rough, 0.92, edgeAA);
+                // Suppress direct top specular inside hole
+                N = normalize(mix(N, vec3(0.0, -0.2, 0.0), edgeAA * 0.6));
+              }
+            }
+          }
+
+          // Studio 3-Point PBR-like Lighting
+          float ndl1 = clamp((dot(N, L1) + 0.26) / 1.26, 0.0, 1.0);
+          float ndl2 = clamp((dot(N, L2) + 0.30) / 1.30, 0.0, 1.0);
+          float hemi = 0.5 + 0.5 * N.y;
+
+          vec3 ambient = mix(vec3(0.22, 0.21, 0.22), vec3(0.52, 0.51, 0.50), hemi);
+          vec3 diff = ambient * 0.54 + vec3(0.96, 0.91, 0.85) * ndl1 * 0.80 + vec3(0.32, 0.38, 0.46) * ndl2 * 0.30;
+
+          vec3 H1 = normalize(L1 + V);
+          vec3 H2 = normalize(L2 + V);
+          vec3 H3 = normalize(L3 + V);
+          float ndv = max(dot(N, V), 0.001);
+          float fres = pow(1.0 - ndv, 3.4);
+
+          float specExp = mix(128.0, 18.0, rough * rough);
+          float specNorm = (specExp + 8.0) / 36.0;
+          float spec1 = pow(max(dot(N, H1), 0.0001), specExp) * specNorm * 0.34;
+          float spec2 = pow(max(dot(N, H2), 0.0001), max(12.0, specExp * 0.4)) * 0.14;
+          float rimSpec = pow(max(dot(N, H3), 0.0001), 24.0) * 0.26 * (0.3 + 0.7 * fres);
+
+          vec3 specTint = mix(vec3(1.0, 0.98, 0.95), baseLin * 1.48, metal);
+          float kD = 1.0 - clamp(metal * 0.65 + fres * 0.22, 0.0, 0.78);
+
+          vec3 col = baseLin * kD * diff;
+          col += specTint * (spec1 + spec2 + rimSpec) * (1.0 - rough * 0.55);
+          col += extraEmissive;
+
+          gl_FragColor = vec4(toSRGB(aces(col * 1.03)), 1.0);
+        }
+      `;
+
+      // --- SHADER 3: CANTILEVER SPRING-STEEL TINES (BENDING, VIBRATION & ANISOTROPIC SHIMMER) ---
+      const TINE_VERT = `
+        attribute vec3 a_pos;
+        attribute vec3 a_norm;
+        attribute vec2 a_uv;
+        attribute float a_bendT;
+
+        uniform mat4 u_model;
+        uniform mat4 u_vp;
+        uniform float u_bend;     // Quasi-static thumb downward bend (0 .. 0.36)
+        uniform float u_vib;      // Live high-frequency sinusoidal vibration offset
+        uniform float u_length;   // Physical length of this tine (for accurate slope normal!)
+
+        varying vec3 v_worldPos;
+        varying vec3 v_worldNorm;
+        varying vec2 v_uv;
+        varying float v_bendT;
+
+        void main() {
+          vec3 p = a_pos;
+          vec3 n = a_norm;
+
+          // Cantilever Beam Deflection: y(t) = (-bend + vib) * t^2  (clamped at saddle t=0!)
+          float t = a_bendT;
+          float defl = -u_bend + u_vib;
+          p.y += defl * t * t;
+
+          // Analytical cantilever slope dy/dz = 2 * defl * t / length -> rotates normal cleanly!
+          // Makes brushed steel specular shimmer realistically as the tine vibrates!
+          float slope = (2.0 * defl * t) / max(u_length, 0.5);
+          n = normalize(vec3(n.x, n.y, n.z - slope * n.y));
+
+          vec4 wp = u_model * vec4(p, 1.0);
+          v_worldPos = wp.xyz;
+          v_worldNorm = normalize((u_model * vec4(n, 0.0)).xyz);
+          v_uv = a_uv;
+          v_bendT = t;
+          gl_Position = u_vp * wp;
+        }
+      `;
+
+      const TINE_FRAG = `
+        #ifdef GL_FRAGMENT_PRECISION_HIGH
+          precision highp float;
+        #else
+          precision mediump float;
+        #endif
+
+        varying vec3 v_worldPos;
+        varying vec3 v_worldNorm;
+        varying vec2 v_uv;
+        varying float v_bendT;
+
+        uniform vec3 u_eyePos;
+        uniform sampler2D u_atlasTex;
+        uniform vec2 u_atlasRange;    // (uStart, uWidth) for this tine in the 17-column atlas
+        uniform vec3 u_steelCol;
+        uniform vec3 u_glowCol;
+        uniform float u_tipFlash;     // Bright tip flash + shimmer on snap
+        uniform float u_guidePulse;   // Errorless Follow-Along luminous guide highlight
+        uniform float u_vibAmp;       // Vibration amplitude -> dynamic shimmer intensity
+
+        ${COMMON_GLSL}
+
+        void main() {
+          vec3 N = normalize(v_worldNorm);
+          vec3 V = normalize(u_eyePos - v_worldPos);
+
+          vec3 L1 = normalize(vec3(-0.38, 0.86, 0.44));
+          vec3 L2 = normalize(vec3(0.70, 0.48, 0.36));
+          vec3 L3 = normalize(vec3(0.00, 0.45, -0.90));
+
+          // Brushed longitudinal spring-steel micro-streaks
+          float brush = (hash21(vec2(floor(v_uv.x * 32.0), floor(v_bendT * 4.0))) - 0.5) * 0.055;
+          vec3 steelLin = toLinear(u_steelCol) * (1.0 + brush);
+
+          // Sample crisp engraved note labels & pastel beginner strips on top face
+          float hasOverlay = 0.0;
+          if (v_uv.x >= 0.0 && v_uv.y >= 0.0) {
+            vec2 auv = vec2(u_atlasRange.x + clamp(v_uv.x, 0.02, 0.98) * u_atlasRange.y, clamp(v_uv.y, 0.01, 0.99));
+            vec4 atlas = texture2D(u_atlasTex, auv);
+            steelLin = mix(steelLin, toLinear(atlas.rgb), atlas.a * 0.88);
+            hasOverlay = atlas.a;
+          }
+
+          // Anisotropic-like brushed metallic specular response
+          vec3 H1 = normalize(L1 + V);
+          vec3 H2 = normalize(L2 + V);
+          vec3 H3 = normalize(L3 + V);
+          float ndv = max(dot(N, V), 0.001);
+          float fres = pow(1.0 - ndv, 3.0);
+
+          // Stretched specular lobe along length of brushed metal tine
+          float aniso1 = pow(max(dot(N, H1), 0.0001), 46.0) * 0.85 + pow(max(dot(N, H1), 0.0001), 110.0) * 0.72;
+          float aniso2 = pow(max(dot(N, H2), 0.0001), 28.0) * 0.34;
+          float rimSpec = pow(max(dot(N, H3), 0.0001), 24.0) * 0.42 * (0.35 + 0.65 * fres);
+
+          float ndl1 = clamp((dot(N, L1) + 0.32) / 1.32, 0.0, 1.0);
+          vec3 col = steelLin * (0.36 + 0.68 * ndl1);
+          col += mix(vec3(1.0, 0.99, 0.97), steelLin * 1.4, 0.45) * (aniso1 + aniso2 + rimSpec) * (1.0 - hasOverlay * 0.35);
+
+          // Metallic shimmer & glowing tip flash when plucked / vibrating!
+          float tipZone = smoothstep(0.52, 1.0, v_bendT);
+          vec3 glowLin = toLinear(u_glowCol);
+          col += glowLin * (u_tipFlash * (0.35 + 0.85 * tipZone) + u_vibAmp * 2.4 * tipZone);
+
+          // Errorless Follow-Along Luminous Mint/Gold Target Guide Pulse
+          if (u_guidePulse > 0.01) {
+            vec3 guideCol = toLinear(vec3(0.24, 0.94, 0.72));
+            col += guideCol * u_guidePulse * (0.28 + 0.72 * tipZone);
+          }
+
+          gl_FragColor = vec4(toSRGB(aces(col * 1.04)), 1.0);
+        }
+      `;
+
+      /* =======================================================================
+         7. MAIN 3D POCKET KALIMBA APPLICATION
+         ======================================================================= */
+      class PocketKalimba3DApp {
+        constructor() {
+          this.canvas = document.getElementById('kalimbaCanvas');
+          this.audio = new KalimbaAudioEngine();
+
+          // Settings
+          this.finishKey = 'mahogany';
+          this.camIdx = 0;       // 0=45°, 1=26° Low, 2=Top
+          this.keyCount = 17;    // 17 or 11
+          this.soundMode = 'acoustic';
+          this.melodyIdx = 0;    // 0=off
+          this.melodyStep = 0;
+          this.hasPlayedOnce = false;
+
+          // Viewport & Auto FPS Guard
+          this.cssW = Math.max(320, window.innerWidth);
+          this.cssH = Math.max(320, window.innerHeight);
+          this.dpr = Math.min(window.devicePixelRatio || 1, MAX_DPR);
+          this.perfGuarded = false;
+          this.lowFpsAccum = 0;
+          this.lastFps = 60;
+          this.fpsFrames = 0;
+          this.fpsAccum = 0;
+
+          // Smooth Camera & Subtle Recoil
+          this.camEye = [...CAMERAS[0].eye];
+          this.camTarget = [...CAMERAS[0].target];
+          this.camFov = CAMERAS[0].fov;
+          this.parX = 0;
+          this.parY = 0;
+
+          // Tines State Array (rebuilt cleanly on 17/11 key or Pentatonic toggle)
+          this.tines = [];
+
+          // Sound-Hole Acoustic Ripples (up to 4 expanding rings) & Wah-Wah State
+          this.ripples = [];
+          this.wahActive = false;
+          this.wahCover = 0;
+          this.wahRubPhase = 0;
+          this.totalResonance = 0;
+
+          // Auto-Play Demo State
+          this.demoPlaying = false;
+          this.demoTime = 0;
+          this.demoCursor = 0;
+          this.demoPendingPulls = [];
+
+          // Multi-Touch Pointer Tracking (pointerId -> { type: 'tine'|'hole', ... })
+          this.pointers = new Map();
+          this.pcHeldKeys = new Set();
+
+          // Idle Sleep & Visibility Battery Management
+          this.rafId = 0;
+          this.isRunning = false;
+          this.lastTime = 0;
+          this.idleSeconds = 0;
+          this.isHidden = false;
+          this.readoutTimer = 0;
+
+          // Matrices
+          this.projMat = M4.create();
+          this.viewMat = M4.create();
+          this.vpMat = M4.create();
+          this.invVpMat = M4.create();
+          this.kalMat = M4.create();
+          this.invKalMat = M4.create();
+          this.tmpM1 = M4.create();
+          this.tmpM2 = M4.create();
+
+          this.cacheUI();
+          if (!this.initWebGL()) {
+            document.getElementById('fallbackBox').classList.add('is-shown');
+            return;
+          }
+
+          this.rebuildTines();
+          this.bindEvents();
+          this.initSizing();
+          this.applyFinish('mahogany', false);
+          this.updateGuideUI();
+          this.wakeLoop();
+        }
+
+        cacheUI() {
+          const $ = (id) => document.getElementById(id);
+          this.ui = {
+            fpsChip: $('fpsChip'),
+            camBtn: $('camBtn'),
+            camLabel: $('camLabel'),
+            keysBtn: $('keysBtn'),
+            keysLabel: $('keysLabel'),
+            demoBtn: $('demoBtn'),
+            demoLabel: $('demoLabel'),
+            noteReadout: $('noteReadout'),
+            guidePill: $('guidePill'),
+            guideTitle: $('guideTitle'),
+            guideNextNote: $('guideNextNote'),
+            guideDots: $('guideDots'),
+            toastHost: $('toastHost'),
+            hintPill: $('hintPill'),
+            melodyBtn: $('melodyBtn'),
+            melodyLabel: $('melodyLabel'),
+            reverbBtn: $('reverbBtn'),
+            reverbLabel: $('reverbLabel'),
+            muteBtn: $('muteBtn'),
+            muteIcon: $('muteIcon'),
+            muteLabel: $('muteLabel'),
+            finishSwatches: Array.from(document.querySelectorAll('.finish-swatch')),
+            modeBtns: Array.from(document.querySelectorAll('.mode-btn')),
+          };
+        }
+
+        /* =====================================================================
+           8. WEBGL1 INITIALIZATION & PROCEDURAL 3D GEOMETRY
+           ===================================================================== */
+        initWebGL() {
+          const opts = { alpha: false, antialias: true, depth: true, stencil: false, preserveDrawingBuffer: false };
+          let gl = null;
+          try {
+            gl = this.canvas.getContext('webgl', opts) || this.canvas.getContext('experimental-webgl', opts);
+          } catch {
+            return false;
+          }
+          if (!gl) return false;
+          this.gl = gl;
+
+          this.deskProg = this.createProgram(DESK_VERT, DESK_FRAG);
+          this.boxProg  = this.createProgram(BOX_VERT, BOX_FRAG);
+          this.tineProg = this.createProgram(TINE_VERT, TINE_FRAG);
+          if (!this.deskProg || !this.boxProg || !this.tineProg) return false;
+
+          this.dLoc = {
+            aPos: gl.getAttribLocation(this.deskProg, 'a_pos'),
+            uVp: gl.getUniformLocation(this.deskProg, 'u_vp'),
+            uDeskBg: gl.getUniformLocation(this.deskProg, 'u_deskBg'),
+            uDeskMat: gl.getUniformLocation(this.deskProg, 'u_deskMat'),
+            uGlowColor: gl.getUniformLocation(this.deskProg, 'u_glowColor'),
+            uGlowPower: gl.getUniformLocation(this.deskProg, 'u_glowPower'),
+          };
+
+          this.bLoc = {
+            aPos: gl.getAttribLocation(this.boxProg, 'a_pos'),
+            aNorm: gl.getAttribLocation(this.boxProg, 'a_norm'),
+            aUv: gl.getAttribLocation(this.boxProg, 'a_uv'),
+            aIsTop: gl.getAttribLocation(this.boxProg, 'a_isTop'),
+            uModel: gl.getUniformLocation(this.boxProg, 'u_model'),
+            uVp: gl.getUniformLocation(this.boxProg, 'u_vp'),
+            uEyePos: gl.getUniformLocation(this.boxProg, 'u_eyePos'),
+            uPartType: gl.getUniformLocation(this.boxProg, 'u_partType'),
+            uWoodA: gl.getUniformLocation(this.boxProg, 'u_woodA'),
+            uWoodB: gl.getUniformLocation(this.boxProg, 'u_woodB'),
+            uHardwareCol: gl.getUniformLocation(this.boxProg, 'u_hardwareCol'),
+            uRosetteCol: gl.getUniformLocation(this.boxProg, 'u_rosetteCol'),
+            uGlowCol: gl.getUniformLocation(this.boxProg, 'u_glowCol'),
+            uIsCrystal: gl.getUniformLocation(this.boxProg, 'u_isCrystal'),
+            uTime: gl.getUniformLocation(this.boxProg, 'u_time'),
+            uRipples: gl.getUniformLocation(this.boxProg, 'u_ripples'),
+            uWahCover: gl.getUniformLocation(this.boxProg, 'u_wahCover'),
+            uResonance: gl.getUniformLocation(this.boxProg, 'u_resonance'),
+          };
+
+          this.tLoc = {
+            aPos: gl.getAttribLocation(this.tineProg, 'a_pos'),
+            aNorm: gl.getAttribLocation(this.tineProg, 'a_norm'),
+            aUv: gl.getAttribLocation(this.tineProg, 'a_uv'),
+            aBendT: gl.getAttribLocation(this.tineProg, 'a_bendT'),
+            uModel: gl.getUniformLocation(this.tineProg, 'u_model'),
+            uVp: gl.getUniformLocation(this.tineProg, 'u_vp'),
+            uBend: gl.getUniformLocation(this.tineProg, 'u_bend'),
+            uVib: gl.getUniformLocation(this.tineProg, 'u_vib'),
+            uLength: gl.getUniformLocation(this.tineProg, 'u_length'),
+            uEyePos: gl.getUniformLocation(this.tineProg, 'u_eyePos'),
+            uAtlasTex: gl.getUniformLocation(this.tineProg, 'u_atlasTex'),
+            uAtlasRange: gl.getUniformLocation(this.tineProg, 'u_atlasRange'),
+            uSteelCol: gl.getUniformLocation(this.tineProg, 'u_steelCol'),
+            uGlowCol: gl.getUniformLocation(this.tineProg, 'u_glowCol'),
+            uTipFlash: gl.getUniformLocation(this.tineProg, 'u_tipFlash'),
+            uGuidePulse: gl.getUniformLocation(this.tineProg, 'u_guidePulse'),
+            uVibAmp: gl.getUniformLocation(this.tineProg, 'u_vibAmp'),
+          };
+
+          // Build 3D Geometry Buffers
+          this.meshes = {
+            desk:        createDeskQuad(gl, 24.0, 24.0),
+            box:         createKalimbaBoxMesh(gl),
+            backrestBar: createBeveledBarMesh(gl, 3.84, 0.22, 0.22, 0.025),
+            zBracket:    createBeveledBarMesh(gl, 3.88, 0.07, 0.30, 0.015),
+            saddleRod:   createHorizontalRodMesh(gl, 3.84, 0.055, 16),
+            screw:       createScrewMesh(gl, 0.055, 0.048),
+            tine:        createCantileverTineMesh(gl),
+          };
+
+          this.atlasTex = gl.createTexture();
+          gl.enable(gl.DEPTH_TEST);
+          gl.depthFunc(gl.LEQUAL);
+          return true;
+        }
+
+        createProgram(vsSrc, fsSrc) {
+          const gl = this.gl;
+          const vs = gl.createShader(gl.VERTEX_SHADER);
+          gl.shaderSource(vs, vsSrc);
+          gl.compileShader(vs);
+          if (!gl.getShaderParameter(vs, gl.COMPILE_STATUS)) {
+            console.warn('VS compile error:', gl.getShaderInfoLog(vs));
+            return null;
+          }
+          const fs = gl.createShader(gl.FRAGMENT_SHADER);
+          gl.shaderSource(fs, fsSrc);
+          gl.compileShader(fs);
+          if (!gl.getShaderParameter(fs, gl.COMPILE_STATUS)) {
+            console.warn('FS compile error:', gl.getShaderInfoLog(fs));
+            return null;
+          }
+          const prog = gl.createProgram();
+          gl.attachShader(prog, vs);
+          gl.attachShader(prog, fs);
+          gl.linkProgram(prog);
+          if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
+            console.warn('Program link error:', gl.getProgramInfoLog(prog));
+            return null;
+          }
+          return prog;
+        }
+
+        /**
+         * Builds the active 17-key or 11-key V-shaped tine array and uploads fresh Engraving Atlas.
+         */
+        rebuildTines() {
+          const isPenta = SOUND_MODES[this.soundMode].pentatonic;
+          const fullMidi = isPenta ? PENTA_17_V : C_MAJOR_17_MIDI;
+          const n = this.keyCount; // 17 or 11
+          const offset = (17 - n) / 2; // 0 for 17-key, 3 for 11-key
+          const centerIdx = (n - 1) / 2;
+
+          // Physical spacing & width tailored cleanly to 17-key vs wide-thumb 11-key
+          const spacing = n === 17 ? 0.214 : 0.330;
+          const width   = n === 17 ? 0.168 : 0.268;
+
+          this.tines = [];
+          for (let i = 0; i < n; i++) {
+            const midi = fullMidi[offset + i];
+            const distFromCenter = Math.abs(i - centerIdx);
+            const distNorm = distFromCenter / Math.max(centerIdx, 1);
+
+            // Authentic graceful V-shape length curve (center longest ~2.12, outer shortest ~1.16)
+            const length = lerp(2.14, 1.16, Math.pow(distNorm, 0.92));
+            const cx = (i - centerIdx) * spacing;
+            const pan = clamp(cx / 1.9, -0.78, 0.78);
+
+            // Beginner color-coded pastel strips on every 3rd tine from center
+            const hasColorStrip = distFromCenter > 0 && (distFromCenter % 3 === 0);
+            const stripPaletteIdx = Math.floor(distFromCenter / 3) % 3;
+
+            // Cantilever visual oscillation frequency (higher shorter tines vibrate faster!)
+            const visualFreq = lerp(52.0, 96.0, distNorm);
+
+            this.tines.push({
+              idx: i,
+              midi,
+              noteInfo: getNoteInfo(midi),
+              cx,
+              width,
+              length,
+              pan,
+              hasColorStrip,
+              stripPaletteIdx,
+              visualFreq,
+              // Live physical state
+              bend: 0.0,         // quasi-static downward pull (0 .. 0.34)
+              targetBend: 0.0,
+              vibAmp: 0.0,       // damped sinusoidal cantilever vibration amplitude
+              vibPhase: 0.0,
+              tipFlash: 0.0,     // glowing tip shimmer on snap
+              guidePulse: 0.0,
+            });
+          }
+
+          this.uploadTineAtlas();
+          this.updateGuideUI();
+          this.wakeLoop();
+        }
+
+        uploadTineAtlas() {
+          if (!this.gl || this.gl.isContextLost()) return;
+          const atlasCanvas = buildTineAtlasCanvas(this.tines, FINISHES[this.finishKey]);
+          const gl = this.gl;
+          gl.activeTexture(gl.TEXTURE0);
+          gl.bindTexture(gl.TEXTURE_2D, this.atlasTex);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, atlasCanvas);
+        }
+
+        initSizing() {
+          const sync = () => {
+            const rect = this.canvas.getBoundingClientRect();
+            const w = Math.max(1, Math.round(rect.width || window.innerWidth || 320));
+            const h = Math.max(1, Math.round(rect.height || window.innerHeight || 320));
+            const dpr = this.perfGuarded ? GUARD_DPR : Math.min(window.devicePixelRatio || 1, MAX_DPR);
+
+            this.cssW = w;
+            this.cssH = h;
+            this.dpr = dpr;
+
+            const pw = Math.max(1, Math.round(w * dpr));
+            const ph = Math.max(1, Math.round(h * dpr));
+            if (this.canvas.width !== pw || this.canvas.height !== ph) {
+              this.canvas.width = pw;
+              this.canvas.height = ph;
+            }
+            this.wakeLoop();
+          };
+
+          if (typeof ResizeObserver !== 'undefined') {
+            this.ro = new ResizeObserver(sync);
+            this.ro.observe(document.documentElement);
+          }
+          window.addEventListener('resize', sync);
+
+          this.canvas.addEventListener('webglcontextlost', (e) => e.preventDefault());
+          this.canvas.addEventListener('webglcontextrestored', () => {
+            if (this.initWebGL()) {
+              this.uploadTineAtlas();
+              sync();
+            }
+          });
+
+          // Clean battery-saving pause when switching tabs/apps on phone
+          document.addEventListener('visibilitychange', () => {
+            this.isHidden = document.hidden;
+            if (this.isHidden) {
+              this.stopAutoDemo(false);
+              this.pauseLoop();
+            } else {
+              this.wakeLoop();
+            }
+          });
+
+          sync();
+        }
+
+        /* =====================================================================
+           9. EXACT 3D RAYCASTING (Tines + Central Sound Hole Wah-Wah Zone)
+           ===================================================================== */
+        screenToLocalRay(cssX, cssY) {
+          const ndcX = (cssX / Math.max(this.cssW, 1)) * 2 - 1;
+          const ndcY = 1 - (cssY / Math.max(this.cssH, 1)) * 2;
+          const nearW = M4.transformVec4(this.invVpMat, ndcX, ndcY, -1, 1);
+          const farW  = M4.transformVec4(this.invVpMat, ndcX, ndcY,  1, 1);
+          const p0W = [nearW[0] / nearW[3], nearW[1] / nearW[3], nearW[2] / nearW[3]];
+          const p1W = [farW[0] / farW[3],   farW[1] / farW[3],   farW[2] / farW[3]];
+
+          const p0L = M4.transformVec4(this.invKalMat, p0W[0], p0W[1], p0W[2], 1);
+          const p1L = M4.transformVec4(this.invKalMat, p1W[0], p1W[1], p1W[2], 1);
+          const orig = [p0L[0], p0L[1], p0L[2]];
+          const dir = V3.norm(V3.sub([p1L[0], p1L[1], p1L[2]], orig));
+          return { orig, dir };
+        }
+
+        intersectAABB(orig, dir, minX, maxX, minY, maxY, minZ, maxZ) {
+          let tmin = -Infinity, tmax = Infinity;
+          const axes = [
+            [orig[0], dir[0], minX, maxX],
+            [orig[1], dir[1], minY, maxY],
+            [orig[2], dir[2], minZ, maxZ],
+          ];
+          for (let i = 0; i < 3; i++) {
+            const o = axes[i][0], d = axes[i][1], lo = axes[i][2], hi = axes[i][3];
+            if (Math.abs(d) < 1e-6) {
+              if (o < lo || o > hi) return null;
+            } else {
+              let t1 = (lo - o) / d;
+              let t2 = (hi - o) / d;
+              if (t1 > t2) { const tmp = t1; t1 = t2; t2 = tmp; }
+              tmin = Math.max(tmin, t1);
+              tmax = Math.min(tmax, t2);
+              if (tmin > tmax) return null;
+            }
+          }
+          if (tmax < 0) return null;
+          return tmin >= 0 ? tmin : tmax;
+        }
+
+        rayPlaneY(orig, dir, planeY) {
+          if (Math.abs(dir[1]) < 1e-5) return null;
+          const t = (planeY - orig[1]) / dir[1];
+          if (t <= 0) return null;
+          return [orig[0] + dir[0] * t, planeY, orig[2] + dir[2] * t];
+        }
+
+        pick3D(cssX, cssY) {
+          const ray = this.screenToLocalRay(cssX, cssY);
+
+          // 1) Test all active 3D Tines first (with tiny horizontal ergonomic forgiveness)
+          let bestT = Infinity;
+          let bestTine = -1;
+          const halfGapPad = this.keyCount === 17 ? 0.018 : 0.024;
+
+          for (let i = 0; i < this.tines.length; i++) {
+            const tn = this.tines[i];
+            const hw = tn.width * 0.5 + halfGapPad;
+            const t = this.intersectAABB(
+              ray.orig, ray.dir,
+              tn.cx - hw, tn.cx + hw,
+              TINE_CLAMP_Y - 0.14, TINE_CLAMP_Y + 0.14,
+              SADDLE_Z - 0.04, SADDLE_Z + tn.length + 0.09
+            );
+            if (t !== null && t < bestT) {
+              bestT = t;
+              bestTine = i;
+            }
+          }
+
+          if (bestTine !== -1) {
+            return { type: 'tine', idx: bestTine };
+          }
+
+          // 2) Test Central Acoustic Sound Hole on Box Top Surface (y = 0) for Wah-Wah Tremolo!
+          const hitTop = this.rayPlaneY(ray.orig, ray.dir, 0.0);
+          if (hitTop) {
+            const distHole = Math.hypot(hitTop[0], hitTop[2] - SOUND_HOLE_Z);
+            if (distHole <= SOUND_HOLE_R + 0.28) {
+              return { type: 'hole', x: hitTop[0], z: hitTop[2] };
+            }
+          }
+
+          return null;
+        }
+
+        /* =====================================================================
+           10. PLUCKING PHYSICS, ACOUSTIC RIPPLES, FOLLOW-ALONG & AUTO-DEMO
+           ===================================================================== */
+        dismissHint() {
+          if (this.hasPlayedOnce) return;
+          this.hasPlayedOnce = true;
+          this.ui.hintPill.classList.add('is-faded');
+        }
+
+        /**
+         * Snaps a tine into high-frequency damped cantilever vibration + audio pluck!
+         */
+        snapTine(tineIdx, velocity = 0.78, fromDemo = false) {
+          const tn = this.tines[tineIdx];
+          if (!tn) return;
+          if (!fromDemo) this.dismissHint();
+
+          const v = clamp(velocity, 0.25, 1.0);
+          tn.targetBend = 0.0;
+          tn.bend = 0.0;
+          tn.vibAmp = 0.095 + v * 0.145; // Crisp visible cantilever tip vibration!
+          tn.vibPhase = 0.0;
+          tn.tipFlash = 0.65 + v * 0.65;
+
+          this.audio.pluck(tn.midi, v, tn.pan);
+
+          // Spawn expanding acoustic sound-hole ripple ring
+          if (this.ripples.length >= 4) this.ripples.shift();
+          this.ripples.push({ r: SOUND_HOLE_R * 0.55, speed: 2.3 + v * 0.9 });
+
+          // Update subtle floating note readout chip
+          this.ui.noteReadout.textContent = tn.noteInfo.readout;
+          this.ui.noteReadout.classList.add('is-shown');
+          clearTimeout(this.readoutTimer);
+          this.readoutTimer = setTimeout(() => {
+            this.ui.noteReadout.classList.remove('is-shown');
+          }, 1600);
+
+          // Errorless Follow-Along Melody Progression
+          if (!fromDemo && this.melodyIdx > 0) {
+            const mel = MELODIES[this.melodyIdx];
+            const targetMidi = mel.notes[this.melodyStep];
+            if (tn.midi === targetMidi) {
+              this.melodyStep++;
+              if (this.melodyStep >= mel.notes.length) {
+                this.melodyStep = 0;
+                this.showToast(`🎉 '${mel.name}' 완주! 참 아름다운 연주예요 ✨`);
+                setTimeout(() => this.audio.playCompletionShimmer(), 260);
+              }
+              this.updateGuideUI();
+            }
+          }
+
+          this.wakeLoop();
+        }
+
+        findTineByMidi(midi) {
+          for (let i = 0; i < this.tines.length; i++) {
+            if (this.tines[i].midi === midi) return i;
+          }
+          return -1;
+        }
+
+        /* --- Errorless Follow-Along UI --- */
+        updateGuideUI() {
+          if (this.melodyIdx === 0) {
+            this.ui.guidePill.classList.remove('is-active');
+            return;
+          }
+          const mel = MELODIES[this.melodyIdx];
+          const targetMidi = mel.notes[this.melodyStep];
+          const info = getNoteInfo(targetMidi);
+
+          this.ui.guidePill.classList.add('is-active');
+          this.ui.guideTitle.textContent = mel.name;
+          this.ui.guideNextNote.textContent = `${info.num} · ${info.fullName} (${info.kr})`;
+
+          // Render clean progress dots (up to 16 dots)
+          const total = mel.notes.length;
+          const showDots = Math.min(total, 16);
+          const windowStart = total > 16 ? clamp(this.melodyStep - 8, 0, total - 16) : 0;
+          let html = '';
+          for (let i = 0; i < showDots; i++) {
+            const idx = windowStart + i;
+            const cls = idx < this.melodyStep ? 'g-dot is-done' : idx === this.melodyStep ? 'g-dot is-curr' : 'g-dot';
+            html += `<span class="${cls}"></span>`;
+          }
+          this.ui.guideDots.innerHTML = html;
+        }
+
+        /* --- Auto-Play Demo --- */
+        toggleAutoDemo() {
+          if (this.demoPlaying) {
+            this.stopAutoDemo(true);
+            return;
+          }
+          this.dismissHint();
+          this.audio.ensureContext();
+          // Ensure 17-key C-major acoustic/crystal/dream so all demo arpeggio notes exist
+          if (this.keyCount !== 17) {
+            this.keyCount = 17;
+            this.ui.keysLabel.textContent = '17키 정통';
+            this.rebuildTines();
+          }
+          this.demoPlaying = true;
+          this.demoTime = 0;
+          this.demoCursor = 0;
+          this.demoPendingPulls = [];
+          this.ui.demoBtn.classList.add('is-active');
+          this.ui.demoLabel.textContent = '연주 정지';
+          this.showToast('🎵 칼림바 자동 연주를 시작합니다');
+          this.wakeLoop();
+        }
+
+        stopAutoDemo(notify = false) {
+          if (!this.demoPlaying) return;
+          this.demoPlaying = false;
+          this.demoPendingPulls = [];
+          this.tines.forEach((tn) => { tn.targetBend = 0; });
+          this.ui.demoBtn.classList.remove('is-active');
+          this.ui.demoLabel.textContent = '자동 연주';
+          if (notify) this.showToast('자동 연주를 멈췄습니다');
+        }
+
+        /* =====================================================================
+           11. UI CONTROLS & MULTI-TOUCH / KEYBOARD EVENT BINDINGS
+           ===================================================================== */
+        showToast(msg) {
+          const el = document.createElement('div');
+          el.className = 'toast-item';
+          el.textContent = msg;
+          this.ui.toastHost.appendChild(el);
+          requestAnimationFrame(() => el.classList.add('is-shown'));
+          setTimeout(() => {
+            el.classList.remove('is-shown');
+            setTimeout(() => el.remove(), 200);
+          }, 1900);
+        }
+
+        applyFinish(key, notify = true) {
+          if (!FINISHES[key]) return;
+          this.finishKey = key;
+          const f = FINISHES[key];
+          document.documentElement.setAttribute('data-ui-mode', f.uiMode);
+          this.ui.finishSwatches.forEach((s) => s.classList.toggle('is-active', s.dataset.finish === key));
+          this.uploadTineAtlas();
+          if (notify) this.showToast(`🪵 바디 마감: ${f.name}`);
+          this.wakeLoop();
+        }
+
+        setSoundMode(key) {
+          if (!SOUND_MODES[key]) return;
+          const prevPenta = SOUND_MODES[this.soundMode].pentatonic;
+          const nextPenta = SOUND_MODES[key].pentatonic;
+          this.soundMode = key;
+          this.audio.soundMode = key;
+          this.audio.updateMix();
+          this.ui.modeBtns.forEach((b) => b.classList.toggle('is-active', b.dataset.mode === key));
+
+          if (nextPenta && this.melodyIdx > 0) {
+            this.melodyIdx = 0;
+            this.melodyStep = 0;
+            this.ui.melodyBtn.classList.remove('is-on');
+            this.ui.melodyLabel.textContent = '따라 튕기기: 끄기';
+            this.updateGuideUI();
+          }
+
+          if (prevPenta !== nextPenta) {
+            this.rebuildTines();
+          }
+
+          // Play gentle signature preview pluck on center tine
+          const centerIdx = Math.floor(this.tines.length / 2);
+          this.snapTine(centerIdx, 0.72, true);
+          this.showToast(
+            key === 'healing'
+              ? '✨ 5음계 힐링 — 아무렇게나 훑어도 불협화음 없는 화음!'
+              : `사운드 모드: ${SOUND_MODES[key].name}`
+          );
+        }
+
+        bindEvents() {
+          // Body Finish Swatches
+          this.ui.finishSwatches.forEach((btn) => {
+            btn.addEventListener('click', () => this.applyFinish(btn.dataset.finish, true));
+          });
+
+          // Camera Angle Toggle
+          this.ui.camBtn.addEventListener('click', () => {
+            this.camIdx = (this.camIdx + 1) % CAMERAS.length;
+            this.ui.camLabel.textContent = CAMERAS[this.camIdx].label;
+            this.wakeLoop();
+          });
+
+          // Key Count Toggle (17키 정통 <-> 11키 빅엄지)
+          this.ui.keysBtn.addEventListener('click', () => {
+            this.keyCount = this.keyCount === 17 ? 11 : 17;
+            this.ui.keysLabel.textContent = this.keyCount === 17 ? '17키 정통' : '11키 빅엄지';
+            this.rebuildTines();
+            this.showToast(this.keyCount === 17 ? '🎹 17키 정통 칼림바 (C4–E6)' : '👍 11키 빅엄지 모드 (넓은 건반)');
+          });
+
+          // Auto-Play Demo
+          this.ui.demoBtn.addEventListener('click', () => this.toggleAutoDemo());
+
+          // 4 Sound / Scale Modes
+          this.ui.modeBtns.forEach((btn) => {
+            btn.addEventListener('click', () => this.setSoundMode(btn.dataset.mode));
+          });
+
+          // Errorless Follow-Along Melody Selector
+          this.ui.melodyBtn.addEventListener('click', () => {
+            this.dismissHint();
+            this.stopAutoDemo(false);
+            this.melodyIdx = (this.melodyIdx + 1) % MELODIES.length;
+            this.melodyStep = 0;
+            const mel = MELODIES[this.melodyIdx];
+            const isOn = this.melodyIdx > 0;
+
+            if (isOn) {
+              // Ensure standard C-major tuning for classic melodies
+              if (SOUND_MODES[this.soundMode].pentatonic) {
+                this.soundMode = 'acoustic';
+                this.audio.soundMode = 'acoustic';
+                this.audio.updateMix();
+                this.ui.modeBtns.forEach((b) => b.classList.toggle('is-active', b.dataset.mode === 'acoustic'));
+                this.rebuildTines();
+              }
+              // Auto-switch to 17-key if melody uses high G5(79)
+              const needs17 = mel.notes.some((m) => this.findTineByMidi(m) === -1);
+              if (needs17 && this.keyCount !== 17) {
+                this.keyCount = 17;
+                this.ui.keysLabel.textContent = '17키 정통';
+                this.rebuildTines();
+              }
+            }
+
+            this.ui.melodyBtn.classList.toggle('is-on', isOn);
+            this.ui.melodyLabel.textContent = isOn ? `따라 튕기기: ${mel.name}` : '따라 튕기기: 끄기';
+            this.updateGuideUI();
+            this.showToast(isOn ? `✨ '${mel.name}' — 빛나는 건반을 따라 튕겨보세요!` : '따라 튕기기를 껐습니다');
+            this.wakeLoop();
+          });
+
+          // Reverb Toggle (보통 -> 깊게 -> 약하게)
+          this.ui.reverbBtn.addEventListener('click', () => {
+            this.audio.reverbLevel = (this.audio.reverbLevel + 1) % 3;
+            this.audio.updateMix();
+            const labels = ['잔향 약하게', '잔향 보통', '잔향 깊게'];
+            this.ui.reverbLabel.textContent = labels[this.audio.reverbLevel];
+            this.ui.reverbBtn.classList.toggle('is-on', this.audio.reverbLevel > 0);
+          });
+
+          // Sound Mute Toggle
+          this.ui.muteBtn.addEventListener('click', () => {
+            this.audio.enabled = !this.audio.enabled;
+            const on = this.audio.enabled;
+            this.ui.muteBtn.classList.toggle('is-muted', !on);
+            this.ui.muteBtn.setAttribute('aria-pressed', String(on));
+            this.ui.muteIcon.textContent = on ? '🔊' : '🔇';
+            this.ui.muteLabel.textContent = on ? '소리 켜짐' : '음소거';
+          });
+
+          // Multi-Touch Raycasted Pointer Events (Pull-and-Snap, Glissando & Sound-Hole Wah-Wah!)
+          this.canvas.addEventListener('pointerdown', (e) => {
+            e.preventDefault();
+            this.audio.ensureContext();
+            this.canvas.setPointerCapture?.(e.pointerId);
+            if (this.demoPlaying) this.stopAutoDemo(false);
+
+            const rect = this.canvas.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+            const hit = this.pick3D(x, y);
+
+            if (hit && hit.type === 'tine') {
+              const tn = this.tines[hit.idx];
+              tn.targetBend = 0.085; // Immediate tactile elastic dip under thumb!
+              this.pointers.set(e.pointerId, {
+                type: 'tine',
+                tineIdx: hit.idx,
+                downX: x,
+                downY: y,
+                lastX: x,
+                lastY: y,
+                maxPull: 0.15,
+                snapped: false,
+              });
+              this.wakeLoop();
+            } else if (hit && hit.type === 'hole') {
+              this.dismissHint();
+              this.wahActive = true;
+              this.pointers.set(e.pointerId, {
+                type: 'hole',
+                lastX: x,
+                lastY: y,
+              });
+              this.wakeLoop();
+            } else {
+              // Dragging from outside can still glissando smoothly across tines
+              this.pointers.set(e.pointerId, {
+                type: 'sweep',
+                tineIdx: -1,
+                lastX: x,
+                lastY: y,
+              });
+            }
+          });
+
+          this.canvas.addEventListener('pointermove', (e) => {
+            const rect = this.canvas.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+
+            if (e.pointerType === 'mouse' && this.pointers.size === 0) {
+              this.parX = ((x / Math.max(this.cssW, 1)) - 0.5) * 2;
+              this.parY = ((y / Math.max(this.cssH, 1)) - 0.5) * 2;
+              this.wakeLoop();
+            }
+
+            const pt = this.pointers.get(e.pointerId);
+            if (!pt) return;
+            e.preventDefault();
+
+            const dx = x - pt.lastX;
+            const dy = y - pt.lastY;
+            pt.lastX = x;
+            pt.lastY = y;
+
+            // 1) Acoustic Sound-Hole Wah-Wah Tremolo Rubbing
+            if (pt.type === 'hole') {
+              const moveSpd = Math.hypot(dx, dy);
+              this.wahRubPhase += moveSpd * 0.065;
+              this.wakeLoop();
+              return;
+            }
+
+            // 2) Pull-and-Snap Cantilever Bending OR Horizontal Thumb Glissando
+            const hit = this.pick3D(x, y);
+            const hitTineIdx = (hit && hit.type === 'tine') ? hit.idx : -1;
+
+            if (pt.type === 'tine' && !pt.snapped) {
+              const pullDownPx = y - pt.downY;
+              const sideMovePx = Math.abs(x - pt.downX);
+
+              // Did the thumb swipe horizontally onto an adjacent tine? -> Smooth Glissando!
+              if (hitTineIdx !== -1 && hitTineIdx !== pt.tineIdx && sideMovePx > 12) {
+                this.snapTine(pt.tineIdx, clamp(0.58 + pt.maxPull * 0.35, 0.55, 0.85));
+                pt.type = 'sweep';
+                pt.tineIdx = hitTineIdx;
+                this.snapTine(hitTineIdx, 0.70);
+                return;
+              }
+
+              // Downward Cantilever Bending along y(t) = -bend * t^2
+              const pullNorm = clamp(pullDownPx / 38.0, 0.0, 1.15);
+              pt.maxPull = Math.max(pt.maxPull, pullNorm);
+              const tn = this.tines[pt.tineIdx];
+              if (tn) {
+                tn.targetBend = 0.08 + clamp(pullNorm, 0, 1) * 0.28;
+              }
+
+              // Pulled past snap threshold OR slipped off tine tip -> SNAP!
+              if (pullNorm >= 1.0 || (pullDownPx > 20 && hitTineIdx !== pt.tineIdx)) {
+                pt.snapped = true;
+                this.snapTine(pt.tineIdx, clamp(0.74 + pt.maxPull * 0.26, 0.72, 1.0));
+              }
+              this.wakeLoop();
+              return;
+            }
+
+            // 3) Sweeping Glissando across tines
+            if (hitTineIdx !== -1 && hitTineIdx !== pt.tineIdx) {
+              pt.tineIdx = hitTineIdx;
+              const vel = clamp(0.62 + Math.hypot(dx, dy) * 0.012, 0.58, 0.90);
+              this.snapTine(hitTineIdx, vel);
+            } else if (hitTineIdx === -1) {
+              pt.tineIdx = -1;
+            }
+          });
+
+          const endPointer = (e) => {
+            const pt = this.pointers.get(e.pointerId);
+            if (!pt) return;
+
+            if (pt.type === 'tine' && !pt.snapped) {
+              // Quick tap or partial pull release -> snap cleanly!
+              const vel = clamp(0.54 + pt.maxPull * 0.46, 0.50, 1.0);
+              this.snapTine(pt.tineIdx, vel);
+            }
+
+            this.pointers.delete(e.pointerId);
+
+            // Check if any pointer still covers the sound hole
+            let anyHole = false;
+            this.pointers.forEach((p) => { if (p.type === 'hole') anyHole = true; });
+            this.wahActive = anyHole;
+            this.wakeLoop();
+          };
+
+          this.canvas.addEventListener('pointerup', endPointer);
+          this.canvas.addEventListener('pointercancel', endPointer);
+          this.canvas.addEventListener('pointerleave', () => {
+            this.parX = 0;
+            this.parY = 0;
+          });
+
+          // Desktop Keyboard Support (Left-to-Right symmetric tine mapping)
+          window.addEventListener('keydown', (e) => {
+            if (e.metaKey || e.ctrlKey || e.altKey || e.repeat) return;
+            const k = e.key.toLowerCase();
+            if (this.pcHeldKeys.has(k)) return;
+
+            let idx = -1;
+            if (this.keyCount === 17) {
+              idx = DESKTOP_KEYS_17.indexOf(k);
+            } else {
+              idx = DESKTOP_KEYS_11.indexOf(k);
+              if (idx === -1) idx = DESKTOP_KEYS_11_ALT.indexOf(k);
+            }
+            if (idx === -1 || idx >= this.tines.length) return;
+
+            e.preventDefault();
+            this.audio.ensureContext();
+            if (this.demoPlaying) this.stopAutoDemo(false);
+            this.pcHeldKeys.add(k);
+            // Subtle pull-bend on keydown, snap on keyup OR immediate crisp pluck!
+            // Immediate crisp pluck on keydown feels most responsive for music playing:
+            this.snapTine(idx, 0.80);
+          });
+
+          window.addEventListener('keyup', (e) => {
+            this.pcHeldKeys.delete(e.key.toLowerCase());
+          });
+
+          window.addEventListener('blur', () => {
+            this.pcHeldKeys.clear();
+          });
+        }
+
+        /* =====================================================================
+           12. SIMULATION STEP (Cantilever Physics, Ripples, Wah-Wah & Demo)
+           ===================================================================== */
+        step(dt, timeSec) {
+          let activeMotion = this.pointers.size > 0 || this.demoPlaying || this.melodyIdx > 0;
+
+          // 1) Auto-Play Demo Scheduler (physically bends tine 85ms before snapping!)
+          if (this.demoPlaying) {
+            this.demoTime += dt;
+            const prePullLead = 0.085;
+
+            while (this.demoCursor < AUTO_DEMO_SEQ.length && AUTO_DEMO_SEQ[this.demoCursor].t - prePullLead <= this.demoTime) {
+              const ev = AUTO_DEMO_SEQ[this.demoCursor++];
+              const tineIdx = this.findTineByMidi(ev.midi);
+              if (tineIdx !== -1) {
+                this.tines[tineIdx].targetBend = 0.16;
+                this.demoPendingPulls.push({ fireAt: ev.t, tineIdx, vel: ev.vel });
+              }
+            }
+
+            for (let i = this.demoPendingPulls.length - 1; i >= 0; i--) {
+              const p = this.demoPendingPulls[i];
+              if (this.demoTime >= p.fireAt) {
+                this.snapTine(p.tineIdx, p.vel, true);
+                this.demoPendingPulls.splice(i, 1);
+              }
+            }
+
+            if (this.demoTime > 9.4) {
+              this.stopAutoDemo(false);
+            }
+          }
+
+          // 2) Smooth Camera Framing (Auto-adapts to S22/S23 portrait & wide PC!)
+          const cam = CAMERAS[this.camIdx];
+          const aspect = this.cssW / Math.max(this.cssH, 1);
+          const portraitPull = aspect < 0.96 ? clamp(0.96 / Math.max(aspect, 0.44), 1.0, 1.92) : 1.0;
+
+          const targetEye = [
+            cam.eye[0] * portraitPull + this.parX * 0.24,
+            cam.eye[1] * portraitPull - this.parY * 0.16,
+            cam.eye[2] * portraitPull,
+          ];
+          const camEase = 1.0 - Math.exp(-dt * 7.2);
+          let camDelta = 0;
+          for (let i = 0; i < 3; i++) {
+            const dE = (targetEye[i] - this.camEye[i]) * camEase;
+            const dT = (cam.target[i] - this.camTarget[i]) * camEase;
+            this.camEye[i] += dE;
+            this.camTarget[i] += dT;
+            camDelta += Math.abs(dE) + Math.abs(dT);
+          }
+          this.camFov += (cam.fov - this.camFov) * camEase;
+          if (camDelta > 0.002) activeMotion = true;
+
+          // 3) Step Cantilever Tines Bending, High-Frequency Sinusoidal Vibration & Guide Pulse
+          const guideMidi = this.melodyIdx > 0 ? MELODIES[this.melodyIdx].notes[this.melodyStep] : -1;
+          let sumRes = 0;
+
+          for (let i = 0; i < this.tines.length; i++) {
+            const tn = this.tines[i];
+
+            // Smooth elastic thumb bending
+            tn.bend += (tn.targetBend - tn.bend) * Math.min(1, dt * 26.0);
+
+            // Rapid damped sinusoidal cantilever vibration: amp * exp(-decay*t) * sin(freq*t)
+            if (tn.vibAmp > 0.0006) {
+              tn.vibPhase += tn.visualFreq * dt;
+              tn.vibAmp *= Math.exp(-dt * 3.1);
+              sumRes += tn.vibAmp;
+              activeMotion = true;
+            } else {
+              tn.vibAmp = 0;
+            }
+
+            if (tn.tipFlash > 0.005) {
+              tn.tipFlash *= Math.exp(-dt * 5.8);
+              activeMotion = true;
+            } else {
+              tn.tipFlash = 0;
+            }
+
+            // Follow-Along target tine luminous pulse
+            if (tn.midi === guideMidi) {
+              tn.guidePulse = 0.55 + 0.45 * Math.sin(timeSec * 6.0);
+              activeMotion = true;
+            } else {
+              tn.guidePulse *= Math.exp(-dt * 10);
+            }
+          }
+
+          this.totalResonance = lerp(this.totalResonance, clamp(sumRes * 2.2, 0, 1.4), Math.min(1, dt * 10));
+
+          // 4) Step Sound-Hole Acoustic Ripple Waves
+          for (let i = this.ripples.length - 1; i >= 0; i--) {
+            const rp = this.ripples[i];
+            rp.r += rp.speed * dt;
+            if (rp.r > 2.25) this.ripples.splice(i, 1);
+            else activeMotion = true;
+          }
+
+          // 5) Step Sound-Hole Wah-Wah Modulation
+          const targetWah = this.wahActive ? 1.0 : 0.0;
+          this.wahCover += (targetWah - this.wahCover) * Math.min(1, dt * 14.0);
+          if (this.wahCover > 0.01) {
+            this.wahRubPhase += dt * 7.5;
+            this.audio.setWahModulation(this.wahCover, Math.sin(this.wahRubPhase));
+            activeMotion = true;
+          } else {
+            this.audio.setWahModulation(0, 0);
+          }
+
+          // 6) Compute World / View / Kalimba Matrices
+          M4.perspective(this.projMat, (this.camFov * Math.PI) / 180, aspect, 0.1, 45.0);
+          M4.lookAt(this.viewMat, this.camEye, this.camTarget, [0, 1, 0]);
+          M4.multiply(this.vpMat, this.projMat, this.viewMat);
+          M4.invert(this.invVpMat, this.vpMat);
+
+          // Kalimba sits solidly on desk mat (box height 0.90 -> top surface at y = 0.90)
+          M4.composeTRS(this.kalMat, 0, 0.90, 0.0, 0, 0, 0, 1, 1, 1);
+          M4.invert(this.invKalMat, this.kalMat);
+
+          return activeMotion;
+        }
+
+        /* =====================================================================
+           13. WEBGL1 3D RENDERING PASS
+           ===================================================================== */
+        bindSolidMesh(mesh) {
+          const gl = this.gl;
+          const loc = this.bLoc;
+          const stride = 36;
+          gl.bindBuffer(gl.ARRAY_BUFFER, mesh.vbo);
+          gl.enableVertexAttribArray(loc.aPos);
+          gl.vertexAttribPointer(loc.aPos, 3, gl.FLOAT, false, stride, 0);
+          gl.enableVertexAttribArray(loc.aNorm);
+          gl.vertexAttribPointer(loc.aNorm, 3, gl.FLOAT, false, stride, 12);
+          gl.enableVertexAttribArray(loc.aUv);
+          gl.vertexAttribPointer(loc.aUv, 2, gl.FLOAT, false, stride, 24);
+          gl.enableVertexAttribArray(loc.aIsTop);
+          gl.vertexAttribPointer(loc.aIsTop, 1, gl.FLOAT, false, stride, 32);
+          gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, mesh.ibo);
+        }
+
+        drawBoxPart(mesh, localMat, partType) {
+          const gl = this.gl;
+          M4.multiply(this.tmpM2, this.kalMat, localMat);
+          gl.uniformMatrix4fv(this.bLoc.uModel, false, this.tmpM2);
+          gl.uniform1i(this.bLoc.uPartType, partType);
+          this.bindSolidMesh(mesh);
+          gl.drawElements(gl.TRIANGLES, mesh.count, gl.UNSIGNED_SHORT, 0);
+        }
+
+        render(timeSec) {
+          const gl = this.gl;
+          if (!gl || gl.isContextLost()) return;
+          const bufW = gl.drawingBufferWidth;
+          const bufH = gl.drawingBufferHeight;
+          if (bufW <= 0 || bufH <= 0) return;
+
+          // Update viewport every frame
+          gl.viewport(0, 0, bufW, bufH);
+
+          const fin = FINISHES[this.finishKey];
+          gl.clearColor(fin.deskBg[0], fin.deskBg[1], fin.deskBg[2], 1.0);
+          gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+
+          // --- 1) STUDIO DESK SURFACE + SOFT DROP SHADOW ---
+          gl.useProgram(this.deskProg);
+          gl.uniformMatrix4fv(this.dLoc.uVp, false, this.vpMat);
+          gl.uniform3fv(this.dLoc.uDeskBg, fin.deskBg);
+          gl.uniform3fv(this.dLoc.uDeskMat, fin.deskMat);
+          gl.uniform3fv(this.dLoc.uGlowColor, fin.glowCol);
+          gl.uniform1f(this.dLoc.uGlowPower, (fin.crystal > 0.5 ? 0.65 : 0.25) * (0.3 + this.totalResonance));
+
+          gl.bindBuffer(gl.ARRAY_BUFFER, this.meshes.desk.vbo);
+          gl.enableVertexAttribArray(this.dLoc.aPos);
+          gl.vertexAttribPointer(this.dLoc.aPos, 3, gl.FLOAT, false, 36, 0);
+          gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, this.meshes.desk.ibo);
+          gl.drawElements(gl.TRIANGLES, this.meshes.desk.count, gl.UNSIGNED_SHORT, 0);
+
+          // --- 2) RESONATOR BOX + SOUND HOLE + BRIDGE & SADDLE HARDWARE ---
+          gl.useProgram(this.boxProg);
+          gl.uniformMatrix4fv(this.bLoc.uVp, false, this.vpMat);
+          gl.uniform3fv(this.bLoc.uEyePos, this.camEye);
+          gl.uniform3fv(this.bLoc.uWoodA, fin.woodA);
+          gl.uniform3fv(this.bLoc.uWoodB, fin.woodB);
+          gl.uniform3fv(this.bLoc.uHardwareCol, fin.hardware);
+          gl.uniform3fv(this.bLoc.uRosetteCol, fin.rosette);
+          gl.uniform3fv(this.bLoc.uGlowCol, fin.glowCol);
+          gl.uniform1f(this.bLoc.uIsCrystal, fin.crystal);
+          gl.uniform1f(this.bLoc.uTime, timeSec);
+          gl.uniform4f(
+            this.bLoc.uRipples,
+            this.ripples[0] ? this.ripples[0].r : -1,
+            this.ripples[1] ? this.ripples[1].r : -1,
+            this.ripples[2] ? this.ripples[2].r : -1,
+            this.ripples[3] ? this.ripples[3].r : -1
+          );
+          gl.uniform1f(this.bLoc.uWahCover, this.wahCover);
+          gl.uniform1f(this.bLoc.uResonance, this.totalResonance);
+
+          // Wooden/Crystal Acoustic Resonator Box (top surface at local y=0)
+          M4.composeTRS(this.tmpM1, 0, 0, 0, 0, 0, 0, 1, 1, 1);
+          this.drawBoxPart(this.meshes.box, this.tmpM1, 0);
+
+          // Elevated Wooden Backrest Bar (behind tines)
+          M4.composeTRS(this.tmpM1, 0, 0.0, -1.78, 0, 0, 0, 1, 1, 1);
+          this.drawBoxPart(this.meshes.backrestBar, this.tmpM1, 1);
+
+          // Metallic Z-Bracket Pressure Bar clamping tines from above
+          M4.composeTRS(this.tmpM1, 0, 0.245, -1.48, 0, 0, 0, 1, 1, 1);
+          this.drawBoxPart(this.meshes.zBracket, this.tmpM1, 2);
+
+          // 5 Rounded Chrome / Champagne-Gold Mounting Screws across Z-Bracket
+          const screwXs = [-1.52, -0.76, 0.0, 0.76, 1.52];
+          for (let i = 0; i < 5; i++) {
+            M4.composeTRS(this.tmpM1, screwXs[i], 0.305, -1.48, 0, 0, 0, 1, 1, 1);
+            this.drawBoxPart(this.meshes.screw, this.tmpM1, 2);
+          }
+
+          // Lower Metallic Bridge Saddle Rod supporting all tines at SADDLE_Z
+          M4.composeTRS(this.tmpM1, 0, 0.16, SADDLE_Z, 0, 0, 0, 1, 1, 1);
+          this.drawBoxPart(this.meshes.saddleRod, this.tmpM1, 2);
+
+          // --- 3) SPRING-STEEL CANTILEVER TINES (17 or 11 Keys) ---
+          gl.useProgram(this.tineProg);
+          gl.uniformMatrix4fv(this.tLoc.uVp, false, this.vpMat);
+          gl.uniform3fv(this.tLoc.uEyePos, this.camEye);
+          gl.activeTexture(gl.TEXTURE0);
+          gl.bindTexture(gl.TEXTURE_2D, this.atlasTex);
+          gl.uniform1i(this.tLoc.uAtlasTex, 0);
+
+          const steelCol = this.finishKey === 'walnut' ? [0.89, 0.87, 0.83] : [0.87, 0.90, 0.94];
+          gl.uniform3fv(this.tLoc.uSteelCol, steelCol);
+          gl.uniform3fv(this.tLoc.uGlowCol, fin.glowCol);
+
+          const stride = 36;
+          gl.bindBuffer(gl.ARRAY_BUFFER, this.meshes.tine.vbo);
+          gl.enableVertexAttribArray(this.tLoc.aPos);
+          gl.vertexAttribPointer(this.tLoc.aPos, 3, gl.FLOAT, false, stride, 0);
+          gl.enableVertexAttribArray(this.tLoc.aNorm);
+          gl.vertexAttribPointer(this.tLoc.aNorm, 3, gl.FLOAT, false, stride, 12);
+          gl.enableVertexAttribArray(this.tLoc.aUv);
+          gl.vertexAttribPointer(this.tLoc.aUv, 2, gl.FLOAT, false, stride, 24);
+          gl.enableVertexAttribArray(this.tLoc.aBendT);
+          gl.vertexAttribPointer(this.tLoc.aBendT, 1, gl.FLOAT, false, stride, 32);
+          gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, this.meshes.tine.ibo);
+
+          for (let i = 0; i < this.tines.length; i++) {
+            const tn = this.tines[i];
+            const vibOffset = tn.vibAmp > 0 ? Math.sin(tn.vibPhase) * tn.vibAmp : 0.0;
+
+            M4.composeTRS(this.tmpM1, tn.cx, TINE_CLAMP_Y, SADDLE_Z, 0, 0, 0, tn.width, 1.0, tn.length);
+            M4.multiply(this.tmpM2, this.kalMat, this.tmpM1);
+
+            gl.uniformMatrix4fv(this.tLoc.uModel, false, this.tmpM2);
+            gl.uniform1f(this.tLoc.uBend, tn.bend);
+            gl.uniform1f(this.tLoc.uVib, vibOffset);
+            gl.uniform1f(this.tLoc.uLength, tn.length);
+            gl.uniform2f(this.tLoc.uAtlasRange, i / 17.0, 1.0 / 17.0);
+            gl.uniform1f(this.tLoc.uTipFlash, tn.tipFlash);
+            gl.uniform1f(this.tLoc.uGuidePulse, tn.guidePulse);
+            gl.uniform1f(this.tLoc.uVibAmp, tn.vibAmp);
+
+            gl.drawElements(gl.TRIANGLES, this.meshes.tine.count, gl.UNSIGNED_SHORT, 0);
+          }
+        }
+
+        /* =====================================================================
+           14. ANIMATION LOOP, AUTO FPS GUARD & BATTERY-SAVING IDLE SLEEP
+           ===================================================================== */
+        wakeLoop() {
+          this.idleSeconds = 0;
+          if (!this.isRunning && !this.isHidden) {
+            this.isRunning = true;
+            this.lastTime = performance.now();
+            this.fpsFrames = 0;
+            this.fpsAccum = 0;
+            this.rafId = requestAnimationFrame((t) => this.tick(t));
+          }
+        }
+
+        pauseLoop() {
+          this.isRunning = false;
+          if (this.rafId) cancelAnimationFrame(this.rafId);
+          this.rafId = 0;
+          this.ui.fpsChip.textContent = '절전 대기';
+        }
+
+        tick(now) {
+          if (!this.isRunning) return;
+
+          const rawDt = Math.max(0.001, (now - this.lastTime) * 0.001);
+          this.lastTime = now;
+          const dt = Math.min(rawDt, 0.045);
+
+          const hasMotion = this.step(dt, now * 0.001);
+          this.render(now * 0.001);
+
+          // Live FPS Monitor + Automatic S22/S23 Thermal Guard (<26fps for 2s -> DPR 1.0)
+          this.fpsFrames++;
+          this.fpsAccum += rawDt;
+          if (this.fpsAccum >= 0.4) {
+            this.lastFps = Math.round(this.fpsFrames / this.fpsAccum);
+            this.ui.fpsChip.textContent = this.perfGuarded ? `${this.lastFps} FPS (절전)` : `${this.lastFps} FPS`;
+
+            if (!this.perfGuarded && this.dpr > GUARD_DPR + 0.05) {
+              if (this.lastFps < 26) {
+                this.lowFpsAccum += this.fpsAccum;
+                if (this.lowFpsAccum >= 2.0) {
+                  this.perfGuarded = true;
+                  this.dpr = GUARD_DPR;
+                  this.canvas.width = Math.max(1, Math.round(this.cssW * this.dpr));
+                  this.canvas.height = Math.max(1, Math.round(this.cssH * this.dpr));
+                  this.showToast('⚡ 부드러운 연주를 위해 화면 배율을 1.0x로 자동 조정했습니다');
+                }
+              } else {
+                this.lowFpsAccum = Math.max(0, this.lowFpsAccum - this.fpsAccum * 0.7);
+              }
+            }
+            this.fpsFrames = 0;
+            this.fpsAccum = 0;
+          }
+
+          if (hasMotion) {
+            this.idleSeconds = 0;
+          } else {
+            this.idleSeconds += rawDt;
+            if (this.idleSeconds >= 1.8) {
+              this.pauseLoop();
+              return;
+            }
+          }
+
+          this.rafId = requestAnimationFrame((t) => this.tick(t));
+        }
+      }
+
+      // Bootstrap cleanly on window load
+      window.addEventListener('load', () => {
+        new PocketKalimba3DApp();
+      });
+    })();
+  </script>
+</body>
+</html>

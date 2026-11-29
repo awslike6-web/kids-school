@@ -1,0 +1,3169 @@
+<!DOCTYPE html>
+<html lang="ko" data-ui-mode="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>키캡 피젯 패드 3D (Tactile Keycap Fidget 3D)</title>
+  <style>
+    /* =========================================================================
+       1. STUDIO DESK DESIGN TOKENS & BASE LAYOUT
+          100% Self-Contained Vanilla CSS — Zero External CDN Dependencies
+       ========================================================================= */
+    :root {
+      --font-sans: "Pretendard Variable", "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Segoe UI", sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --radius-pill: 999px;
+      --radius-dock: 22px;
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    [data-ui-mode="light"] {
+      color-scheme: light;
+      --bg-fallback: #EFEBE4;
+      --glass-bg: rgba(252, 249, 244, 0.72);
+      --glass-bg-hover: rgba(255, 253, 250, 0.92);
+      --glass-border: rgba(255, 255, 255, 0.86);
+      --glass-ring: rgba(90, 78, 64, 0.13);
+      --glass-shadow: 0 12px 30px -10px rgba(48, 38, 28, 0.16), 0 2px 8px -2px rgba(48, 38, 28, 0.06);
+
+      --ink-main: #24201C;
+      --ink-sub: #645B52;
+      --ink-muted: #908478;
+
+      --pill-active-bg: #22252E;
+      --pill-active-ink: #FAF8F4;
+      --chip-bg: rgba(36, 32, 28, 0.065);
+      --divider: rgba(90, 78, 64, 0.16);
+      --accent: #3B82F6;
+      --toast-bg: rgba(32, 30, 28, 0.90);
+      --toast-ink: #FAF8F4;
+    }
+
+    [data-ui-mode="dark"] {
+      color-scheme: dark;
+      --bg-fallback: #0E1017;
+      --glass-bg: rgba(20, 23, 34, 0.72);
+      --glass-bg-hover: rgba(32, 37, 54, 0.90);
+      --glass-border: rgba(255, 255, 255, 0.12);
+      --glass-ring: rgba(56, 189, 248, 0.08);
+      --glass-shadow: 0 16px 38px -12px rgba(0, 0, 0, 0.68), 0 2px 8px rgba(0, 0, 0, 0.44);
+
+      --ink-main: #F1F4FA;
+      --ink-sub: #9DA6BA;
+      --ink-muted: #6C768C;
+
+      --pill-active-bg: #22D3EE;
+      --pill-active-ink: #07131B;
+      --chip-bg: rgba(255, 255, 255, 0.08);
+      --divider: rgba(255, 255, 255, 0.14);
+      --accent: #22D3EE;
+      --toast-bg: rgba(242, 244, 250, 0.94);
+      --toast-ink: #10131C;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
+      background-color: var(--bg-fallback);
+      font-family: var(--font-sans);
+      color: var(--ink-main);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      user-select: none;
+      -webkit-user-select: none;
+      overscroll-behavior: none;
+      transition: background-color 260ms ease, color 220ms ease;
+    }
+
+    button {
+      font-family: inherit;
+      color: inherit;
+      background: none;
+      border: none;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+
+    button:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    /* Full-Viewport WebGL1 / 2D Fallback Stage Canvas */
+    #stageCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      display: block;
+      z-index: 1;
+      touch-action: none;
+      cursor: pointer;
+    }
+
+    /* =========================================================================
+       2. MINIMAL FLOATING STUDIO HUD (Leaves 80%+ Viewport Unobstructed)
+       ========================================================================= */
+    .hud-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: max(12px, env(safe-area-inset-top)) 14px max(12px, env(safe-area-inset-bottom));
+    }
+
+    .glass-pill {
+      pointer-events: auto;
+      background: var(--glass-bg);
+      backdrop-filter: blur(18px) saturate(1.32);
+      -webkit-backdrop-filter: blur(18px) saturate(1.32);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-shadow), inset 0 0 0 1px var(--glass-ring);
+      border-radius: var(--radius-pill);
+      transition: background 180ms ease, border-color 180ms ease, transform 110ms ease, color 180ms ease;
+    }
+
+    /* Top Bar */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .brand-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      height: 36px;
+      padding: 0 14px;
+    }
+
+    .brand-led {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 8px var(--accent);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--ink-main);
+      white-space: nowrap;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .action-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 36px;
+      padding: 0 13px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink-main);
+      white-space: nowrap;
+    }
+
+    .action-pill:hover {
+      background: var(--glass-bg-hover);
+    }
+
+    .action-pill:active {
+      transform: scale(0.95);
+    }
+
+    .action-pill.is-muted {
+      color: var(--ink-muted);
+    }
+
+    .icon-pill {
+      width: 36px;
+      height: 36px;
+      padding: 0;
+      justify-content: center;
+    }
+
+    /* =========================================================================
+       3. BOTTOM FLOATING DOCK & FIRST-LAUNCH HINT
+       ========================================================================= */
+    .bottom-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 7px;
+      width: 100%;
+    }
+
+    .hint-pill {
+      pointer-events: none;
+      padding: 6px 14px;
+      border-radius: var(--radius-pill);
+      background: var(--glass-bg);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-shadow);
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--ink-sub);
+      text-align: center;
+      white-space: nowrap;
+      opacity: 1;
+      transform: translateY(0);
+      transition: opacity 550ms var(--ease-out), transform 550ms var(--ease-out);
+    }
+
+    .hint-pill.is-faded {
+      opacity: 0;
+      transform: translateY(6px);
+      visibility: hidden;
+    }
+
+    .bottom-dock {
+      pointer-events: auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 11px;
+      border-radius: var(--radius-dock);
+      background: var(--glass-bg);
+      backdrop-filter: blur(20px) saturate(1.38);
+      -webkit-backdrop-filter: blur(20px) saturate(1.38);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-shadow), inset 0 0 0 1px var(--glass-ring);
+      max-width: 100%;
+    }
+
+    .dock-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .dock-divider {
+      width: 100%;
+      height: 1px;
+      background: var(--divider);
+      opacity: 0.7;
+    }
+
+    .switch-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      height: 30px;
+      padding: 0 10px;
+      border-radius: var(--radius-pill);
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--ink-sub);
+      background: var(--chip-bg);
+      white-space: nowrap;
+      transition: background 150ms ease, color 150ms ease, transform 110ms ease, box-shadow 150ms ease;
+    }
+
+    .switch-btn:hover:not(.is-active) {
+      color: var(--ink-main);
+      background: var(--glass-bg-hover);
+    }
+
+    .switch-btn:active {
+      transform: scale(0.95);
+    }
+
+    .switch-btn.is-active {
+      background: var(--pill-active-bg);
+      color: var(--pill-active-ink);
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
+    }
+
+    .colorway-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 3px 8px;
+      border-radius: var(--radius-pill);
+      background: var(--chip-bg);
+    }
+
+    .swatch-dot {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.85);
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.20);
+      transition: transform 160ms var(--ease-out), box-shadow 160ms ease;
+    }
+
+    .swatch-dot:hover {
+      transform: scale(1.09);
+    }
+
+    .swatch-dot.is-active {
+      transform: scale(1.16);
+      box-shadow: 0 0 0 2px var(--accent), 0 3px 8px rgba(0, 0, 0, 0.26);
+    }
+
+    .vert-sep {
+      width: 1px;
+      height: 18px;
+      background: var(--divider);
+      margin: 0 2px;
+    }
+
+    .wave-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      height: 30px;
+      padding: 0 12px;
+      border-radius: var(--radius-pill);
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--ink-main);
+      background: var(--chip-bg);
+      border: 1px solid var(--glass-ring);
+      white-space: nowrap;
+      transition: background 150ms ease, transform 110ms ease;
+    }
+
+    .wave-btn:hover {
+      background: var(--glass-bg-hover);
+    }
+
+    .wave-btn:active {
+      transform: scale(0.95);
+    }
+
+    /* Non-blocking Toast Feedback */
+    .toast-host {
+      position: fixed;
+      top: max(56px, calc(env(safe-area-inset-top) + 48px));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 30;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .toast-item {
+      padding: 6px 13px;
+      border-radius: var(--radius-pill);
+      background: var(--toast-bg);
+      color: var(--toast-ink);
+      font-size: 11.5px;
+      font-weight: 600;
+      box-shadow: 0 10px 24px -8px rgba(0, 0, 0, 0.34);
+      opacity: 0;
+      transform: translateY(-6px);
+      transition: opacity 180ms ease, transform 200ms var(--ease-out);
+      white-space: nowrap;
+    }
+
+    .toast-item.is-shown {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Mobile Portrait Tuning (Galaxy S22 / S23) */
+    @media (max-width: 640px) {
+      .hud-layer {
+        padding: max(9px, env(safe-area-inset-top)) 10px max(10px, env(safe-area-inset-bottom));
+      }
+      .brand-pill, .action-pill {
+        height: 34px;
+        padding: 0 11px;
+        font-size: 11px;
+      }
+      .icon-pill {
+        width: 34px;
+        height: 34px;
+      }
+      .brand-title {
+        font-size: 10.5px;
+      }
+      .bottom-dock {
+        padding: 7px 8px;
+        gap: 6px;
+        border-radius: 18px;
+      }
+      .switch-btn {
+        height: 28px;
+        padding: 0 8.5px;
+        font-size: 11px;
+      }
+      .wave-btn {
+        height: 28px;
+        padding: 0 10px;
+        font-size: 11px;
+      }
+      .swatch-dot {
+        width: 20px;
+        height: 20px;
+      }
+      .hint-pill {
+        font-size: 10.5px;
+        padding: 5px 11px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Full-Viewport True 3D WebGL1 Canvas (with seamless 2D Canvas fallback) -->
+  <canvas id="stageCanvas" aria-label="키캡 피젯 패드 3D 기계식 키보드 캔버스"></canvas>
+
+  <!-- Non-blocking Floating Toast Host -->
+  <div id="toastHost" class="toast-host" aria-live="polite"></div>
+
+  <!-- Minimal Studio Overlay HUD -->
+  <div class="hud-layer">
+    <!-- Top Compact Bar -->
+    <header class="top-bar">
+      <div class="glass-pill brand-pill">
+        <span class="brand-led" aria-hidden="true"></span>
+        <span class="brand-title">KEYCAP FIDGET 3D</span>
+      </div>
+
+      <div class="top-actions">
+        <button id="camBtn" type="button" class="glass-pill action-pill" title="카메라 시점 전환">
+          <span aria-hidden="true">📐</span>
+          <span id="camLabel">45° 쿼터</span>
+        </button>
+
+        <button id="soundBtn" type="button" class="glass-pill action-pill icon-pill" aria-label="소리 끄기" aria-pressed="true" title="타건음 켜기/끄기">
+          <svg id="soundOnSvg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+          </svg>
+          <svg id="soundOffSvg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display:none;" aria-hidden="true">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <line x1="23" y1="9" x2="17" y2="15"></line>
+            <line x1="17" y1="9" x2="23" y2="15"></line>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Bottom Compact Floating Dock -->
+    <footer class="bottom-wrap">
+      <div id="hintPill" class="hint-pill" role="status">
+        톡톡 누르거나 쓱 쓸어보세요 · 노브를 돌려보세요
+      </div>
+
+      <nav class="bottom-dock" aria-label="스위치 사운드 및 컬러웨이 설정">
+        <!-- Row 1: 5 Mechanical Switch Profiles -->
+        <div class="dock-row" role="group" aria-label="스위치 소리 선택">
+          <button type="button" class="switch-btn is-active" data-switch="thock">🫧 보글보글</button>
+          <button type="button" class="switch-btn" data-switch="tactile">🎹 도각도각</button>
+          <button type="button" class="switch-btn" data-switch="clicky">✨ 찰칵찰칵</button>
+          <button type="button" class="switch-btn" data-switch="jelly">🍮 젤리푸딩</button>
+          <button type="button" class="switch-btn" data-switch="marimba">🎵 마림바</button>
+        </div>
+
+        <div class="dock-divider" aria-hidden="true"></div>
+
+        <!-- Row 2: 4 Colorways + Wave Trigger -->
+        <div class="dock-row">
+          <div class="colorway-group" role="group" aria-label="컬러웨이 선택">
+            <button type="button" class="swatch-dot is-active" data-colorway="cream" aria-label="크림 스튜디오" title="크림 스튜디오" style="background: linear-gradient(135deg, #FBF6ED 40%, #E7A98B 100%);"></button>
+            <button type="button" class="swatch-dot" data-colorway="candy" aria-label="캔디 젤리" title="캔디 젤리" style="background: linear-gradient(135deg, #FFC3D6 25%, #B8E8FF 100%);"></button>
+            <button type="button" class="swatch-dot" data-colorway="retro" aria-label="레트로 9009" title="레트로 9009" style="background: linear-gradient(135deg, #E8E2D5 40%, #7E9F86 70%, #C96A5B 100%);"></button>
+            <button type="button" class="swatch-dot" data-colorway="neon" aria-label="사이버 네온" title="사이버 네온" style="background: linear-gradient(135deg, #1E2434 38%, #22D3EE 100%);"></button>
+          </div>
+
+          <span class="vert-sep" aria-hidden="true"></span>
+
+          <button id="waveBtn" type="button" class="wave-btn" title="모든 키캡에 파도 타기 애니메이션 실행">
+            <span aria-hidden="true">🌊</span>
+            <span>파도 타기</span>
+          </button>
+        </div>
+      </nav>
+    </footer>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      /* =======================================================================
+         1. CONFIGURATION: KEYPAD LAYOUT, COLORWAYS, CAMERAS, SWITCHES & RGB MODES
+         ======================================================================= */
+      const MAX_DPR = 1.75; // Galaxy S22 / S23 thermal safety cap
+
+      // 10 Keys in Keyboard Local Space (Y=0 is switch plate surface, +Y up, +Z front)
+      const KEY_SPECS = [
+        // Row 0 (top 1u)
+        { id: 0, legend: 'ESC', cx: -1.04, cz: -1.24, w: 0.94, d: 0.94, h: 0.62, isSpace: false, role: 'accent1', pitch: 1.07, note: 293.66 }, // D4
+        { id: 1, legend: '✦',   cx:  0.00, cz: -1.24, w: 0.94, d: 0.94, h: 0.62, isSpace: false, role: 'base1',   pitch: 1.04, note: 329.63 }, // E4
+        { id: 2, legend: '☁',   cx:  1.04, cz: -1.24, w: 0.94, d: 0.94, h: 0.62, isSpace: false, role: 'accent2', pitch: 1.01, note: 392.00 }, // G4
+        // Row 1 (mid 1u)
+        { id: 3, legend: '♡',   cx: -1.04, cz: -0.20, w: 0.94, d: 0.94, h: 0.62, isSpace: false, role: 'base2',   pitch: 1.02, note: 440.00 }, // A4
+        { id: 4, legend: '♪',   cx:  0.00, cz: -0.20, w: 0.94, d: 0.94, h: 0.62, isSpace: false, role: 'center',  pitch: 0.98, note: 523.25 }, // C5
+        { id: 5, legend: '★',   cx:  1.04, cz: -0.20, w: 0.94, d: 0.94, h: 0.62, isSpace: false, role: 'base1',   pitch: 0.99, note: 587.33 }, // D5
+        // Row 2 (low 1u)
+        { id: 6, legend: '⚡',  cx: -1.04, cz:  0.84, w: 0.94, d: 0.94, h: 0.62, isSpace: false, role: 'accent2', pitch: 0.97, note: 659.25 }, // E5
+        { id: 7, legend: '☺',   cx:  0.00, cz:  0.84, w: 0.94, d: 0.94, h: 0.62, isSpace: false, role: 'base2',   pitch: 0.95, note: 783.99 }, // G5
+        { id: 8, legend: '↵',   cx:  1.04, cz:  0.84, w: 0.94, d: 0.94, h: 0.62, isSpace: false, role: 'accent1', pitch: 0.96, note: 880.00 }, // A5
+        // Row 3 (3u Spacebar)
+        { id: 9, legend: 'SPACE', cx: 0.00, cz: 1.88, w: 3.02, d: 0.94, h: 0.60, isSpace: true,  role: 'space',   pitch: 0.76, note: 261.63 }, // C4 bass
+      ];
+
+      // Knurled 3D Rotary Encoder Knob position in Keyboard Local Space
+      const KNOB_SPEC = { cx: 1.08, cz: -2.32, r: 0.37, h: 0.42, baseY: 0.16 };
+      // Recessed Mini OLED Display position in Keyboard Local Space
+      const OLED_SPEC = { cx: -0.54, cz: -2.32, w: 1.86, d: 0.74, y: 0.178 };
+
+      // 4 Refined Boutique Studio Colorways
+      const COLORWAYS = {
+        cream: {
+          name: '크림 스튜디오',
+          uiMode: 'light',
+          deskBg:    [0.92, 0.89, 0.84],
+          deskMat:   [0.86, 0.82, 0.76],
+          caseCol:   [0.87, 0.84, 0.79],
+          caseMetal: 0.25,
+          caseRough: 0.34,
+          plateCol:  [0.18, 0.17, 0.16],
+          knobCol:   [0.84, 0.81, 0.77],
+          knobNotch: [0.85, 0.44, 0.31],
+          stemCol:   [0.94, 0.66, 0.56],
+          pudding:   0.18,
+          oledTint:  '#FFE6C4',
+          legendDark:[0.26, 0.23, 0.20],
+          legendLit: [0.98, 0.94, 0.88],
+          capRoles: {
+            base1:   [0.92, 0.89, 0.82], // Milky ivory
+            base2:   [0.93, 0.88, 0.74], // Soft warm butter
+            center:  [0.92, 0.78, 0.70], // Creamy peach
+            accent1: [0.88, 0.68, 0.59], // Soft apricot
+            accent2: [0.76, 0.84, 0.77], // Pastel sage
+            space:   [0.93, 0.90, 0.84], // Warm ivory bar
+          },
+          rgbPalette: [
+            [1.00, 0.66, 0.46],
+            [0.98, 0.52, 0.64],
+            [0.45, 0.86, 0.74],
+            [0.98, 0.82, 0.44],
+          ],
+        },
+        candy: {
+          name: '캔디 젤리',
+          uiMode: 'light',
+          deskBg:    [0.96, 0.92, 0.94],
+          deskMat:   [0.92, 0.87, 0.91],
+          caseCol:   [0.94, 0.91, 0.94],
+          caseMetal: 0.12,
+          caseRough: 0.22,
+          plateCol:  [0.32, 0.25, 0.34],
+          knobCol:   [0.96, 0.76, 0.84],
+          knobNotch: [0.96, 0.38, 0.62],
+          stemCol:   [0.98, 0.54, 0.76],
+          pudding:   0.84, // Vibrant translucent pudding skirt underglow!
+          oledTint:  '#FFB8E0',
+          legendDark:[0.34, 0.22, 0.32],
+          legendLit: [1.00, 0.96, 0.99],
+          capRoles: {
+            base1:   [0.98, 0.78, 0.85], // Strawberry jelly
+            base2:   [0.83, 0.77, 0.96], // Lavender jelly
+            center:  [0.99, 0.90, 0.72], // Mango cream
+            accent1: [0.70, 0.92, 0.86], // Mint jelly
+            accent2: [0.75, 0.88, 0.98], // Sky soda jelly
+            space:   [0.96, 0.83, 0.90], // Pastel cotton candy bar
+          },
+          rgbPalette: [
+            [1.00, 0.42, 0.72],
+            [0.42, 0.88, 1.00],
+            [0.46, 0.96, 0.78],
+            [0.78, 0.52, 1.00],
+          ],
+        },
+        retro: {
+          name: '레트로 9009',
+          uiMode: 'light',
+          deskBg:    [0.89, 0.87, 0.82],
+          deskMat:   [0.81, 0.78, 0.73],
+          caseCol:   [0.77, 0.74, 0.68], // Classic warm grey-beige
+          caseMetal: 0.15,
+          caseRough: 0.44,
+          plateCol:  [0.20, 0.20, 0.19],
+          knobCol:   [0.64, 0.62, 0.58],
+          knobNotch: [0.80, 0.38, 0.32],
+          stemCol:   [0.52, 0.68, 0.56],
+          pudding:   0.10,
+          oledTint:  '#A7F3C0',
+          legendDark:[0.22, 0.22, 0.21],
+          legendLit: [0.96, 0.94, 0.90],
+          capRoles: {
+            base1:   [0.89, 0.87, 0.81], // Classic off-white
+            base2:   [0.80, 0.77, 0.71], // Warm modifier grey
+            center:  [0.89, 0.87, 0.81],
+            accent1: [0.81, 0.45, 0.39], // Retro 9009 coral-terracotta ESC/Enter
+            accent2: [0.53, 0.68, 0.57], // Retro 9009 sage green
+            space:   [0.88, 0.86, 0.80],
+          },
+          rgbPalette: [
+            [0.98, 0.56, 0.42],
+            [0.48, 0.86, 0.64],
+            [0.96, 0.80, 0.46],
+            [0.64, 0.76, 0.94],
+          ],
+        },
+        neon: {
+          name: '사이버 네온',
+          uiMode: 'dark',
+          deskBg:    [0.06, 0.07, 0.10],
+          deskMat:   [0.09, 0.11, 0.16],
+          caseCol:   [0.13, 0.15, 0.20], // Matte obsidian black aluminum
+          caseMetal: 0.62,
+          caseRough: 0.28,
+          plateCol:  [0.04, 0.05, 0.08],
+          knobCol:   [0.20, 0.24, 0.32],
+          knobNotch: [0.16, 0.88, 0.98],
+          stemCol:   [0.16, 0.88, 0.98],
+          pudding:   0.64, // Luminous neon bottom skirt + shine-through legend!
+          oledTint:  '#38E8FF',
+          legendDark:[0.86, 0.94, 1.00], // Bright legend on dark charcoal PBT
+          legendLit: [1.00, 1.00, 1.00],
+          capRoles: {
+            base1:   [0.19, 0.22, 0.29], // Dark charcoal PBT
+            base2:   [0.16, 0.18, 0.25],
+            center:  [0.23, 0.22, 0.35],
+            accent1: [0.15, 0.32, 0.42], // Deep cyber cyan cap
+            accent2: [0.30, 0.17, 0.38], // Deep magenta-violet cap
+            space:   [0.18, 0.21, 0.28],
+          },
+          rgbPalette: [
+            [0.14, 0.90, 1.00],
+            [1.00, 0.26, 0.78],
+            [0.58, 0.36, 1.00],
+            [0.20, 0.98, 0.68],
+          ],
+        },
+      };
+
+      const CAMERAS = [
+        { key: 'quarter45', label: '45° 쿼터', eye: [2.75, 5.25, 5.55], target: [0.0, 0.25, 0.05], fov: 38 },
+        { key: 'front45',   label: '45° 정면', eye: [0.00, 5.45, 5.95], target: [0.0, 0.22, 0.05], fov: 38 },
+        { key: 'low32',     label: '32° 로우', eye: [1.95, 3.25, 6.20], target: [0.0, 0.42, 0.00], fov: 36 },
+      ];
+
+      const SWITCH_PROFILES = {
+        thock:   { name: '보글보글', oled: 'THOCKY',  vibDown: 12, vibUp: 5,  puddingBoost: 0.0 },
+        tactile: { name: '도각도각', oled: 'PANDA',   vibDown: 14, vibUp: 6,  puddingBoost: 0.0 },
+        clicky:  { name: '찰칵찰칵', oled: 'CLICKY',  vibDown: 10, vibUp: 4,  puddingBoost: 0.0 },
+        jelly:   { name: '젤리푸딩', oled: 'JELLY',   vibDown: 8,  vibUp: 0,  puddingBoost: 0.55 },
+        marimba: { name: '마림바',   oled: 'MARIMBA', vibDown: 10, vibUp: 4,  puddingBoost: 0.15 },
+      };
+
+      const RGB_MODES = [
+        { key: 'ripple',  name: '리액티브 파동', oled: 'RGB:WAVE' },
+        { key: 'rainbow', name: '레인보우 흐름', oled: 'RGB:FLOW' },
+        { key: 'warm',    name: '웜 앰버 글로우', oled: 'RGB:WARM' },
+        { key: 'pulse',   name: '네온 펄스',    oled: 'RGB:PULSE' },
+      ];
+
+      const PC_KEY_MAP = {
+        'q': 0, 'w': 1, 'e': 2,
+        'a': 3, 's': 4, 'd': 5,
+        'z': 6, 'x': 7, 'c': 8,
+        '1': 0, '2': 1, '3': 2,
+        '4': 3, '5': 4, '6': 5,
+        '7': 6, '8': 7, '9': 8,
+        ' ': 9,
+      };
+
+      /* =======================================================================
+         2. 3D MATH UTILITIES (Zero External Dependencies)
+         ======================================================================= */
+      const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+      const lerp = (a, b, t) => a + (b - a) * t;
+
+      const V3 = {
+        sub: (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]],
+        add: (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]],
+        dot: (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2],
+        cross: (a, b) => [
+          a[1] * b[2] - a[2] * b[1],
+          a[2] * b[0] - a[0] * b[2],
+          a[0] * b[1] - a[1] * b[0],
+        ],
+        norm: (a) => {
+          const l = Math.hypot(a[0], a[1], a[2]) || 1e-6;
+          return [a[0] / l, a[1] / l, a[2] / l];
+        },
+      };
+
+      const M4 = {
+        create: () => new Float32Array([1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1]),
+
+        perspective(out, fovyRad, aspect, near, far) {
+          const f = 1.0 / Math.tan(fovyRad * 0.5);
+          const nf = 1.0 / (near - far);
+          out.fill(0);
+          out[0] = f / Math.max(aspect, 0.01);
+          out[5] = f;
+          out[10] = (far + near) * nf;
+          out[11] = -1;
+          out[14] = 2 * far * near * nf;
+          return out;
+        },
+
+        lookAt(out, eye, center, up) {
+          const z = V3.norm(V3.sub(eye, center));
+          const x = V3.norm(V3.cross(up, z));
+          const y = V3.cross(z, x);
+          out[0] = x[0]; out[1] = y[0]; out[2] = z[0]; out[3] = 0;
+          out[4] = x[1]; out[5] = y[1]; out[6] = z[1]; out[7] = 0;
+          out[8] = x[2]; out[9] = y[2]; out[10] = z[2]; out[11] = 0;
+          out[12] = -V3.dot(x, eye);
+          out[13] = -V3.dot(y, eye);
+          out[14] = -V3.dot(z, eye);
+          out[15] = 1;
+          return out;
+        },
+
+        multiply(out, a, b) {
+          for (let c = 0; c < 4; c++) {
+            const c4 = c * 4;
+            const b0 = b[c4], b1 = b[c4 + 1], b2 = b[c4 + 2], b3 = b[c4 + 3];
+            out[c4]     = a[0] * b0 + a[4] * b1 + a[8]  * b2 + a[12] * b3;
+            out[c4 + 1] = a[1] * b0 + a[5] * b1 + a[9]  * b2 + a[13] * b3;
+            out[c4 + 2] = a[2] * b0 + a[6] * b1 + a[10] * b2 + a[14] * b3;
+            out[c4 + 3] = a[3] * b0 + a[7] * b1 + a[11] * b2 + a[15] * b3;
+          }
+          return out;
+        },
+
+        composeTRS(out, tx, ty, tz, rx, ry, rz, sx, sy, sz) {
+          const cx = Math.cos(rx), sxr = Math.sin(rx);
+          const cy = Math.cos(ry), syr = Math.sin(ry);
+          const cz = Math.cos(rz), szr = Math.sin(rz);
+
+          // R = Ry * Rx * Rz
+          const m00 = cy * cz + syr * sxr * szr;
+          const m01 = cx * szr;
+          const m02 = -syr * cz + cy * sxr * szr;
+          const m10 = -cy * szr + syr * sxr * cz;
+          const m11 = cx * cz;
+          const m12 = syr * szr + cy * sxr * cz;
+          const m20 = syr * cx;
+          const m21 = -sxr;
+          const m22 = cy * cx;
+
+          out[0] = m00 * sx; out[1] = m01 * sx; out[2] = m02 * sx; out[3] = 0;
+          out[4] = m10 * sy; out[5] = m11 * sy; out[6] = m12 * sy; out[7] = 0;
+          out[8] = m20 * sz; out[9] = m21 * sz; out[10] = m22 * sz; out[11] = 0;
+          out[12] = tx;      out[13] = ty;      out[14] = tz;      out[15] = 1;
+          return out;
+        },
+
+        invert(out, m) {
+          const a00 = m[0], a01 = m[1], a02 = m[2], a03 = m[3];
+          const a10 = m[4], a11 = m[5], a12 = m[6], a13 = m[7];
+          const a20 = m[8], a21 = m[9], a22 = m[10], a23 = m[11];
+          const a30 = m[12], a31 = m[13], a32 = m[14], a33 = m[15];
+
+          const b00 = a00 * a11 - a01 * a10;
+          const b01 = a00 * a12 - a02 * a10;
+          const b02 = a00 * a13 - a03 * a10;
+          const b03 = a01 * a12 - a02 * a11;
+          const b04 = a01 * a13 - a03 * a11;
+          const b05 = a02 * a13 - a03 * a12;
+          const b06 = a20 * a31 - a21 * a30;
+          const b07 = a20 * a32 - a22 * a30;
+          const b08 = a20 * a33 - a23 * a30;
+          const b09 = a21 * a32 - a22 * a31;
+          const b10 = a21 * a33 - a23 * a31;
+          const b11 = a22 * a33 - a23 * a32;
+
+          let det = b00 * b11 - b01 * b10 + b02 * b09 + b03 * b08 - b04 * b07 + b05 * b06;
+          if (!det) return null;
+          det = 1.0 / det;
+
+          out[0]  = (a11 * b11 - a12 * b10 + a13 * b09) * det;
+          out[1]  = (a02 * b10 - a01 * b11 - a03 * b09) * det;
+          out[2]  = (a31 * b05 - a32 * b04 + a33 * b03) * det;
+          out[3]  = (a22 * b04 - a21 * b05 - a23 * b03) * det;
+          out[4]  = (a12 * b08 - a10 * b11 - a13 * b07) * det;
+          out[5]  = (a00 * b11 - a02 * b08 + a03 * b07) * det;
+          out[6]  = (a32 * b02 - a30 * b05 - a33 * b01) * det;
+          out[7]  = (a20 * b05 - a22 * b02 + a23 * b01) * det;
+          out[8]  = (a10 * b10 - a11 * b08 + a13 * b06) * det;
+          out[9]  = (a01 * b08 - a00 * b10 - a03 * b06) * det;
+          out[10] = (a30 * b04 - a31 * b02 + a33 * b00) * det;
+          out[11] = (a21 * b02 - a20 * b04 - a23 * b00) * det;
+          out[12] = (a11 * b07 - a10 * b09 - a12 * b06) * det;
+          out[13] = (a00 * b09 - a01 * b07 + a02 * b06) * det;
+          out[14] = (a31 * b01 - a30 * b03 - a32 * b00) * det;
+          out[15] = (a20 * b03 - a21 * b01 + a22 * b00) * det;
+          return out;
+        },
+
+        transformVec4(m, x, y, z, w) {
+          return [
+            m[0] * x + m[4] * y + m[8]  * z + m[12] * w,
+            m[1] * x + m[5] * y + m[9]  * z + m[13] * w,
+            m[2] * x + m[6] * y + m[10] * z + m[14] * w,
+            m[3] * x + m[7] * y + m[11] * z + m[15] * w,
+          ];
+        },
+      };
+
+      /* =======================================================================
+         3. PROCEDURAL WEB AUDIO ASMR SWITCH ENGINE (5 Profiles + Spacebar Bass)
+            Zero external audio files; separated Key-Down & Key-Up + Knob Ratchet
+         ======================================================================= */
+      class MechanicalSwitchAudio {
+        constructor() {
+          this.ctx = null;
+          this.enabled = true;
+          this.profileKey = 'thock';
+          this.noiseBuf = null;
+          this.pinkBuf = null;
+          this.pitchOffset = 1.0;
+        }
+
+        ensureContext() {
+          if (!this.enabled) return null;
+          if (!this.ctx) {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (!AC) return null;
+            try {
+              this.ctx = new AC();
+              const sr = this.ctx.sampleRate;
+              const len = Math.floor(sr * 0.5);
+
+              // White transient noise buffer
+              this.noiseBuf = this.ctx.createBuffer(1, len, sr);
+              const wData = this.noiseBuf.getChannelData(0);
+              for (let i = 0; i < len; i++) wData[i] = Math.random() * 2 - 1;
+
+              // Warm pink-brown filtered buffer for creamy lubed thocks
+              this.pinkBuf = this.ctx.createBuffer(1, len, sr);
+              const pData = this.pinkBuf.getChannelData(0);
+              let b0 = 0, b1 = 0, b2 = 0;
+              for (let i = 0; i < len; i++) {
+                const w = Math.random() * 2 - 1;
+                b0 = 0.992 * b0 + w * 0.06;
+                b1 = 0.955 * b1 + w * 0.11;
+                b2 = 0.840 * b2 + w * 0.18;
+                pData[i] = clamp((b0 + b1 + b2 + w * 0.18) * 0.65, -1, 1);
+              }
+            } catch {
+              return null;
+            }
+          }
+          if (this.ctx && this.ctx.state === 'suspended') {
+            this.ctx.resume().catch(() => {});
+          }
+          return this.ctx;
+        }
+
+        burst(ctx, t0, dur, freq, Q, peak, type = 'bandpass', usePink = false) {
+          const buf = usePink ? this.pinkBuf : this.noiseBuf;
+          if (!buf) return;
+          const src = ctx.createBufferSource();
+          src.buffer = buf;
+
+          const f = ctx.createBiquadFilter();
+          f.type = type;
+          f.frequency.setValueAtTime(freq, t0);
+          f.Q.setValueAtTime(Q, t0);
+
+          const g = ctx.createGain();
+          g.gain.setValueAtTime(0.0001, t0);
+          g.gain.linearRampToValueAtTime(peak, t0 + 0.0018);
+          g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+
+          src.connect(f);
+          f.connect(g);
+          g.connect(ctx.destination);
+          src.start(t0, Math.random() * 0.3, dur + 0.012);
+        }
+
+        knock(ctx, t0, dur, fStart, fEnd, peak, oscType = 'triangle') {
+          const osc = ctx.createOscillator();
+          const g = ctx.createGain();
+          osc.type = oscType;
+          osc.frequency.setValueAtTime(fStart, t0);
+          osc.frequency.exponentialRampToValueAtTime(Math.max(28, fEnd), t0 + dur);
+
+          g.gain.setValueAtTime(0.0001, t0);
+          g.gain.linearRampToValueAtTime(peak, t0 + 0.0022);
+          g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+
+          osc.connect(g);
+          g.connect(ctx.destination);
+          osc.start(t0);
+          osc.stop(t0 + dur + 0.01);
+        }
+
+        playKeyDown(keySpec) {
+          const prof = SWITCH_PROFILES[this.profileKey] || SWITCH_PROFILES.thock;
+          if (prof.vibDown > 0) {
+            try { navigator.vibrate?.(keySpec.isSpace ? prof.vibDown + 4 : prof.vibDown); } catch {}
+          }
+          const ctx = this.ensureContext();
+          if (!ctx) return;
+
+          const now = ctx.currentTime;
+          const jitter = 0.985 + Math.random() * 0.03;
+          const p = keySpec.pitch * jitter * this.pitchOffset;
+          const sp = keySpec.isSpace ? 1.24 : 1.0;
+
+          if (this.profileKey === 'thock') {
+            // 1) 🫧 보글보글 (Lubed Thocky Marble): Deep creamy low-mid PBT marbly thock
+            this.knock(ctx, now, 0.056 * sp, 198 * p, 78 * p, 0.36 * sp, 'sine');
+            this.knock(ctx, now + 0.002, 0.038 * sp, 440 * p, 175 * p, 0.17, 'triangle');
+            this.burst(ctx, now, 0.024, 820 * p, 1.4, 0.28, 'bandpass', true);
+            this.burst(ctx, now + 0.003, 0.020, 420 * p, 0.9, 0.22, 'lowpass', true);
+            if (keySpec.isSpace) {
+              // Subtle stabilized spacebar dual-wire resonance
+              this.knock(ctx, now + 0.004, 0.068, 128, 52, 0.24, 'sine');
+            }
+          } else if (this.profileKey === 'tactile') {
+            // 2) 🎹 도각도각 (Tactile Panda): Crisp dual-stage bump + woody hollow clack
+            this.burst(ctx, now, 0.009, 2400 * p, 2.4, 0.23, 'bandpass', false);
+            this.knock(ctx, now, 0.015, 620 * p, 310 * p, 0.13, 'triangle');
+            const t2 = now + 0.011;
+            this.knock(ctx, t2, 0.044 * sp, 235 * p, 76 * p, 0.32 * sp, 'triangle');
+            this.burst(ctx, t2, 0.018, 1340 * p, 1.9, 0.28, 'bandpass', false);
+            if (keySpec.isSpace) {
+              this.knock(ctx, t2 + 0.003, 0.058, 152, 58, 0.22, 'triangle');
+            }
+          } else if (this.profileKey === 'clicky') {
+            // 3) ✨ 찰칵찰칵 (Clicky Blue): Bright metallic click-jacket snap
+            this.knock(ctx, now, 0.016, 4150 * p, 3250 * p, 0.15, 'sine');
+            this.burst(ctx, now, 0.013, 3900 * p, 3.8, 0.30, 'bandpass', false);
+            this.knock(ctx, now + 0.007, 0.032 * sp, 285 * p, 108 * p, 0.19 * sp, 'triangle');
+            if (keySpec.isSpace) {
+              this.knock(ctx, now + 0.006, 0.048, 165, 68, 0.18, 'triangle');
+            }
+          } else if (this.profileKey === 'jelly') {
+            // 4) 🍮 젤리푸딩 (Silent Marshmallow): Dampened squishy-soft silicone thud
+            this.knock(ctx, now, 0.054 * sp, 148 * p, 64 * p, 0.26 * sp, 'sine');
+            this.burst(ctx, now, 0.028, 360 * p, 0.85, 0.20, 'lowpass', true);
+            if (keySpec.isSpace) {
+              this.knock(ctx, now + 0.003, 0.064, 104, 48, 0.22, 'sine');
+            }
+          } else {
+            // 5) 🎵 마림바 (Pentatonic Musical Thock): Soft thock + warm kalimba/marimba tone
+            this.knock(ctx, now, 0.042, 185 * p, 82 * p, 0.20, 'sine');
+            this.burst(ctx, now, 0.018, 780 * p, 1.4, 0.15, 'bandpass', true);
+
+            const noteFreq = keySpec.note * this.pitchOffset;
+            const osc = ctx.createOscillator();
+            const over = ctx.createOscillator();
+            const g = ctx.createGain();
+            const og = ctx.createGain();
+
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(noteFreq, now);
+
+            over.type = 'triangle';
+            over.frequency.setValueAtTime(noteFreq * 2.0, now);
+            og.gain.setValueAtTime(0.055, now);
+            og.gain.exponentialRampToValueAtTime(0.0004, now + 0.09);
+
+            const dur = keySpec.isSpace ? 0.56 : 0.40;
+            g.gain.setValueAtTime(0.0001, now);
+            g.gain.linearRampToValueAtTime(keySpec.isSpace ? 0.20 : 0.16, now + 0.006);
+            g.gain.exponentialRampToValueAtTime(0.0006, now + dur);
+
+            osc.connect(g);
+            over.connect(og);
+            og.connect(g);
+            g.connect(ctx.destination);
+
+            osc.start(now);
+            over.start(now);
+            osc.stop(now + dur + 0.02);
+            over.stop(now + 0.12);
+          }
+        }
+
+        playKeyUp(keySpec) {
+          const prof = SWITCH_PROFILES[this.profileKey] || SWITCH_PROFILES.thock;
+          if (prof.vibUp > 0) {
+            try { navigator.vibrate?.(prof.vibUp); } catch {}
+          }
+          const ctx = this.ensureContext();
+          if (!ctx) return;
+
+          const now = ctx.currentTime;
+          const p = keySpec.pitch * (0.985 + Math.random() * 0.03) * this.pitchOffset;
+
+          if (this.profileKey === 'thock' || this.profileKey === 'marimba') {
+            this.knock(ctx, now, 0.026, 305 * p, 168 * p, 0.10, 'sine');
+            this.burst(ctx, now, 0.013, 1380 * p, 1.8, 0.10, 'bandpass', true);
+          } else if (this.profileKey === 'tactile') {
+            this.knock(ctx, now, 0.024, 420 * p, 205 * p, 0.14, 'triangle');
+            this.burst(ctx, now, 0.012, 2650 * p, 2.2, 0.17, 'bandpass', false);
+          } else if (this.profileKey === 'clicky') {
+            this.knock(ctx, now, 0.013, 4550 * p, 3600 * p, 0.08, 'sine');
+            this.burst(ctx, now, 0.010, 4250 * p, 3.6, 0.15, 'bandpass', false);
+          } else {
+            // Silent Jelly marshmallow velvety return
+            this.knock(ctx, now, 0.024, 195 * p, 120 * p, 0.06, 'sine');
+            this.burst(ctx, now, 0.014, 520 * p, 1.0, 0.05, 'lowpass', true);
+          }
+        }
+
+        playKnobDetent() {
+          try { navigator.vibrate?.(7); } catch {}
+          const ctx = this.ensureContext();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+          this.burst(ctx, now, 0.008, 3050, 4.4, 0.21, 'bandpass', false);
+          this.knock(ctx, now, 0.016, 980, 460, 0.13, 'triangle');
+        }
+      }
+
+      /* =======================================================================
+         4. PROCEDURAL 2D TEXTURE GENERATORS (Legend Atlas & Live Mini OLED)
+         ======================================================================= */
+
+      /**
+       * Generates a crisp 1024x1024 4x3 Legend Atlas (white glyph on transparent alpha)
+       * mapped onto the concave spherical top dish of each keycap.
+       */
+      function createLegendAtlasCanvas() {
+        const size = 1024;
+        const c = document.createElement('canvas');
+        c.width = size;
+        c.height = size;
+        const ctx = c.getContext('2d');
+        ctx.clearRect(0, 0, size, size);
+
+        const cols = 4;
+        const rows = 3;
+        const cellW = size / cols;
+        const cellH = size / rows;
+
+        ctx.fillStyle = '#FFFFFF';
+        ctx.strokeStyle = '#FFFFFF';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+
+        KEY_SPECS.forEach((spec, idx) => {
+          const col = idx % cols;
+          const row = Math.floor(idx / cols);
+          const cx = (col + 0.5) * cellW;
+          const cy = (row + 0.5) * cellH;
+
+          ctx.save();
+          if (spec.isSpace) {
+            // Sleek minimalist spacebar pill + tactile side dots
+            const barW = cellW * 0.46;
+            const barH = 14;
+            ctx.beginPath();
+            const r = barH * 0.5;
+            const x0 = cx - barW * 0.5;
+            const y0 = cy - barH * 0.5;
+            ctx.moveTo(x0 + r, y0);
+            ctx.lineTo(x0 + barW - r, y0);
+            ctx.arc(x0 + barW - r, cy, r, -Math.PI * 0.5, Math.PI * 0.5);
+            ctx.lineTo(x0 + r, y0 + barH);
+            ctx.arc(x0 + r, cy, r, Math.PI * 0.5, Math.PI * 1.5);
+            ctx.closePath();
+            ctx.fill();
+
+            ctx.beginPath();
+            ctx.arc(cx - barW * 0.65, cy, 5, 0, Math.PI * 2);
+            ctx.arc(cx + barW * 0.65, cy, 5, 0, Math.PI * 2);
+            ctx.fill();
+          } else if (spec.legend === 'ESC') {
+            ctx.font = '800 72px ui-monospace, SFMono-Regular, Menlo, sans-serif';
+            ctx.fillText('ESC', cx, cy + 4);
+            // Tiny underline accent
+            ctx.fillRect(cx - 44, cy + 52, 88, 6);
+          } else if (spec.legend === '↵') {
+            // Crisp geometric Return arrow
+            ctx.lineWidth = 14;
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+            ctx.beginPath();
+            ctx.moveTo(cx + 42, cy - 36);
+            ctx.lineTo(cx + 42, cy + 12);
+            ctx.lineTo(cx - 38, cy + 12);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.moveTo(cx - 14, cy - 14);
+            ctx.lineTo(cx - 40, cy + 12);
+            ctx.lineTo(cx - 14, cy + 38);
+            ctx.stroke();
+          } else {
+            ctx.font = '700 108px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+            ctx.fillText(spec.legend, cx, cy + 6);
+          }
+
+          // Subtle micro key-index engraving in top-left corner of top dish (non-space)
+          if (!spec.isSpace) {
+            ctx.globalAlpha = 0.42;
+            ctx.font = '700 26px ui-monospace, SFMono-Regular, Menlo, monospace';
+            ctx.textAlign = 'left';
+            ctx.fillText('0' + (idx + 1), col * cellW + 30, row * cellH + 38);
+          }
+          ctx.restore();
+        });
+
+        return c;
+      }
+
+      /**
+       * Live Mini OLED Display Canvas (256x112) rendered directly onto the CNC bezel!
+       * Features a cute pixel cat/slime mascot slapping two paws down on every key press,
+       * live switch name, reactive audio bars, and casual toy tap counter.
+       */
+      class MiniOLEDDisplay {
+        constructor() {
+          this.canvas = document.createElement('canvas');
+          this.canvas.width = 256;
+          this.canvas.height = 112;
+          this.ctx = this.canvas.getContext('2d');
+          this.dirty = true;
+
+          this.bars = new Float32Array(8);
+          this.leftPawDown = 0;
+          this.rightPawDown = 0;
+          this.nextPaw = 0;
+          this.happyTimer = 0;
+          this.tapCount = 0;
+          this.switchLabel = 'THOCKY';
+          this.rgbLabel = 'RGB:WAVE';
+          this.tint = '#FFE6C4';
+        }
+
+        triggerTap(isSpace = false) {
+          this.tapCount++;
+          this.happyTimer = 0.28;
+          if (isSpace) {
+            this.leftPawDown = 1.0;
+            this.rightPawDown = 1.0;
+          } else {
+            if (this.nextPaw === 0) this.leftPawDown = 1.0;
+            else this.rightPawDown = 1.0;
+            this.nextPaw = 1 - this.nextPaw;
+          }
+          for (let i = 0; i < 8; i++) {
+            this.bars[i] = Math.min(1.0, this.bars[i] + 0.35 + Math.random() * 0.65);
+          }
+          this.dirty = true;
+        }
+
+        setMeta(switchLabel, rgbLabel, tint) {
+          this.switchLabel = switchLabel;
+          this.rgbLabel = rgbLabel;
+          this.tint = tint;
+          this.dirty = true;
+        }
+
+        step(dt) {
+          let active = false;
+          if (this.leftPawDown > 0.01) { this.leftPawDown = Math.max(0, this.leftPawDown - dt * 5.8); active = true; }
+          if (this.rightPawDown > 0.01) { this.rightPawDown = Math.max(0, this.rightPawDown - dt * 5.8); active = true; }
+          if (this.happyTimer > 0.01) { this.happyTimer = Math.max(0, this.happyTimer - dt); active = true; }
+          for (let i = 0; i < 8; i++) {
+            if (this.bars[i] > 0.02) {
+              this.bars[i] *= Math.exp(-dt * 7.5);
+              active = true;
+            } else {
+              this.bars[i] = 0;
+            }
+          }
+          if (active) this.dirty = true;
+        }
+
+        redraw() {
+          if (!this.dirty) return false;
+          this.dirty = false;
+          const ctx = this.ctx;
+          const W = this.canvas.width;
+          const H = this.canvas.height;
+
+          // Deep OLED pitch-black screen background
+          ctx.fillStyle = '#06080C';
+          ctx.fillRect(0, 0, W, H);
+
+          // Faint OLED pixel frame border
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.14)';
+          ctx.lineWidth = 2;
+          ctx.strokeRect(4, 4, W - 8, H - 8);
+
+          const col = this.tint;
+          ctx.fillStyle = col;
+          ctx.strokeStyle = col;
+
+          // --- LEFT: CUTE PIXEL BONGOCAT / SLIME MASCOT SLAPPING PAWS ---
+          const mx = 52;
+          const my = 62;
+          const p = 4; // 4px crisp pixel grid
+          const px = (gx, gy, gw = 1, gh = 1) => {
+            ctx.fillRect(Math.round(mx + gx * p), Math.round(my + gy * p), gw * p, gh * p);
+          };
+
+          // Cute rounded ears & pixel blob silhouette
+          px(-7, -10, 2, 2); px(5, -10, 2, 2); // ears
+          px(-8, -8, 16, 2);
+          px(-9, -6, 18, 8);
+          px(-10, 2, 20, 4);
+
+          // Face cutout (dark eyes + tiny smile)
+          ctx.fillStyle = '#06080C';
+          if (this.happyTimer > 0.05) {
+            // Happy "^ ^" eyes while tapping!
+            px(-5, -3, 1, 1); px(-4, -4, 1, 1); px(-3, -3, 1, 1);
+            px(3, -3, 1, 1);  px(4, -4, 1, 1);  px(5, -3, 1, 1);
+          } else {
+            px(-5, -4, 2, 2);
+            px(3, -4, 2, 2);
+          }
+          // Tiny w-mouth
+          px(-1, -1, 2, 1);
+
+          // Tiny desk line under mascot
+          ctx.fillStyle = 'rgba(255,255,255,0.32)';
+          ctx.fillRect(10, my + 7 * p, 84, 3);
+
+          // Left & Right Paws (slap DOWN onto the tiny desk when keys press!)
+          ctx.fillStyle = col;
+          const lDown = this.leftPawDown > 0.2;
+          const rDown = this.rightPawDown > 0.2;
+          if (lDown) {
+            px(-9, 5, 4, 3); // Slapped down on desk!
+            ctx.fillRect(14, my + 8 * p + 2, 14, 2); // impact ripple
+          } else {
+            px(-10, -1, 3, 3); // Raised paw
+          }
+          if (rDown) {
+            px(5, 5, 4, 3); // Slapped down!
+            ctx.fillRect(70, my + 8 * p + 2, 14, 2);
+          } else {
+            px(7, -1, 3, 3); // Raised paw
+          }
+
+          // Vertical divider
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.14)';
+          ctx.fillRect(104, 12, 2, H - 24);
+
+          // --- RIGHT: SWITCH NAME, LIVE SOUND-WAVE BARS & TAP COUNTER ---
+          ctx.fillStyle = col;
+          ctx.font = '700 17px ui-monospace, SFMono-Regular, Menlo, monospace';
+          ctx.textAlign = 'left';
+          ctx.textBaseline = 'top';
+          ctx.fillText(this.switchLabel, 116, 14);
+
+          ctx.globalAlpha = 0.65;
+          ctx.font = '700 11px ui-monospace, SFMono-Regular, Menlo, monospace';
+          ctx.fillText(this.rgbLabel, 116, 36);
+          ctx.globalAlpha = 1.0;
+
+          // 8-Bar Sound-Wave Equalizer
+          const barBaseY = 78;
+          const maxBarH = 26;
+          for (let i = 0; i < 8; i++) {
+            const bh = Math.max(3, Math.round(this.bars[i] * maxBarH));
+            ctx.fillStyle = col;
+            ctx.globalAlpha = 0.35 + this.bars[i] * 0.65;
+            ctx.fillRect(116 + i * 15, barBaseY - bh, 10, bh);
+          }
+          ctx.globalAlpha = 1.0;
+
+          // Casual Toy Tap Counter
+          const countStr = String(this.tapCount).padStart(4, '0');
+          ctx.fillStyle = 'rgba(255,255,255,0.52)';
+          ctx.font = '700 11px ui-monospace, SFMono-Regular, Menlo, monospace';
+          ctx.fillText('TAPS', 116, 86);
+          ctx.fillStyle = col;
+          ctx.font = '700 16px ui-monospace, SFMono-Regular, Menlo, monospace';
+          ctx.textAlign = 'right';
+          ctx.fillText(countStr, W - 14, 83);
+
+          // Crisp retro scanlines
+          ctx.fillStyle = 'rgba(0, 0, 0, 0.22)';
+          for (let y = 0; y < H; y += 4) {
+            ctx.fillRect(0, y, W, 1);
+          }
+          return true;
+        }
+      }
+
+      /* =======================================================================
+         5. PROCEDURAL 3D MESH BUILDERS (WebGL1 VBO/IBO)
+            - Rounded-Rect Sculpted MOA/SA Keycap (concave spherical top dish!)
+            - Beveled Rounded CNC Box / Rim
+            - Knurled 3D Aluminum Rotary Knob (24 flutes + top chamfer!)
+            - Switch Housing & Cross Stem
+         ======================================================================= */
+
+      /**
+       * Samples a smooth closed rounded-rectangle perimeter of `segPerCorner * 4` points.
+       */
+      function sampleRoundedRectPerimeter(halfW, halfD, radius, segPerCorner = 6) {
+        const r = Math.min(radius, halfW * 0.92, halfD * 0.92);
+        const ix = halfW - r;
+        const iz = halfD - r;
+        const pts = [];
+        const corners = [
+          { cx:  ix, cz:  iz, a0: 0,              a1: Math.PI * 0.5 },
+          { cx: -ix, cz:  iz, a0: Math.PI * 0.5,  a1: Math.PI },
+          { cx: -ix, cz: -iz, a0: Math.PI,        a1: Math.PI * 1.5 },
+          { cx:  ix, cz: -iz, a0: Math.PI * 1.5,  a1: Math.PI * 2.0 },
+        ];
+        for (let c = 0; c < 4; c++) {
+          const co = corners[c];
+          for (let s = 0; s < segPerCorner; s++) {
+            const t = s / segPerCorner;
+            const ang = lerp(co.a0, co.a1, t);
+            pts.push([co.cx + Math.cos(ang) * r, co.cz + Math.sin(ang) * r]);
+          }
+        }
+        return pts;
+      }
+
+      /**
+       * Computes smooth vertex normals from indexed triangles.
+       */
+      function computeSmoothNormals(positions, indices) {
+        const normals = new Float32Array(positions.length);
+        for (let i = 0; i < indices.length; i += 3) {
+          const i0 = indices[i] * 3;
+          const i1 = indices[i + 1] * 3;
+          const i2 = indices[i + 2] * 3;
+
+          const ux = positions[i1] - positions[i0];
+          const uy = positions[i1 + 1] - positions[i0 + 1];
+          const uz = positions[i1 + 2] - positions[i0 + 2];
+
+          const vx = positions[i2] - positions[i0];
+          const vy = positions[i2 + 1] - positions[i0 + 1];
+          const vz = positions[i2 + 2] - positions[i0 + 2];
+
+          const nx = uy * vz - uz * vy;
+          const ny = uz * vx - ux * vz;
+          const nz = ux * vy - uy * vx;
+
+          normals[i0] += nx; normals[i0 + 1] += ny; normals[i0 + 2] += nz;
+          normals[i1] += nx; normals[i1 + 1] += ny; normals[i1 + 2] += nz;
+          normals[i2] += nx; normals[i2 + 1] += ny; normals[i2 + 2] += nz;
+        }
+        for (let i = 0; i < normals.length; i += 3) {
+          const l = Math.hypot(normals[i], normals[i + 1], normals[i + 2]) || 1e-6;
+          normals[i] /= l;
+          normals[i + 1] /= l;
+          normals[i + 2] /= l;
+        }
+        return normals;
+      }
+
+      /**
+       * Packs vertices into an interleaved WebGL1 VBO:
+       * [px, py, pz, nx, ny, nz, u, v, isTop, hNorm] = 10 floats (40 bytes) per vertex.
+       */
+      function uploadInterleavedMesh(gl, positions, normals, uvs, isTopArr, hNormArr, indices) {
+        const count = positions.length / 3;
+        const data = new Float32Array(count * 10);
+        for (let i = 0; i < count; i++) {
+          const o = i * 10;
+          data[o]     = positions[i * 3];
+          data[o + 1] = positions[i * 3 + 1];
+          data[o + 2] = positions[i * 3 + 2];
+          data[o + 3] = normals[i * 3];
+          data[o + 4] = normals[i * 3 + 1];
+          data[o + 5] = normals[i * 3 + 2];
+          data[o + 6] = uvs[i * 2];
+          data[o + 7] = uvs[i * 2 + 1];
+          data[o + 8] = isTopArr[i];
+          data[o + 9] = hNormArr[i];
+        }
+        const vbo = gl.createBuffer();
+        gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
+        gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
+
+        const ibo = gl.createBuffer();
+        gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ibo);
+        gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(indices), gl.STATIC_DRAW);
+
+        return { vbo, ibo, count: indices.length };
+      }
+
+      /**
+       * Builds a genuine sculpted MOA/SA 3D mechanical keycap mesh:
+       *  - Tapered rounded-square frustum skirt with subtle curved walls
+       *  - Smooth rounded chamfered upper rim
+       *  - Genuine concave spherical top dish so studio specular highlights curve realistically!
+       */
+      function createSculptedKeycapMesh(gl, width, depth, height) {
+        const hw = width * 0.5;
+        const hd = depth * 0.5;
+        const perimSegs = 6;
+        const ringCount = 9;
+        const dishRings = 6;
+
+        const positions = [];
+        const uvs = [];
+        const isTop = [];
+        const hNorm = [];
+        const indices = [];
+
+        const unitRing = sampleRoundedRectPerimeter(1.0, 1.0, 0.28, perimSegs);
+        const P = unitRing.length;
+
+        // 1) Tapered Skirt & Chamfered Rim Rings (bottom y=0 -> top rim y=height)
+        const topScaleX = width > 1.5 ? 0.91 : 0.78;
+        const topScaleZ = 0.76;
+        const zShiftTop = -0.035; // Subtle ergonomic rearward dish shift
+
+        for (let r = 0; r < ringCount; r++) {
+          const t = r / (ringCount - 1);
+          let y, sx, sz;
+          if (t < 0.78) {
+            const u = t / 0.78;
+            // Gentle curved frustum wall
+            const ease = Math.pow(u, 0.90);
+            y = height * 0.88 * u;
+            sx = lerp(1.0, topScaleX + 0.04, ease);
+            sz = lerp(1.0, topScaleZ + 0.04, ease);
+          } else {
+            // Smooth rounded upper shoulder chamfer
+            const u = (t - 0.78) / 0.22;
+            const ang = u * Math.PI * 0.5;
+            y = height * 0.88 + height * 0.12 * Math.sin(ang);
+            sx = lerp(topScaleX + 0.04, topScaleX, 1.0 - Math.cos(ang));
+            sz = lerp(topScaleZ + 0.04, topScaleZ, 1.0 - Math.cos(ang));
+          }
+
+          const zOff = zShiftTop * t;
+          const cornerR = lerp(0.14, 0.19, t);
+          const ringPts = sampleRoundedRectPerimeter(hw * sx, hd * sz, cornerR, perimSegs);
+
+          for (let i = 0; i < P; i++) {
+            positions.push(ringPts[i][0], y, ringPts[i][1] + zOff);
+            uvs.push(0.5, 0.5);
+            isTop.push(0.0);
+            hNorm.push(clamp(y / height, 0, 1));
+          }
+        }
+
+        // Stitch skirt quads (counter-clockwise outward facing)
+        for (let r = 0; r < ringCount - 1; r++) {
+          const rowA = r * P;
+          const rowB = (r + 1) * P;
+          for (let i = 0; i < P; i++) {
+            const ni = (i + 1) % P;
+            indices.push(rowA + i, rowA + ni, rowB + i);
+            indices.push(rowB + i, rowA + ni, rowB + ni);
+          }
+        }
+
+        // 2) Concave Spherical Top Dish (concentric rings shrinking smoothly into the center!)
+        const dishStartRing = ringCount - 1;
+        const dishDepth = width > 1.5 ? 0.055 : 0.072; // Deep satisfying finger scoop!
+        const topHw = hw * topScaleX;
+        const topHd = hd * topScaleZ;
+
+        // Duplicate top rim ring with isTop=1 & exact top UVs for crisp legend mapping
+        for (let dr = 0; dr < dishRings; dr++) {
+          const frac = 1.0 - dr / dishRings; // 1.0 at rim -> shrinking toward center
+          const rPts = sampleRoundedRectPerimeter(
+            Math.max(0.015, topHw * frac),
+            Math.max(0.015, topHd * frac),
+            Math.max(0.005, 0.19 * frac),
+            perimSegs
+          );
+
+          for (let i = 0; i < P; i++) {
+            const x = rPts[i][0];
+            const z = rPts[i][1];
+            const nx = x / topHw;
+            const nz = z / topHd;
+            // Genuine concave spherical/ellipsoidal bowl equation
+            const bowl = Math.max(0, 1.0 - (nx * nx * 0.85 + nz * nz * 0.85));
+            const y = height - dishDepth * Math.pow(bowl, 1.35);
+
+            positions.push(x, y, z + zShiftTop);
+            // Map local top dish to [0..1] UVs (flipped Z so top of legend is -Z back)
+            uvs.push(nx * 0.5 + 0.5, nz * 0.5 + 0.5);
+            isTop.push(1.0);
+            hNorm.push(1.0);
+          }
+        }
+
+        // Center vertex of concave dish
+        const centerIdx = positions.length / 3;
+        positions.push(0, height - dishDepth, zShiftTop);
+        uvs.push(0.5, 0.5);
+        isTop.push(1.0);
+        hNorm.push(1.0);
+
+        // Stitch skirt top ring -> first dish ring, and dish rings inward
+        const firstDishBase = ringCount * P;
+        for (let dr = 0; dr < dishRings - 1; dr++) {
+          const rowA = firstDishBase + dr * P;
+          const rowB = firstDishBase + (dr + 1) * P;
+          for (let i = 0; i < P; i++) {
+            const ni = (i + 1) % P;
+            indices.push(rowA + i, rowA + ni, rowB + i);
+            indices.push(rowB + i, rowA + ni, rowB + ni);
+          }
+        }
+        // Stitch innermost dish ring to center vertex
+        const innerBase = firstDishBase + (dishRings - 1) * P;
+        for (let i = 0; i < P; i++) {
+          const ni = (i + 1) % P;
+          indices.push(innerBase + i, innerBase + ni, centerIdx);
+        }
+
+        // Also connect outer skirt rim to outer dish ring (zero crack)
+        const skirtTopBase = dishStartRing * P;
+        for (let i = 0; i < P; i++) {
+          const ni = (i + 1) % P;
+          indices.push(skirtTopBase + i, skirtTopBase + ni, firstDishBase + i);
+          indices.push(firstDishBase + i, skirtTopBase + ni, firstDishBase + ni);
+        }
+
+        const normals = computeSmoothNormals(positions, indices);
+        return uploadInterleavedMesh(gl, positions, normals, uvs, isTop, hNorm, indices);
+      }
+
+      /**
+       * Builds a beveled rounded-rectangle solid slab (for CNC aluminum chassis, bezel bars, switch plate).
+       */
+      function createBeveledSlabMesh(gl, width, height, depth, cornerR = 0.22, bevel = 0.045) {
+        const hw = width * 0.5;
+        const hd = depth * 0.5;
+        const b = Math.min(bevel, height * 0.35, hw * 0.3, hd * 0.3);
+        const seg = 5;
+
+        const positions = [];
+        const uvs = [];
+        const isTop = [];
+        const hNorm = [];
+        const indices = [];
+
+        const profile = [
+          { y: 0,          inset: b },
+          { y: b,          inset: 0 },
+          { y: height - b, inset: 0 },
+          { y: height,     inset: b },
+        ];
+
+        const testPts = sampleRoundedRectPerimeter(hw, hd, cornerR, seg);
+        const P = testPts.length;
+
+        profile.forEach((pf) => {
+          const pts = sampleRoundedRectPerimeter(
+            Math.max(0.01, hw - pf.inset),
+            Math.max(0.01, hd - pf.inset),
+            Math.max(0.01, cornerR - pf.inset * 0.5),
+            seg
+          );
+          for (let i = 0; i < P; i++) {
+            positions.push(pts[i][0], pf.y, pts[i][1]);
+            uvs.push(pts[i][0] / width + 0.5, pts[i][1] / depth + 0.5);
+            isTop.push(0.0);
+            hNorm.push(pf.y / Math.max(height, 0.001));
+          }
+        });
+
+        for (let r = 0; r < profile.length - 1; r++) {
+          const rA = r * P;
+          const rB = (r + 1) * P;
+          for (let i = 0; i < P; i++) {
+            const ni = (i + 1) % P;
+            indices.push(rA + i, rA + ni, rB + i);
+            indices.push(rB + i, rA + ni, rB + ni);
+          }
+        }
+
+        // Top Cap
+        const topCenter = positions.length / 3;
+        positions.push(0, height, 0);
+        uvs.push(0.5, 0.5); isTop.push(1.0); hNorm.push(1.0);
+        const topRing = (profile.length - 1) * P;
+        for (let i = 0; i < P; i++) {
+          const ni = (i + 1) % P;
+          indices.push(topRing + i, topRing + ni, topCenter);
+        }
+
+        // Bottom Cap
+        const botCenter = positions.length / 3;
+        positions.push(0, 0, 0);
+        uvs.push(0.5, 0.5); isTop.push(0.0); hNorm.push(0.0);
+        for (let i = 0; i < P; i++) {
+          const ni = (i + 1) % P;
+          indices.push(ni, i, botCenter);
+        }
+
+        const normals = computeSmoothNormals(positions, indices);
+        return uploadInterleavedMesh(gl, positions, normals, uvs, isTop, hNorm, indices);
+      }
+
+      /**
+       * Builds a knurled (24-flute gear-ridged) 3D CNC Aluminum Rotary Encoder Knob!
+       */
+      function createKnurledKnobMesh(gl, radius, height) {
+        const flutes = 24;
+        const P = flutes * 2;
+        const positions = [];
+        const uvs = [];
+        const isTop = [];
+        const hNorm = [];
+        const indices = [];
+
+        const chamfer = 0.045;
+        const rings = [
+          { y: 0,                rMul: 0.96, knurl: 0.00 },
+          { y: 0.03,             rMul: 1.00, knurl: 0.045 },
+          { y: height - chamfer, rMul: 1.00, knurl: 0.045 },
+          { y: height,           rMul: 0.88, knurl: 0.00 },
+        ];
+
+        rings.forEach((rg) => {
+          for (let i = 0; i < P; i++) {
+            const a = (i / P) * Math.PI * 2;
+            const ridge = (i % 2 === 0 ? 1 : -1) * rg.knurl;
+            const rr = radius * (rg.rMul + ridge);
+            positions.push(Math.cos(a) * rr, rg.y, Math.sin(a) * rr);
+            uvs.push(0.5 + Math.cos(a) * 0.5, 0.5 + Math.sin(a) * 0.5);
+            isTop.push(0.0);
+            hNorm.push(rg.y / height);
+          }
+        });
+
+        for (let r = 0; r < rings.length - 1; r++) {
+          const rA = r * P;
+          const rB = (r + 1) * P;
+          for (let i = 0; i < P; i++) {
+            const ni = (i + 1) % P;
+            indices.push(rA + i, rA + ni, rB + i);
+            indices.push(rB + i, rA + ni, rB + ni);
+          }
+        }
+
+        // Slightly dished brushed top cap
+        const topRingStart = (rings.length - 1) * P;
+        const topCenter = positions.length / 3;
+        positions.push(0, height - 0.015, 0);
+        uvs.push(0.5, 0.5); isTop.push(1.0); hNorm.push(1.0);
+        for (let i = 0; i < P; i++) {
+          const ni = (i + 1) % P;
+          indices.push(topRingStart + i, topRingStart + ni, topCenter);
+        }
+
+        const normals = computeSmoothNormals(positions, indices);
+        return uploadInterleavedMesh(gl, positions, normals, uvs, isTop, hNorm, indices);
+      }
+
+      /**
+       * Simple Unit Quad Mesh in XZ plane (for OLED display & desk mat).
+       */
+      function createXZQuadMesh(gl, w, d) {
+        const hw = w * 0.5, hd = d * 0.5;
+        const pos = [
+          -hw, 0, -hd,
+           hw, 0, -hd,
+          -hw, 0,  hd,
+           hw, 0,  hd,
+        ];
+        const norm = [0,1,0, 0,1,0, 0,1,0, 0,1,0];
+        const uv = [0,0, 1,0, 0,1, 1,1];
+        const isTop = [1, 1, 1, 1];
+        const hNorm = [1, 1, 1, 1];
+        const idx = [0, 2, 1, 1, 2, 3];
+        return uploadInterleavedMesh(gl, pos, norm, uv, isTop, hNorm, idx);
+      }
+
+      /* =======================================================================
+         6. WEBGL1 GLSL ES 1.00 SHADERS (ACES Filmic + PBT Grain + Reactive RGB)
+         ======================================================================= */
+      const ACES_GLSL = `
+        vec3 aces(vec3 x) {
+          const float a = 2.51;
+          const float b = 0.03;
+          const float c = 2.43;
+          const float d = 0.59;
+          const float e = 0.14;
+          return clamp((x * (a * x + b)) / (x * (c * x + d) + e), 0.0, 1.0);
+        }
+        vec3 toLinear(vec3 c) { return pow(max(c, vec3(0.0)), vec3(2.2)); }
+        vec3 toSRGB(vec3 c)   { return pow(clamp(c, 0.0, 1.0), vec3(1.0 / 2.2)); }
+
+        float hash21(vec2 p) {
+          p = fract(p * vec2(127.1, 311.7));
+          p += dot(p, p + 34.12);
+          return fract(p.x * p.y);
+        }
+      `;
+
+      // --- SHADER A: STUDIO DESK MAT + SOFT CONTACT SHADOW + UNDERGLOW BOUNCE ---
+      const DESK_VERT = `
+        attribute vec3 a_pos;
+        uniform mat4 u_vp;
+        varying vec3 v_worldPos;
+        void main() {
+          v_worldPos = a_pos;
+          gl_Position = u_vp * vec4(a_pos, 1.0);
+        }
+      `;
+
+      const DESK_FRAG = `
+        #ifdef GL_FRAGMENT_PRECISION_HIGH
+          precision highp float;
+        #else
+          precision mediump float;
+        #endif
+
+        varying vec3 v_worldPos;
+        uniform vec3 u_deskBg;
+        uniform vec3 u_deskMat;
+        uniform vec3 u_glowColor;
+        uniform float u_glowPower;
+
+        ${ACES_GLSL}
+
+        void main() {
+          vec2 p = v_worldPos.xz;
+          vec3 bgLin = toLinear(u_deskBg);
+          vec3 matLin = toLinear(u_deskMat);
+
+          // Rounded studio desk mat footprint centered beneath macropad
+          vec2 q = abs(p - vec2(0.0, 0.10)) - vec2(4.15, 3.65);
+          float matDist = length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - 0.55;
+          float inMat = 1.0 - smoothstep(-0.02, 0.04, matDist);
+          float stitch = (1.0 - smoothstep(0.0, 0.022, abs(matDist + 0.14))) *
+                         smoothstep(0.2, 0.8, sin((p.x + p.y) * 24.0));
+
+          // Subtle woven desk mat micro-grain
+          float grain = (hash21(floor(p * 75.0)) - 0.5) * 0.022;
+          vec3 col = mix(bgLin, matLin + vec3(grain), inMat);
+          col = mix(col, col * 0.72, stitch * 0.28 * inMat);
+
+          // Soft overhead studio spotlight falloff
+          float spot = 1.08 - smoothstep(0.5, 9.5, length(p)) * 0.42;
+          col *= spot;
+
+          // Realistic soft CNC Chassis contact shadow on desk mat
+          vec2 sp = abs(p - vec2(0.09, 0.02)) - vec2(1.78, 2.55);
+          float boxD = length(max(sp, 0.0)) + min(max(sp.x, sp.y), 0.0);
+          float tightAO = 1.0 - smoothstep(-0.10, 0.42, boxD);
+          float softDrop = 1.0 - smoothstep(-0.10, 1.55, boxD);
+          float shadow = clamp(tightAO * 0.56 + softDrop * 0.24, 0.0, 0.74);
+          col *= (1.0 - shadow);
+
+          // Subtle ambient RGB bounce around keyboard perimeter
+          float halo = (1.0 - smoothstep(0.0, 1.65, boxD)) * smoothstep(-0.4, 0.35, boxD);
+          col += toLinear(u_glowColor) * halo * u_glowPower * 0.24;
+
+          gl_FragColor = vec4(toSRGB(aces(col)), 1.0);
+        }
+      `;
+
+      // --- SHADER B: 3D KEYCAPS, CNC CASE, SWITCHES & KNURLED KNOB ---
+      const OBJ_VERT = `
+        attribute vec3 a_pos;
+        attribute vec3 a_norm;
+        attribute vec2 a_uv;
+        attribute float a_isTop;
+        attribute float a_hNorm;
+
+        uniform mat4 u_model;
+        uniform mat4 u_vp;
+
+        varying vec3 v_worldPos;
+        varying vec3 v_localPos;
+        varying vec3 v_worldNorm;
+        varying vec2 v_uv;
+        varying float v_isTop;
+        varying float v_hNorm;
+
+        void main() {
+          vec4 wp = u_model * vec4(a_pos, 1.0);
+          v_worldPos = wp.xyz;
+          v_localPos = a_pos;
+          v_worldNorm = normalize((u_model * vec4(a_norm, 0.0)).xyz);
+          v_uv = a_uv;
+          v_isTop = a_isTop;
+          v_hNorm = a_hNorm;
+          gl_Position = u_vp * wp;
+        }
+      `;
+
+      const OBJ_FRAG = `
+        #ifdef GL_FRAGMENT_PRECISION_HIGH
+          precision highp float;
+        #else
+          precision mediump float;
+        #endif
+
+        varying vec3 v_worldPos;
+        varying vec3 v_localPos;
+        varying vec3 v_worldNorm;
+        varying vec2 v_uv;
+        varying float v_isTop;
+        varying float v_hNorm;
+
+        uniform vec3 u_eyePos;
+        uniform vec3 u_albedo;
+        uniform float u_roughness;      // 0.15 glossy .. 0.65 matte PBT
+        uniform float u_metallic;       // 0.0 plastic .. 0.7 anodized aluminum
+        uniform float u_grainAmp;       // PBT matte micro-grain intensity
+        uniform float u_pressDepth;     // 0.0 unpressed .. 1.0 bottomed out (cavity shading!)
+        uniform float u_pudding;        // 0.0 opaque PBT .. 0.9 translucent jelly pudding skirt
+        uniform vec3 u_ledColor;        // Reactive per-key RGB underglow color
+        uniform float u_ledIntensity;   // Reactive per-key RGB underglow strength
+        uniform vec3 u_emissive;        // Direct emissive (for SMD LED gems)
+
+        // Keycap Legend Atlas uniforms
+        uniform sampler2D u_legendTex;
+        uniform vec4 u_legendRect;      // (u0, v0, uScale, vScale) - uScale <= 0 disables legend
+        uniform vec3 u_legendColor;
+        uniform float u_legendGlow;     // Shine-through RGB legend boost in Cyber Neon
+
+        ${ACES_GLSL}
+
+        void main() {
+          vec3 N = normalize(v_worldNorm);
+          vec3 V = normalize(u_eyePos - v_worldPos);
+
+          // Studio 3-point lighting (warm top-left key, cool right fill, crisp rear rim)
+          vec3 L1 = normalize(vec3(-0.46, 0.82, 0.44));
+          vec3 L2 = normalize(vec3(0.72, 0.44, 0.34));
+          vec3 L3 = normalize(vec3(0.05, 0.48, -0.88));
+
+          // Procedural PBT matte micro-grain anchored to object local space
+          float pbtGrain = 0.0;
+          if (u_grainAmp > 0.001) {
+            vec2 gCoord = v_localPos.xz * 62.0 + vec2(v_localPos.y * 44.0);
+            pbtGrain = (hash21(floor(gCoord)) - 0.5) * u_grainAmp;
+          }
+
+          vec3 baseLin = toLinear(u_albedo) * (1.0 + pbtGrain);
+
+          // Map crisp high-DPI Legend Atlas cleanly onto the concave top dish!
+          float legendMask = 0.0;
+          if (u_legendRect.z > 0.001 && v_isTop > 0.5) {
+            vec2 luv = u_legendRect.xy + clamp(v_uv, 0.02, 0.98) * u_legendRect.zw;
+            legendMask = texture2D(u_legendTex, luv).a;
+            vec3 legLin = toLinear(u_legendColor);
+            baseLin = mix(baseLin, legLin, legendMask * 0.90);
+          }
+
+          // Dynamic Height-Aware Cavity Shading:
+          // Lower skirt darkens inside switch well, deepening further as key plunges down!
+          float cavityAO = mix(0.60 - u_pressDepth * 0.24, 1.0, smoothstep(0.0, 0.72, v_hNorm));
+
+          // Wrapped diffuse + hemisphere studio bounce
+          float ndl1 = clamp((dot(N, L1) + 0.28) / 1.28, 0.0, 1.0);
+          float ndl2 = clamp((dot(N, L2) + 0.32) / 1.32, 0.0, 1.0);
+          float hemi = 0.5 + 0.5 * N.y;
+
+          vec3 ambient = mix(vec3(0.24, 0.23, 0.25), vec3(0.54, 0.53, 0.52), hemi);
+          vec3 diffLight = ambient * 0.52 + vec3(0.95, 0.91, 0.86) * ndl1 * 0.78 + vec3(0.32, 0.38, 0.46) * ndl2 * 0.32;
+
+          // Energy-conserving GGX-like studio specular + grazing Fresnel rim
+          vec3 H1 = normalize(L1 + V);
+          vec3 H2 = normalize(L2 + V);
+          vec3 H3 = normalize(L3 + V);
+          float ndv = max(dot(N, V), 0.001);
+          float fres = pow(1.0 - ndv, 3.6);
+
+          float specExp = mix(115.0, 14.0, u_roughness * u_roughness);
+          float specNorm = (specExp + 8.0) / 36.0;
+          float spec1 = pow(max(dot(N, H1), 0.0001), specExp) * specNorm * 0.30;
+          float spec2 = pow(max(dot(N, H2), 0.0001), max(12.0, specExp * 0.45)) * 0.14;
+          float rimSpec = pow(max(dot(N, H3), 0.0001), 20.0) * 0.26 * (0.35 + 0.65 * fres);
+
+          vec3 specTint = mix(vec3(1.0, 0.98, 0.95), baseLin * 1.45, u_metallic);
+          float kD = 1.0 - clamp(u_metallic * 0.62 + fres * 0.25, 0.0, 0.75);
+
+          vec3 col = baseLin * kD * diffLight * cavityAO;
+          col += specTint * (spec1 + spec2 + rimSpec) * (1.0 - u_roughness * 0.52);
+
+          // Reactive RGB Underglow & Translucent Pudding Skirt Transmission!
+          vec3 ledLin = toLinear(u_ledColor);
+          float skirtGlowZone = (1.0 - smoothstep(0.05, 0.85, v_hNorm)) * (1.0 - v_isTop * 0.78);
+          float puddingTrans = u_pudding * (0.34 + 0.66 * skirtGlowZone) + skirtGlowZone * 0.42;
+          col += ledLin * u_ledIntensity * puddingTrans * (0.48 + u_pressDepth * 0.55);
+
+          // Backlit shine-through legend glow (especially crisp in Cyber Neon!)
+          if (legendMask > 0.05 && u_legendGlow > 0.01) {
+            col += mix(vec3(1.0), ledLin, 0.65) * legendMask * u_legendGlow * (0.35 + u_ledIntensity * 0.95);
+          }
+
+          // Direct emissive (SMD LED gems & knob accent)
+          col += toLinear(u_emissive);
+
+          gl_FragColor = vec4(toSRGB(aces(col * 1.02)), 1.0);
+        }
+      `;
+
+      // --- SHADER C: RECESSED GLOSSY MINI OLED DISPLAY ---
+      const OLED_VERT = `
+        attribute vec3 a_pos;
+        attribute vec2 a_uv;
+        uniform mat4 u_model;
+        uniform mat4 u_vp;
+        varying vec2 v_uv;
+        varying vec3 v_worldPos;
+        void main() {
+          vec4 wp = u_model * vec4(a_pos, 1.0);
+          v_worldPos = wp.xyz;
+          v_uv = a_uv;
+          gl_Position = u_vp * wp;
+        }
+      `;
+
+      const OLED_FRAG = `
+        #ifdef GL_FRAGMENT_PRECISION_HIGH
+          precision highp float;
+        #else
+          precision mediump float;
+        #endif
+
+        varying vec2 v_uv;
+        varying vec3 v_worldPos;
+        uniform sampler2D u_oledTex;
+        uniform vec3 u_eyePos;
+
+        void main() {
+          vec3 screenCol = texture2D(u_oledTex, v_uv).rgb;
+          // Crisp diagonal glass reflection streak across recessed OLED lens
+          float diag = smoothstep(0.32, 0.46, v_uv.x * 0.75 + v_uv.y * 0.55) *
+                       (1.0 - smoothstep(0.46, 0.58, v_uv.x * 0.75 + v_uv.y * 0.55));
+          float fres = pow(1.0 - max(normalize(u_eyePos - v_worldPos).y, 0.0), 3.0);
+          vec3 finalCol = screenCol * 1.12 + vec3(0.86, 0.93, 1.0) * (diag * 0.14 + fres * 0.12);
+          gl_FragColor = vec4(clamp(finalCol, 0.0, 1.0), 1.0);
+        }
+      `;
+
+      /* =======================================================================
+         7. LIGHTWEIGHT 2D CANVAS FALLBACK RENDERER (If WebGL1 Is Unavailable)
+         ======================================================================= */
+      class Fallback2DRenderer {
+        constructor(canvas, app) {
+          this.canvas = canvas;
+          this.ctx = canvas.getContext('2d');
+          this.app = app;
+          this.keyRects = [];
+          this.knobCircle = { x: 0, y: 0, r: 24 };
+        }
+
+        resize(w, h, dpr) {
+          this.w = w; this.h = h; this.dpr = dpr;
+          this.canvas.width = Math.max(1, Math.round(w * dpr));
+          this.canvas.height = Math.max(1, Math.round(h * dpr));
+          this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+
+        pickAt(x, y) {
+          if (Math.hypot(x - this.knobCircle.x, y - this.knobCircle.y) <= this.knobCircle.r + 8) {
+            return { type: 'knob' };
+          }
+          for (let i = 0; i < this.keyRects.length; i++) {
+            const r = this.keyRects[i];
+            if (x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h) {
+              return { type: 'key', id: i, localX: 0, localZ: 0 };
+            }
+          }
+          return null;
+        }
+
+        render() {
+          const ctx = this.ctx;
+          const cw = COLORWAYS[this.app.colorwayKey];
+          const rgb = (c, a = 1) => `rgba(${(c[0]*255)|0},${(c[1]*255)|0},${(c[2]*255)|0},${a})`;
+
+          ctx.fillStyle = rgb(cw.deskBg);
+          ctx.fillRect(0, 0, this.w, this.h);
+
+          const padW = Math.min(340, this.w * 0.84);
+          const padH = padW * 1.36;
+          const ox = (this.w - padW) * 0.5;
+          const oy = (this.h - padH) * 0.5;
+
+          // Case shadow & beveled body
+          ctx.fillStyle = 'rgba(0,0,0,0.22)';
+          ctx.fillRect(ox + 8, oy + 16, padW, padH);
+          ctx.fillStyle = rgb(cw.caseCol);
+          ctx.fillRect(ox, oy, padW, padH);
+
+          // OLED Canvas draw
+          ctx.drawImage(this.app.oled.canvas, ox + padW * 0.08, oy + padH * 0.06, padW * 0.52, padH * 0.13);
+
+          // Rotary knob
+          const kx = ox + padW * 0.78;
+          const ky = oy + padH * 0.125;
+          const kr = padW * 0.085;
+          this.knobCircle = { x: kx, y: ky, r: kr };
+          ctx.fillStyle = rgb(cw.knobCol);
+          ctx.beginPath(); ctx.arc(kx, ky, kr, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = rgb(cw.knobNotch);
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.moveTo(kx, ky);
+          ctx.lineTo(kx + Math.cos(this.app.knobAngle) * kr * 0.75, ky + Math.sin(this.app.knobAngle) * kr * 0.75);
+          ctx.stroke();
+
+          // Keys
+          this.keyRects = [];
+          const plateX = ox + padW * 0.08;
+          const plateY = oy + padH * 0.24;
+          const plateW = padW * 0.84;
+          const gap = 8;
+          const cell = (plateW - gap * 2) / 3;
+
+          ctx.fillStyle = rgb(cw.plateCol);
+          ctx.fillRect(plateX - 6, plateY - 6, plateW + 12, cell * 4 + gap * 3 + 12);
+
+          KEY_SPECS.forEach((spec, idx) => {
+            const st = this.app.keys[idx];
+            const col = idx % 3;
+            const row = spec.isSpace ? 3 : Math.floor(idx / 3);
+            const kw = spec.isSpace ? plateW : cell;
+            const kh = cell;
+            const kx0 = plateX + (spec.isSpace ? 0 : col * (cell + gap));
+            const ky0 = plateY + row * (cell + gap);
+            this.keyRects.push({ x: kx0, y: ky0, w: kw, h: kh });
+
+            const pressPx = st.depth * 9;
+            const baseCol = cw.capRoles[spec.role];
+            // Skirt
+            ctx.fillStyle = rgb([baseCol[0]*0.75, baseCol[1]*0.75, baseCol[2]*0.75]);
+            ctx.fillRect(kx0, ky0 + pressPx, kw, kh);
+            // Dish top
+            ctx.fillStyle = rgb(baseCol);
+            ctx.fillRect(kx0 + 5, ky0 + 3 + pressPx, kw - 10, kh - 13);
+            // Legend
+            ctx.fillStyle = rgb(cw.legendDark);
+            ctx.font = '700 18px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(spec.isSpace ? '━━━' : spec.legend, kx0 + kw * 0.5, ky0 + (kh - 10) * 0.5 + pressPx);
+          });
+        }
+      }
+
+      /* =======================================================================
+         8. MAIN 3D MECHANICAL KEYCAP FIDGET APPLICATION
+         ======================================================================= */
+      class KeycapFidget3DApp {
+        constructor() {
+          this.canvas = document.getElementById('stageCanvas');
+          this.audio = new MechanicalSwitchAudio();
+          this.oled = new MiniOLEDDisplay();
+
+          // State
+          this.colorwayKey = 'cream';
+          this.switchKey = 'thock';
+          this.camIdx = 0; // Default: "45° 쿼터"
+          this.rgbModeIdx = 0;
+          this.hasInteracted = false;
+
+          // Smooth camera & desk recoil state
+          this.camEye = [...CAMERAS[0].eye];
+          this.camTarget = [...CAMERAS[0].target];
+          this.camFov = CAMERAS[0].fov;
+          this.recoilY = 0;
+          this.recoilVy = 0;
+          this.recoilRx = 0;
+          this.recoilRz = 0;
+          this.pointerParX = 0;
+          this.pointerParY = 0;
+
+          // Rotary knob state
+          this.knobAngle = 0;
+          this.knobTargetAngle = 0;
+          this.knobPress = 0;
+          this.knobPressV = 0;
+
+          // Per-key physical spring-damper & reactive RGB state
+          this.keys = KEY_SPECS.map((spec) => ({
+            spec,
+            depth: 0,      // 0 (up) -> 1 (bottomed out)
+            vel: 0,
+            heldCount: 0,  // number of active touches/keyboard holds on this key
+            tiltX: 0,      // subtle 3D stem micro-tilt
+            tiltZ: 0,
+            targetTiltX: 0,
+            targetTiltZ: 0,
+            ledIntensity: 0.25,
+            ledColor: [...COLORWAYS.cream.rgbPalette[0]],
+          }));
+
+          // Reactive RGB ripples expanding across neighboring keys
+          this.rgbRipples = [];
+          this.rgbColorCursor = 0;
+
+          // Multi-touch & Glissando pointer tracking
+          this.pointers = new Map(); // pointerId -> { type: 'key'|'knob', keyIdx, lastAngle }
+          this.pcHeldKeys = new Map(); // normalized key string -> keyIdx
+
+          // Matrices
+          this.projMat = M4.create();
+          this.viewMat = M4.create();
+          this.vpMat = M4.create();
+          this.invVpMat = M4.create();
+          this.kbMat = M4.create();
+          this.invKbMat = M4.create();
+          this.tmpMat = M4.create();
+          this.tmpMat2 = M4.create();
+
+          // Viewport sizing
+          this.cssW = Math.max(320, window.innerWidth);
+          this.cssH = Math.max(320, window.innerHeight);
+          this.dpr = Math.min(window.devicePixelRatio || 1, MAX_DPR);
+
+          this.cacheUI();
+
+          // Initialize WebGL1 primary engine, or seamless 2D Canvas fallback
+          this.usingFallback = !this.initWebGL();
+          if (this.usingFallback) {
+            const fresh = this.canvas.cloneNode(false);
+            this.canvas.parentNode.replaceChild(fresh, this.canvas);
+            this.canvas = fresh;
+            this.fallback2D = new Fallback2DRenderer(this.canvas, this);
+          }
+
+          this.bindEvents();
+          this.initSizing();
+          this.applyColorway('cream', false);
+          this.syncOLEDMeta();
+          this.startLoop();
+        }
+
+        cacheUI() {
+          const $ = (id) => document.getElementById(id);
+          this.ui = {
+            camBtn: $('camBtn'),
+            camLabel: $('camLabel'),
+            soundBtn: $('soundBtn'),
+            soundOnSvg: $('soundOnSvg'),
+            soundOffSvg: $('soundOffSvg'),
+            hintPill: $('hintPill'),
+            waveBtn: $('waveBtn'),
+            toastHost: $('toastHost'),
+            switchBtns: Array.from(document.querySelectorAll('.switch-btn')),
+            swatchDots: Array.from(document.querySelectorAll('.swatch-dot')),
+          };
+        }
+
+        /* =====================================================================
+           9. WEBGL1 ENGINE SETUP & PROCEDURAL GEOMETRY UPLOAD
+           ===================================================================== */
+        initWebGL() {
+          const opts = { alpha: false, antialias: true, depth: true, stencil: false, preserveDrawingBuffer: false };
+          let gl = null;
+          try {
+            gl = this.canvas.getContext('webgl', opts) || this.canvas.getContext('experimental-webgl', opts);
+          } catch {
+            return false;
+          }
+          if (!gl) return false;
+          this.gl = gl;
+
+          this.deskProg = this.createProgram(DESK_VERT, DESK_FRAG);
+          this.objProg  = this.createProgram(OBJ_VERT, OBJ_FRAG);
+          this.oledProg = this.createProgram(OLED_VERT, OLED_FRAG);
+          if (!this.deskProg || !this.objProg || !this.oledProg) return false;
+
+          // Cache shader locations
+          this.dLoc = {
+            aPos: gl.getAttribLocation(this.deskProg, 'a_pos'),
+            uVp: gl.getUniformLocation(this.deskProg, 'u_vp'),
+            uDeskBg: gl.getUniformLocation(this.deskProg, 'u_deskBg'),
+            uDeskMat: gl.getUniformLocation(this.deskProg, 'u_deskMat'),
+            uGlowColor: gl.getUniformLocation(this.deskProg, 'u_glowColor'),
+            uGlowPower: gl.getUniformLocation(this.deskProg, 'u_glowPower'),
+          };
+
+          this.oLoc = {
+            aPos: gl.getAttribLocation(this.objProg, 'a_pos'),
+            aNorm: gl.getAttribLocation(this.objProg, 'a_norm'),
+            aUv: gl.getAttribLocation(this.objProg, 'a_uv'),
+            aIsTop: gl.getAttribLocation(this.objProg, 'a_isTop'),
+            aHNorm: gl.getAttribLocation(this.objProg, 'a_hNorm'),
+            uModel: gl.getUniformLocation(this.objProg, 'u_model'),
+            uVp: gl.getUniformLocation(this.objProg, 'u_vp'),
+            uEyePos: gl.getUniformLocation(this.objProg, 'u_eyePos'),
+            uAlbedo: gl.getUniformLocation(this.objProg, 'u_albedo'),
+            uRoughness: gl.getUniformLocation(this.objProg, 'u_roughness'),
+            uMetallic: gl.getUniformLocation(this.objProg, 'u_metallic'),
+            uGrainAmp: gl.getUniformLocation(this.objProg, 'u_grainAmp'),
+            uPressDepth: gl.getUniformLocation(this.objProg, 'u_pressDepth'),
+            uPudding: gl.getUniformLocation(this.objProg, 'u_pudding'),
+            uLedColor: gl.getUniformLocation(this.objProg, 'u_ledColor'),
+            uLedIntensity: gl.getUniformLocation(this.objProg, 'u_ledIntensity'),
+            uEmissive: gl.getUniformLocation(this.objProg, 'u_emissive'),
+            uLegendTex: gl.getUniformLocation(this.objProg, 'u_legendTex'),
+            uLegendRect: gl.getUniformLocation(this.objProg, 'u_legendRect'),
+            uLegendColor: gl.getUniformLocation(this.objProg, 'u_legendColor'),
+            uLegendGlow: gl.getUniformLocation(this.objProg, 'u_legendGlow'),
+          };
+
+          this.sLoc = {
+            aPos: gl.getAttribLocation(this.oledProg, 'a_pos'),
+            aUv: gl.getAttribLocation(this.oledProg, 'a_uv'),
+            uModel: gl.getUniformLocation(this.oledProg, 'u_model'),
+            uVp: gl.getUniformLocation(this.oledProg, 'u_vp'),
+            uOledTex: gl.getUniformLocation(this.oledProg, 'u_oledTex'),
+            uEyePos: gl.getUniformLocation(this.oledProg, 'u_eyePos'),
+          };
+
+          // Build Procedural 3D Geometry
+          this.meshes = {
+            desk:       createXZQuadMesh(gl, 24.0, 24.0),
+            // CNC Machined Chassis Parts (bottom solid + 4 beveled rim walls forming recessed switch well)
+            caseBase:   createBeveledSlabMesh(gl, 3.84, 0.78, 5.60, 0.30, 0.06),
+            bezelTop:   createBeveledSlabMesh(gl, 3.84, 0.22, 1.18, 0.24, 0.035),
+            bezelBot:   createBeveledSlabMesh(gl, 3.84, 0.22, 0.28, 0.12, 0.035),
+            bezelSide:  createBeveledSlabMesh(gl, 0.32, 0.22, 4.30, 0.10, 0.035),
+            plateFloor: createBeveledSlabMesh(gl, 3.24, 0.04, 4.24, 0.08, 0.01),
+            // Front-edge USB-C Port details
+            usbcOuter:  createBeveledSlabMesh(gl, 0.44, 0.16, 0.08, 0.07, 0.015),
+            usbcInner:  createBeveledSlabMesh(gl, 0.34, 0.09, 0.09, 0.04, 0.008),
+            usbcTongue: createBeveledSlabMesh(gl, 0.22, 0.025, 0.07, 0.01, 0.004),
+            // Mini OLED Bezel & Screen Quad
+            oledFrame:  createBeveledSlabMesh(gl, OLED_SPEC.w + 0.14, 0.05, OLED_SPEC.d + 0.14, 0.10, 0.015),
+            oledScreen: createXZQuadMesh(gl, OLED_SPEC.w, OLED_SPEC.d),
+            // 3D Knurled Aluminum Rotary Encoder Knob + Indicator Bar
+            knobBody:   createKnurledKnobMesh(gl, KNOB_SPEC.r, KNOB_SPEC.h),
+            knobWell:   createBeveledSlabMesh(gl, 0.86, 0.05, 0.86, 0.42, 0.015),
+            knobNotch:  createBeveledSlabMesh(gl, 0.055, 0.03, 0.18, 0.02, 0.005),
+            // Visible Switch Housing + Cross Stem + Glowing SMD LED Gem under every keycap!
+            switchBody: createBeveledSlabMesh(gl, 0.56, 0.26, 0.56, 0.06, 0.025),
+            switchStem: createBeveledSlabMesh(gl, 0.18, 0.30, 0.18, 0.02, 0.01),
+            smdLedGem:  createBeveledSlabMesh(gl, 0.16, 0.06, 0.09, 0.02, 0.008),
+            // Sculpted MOA/SA 3D Mechanical Keycaps (1u & 3u Spacebar)
+            key1u:      createSculptedKeycapMesh(gl, 0.94, 0.94, 0.62),
+            key3u:      createSculptedKeycapMesh(gl, 3.02, 0.94, 0.60),
+          };
+
+          // Upload High-DPI Legend Texture Atlas (TEXTURE0)
+          const atlasCanvas = createLegendAtlasCanvas();
+          this.legendTex = gl.createTexture();
+          gl.activeTexture(gl.TEXTURE0);
+          gl.bindTexture(gl.TEXTURE_2D, this.legendTex);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, atlasCanvas);
+
+          // Upload Live Mini OLED Texture (TEXTURE1)
+          this.oled.redraw();
+          this.oledTex = gl.createTexture();
+          gl.activeTexture(gl.TEXTURE1);
+          gl.bindTexture(gl.TEXTURE_2D, this.oledTex);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, this.oled.canvas);
+
+          gl.enable(gl.DEPTH_TEST);
+          gl.depthFunc(gl.LEQUAL);
+          return true;
+        }
+
+        createProgram(vsSrc, fsSrc) {
+          const gl = this.gl;
+          const vs = gl.createShader(gl.VERTEX_SHADER);
+          gl.shaderSource(vs, vsSrc);
+          gl.compileShader(vs);
+          if (!gl.getShaderParameter(vs, gl.COMPILE_STATUS)) {
+            console.warn('VS compile error:', gl.getShaderInfoLog(vs));
+            return null;
+          }
+          const fs = gl.createShader(gl.FRAGMENT_SHADER);
+          gl.shaderSource(fs, fsSrc);
+          gl.compileShader(fs);
+          if (!gl.getShaderParameter(fs, gl.COMPILE_STATUS)) {
+            console.warn('FS compile error:', gl.getShaderInfoLog(fs));
+            return null;
+          }
+          const prog = gl.createProgram();
+          gl.attachShader(prog, vs);
+          gl.attachShader(prog, fs);
+          gl.linkProgram(prog);
+          if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
+            console.warn('Program link error:', gl.getProgramInfoLog(prog));
+            return null;
+          }
+          return prog;
+        }
+
+        initSizing() {
+          const sync = () => {
+            const rect = this.canvas.getBoundingClientRect();
+            const w = Math.max(1, Math.round(rect.width || window.innerWidth || 320));
+            const h = Math.max(1, Math.round(rect.height || window.innerHeight || 320));
+            const dpr = Math.min(window.devicePixelRatio || 1, MAX_DPR);
+
+            this.cssW = w;
+            this.cssH = h;
+            this.dpr = dpr;
+
+            if (this.usingFallback) {
+              this.fallback2D.resize(w, h, dpr);
+              return;
+            }
+
+            const pw = Math.max(1, Math.round(w * dpr));
+            const ph = Math.max(1, Math.round(h * dpr));
+            if (this.canvas.width !== pw || this.canvas.height !== ph) {
+              this.canvas.width = pw;
+              this.canvas.height = ph;
+            }
+          };
+
+          if (typeof ResizeObserver !== 'undefined') {
+            this.ro = new ResizeObserver(sync);
+            this.ro.observe(document.documentElement);
+          }
+          window.addEventListener('resize', sync);
+
+          if (!this.usingFallback) {
+            this.canvas.addEventListener('webglcontextlost', (e) => e.preventDefault());
+            this.canvas.addEventListener('webglcontextrestored', () => {
+              if (this.initWebGL()) sync();
+            });
+          }
+
+          sync();
+        }
+
+        /* =====================================================================
+           10. EXACT 3D RAY-TO-OBB PICKING IN KEYBOARD LOCAL SPACE
+           ===================================================================== */
+        screenToLocalRay(cssX, cssY) {
+          const ndcX = (cssX / Math.max(this.cssW, 1)) * 2 - 1;
+          const ndcY = 1 - (cssY / Math.max(this.cssH, 1)) * 2;
+          const nearW = M4.transformVec4(this.invVpMat, ndcX, ndcY, -1, 1);
+          const farW  = M4.transformVec4(this.invVpMat, ndcX, ndcY,  1, 1);
+          const p0W = [nearW[0] / nearW[3], nearW[1] / nearW[3], nearW[2] / nearW[3]];
+          const p1W = [farW[0] / farW[3],   farW[1] / farW[3],   farW[2] / farW[3]];
+
+          const p0L4 = M4.transformVec4(this.invKbMat, p0W[0], p0W[1], p0W[2], 1);
+          const p1L4 = M4.transformVec4(this.invKbMat, p1W[0], p1W[1], p1W[2], 1);
+          const orig = [p0L4[0], p0L4[1], p0L4[2]];
+          const dir = V3.norm(V3.sub([p1L4[0], p1L4[1], p1L4[2]], orig));
+          return { orig, dir };
+        }
+
+        intersectAABB(orig, dir, minX, maxX, minY, maxY, minZ, maxZ) {
+          let tmin = -Infinity;
+          let tmax = Infinity;
+
+          const axes = [
+            [orig[0], dir[0], minX, maxX],
+            [orig[1], dir[1], minY, maxY],
+            [orig[2], dir[2], minZ, maxZ],
+          ];
+          for (let i = 0; i < 3; i++) {
+            const o = axes[i][0], d = axes[i][1], lo = axes[i][2], hi = axes[i][3];
+            if (Math.abs(d) < 1e-6) {
+              if (o < lo || o > hi) return null;
+            } else {
+              let t1 = (lo - o) / d;
+              let t2 = (hi - o) / d;
+              if (t1 > t2) { const tmp = t1; t1 = t2; t2 = tmp; }
+              tmin = Math.max(tmin, t1);
+              tmax = Math.min(tmax, t2);
+              if (tmin > tmax) return null;
+            }
+          }
+          if (tmax < 0) return null;
+          return tmin >= 0 ? tmin : tmax;
+        }
+
+        pick3D(cssX, cssY) {
+          if (this.usingFallback) return this.fallback2D.pickAt(cssX, cssY);
+
+          const ray = this.screenToLocalRay(cssX, cssY);
+          let bestT = Infinity;
+          let hit = null;
+
+          // 1) Check Knurled 3D Rotary Encoder Knob
+          const kr = KNOB_SPEC.r + 0.08;
+          const kt = this.intersectAABB(
+            ray.orig, ray.dir,
+            KNOB_SPEC.cx - kr, KNOB_SPEC.cx + kr,
+            KNOB_SPEC.baseY, KNOB_SPEC.baseY + KNOB_SPEC.h + 0.05,
+            KNOB_SPEC.cz - kr, KNOB_SPEC.cz + kr
+          );
+          if (kt !== null && kt < bestT) {
+            bestT = kt;
+            hit = { type: 'knob' };
+          }
+
+          // 2) Check all 10 Sculpted 3D Keycaps (using their live resting/travel height)
+          for (let i = 0; i < KEY_SPECS.length; i++) {
+            const sp = KEY_SPECS[i];
+            const st = this.keys[i];
+            const travelY = -st.depth * 0.34;
+            const pad = 0.035; // tiny ergonomic mobile touch forgiveness
+            const t = this.intersectAABB(
+              ray.orig, ray.dir,
+              sp.cx - sp.w * 0.5 - pad, sp.cx + sp.w * 0.5 + pad,
+              Math.max(0.0, 0.04 + travelY), sp.h + 0.06 + travelY,
+              sp.cz - sp.d * 0.5 - pad, sp.cz + sp.d * 0.5 + pad
+            );
+            if (t !== null && t < bestT) {
+              bestT = t;
+              const hx = ray.orig[0] + ray.dir[0] * t - sp.cx;
+              const hz = ray.orig[2] + ray.dir[2] * t - sp.cz;
+              hit = {
+                type: 'key',
+                id: i,
+                localX: clamp(hx / (sp.w * 0.5), -1, 1),
+                localZ: clamp(hz / (sp.d * 0.5), -1, 1),
+              };
+            }
+          }
+
+          return hit;
+        }
+
+        /* =====================================================================
+           11. KEYCAP PRESS / RELEASE, RGB RIPPLES, KNOB & WAVE CASCADE
+           ===================================================================== */
+        dismissHint() {
+          if (this.hasInteracted) return;
+          this.hasInteracted = true;
+          this.ui.hintPill.classList.add('is-faded');
+        }
+
+        pressKey(idx, localX = 0, localZ = 0) {
+          const st = this.keys[idx];
+          if (!st) return;
+          this.dismissHint();
+
+          const wasUp = st.heldCount === 0;
+          st.heldCount++;
+
+          // Subtle 3D stem micro-tilt toward the exact corner where finger touched!
+          st.targetTiltZ = -localX * (st.spec.isSpace ? 0.045 : 0.065);
+          st.targetTiltX =  localZ * 0.065;
+
+          if (wasUp) {
+            st.vel = Math.max(st.vel, 18.0); // Immediate crisp downstroke impulse
+            this.audio.playKeyDown(st.spec);
+            this.oled.triggerTap(st.spec.isSpace);
+
+            // Subtle desk-mat gasket-mount chassis micro-recoil
+            this.recoilVy -= st.spec.isSpace ? 0.42 : 0.28;
+            this.recoilRx += clamp(st.spec.cz * 0.004, -0.012, 0.012);
+            this.recoilRz -= clamp(st.spec.cx * 0.005, -0.012, 0.012);
+
+            // Spawn reactive RGB light ripple radiating from this key!
+            const pal = COLORWAYS[this.colorwayKey].rgbPalette;
+            const col = pal[this.rgbColorCursor % pal.length];
+            this.rgbColorCursor++;
+            if (this.rgbRipples.length > 7) this.rgbRipples.shift();
+            this.rgbRipples.push({
+              x: st.spec.cx,
+              z: st.spec.cz,
+              radius: 0.0,
+              maxRadius: 5.5,
+              color: [...col],
+              age: 0.0,
+            });
+            st.ledColor = [...col];
+            st.ledIntensity = 1.65;
+          }
+        }
+
+        releaseKey(idx) {
+          const st = this.keys[idx];
+          if (!st || st.heldCount <= 0) return;
+          st.heldCount--;
+          if (st.heldCount === 0) {
+            st.targetTiltX = 0;
+            st.targetTiltZ = 0;
+            this.audio.playKeyUp(st.spec);
+          }
+        }
+
+        spinRotaryKnob(direction = 1) {
+          this.dismissHint();
+          this.knobTargetAngle += direction * (Math.PI / 6); // 30° crisp detent click
+          this.knobPressV = -4.2;
+          this.audio.playKnobDetent();
+
+          // Cycle RGB lighting mode on every detent step!
+          this.rgbModeIdx = (this.rgbModeIdx + (direction > 0 ? 1 : RGB_MODES.length - 1)) % RGB_MODES.length;
+          const mode = RGB_MODES[this.rgbModeIdx];
+          this.syncOLEDMeta();
+          this.showToast(`🎛️ 조명 모드: ${mode.name}`);
+        }
+
+        triggerCascadingWave() {
+          this.dismissHint();
+          const order = [0, 1, 3, 2, 4, 6, 5, 7, 8, 9];
+          order.forEach((keyIdx, step) => {
+            setTimeout(() => {
+              this.pressKey(keyIdx, 0, 0);
+              setTimeout(() => this.releaseKey(keyIdx), 115);
+            }, step * 68);
+          });
+        }
+
+        /* =====================================================================
+           12. UI CONTROLS, MULTI-TOUCH GLISSANDO & PC KEYBOARD BINDINGS
+           ===================================================================== */
+        showToast(msg) {
+          const el = document.createElement('div');
+          el.className = 'toast-item';
+          el.textContent = msg;
+          this.ui.toastHost.appendChild(el);
+          requestAnimationFrame(() => el.classList.add('is-shown'));
+          setTimeout(() => {
+            el.classList.remove('is-shown');
+            setTimeout(() => el.remove(), 200);
+          }, 1650);
+        }
+
+        syncOLEDMeta() {
+          const sw = SWITCH_PROFILES[this.switchKey];
+          const rgb = RGB_MODES[this.rgbModeIdx];
+          const cw = COLORWAYS[this.colorwayKey];
+          this.oled.setMeta(sw.oled, rgb.oled, cw.oledTint);
+        }
+
+        applyColorway(key, notify = true) {
+          if (!COLORWAYS[key]) return;
+          this.colorwayKey = key;
+          const cw = COLORWAYS[key];
+          document.documentElement.setAttribute('data-ui-mode', cw.uiMode);
+          this.ui.swatchDots.forEach((d) => d.classList.toggle('is-active', d.dataset.colorway === key));
+          this.syncOLEDMeta();
+          if (notify) {
+            this.audio.playKnobDetent();
+            this.showToast(`🎨 ${cw.name}`);
+          }
+        }
+
+        bindEvents() {
+          // Camera preset toggle
+          this.ui.camBtn.addEventListener('click', () => {
+            this.dismissHint();
+            this.camIdx = (this.camIdx + 1) % CAMERAS.length;
+            this.ui.camLabel.textContent = CAMERAS[this.camIdx].label;
+            this.audio.playKnobDetent();
+          });
+
+          // Sound mute toggle
+          this.ui.soundBtn.addEventListener('click', () => {
+            this.audio.enabled = !this.audio.enabled;
+            const on = this.audio.enabled;
+            this.ui.soundBtn.classList.toggle('is-muted', !on);
+            this.ui.soundBtn.setAttribute('aria-pressed', String(on));
+            this.ui.soundBtn.setAttribute('aria-label', on ? '소리 끄기' : '소리 켜기');
+            this.ui.soundOnSvg.style.display = on ? 'block' : 'none';
+            this.ui.soundOffSvg.style.display = on ? 'none' : 'block';
+            if (on) this.audio.playKnobDetent();
+            this.showToast(on ? '🔊 타건음 켜짐' : '🔇 음소거');
+          });
+
+          // 5 Switch sound profiles
+          this.ui.switchBtns.forEach((btn) => {
+            btn.addEventListener('click', () => {
+              const key = btn.dataset.switch;
+              if (!SWITCH_PROFILES[key]) return;
+              this.switchKey = key;
+              this.audio.profileKey = key;
+              this.ui.switchBtns.forEach((b) => b.classList.toggle('is-active', b === btn));
+              this.syncOLEDMeta();
+              // Play immediate crisp preview tap on center key
+              this.pressKey(4, 0, 0);
+              setTimeout(() => this.releaseKey(4), 95);
+            });
+          });
+
+          // 4 Colorway dots
+          this.ui.swatchDots.forEach((dot) => {
+            dot.addEventListener('click', () => this.applyColorway(dot.dataset.colorway, true));
+          });
+
+          // Cascading Wave button
+          this.ui.waveBtn.addEventListener('click', () => this.triggerCascadingWave());
+
+          // Canvas Multi-Touch + Finger-Sweep Glissando + Rotary Knob Spin
+          this.canvas.addEventListener('pointerdown', (e) => {
+            e.preventDefault();
+            this.audio.ensureContext();
+            this.canvas.setPointerCapture?.(e.pointerId);
+
+            const rect = this.canvas.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+            const hit = this.pick3D(x, y);
+
+            if (hit && hit.type === 'knob') {
+              this.pointers.set(e.pointerId, { type: 'knob', startX: x, lastStepX: x, spun: false });
+              this.knobPressV = -3.8;
+              return;
+            }
+
+            if (hit && hit.type === 'key') {
+              this.pointers.set(e.pointerId, { type: 'key', keyIdx: hit.id });
+              this.pressKey(hit.id, hit.localX, hit.localZ);
+            } else {
+              // Drag starting on desk/case can still sweep smoothly onto keys!
+              this.pointers.set(e.pointerId, { type: 'key', keyIdx: -1 });
+            }
+          });
+
+          this.canvas.addEventListener('pointermove', (e) => {
+            const rect = this.canvas.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+
+            // Subtle desktop hover parallax
+            if (e.pointerType === 'mouse' && this.pointers.size === 0) {
+              this.pointerParX = ((x / Math.max(this.cssW, 1)) - 0.5) * 2;
+              this.pointerParY = ((y / Math.max(this.cssH, 1)) - 0.5) * 2;
+            }
+
+            const pt = this.pointers.get(e.pointerId);
+            if (!pt) return;
+            e.preventDefault();
+
+            if (pt.type === 'knob') {
+              const dx = x - pt.lastStepX;
+              if (Math.abs(dx) >= 24) {
+                pt.lastStepX = x;
+                pt.spun = true;
+                this.spinRotaryKnob(dx > 0 ? 1 : -1);
+              }
+              return;
+            }
+
+            // Finger-Sweep Glissando across keys!
+            const hit = this.pick3D(x, y);
+            const nextKeyIdx = (hit && hit.type === 'key') ? hit.id : -1;
+            if (nextKeyIdx !== pt.keyIdx) {
+              if (pt.keyIdx !== -1) this.releaseKey(pt.keyIdx);
+              pt.keyIdx = nextKeyIdx;
+              if (nextKeyIdx !== -1) {
+                this.pressKey(nextKeyIdx, hit.localX, hit.localZ);
+              }
+            } else if (nextKeyIdx !== -1) {
+              // Update stem micro-tilt smoothly while sliding inside same keycap
+              const st = this.keys[nextKeyIdx];
+              st.targetTiltZ = -hit.localX * (st.spec.isSpace ? 0.045 : 0.065);
+              st.targetTiltX =  hit.localZ * 0.065;
+            }
+          });
+
+          const endPointer = (e) => {
+            const pt = this.pointers.get(e.pointerId);
+            if (!pt) return;
+            if (pt.type === 'knob') {
+              if (!pt.spun) this.spinRotaryKnob(1);
+            } else if (pt.keyIdx !== -1) {
+              this.releaseKey(pt.keyIdx);
+            }
+            this.pointers.delete(e.pointerId);
+          };
+
+          this.canvas.addEventListener('pointerup', endPointer);
+          this.canvas.addEventListener('pointercancel', endPointer);
+          this.canvas.addEventListener('pointerleave', () => {
+            this.pointerParX = 0;
+            this.pointerParY = 0;
+          });
+
+          // Physical PC Keyboard Mapping (Q/W/E, A/S/D, Z/X/C, 1-9, Spacebar + [ / ] for Knob)
+          window.addEventListener('keydown', (e) => {
+            if (e.metaKey || e.ctrlKey || e.altKey) return;
+            const k = e.key.toLowerCase();
+            if (k === '[' || k === 'arrowleft') {
+              if (!e.repeat) this.spinRotaryKnob(-1);
+              return;
+            }
+            if (k === ']' || k === 'arrowright') {
+              if (!e.repeat) this.spinRotaryKnob(1);
+              return;
+            }
+            if (!(k in PC_KEY_MAP)) return;
+            e.preventDefault();
+            if (e.repeat || this.pcHeldKeys.has(k)) return;
+            const idx = PC_KEY_MAP[k];
+            this.pcHeldKeys.set(k, idx);
+            this.pressKey(idx, (Math.random() - 0.5) * 0.25, (Math.random() - 0.5) * 0.25);
+          });
+
+          window.addEventListener('keyup', (e) => {
+            const k = e.key.toLowerCase();
+            if (!this.pcHeldKeys.has(k)) return;
+            e.preventDefault();
+            const idx = this.pcHeldKeys.get(k);
+            this.pcHeldKeys.delete(k);
+            this.releaseKey(idx);
+          });
+
+          window.addEventListener('blur', () => {
+            this.pcHeldKeys.forEach((idx) => this.releaseKey(idx));
+            this.pcHeldKeys.clear();
+          });
+        }
+
+        /* =====================================================================
+           13. SIMULATION STEP (Springs, Recoil, Reactive RGB Waves, OLED)
+           ===================================================================== */
+        step(dt, timeSec) {
+          // 1) Smooth Camera Interpolation + Mobile Portrait Aspect Framing
+          const preset = CAMERAS[this.camIdx];
+          const aspect = this.cssW / Math.max(this.cssH, 1);
+          // Dynamically pull camera smoothly back on narrow portrait phones (S22/S23)
+          const portraitDistScale = aspect < 0.92 ? (1.0 + (0.92 - aspect) * 1.15) : 1.0;
+
+          const targetEye = [
+            preset.eye[0] * portraitDistScale + this.pointerParX * 0.26,
+            preset.eye[1] * portraitDistScale - this.pointerParY * 0.18,
+            preset.eye[2] * portraitDistScale,
+          ];
+          const camEase = 1.0 - Math.exp(-dt * 7.5);
+          for (let i = 0; i < 3; i++) {
+            this.camEye[i] += (targetEye[i] - this.camEye[i]) * camEase;
+            this.camTarget[i] += (preset.target[i] - this.camTarget[i]) * camEase;
+          }
+          this.camFov += (preset.fov - this.camFov) * camEase;
+
+          // 2) Desk Gasket Recoil Spring
+          const rAcc = -280 * this.recoilY - 22 * this.recoilVy;
+          this.recoilVy += rAcc * dt;
+          this.recoilY = clamp(this.recoilY + this.recoilVy * dt, -0.06, 0.03);
+          this.recoilRx *= Math.exp(-dt * 16);
+          this.recoilRz *= Math.exp(-dt * 16);
+
+          // 3) Rotary Knob Spring-Detent & Tap Depression
+          this.knobAngle += (this.knobTargetAngle - this.knobAngle) * Math.min(1, dt * 18);
+          const kAcc = -320 * this.knobPress - 24 * this.knobPressV;
+          this.knobPressV += kAcc * dt;
+          this.knobPress = clamp(this.knobPress + this.knobPressV * dt, -0.09, 0.02);
+
+          // 4) Per-Key Spring-Damper Physics (Deep Bottom-Out + Snappy Rebound Overshoot)
+          for (let i = 0; i < this.keys.length; i++) {
+            const st = this.keys[i];
+            const isHeld = st.heldCount > 0;
+            const target = isHeld ? 1.0 : 0.0;
+            const kSpring = isHeld ? 680.0 : 520.0;
+            const kDamp = isHeld ? 36.0 : 21.0;
+
+            const acc = kSpring * (target - st.depth) - kDamp * st.vel;
+            st.vel += acc * dt;
+            st.depth = clamp(st.depth + st.vel * dt, -0.10, 1.05);
+
+            // Smooth stem micro-tilt
+            const tiltEase = Math.min(1, dt * 24);
+            st.tiltX += (st.targetTiltX - st.tiltX) * tiltEase;
+            st.tiltZ += (st.targetTiltZ - st.tiltZ) * tiltEase;
+          }
+
+          // 5) Reactive RGB Ripples & Ambient Lighting Modes
+          for (let i = this.rgbRipples.length - 1; i >= 0; i--) {
+            const rp = this.rgbRipples[i];
+            rp.age += dt;
+            rp.radius += dt * 7.2;
+            if (rp.radius > rp.maxRadius) this.rgbRipples.splice(i, 1);
+          }
+
+          const rgbMode = RGB_MODES[this.rgbModeIdx].key;
+          const cw = COLORWAYS[this.colorwayKey];
+
+          for (let i = 0; i < this.keys.length; i++) {
+            const st = this.keys[i];
+            const sp = st.spec;
+
+            // Ambient RGB baseline per lighting mode
+            let baseI = this.colorwayKey === 'neon' ? 0.58 : (this.colorwayKey === 'candy' ? 0.45 : 0.14);
+            let ambCol = cw.rgbPalette[0];
+
+            if (rgbMode === 'rainbow') {
+              const phase = timeSec * 1.8 + sp.cx * 0.7 - sp.cz * 0.55;
+              ambCol = [
+                0.55 + 0.45 * Math.cos(phase),
+                0.55 + 0.45 * Math.cos(phase + 2.094),
+                0.55 + 0.45 * Math.cos(phase + 4.188),
+              ];
+              baseI += 0.34;
+            } else if (rgbMode === 'warm') {
+              ambCol = [1.0, 0.72, 0.40];
+              baseI += 0.25 + 0.10 * Math.sin(timeSec * 2.2 + i * 0.4);
+            } else if (rgbMode === 'pulse') {
+              const pCol = cw.rgbPalette[Math.floor(timeSec * 0.45) % cw.rgbPalette.length];
+              ambCol = pCol;
+              baseI += 0.32 * (0.5 + 0.5 * Math.sin(timeSec * 3.6 - Math.hypot(sp.cx, sp.cz) * 1.1));
+            }
+
+            // Accumulate reactive ripple rings passing over this key!
+            let rippleI = 0;
+            let rR = ambCol[0] * baseI;
+            let rG = ambCol[1] * baseI;
+            let rB = ambCol[2] * baseI;
+
+            for (let r = 0; r < this.rgbRipples.length; r++) {
+              const rp = this.rgbRipples[r];
+              const d = Math.hypot(sp.cx - rp.x, sp.cz - rp.z);
+              const ringBand = Math.exp(-Math.pow((d - rp.radius) / 0.78, 2));
+              const fade = Math.max(0, 1.0 - rp.radius / rp.maxRadius);
+              const contrib = ringBand * fade * 1.35;
+              rippleI += contrib;
+              rR += rp.color[0] * contrib;
+              rG += rp.color[1] * contrib;
+              rB += rp.color[2] * contrib;
+            }
+
+            const targetI = Math.min(1.85, baseI + rippleI + st.depth * 0.65);
+            const normSum = Math.max(0.001, baseI + rippleI);
+            const tR = clamp(rR / normSum, 0, 1);
+            const tG = clamp(rG / normSum, 0, 1);
+            const tB = clamp(rB / normSum, 0, 1);
+
+            const lEase = Math.min(1, dt * 14);
+            st.ledIntensity += (targetI - st.ledIntensity) * lEase;
+            st.ledColor[0] += (tR - st.ledColor[0]) * lEase;
+            st.ledColor[1] += (tG - st.ledColor[1]) * lEase;
+            st.ledColor[2] += (tB - st.ledColor[2]) * lEase;
+          }
+
+          // 6) Step Live Mini OLED Display
+          this.oled.step(dt);
+
+          // 7) Compute World/Camera/Keyboard Matrices
+          M4.perspective(this.projMat, (this.camFov * Math.PI) / 180, aspect, 0.1, 40.0);
+          M4.lookAt(this.viewMat, this.camEye, this.camTarget, [0, 1, 0]);
+          M4.multiply(this.vpMat, this.projMat, this.viewMat);
+          M4.invert(this.invVpMat, this.vpMat);
+
+          // 6° ergonomic typing incline + gasket recoil
+          const tiltRad = (6.0 * Math.PI) / 180 + this.recoilRx;
+          M4.composeTRS(this.kbMat, 0, 0.84 + this.recoilY, 0.08, tiltRad, 0, this.recoilRz, 1, 1, 1);
+          M4.invert(this.invKbMat, this.kbMat);
+        }
+
+        /* =====================================================================
+           14. WEBGL1 3D RENDER PASS
+           ===================================================================== */
+        bindObjMesh(mesh) {
+          const gl = this.gl;
+          const loc = this.oLoc;
+          const stride = 40; // 10 floats * 4 bytes
+          gl.bindBuffer(gl.ARRAY_BUFFER, mesh.vbo);
+          gl.enableVertexAttribArray(loc.aPos);
+          gl.vertexAttribPointer(loc.aPos, 3, gl.FLOAT, false, stride, 0);
+          gl.enableVertexAttribArray(loc.aNorm);
+          gl.vertexAttribPointer(loc.aNorm, 3, gl.FLOAT, false, stride, 12);
+          gl.enableVertexAttribArray(loc.aUv);
+          gl.vertexAttribPointer(loc.aUv, 2, gl.FLOAT, false, stride, 24);
+          gl.enableVertexAttribArray(loc.aIsTop);
+          gl.vertexAttribPointer(loc.aIsTop, 1, gl.FLOAT, false, stride, 32);
+          gl.enableVertexAttribArray(loc.aHNorm);
+          gl.vertexAttribPointer(loc.aHNorm, 1, gl.FLOAT, false, stride, 36);
+          gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, mesh.ibo);
+        }
+
+        drawObj(mesh, localMat, opts) {
+          const gl = this.gl;
+          const loc = this.oLoc;
+          M4.multiply(this.tmpMat2, this.kbMat, localMat);
+          gl.uniformMatrix4fv(loc.uModel, false, this.tmpMat2);
+          gl.uniform3fv(loc.uAlbedo, opts.albedo);
+          gl.uniform1f(loc.uRoughness, opts.roughness ?? 0.42);
+          gl.uniform1f(loc.uMetallic, opts.metallic ?? 0.0);
+          gl.uniform1f(loc.uGrainAmp, opts.grainAmp ?? 0.0);
+          gl.uniform1f(loc.uPressDepth, opts.pressDepth ?? 0.0);
+          gl.uniform1f(loc.uPudding, opts.pudding ?? 0.0);
+          gl.uniform3fv(loc.uLedColor, opts.ledColor || [0, 0, 0]);
+          gl.uniform1f(loc.uLedIntensity, opts.ledIntensity ?? 0.0);
+          gl.uniform3fv(loc.uEmissive, opts.emissive || [0, 0, 0]);
+
+          if (opts.legendRect) {
+            gl.uniform4fv(loc.uLegendRect, opts.legendRect);
+            gl.uniform3fv(loc.uLegendColor, opts.legendColor);
+            gl.uniform1f(loc.uLegendGlow, opts.legendGlow ?? 0.0);
+          } else {
+            gl.uniform4f(loc.uLegendRect, 0, 0, 0, 0);
+            gl.uniform1f(loc.uLegendGlow, 0.0);
+          }
+
+          this.bindObjMesh(mesh);
+          gl.drawElements(gl.TRIANGLES, mesh.count, gl.UNSIGNED_SHORT, 0);
+        }
+
+        render() {
+          if (this.usingFallback) {
+            this.oled.redraw();
+            this.fallback2D.render();
+            return;
+          }
+
+          const gl = this.gl;
+          if (!gl || gl.isContextLost()) return;
+          const bufW = gl.drawingBufferWidth;
+          const bufH = gl.drawingBufferHeight;
+          if (bufW <= 0 || bufH <= 0) return;
+
+          // Update viewport every frame
+          gl.viewport(0, 0, bufW, bufH);
+
+          const cw = COLORWAYS[this.colorwayKey];
+          const sw = SWITCH_PROFILES[this.switchKey];
+          const puddingFactor = clamp(cw.pudding + sw.puddingBoost, 0.0, 0.95);
+
+          gl.clearColor(cw.deskBg[0], cw.deskBg[1], cw.deskBg[2], 1.0);
+          gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+
+          // Average active glow for desk ambient bounce
+          let avgI = 0;
+          let gR = 0, gG = 0, gB = 0;
+          for (let i = 0; i < this.keys.length; i++) {
+            const st = this.keys[i];
+            avgI += st.ledIntensity;
+            gR += st.ledColor[0] * st.ledIntensity;
+            gG += st.ledColor[1] * st.ledIntensity;
+            gB += st.ledColor[2] * st.ledIntensity;
+          }
+          const avgGlow = avgI / this.keys.length;
+          const deskGlowCol = avgI > 0.01 ? [gR / avgI, gG / avgI, gB / avgI] : cw.rgbPalette[0];
+
+          // --- 1) DRAW STUDIO DESK MAT ---
+          gl.useProgram(this.deskProg);
+          gl.uniformMatrix4fv(this.dLoc.uVp, false, this.vpMat);
+          gl.uniform3fv(this.dLoc.uDeskBg, cw.deskBg);
+          gl.uniform3fv(this.dLoc.uDeskMat, cw.deskMat);
+          gl.uniform3fv(this.dLoc.uGlowColor, deskGlowCol);
+          gl.uniform1f(this.dLoc.uGlowPower, avgGlow * (this.colorwayKey === 'neon' ? 1.0 : 0.45));
+
+          gl.bindBuffer(gl.ARRAY_BUFFER, this.meshes.desk.vbo);
+          gl.enableVertexAttribArray(this.dLoc.aPos);
+          gl.vertexAttribPointer(this.dLoc.aPos, 3, gl.FLOAT, false, 40, 0);
+          gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, this.meshes.desk.ibo);
+          gl.drawElements(gl.TRIANGLES, this.meshes.desk.count, gl.UNSIGNED_SHORT, 0);
+
+          // --- 2) DRAW CNC CHASSIS, SWITCH PLATE, ROTARY KNOB, SWITCHES & 10 KEYCAPS ---
+          gl.useProgram(this.objProg);
+          gl.uniformMatrix4fv(this.oLoc.uVp, false, this.vpMat);
+          gl.uniform3fv(this.oLoc.uEyePos, this.camEye);
+          gl.activeTexture(gl.TEXTURE0);
+          gl.bindTexture(gl.TEXTURE_2D, this.legendTex);
+          gl.uniform1i(this.oLoc.uLegendTex, 0);
+
+          const caseOpts = {
+            albedo: cw.caseCol,
+            roughness: cw.caseRough,
+            metallic: cw.caseMetal,
+            grainAmp: 0.016,
+          };
+
+          // CNC Lower Chassis Slab (y: -0.78..0.0)
+          M4.composeTRS(this.tmpMat, 0, -0.78, -0.16, 0, 0, 0, 1, 1, 1);
+          this.drawObj(this.meshes.caseBase, this.tmpMat, caseOpts);
+
+          // 4 Beveled Top Deck Rim Walls creating genuine recessed switch well!
+          M4.composeTRS(this.tmpMat, 0, -0.02, -2.37, 0, 0, 0, 1, 1, 1); // Top Bezel (OLED + Knob)
+          this.drawObj(this.meshes.bezelTop, this.tmpMat, caseOpts);
+
+          M4.composeTRS(this.tmpMat, 0, -0.02, 2.50, 0, 0, 0, 1, 1, 1);  // Front Chamfer Chin
+          this.drawObj(this.meshes.bezelBot, this.tmpMat, caseOpts);
+
+          M4.composeTRS(this.tmpMat, -1.76, -0.02, 0.32, 0, 0, 0, 1, 1, 1); // Left Side Rim
+          this.drawObj(this.meshes.bezelSide, this.tmpMat, caseOpts);
+
+          M4.composeTRS(this.tmpMat,  1.76, -0.02, 0.32, 0, 0, 0, 1, 1, 1); // Right Side Rim
+          this.drawObj(this.meshes.bezelSide, this.tmpMat, caseOpts);
+
+          // Recessed Dark Switch Plate Floor with subtle reactive ambient RGB bounce
+          M4.composeTRS(this.tmpMat, 0, -0.03, 0.32, 0, 0, 0, 1, 1, 1);
+          this.drawObj(this.meshes.plateFloor, this.tmpMat, {
+            albedo: cw.plateCol,
+            roughness: 0.42,
+            metallic: 0.35,
+            ledColor: deskGlowCol,
+            ledIntensity: avgGlow * 0.45,
+            pudding: 0.2,
+          });
+
+          // Front-Edge Recessed USB-C Port Detail
+          M4.composeTRS(this.tmpMat, 0, -0.46, 2.62, 0, 0, 0, 1, 1, 1);
+          this.drawObj(this.meshes.usbcOuter, this.tmpMat, { albedo: [0.35, 0.37, 0.42], roughness: 0.25, metallic: 0.72 });
+          M4.composeTRS(this.tmpMat, 0, -0.425, 2.635, 0, 0, 0, 1, 1, 1);
+          this.drawObj(this.meshes.usbcInner, this.tmpMat, { albedo: [0.04, 0.04, 0.05], roughness: 0.65, metallic: 0.0 });
+          M4.composeTRS(this.tmpMat, 0, -0.39, 2.642, 0, 0, 0, 1, 1, 1);
+          this.drawObj(this.meshes.usbcTongue, this.tmpMat, { albedo: [0.60, 0.56, 0.44], roughness: 0.28, metallic: 0.8 });
+
+          // Mini OLED Recessed Bezel Frame
+          M4.composeTRS(this.tmpMat, OLED_SPEC.cx, 0.145, OLED_SPEC.cz, 0, 0, 0, 1, 1, 1);
+          this.drawObj(this.meshes.oledFrame, this.tmpMat, { albedo: [0.06, 0.07, 0.09], roughness: 0.20, metallic: 0.3 });
+
+          // 3D Knurled Aluminum Rotary Encoder Knob + Recessed Well + Indicator Notch
+          M4.composeTRS(this.tmpMat, KNOB_SPEC.cx, 0.15, KNOB_SPEC.cz, 0, 0, 0, 1, 1, 1);
+          this.drawObj(this.meshes.knobWell, this.tmpMat, { albedo: [0.08, 0.09, 0.11], roughness: 0.45, metallic: 0.2 });
+
+          const knobY = KNOB_SPEC.baseY + this.knobPress;
+          M4.composeTRS(this.tmpMat, KNOB_SPEC.cx, knobY, KNOB_SPEC.cz, 0, this.knobAngle, 0, 1, 1, 1);
+          this.drawObj(this.meshes.knobBody, this.tmpMat, {
+            albedo: cw.knobCol,
+            roughness: 0.24,
+            metallic: 0.72,
+          });
+
+          // Indicator notch on top of rotary knob (rotates cleanly with knob!)
+          const nOffR = KNOB_SPEC.r * 0.48;
+          const nx = KNOB_SPEC.cx - Math.sin(this.knobAngle) * nOffR;
+          const nz = KNOB_SPEC.cz - Math.cos(this.knobAngle) * nOffR;
+          M4.composeTRS(this.tmpMat, nx, knobY + KNOB_SPEC.h - 0.012, nz, 0, this.knobAngle, 0, 1, 1, 1);
+          this.drawObj(this.meshes.knobNotch, this.tmpMat, {
+            albedo: cw.knobNotch,
+            roughness: 0.2,
+            emissive: [cw.knobNotch[0] * 0.35, cw.knobNotch[1] * 0.35, cw.knobNotch[2] * 0.35],
+          });
+
+          // --- 3) DRAW VISIBLE SWITCH HOUSINGS, STEMS, SMD LEDS & 10 SCULPTED KEYCAPS ---
+          for (let i = 0; i < this.keys.length; i++) {
+            const st = this.keys[i];
+            const sp = st.spec;
+            const travelY = -st.depth * 0.34; // Unmistakable deep physical key travel!
+
+            // Visible translucent switch housing + colored cross-stem + glowing north SMD LED!
+            M4.composeTRS(this.tmpMat, sp.cx, 0.0, sp.cz, 0, 0, 0, 1, 1, 1);
+            this.drawObj(this.meshes.switchBody, this.tmpMat, {
+              albedo: [0.76, 0.78, 0.84],
+              roughness: 0.25,
+              ledColor: st.ledColor,
+              ledIntensity: st.ledIntensity * 1.15,
+              pudding: 0.85,
+            });
+
+            M4.composeTRS(this.tmpMat, sp.cx, 0.02 + travelY * 0.75, sp.cz, 0, 0, 0, 1, 1, 1);
+            this.drawObj(this.meshes.switchStem, this.tmpMat, {
+              albedo: cw.stemCol,
+              roughness: 0.32,
+            });
+
+            // Glowing north-facing SMD LED gem right behind switch stem
+            const ledEm = [
+              st.ledColor[0] * Math.min(1.4, st.ledIntensity * 1.1),
+              st.ledColor[1] * Math.min(1.4, st.ledIntensity * 1.1),
+              st.ledColor[2] * Math.min(1.4, st.ledIntensity * 1.1),
+            ];
+            M4.composeTRS(this.tmpMat, sp.cx, 0.02, sp.cz - 0.34, 0, 0, 0, 1, 1, 1);
+            this.drawObj(this.meshes.smdLedGem, this.tmpMat, {
+              albedo: st.ledColor,
+              roughness: 0.15,
+              emissive: ledEm,
+            });
+
+            // Sculpted 3D Keycap with deep vertical travel + subtle finger-corner micro-tilt!
+            const capMesh = sp.isSpace ? this.meshes.key3u : this.meshes.key1u;
+            const capCol = cw.capRoles[sp.role];
+            const colIdx = i % 4;
+            const rowIdx = Math.floor(i / 4);
+            const legendRect = [colIdx / 4, rowIdx / 3, 1 / 4, 1 / 3];
+
+            M4.composeTRS(this.tmpMat, sp.cx, 0.09 + travelY, sp.cz, st.tiltX, 0, st.tiltZ, 1, 1, 1);
+            this.drawObj(capMesh, this.tmpMat, {
+              albedo: capCol,
+              roughness: puddingFactor > 0.55 ? 0.26 : 0.44,
+              metallic: 0.0,
+              grainAmp: puddingFactor > 0.55 ? 0.012 : 0.032,
+              pressDepth: clamp(st.depth, 0, 1),
+              pudding: puddingFactor,
+              ledColor: st.ledColor,
+              ledIntensity: st.ledIntensity,
+              legendRect,
+              legendColor: cw.legendDark,
+              legendGlow: this.colorwayKey === 'neon' ? 0.92 : (puddingFactor > 0.65 ? 0.25 : 0.0),
+            });
+          }
+
+          // --- 4) DRAW RECESSED LIVE MINI OLED SCREEN ---
+          if (this.oled.redraw()) {
+            gl.activeTexture(gl.TEXTURE1);
+            gl.bindTexture(gl.TEXTURE_2D, this.oledTex);
+            gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, gl.RGBA, gl.UNSIGNED_BYTE, this.oled.canvas);
+          }
+
+          gl.useProgram(this.oledProg);
+          gl.uniformMatrix4fv(this.sLoc.uVp, false, this.vpMat);
+          gl.uniform3fv(this.sLoc.uEyePos, this.camEye);
+          gl.activeTexture(gl.TEXTURE1);
+          gl.bindTexture(gl.TEXTURE_2D, this.oledTex);
+          gl.uniform1i(this.sLoc.uOledTex, 1);
+
+          M4.composeTRS(this.tmpMat, OLED_SPEC.cx, 0.197, OLED_SPEC.cz, 0, 0, 0, 1, 1, 1);
+          M4.multiply(this.tmpMat2, this.kbMat, this.tmpMat);
+          gl.uniformMatrix4fv(this.sLoc.uModel, false, this.tmpMat2);
+
+          gl.bindBuffer(gl.ARRAY_BUFFER, this.meshes.oledScreen.vbo);
+          gl.enableVertexAttribArray(this.sLoc.aPos);
+          gl.vertexAttribPointer(this.sLoc.aPos, 3, gl.FLOAT, false, 40, 0);
+          gl.enableVertexAttribArray(this.sLoc.aUv);
+          gl.vertexAttribPointer(this.sLoc.aUv, 2, gl.FLOAT, false, 40, 24);
+          gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, this.meshes.oledScreen.ibo);
+          gl.drawElements(gl.TRIANGLES, this.meshes.oledScreen.count, gl.UNSIGNED_SHORT, 0);
+        }
+
+        /* =====================================================================
+           15. MAIN ANIMATION LOOP
+           ===================================================================== */
+        startLoop() {
+          this.lastTime = performance.now();
+          const tick = (now) => {
+            this.rafId = requestAnimationFrame(tick);
+            const dt = Math.min(0.045, Math.max(0.001, (now - this.lastTime) * 0.001));
+            this.lastTime = now;
+            this.step(dt, now * 0.001);
+            this.render();
+          };
+          this.rafId = requestAnimationFrame(tick);
+        }
+      }
+
+      // Bootstrap cleanly on window load
+      window.addEventListener('load', () => {
+        new KeycapFidget3DApp();
+      });
+    })();
+  </script>
+</body>
+</html>
