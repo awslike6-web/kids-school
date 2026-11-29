@@ -1,0 +1,74 @@
+/* 3-2 나눗셈 탐험관: 청록·분홍 테마 + 세 자리 ÷ 한 자리 세로셈 판 세로 압축 */
+body.mx-theme-div32 {
+  --mx-head-a: #ccfbf1;
+  --mx-head-b: #fce7f3;
+  --mx-line: #5eead4;
+  --mx-strong: #115e59;
+  --mx-sub: #be185d;
+  --mx-accent: #0d9488;
+  --mx-accent-dark: #0f766e;
+  --mx-soft: #99f6e4;
+  --mx-softer: #f0fdfa;
+}
+
+body.mx-theme-div32 .mx-btn {
+  min-height: 56px;
+}
+
+body.mx-theme-div32 .mx-choice {
+  min-height: 56px;
+  font-size: 1.2rem;
+}
+
+body.mx-theme-div32 .mx-expr {
+  font-size: 1.5rem;
+}
+
+/* 세 자리 ÷ 한 자리(3단계 + 나머지)가 360×640 한 화면에 들어오도록 판 줄 높이 축소 */
+body.mx-theme-div32 .md4-div {
+  gap: 6px;
+  margin-top: 4px;
+}
+
+body.mx-theme-div32 .md4-div .md4-div-grid {
+  gap: 2px;
+  padding: 6px 8px;
+}
+
+body.mx-theme-div32 .md4-div .md4-div-qrow .md4-cell,
+body.mx-theme-div32 .md4-div .md4-div-arow .md4-cell {
+  width: 40px;
+  height: 40px;
+  font-size: 1.25rem;
+}
+
+body.mx-theme-div32 .md4-div .md4-div-arow .md4-div-divisor {
+  height: 40px;
+  line-height: 40px;
+  font-size: 1.25rem;
+}
+
+body.mx-theme-div32 .md4-div .md4-div-prow .md4-cell,
+body.mx-theme-div32 .md4-div .md4-div-rrow .md4-cell {
+  width: 40px;
+  height: 34px;
+  font-size: 1.15rem;
+}
+
+body.mx-theme-div32 .md4-div .md4-div-brow {
+  margin: 1px 0;
+}
+
+body.mx-theme-div32 .md4-div .md4-remtag {
+  margin-top: 2px;
+  padding: 3px 10px;
+  font-size: 0.9rem;
+}
+
+body.mx-theme-div32 .md4-step-area .mx-question {
+  margin-top: 8px;
+}
+
+body.mx-theme-div32 .md4-div [hidden] {
+  display: none;
+}
