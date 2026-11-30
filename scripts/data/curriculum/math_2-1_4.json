@@ -1,0 +1,164 @@
+{
+  "_설명": "초2-1 수학 4단원 길이 재기 탐구퀴즈 12제. 화면: kids/subjects/math/length_cm.html 퀴즈 배틀(MathExplorerQuiz). 범위는 docs/math_2-1_length_spec.md §2. 작성: antigravity(하이드로젠), 검산: Claude.",
+  "subject": "수학",
+  "grade": "2-1",
+  "unit": "4. 길이 재기",
+  "items": [
+    {
+      "title": "Q01 길이 비교",
+      "zone": "탐구퀴즈",
+      "question": "두 끈의 길이를 비교할 때 먼저 맞추는 곳은?",
+      "choices": [
+        "한쪽 끝",
+        "가운데",
+        "아무 곳"
+      ],
+      "answer": 1,
+      "explanation": "한쪽 끝을 맞추고 다른 쪽 끝을 보는 것이 바른 비교 방법이에요.",
+      "usage": "2-1 4단원 · 길이 비교"
+    },
+    {
+      "title": "Q02 단위로 재기",
+      "zone": "탐구퀴즈",
+      "question": "클립 5개를 이으니 연필과 길이가 같아요. 연필은 클립 몇 개 길이?",
+      "choices": [
+        "4개",
+        "5개",
+        "6개"
+      ],
+      "answer": 2,
+      "explanation": "클립 5개 길이와 같으니 연필은 클립 5개 길이예요.",
+      "usage": "2-1 4단원 · 단위로 재기"
+    },
+    {
+      "title": "Q03 뼘으로 재기",
+      "zone": "탐구퀴즈",
+      "question": "책상을 토끼는 6뼘, 곰은 4뼘으로 쟀어요. 뼘이 더 긴 쪽은?",
+      "choices": [
+        "토끼",
+        "같아요",
+        "곰"
+      ],
+      "answer": 3,
+      "explanation": "같은 책상을 더 적게 잰 쪽이 뼘이 길어서 곰이에요.",
+      "usage": "2-1 4단원 · 뼘"
+    },
+    {
+      "title": "Q04 단위에 따라 다름",
+      "zone": "탐구퀴즈",
+      "question": "클립은 지우개보다 짧아요. 같은 길이를 재면 횟수가 더 많은 쪽은?",
+      "choices": [
+        "클립",
+        "지우개",
+        "둘이 같아요"
+      ],
+      "answer": 1,
+      "explanation": "짧은 것으로 재면 여러 번 재야 해서 클립이에요.",
+      "usage": "2-1 4단원 · 단위가 다르면"
+    },
+    {
+      "title": "Q05 1cm 읽기",
+      "zone": "탐구퀴즈",
+      "question": "1cm는 어떻게 읽어요?",
+      "choices": [
+        "1 씨엠",
+        "1 센티미터",
+        "1 센티"
+      ],
+      "answer": 2,
+      "explanation": "1cm를 읽는 말은 1 센티미터예요.",
+      "usage": "2-1 4단원 · 1cm 읽기"
+    },
+    {
+      "title": "Q06 1cm가 몇 번",
+      "zone": "탐구퀴즈",
+      "question": "1cm가 6번이면 몇 cm예요?",
+      "choices": [
+        "4cm",
+        "5cm",
+        "6cm"
+      ],
+      "answer": 3,
+      "explanation": "1cm가 여섯 번 이어지면 6cm예요.",
+      "usage": "2-1 4단원 · 1cm가 몇 번"
+    },
+    {
+      "title": "Q07 자로 재기 시작",
+      "zone": "탐구퀴즈",
+      "question": "자로 잴 때 물건 한쪽 끝을 맞추는 눈금은?",
+      "choices": [
+        "0",
+        "1",
+        "자의 맨 끝"
+      ],
+      "answer": 1,
+      "explanation": "물건 한쪽 끝을 맞추는 눈금은 0이에요.",
+      "usage": "2-1 4단원 · 자로 재기 시작"
+    },
+    {
+      "title": "Q08 중간부터 재기",
+      "zone": "탐구퀴즈",
+      "question": "눈금 2에서 시작해 7에서 끝나면 몇 cm?",
+      "choices": [
+        "6cm",
+        "5cm",
+        "7cm"
+      ],
+      "answer": 2,
+      "explanation": "2부터 7까지 1cm 칸이 5개라 5cm예요.",
+      "usage": "2-1 4단원 · 중간부터 재기"
+    },
+    {
+      "title": "Q09 중간부터 재기 둘",
+      "zone": "탐구퀴즈",
+      "question": "눈금 3에서 시작해 9에서 끝나면 몇 cm?",
+      "choices": [
+        "3cm",
+        "5cm",
+        "6cm"
+      ],
+      "answer": 3,
+      "explanation": "3부터 9까지 1cm 칸이 6개라 6cm예요.",
+      "usage": "2-1 4단원 · 중간부터 재기 둘"
+    },
+    {
+      "title": "Q10 약 몇 cm",
+      "zone": "탐구퀴즈",
+      "question": "4와 5 사이에서 끝이 5에 더 가까우면 약 몇 cm?",
+      "choices": [
+        "약 5cm",
+        "약 3cm",
+        "약 4cm"
+      ],
+      "answer": 1,
+      "explanation": "물건의 끝이 눈금 5에 더 가까우니 약 5cm예요.",
+      "usage": "2-1 4단원 · 약 몇 cm"
+    },
+    {
+      "title": "Q11 길이 어림하기",
+      "zone": "탐구퀴즈",
+      "question": "자로 잰 길이가 8cm예요. 가장 가깝게 어림한 것은?",
+      "choices": [
+        "4cm",
+        "7cm",
+        "12cm"
+      ],
+      "answer": 2,
+      "explanation": "8cm와 가장 가까운 어림은 1cm만큼만 다른 7cm예요.",
+      "usage": "2-1 4단원 · 어림"
+    },
+    {
+      "title": "Q12 알맞은 길이",
+      "zone": "탐구퀴즈",
+      "question": "지우개의 길이로 알맞은 것은?",
+      "choices": [
+        "약 1cm",
+        "약 50cm",
+        "약 5cm"
+      ],
+      "answer": 3,
+      "explanation": "지우개는 손바닥에 쏙 들어가는 약 5cm예요.",
+      "usage": "2-1 4단원 · 알맞은 길이"
+    }
+  ]
+}
