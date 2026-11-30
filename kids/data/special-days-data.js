@@ -6,6 +6,34 @@
 
 const DEFAULT_SPECIAL_DAYS_DATA = [
   {
+    "videoUrl": "https://photos.app.goo.gl/zvKaWo3oJojgHi8Q9",
+    "id": "evt_together_school_festival_20261126",
+    "author": "공동",
+    "category": "학교행사/운동회",
+    "categoryIcon": "🎭",
+    "title": "🎭 2026 서울원신초 학예발표회! 민수·민서의 빛나는 6가지 무대 ✨",
+    "date": "2026-11-26",
+    "desc": "민수와 민서가 함께 빛낸 서울원신초등학교 학예발표회! 민서는 가야금·핸드벨·난타·무용 4가지 무대를 멋지게 해냈고, 민수는 우쿨렐레 합주와 빨간 망토 연극 무대로 관객들의 큰 박수를 받았어요. 6편의 무대 풀영상을 구글 포토 앨범에 시간순으로 담았습니다! 🎸🥁🎭✨",
+    "imageUrl": "https://raw.githubusercontent.com/awslike6-web/kids-archive/main/assets/media/together/activities/together_20261126_school_festival_01.jpg",
+    "galleryImages": [
+      "https://raw.githubusercontent.com/awslike6-web/kids-archive/main/assets/media/together/activities/together_20261126_school_festival_01.jpg",
+      "https://raw.githubusercontent.com/awslike6-web/kids-archive/main/assets/media/together/activities/together_20261126_school_festival_02.jpg",
+      "https://raw.githubusercontent.com/awslike6-web/kids-archive/main/assets/media/together/activities/together_20261126_school_festival_03.jpg",
+      "https://raw.githubusercontent.com/awslike6-web/kids-archive/main/assets/media/together/activities/together_20261126_school_festival_04.jpg",
+      "https://raw.githubusercontent.com/awslike6-web/kids-archive/main/assets/media/together/activities/together_20261126_school_festival_05.jpg",
+      "https://raw.githubusercontent.com/awslike6-web/kids-archive/main/assets/media/together/activities/together_20261126_school_festival_06.jpg"
+    ],
+    "videoBtnText": "🎬 학예회 6편 풀영상 앨범 보기",
+    "likes": 0,
+    "stickers": {
+      "heart": 0,
+      "thumb": 0,
+      "star": 0,
+      "trophy": 0
+    },
+    "comments": []
+  },
+  {
     "videoUrl": "",
     "id": "evt_minseo_horse_riding_20261113",
     "author": "민서",
