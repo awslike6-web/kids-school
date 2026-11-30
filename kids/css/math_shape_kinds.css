@@ -1,0 +1,277 @@
+/* 초등 2학년 1학기 '2. 여러 가지 도형' 탐험관 테마 및 그림판 스타일 */
+body.mx-theme-shape21 {
+  --mx-head-a: #fef9c3;
+  --mx-head-b: #e0f2fe;
+  --mx-line: #93c5fd;
+  --mx-strong: #1e40af;
+  --mx-sub: #475569;
+  --mx-accent: #0284c7;
+  --mx-accent-dark: #0369a1;
+  --mx-soft: #f0f9ff;
+  --mx-softer: #fefce8;
+}
+
+.sk-shape,
+.sk-tangram,
+.sk-cubes {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  max-width: 300px;
+  margin: 0 auto;
+}
+
+.sk-shape[hidden],
+.sk-find[hidden],
+.sk-tangram[hidden],
+.sk-cubes[hidden] {
+  display: none;
+}
+
+/* 1) 도형 하나 & 꼭짓점 누르기 */
+.sk-shape .sk-svg {
+  display: block;
+  width: 160px;
+  height: 160px;
+  max-width: 100%;
+  overflow: visible;
+}
+
+.sk-tapboard .sk-svg {
+  width: 260px;
+  height: 260px;
+  touch-action: manipulation;
+}
+
+.sk-poly,
+.sk-circle,
+.sk-trap {
+  fill: #bae6fd;
+  stroke: #1e3a8a;
+  stroke-width: 3;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.sk-trap.is-open {
+  fill: none;
+}
+
+.sk-vbtn {
+  outline: none;
+}
+
+.sk-vbtn:focus-visible .sk-vdot {
+  stroke: #d97706;
+  stroke-width: 3.4;
+}
+
+.sk-vdot {
+  fill: #ffffff;
+  stroke: #0284c7;
+  stroke-width: 2.2;
+  transition: fill 0.15s ease, stroke 0.15s ease;
+}
+
+.sk-vdot.is-lit {
+  fill: #facc15;
+  stroke: #b45309;
+  stroke-width: 2.8;
+}
+
+.sk-vhit {
+  fill: transparent;
+  stroke: none;
+  cursor: pointer;
+}
+
+.sk-tapboard.is-locked .sk-vhit {
+  cursor: default;
+}
+
+/* 2) 눌러서 찾기 놀이 (2열 × 3줄) */
+.sk-find {
+  width: 100%;
+  max-width: 292px;
+  margin: 0 auto;
+}
+
+.sk-dots {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 10px;
+  min-height: 20px;
+}
+
+.sk-dot {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 2px solid var(--mx-accent, #0284c7);
+  background: #ffffff;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.sk-dot.is-on {
+  background: #22c55e;
+  border-color: #15803d;
+}
+
+.sk-find-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  width: 100%;
+}
+
+.sk-cell {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  min-width: 44px;
+  min-height: 132px;
+  aspect-ratio: 1 / 1;
+  padding: 8px;
+  border-radius: 16px;
+  border: 2px solid var(--mx-line, #93c5fd);
+  background: #ffffff;
+  box-sizing: border-box;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.sk-cell .sk-shape .sk-svg {
+  width: 112px;
+  height: 112px;
+}
+
+.sk-cell.is-found {
+  border: 3px solid #16a34a;
+  background: #dcfce7;
+  cursor: default;
+}
+
+.sk-cell.is-shake {
+  border-color: #ef4444;
+  background: #fef2f2;
+  animation: skShake 0.4s ease;
+}
+
+@keyframes skShake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-6px); }
+  45% { transform: translateX(6px); }
+  70% { transform: translateX(-4px); }
+  85% { transform: translateX(4px); }
+}
+
+/* 3) 칠교판 */
+.sk-tan-svg {
+  display: block;
+  width: 220px;
+  height: 220px;
+  max-width: 100%;
+}
+
+.sk-tan-piece {
+  stroke: #334155;
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.sk-tan-1 { fill: #fde68a; }
+.sk-tan-2 { fill: #bae6fd; }
+.sk-tan-3 { fill: #bbf7d0; }
+.sk-tan-4 { fill: #fbcfe8; }
+.sk-tan-5 { fill: #fed7aa; }
+.sk-tan-6 { fill: #ddd6fe; }
+.sk-tan-7 { fill: #a5f3fc; }
+
+.sk-tan-piece.sk-tan-hl {
+  stroke: #0f172a;
+  stroke-width: 4.5;
+  filter: saturate(1.65) brightness(0.92);
+}
+
+.sk-tan-piece.sk-tan-dim {
+  fill: #e2e8f0;
+  stroke: #cbd5e1;
+  stroke-width: 1.5;
+}
+
+.sk-make-out {
+  fill: none;
+  stroke: #1e293b;
+  stroke-width: 7;
+  stroke-linejoin: round;
+}
+
+.sk-make-fill {
+  stroke: none;
+}
+
+.sk-make-in {
+  fill: none;
+  stroke: #64748b;
+  stroke-width: 1.8;
+  stroke-dasharray: 5 4;
+  stroke-linecap: round;
+}
+
+/* 4) 쌓기나무 */
+.sk-cube-svg {
+  display: block;
+  width: 100%;
+  max-width: 300px;
+  height: auto;
+}
+
+.sk-cube polygon {
+  stroke: #451a03;
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+}
+
+.sk-cube-top { fill: #fde68a; }
+.sk-cube-front { fill: #f5c26b; }
+.sk-cube-side { fill: #d99a4e; }
+
+.sk-c-red .sk-cube-top { fill: #fca5a5; }
+.sk-c-red .sk-cube-front { fill: #f87171; }
+.sk-c-red .sk-cube-side { fill: #dc2626; }
+
+.sk-c-yellow .sk-cube-top { fill: #fef08a; }
+.sk-c-yellow .sk-cube-front { fill: #facc15; }
+.sk-c-yellow .sk-cube-side { fill: #ca8a04; }
+
+.sk-c-blue .sk-cube-top { fill: #93c5fd; }
+.sk-c-blue .sk-cube-front { fill: #60a5fa; }
+.sk-c-blue .sk-cube-side { fill: #2563eb; }
+
+.sk-c-green .sk-cube-top { fill: #86efac; }
+.sk-c-green .sk-cube-front { fill: #4ade80; }
+.sk-c-green .sk-cube-side { fill: #16a34a; }
+
+@media (prefers-reduced-motion: reduce) {
+  .sk-cell.is-shake { animation: none; }
+  .sk-vdot, .sk-dot { transition: none; }
+}
+
+/* 5관 도형 스무고개: 카드 다섯 장이 한 화면(3 + 2), 질문 칩 둘은 세로로 큼직하게 */
+.sk-riddle-status { display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; font-weight: 700; margin: 6px 0; }
+.sk-riddle-remain::after { content: '·'; margin-left: 8px; color: var(--mx-line); }
+.sk-riddle-cards { display: grid; grid-template-columns: repeat(3, 88px); gap: 8px; justify-content: center; margin: 8px auto; }
+.sk-riddle-card.mx-btn { width: 88px; height: 88px; min-height: 88px; padding: 4px; display: flex; align-items: center; justify-content: center; }
+.sk-riddle-card .sk-svg, .sk-riddle-card svg { width: 72px; height: 72px; }
+.sk-riddle-card.is-out { opacity: 0.25; }
+.sk-riddle-card.is-ready { box-shadow: 0 0 0 4px #fde047; animation: skReady 1s ease-in-out infinite alternate; }
+.sk-riddle-card.is-found { box-shadow: 0 0 0 4px #22c55e; }
+.sk-riddle-answer { text-align: center; font-weight: 800; font-size: 1.1rem; min-height: 1.6em; }
+.sk-riddle-chips { display: flex; flex-direction: column; gap: 8px; max-width: 300px; margin: 6px auto; }
+.sk-riddle-chip.mx-btn { min-height: 56px; width: 100%; }
+@keyframes skReady { from { transform: scale(1); } to { transform: scale(1.06); } }
+@media (prefers-reduced-motion: reduce) { .sk-riddle-card.is-ready { animation: none; } }
