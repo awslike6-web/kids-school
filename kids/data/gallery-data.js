@@ -3,6 +3,33 @@
 
 const DEFAULT_GALLERY_DATA = [
   {
+    "id": "art_minseo_20261118_lego_owl",
+    "author": "민서",
+    "authorKey": "daughter",
+    "title": "🦉 연못과 둥지를 오가는 레고 부엉이 디오라마 (실물 & AI 영상)",
+    "category": "만들기/공예",
+    "categoryIcon": "✂️",
+    "date": "2026-11-18",
+    "grade": "1학년",
+    "imageUrl": "https://raw.githubusercontent.com/awslike6-web/kids-archive/main/assets/media/minseo/2026_elem_1/minseo_20261118_lego_owl.jpg",
+    "galleryImages": [
+      "https://raw.githubusercontent.com/awslike6-web/kids-archive/main/assets/media/minseo/2026_elem_1/minseo_20261118_lego_owl.jpg",
+      "https://raw.githubusercontent.com/awslike6-web/kids-archive/main/assets/media/minseo/2026_elem_1/minseo_20261118_181924(1).jpg"
+    ],
+    "hasCutout": false,
+    "artistNote": "민서가 11월 18일에 직접 만든 레고 부엉이와 점토 연못·하얀 둥지·빨간 나무 디오라마 작품입니다! 연못과 둥지를 오가며 빨간 나무가 반짝이는 귀여운 AI 영상도 함께 담았어요. 🦉💧✨",
+    "likes": 0,
+    "stickers": {
+      "heart": 0,
+      "thumb": 0,
+      "star": 0,
+      "trophy": 0
+    },
+    "comments": [],
+    "videoUrl": "https://raw.githubusercontent.com/awslike6-web/kids-archive/main/assets/media/minseo/2026_elem_1/minseo_20261118_lego_owl_video.mp4",
+    "videoBtnText": "🦉 부엉이 AI 영상 감상하기 🎬"
+  },
+  {
     "id": "art_minseo_20261029_3d_characters",
     "author": "민서",
     "authorKey": "daughter",
