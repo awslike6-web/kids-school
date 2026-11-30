@@ -356,7 +356,7 @@
       function placeInCell(idx, text) {
         board[idx] = text;
         filledCount += 1;
-        cellBtns[idx].textContent = text;
+        ui.fill(cellBtns[idx], text);
         cellBtns[idx].classList.add('is-filled');
       }
 
