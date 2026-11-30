@@ -1,0 +1,270 @@
+/* 초등 4학년 1학기 '6. 규칙 찾기' 탐험관 테마·그리기 부품 스타일 (docs/math_4-1_rule_spec.md) */
+
+body.mx-theme-rule41 {
+  --mx-head-a: #ede9fe;
+  --mx-head-b: #ccfbf1;
+  --mx-line: #c4b5fd;
+  --mx-strong: #4c1d95;
+  --mx-soft: #ede9fe;
+  --mx-softer: #faf8ff;
+  --mx-bg: #F6F4FF;
+  --mx-head: #EDE9FE;
+  --mx-head-ink: #3B1D7A;
+  --mx-accent: #6D28D9;
+  --mx-accent-dark: #4C1D95;
+  --mx-accent-soft: #EDE9FE;
+  --mx-sub: #0D9488;
+  --mx-sub-soft: #CCFBF1;
+  --mx-border: #D8B4FE;
+  --mx-ink: #1E1B4B;
+  --mx-muted: #5B5675;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+/* 1) 수 배열표 */
+.r4-grid {
+  width: 100%;
+  max-width: 300px;
+  margin: 0 auto;
+  border-collapse: collapse;
+  table-layout: fixed;
+  background: #FFFFFF;
+  border: 2px solid var(--mx-accent, #6D28D9);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.r4-cell {
+  border: 1px solid var(--mx-border, #D8B4FE);
+  padding: 9px 2px;
+  text-align: center;
+  vertical-align: middle;
+  font-size: 13px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+  white-space: nowrap;
+  color: var(--mx-ink, #1E1B4B);
+}
+
+.r4-cell.is-mark {
+  background: var(--mx-sub-soft, #CCFBF1);
+  color: #115E59;
+}
+
+.r4-cell.r4-star {
+  background: #FEF3C7;
+  color: #B45309;
+  font-size: 16px;
+}
+
+.r4-cell.r4-blank {
+  background: var(--mx-accent-soft, #EDE9FE);
+  color: var(--mx-accent, #6D28D9);
+  font-size: 15px;
+}
+
+/* 2) 수 배열표 빈칸 채우기 놀이 */
+.r4-play {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  max-width: 300px;
+  margin: 0 auto;
+}
+
+.r4-cell.is-slot-cell {
+  padding: 2px;
+}
+
+.r4-slot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 4px 2px;
+  border: 2px dashed var(--mx-accent, #6D28D9);
+  border-radius: 8px;
+  background: #FAF5FF;
+  color: var(--mx-accent, #6D28D9);
+  font-size: 13px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.r4-slot.is-current {
+  border-style: solid;
+  border-color: var(--mx-sub, #0D9488);
+  background: var(--mx-sub-soft, #CCFBF1);
+  color: #0F766E;
+  box-shadow: 0 0 0 2px rgba(13, 148, 136, 0.28);
+}
+
+.r4-slot.is-filled {
+  border-style: solid;
+  border-color: var(--mx-accent, #6D28D9);
+  background: var(--mx-accent-soft, #EDE9FE);
+  color: var(--mx-accent-dark, #4C1D95);
+  cursor: default;
+}
+
+.r4-chips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  max-width: 300px;
+}
+
+.r4-chip {
+  min-width: 56px;
+  min-height: 56px;
+  padding: 0 12px;
+  border: 2px solid var(--mx-accent, #6D28D9);
+  border-radius: 14px;
+  background: #FFFFFF;
+  color: var(--mx-ink, #1E1B4B);
+  font-size: 15px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.r4-chip.is-used,
+.r4-play.is-locked .r4-chip:disabled {
+  opacity: 0.42;
+  cursor: default;
+}
+
+/* 3) 도형의 배열 */
+.r4-figs {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 4px;
+  width: 100%;
+  max-width: 300px;
+  margin: 0 auto;
+}
+
+.r4-sz-8 { --r4-cell: 8px; }
+.r4-sz-9 { --r4-cell: 9px; }
+.r4-sz-10 { --r4-cell: 10px; }
+.r4-sz-11 { --r4-cell: 11px; }
+.r4-sz-12 { --r4-cell: 12px; }
+.r4-sz-13 { --r4-cell: 13px; }
+.r4-sz-14 { --r4-cell: 14px; }
+.r4-sz-15 { --r4-cell: 15px; }
+.r4-sz-16 { --r4-cell: 16px; }
+
+.r4-fig-unit {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+.r4-fig-box {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 3px;
+  border-radius: 8px;
+  background: #FFFFFF;
+  border: 1px solid var(--mx-border, #D8B4FE);
+}
+
+.r4-fig-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.r4-fig-row {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 1px;
+}
+
+.r4-sq,
+.r4-sq-empty {
+  display: block;
+  width: var(--r4-cell, 12px);
+  height: var(--r4-cell, 12px);
+  flex: 0 0 auto;
+}
+
+.r4-sq {
+  background: var(--mx-accent, #6D28D9);
+  border: 1px solid var(--mx-accent-dark, #4C1D95);
+  border-radius: 2px;
+  box-sizing: border-box;
+}
+
+.r4-sq-empty {
+  background: transparent;
+}
+
+.r4-fig-q {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  border: 2px dashed var(--mx-sub, #0D9488);
+  border-radius: 10px;
+  background: var(--mx-sub-soft, #CCFBF1);
+  color: #0F766E;
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.r4-fig-name {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--mx-muted, #5B5675);
+  white-space: nowrap;
+}
+
+/* 4) 계산식의 배열 */
+.r4-eqs {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  max-width: 300px;
+  margin: 0 auto;
+}
+
+.r4-eq {
+  padding: 8px 10px;
+  border: 1px solid var(--mx-border, #D8B4FE);
+  border-radius: 10px;
+  background: #FFFFFF;
+  color: var(--mx-ink, #1E1B4B);
+  font-family: ui-monospace, 'Cascadia Mono', 'SFMono-Regular', Menlo, Consolas, monospace;
+  font-size: 15px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.r4-eq.is-last {
+  border: 2px solid var(--mx-sub, #0D9488);
+  background: var(--mx-sub-soft, #CCFBF1);
+  color: #0F766E;
+}

@@ -100,8 +100,9 @@ window.SYSTEM_MAP_GENERATED = {
       {"name": "math_3-2_div_spec.md", "path": "kids-school-main/docs/math_3-2_div_spec.md", "domain": ["math"], "docs": ["math_3-2_circle_spec.md", "math_3-2_div_spec.md", "math_spec.md"]},
       {"name": "math_3-2_fraction_spec.md", "path": "kids-school-main/docs/math_3-2_fraction_spec.md", "domain": ["math"], "docs": ["math_3-2_capweight_spec.md", "math_3-2_fraction_spec.md", "math_spec.md"]},
       {"name": "math_3-2_mul_spec.md", "path": "kids-school-main/docs/math_3-2_mul_spec.md", "domain": ["math"], "docs": ["math_3-2_div_spec.md", "math_3-2_mul_spec.md", "math_spec.md"]},
-      {"name": "math_3-2_picgraph_spec.md", "path": "kids-school-main/docs/math_3-2_picgraph_spec.md", "domain": ["math"], "docs": ["math_3-2_picgraph_spec.md", "math_spec.md", "CORE_CATALOG.md"]},
+      {"name": "math_3-2_picgraph_spec.md", "path": "kids-school-main/docs/math_3-2_picgraph_spec.md", "domain": ["math"], "docs": ["math_3-2_picgraph_spec.md", "math_4-1_rule_spec.md", "math_spec.md"]},
       {"name": "math_4-1_muldiv_spec.md", "path": "kids-school-main/docs/math_4-1_muldiv_spec.md", "domain": ["math"], "docs": ["math_4-1_muldiv_spec.md", "math_5-1_mixcalc_spec.md", "math_spec.md"]},
+      {"name": "math_4-1_rule_spec.md", "path": "kids-school-main/docs/math_4-1_rule_spec.md", "domain": ["math"], "docs": ["math_4-1_rule_spec.md", "math_spec.md", "CORE_CATALOG.md"]},
       {"name": "math_4-2_ladder_spec.md", "path": "kids-school-main/docs/math_4-2_ladder_spec.md", "domain": ["math"], "docs": ["math_2-1_ladder_spec.md", "math_4-1_muldiv_spec.md", "math_4-2_ladder_spec.md"]},
       {"name": "math_4-2_shapes_spec.md", "path": "kids-school-main/docs/math_4-2_shapes_spec.md", "domain": ["math"], "docs": ["math_4-2_shapes_spec.md", "math_4_graph_spec.md", "math_spec.md"]},
       {"name": "math_4_graph_spec.md", "path": "kids-school-main/docs/math_4_graph_spec.md", "domain": ["math"], "docs": ["math_2-2_graph_spec.md", "math_4_graph_spec.md", "math_spec.md"]},
@@ -375,6 +376,9 @@ window.SYSTEM_MAP_GENERATED = {
       {"name": "rule_find-core.js", "path": "kids-school-main/kids/subjects/math/js/rule_find-core.js", "domain": ["math"], "docs": ["math_2-2_rule_spec.md", "CORE_CATALOG.md"]},
       {"name": "rule_find-draw.js", "path": "kids-school-main/kids/subjects/math/js/rule_find-draw.js", "domain": ["math"], "docs": ["math_2-2_rule_spec.md", "CORE_CATALOG.md"]},
       {"name": "rule_find-labs.js", "path": "kids-school-main/kids/subjects/math/js/rule_find-labs.js", "domain": ["math"], "docs": ["math_2-2_rule_spec.md", "CORE_CATALOG.md"]},
+      {"name": "rule_four-core.js", "path": "kids-school-main/kids/subjects/math/js/rule_four-core.js", "domain": ["math"], "docs": ["math_4-1_rule_spec.md", "CORE_CATALOG.md"]},
+      {"name": "rule_four-draw.js", "path": "kids-school-main/kids/subjects/math/js/rule_four-draw.js", "domain": ["math"], "docs": ["math_4-1_rule_spec.md", "CORE_CATALOG.md"]},
+      {"name": "rule_four-labs.js", "path": "kids-school-main/kids/subjects/math/js/rule_four-labs.js", "domain": ["math"], "docs": ["math_4-1_rule_spec.md", "CORE_CATALOG.md"]},
       {"name": "shape_movement-core.js", "path": "kids-school-main/kids/subjects/math/js/shape_movement-core.js", "domain": ["math"], "docs": ["CORE_CATALOG.md", "refactor_batches.md"]},
       {"name": "shape_movement-labs.js", "path": "kids-school-main/kids/subjects/math/js/shape_movement-labs.js", "domain": ["math"], "docs": ["CORE_CATALOG.md"]},
       {"name": "shapes_logic.js", "path": "kids-school-main/kids/subjects/math/js/shapes_logic.js", "domain": ["math"], "docs": ["learning_log_math_rest_spec.md", "learning_record_spec.md", "math_1_bridge_spec.md"]},
@@ -385,7 +389,7 @@ window.SYSTEM_MAP_GENERATED = {
       {"name": "table_graph-draw.js", "path": "kids-school-main/kids/subjects/math/js/table_graph-draw.js", "domain": ["math"], "docs": ["math_2-2_graph_spec.md", "math_3-2_picgraph_spec.md", "CORE_CATALOG.md"]},
       {"name": "table_graph-labs.js", "path": "kids-school-main/kids/subjects/math/js/table_graph-labs.js", "domain": ["math"], "docs": ["math_2-2_graph_spec.md", "CORE_CATALOG.md"]},
       {"name": "time_clock-core.js", "path": "kids-school-main/kids/subjects/math/js/time_clock-core.js", "domain": ["math"], "docs": ["math_2-2_time_spec.md", "CORE_CATALOG.md"]},
-      {"name": "time_clock-draw.js", "path": "kids-school-main/kids/subjects/math/js/time_clock-draw.js", "domain": ["math"], "docs": ["math_2-2_rule_spec.md", "math_2-2_time_spec.md", "CORE_CATALOG.md"]},
+      {"name": "time_clock-draw.js", "path": "kids-school-main/kids/subjects/math/js/time_clock-draw.js", "domain": ["math"], "docs": ["math_2-2_rule_spec.md", "math_2-2_time_spec.md", "math_4-1_rule_spec.md"]},
       {"name": "time_clock-labs.js", "path": "kids-school-main/kids/subjects/math/js/time_clock-labs.js", "domain": ["math"], "docs": ["math_2-2_time_spec.md", "CORE_CATALOG.md"]},
       {"name": "tri_quad-core.js", "path": "kids-school-main/kids/subjects/math/js/tri_quad-core.js", "domain": ["math"], "docs": ["math_4-2_shapes_spec.md", "CORE_CATALOG.md"]},
       {"name": "tri_quad-geo.js", "path": "kids-school-main/kids/subjects/math/js/tri_quad-geo.js", "domain": ["math"], "docs": ["math_4-2_shapes_spec.md", "CORE_CATALOG.md"]},
@@ -400,5 +404,5 @@ window.SYSTEM_MAP_GENERATED = {
     "pipe": [],
     "db": []
   },
-  "hidden": {"source": 31, "skill": 6, "module": 0, "pipe": 0, "db": 7}
+  "hidden": {"source": 32, "skill": 6, "module": 0, "pipe": 0, "db": 7}
 };
