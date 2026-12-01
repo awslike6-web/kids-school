@@ -1,0 +1,461 @@
+/* 초등 2학년 1학기 '5. 분류하기' 탐험관 테마 및 ClassifyDraw 스타일 (docs/math_2-1_classify_spec.md) */
+body.mx-theme-sort21 {
+  --mx-head-a: #ffe6f0;
+  --mx-head-b: #dcf7ef;
+  --mx-line: #f2c6d8;
+  --mx-strong: #4a2c3a;
+  --mx-sub: #7a5566;
+  --mx-accent: #e05a8f;
+  --mx-accent-dark: #b93d70;
+  --mx-soft: #fff2f7;
+  --mx-softer: #f4fbf8;
+}
+
+.cl-board [hidden],
+.cl-baskets [hidden],
+.cl-sort [hidden],
+.cl-chips [hidden] {
+  display: none;
+}
+
+/* 단추 토큰 크기·색상 */
+.cl-token {
+  display: inline-block;
+  vertical-align: middle;
+  flex-shrink: 0;
+}
+
+.cl-size-28 { width: 28px; height: 28px; }
+.cl-size-44 { width: 44px; height: 44px; }
+.cl-size-52 { width: 52px; height: 52px; }
+.cl-size-72 { width: 72px; height: 72px; }
+
+.cl-red .cl-body {
+  fill: #f05a68;
+  stroke: #b82938;
+  stroke-width: 2.4;
+}
+
+.cl-yellow .cl-body {
+  fill: #ffd94a;
+  stroke: #b57a00;
+  stroke-width: 2.8;
+}
+
+.cl-blue .cl-body {
+  fill: #4d96ff;
+  stroke: #1d5bbf;
+  stroke-width: 2.4;
+}
+
+.cl-hole {
+  fill: #2b232a;
+}
+
+/* 작은 표지(swatch) */
+.cl-swatch {
+  width: 18px;
+  height: 18px;
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+.cl-swatch.cl-red .cl-sw-fill { fill: #f05a68; stroke: #b82938; stroke-width: 2; }
+.cl-swatch.cl-yellow .cl-sw-fill { fill: #ffd94a; stroke: #b57a00; stroke-width: 2.4; }
+.cl-swatch.cl-blue .cl-sw-fill { fill: #4d96ff; stroke: #1d5bbf; stroke-width: 2; }
+.cl-sw-outline { fill: #ffffff; stroke: #4a2c3a; stroke-width: 2.4; }
+.cl-sw-hole { fill: #2b232a; }
+
+/* 섞인 단추판 */
+.cl-board {
+  width: 100%;
+  max-width: 300px;
+  margin: 0 auto;
+  padding: 10px;
+  box-sizing: border-box;
+  display: grid;
+  gap: 8px;
+  background: var(--mx-soft, #fff2f7);
+  border: 2px solid var(--mx-line, #f2c6d8);
+  border-radius: 16px;
+}
+
+.cl-board.cl-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.cl-board.cl-cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.cl-board.cl-cols-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+
+.cl-cell {
+  position: relative;
+  min-width: 44px;
+  min-height: 58px;
+  padding: 2px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+}
+
+.cl-cell.cl-checkable {
+  border: 2px solid transparent;
+  background: #ffffff;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.cl-cell.cl-checkable:focus-visible {
+  outline: 3px solid var(--mx-accent, #e05a8f);
+  outline-offset: 1px;
+}
+
+.cl-cell.is-checked {
+  background: #e3f8f0;
+  border-color: #2fa87e;
+}
+
+.cl-cell.is-checked .cl-token {
+  opacity: 0.72;
+}
+
+.cl-check {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  background: #1f946c;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 800;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.cl-cell.is-checked .cl-check {
+  display: flex;
+}
+
+/* 나누어 담은 바구니 */
+.cl-baskets {
+  width: 100%;
+  max-width: 300px;
+  margin: 0 auto;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.cl-basket-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px;
+  min-height: 58px;
+  box-sizing: border-box;
+  background: #ffffff;
+  border: 2px solid var(--mx-line, #f2c6d8);
+  border-radius: 14px;
+}
+
+.cl-basket-tag {
+  width: 64px;
+  flex: 0 0 64px;
+  padding: 4px 2px;
+  box-sizing: border-box;
+  border-radius: 10px;
+  background: var(--mx-softer, #f4fbf8);
+  color: var(--mx-strong, #4a2c3a);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+}
+
+.cl-basket-items {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  /* 많으면 겹치지 않고 다음 줄로 — 겹쳐 그리면 몇 개인지 셀 수 없음(화면 확인) */
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.cl-basket-items .cl-token {
+  flex: 0 0 auto;
+}
+
+/* 바구니 나누기 놀이 */
+.cl-sort {
+  width: 100%;
+  max-width: 300px;
+  margin: 0 auto;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.cl-sort-stage {
+  padding: 10px;
+  box-sizing: border-box;
+  background: var(--mx-soft, #fff2f7);
+  border: 2px solid var(--mx-line, #f2c6d8);
+  border-radius: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.cl-sort-caption {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--mx-sub, #7a5566);
+}
+
+.cl-sort-slot {
+  height: 76px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cl-sort-done {
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--mx-accent-dark, #b93d70);
+}
+
+.cl-sort-dots {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  font-size: 14px;
+  line-height: 1;
+}
+
+.cl-dot { color: #cfaec0; }
+.cl-dot.is-done { color: var(--mx-accent, #e05a8f); }
+
+.cl-sort-baskets {
+  width: 100%;
+  display: grid;
+  gap: 8px;
+}
+
+.cl-sort-baskets.cl-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.cl-sort-baskets.cl-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+.cl-sort-btn {
+  height: 96px;
+  min-height: 96px;
+  max-height: 96px;
+  padding: 7px 4px;
+  box-sizing: border-box;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  background: #ffffff;
+  border: 2px solid var(--mx-line, #f2c6d8);
+  border-radius: 14px;
+  color: var(--mx-strong, #4a2c3a);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.cl-sort-btn:disabled {
+  cursor: default;
+  opacity: 0.85;
+}
+
+.cl-sort-head {
+  width: 100%;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+}
+
+.cl-sort-label {
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cl-sort-badge {
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  box-sizing: border-box;
+  border-radius: 999px;
+  background: var(--mx-head-b, #dcf7ef);
+  color: var(--mx-strong, #4a2c3a);
+  font-size: 12px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.cl-sort-preview {
+  width: 100%;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  overflow: hidden;
+}
+
+.cl-sort-btn.is-shake {
+  border-color: #e05252;
+  background: #fff0f0;
+  animation: cl-shake 0.4s ease;
+}
+
+/* 기준 고르기 칩 */
+.cl-chips {
+  width: 100%;
+  max-width: 300px;
+  margin: 0 auto;
+  box-sizing: border-box;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.cl-chip {
+  flex: 1 1 88px;
+  min-height: 56px;
+  padding: 8px 10px;
+  box-sizing: border-box;
+  border-radius: 14px;
+  border: 2px solid var(--mx-line, #f2c6d8);
+  background: #ffffff;
+  color: var(--mx-strong, #4a2c3a);
+  font-size: 15px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.cl-chip.is-picked {
+  background: var(--mx-accent, #e05a8f);
+  border-color: var(--mx-accent-dark, #b93d70);
+  color: #ffffff;
+}
+
+.cl-chip:disabled:not(.is-picked) {
+  opacity: 0.55;
+  cursor: default;
+}
+
+/* 등장·흔들림 애니메이션 */
+.cl-pop {
+  animation: cl-pop 0.28s ease-out;
+}
+
+@keyframes cl-pop {
+  0% { transform: scale(0.76); opacity: 0.5; }
+  70% { transform: scale(1.06); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+@keyframes cl-shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-6px); }
+  40% { transform: translateX(6px); }
+  60% { transform: translateX(-4px); }
+  80% { transform: translateX(4px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cl-pop,
+  .cl-sort-btn.is-shake {
+    animation: none;
+  }
+  .cl-cell.cl-checkable {
+    transition: none;
+  }
+}
+
+/* 1관 새 단추 표시 */
+.cl-new-item {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin: 10px auto 4px;
+  padding: 8px 14px;
+  border-radius: 14px;
+  background: var(--mx-surface-soft, #fff8fb);
+  border: 2px dashed var(--mx-border, #f3c6d8);
+  width: fit-content;
+}
+
+.cl-new-label {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--mx-ink, #333);
+}
+
+/* 5관 다음 기준 고르기 영역 */
+.cl-free-next {
+  margin-top: 12px;
+}
+
+/* 5관 기준별 결과 표 나란히 비교 */
+.cl-compare {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.cl-compare-card {
+  padding: 8px;
+  border-radius: 12px;
+  background: var(--mx-surface-soft, #fff8fb);
+  border: 1px solid var(--mx-border, #f3c6d8);
+}
+
+.cl-compare-title {
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-align: center;
+  margin-bottom: 6px;
+  color: var(--mx-ink, #333);
+}
+
+.cl-compare-card .tg-table {
+  width: 100%;
+  font-size: 0.8rem;
+}
+
+.cl-compare-card .tg-table th,
+.cl-compare-card .tg-table td {
+  padding: 4px 3px;
+}
