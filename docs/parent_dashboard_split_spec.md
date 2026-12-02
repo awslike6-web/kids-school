@@ -81,3 +81,15 @@
 
 ## 후속 (2026-11-14): 고정 원본 대조 시험 정리
 위 절차에서 만든 `tests/fixtures/` 원본 사본과 원문·마크업·실행 결과 통째 대조 시험은 분리가 끝난 뒤에도 정상 수정마다 fixture를 같이 고쳐야 해서 지웠습니다. 지금 이 분리 시험은 `tests/split-rules.mjs` 규칙(파일 실존·상대 경로·줄 상한·인라인 금지·같은 `?v=`로 지정 순서 로드·HTML 호출 함수 선언·공개 API 유지·부분 로드 안전성)만 봅니다. 현재 기준은 `kids/core/CORE_CATALOG.md` 「회귀 시험 묶음」 절을 따릅니다.
+
+## 9. 이후 변경: 통계 계산을 공유 부품으로 (2026-12-02)
+
+- 어휘·연속 학습일·능력치 계산 함수(`parseVocaPage`·`subjectAchievement`·`levelToScore`·`extractPiggyCoins`·`buildRadarScores`·`calcCompletion`·`buildTrafficLights`)를 `kids/core/learning-stats.js`(`window.LearningStats`)로 옮겼다. 관제탑 대시보드도 같은 파일을 불러 쓴다. 이유: 두 대시보드의 복사본이 달라 같은 날 점수가 달랐다.
+- 첫 파일에는 분리 계약의 공개 이름 `localDateStr`·`calcStreak`를 얇은 연결로 남기고, 브라우저 로컬 폴백을 붙이는 `buildRadarForChild`를 더했다. HTML은 `learning-stats.js`를 두 대시보드 스크립트 바로 앞에 싣는다. 부품이 안 실려도 첫 파일 로드는 멈추지 않는다(`SUBJECTS_*`가 빈 목록).
+- `loadDashboardData`는 어휘를 끝까지, 학습일지를 최근 31일치 끝까지 읽는다(예전 어휘 100개·일지 50건). 화면에 레이더 아래 `#ms-mastery-line`·`#ds-mastery-line`(어휘 숙련도 한 줄)을 더했다.
+
+| 파일 | 줄 수 (2026-12-02) |
+| :--- | ---: |
+| `kids/js/parent_dashboard.js` | 338 |
+| `kids/js/parent_dashboard_render.js` | 550 |
+| `kids/core/learning-stats.js` | 260 |

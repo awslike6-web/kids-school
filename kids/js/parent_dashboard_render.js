@@ -2,47 +2,25 @@
 // 노션에서 실시간 통합 인벤토리 & 학습일지 & VOCA 데이터 로드
 async function loadDashboardData() {
   try {
-    // 3대 노션 DB 병렬 쿼리 (CORS 호환 표준 헤더 및 브라우저 캐시 바이패스)
-    const apiHeaders = {
-      "Content-Type": "application/json"
+    // 노션 DB 병렬 조회. 어휘는 끝까지, 학습일지는 최근 LearningStats.LOG_DAYS일치를 끝까지 이어 읽는다
+    // (예전엔 어휘 첫 100개·일지 최근 50건만 읽어 능력치·연속 학습일이 관제탑과 달랐다)
+    const readOpts = { cache: "no-store" };
+    const optional = (label) => (e) => {
+      console.warn(label + " 쿼리 예외 (진행 계속):", e);
+      return [];
     };
-    const [invRes, logsRes, vocaRes, diaryRes] = await Promise.all([
+    const [invRes, studyLogs, vocaPages, diaryPages] = await Promise.all([
       fetch(`${PROXY_URL}/v1/databases/${INVENTORY_DB_ID}/query`, {
         method: "POST",
-        headers: apiHeaders,
+        headers: { "Content-Type": "application/json" },
         cache: "no-store",
         body: JSON.stringify({ page_size: 10 })
       }),
-      fetch(`${PROXY_URL}/v1/databases/${STUDY_LOG_DB_ID}/query`, {
-        method: "POST",
-        headers: apiHeaders,
-        cache: "no-store",
-        body: JSON.stringify({ page_size: 50, sorts: [{ property: "입장", direction: "descending" }] })
-      }).catch((e) => {
-        console.warn("학습일지 DB 쿼리 예외 (진행 계속):", e);
-        return null;
-      }),
-      fetch(`${PROXY_URL}/v1/databases/${VOCA_DB_ID}/query`, {
-        method: "POST",
-        headers: apiHeaders,
-        cache: "no-store",
-        body: JSON.stringify({ page_size: 100 })
-      }).catch((e) => {
-        console.warn("VOCA DB 쿼리 예외 (진행 계속):", e);
-        return null;
-      }),
-      fetch(`${PROXY_URL}/v1/databases/${DIARY_DB_ID}/query`, {
-        method: "POST",
-        headers: apiHeaders,
-        cache: "no-store",
-        body: JSON.stringify({
-          page_size: 100,
-          filter: { property: "구분", select: { equals: "작품" } }
-        })
-      }).catch((e) => {
-        console.warn("갤러리/다이어리 DB 쿼리 예외 (진행 계속):", e);
-        return null;
-      })
+      LearningStats.queryAll(PROXY_URL, STUDY_LOG_DB_ID, LearningStats.recentLogsBody(), readOpts).catch(optional("학습일지 DB")),
+      LearningStats.queryAll(PROXY_URL, VOCA_DB_ID, {}, readOpts).catch(optional("VOCA DB")),
+      LearningStats.queryAll(PROXY_URL, DIARY_DB_ID, {
+        filter: { property: "구분", select: { equals: "작품" } }
+      }, readOpts).catch(optional("갤러리/다이어리 DB"))
     ]);
 
     if (!invRes || !invRes.ok) {
@@ -50,13 +28,8 @@ async function loadDashboardData() {
       throw new Error(`인벤토리 DB 네트워크 응답 오류 (${invRes ? invRes.status : 'null'}): ${errDetail}`);
     }
     const invData = await invRes.json();
-    const logsData = logsRes && logsRes.ok ? await logsRes.json() : { results: [] };
-    const vocaData = vocaRes && vocaRes.ok ? await vocaRes.json() : { results: [] };
-    const diaryData = diaryRes && diaryRes.ok ? await diaryRes.json() : { results: [] };
-
-    const studyLogs = logsData.results || [];
-    const vocaList = (vocaData.results || []).map(parseVocaPage);
-    const diaryList = diaryData.results || [];
+    const vocaList = vocaPages.map(page => LearningStats.parseVocaPage(page));
+    const diaryList = diaryPages;
 
     // ⏰ [스크린타임 클라우드 동기화] 노션에 저장된 오늘 학습일지 소요시간을 트래커에 즉시 반영
     if (typeof window.ScreenTimeTracker !== 'undefined' && typeof window.ScreenTimeTracker.syncFromStudyLogs === 'function') {
@@ -136,7 +109,7 @@ async function loadDashboardData() {
             if (artEl) { artEl.textContent = minseoArtCount + "작품"; artEl.classList.remove("loading-shimmer"); }
 
             // 착한 습관: 노션 인벤토리 DB 학습설정(piggyBank) 기반 실시간 코인 연동 (SSOT 단일 원천)
-            const cloudCoins = extractPiggyCoins(props["학습설정"], 'minseo');
+            const cloudCoins = LearningStats.extractPiggyCoins(props["학습설정"], 'minseo');
             const minseoCoins = cloudCoins !== null ? cloudCoins : parseInt(localStorage.getItem("haru_piggy_coins_minseo") || "0");
             if (cloudCoins !== null) {
               try { localStorage.setItem("haru_piggy_coins_minseo", String(cloudCoins)); } catch (_) {}
@@ -199,21 +172,23 @@ async function loadDashboardData() {
           if (streakFillEl) streakFillEl.style.width = Math.min(Math.round((streak / 7) * 100), 100) + "%";
 
           // 3. 완공률 계산 & UI 주입
-          const completion = calcCompletion(vocaList, name);
+          const completion = LearningStats.calcCompletion(vocaList, name);
           const compNumEl = document.getElementById(prefix + "-completion-num");
           if (compNumEl) compNumEl.textContent = completion + "%";
           const compFillEl = document.getElementById(prefix + "-completion-fill");
           if (compFillEl) compFillEl.style.width = completion + "%";
 
           // 4. 망각곡선 신호등 렌더링
-          const trafficItems = buildTrafficLights(vocaList, name);
+          const trafficItems = LearningStats.buildTrafficLights(vocaList, name);
           renderTrafficUI(prefix + "-traffic-list", trafficItems);
 
           // 5. 과목/성장 레이더 차트 렌더링 (민수: 5대 교과 / 민서: 초1 맞춤 5각 밸런스)
-          const radarScores = buildRadarScores(props, vocaList, name, studyLogs, diaryList);
-          const radarLabels = isMinseo ? SUBJECTS_MINSEO : SUBJECTS_MINSU;
+          //    레벨 축은 자기 최고 과목 = 100, 어휘 숙련도는 그래프 아래 줄에 따로 표시
+          const radar = buildRadarForChild(props, studyLogs, name);
           const radarTitle = isMinseo ? "민서 맞춤 성장 밸런스" : "민수 과목 밸런스";
-          renderRadarChart(prefix + "-radar-chart", radarTitle, radarScores, isMinseo, radarLabels);
+          renderRadarChart(prefix + "-radar-chart", radarTitle, radar.scores, isMinseo, radar.labels);
+          const masteryEl = document.getElementById(prefix + "-mastery-line");
+          if (masteryEl) masteryEl.textContent = "어휘 숙련도 · " + LearningStats.formatMasteryText(LearningStats.masterySummary(vocaList, name));
 
           // 6. 스크린타임 스마트 정산기 위젯 렌더링
           renderScreenTimeWidget(name);

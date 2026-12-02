@@ -175,6 +175,7 @@ window.SYSTEM_MAP_GENERATED = {
       {"name": "grouped_list.js", "path": "kids-school-main/kids/core/grouped_list.js", "domain": [], "docs": ["korean_spec.md", "CORE_CATALOG.md"]},
       {"name": "image_zoom_modal.js", "path": "kids-school-main/kids/core/image_zoom_modal.js", "domain": [], "docs": ["CORE_CATALOG.md"]},
       {"name": "learning-log.js", "path": "kids-school-main/kids/core/learning-log.js", "domain": [], "docs": ["learning_log_math_rest_spec.md", "learning_record_spec.md", "today_path_spec.md"]},
+      {"name": "learning-stats.js", "path": "kids-school-main/kids/core/learning-stats.js", "domain": [], "docs": ["CORE_CATALOG.md"]},
       {"name": "mission-reward-engine.js", "path": "kids-school-main/kids/core/mission-reward-engine.js", "domain": ["guardian"], "docs": ["reward_grant_shared_spec.md", "today_path_spec.md", "CORE_CATALOG.md"]},
       {"name": "notion-api-client.js", "path": "kids-school-main/kids/core/notion-api-client.js", "domain": [], "docs": ["homeschool_spec.md", "korean_spec.md", "other_subjects_spec.md"]},
       {"name": "notion-cache-manager.js", "path": "kids-school-main/kids/core/notion-cache-manager.js", "domain": [], "docs": ["homeschool_spec.md", "today_path_spec.md", "CORE_CATALOG.md"]},

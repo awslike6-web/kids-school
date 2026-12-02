@@ -74,7 +74,9 @@ console.log(`🧪 [Verify] KST 날짜 계약 (고정 시각: UTC 2026-10-25 23:3
     }
     throw new Error(`${name} 추출 실패`);
   };
+  // 계산 본체는 kids/core/learning-stats.js(관제탑과 공유)로 옮겨 갔고 대시보드에는 얇은 연결만 남았다 (2026-12-02)
   const sb = sandbox();
+  load(sb, 'kids/core/learning-stats.js');
   vm.runInContext(`${pick('localDateStr')}\n${pick('calcStreak')}\nthis.calcStreak = calcStreak;`, sb);
   const page = (iso, name = '민수') => ({ properties: { '학생': { select: { name } }, '입장': { date: { start: iso } } } });
   // 오늘 아침 8:30 KST 학습(UTC로는 10/25 23:30) + 어제(10/25) + 그제(10/24) 학습

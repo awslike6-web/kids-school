@@ -102,6 +102,16 @@ Cloudflare Worker 캐시를 통해 노션 데이터베이스와 안전하게 통
   | `promptQuizRetryOrSkip(opts)` | `quiz-feedback-overlay` | 오답 시 다시풀기/정답뜻풀이/보카사전 딥링크 통합 모달 출력 |
   | `getVocaCommonUrl(subject, word)` | `quiz-feedback-overlay` | 실행 위치 무관 100% 정확한 보카방(voca.html) 상대 경로 URL 생성 |
 
+### 📊 `learning-stats.js` (학습 능력치 계산 한 벌, 전역 `window.LearningStats`, 2026-12-02)
+부모 대시보드(`parent_dashboard.html`)와 관제탑 대시보드(관제탑 `index.html`)가 같은 노션 데이터로 같은 능력치 그래프·연속 학습일·어휘 숙련도를 내도록 계산을 모았다. 관제탑은 공부방 배포 주소(`https://awslike6-web.github.io/kids-school/kids/core/learning-stats.js`)에서 이 파일을 불러 쓴다(사본 금지). DOM·노션 쓰기 없음.
+- **그래프 축** `AXES`: 민수 국어·수학·사회·과학·영어, 민서 국어·수학·영어·하루(통합)·착한 습관(2026-12-02 창의·예술 대신 영어).
+- **레벨 축** `levelScores(props, subjects)`: 그래프에 있는 레벨 과목 중 그 아이의 최고 레벨 = 100. 레벨이 없으면 0(가짜 점수 없음). 하루(통합)·착한 습관은 기존 계산(하루 일지 활동·저금통 코인)을 쓰고, 하루 일지는 `과목`이 `HARU_SUBJECTS`(하루·데일리 루틴)와 정확히 같을 때만 센다.
+- **`buildRadar(props, studyLogs, childName, { now, haruDoneLocal, piggyCoinsLocal })`** → `{ labels, scores }`.
+- **어휘 숙련도** `masterySummary(vocaList, childName)` / `formatMasteryText(summary)`: VOCA_DB `숙련도` 단계(0~9, `달성` 체크 = 9) 평균을 연습한 낱말만으로 낸다. 과목 묶음은 `SUBJECT_ALIAS`(받아쓰기·센터 → 국어) 정확히 같은 이름만. 그래프에는 섞지 않고 레이더 아래 한 줄로 보여 준다. 단계 해석은 `quest-mastery.js` `parseMastery`·`GOLD`와 같아야 하며 시험이 대조한다.
+- **`calcStreak(logs, childName, now)`**: 노션 `입장`(UTC)을 현지 날짜로 바꿔 센다(오전 9시 전 학습이 전날로 빠지지 않음). 오늘보다 뒤 날짜는 뺀다. 읽는 일지가 최근 31일치라 연속일도 그 안에서만 센다. `calcCompletion`·`buildTrafficLights`는 기존 `달성` 기준 그대로.
+- **읽기** `queryAll(proxyUrl, dbId, body, { cache, fetch, retryMs })`: Worker `/query`를 끝까지 이어 읽고 429는 기다렸다 다시 묻는다. `recentLogsBody(days=31)`은 학습일지 최근 31일 조건(노션이 날짜만 받으면 UTC 자정으로 자르므로 `YYYY-MM-DDT00:00:00+09:00`으로 넘김).
+- 시험: `tests/learning-stats.test.mjs`(10개, 노션 미접속). 부모 대시보드 연결: `parent_dashboard.js`의 `localDateStr`·`calcStreak`·`buildRadarForChild`.
+
 ---
 
 ## 2-0. 🏰 대형 로비 통합 컨트롤러 (Lobby Controller & Dual Theme Architecture)
@@ -1881,7 +1891,7 @@ Google AI Studio에서 생성한 커스텀 보이스(`깐죽이 3` 등)와 고�
 ## 김s 가디언 부모 관리 연결 (2026-10-11)
 
 - 화면 연결 부품: `kids/js/parent_dashboard_render.js`의 `renderScreenTimeWidget(childName)`과 `parent_dashboard.html`의 자녀별 가디언 링크.
-- 부모 대시보드 JS 분리(2026-10-31): `kids/js/parent_dashboard.js`(547줄, 설정·상태·권한·소원권·통계·레이더 차트) → `kids/js/parent_dashboard_render.js`(575줄, `loadDashboardData`·스크린타임·하루 코칭·안전 알림 위젯·이벤트 등록). HTML에서 두 클래식 스크립트를 `?v=20261031-dash-split`로 연달아 로드합니다. 기존 전역 함수·최상위 상태·DOM·동작은 유지하며 `localDateStr`·`calcStreak`는 첫 파일에 남습니다.
+- 부모 대시보드 JS 분리(2026-10-31): `kids/js/parent_dashboard.js`(당시 547줄, 설정·상태·권한·소원권·통계·레이더 차트. 2026-12-02 통계 계산은 `kids/core/learning-stats.js`로 옮겨 338줄) → `kids/js/parent_dashboard_render.js`(575줄, `loadDashboardData`·스크린타임·하루 코칭·안전 알림 위젯·이벤트 등록). HTML에서 두 클래식 스크립트를 `?v=20261031-dash-split`로 연달아 로드합니다. 기존 전역 함수·최상위 상태·DOM·동작은 유지하며 `localDateStr`·`calcStreak`는 첫 파일에 남습니다.
 - 분리 계약: `docs/parent_dashboard_split_spec.md`. `tests/parent-dashboard-split.test.mjs`가 고정 원본 재결합·600줄 제한·참조·부분 로드·전역 함수와 이벤트 등록 일치를 검사합니다.
 - 전용 관리 화면: https://kids-screen-guardian.awslike6.workers.dev/parent. 프로필은 진입 메뉴이며 실제 권한은 서버의 부모 세션으로 결정합니다.
 - 구현 원천: 관제탑 `kids-screen-guardian/worker/src/parent-auth.js`(일회 로그인·14일 HttpOnly 세션·동일 쿠키 연장·역할·해제), `parent-portal.js`(HTML/CSS·브라우저 소스 제공), `parent-client.js`(브라우저 JS 문자열·로그인·미확정 요청 재시도), `index.js`(정산·명령 영수증 원자 저장).

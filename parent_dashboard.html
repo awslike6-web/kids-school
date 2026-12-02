@@ -7,7 +7,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Nanum+Gothic:wght@400;700&family=Jua&family=Gaegu:wght@400;700&display=swap" rel="stylesheet">
 <!-- Chart.js CDN for Radar Charts -->
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-<link rel="stylesheet" href="kids/css/parent_dashboard.css?v=72107e09">
+<link rel="stylesheet" href="kids/css/parent_dashboard.css?v=a379318f">
 </head>
 <body>
 
@@ -123,6 +123,7 @@
         <div class="radar-wrap">
           <canvas id="ms-radar-chart"></canvas>
         </div>
+        <p class="mastery-line" id="ms-mastery-line">어휘 숙련도 불러오는 중…</p>
       </div>
 
       <!-- 🚦 망각곡선 복습 알림 신호등 -->
@@ -331,11 +332,12 @@
       <div class="status-block">
         <div class="status-title">
           <span>📊 초1 맞춤 성장 레이더</span>
-          <span class="status-title-sub">국어·수학·하루·창의·습관</span>
+          <span class="status-title-sub">국어·수학·영어·하루·습관</span>
         </div>
         <div class="radar-wrap">
           <canvas id="ds-radar-chart"></canvas>
         </div>
+        <p class="mastery-line" id="ds-mastery-line">어휘 숙련도 불러오는 중…</p>
       </div>
 
       <!-- 🚦 망각곡선 복습 알림 신호등 -->
@@ -623,8 +625,9 @@ function closeRewardSystemGuide() {
 <script src="kids/config.js?v=3cd4df17"></script>
 <script src="kids/data/gallery-data.js?v=86f25eda"></script>
 <script src="kids/core/screentime-tracker.js?v=8ff321ea"></script>
-<script src="kids/js/parent_dashboard.js?v=0ff8de5f"></script>
-<script src="kids/js/parent_dashboard_render.js?v=93b718b3"></script>
+<script src="kids/core/learning-stats.js?v=e2e90ce7"></script>
+<script src="kids/js/parent_dashboard.js?v=8aec83ec"></script>
+<script src="kids/js/parent_dashboard_render.js?v=368e83bf"></script>
 </body>
 </html>
 

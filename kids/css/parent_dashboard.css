@@ -333,6 +333,15 @@
     justify-content: center;
     margin: 4px 0;
   }
+  /* 레이더 아래 어휘 숙련도 한 줄 (learning-stats.js formatMasteryText) */
+  .mastery-line {
+    margin: 2px 0 0;
+    font-size: 0.8rem;
+    line-height: 1.4;
+    color: #666;
+    text-align: center;
+    word-break: keep-all;
+  }
 
   /* 🚦 망각곡선 복습 신호등 */
   .traffic-list {

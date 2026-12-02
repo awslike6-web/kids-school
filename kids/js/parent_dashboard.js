@@ -5,8 +5,9 @@ const STUDY_LOG_DB_ID = typeof APP_CONFIG !== 'undefined' && APP_CONFIG.STUDY_LO
 const VOCA_DB_ID = typeof APP_CONFIG !== 'undefined' && APP_CONFIG.VOCA_DB_ID ? APP_CONFIG.VOCA_DB_ID : "375a27115b688038b686d3994ee12919";
 const DIARY_DB_ID = typeof APP_CONFIG !== 'undefined' && APP_CONFIG.DIARY_DB_ID ? APP_CONFIG.DIARY_DB_ID : "3dfa27115b688010a85be385f91d64ee";
 
-const SUBJECTS_MINSU = ['국어', '수학', '사회', '과학', '영어'];
-const SUBJECTS_MINSEO = ['국어', '수학', '하루(통합)', '창의·예술', '착한 습관'];
+// 그래프 축은 kids/core/learning-stats.js 한 곳에서 정한다 (부품이 안 실렸어도 소원권 등 나머지 화면은 돌게 빈 목록)
+const SUBJECTS_MINSU = typeof LearningStats !== 'undefined' ? LearningStats.AXES['민수'] : [];
+const SUBJECTS_MINSEO = typeof LearningStats !== 'undefined' ? LearningStats.AXES['민서'] : [];
 const SUBJECTS_5 = SUBJECTS_MINSU;
 
 // 로컬 동시성 통제용 임시 상태 저장소
@@ -245,233 +246,23 @@ async function consumeWishTicket(childName) {
   }
 }
 
-// ── 통계 계산 헬퍼 함수들 (관제탑 엔진 연동) ──
-
+// ── 통계 계산: kids/core/learning-stats.js(window.LearningStats) 한 벌을 관제탑과 함께 쓴다 ──
+// 분리 계약(parent-dashboard-split)이 확인하는 전역 이름 localDateStr·calcStreak는 얇은 연결로 남긴다.
 function localDateStr(d = new Date()) {
-  const y = d.getFullYear();
-  const m = String(d.getMonth() + 1).padStart(2, '0');
-  const day = String(d.getDate()).padStart(2, '0');
-  return y + "-" + m + "-" + day;
+  return LearningStats.localDateStr(d);
 }
 
 function calcStreak(logPages, childName) {
-  const dates = logPages
-    .filter(p => p.properties['학생']?.select?.name === childName || p.properties['학생']?.multi_select?.some(s => s.name === childName))
-    .map(p => p.properties['입장']?.date?.start || p.properties['날짜']?.date?.start || p.created_time)
-    .filter(Boolean)
-    // '입장'은 UTC 시각으로 저장되므로 현지 날짜로 바꿔야 오전 9시 전 학습이 전날로 빠지지 않음 (날짜만 있는 값은 그대로)
-    .map(d => (/^\d{4}-\d{2}-\d{2}$/.test(d) ? d : localDateStr(new Date(d))));
-
-  const unique = [...new Set(dates)].sort().reverse();
-  if (!unique.length) return 0;
-
-  const today = localDateStr();
-  const yesterday = localDateStr(new Date(Date.now() - 86400000));
-  if (unique[0] !== today && unique[0] !== yesterday) return 0;
-
-  let streak = 1;
-  let cursor = new Date(unique[0] + 'T12:00:00');
-  for (let i = 1; i < unique.length; i++) {
-    cursor.setDate(cursor.getDate() - 1);
-    if (unique[i] === localDateStr(cursor)) streak++;
-    else break;
-  }
-  return streak;
+  return LearningStats.calcStreak(logPages, childName);
 }
 
-function parseVocaPage(page) {
-  const p = page.properties;
-  const subjects = p['과목']?.multi_select?.map(s => s.name) || (p['과목']?.select?.name ? [p['과목'].select.name] : []);
-  const targets = p['학생']?.multi_select?.map(s => s.name) || (p['학생']?.select?.name ? [p['학생'].select.name] : []);
-  const word = p['단어']?.title?.[0]?.plain_text || p['이름']?.title?.[0]?.plain_text || '어휘';
-  const unit = p['단원']?.rich_text?.[0]?.plain_text || p['단원']?.select?.name || '';
-  
-  return {
-    word,
-    unit,
-    subjects,
-    targets,
-    achieved: p['달성']?.checkbox || false,
-    examScope: p['시험범위']?.checkbox || false,
-    lastEdited: page.last_edited_time,
-  };
-}
-
-function calcCompletion(vocaList, childName) {
-  const items = vocaList.filter(v => v.targets.length === 0 || v.targets.includes(childName));
-  if (!items.length) return 0;
-  const achievedCount = items.filter(v => v.achieved).length;
-  return Math.round((achievedCount / items.length) * 100);
-}
-
-function subjectAchievement(vocaList, childName, subjectKeyword) {
-  const items = vocaList.filter(v =>
-    (v.targets.length === 0 || v.targets.includes(childName)) &&
-    v.subjects.some(s => s.includes(subjectKeyword))
-  );
-  if (!items.length) return null;
-  const achieved = items.filter(v => v.achieved).length;
-  return Math.round((achieved / items.length) * 100);
-}
-
-function levelToScore(level) {
-  return Math.min(Math.round((level || 1) * 10), 100);
-}
-
-// 🪙 노션 인벤토리 DB 학습설정(rich_text) JSON에서 저금통 코인 수 안전 추출 (SSOT 단일 원천)
-function extractPiggyCoins(settingProp, fallbackChildKey = 'minseo') {
-  try {
-    let jsonText = '';
-    const raw = settingProp?.rich_text || settingProp;
-    if (typeof raw === 'string') jsonText = raw;
-    else if (Array.isArray(raw)) jsonText = raw.map(t => t.plain_text || t.text?.content || '').join('');
-    else if (raw?.rich_text && Array.isArray(raw.rich_text)) jsonText = raw.rich_text.map(t => t.plain_text || t.text?.content || '').join('');
-    
-    if (jsonText && jsonText.trim()) {
-      const parsed = JSON.parse(jsonText);
-      if (parsed && parsed.piggyBank && typeof parsed.piggyBank.coins === 'number') {
-        return parsed.piggyBank.coins;
-      }
-      if (parsed && parsed.piggyBank && parsed.piggyBank[fallbackChildKey] && typeof parsed.piggyBank[fallbackChildKey].coins === 'number') {
-        return parsed.piggyBank[fallbackChildKey].coins;
-      }
-    }
-  } catch (_) {}
-  return null;
-}
-
-function buildRadarScores(props, vocaList, childName, studyLogs = [], diaryList = []) {
-  if (childName === '민서') {
-    // 👧 [민서 - 초등학교 1학년] 5각 맞춤 밸런스: ['국어', '수학', '하루(통합)', '창의·예술', '착한 습관']
-
-    // 1. 국어 (기초 문해력 / 받아쓰기)
-    const korLevel = props["국어 레벨"]?.number || 1;
-    const korVoca = subjectAchievement(vocaList, '민서', '국어');
-    const korScore = korVoca !== null ? Math.round((levelToScore(korLevel) + korVoca) / 2) : levelToScore(korLevel);
-
-    // 2. 수학 (기초 연산 / 가르기·모으기)
-    const mathLevel = props["수학 레벨"]?.number || 1;
-    const mathVoca = subjectAchievement(vocaList, '민서', '수학');
-    const mathScore = mathVoca !== null ? Math.round((levelToScore(mathLevel) + mathVoca) / 2) : levelToScore(mathLevel);
-
-    // 3. 하루(통합) (계절 탐험 / 슬기로운·바른 생활)
-    const haruLevel = props["하루 레벨"]?.number || props["통합 레벨"]?.number || 1;
-    let haruScore = levelToScore(haruLevel);
-    const todayStr = getTodayDateStr();
-
-    // 오늘 하루 체크인 여부 (1순위: 노션 STUDY_LOG_DB 실시간 일지 확인, 2순위: 로컬스토리지 폴백)
-    let isTodayDone = false;
-    let haruLogCount = 0;
-    if (Array.isArray(studyLogs)) {
-      studyLogs.forEach(log => {
-        const child = log.properties["학생"]?.select?.name || log.properties["학생"]?.multi_select?.[0]?.name;
-        const subj = log.properties["과목"]?.rich_text?.[0]?.plain_text || log.properties["과목"]?.select?.name || "";
-        const title = log.properties["ID"]?.title?.[0]?.plain_text || log.properties["제목"]?.title?.[0]?.plain_text || "";
-        const date = log.properties["입장"]?.date?.start || log.properties["날짜"]?.date?.start || "";
-        if (child === "민서" && (subj.includes("하루") || subj.includes("루틴") || title.includes("하루") || title.includes("루틴"))) {
-          haruLogCount++;
-          if ((date && date.startsWith(todayStr)) || title.includes(todayStr)) {
-            isTodayDone = true;
-          }
-        }
-      });
-    }
-    if (!isTodayDone && typeof localStorage !== 'undefined') {
-      isTodayDone = localStorage.getItem("haru_checkin_done_" + todayStr + "_minseo") === "true";
-    }
-
-    const haruActivity = 60 + (isTodayDone ? 20 : 0) + Math.min(haruLogCount * 5, 20);
-    haruScore = Math.max(haruScore, Math.min(haruActivity, 100));
-
-    // 4. 창의·예술 (노션 성장 갤러리 DB 3dfa2711... 기반 실시간 작품 수 카운트)
-    let artCount = 0;
-    if (Array.isArray(diaryList) && diaryList.length > 0) {
-      artCount = diaryList.filter(item => {
-        const author = item.properties?.["주인공"]?.select?.name;
-        return author === '민서' || author === '공동';
-      }).length;
-    }
-    if (artCount === 0) {
-      if (typeof DEFAULT_GALLERY_DATA !== 'undefined' && Array.isArray(DEFAULT_GALLERY_DATA)) {
-        artCount = DEFAULT_GALLERY_DATA.filter(item => item.author === '민서' || item.author === '공동').length;
-      } else {
-        try {
-          const localGal = JSON.parse(localStorage.getItem('MY_STUDY_ROOM_GALLERY_DATA') || '[]');
-          artCount = localGal.filter(item => item.author === '민서' || item.author === '공동').length;
-        } catch (e) {}
-      }
-    }
-    const artScore = Math.min(50 + (artCount * 5), 100);
-
-    // 5. 착한 습관 (데일리 루틴 / 20칸 저금통 코인 - 노션 SSOT 1순위)
-    let coins = extractPiggyCoins(props["학습설정"], 'minseo');
-    if (coins === null) {
-      coins = parseInt(localStorage.getItem("haru_piggy_coins_minseo") || "0");
-    }
-    const habitScore = Math.min(50 + Math.round((coins / 20) * 50), 100);
-
-    return [korScore, mathScore, haruScore, artScore, habitScore];
-  }
-
-  // 👦 [민수 - 초등학교 5학년] 5대 정규 교과: ['국어', '수학', '사회', '과학', '영어']
-  const korLevel = props["국어 레벨"]?.number || 1;
-  const mathLevel = props["수학 레벨"]?.number || 1;
-  const socLevel = props["사회 레벨"]?.number || 1;
-  const sciLevel = props["과학 레벨"]?.number || 1;
-  const engLevel = props["영어 레벨"]?.number || 1;
-
-  const korVoca = subjectAchievement(vocaList, childName, '국어');
-  const mathVoca = subjectAchievement(vocaList, childName, '수학');
-  const socVoca = subjectAchievement(vocaList, childName, '사회');
-  const sciVoca = subjectAchievement(vocaList, childName, '과학');
-  const engVoca = subjectAchievement(vocaList, childName, '영어');
-
-  return [
-    korVoca !== null ? Math.round((levelToScore(korLevel) + korVoca) / 2) : levelToScore(korLevel),
-    mathVoca !== null ? Math.round((levelToScore(mathLevel) + mathVoca) / 2) : levelToScore(mathLevel),
-    socVoca !== null ? Math.round((levelToScore(socLevel) + socVoca) / 2) : (socLevel > 1 ? levelToScore(socLevel) : (korVoca ?? 60)),
-    sciVoca !== null ? Math.round((levelToScore(sciLevel) + sciVoca) / 2) : (sciLevel > 1 ? levelToScore(sciLevel) : (engVoca ?? 60)),
-    engVoca !== null ? Math.round((levelToScore(engLevel) + engVoca) / 2) : levelToScore(engLevel),
-  ];
-}
-
-function buildTrafficLights(vocaList, childName) {
-  const now = Date.now();
-  const items = vocaList
-    .filter(v => {
-      // 👧 민서(초1)에게는 아직 편성되지 않은 3~6학년 전용 과목(사회, 과학, 영어) 어휘를 신호등에서 제외
-      if (childName === '민서') {
-        const subj = v.subjects[0] || '';
-        if (['사회', '과학', '영어'].includes(subj)) return false;
-      }
-      return v.targets.length === 0 || v.targets.includes(childName);
-    })
-    .map(v => {
-      const days = v.lastEdited
-        ? Math.floor((now - new Date(v.lastEdited).getTime()) / 86400000)
-        : 99;
-      let status, daysLabel;
-      if (!v.achieved) {
-        status = 'red';
-        daysLabel = '미달성 · 학습 필요';
-      } else if (days <= 3) {
-        status = 'green';
-        daysLabel = 'D+' + days + ' 복습 완료';
-      } else if (days <= 7) {
-        status = 'yellow';
-        daysLabel = 'D+' + days + ' 복습 필요';
-      } else {
-        status = 'red';
-        daysLabel = 'D+' + days + ' 긴급 복습!';
-      }
-      const subject = v.subjects[0] || '어휘';
-      const label = v.unit ? subject + " [" + v.unit + "] " + v.word : subject + " " + v.word;
-      return { subject: label, status, days: daysLabel, priority: status === 'red' ? 0 : status === 'yellow' ? 1 : 2, daysNum: days };
-    })
-    .sort((a, b) => a.priority - b.priority || b.daysNum - a.daysNum)
-    .slice(0, 5);
-
-  return items.length ? items : [{ subject: '복습 항목 없음', status: 'green', days: '오늘 퀘스트 완료!' }];
+// 브라우저 로컬 폴백(노션에 아직 안 올라간 오늘 하루 체크인·저금통 코인)을 붙여 능력치 그래프 계산
+function buildRadarForChild(props, studyLogs, childName) {
+  const childKey = childName === '민수' ? 'minsu' : 'minseo';
+  return LearningStats.buildRadar(props, studyLogs, childName, {
+    haruDoneLocal: localStorage.getItem("haru_checkin_done_" + getTodayDateStr() + "_" + childKey) === "true",
+    piggyCoinsLocal: parseInt(localStorage.getItem("haru_piggy_coins_" + childKey) || "0", 10),
+  });
 }
 
 function renderTrafficUI(listElId, trafficItems) {
