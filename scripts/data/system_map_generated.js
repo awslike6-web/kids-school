@@ -427,8 +427,10 @@ window.SYSTEM_MAP_GENERATED = {
     ],
     "pipe": [],
     "db": [
-      {"name": "FAMILY_MESSAGE_DB", "path": "notion:FAMILY_MESSAGE_DB", "domain": ["family"], "docs": []}
+      {"name": "CLASSCARD_DB", "path": "notion:CLASSCARD_DB", "domain": [], "docs": []},
+      {"name": "FAMILY_MESSAGE_DB", "path": "notion:FAMILY_MESSAGE_DB", "domain": ["family"], "docs": []},
+      {"name": "FAMILY_QUIZ_DB", "path": "notion:FAMILY_QUIZ_DB", "domain": ["family"], "docs": []}
     ]
   },
-  "hidden": {"source": 32, "skill": 6, "module": 0, "pipe": 0, "db": 7}
+  "hidden": {"source": 34, "skill": 7, "module": 0, "pipe": 0, "db": 7}
 };
