@@ -129,3 +129,48 @@ test('저금통 코인: 최상위·아이별 형식, 깨진 JSON은 null', () =>
   assert.equal(LS.extractPiggyCoins(text('{깨짐')), null);
   assert.equal(LS.extractPiggyCoins(undefined), null);
 });
+
+test('dateSlices: 구간이 빈틈·겹침 없이 이어지고 마지막은 끝이 열려 있다', () => {
+  const s = LS.dateSlices('2026-11-01', '2026-12-03', 3);
+  assert.equal(s[0].on_or_after, '2026-11-01T00:00:00+09:00');
+  assert.equal(s[0].before, s[1].on_or_after);
+  assert.equal(s[1].before, s[2].on_or_after);
+  assert.equal(s[2].before, undefined, '오늘 뒤 기록도 빠지지 않게 끝은 열어 둔다');
+  const open = LS.dateSlices('2026-06-01', '2026-12-03', 3, true);
+  assert.deepEqual(Object.keys(open[0]), ['before'], '어휘는 시작일 이전 생성분도 첫 구간에');
+});
+
+test('loadRecentLogs: 구간마다 기본 조건과 함께 묻고, 중복을 빼 입장 최신순으로 합친다', async () => {
+  const bodies = [];
+  const page = (id, start) => ({ id, properties: { 입장: { date: { start } } } });
+  const answers = [
+    [page('a', '2026-11-03T01:00:00.000Z'), page('dup', '2026-11-20T01:00:00.000Z')],
+    [page('dup', '2026-11-20T01:00:00.000Z'), page('b', '2026-11-15T01:00:00.000Z')],
+    [page('c', '2026-12-01T23:00:00.000Z'), page('dateOnly', '2026-12-02')],
+  ];
+  const fetch = async (url, init) => {
+    const body = JSON.parse(init.body);
+    bodies.push(body);
+    const i = bodies.length - 1;
+    return { status: 200, ok: true, json: async () => ({ results: answers[i], has_more: false }) };
+  };
+  const out = await LS.loadRecentLogs('https://proxy', 'db', { fetch, now: NOW });
+  // 날짜만 있는 12/2는 현지 자정(=12/1 15:00Z)으로 보아 12/2 08:00 KST(c)보다 뒤에 온다
+  assert.deepEqual(out.map(p => p.id), ['c', 'dateOnly', 'dup', 'b', 'a']);
+  assert.equal(bodies.length, 3);
+  assert.deepEqual(bodies[0].filter.and[0], { property: '입장', date: { on_or_after: '2026-11-01T00:00:00+09:00' } });
+  assert.deepEqual(bodies[2].filter, { property: '입장', date: { on_or_after: bodies[1].filter.and[1].date.before } });
+});
+
+test('loadVoca: 생성일 구간 3개를 동시에 묻는다', async () => {
+  const filters = [];
+  const fetch = async (url, init) => {
+    const id = 'v' + filters.push(JSON.parse(init.body).filter);
+    return { status: 200, ok: true, json: async () => ({ results: [{ id }], has_more: false }) };
+  };
+  const out = await LS.loadVoca('https://proxy', 'db', { fetch, now: NOW });
+  assert.equal(out.length, 3);
+  assert.deepEqual(Object.keys(filters[0].created_time), ['before']);
+  assert.equal(filters[1].and[0].created_time.on_or_after, filters[0].created_time.before);
+  assert.equal(filters[2].created_time.on_or_after, filters[1].and[1].created_time.before);
+});

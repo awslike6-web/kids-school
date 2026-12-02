@@ -88,8 +88,13 @@
 - 첫 파일에는 분리 계약의 공개 이름 `localDateStr`·`calcStreak`를 얇은 연결로 남기고, 브라우저 로컬 폴백을 붙이는 `buildRadarForChild`를 더했다. HTML은 `learning-stats.js`를 두 대시보드 스크립트 바로 앞에 싣는다. 부품이 안 실려도 첫 파일 로드는 멈추지 않는다(`SUBJECTS_*`가 빈 목록).
 - `loadDashboardData`는 어휘를 끝까지, 학습일지를 최근 31일치 끝까지 읽는다(예전 어휘 100개·일지 50건). 화면에 레이더 아래 `#ms-mastery-line`·`#ds-mastery-line`(어휘 숙련도 한 줄)을 더했다.
 
+- **같은 날 오후: 열기 속도** (예전 10~20초 → 처음 열 때 약 6.5초, 두 번째부터 1초 안에 지난 값 표시)
+  - 어휘·학습일지를 `LearningStats.loadVoca`·`loadRecentLogs`로 겹치지 않는 날짜 구간 3개씩 나눠 동시에 읽는다.
+  - 계산 결과(연속일·완공률·신호등·레이더·숙련도 문구)를 localStorage `PD_LEARNING_STATS_V1`(`{savedAt, kids:{민수, 민서}}`)에 저장해 두고 화면을 열자마자 `renderLearningStats`로 먼저 그린다. 숙련도 줄 끝에 「N분 전 값 · 새로 불러오는 중」을 붙이고, 새 값이 오면 바꿔 그린다. 일지·어휘 중 하나라도 못 읽으면 저장하지 않고 「새로 불러오기 실패」를 붙여 지난 값을 둔다. 저장은 아이별로 합쳐 쓰고, 깨진 저장값은 지운 뒤 새로 읽는다.
+  - 열기·`focus`·`visibilitychange`가 겹쳐 불러도 `loadDashboardData`는 진행 중인 읽기 하나를 함께 쓴다(실제 본문은 `loadDashboardDataOnce`). 창 복귀로 다시 읽을 때는 이미 보이는 값을 두고 새 값만 바꿔 그린다.
+
 | 파일 | 줄 수 (2026-12-02) |
 | :--- | ---: |
 | `kids/js/parent_dashboard.js` | 338 |
-| `kids/js/parent_dashboard_render.js` | 550 |
-| `kids/core/learning-stats.js` | 260 |
+| `kids/js/parent_dashboard_render.js` | 590 |
+| `kids/core/learning-stats.js` | 330 |

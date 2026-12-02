@@ -247,6 +247,75 @@
     return results;
   }
 
+  // ---------- 구간 나눠 동시에 읽기 ----------
+  // 노션은 100건씩 차례로만 이어 읽을 수 있어 요청 수 × 약 0.4초가 걸린다. 겹치지 않는 날짜 구간으로 나눠
+  // 동시에 읽으면 2026-12-02 측정 43번 요청 9.7초 → 5.3초 (429 없음). 구간은 빠짐없이 이어지게 만든다.
+  const VOCA_START = '2026-06-01';
+  const SPLIT_PARTS = 3;
+  function addDays(dateStr, n) {
+    const d = new Date(`${dateStr}T12:00:00`);
+    d.setDate(d.getDate() + n);
+    return localDateStr(d);
+  }
+  function daysBetweenStr(a, b) {
+    return Math.round((new Date(`${b}T12:00:00`) - new Date(`${a}T12:00:00`)) / 86400000);
+  }
+  // [start, end)를 parts개 연속 구간으로. openStart면 첫 구간에 start 이전도 넣고, 마지막 구간은 끝을 열어 둔다
+  function dateSlices(start, end, parts, openStart = false) {
+    const total = Math.max(daysBetweenStr(start, end), parts);
+    const cuts = [];
+    for (let k = 1; k < parts; k++) cuts.push(addDays(start, Math.round(total * k / parts)));
+    const kst = s => `${s}T00:00:00+09:00`;
+    return Array.from({ length: parts }, (_, i) => {
+      const range = {};
+      if (i > 0) range.on_or_after = kst(cuts[i - 1]);
+      else if (!openStart) range.on_or_after = kst(start);
+      if (i < parts - 1) range.before = kst(cuts[i]);
+      return range;
+    });
+  }
+  // 구간 → 노션 필터. make는 조건 하나를 받아 created_time/날짜 속성 필터로 감싼다
+  function rangeFilter(range, make) {
+    const conds = Object.entries(range).map(([op, v]) => make({ [op]: v }));
+    if (!conds.length) return null;
+    return conds.length === 1 ? conds[0] : { and: conds };
+  }
+  const createdCond = cond => ({ timestamp: 'created_time', created_time: cond });
+  const enteredCond = cond => ({ property: '입장', date: cond });
+
+  async function queryAllSplit(proxyUrl, dbId, body, filters, opts = {}) {
+    const parts = await Promise.all(filters.map(f => {
+      const filter = f && body.filter ? { and: [body.filter, f] } : (f || body.filter);
+      return queryAll(proxyUrl, dbId, filter ? { ...body, filter } : body, opts);
+    }));
+    const seen = new Set();
+    return parts.flat().filter(p => {
+      if (!p?.id) return true;
+      if (seen.has(p.id)) return false;
+      seen.add(p.id);
+      return true;
+    });
+  }
+  // 어휘 전부: 생성일을 VOCA_START~내일 사이 같은 길이 구간으로 (데이터가 늘어도 구간이 같이 넓어짐)
+  function loadVoca(proxyUrl, dbId, opts = {}) {
+    const today = localDateStr(opts.now || new Date());
+    const filters = dateSlices(VOCA_START, addDays(today, 1), SPLIT_PARTS, true).map(r => rangeFilter(r, createdCond));
+    return queryAllSplit(proxyUrl, dbId, {}, filters, opts);
+  }
+  // 최근 LOG_DAYS일 학습일지: 구간별로 읽은 뒤 입장 최신순으로 다시 정렬 (오늘 일지를 찾는 위젯이 최신순을 기대)
+  async function loadRecentLogs(proxyUrl, dbId, opts = {}) {
+    const now = opts.now || new Date();
+    const filters = dateSlices(daysAgoStr(LOG_DAYS, now), addDays(localDateStr(now), 1), SPLIT_PARTS)
+      .map(r => rangeFilter(r, enteredCond));
+    const logs = await queryAllSplit(proxyUrl, dbId, { sorts: [{ property: '입장', direction: 'descending' }] }, filters, opts);
+    // 날짜만 있는 값은 Date.parse가 UTC 자정으로 읽으므로 현지 자정으로 맞춘다
+    const at = l => {
+      const v = l.properties?.['입장']?.date?.start || '';
+      return Date.parse(v.length === 10 ? `${v}T00:00:00` : v) || 0;
+    };
+    return logs.sort((a, b) => at(b) - at(a));
+  }
+
   const api = {
     AXES, LEVEL_SUBJECTS, MASTERY_SUBJECTS, SUBJECT_ALIAS, HARU_SUBJECTS, MASTERY_MAX, LOG_DAYS,
     localDateStr, toLocalDate, daysAgoStr,
@@ -254,6 +323,7 @@
     extractPiggyCoins, levelScores, buildRadar,
     calcStreak, calcCompletion, buildTrafficLights,
     recentLogsBody, queryAll,
+    dateSlices, queryAllSplit, loadVoca, loadRecentLogs,
   };
   root.LearningStats = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

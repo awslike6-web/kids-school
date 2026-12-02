@@ -1,23 +1,72 @@
 // kids/js/parent_dashboard_render.js - parent_dashboard.js 분리 2/2: 데이터 로드·위젯·이벤트 등록 (순서대로 로드)
-// 노션에서 실시간 통합 인벤토리 & 학습일지 & VOCA 데이터 로드
-async function loadDashboardData() {
+// 능력치 그래프·숙련도·연속일·완공률·신호등: 지난 계산값을 저장해 두고 화면을 열자마자 먼저 그린다.
+// 노션 전체 읽기(어휘 2,300여 개·일지 31일치)는 몇 초 걸리므로, 새 값이 오면 그때 바꿔 그린다 (2026-12-02)
+const LEARNING_STATS_CACHE_KEY = "PD_LEARNING_STATS_V1";
+const learningStatsShown = new Set(); // 화면에 값이 있는 아이. 창 복귀로 다시 읽을 때는 보이는 값을 두고 새 값만 바꿔 그린다
+function renderLearningStats(name, s, note) {
+  const prefix = name === "민수" ? "ms" : "ds";
+  const isMinseo = name === "민서";
+  const set = (id, fn) => { const el = document.getElementById(prefix + id); if (el) fn(el); };
+  set("-streak-val", el => { el.textContent = s.streak; });
+  set("-streak-progress-num", el => { el.textContent = s.streak + " / 7일"; });
+  set("-streak-fill", el => { el.style.width = Math.min(Math.round((s.streak / 7) * 100), 100) + "%"; });
+  set("-completion-num", el => { el.textContent = s.completion + "%"; });
+  set("-completion-fill", el => { el.style.width = s.completion + "%"; });
+  renderTrafficUI(prefix + "-traffic-list", s.traffic);
+  // 레벨 축은 자기 최고 과목 = 100, 어휘 숙련도는 그래프 아래 줄에 따로 표시
+  renderRadarChart(prefix + "-radar-chart", isMinseo ? "민서 맞춤 성장 밸런스" : "민수 과목 밸런스", s.radar.scores, isMinseo, s.radar.labels);
+  set("-mastery-line", el => { el.textContent = "어휘 숙련도 · " + s.mastery + (note ? " (" + note + ")" : ""); });
+  learningStatsShown.add(name);
+}
+function readLearningStatsCache() {
   try {
-    // 노션 DB 병렬 조회. 어휘는 끝까지, 학습일지는 최근 LearningStats.LOG_DAYS일치를 끝까지 이어 읽는다
-    // (예전엔 어휘 첫 100개·일지 최근 50건만 읽어 능력치·연속 학습일이 관제탑과 달랐다)
+    const c = JSON.parse(localStorage.getItem(LEARNING_STATS_CACHE_KEY) || "null");
+    return c && c.savedAt && c.kids ? c : null;
+  } catch (_) { return null; }
+}
+function cacheAgeText(savedAt) {
+  const min = Math.max(0, Math.round((Date.now() - savedAt) / 60000));
+  return min < 1 ? "방금 전 값" : min < 60 ? min + "분 전 값" : Math.round(min / 60) + "시간 전 값";
+}
+// 저장값으로 그리기 (skip에 든 아이는 새 값이 이미 그려져 있어 건너뜀). 저장값이 깨졌으면 지우고 넘어간다
+function renderCachedLearningStats(suffix, skip = new Set()) {
+  const cache = readLearningStatsCache();
+  if (!cache) return;
+  for (const name of ["민수", "민서"]) {
+    if (!cache.kids[name] || skip.has(name)) continue;
+    try { renderLearningStats(name, cache.kids[name], cacheAgeText(cache.savedAt) + " · " + suffix); }
+    catch (e) { console.warn("지난 능력치 값이 깨져 지움:", e); localStorage.removeItem(LEARNING_STATS_CACHE_KEY); }
+  }
+}
+
+// 노션에서 실시간 통합 인벤토리 & 학습일지 & VOCA 데이터 로드.
+// 열 때·창 복귀(focus·visibilitychange)가 겹쳐 불려도 읽기는 한 번만 돈다
+let dashboardLoading = null;
+function loadDashboardData() {
+  if (!dashboardLoading) dashboardLoading = loadDashboardDataOnce().finally(() => { dashboardLoading = null; });
+  return dashboardLoading;
+}
+async function loadDashboardDataOnce() {
+  if (!learningStatsShown.size) renderCachedLearningStats("새로 불러오는 중");
+  const freshStats = {};
+  const markStale = () => renderCachedLearningStats("새로 불러오기 실패", new Set(Object.keys(freshStats)));
+  try {
+    // 노션 DB 병렬 조회. 어휘는 끝까지, 학습일지는 최근 LearningStats.LOG_DAYS일치를 끝까지 읽되
+    // 날짜 구간을 나눠 동시에 읽는다 (예전엔 어휘 첫 100개·일지 최근 50건만 읽어 값이 관제탑과 달랐다)
     const readOpts = { cache: "no-store" };
     const optional = (label) => (e) => {
       console.warn(label + " 쿼리 예외 (진행 계속):", e);
-      return [];
+      return null;
     };
-    const [invRes, studyLogs, vocaPages, diaryPages] = await Promise.all([
+    const [invRes, studyLogsRaw, vocaPagesRaw, diaryPagesRaw] = await Promise.all([
       fetch(`${PROXY_URL}/v1/databases/${INVENTORY_DB_ID}/query`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         cache: "no-store",
         body: JSON.stringify({ page_size: 10 })
       }),
-      LearningStats.queryAll(PROXY_URL, STUDY_LOG_DB_ID, LearningStats.recentLogsBody(), readOpts).catch(optional("학습일지 DB")),
-      LearningStats.queryAll(PROXY_URL, VOCA_DB_ID, {}, readOpts).catch(optional("VOCA DB")),
+      LearningStats.loadRecentLogs(PROXY_URL, STUDY_LOG_DB_ID, readOpts).catch(optional("학습일지 DB")),
+      LearningStats.loadVoca(PROXY_URL, VOCA_DB_ID, readOpts).catch(optional("VOCA DB")),
       LearningStats.queryAll(PROXY_URL, DIARY_DB_ID, {
         filter: { property: "구분", select: { equals: "작품" } }
       }, readOpts).catch(optional("갤러리/다이어리 DB"))
@@ -28,8 +77,11 @@ async function loadDashboardData() {
       throw new Error(`인벤토리 DB 네트워크 응답 오류 (${invRes ? invRes.status : 'null'}): ${errDetail}`);
     }
     const invData = await invRes.json();
-    const vocaList = vocaPages.map(page => LearningStats.parseVocaPage(page));
-    const diaryList = diaryPages;
+    // 일지·어휘 중 하나라도 못 읽었으면 계산값이 틀리므로 저장하지 않는다 (지난 값을 덮어쓰지 않음)
+    const statsComplete = studyLogsRaw !== null && vocaPagesRaw !== null;
+    const studyLogs = studyLogsRaw || [];
+    const vocaList = (vocaPagesRaw || []).map(page => LearningStats.parseVocaPage(page));
+    const diaryList = diaryPagesRaw || [];
 
     // ⏰ [스크린타임 클라우드 동기화] 노션에 저장된 오늘 학습일지 소요시간을 트래커에 즉시 반영
     if (typeof window.ScreenTimeTracker !== 'undefined' && typeof window.ScreenTimeTracker.syncFromStudyLogs === 'function') {
@@ -161,34 +213,16 @@ async function loadDashboardData() {
             ticketEl.classList.remove("loading-shimmer");
           }
 
-          // 2. 연속 학습 Streak 계산 & UI 주입
-          const streak = calcStreak(studyLogs, name);
-          const streakValEl = document.getElementById(prefix + "-streak-val");
-          if (streakValEl) streakValEl.textContent = streak;
-          
-          const streakProgEl = document.getElementById(prefix + "-streak-progress-num");
-          if (streakProgEl) streakProgEl.textContent = streak + " / 7일";
-          const streakFillEl = document.getElementById(prefix + "-streak-fill");
-          if (streakFillEl) streakFillEl.style.width = Math.min(Math.round((streak / 7) * 100), 100) + "%";
-
-          // 3. 완공률 계산 & UI 주입
-          const completion = LearningStats.calcCompletion(vocaList, name);
-          const compNumEl = document.getElementById(prefix + "-completion-num");
-          if (compNumEl) compNumEl.textContent = completion + "%";
-          const compFillEl = document.getElementById(prefix + "-completion-fill");
-          if (compFillEl) compFillEl.style.width = completion + "%";
-
-          // 4. 망각곡선 신호등 렌더링
-          const trafficItems = LearningStats.buildTrafficLights(vocaList, name);
-          renderTrafficUI(prefix + "-traffic-list", trafficItems);
-
-          // 5. 과목/성장 레이더 차트 렌더링 (민수: 5대 교과 / 민서: 초1 맞춤 5각 밸런스)
-          //    레벨 축은 자기 최고 과목 = 100, 어휘 숙련도는 그래프 아래 줄에 따로 표시
-          const radar = buildRadarForChild(props, studyLogs, name);
-          const radarTitle = isMinseo ? "민서 맞춤 성장 밸런스" : "민수 과목 밸런스";
-          renderRadarChart(prefix + "-radar-chart", radarTitle, radar.scores, isMinseo, radar.labels);
-          const masteryEl = document.getElementById(prefix + "-mastery-line");
-          if (masteryEl) masteryEl.textContent = "어휘 숙련도 · " + LearningStats.formatMasteryText(LearningStats.masterySummary(vocaList, name));
+          // 2~5. 연속 학습일·완공률·망각곡선 신호등·레이더(민수 5대 교과 / 민서 5각 밸런스)·어휘 숙련도
+          const stats = {
+            streak: calcStreak(studyLogs, name),
+            completion: LearningStats.calcCompletion(vocaList, name),
+            traffic: LearningStats.buildTrafficLights(vocaList, name),
+            radar: buildRadarForChild(props, studyLogs, name),
+            mastery: LearningStats.formatMasteryText(LearningStats.masterySummary(vocaList, name)),
+          };
+          if (statsComplete) freshStats[name] = stats;
+          if (statsComplete || !learningStatsShown.has(name)) renderLearningStats(name, stats, statsComplete ? "" : "일부 불러오기 실패");
 
           // 6. 스크린타임 스마트 정산기 위젯 렌더링
           renderScreenTimeWidget(name);
@@ -201,8 +235,14 @@ async function loadDashboardData() {
         }
       });
     }
+    if (Object.keys(freshStats).length) {
+      const kids = { ...(readLearningStatsCache()?.kids || {}), ...freshStats };
+      try { localStorage.setItem(LEARNING_STATS_CACHE_KEY, JSON.stringify({ savedAt: Date.now(), kids })); } catch (_) {}
+    }
+    markStale();
   } catch (error) {
     console.error("데이터 로드 에러:", error);
+    markStale();
     document.querySelectorAll(".loading-shimmer").forEach(el => {
       el.textContent = "연결실패";
       el.style.color = "#ff6b6b";
