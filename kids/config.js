@@ -193,3 +193,94 @@ function loadCoreScripts(localBasePath, scripts, onComplete) {
         document.head.appendChild(script);
     });
 }
+
+// ============================================================================
+// 🔐 가족 공용 인증 헬퍼 (X-Family-Key 자동 연동 · 공부방 공용)
+// ============================================================================
+(function (window) {
+    'use strict';
+    if (typeof window === 'undefined' || window.__minminFamilyFetchWrapped) return;
+    const STORAGE_KEY = 'FAMILY_ACCESS_KEY';
+    const PROXY_ORIGIN = (() => {
+        try { return new URL(APP_CONFIG.WORKER_PROXY_URL).origin; }
+        catch { return 'https://minmin-notion.awslike6.workers.dev'; }
+    })();
+
+    let prompting = false;
+    function getKey() {
+        try { return (localStorage.getItem(STORAGE_KEY) || '').trim(); } catch { return ''; }
+    }
+    function setKey(val) {
+        try { localStorage.setItem(STORAGE_KEY, String(val || '').trim()); } catch {}
+    }
+    function clearKey() {
+        try { localStorage.removeItem(STORAGE_KEY); } catch {}
+    }
+    function promptForKey(message) {
+        if (prompting || typeof window.prompt !== 'function') return '';
+        prompting = true;
+        try {
+            const entered = window.prompt(message || '가족 인증 키(FAMILY_ACCESS_KEY)를 입력해 주세요:');
+            const trimmed = entered ? entered.trim() : '';
+            if (trimmed) setKey(trimmed);
+            return trimmed;
+        } finally {
+            prompting = false;
+        }
+    }
+    function needsFamilyAuth(urlStr, method) {
+        let parsed;
+        try { parsed = new URL(urlStr, window.location.href); } catch { return false; }
+        if (parsed.origin !== PROXY_ORIGIN) return false;
+        const p = parsed.pathname;
+        const m = (method || 'GET').toUpperCase();
+        if (p.startsWith('/v1/') && p !== '/v1/gemini' && p !== '/v1/chat/completions') {
+            return m === 'POST' || m === 'PATCH' || m === 'DELETE';
+        }
+        if (p === '/api/upload-media' || p === '/api/pending-media') return true;
+        return false;
+    }
+    function isTtsPath(urlStr) {
+        try {
+            const parsed = new URL(urlStr, window.location.href);
+            return parsed.origin === PROXY_ORIGIN && (parsed.pathname === '/api/tts' || parsed.pathname === '/v1/audio/speech' || parsed.pathname.endsWith('/tts'));
+        } catch { return false; }
+    }
+
+    if (typeof window.fetch === 'function') {
+        const nativeFetch = window.fetch.bind(window);
+        window.fetch = async function familyAuthFetch(input, init) {
+            const urlStr = typeof input === 'string' ? input : (input && input.url) || '';
+            const method = (init && init.method) || (typeof input !== 'string' && input && input.method) || 'GET';
+            const required = needsFamilyAuth(urlStr, method);
+            const attachOptional = !required && isTtsPath(urlStr);
+
+            if (!required && !attachOptional) return nativeFetch(input, init);
+
+            const buildInit = (key) => {
+                const headers = new Headers((init && init.headers) || (typeof input !== 'string' && input && input.headers) || undefined);
+                if (key && !headers.has('X-Family-Key')) headers.set('X-Family-Key', key);
+                return { ...(init || {}), headers };
+            };
+
+            let key = getKey();
+            if (required && !key) {
+                key = promptForKey('가족 인증 키(FAMILY_ACCESS_KEY)를 최초 1회 입력해 주세요:');
+            }
+
+            let response = await nativeFetch(input, buildInit(key));
+            if (required && response.status === 401) {
+                const retryKey = promptForKey('가족 인증 키가 일치하지 않거나 비어 있습니다. 다시 입력해 주세요:');
+                if (retryKey) {
+                    const retryHeaders = new Headers((init && init.headers) || (typeof input !== 'string' && input && input.headers) || undefined);
+                    retryHeaders.set('X-Family-Key', retryKey);
+                    response = await nativeFetch(input, { ...(init || {}), headers: retryHeaders });
+                }
+            }
+            return response;
+        };
+    }
+
+    window.FamilyAuth = { getKey, setKey, clearKey, promptForKey };
+    window.__minminFamilyFetchWrapped = true;
+})(typeof window !== 'undefined' ? window : undefined);
