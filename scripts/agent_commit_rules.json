@@ -30,6 +30,7 @@
       "^백업: 자산 기록",
       "^chore: update tracking state",
       "^chore: 가격 기록 갱신",
+      "^chore: 주말 나들이 후보 갱신",
       "^Merge (remote-tracking )?branch '(origin/)?main'"
     ]
   },
