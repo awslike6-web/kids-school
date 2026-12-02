@@ -386,7 +386,21 @@ def write_output() -> int:
         return 0
     OUTPUT.write_bytes(text.encode('utf-8'))
     print(f'🗺️ 조감도 자동 데이터 갱신: 연결선 {len(data["edges"])}, 서랍 {len(tray_paths(data))} → {OUTPUT.relative_to(KIDS).as_posix()}')
-    return 0
+    return restamp_map_refs([OUTPUT])
+
+
+def restamp_map_refs(paths) -> int:
+    """조감도 데이터 파일을 다시 쓴 뒤 그 파일을 싣는 화면(minmin_system_map.html)의 ?v= 를 바로 맞춘다.
+
+    2026-12-02: 데이터만 다시 쓰고 ?v= 를 안 고쳐 공부방 푸시가 version-stamps 시험에 두 번 막혔다.
+    커밋은 하지 않는다(사람·에이전트가 바뀐 파일을 확인해 함께 커밋). node가 없으면 안내만 하고 실패로 알린다.
+    """
+    import version_stamp
+    rels = [Path(p).resolve().relative_to(KIDS.resolve()).as_posix() for p in paths]
+    result = version_stamp.restamp_refs(KIDS, rels, foreign=set())
+    for rel in result.files:
+        print(f'🏷️ 버전 표시 고침: {rel} (함께 커밋하세요)')
+    return 0 if result.ok else 1
 
 
 def main() -> int:

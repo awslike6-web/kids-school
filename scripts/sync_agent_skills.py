@@ -198,6 +198,9 @@ def update_system_map() -> int:
         return 0
     MAP_DATA.write_bytes((head + render_auto(auto) + tail).encode('utf-8'))
     print(f'🗺️ 시스템 조감도 갱신: 기준일 {auto["lastUpdated"]}, 스킬 {len(auto["skills"])}개 → {MAP_DATA.relative_to(ROOT).as_posix()}')
+    import build_system_map   # 데이터를 바꿨으면 싣는 화면의 ?v= 도 바로 맞춘다
+    if build_system_map.restamp_map_refs([MAP_DATA]):
+        return 1
     return 0
 
 
