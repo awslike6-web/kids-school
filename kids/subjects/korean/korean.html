@@ -9,10 +9,13 @@
 <!-- 📖 모바일 핀포인트 독해 뷰어 공통 스타일 -->
 <link rel="stylesheet" href="../../css/reading_engine.css?v=040aeca1">
 <link rel="stylesheet" href="../../css/grouped_list.css?v=bc47d69f">
+<link rel="stylesheet" href="../../css/subject-room-hub.css?v=719c8ffc">
 </head>
 <body>
 
-<div class="korean-container">
+<div id="subjectRoomHub"></div>
+
+<div class="korean-container sr-legacy-hidden">
   
   <div class="top-action-bar">
     <a href="../../../lobby.html" class="back-to-lobby-btn" id="exitLobbyBtn">🏡 대형 로비로 돌아가기</a>
@@ -128,6 +131,7 @@
 <script src="../../js/korean_sentence.js?v=206f1eed"></script>
 <script src="../../js/korean_mini_reading.js?v=2b93c925"></script>
 <script src="../../js/korean_common.js?v=e8c46b0b"></script>
+<script src="../../core/subject-room-hub.js?v=54f21282"></script>
 
 <script>
   document.addEventListener("DOMContentLoaded", () => {
@@ -136,6 +140,25 @@
     } else {
         const localProfile = localStorage.getItem('currentUser') || 'son';
         document.body.className = (localProfile === 'son') ? 'theme--minecraft' : 'theme--slime';
+    }
+
+    if (window.SubjectRoomHub) {
+        window.SubjectRoomHub.render({
+            title: '국어 방',
+            cards: (child) => child === 'minseo'
+                ? [
+                    { label: '단원 동화', icon: 'book', tone: 'pink', onClick: () => openMissionView('storybook') },
+                    { label: '받아쓰기', icon: 'pencil', tone: 'mint', onClick: () => openMissionView('dictation') },
+                    { label: '미니 독해', icon: 'search', tone: 'lavender', onClick: () => openMissionView('minireading') },
+                    { label: '받침 빙고', icon: 'grid', tone: 'lemon', href: 'batchim_bingo.html' }
+                ]
+                : [
+                    { label: '단원 동화', icon: 'book', tone: 'sky', onClick: () => openMissionView('storybook') },
+                    { label: '핵심 용어방', icon: 'bulb', tone: 'mint', onClick: () => openMissionView('voca') },
+                    { label: '정밀 독해', icon: 'search', tone: 'lavender', onClick: () => openMissionView('reading') },
+                    { label: 'AI 토론방', icon: 'chat', tone: 'lemon', onClick: () => openMissionView('sentence') }
+                ]
+        });
     }
 
     if (typeof initFairyChat === 'function') {

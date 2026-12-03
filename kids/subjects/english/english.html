@@ -12,12 +12,15 @@
 <link rel="stylesheet" href="../../css/grouped_list.css?v=bc47d69f">
 <!-- 📏 4선지 통합 규격 (용어사전 4선 공책 인쇄 모듈이 사용) -->
 <link rel="stylesheet" href="../../css/four_line_print.css?v=c7780589">
+<link rel="stylesheet" href="../../css/subject-room-hub.css?v=719c8ffc">
 </head>
 <body>
 
-<div class="clouds"></div>
+<div id="subjectRoomHub"></div>
 
-<div class="english-container">
+<div class="clouds sr-legacy-hidden"></div>
+
+<div class="english-container sr-legacy-hidden">
   
   <div class="top-action-bar">
     <a href="../../../lobby.html" class="back-to-lobby-btn" id="exitLobbyBtn">🏡 대형 로비로 돌아가기</a>
@@ -142,6 +145,7 @@
 <script src="../../js/english_classcard_deck.js?v=bbd6b0e6"></script>
 <script src="../../js/english_unit_bar.js?v=11a14634"></script>
 <script src="../../js/english_common.js?v=1c1066a0"></script>
+<script src="../../core/subject-room-hub.js?v=54f21282"></script>
 
 <script>
   document.addEventListener("DOMContentLoaded", () => {
@@ -154,6 +158,49 @@
 
     if (window.EnglishUnitBar) {
         window.EnglishUnitBar.init();
+    }
+
+    if (window.SubjectRoomHub) {
+        const unitBarEl = document.getElementById('englishUnitBar');
+        const readActiveUnitLabel = () => {
+            const active = unitBarEl && unitBarEl.querySelector('.unit-chip.active, .ucb-chip.active, button[aria-pressed="true"]');
+            return active ? active.textContent.trim().replace(/\s+/g, ' ') : '단원 선택';
+        };
+        const hub = window.SubjectRoomHub.render({
+            title: '영어 방',
+            unitPill: {
+                label: readActiveUnitLabel(),
+                onClick: () => {
+                    window.SubjectRoomHub.openSheet('영어 단원 선택', (body, close) => {
+                        if (!unitBarEl) return;
+                        body.appendChild(unitBarEl);
+                        const syncLabel = () => {
+                            setTimeout(() => { hub && hub.setUnitLabel(readActiveUnitLabel()); }, 40);
+                        };
+                        unitBarEl.onclick = syncLabel;
+                    });
+                }
+            },
+            settingsItems: () => [
+                { label: '영어 공책 인쇄방', href: 'print_english.html' },
+                { label: '플래시카드 공작소', href: 'print_cards.html' }
+            ],
+            cards: (child) => child === 'minseo'
+                ? [
+                    { label: '단원 동화', icon: 'book', tone: 'pink', onClick: () => openEnglishLibraryModal() },
+                    { label: '단어 퐁당', icon: 'bulb', tone: 'mint', onClick: () => openMissionView('voca_pool') },
+                    { label: '소리 듣기', icon: 'headphones', tone: 'lavender', onClick: () => openMissionView('stage2') },
+                    { label: '코코 인사', icon: 'chat', tone: 'lemon', onClick: () => openMissionView('stage6') }
+                ]
+                : [
+                    { label: '단원 동화', icon: 'book', tone: 'sky', onClick: () => openEnglishLibraryModal() },
+                    { label: '단어 퐁당', icon: 'bulb', tone: 'mint', onClick: () => openMissionView('voca_pool') },
+                    { label: '소리 듣기', icon: 'headphones', tone: 'lavender', onClick: () => openMissionView('stage2') },
+                    { label: '문장 블록', icon: 'puzzle', tone: 'lemon', onClick: () => openMissionView('stage4') },
+                    { label: '동화 퀴즈', icon: 'search', tone: 'pink', onClick: () => openMissionView('stage5') },
+                    { label: '코코 대화', icon: 'chat', tone: 'peach', onClick: () => openMissionView('stage6') }
+                ]
+        });
     }
 
     if (typeof initFairyChat === 'function') {

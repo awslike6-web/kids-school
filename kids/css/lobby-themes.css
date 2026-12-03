@@ -388,3 +388,42 @@ body {
 .animate-twinkle {
   animation: star-twinkle 2.4s ease-in-out infinite;
 }
+
+/* ------------------------------------------------------------------------------
+   모바일(360~390px) 한글 1글자 줄바꿈 깨짐 방지 규칙
+   ------------------------------------------------------------------------------ */
+body {
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+
+#btnSwitchToMinsu,
+#btnSwitchToMinseo,
+#minseoStageBadge,
+#minseoCoinCount,
+#minseoNameBadge,
+[id^="minseo-status-"],
+[id^="minsu-sub-"] {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+@media (max-width: 400px) {
+  .lobby-gacha-grid {
+    gap: 6px !important;
+  }
+  .lobby-gacha-card {
+    padding: 6px 3px !important;
+  }
+  .lobby-gacha-title {
+    font-size: 10px !important;
+    letter-spacing: -0.04em;
+    white-space: nowrap;
+  }
+  .lobby-gacha-chip {
+    font-size: 8.5px !important;
+    padding-left: 4px !important;
+    padding-right: 4px !important;
+    white-space: nowrap;
+  }
+}

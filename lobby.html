@@ -21,7 +21,7 @@
 
   <link rel="stylesheet" href="./kids/css/quick-uploader.css?v=34604eff"/>
   <link rel="stylesheet" href="./kids/css/fairy-settings-modal.css?v=b7888943"/>
-  <link rel="stylesheet" href="./kids/css/lobby-themes.css?v=8b17a2f1"/>
+  <link rel="stylesheet" href="./kids/css/lobby-themes.css?v=57ddc85a"/>
   <link rel="stylesheet" href="./kids/css/family-quiz.css?v=ef4ca763"/>
 
   <script>
@@ -84,34 +84,34 @@
             </div>
             <span id="minseoLevelBadge" class="absolute -bottom-1 -right-1.5 bg-surface-container-lowest border-2 border-secondary-container text-secondary text-label-md font-label-md px-1.5 py-0.5 rounded-full shadow-sm flex items-center">★5</span>
           </div>
-          <div class="flex flex-col">
-            <div class="flex items-center gap-1.5 flex-wrap">
-              <span class="text-headline-md font-headline-md text-primary tracking-tight">별빛 꿈나라</span>
-              <span id="minseoNameBadge" class="text-label-md font-label-md text-on-tertiary-container bg-tertiary-fixed px-2 py-0.5 rounded-full shadow-sm">민서</span>
-              <span id="minseoStreakBadge"></span>
+          <div class="flex flex-col min-w-0">
+            <div class="flex items-center gap-1.5 flex-nowrap">
+              <span class="text-base sm:text-headline-md font-headline-md text-primary tracking-tight whitespace-nowrap">별빛 꿈나라</span>
+              <span id="minseoNameBadge" class="text-label-md font-label-md text-on-tertiary-container bg-tertiary-fixed px-2 py-0.5 rounded-full shadow-sm whitespace-nowrap flex-shrink-0">민서</span>
+              <span id="minseoStreakBadge" class="flex-shrink-0"></span>
             </div>
-            <span id="minseoSubStatusText" class="text-label-md font-label-md text-on-surface-variant flex items-center gap-1">
-              <span class="w-2 h-2 rounded-full bg-secondary-fixed-dim inline-block animate-ping"></span>
+            <span id="minseoSubStatusText" class="text-label-md font-label-md text-on-surface-variant flex items-center gap-1 whitespace-nowrap">
+              <span class="w-2 h-2 rounded-full bg-secondary-fixed-dim inline-block animate-ping flex-shrink-0"></span>
               즐거운 1학년 탐험 중!
             </span>
           </div>
         </div>
-        <div class="flex items-center gap-2">
-          <button id="btnSwitchToMinsu" onclick="switchLobbyUser('minsu')" class="bg-surface-container-low hover:bg-surface-container active:scale-95 transition-all text-on-surface-variant rounded-full px-2.5 py-1.5 flex items-center gap-1 shadow-sm border border-white" type="button">
-            <span class="material-symbols-outlined text-secondary" style="font-size: 16px;">sync</span>
-            <span class="text-label-md font-label-md hidden sm:inline">민수로 전환</span>
-            <span class="text-label-md font-label-md sm:hidden">민수</span>
-            <span class="w-4 h-4 rounded-full bg-secondary-fixed text-secondary flex items-center justify-center text-[10px] font-bold">민</span>
+        <div class="flex items-center gap-1.5 sm:gap-2 flex-shrink-0">
+          <button id="btnSwitchToMinsu" onclick="switchLobbyUser('minsu')" class="bg-surface-container-low hover:bg-surface-container active:scale-95 transition-all text-on-surface-variant rounded-full px-2.5 py-1.5 flex items-center gap-1 shadow-sm border border-white whitespace-nowrap flex-shrink-0" type="button">
+            <span class="material-symbols-outlined text-secondary flex-shrink-0" style="font-size: 16px;">sync</span>
+            <span class="text-label-md font-label-md hidden sm:inline whitespace-nowrap">민수로 전환</span>
+            <span class="text-label-md font-label-md sm:hidden whitespace-nowrap">민수</span>
+            <span class="w-4 h-4 rounded-full bg-secondary-fixed text-secondary flex items-center justify-center text-[10px] font-bold flex-shrink-0">민</span>
           </button>
-          <button id="btnMinseoSettings" onclick="handleLobbySettingsClick(event)" aria-label="설정" class="w-10 h-10 rounded-full bg-surface-container-low hover:scale-105 active:scale-90 transition-transform flex items-center justify-center text-on-surface-variant shadow-sm border border-white" type="button">
+          <button id="btnMinseoSettings" onclick="handleLobbySettingsClick(event)" aria-label="설정" class="w-10 h-10 rounded-full bg-surface-container-low hover:scale-105 active:scale-90 transition-transform flex items-center justify-center text-on-surface-variant shadow-sm border border-white flex-shrink-0" type="button">
             <span class="material-symbols-outlined text-on-surface-variant" style="font-size: 22px;">settings</span>
           </button>
         </div>
       </div>
       <div class="w-full flex items-center justify-between gap-2 pt-2 border-t border-surface-container mt-2">
-        <div onclick="navigateToHub('myroom', 'minseo')" class="cursor-pointer flex items-center gap-1.5 bg-tertiary-fixed/60 px-3 py-1 rounded-full shadow-inner border border-white/60">
+        <div onclick="navigateToHub('myroom', 'minseo')" class="cursor-pointer flex items-center gap-1.5 bg-tertiary-fixed/60 px-3 py-1 rounded-full shadow-inner border border-white/60 whitespace-nowrap flex-shrink-0">
           <span class="text-base select-none">🍬</span>
-          <span id="minseoHariboText" class="text-label-md font-label-md text-on-tertiary-fixed font-bold tracking-tight">24 Haribo</span>
+          <span id="minseoHariboText" class="text-label-md font-label-md text-on-tertiary-fixed font-bold tracking-tight whitespace-nowrap">24 Haribo</span>
         </div>
         <!-- 📮 가족 우체통 칩: 이 폰 주인의 안 읽은 메시지 수 (family-mail.js가 연결, 명세: docs/family_mail_spec.md §6-3) -->
         <button id="btnMinseoFamilyMail" data-family-mail-chip aria-label="가족 우체통" class="relative flex-shrink-0 flex items-center gap-1 bg-primary-fixed/60 px-3 py-1 rounded-full shadow-inner border border-white/60 active:scale-95 transition-transform" type="button"><span class="text-base select-none">📮</span><span data-family-mail-count hidden class="min-w-[18px] h-[18px] px-1 rounded-full bg-error text-on-error text-[11px] font-bold leading-[18px] text-center"></span></button>
@@ -134,16 +134,16 @@
 
       <!-- SECTION 1: 🏝️ 별빛 모험 월드 (SUBJECT STAGE MAP) -->
       <section class="clay-card rounded-3xl p-5 relative overflow-hidden border-4 border-white/80 select-none shadow-xl">
-        <div class="flex items-center justify-between mb-2 relative z-10">
-          <div class="flex items-center gap-2">
-            <span class="text-2xl animate-float-slow select-none">🏝️</span>
-            <div>
-              <h2 class="text-headline-md font-headline-md text-on-surface flex items-center gap-1.5">별빛 모험 월드 <span class="text-primary text-sm">✨</span></h2>
+        <div class="flex items-center justify-between gap-2 mb-2 relative z-10">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="text-2xl animate-float-slow select-none flex-shrink-0">🏝️</span>
+            <div class="min-w-0">
+              <h2 class="text-base sm:text-headline-md font-headline-md text-on-surface flex items-center gap-1.5 whitespace-nowrap">별빛 모험 월드 <span class="text-primary text-sm">✨</span></h2>
               <p class="text-label-md font-label-md text-on-surface-variant">구름 섬을 퐁퐁 눌러 오늘의 공부를 완성해요!</p>
             </div>
           </div>
-          <div class="bg-primary-fixed text-primary px-3 py-1 rounded-full text-label-md font-label-md flex items-center gap-1 shadow-sm">
-            <span id="minseoStageBadge">스테이지 1</span>
+          <div class="bg-primary-fixed text-primary px-2.5 sm:px-3 py-1 rounded-full text-label-md font-label-md flex items-center gap-1 shadow-sm whitespace-nowrap flex-shrink-0">
+            <span id="minseoStageBadge" class="whitespace-nowrap">스테이지 1</span>
           </div>
         </div>
 
@@ -299,15 +299,15 @@
       <!-- SECTION 2: 🎪 파스텔 뽑기 마을 (중단 4칸 허브: 마이룸&상점 · 갤러리 · 대시보드 · 시간표) -->
       <section class="relative select-none">
         <div class="bg-primary-fixed border-4 border-white/90 rounded-3xl p-4 shadow-xl overflow-hidden relative">
-          <div class="bg-primary-container text-white py-2 px-4 rounded-2xl flex items-center justify-between shadow-md mb-3 border-2 border-white/60">
-            <div class="flex items-center gap-1.5">
-              <span class="w-3 h-3 rounded-full bg-amber-300 animate-ping"></span>
-              <span class="text-2xl select-none">🎪</span>
-              <h2 class="text-headline-md font-headline-md text-on-primary-container tracking-tight">파스텔 뽑기 마을</h2>
+          <div class="bg-primary-container text-white py-2 px-3 sm:px-4 rounded-2xl flex items-center justify-between gap-2 shadow-md mb-3 border-2 border-white/60">
+            <div class="flex items-center gap-1.5 min-w-0">
+              <span class="w-2.5 h-2.5 rounded-full bg-amber-300 animate-ping flex-shrink-0"></span>
+              <span class="text-xl sm:text-2xl select-none flex-shrink-0">🎪</span>
+              <h2 class="text-base sm:text-headline-md font-headline-md text-on-primary-container tracking-tight whitespace-nowrap">파스텔 뽑기 마을</h2>
             </div>
-            <div onclick="navigateToHub('myroom', 'minseo')" class="cursor-pointer flex items-center gap-1.5 bg-white/40 text-on-primary-container px-3 py-1 rounded-full text-label-md font-label-md shadow-sm">
-              <span class="text-base">🪙</span>
-              <span id="minseoCoinCount" class="font-black">코인: 3개</span>
+            <div onclick="navigateToHub('myroom', 'minseo')" class="cursor-pointer flex items-center gap-1 bg-white/40 text-on-primary-container px-2.5 sm:px-3 py-1 rounded-full text-label-md font-label-md shadow-sm whitespace-nowrap flex-shrink-0">
+              <span class="text-sm sm:text-base">🪙</span>
+              <span id="minseoCoinCount" class="font-black whitespace-nowrap">코인: 3개</span>
             </div>
           </div>
 
@@ -348,28 +348,28 @@
 
             <!-- BOTTOM FLOOR: 4 Core Town Capsules (마이룸/상점 · 갤러리 · 대시보드 · 시간표) -->
             <div class="relative z-10 pt-2 pb-1">
-              <div class="bg-primary-fixed/30 rounded-2xl p-2.5 border border-primary-fixed-dim/40">
-                <div class="grid grid-cols-4 gap-2">
+              <div class="bg-primary-fixed/30 rounded-2xl p-2 sm:p-2.5 border border-primary-fixed-dim/40">
+                <div class="lobby-gacha-grid grid grid-cols-4 gap-1.5 sm:gap-2">
                   <!-- Capsule 1: 마이룸 & 상점 -->
-                  <div onclick="navigateToHub('myroom', 'minseo')" class="clay-card rounded-2xl p-2 flex flex-col items-center text-center cursor-pointer ring-2 ring-primary hover:scale-105 active:scale-95 transition-all border border-pink-100 shadow-md bg-white">
-                    <div class="w-11 h-11 rounded-full bg-gradient-to-b from-rose-200 to-rose-300 flex items-center justify-center text-xl shadow-inner border-2 border-white relative mb-1"><span class="select-none">🏠</span><span class="absolute -bottom-1 -right-1 text-[10px]">🎁</span></div>
-                    <span class="text-label-md font-label-md text-primary font-bold text-[11px] leading-tight">마이룸·상점</span>
-                    <span class="text-[9px] text-primary font-bold mt-0.5 bg-primary-fixed px-1.5 py-0.5 rounded-full">꾸미기</span>
+                  <div onclick="navigateToHub('myroom', 'minseo')" class="lobby-gacha-card clay-card rounded-2xl p-1.5 sm:p-2 flex flex-col items-center text-center cursor-pointer ring-2 ring-primary hover:scale-105 active:scale-95 transition-all border border-pink-100 shadow-md bg-white">
+                    <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-gradient-to-b from-rose-200 to-rose-300 flex items-center justify-center text-lg sm:text-xl shadow-inner border-2 border-white relative mb-1"><span class="select-none">🏠</span><span class="absolute -bottom-1 -right-1 text-[10px]">🎁</span></div>
+                    <span class="lobby-gacha-title text-label-md font-label-md text-primary font-bold text-[10px] sm:text-[11px] leading-tight whitespace-nowrap">마이룸·상점</span>
+                    <span class="lobby-gacha-chip text-[9px] text-primary font-bold mt-0.5 bg-primary-fixed px-1.5 py-0.5 rounded-full whitespace-nowrap">꾸미기</span>
                   </div>
-                  <div onclick="navigateToHub('gallery', 'minseo')" class="clay-card rounded-2xl p-2 flex flex-col items-center text-center cursor-pointer hover:scale-105 active:scale-95 transition-all border border-emerald-100 shadow-sm">
-                    <div class="w-11 h-11 rounded-full bg-gradient-to-b from-teal-200 to-teal-300 flex items-center justify-center text-xl shadow-inner border-2 border-white relative mb-1"><span class="select-none">🖼️</span><span class="absolute -bottom-1 -right-1 text-[10px]">✨</span></div>
-                    <span class="text-label-md font-label-md text-on-surface text-[11px] leading-tight">갤러리</span>
-                    <span class="text-[9px] text-secondary font-bold mt-0.5 bg-secondary-fixed px-1.5 py-0.5 rounded-full">작품자랑</span>
+                  <div onclick="navigateToHub('gallery', 'minseo')" class="lobby-gacha-card clay-card rounded-2xl p-1.5 sm:p-2 flex flex-col items-center text-center cursor-pointer hover:scale-105 active:scale-95 transition-all border border-emerald-100 shadow-sm">
+                    <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-gradient-to-b from-teal-200 to-teal-300 flex items-center justify-center text-lg sm:text-xl shadow-inner border-2 border-white relative mb-1"><span class="select-none">🖼️</span><span class="absolute -bottom-1 -right-1 text-[10px]">✨</span></div>
+                    <span class="lobby-gacha-title text-label-md font-label-md text-on-surface text-[10px] sm:text-[11px] leading-tight whitespace-nowrap">갤러리</span>
+                    <span class="lobby-gacha-chip text-[9px] text-secondary font-bold mt-0.5 bg-secondary-fixed px-1.5 py-0.5 rounded-full whitespace-nowrap">작품자랑</span>
                   </div>
-                  <div onclick="navigateToHub('dashboard', 'minseo')" class="clay-card rounded-2xl p-2 flex flex-col items-center text-center cursor-pointer hover:scale-105 active:scale-95 transition-all border border-purple-100 shadow-sm">
-                    <div class="w-11 h-11 rounded-full bg-gradient-to-b from-purple-200 to-purple-300 flex items-center justify-center text-xl shadow-inner border-2 border-white relative mb-1"><span class="select-none">📊</span><span class="absolute -bottom-1 -right-1 text-[10px]">🏆</span></div>
-                    <span class="text-label-md font-label-md text-on-surface text-[11px] leading-tight">대시보드</span>
-                    <span class="text-[9px] text-tertiary font-bold mt-0.5 bg-tertiary-fixed px-1.5 py-0.5 rounded-full">성장표</span>
+                  <div onclick="navigateToHub('dashboard', 'minseo')" class="lobby-gacha-card clay-card rounded-2xl p-1.5 sm:p-2 flex flex-col items-center text-center cursor-pointer hover:scale-105 active:scale-95 transition-all border border-purple-100 shadow-sm">
+                    <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-gradient-to-b from-purple-200 to-purple-300 flex items-center justify-center text-lg sm:text-xl shadow-inner border-2 border-white relative mb-1"><span class="select-none">📊</span><span class="absolute -bottom-1 -right-1 text-[10px]">🏆</span></div>
+                    <span class="lobby-gacha-title text-label-md font-label-md text-on-surface text-[10px] sm:text-[11px] leading-tight whitespace-nowrap">대시보드</span>
+                    <span class="lobby-gacha-chip text-[9px] text-tertiary font-bold mt-0.5 bg-tertiary-fixed px-1.5 py-0.5 rounded-full whitespace-nowrap">성장표</span>
                   </div>
-                  <div onclick="navigateToHub('timetable', 'minseo')" class="clay-card rounded-2xl p-2 flex flex-col items-center text-center cursor-pointer hover:scale-105 active:scale-95 transition-all border border-amber-100 shadow-sm">
-                    <div class="w-11 h-11 rounded-full bg-gradient-to-b from-amber-200 to-amber-300 flex items-center justify-center text-xl shadow-inner border-2 border-white relative mb-1"><span class="select-none">📅</span><span class="absolute -bottom-1 -right-1 text-[10px]">🎒</span></div>
-                    <span class="text-label-md font-label-md text-on-surface text-[11px] leading-tight">시간표</span>
-                    <span class="text-[9px] text-amber-800 font-bold mt-0.5 bg-amber-100 px-1.5 py-0.5 rounded-full">오늘수업</span>
+                  <div onclick="navigateToHub('timetable', 'minseo')" class="lobby-gacha-card clay-card rounded-2xl p-1.5 sm:p-2 flex flex-col items-center text-center cursor-pointer hover:scale-105 active:scale-95 transition-all border border-amber-100 shadow-sm">
+                    <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-gradient-to-b from-amber-200 to-amber-300 flex items-center justify-center text-lg sm:text-xl shadow-inner border-2 border-white relative mb-1"><span class="select-none">📅</span><span class="absolute -bottom-1 -right-1 text-[10px]">🎒</span></div>
+                    <span class="lobby-gacha-title text-label-md font-label-md text-on-surface text-[10px] sm:text-[11px] leading-tight whitespace-nowrap">시간표</span>
+                    <span class="lobby-gacha-chip text-[9px] text-amber-800 font-bold mt-0.5 bg-amber-100 px-1.5 py-0.5 rounded-full whitespace-nowrap">오늘수업</span>
                   </div>
                 </div>
               </div>
@@ -424,13 +424,13 @@
             </div>
           </div>
         </div>
-        <div class="flex items-center space-x-2">
-          <button id="btnMinsuFamilyMail" data-family-mail-chip aria-label="가족 우체통" class="relative w-8 h-8 rounded-full bg-surface-container/60 border border-primary-container/40 flex items-center justify-center active:scale-95 transition-all duration-150 backdrop-blur-sm text-base" type="button">📮<span data-family-mail-count hidden class="absolute -top-1.5 -right-1.5 min-w-[16px] h-4 px-1 rounded-full bg-error text-on-error text-[10px] font-bold leading-4 text-center"></span></button>
-          <button id="btnSwitchToMinseo" onclick="switchLobbyUser('minseo')" class="flex items-center space-x-1 px-2.5 py-1 rounded-full bg-surface-container/60 border border-outline-variant/30 hover:border-pink-400 text-on-surface-variant hover:text-pink-300 transition-all duration-150 active:scale-95 text-label-sm font-label-sm backdrop-blur-sm" type="button">
+        <div class="flex items-center space-x-1.5 sm:space-x-2 flex-shrink-0">
+          <button id="btnMinsuFamilyMail" data-family-mail-chip aria-label="가족 우체통" class="relative w-8 h-8 rounded-full bg-surface-container/60 border border-primary-container/40 flex items-center justify-center active:scale-95 transition-all duration-150 backdrop-blur-sm text-base flex-shrink-0" type="button">📮<span data-family-mail-count hidden class="absolute -top-1.5 -right-1.5 min-w-[16px] h-4 px-1 rounded-full bg-error text-on-error text-[10px] font-bold leading-4 text-center"></span></button>
+          <button id="btnSwitchToMinseo" onclick="switchLobbyUser('minseo')" class="flex items-center space-x-1 px-2.5 py-1 rounded-full bg-surface-container/60 border border-outline-variant/30 hover:border-pink-400 text-on-surface-variant hover:text-pink-300 transition-all duration-150 active:scale-95 text-label-sm font-label-sm backdrop-blur-sm whitespace-nowrap flex-shrink-0" type="button">
             <span class="text-xs text-pink-400">🔄</span>
-            <span class="text-pink-300">Minseo</span>
+            <span class="text-pink-300 whitespace-nowrap">Minseo</span>
           </button>
-          <button id="btnMinsuSettings" onclick="handleLobbySettingsClick(event)" aria-label="Command Center Security Shield" class="w-8 h-8 rounded-full bg-surface-container/60 border border-primary-container/40 flex items-center justify-center text-primary-container hover:shadow-[0_0_10px_rgba(0,245,212,0.4)] active:scale-95 transition-all duration-150 backdrop-blur-sm" type="button">
+          <button id="btnMinsuSettings" onclick="handleLobbySettingsClick(event)" aria-label="Command Center Security Shield" class="w-8 h-8 rounded-full bg-surface-container/60 border border-primary-container/40 flex items-center justify-center text-primary-container hover:shadow-[0_0_10px_rgba(0,245,212,0.4)] active:scale-95 transition-all duration-150 backdrop-blur-sm flex-shrink-0" type="button">
             <span id="shield-icon" class="material-symbols-outlined text-[17px] transition-transform" data-icon="shield">shield</span>
           </button>
         </div>

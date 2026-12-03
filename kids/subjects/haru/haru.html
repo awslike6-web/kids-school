@@ -13,9 +13,14 @@
   <link rel="stylesheet" href="../../css/haru-timeline-list.css?v=801fc73d">
 </head>
 <body>
-<div class="haru-container">
+<link rel="stylesheet" href="../../css/subject-room-hub.css?v=719c8ffc">
+<div id="subjectRoomHub"></div>
+<div class="haru-container sr-legacy-hidden" id="haruLegacyContainer">
+  <div id="haruBackToHubBar" style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+    <button type="button" class="back-btn" onclick="window.returnToHaruHub && window.returnToHaruHub()">← 하루 방</button>
+  </div>
   <!-- 🛠️ 상단 액션바 -->
-  <div class="haru-top-bar">
+  <div class="haru-top-bar sr-legacy-hidden">
     <a href="../../../lobby.html?user=minseo" class="back-btn" id="haruExitBtn">
       🏡 대형 로비로 돌아가기
     </a>
@@ -713,5 +718,46 @@
 <script src="js/haru-safety-quiz.js?v=3dc46753"></script>
 <script src="js/haru-special-days.js?v=defcb417"></script>
 <script src="js/haru_common.js?v=46167d57"></script>
+<script src="../../core/subject-room-hub.js?v=54f21282"></script>
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    const hubMount = document.getElementById('subjectRoomHub');
+    const container = document.getElementById('haruLegacyContainer');
+    ['.haru-header-card', '.quick-checkin-banner', '.haru-nav-tabs'].forEach((sel) => {
+      const el = document.querySelector(sel);
+      if (el) el.classList.add('sr-legacy-hidden');
+    });
+
+    const openHaruTabView = (tabName) => {
+      if (hubMount) hubMount.style.display = 'none';
+      if (container) container.classList.remove('sr-legacy-hidden');
+      document.body.classList.remove('sr-hub-active');
+      if (typeof switchHaruTab === 'function') switchHaruTab(tabName);
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    };
+
+    window.returnToHaruHub = () => {
+      if (hubMount) hubMount.style.display = '';
+      if (container) container.classList.add('sr-legacy-hidden');
+      document.body.classList.add('sr-hub-active');
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    };
+
+    if (window.SubjectRoomHub) {
+      window.SubjectRoomHub.render({
+        title: '하루 방',
+        onToggleTts: () => { if (typeof toggleHaruTts === 'function') toggleHaruTts(); },
+        cards: () => [
+          { label: '30초 체크인', icon: 'check', tone: 'pink', onClick: () => { if (typeof openQuickCheckInModal === 'function') openQuickCheckInModal(); } },
+          { label: '습관 루틴', icon: 'heart', tone: 'mint', onClick: () => openHaruTabView('habits') },
+          { label: '자연·예술', icon: 'palette', tone: 'lavender', onClick: () => openHaruTabView('art') },
+          { label: '특별한 날', icon: 'star', tone: 'lemon', onClick: () => openHaruTabView('special') },
+          { label: '매직 시계', icon: 'clock', tone: 'sky', onClick: () => openHaruTabView('timeline') },
+          { label: '119 안전', icon: 'shield', tone: 'peach', onClick: () => openHaruTabView('safety') }
+        ]
+      });
+    }
+  });
+</script>
 </body>
 </html>

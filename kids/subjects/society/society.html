@@ -7,10 +7,13 @@
 <link href="https://fonts.googleapis.com/css2?family=Nanum+Gothic:wght@400;700&family=Jua&family=Gaegu:wght@400;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../../css/society.css?v=3e9ccd91">
 <link rel="stylesheet" href="../../css/unit_chip_bar.css?v=37a561a0">
+<link rel="stylesheet" href="../../css/subject-room-hub.css?v=719c8ffc">
 </head>
 <body>
 
-<div class="society-container">
+<div id="subjectRoomHub"></div>
+
+<div class="society-container sr-legacy-hidden">
   
   <div class="top-action-bar">
     <a href="../../../lobby.html" class="back-to-lobby-btn" id="exitLobbyBtn">🏡 대형 로비로 돌아가기</a>
@@ -142,6 +145,7 @@
 <script src="../../js/society_history.js?v=8558e752"></script>
 <script src="../../js/society_common.js?v=e39a6854"></script>
 <script src="../../js/society_unit_bar.js?v=c3a4bc6c"></script>
+<script src="../../core/subject-room-hub.js?v=54f21282"></script>
 
 <script>
   document.addEventListener("DOMContentLoaded", () => {
@@ -151,14 +155,47 @@
     } else if (typeof initializeRoom === 'function') {
         initializeRoom();
     } else {
-        // 만약 두 함수 모두 로딩 지연이 발생할 경우를 대비한 2중 철벽 로컬 가드
         const localProfile = localStorage.getItem('currentUser') || 'son';
         document.body.className = (localProfile === 'son') ? 'theme--arcade' : 'theme--slime';
-        console.log(`⚡ [엔진 우회 가드] 로컬 프로필(${localProfile})에 맞춰 테마를 강제 주입했습니다.`);
     }
 
     if (window.SocietyUnitBar) {
         window.SocietyUnitBar.init();
+    }
+
+    if (window.SubjectRoomHub) {
+        const unitBarEl = document.getElementById('societyUnitBar');
+        const readActiveUnitLabel = () => {
+            const active = unitBarEl && unitBarEl.querySelector('.unit-chip.active, .ucb-chip.active, button[aria-pressed="true"]');
+            return active ? active.textContent.trim().replace(/\s+/g, ' ') : '단원 선택';
+        };
+        const hub = window.SubjectRoomHub.render({
+            title: '사회 방',
+            unitPill: {
+                label: readActiveUnitLabel(),
+                onClick: () => {
+                    window.SubjectRoomHub.openSheet('사회 단원 선택', (body) => {
+                        if (!unitBarEl) return;
+                        body.appendChild(unitBarEl);
+                        unitBarEl.onclick = () => setTimeout(() => { hub && hub.setUnitLabel(readActiveUnitLabel()); }, 40);
+                    });
+                }
+            },
+            settingsItems: () => [
+                { label: '오늘의 사회 요약집 인쇄', onClick: () => { if (typeof printSocietySummary === 'function') printSocietySummary(); } }
+            ],
+            cards: () => [
+                { label: '단원 동화', icon: 'book', tone: 'sky', onClick: () => openMissionView('storybook') },
+                { label: '핵심 용어방', icon: 'bulb', tone: 'mint', onClick: () => openMissionView('voca') },
+                { label: '문화재 돋보기', icon: 'search', tone: 'lavender', onClick: () => openMissionView('history') },
+                { label: '지도 탐방', icon: 'map', tone: 'lemon', onClick: () => openMissionView('map') },
+                { label: '도표 분석', icon: 'chart', tone: 'peach', onClick: () => openMissionView('chart') },
+                { label: '5분 퀘스트', icon: 'bolt', tone: 'pink', onClick: () => {
+                    const link = document.getElementById('ladderQuestLink');
+                    location.href = (link && link.getAttribute('href')) || '../../../quest_runner.html?subject=society&user=minsu';
+                } }
+            ]
+        });
     }
 
     // 🤖 인공지능 요정 챗봇 강제 구동 결합
