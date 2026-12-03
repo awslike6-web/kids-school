@@ -169,10 +169,12 @@ async function main() {
 
   // 5) (선택) 실제 노션 데이터로 같은 정리 확인 — 조회만
   if (LIVE) {
+    const familyKey = (process.env.FAMILY_ACCESS_KEY || '').trim();
+    const liveHeaders = { 'Content-Type': 'application/json', 'User-Agent': 'Mozilla/5.0', ...(familyKey ? { 'X-Family-Key': familyKey } : {}) };
     const pages = [];
     let cursor;
     do {
-      const resp = await fetch(`${PROXY}/v1/databases/${DIARY_DB}/query`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'User-Agent': 'Mozilla/5.0' }, body: JSON.stringify(cursor ? { page_size: 100, start_cursor: cursor } : { page_size: 100 }) });
+      const resp = await fetch(`${PROXY}/v1/databases/${DIARY_DB}/query`, { method: 'POST', headers: liveHeaders, body: JSON.stringify(cursor ? { page_size: 100, start_cursor: cursor } : { page_size: 100 }) });
       const data = await resp.json();
       pages.push(...(data.results || []));
       cursor = data.has_more ? data.next_cursor : null;

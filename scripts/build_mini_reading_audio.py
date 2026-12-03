@@ -79,9 +79,12 @@ def plain(prop: dict) -> str:
 
 
 def fetch_passages() -> list[dict]:
+    if str(Path(__file__).resolve().parent) not in sys.path:
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from notion_auth import with_family_key
     body = {"filter": {"property": "트랙", "select": {"equals": MINI_TRACK}}, "page_size": 100}
     req = urllib.request.Request(f"{PROXY_URL}/v1/databases/{LIBRARY_DB_ID}/query",
-                                 data=json.dumps(body).encode(), headers=HEADERS, method="POST")
+                                 data=json.dumps(body).encode(), headers=with_family_key(HEADERS), method="POST")
     with urllib.request.urlopen(req, timeout=30) as resp:
         pages = json.load(resp)["results"]
     out = []

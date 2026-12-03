@@ -38,6 +38,10 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
+if str(Path(__file__).resolve().parent) not in sys.path:
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+from notion_auth import with_family_key
+
 PROXY_URL = "https://minmin-notion.awslike6.workers.dev"
 VOCA_DB_ID = "375a27115b688038b686d3994ee12919"
 HEADERS = {
@@ -52,7 +56,7 @@ OPTION_PROPS = ("과목", "학년", "학생", "어휘유형", "영역 분류")
 # ── 노션 통신 (Worker 프록시) ───────────────────────────
 def call(path: str, payload: dict | None = None, method: str = "POST") -> dict:
     data = json.dumps(payload).encode("utf-8") if payload is not None else None
-    req = urllib.request.Request(f"{PROXY_URL}{path}", data=data, headers=HEADERS, method=method)
+    req = urllib.request.Request(f"{PROXY_URL}{path}", data=data, headers=with_family_key(HEADERS), method=method)
     for attempt in range(3):
         try:
             with urllib.request.urlopen(req, timeout=20) as resp:

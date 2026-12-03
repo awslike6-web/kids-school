@@ -72,8 +72,21 @@
     return task;
   }
   async function requestReward(url, options) {
+    const reqOpts = { ...(options || {}) };
+    const rawHeaders = reqOpts.headers;
+    const headers = Array.isArray(rawHeaders)
+      ? Object.fromEntries(rawHeaders)
+      : (rawHeaders && typeof rawHeaders.entries === 'function'
+        ? Object.fromEntries(rawHeaders.entries())
+        : { ...(rawHeaders || {}) });
+    try {
+      const fk = ((window.FamilyAuth && typeof window.FamilyAuth.getKey === 'function' ? window.FamilyAuth.getKey() : '') || localStorage.getItem('FAMILY_ACCESS_KEY') || '').trim();
+      const hasFk = Object.keys(headers).some(k => k.toLowerCase() === 'x-family-key');
+      if (fk && !hasFk) headers['X-Family-Key'] = fk;
+    } catch {}
+    reqOpts.headers = headers;
     let response;
-    try { response = await fetch(url, options); }
+    try { response = await fetch(url, reqOpts); }
     catch (cause) { throw Object.assign(new Error('보상 요청 네트워크 오류', { cause }), { retryReward: true }); }
     if (!response.ok) {
       let detail = '';

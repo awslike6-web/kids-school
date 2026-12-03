@@ -89,9 +89,12 @@ def http_ok(url, timeout=15):
 
 
 def notion_cards(item_id):
+    if str(Path(__file__).resolve().parent) not in sys.path:
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from notion_auth import with_family_key
     body = json.dumps({'filter': {'property': '식별ID', 'title': {'equals': item_id}}, 'page_size': 5}).encode('utf-8')
     req = urllib.request.Request(f'{PROXY_URL}/v1/databases/{GALLERY_DB_ID}/query', data=body,
-                                 headers={**UA, 'Content-Type': 'application/json'}, method='POST')
+                                 headers=with_family_key({**UA, 'Content-Type': 'application/json'}), method='POST')
     with urllib.request.urlopen(req, timeout=20) as resp:
         return json.loads(resp.read().decode('utf-8')).get('results', [])
 

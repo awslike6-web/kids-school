@@ -195,7 +195,7 @@ function loadCoreScripts(localBasePath, scripts, onComplete) {
 }
 
 // ============================================================================
-// 🔐 가족 공용 인증 헬퍼 (X-Family-Key 자동 연동 · 공부방 공용)
+// 🔐 가족 공용 인증 헬퍼 (X-Family-Key 자동 연동 · WebView 안전 인앱 모달)
 // ============================================================================
 (function (window) {
     'use strict';
@@ -206,27 +206,135 @@ function loadCoreScripts(localBasePath, scripts, onComplete) {
         catch { return 'https://minmin-notion.awslike6.workers.dev'; }
     })();
 
-    let prompting = false;
-    function getKey() {
-        try { return (localStorage.getItem(STORAGE_KEY) || '').trim(); } catch { return ''; }
+    let activeModalPromise = null;
+    let memKey = '';
+    let authInvalid = false;
+    const DISMISS_KEY = 'FAMILY_AUTH_DISMISSED';
+    let sessionDismissed = (() => {
+        try { return sessionStorage.getItem(DISMISS_KEY) === '1'; } catch { return false; }
+    })();
+    function markDismissed(flag) {
+        sessionDismissed = Boolean(flag);
+        try {
+            if (sessionDismissed) sessionStorage.setItem(DISMISS_KEY, '1');
+            else sessionStorage.removeItem(DISMISS_KEY);
+        } catch {}
     }
-    function setKey(val) {
-        try { localStorage.setItem(STORAGE_KEY, String(val || '').trim()); } catch {}
+
+    function getKey() {
+        try {
+            const v = (localStorage.getItem(STORAGE_KEY) || '').trim();
+            if (v) return v;
+        } catch {}
+        return memKey;
+    }
+    function flushPendingQueues() {
+        try { window.StudyActivity?.flush?.(); } catch {}
+        try { window.MinminRewardGrant?.flushQueue?.(); } catch {}
+    }
+    function setKey(val, options) {
+        const trimmed = String(val || '').trim();
+        const shouldFlush = !(options && options.flush === false);
+        if (trimmed) {
+            memKey = trimmed;
+            authInvalid = false;
+            markDismissed(false);
+        }
+        try {
+            if (trimmed) localStorage.setItem(STORAGE_KEY, trimmed);
+        } catch {}
+        if (trimmed && shouldFlush) flushPendingQueues();
+        return trimmed;
     }
     function clearKey() {
+        memKey = '';
+        authInvalid = false;
         try { localStorage.removeItem(STORAGE_KEY); } catch {}
     }
-    function promptForKey(message) {
-        if (prompting || typeof window.prompt !== 'function') return '';
-        prompting = true;
-        try {
-            const entered = window.prompt(message || '가족 인증 키(FAMILY_ACCESS_KEY)를 입력해 주세요:');
-            const trimmed = entered ? entered.trim() : '';
-            if (trimmed) setKey(trimmed);
-            return trimmed;
-        } finally {
-            prompting = false;
+    function mergeHeaders(raw, key, forceSet) {
+        if (typeof Headers === 'function') {
+            const h = new Headers(raw || undefined);
+            h.delete('X-Silent-Auth');
+            if (key && (forceSet || !h.has('X-Family-Key'))) h.set('X-Family-Key', key);
+            return h;
         }
+        const obj = Array.isArray(raw)
+            ? Object.fromEntries(raw)
+            : (raw && typeof raw.entries === 'function' ? Object.fromEntries(raw.entries()) : { ...(raw || {}) });
+        for (const k of Object.keys(obj)) {
+            if (k.toLowerCase() === 'x-silent-auth') delete obj[k];
+        }
+        const existingKey = Object.keys(obj).find(k => k.toLowerCase() === 'x-family-key');
+        if (key && (forceSet || !existingKey)) {
+            if (existingKey && existingKey !== 'X-Family-Key') delete obj[existingKey];
+            obj['X-Family-Key'] = key;
+        }
+        return obj;
+    }
+    function isBackgroundRequest(input, init) {
+        if (init && init.familyAuthSilent === true) return true;
+        const body = init && typeof init.body === 'string' ? init.body : '';
+        if (body.includes('학습활동_') || body.includes('"활동측정"')) return true;
+        const raw = (init && init.headers) || (typeof input !== 'string' && input && input.headers) || undefined;
+        if (!raw) return false;
+        if (typeof Headers === 'function') return new Headers(raw).get('X-Silent-Auth') === '1';
+        if (Array.isArray(raw)) return raw.some(([k, v]) => String(k).toLowerCase() === 'x-silent-auth' && String(v) === '1');
+        if (typeof raw === 'object') return Object.entries(raw).some(([k, v]) => k.toLowerCase() === 'x-silent-auth' && String(v) === '1');
+        return false;
+    }
+    function openKeyModal(message, options) {
+        const force = Boolean(options && options.force);
+        const shouldFlush = !(options && options.flush === false);
+        if (!force && sessionDismissed) return Promise.resolve('');
+        if (activeModalPromise) return activeModalPromise;
+        if (typeof document === 'undefined' || !document.body || typeof window.HTMLElement !== 'function') return Promise.resolve('');
+
+        activeModalPromise = new Promise((resolve) => {
+            const existing = document.getElementById('familyAuthModalBackdrop');
+            if (existing) existing.remove();
+
+            const backdrop = document.createElement('div');
+            backdrop.id = 'familyAuthModalBackdrop';
+            backdrop.setAttribute('role', 'dialog');
+            backdrop.setAttribute('aria-modal', 'true');
+            backdrop.style.cssText = 'position:fixed;inset:0;z-index:2147483001;background:rgba(15,23,42,0.58);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:16px;font-family:"Jua","Nanum Gothic",sans-serif;';
+            backdrop.innerHTML = `
+              <div style="width:100%;max-width:340px;background:#ffffff;color:#1e293b;border-radius:20px;padding:20px 18px;box-shadow:0 20px 50px rgba(0,0,0,0.3);box-sizing:border-box;">
+                <div style="font-size:1.1rem;font-weight:700;margin-bottom:8px;">🔐 가족 인증 키 등록</div>
+                <p style="margin:0 0 12px;font-size:0.86rem;line-height:1.45;color:#475569;word-break:keep-all;"></p>
+                <input id="familyAuthModalInput" type="password" autocomplete="new-password" placeholder="가족 인증 키 입력" style="width:100%;box-sizing:border-box;padding:10px 12px;border:1.5px solid #cbd5e1;border-radius:12px;font-size:0.95rem;margin-bottom:12px;outline:none;">
+                <div style="display:flex;gap:8px;justify-content:flex-end;">
+                  <button type="button" id="familyAuthModalCancel" style="padding:9px 14px;border-radius:12px;border:1px solid #cbd5e1;background:#f8fafc;color:#475569;font-family:inherit;font-size:0.9rem;cursor:pointer;">나중에</button>
+                  <button type="button" id="familyAuthModalSave" style="padding:9px 16px;border-radius:12px;border:none;background:#0284c7;color:#ffffff;font-family:inherit;font-size:0.9rem;font-weight:700;cursor:pointer;">저장</button>
+                </div>
+              </div>`;
+            backdrop.querySelector('p').textContent = message || '부모님이 설정한 가족 인증 키를 최초 1회 입력해 주세요. (설정창에서도 언제든 등록할 수 있어요)';
+            document.body.appendChild(backdrop);
+
+            const inputEl = backdrop.querySelector('#familyAuthModalInput');
+            const finish = (val) => {
+                backdrop.remove();
+                activeModalPromise = null;
+                resolve(val);
+            };
+            const submit = () => {
+                const v = (inputEl.value || '').trim();
+                if (!v) { inputEl.focus(); return; }
+                setKey(v, { flush: shouldFlush });
+                finish(v);
+            };
+            backdrop.querySelector('#familyAuthModalSave').addEventListener('click', submit);
+            backdrop.querySelector('#familyAuthModalCancel').addEventListener('click', () => {
+                markDismissed(true);
+                finish('');
+            });
+            inputEl.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') submit();
+                else if (e.key === 'Escape') { markDismissed(true); finish(''); }
+            });
+            setTimeout(() => { try { inputEl.focus(); } catch {} }, 30);
+        });
+        return activeModalPromise;
     }
     function needsFamilyAuth(urlStr, method) {
         let parsed;
@@ -257,30 +365,86 @@ function loadCoreScripts(localBasePath, scripts, onComplete) {
 
             if (!required && !attachOptional) return nativeFetch(input, init);
 
-            const buildInit = (key) => {
-                const headers = new Headers((init && init.headers) || (typeof input !== 'string' && input && input.headers) || undefined);
-                if (key && !headers.has('X-Family-Key')) headers.set('X-Family-Key', key);
-                return { ...(init || {}), headers };
+            const silent = isBackgroundRequest(input, init);
+            const buildInit = (key, forceSet = false) => {
+                const raw = (init && init.headers) || (typeof input !== 'string' && input && input.headers) || undefined;
+                const cleanInit = { ...(init || {}) };
+                delete cleanInit.familyAuthSilent;
+                return { ...cleanInit, headers: mergeHeaders(raw, key, forceSet) };
             };
 
             let key = getKey();
-            if (required && !key) {
-                key = promptForKey('가족 인증 키(FAMILY_ACCESS_KEY)를 최초 1회 입력해 주세요:');
+            let prompted = false;
+            if (required && !key && !silent) {
+                key = await openKeyModal('부모님이 설정한 가족 인증 키를 최초 1회 입력해 주세요.', { flush: false });
+                prompted = Boolean(key);
             }
 
             let response = await nativeFetch(input, buildInit(key));
             if (required && response.status === 401) {
-                const retryKey = promptForKey('가족 인증 키가 일치하지 않거나 비어 있습니다. 다시 입력해 주세요:');
-                if (retryKey) {
-                    const retryHeaders = new Headers((init && init.headers) || (typeof input !== 'string' && input && input.headers) || undefined);
-                    retryHeaders.set('X-Family-Key', retryKey);
-                    response = await nativeFetch(input, { ...(init || {}), headers: retryHeaders });
+                if (silent) {
+                    authInvalid = true;
+                } else {
+                    const retryKey = await openKeyModal('가족 인증 키가 일치하지 않거나 비어 있습니다. 다시 입력해 주세요.', { flush: false });
+                    if (retryKey) {
+                        prompted = true;
+                        response = await nativeFetch(input, buildInit(retryKey, true));
+                    }
                 }
+            }
+            if (required && response.ok) {
+                authInvalid = false;
+                if (prompted) setTimeout(flushPendingQueues, 0);
             }
             return response;
         };
     }
 
-    window.FamilyAuth = { getKey, setKey, clearKey, promptForKey };
+    function renderSettingsSection() {
+        const registered = Boolean(getKey());
+        const statusLabel = authInvalid ? '확인 필요' : (registered ? '등록됨 ✓' : '미등록');
+        return `
+            <div class="settings-section" id="familyKeySettingsSection">
+                <div class="section-title">
+                    <span>🔐 가족 기기 인증 키</span>
+                    <span class="student-tag" id="familyKeyStatusBadge">${statusLabel}</span>
+                </div>
+                <div class="setting-row" style="flex-direction:column; align-items:stretch; gap:8px;">
+                    <div class="setting-subtext" style="line-height:1.45; color:#64748b; font-size:0.84rem; word-break:keep-all;">
+                        학습 시간·보상·일기가 노션에 안전하게 저장되도록 부모님이 기기마다 최초 1회 키를 등록해 주세요.
+                    </div>
+                    <div style="display:flex; gap:8px; align-items:center;">
+                        <input type="password" id="familyAccessKeyInput" autocomplete="new-password" placeholder="가족 인증 키 입력" style="flex:1; min-width:0; padding:10px 12px; border:1.5px solid #cbd5e1; border-radius:12px; font-size:0.9rem; font-family:inherit; background:#fff; color:#1e293b;">
+                        <button type="button" id="btnSaveFamilyKeyInSettings" onclick="window.FamilyAuth && window.FamilyAuth.saveFromSettings(this)" style="flex-shrink:0; padding:10px 16px; border:none; border-radius:12px; background:#0f766e; color:#fff; font-family:'Jua',sans-serif; font-size:0.9rem; cursor:pointer; white-space:nowrap;">저장</button>
+                    </div>
+                </div>
+            </div>`;
+    }
+
+    function saveFromSettings(btnEl) {
+        const inputEl = document.getElementById('familyAccessKeyInput');
+        const badgeEl = document.getElementById('familyKeyStatusBadge');
+        const val = inputEl ? inputEl.value.trim() : '';
+        if (!val) { if (inputEl) inputEl.focus(); return; }
+        setKey(val);
+        if (inputEl) inputEl.value = '';
+        if (badgeEl) badgeEl.textContent = '등록됨 ✓';
+        if (btnEl) {
+            const orig = btnEl.textContent;
+            btnEl.textContent = '저장됨 ✓';
+            setTimeout(() => { btnEl.textContent = orig; }, 1800);
+        }
+    }
+
+    window.FamilyAuth = {
+        getKey,
+        setKey,
+        clearKey,
+        openKeyModal,
+        promptForKey: (message) => openKeyModal(message, { force: true }),
+        flushPendingQueues,
+        renderSettingsSection,
+        saveFromSettings
+    };
     window.__minminFamilyFetchWrapped = true;
 })(typeof window !== 'undefined' ? window : undefined);

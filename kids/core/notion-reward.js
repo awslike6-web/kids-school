@@ -4,7 +4,7 @@
 (function() {
     const source=document.currentScript?.src || Array.from(document.scripts).find(s => (s.src || '').includes('notion-reward.js'))?.src;
     if (!source) return;
-    [['StudyActivity', 'study-activity.js', '?v=c3dc3018'], ['StudyLogStore', 'study-log-store.js', '?v=80cfe205'],
+    [['StudyActivity', 'study-activity.js', '?v=25087ee5'], ['StudyLogStore', 'study-log-store.js', '?v=80cfe205'],
         ['LearningLog', 'learning-log.js', '?v=5cf3ce8e']].forEach(([globalName, file, version]) => {
         if (window[globalName] || Array.from(document.scripts).some(s => (s.src || '').includes(file))) return;
         const script=document.createElement('script');
@@ -146,7 +146,7 @@ var grantRewardAndShowUI = (function () {
         script.addEventListener('error', failed, { once: true });
       } else {
         script.onload = done; script.onerror = failed;
-        script.src = new URL('reward-grant.js?v=fb866919', source).href;
+        script.src = new URL('reward-grant.js?v=d394bbfb', source).href;
         script.async = false;
         document.head.appendChild(script);
       }

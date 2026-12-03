@@ -11,7 +11,7 @@ function getKstTodayYMD(date = new Date()) {
     const source=document.currentScript?.src || Array.from(document.scripts).find(s => (s.src || '').includes('storybook_engine.js'))?.src;
     if (!source) return;
     const script=document.createElement('script');
-    script.src=new URL('../core/study-activity.js?v=c3dc3018',source).href; script.async=false;
+    script.src=new URL('../core/study-activity.js?v=25087ee5',source).href; script.async=false;
     document.head.appendChild(script);
 })();
 // 🛤️ 오늘의 길 완료 장부도 한 번만 싣는다 (동화 완독 신호, docs/today_path_spec.md §5-2)
@@ -501,10 +501,16 @@ function getKstTodayYMD(date = new Date()) {
     const PROXY_URL = (typeof APP_CONFIG !== 'undefined' && APP_CONFIG.WORKER_PROXY_URL) || "https://minmin-notion.awslike6.workers.dev";
     const INVENTORY_DB_ID = (typeof APP_CONFIG !== 'undefined' && APP_CONFIG.INVENTORY_DB_ID) || "374a27115b688042bb61e6a102242e12";
 
+    const reqHeaders = { "Content-Type": "application/json" };
+    try {
+      const fk = ((window.FamilyAuth && typeof window.FamilyAuth.getKey === 'function' ? window.FamilyAuth.getKey() : '') || localStorage.getItem('FAMILY_ACCESS_KEY') || '').trim();
+      if (fk) reqHeaders['X-Family-Key'] = fk;
+    } catch {}
+
     try {
       const qResp = await fetch(`${PROXY_URL}/v1/databases/${INVENTORY_DB_ID}/query`, {
         method: "POST",
-        headers: { "Content-Type": "application/json", "User-Agent": "Mozilla/5.0" },
+        headers: reqHeaders,
         body: JSON.stringify({ filter: { property: "이름", title: { equals: childName } } })
       });
       if (!qResp.ok) return false;
@@ -541,7 +547,7 @@ function getKstTodayYMD(date = new Date()) {
 
       const pResp = await fetch(`${PROXY_URL}/v1/pages/${pageId}`, {
         method: "PATCH",
-        headers: { "Content-Type": "application/json", "User-Agent": "Mozilla/5.0" },
+        headers: reqHeaders,
         body: JSON.stringify({ properties: patchProps })
       });
 

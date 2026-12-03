@@ -17,10 +17,32 @@ export const SUBJECTS_BY_CHILD = {
 };
 
 const WORKER = 'https://minmin-notion.awslike6.workers.dev';
+function loadFamilyAccessKey() {
+  const envVal = (process.env.FAMILY_ACCESS_KEY || '').trim();
+  if (envVal) return envVal;
+  const schoolRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+  for (const p of [path.join(schoolRoot, '.env'), path.join(schoolRoot, '..', '.env'), path.join(schoolRoot, '..', 'api', '.env')]) {
+    try {
+      if (!fs.existsSync(p)) continue;
+      for (const raw of fs.readFileSync(p, 'utf8').split(/\r?\n/)) {
+        const line = raw.trim();
+        if (!line || line.startsWith('#') || !line.includes('=')) continue;
+        const idx = line.indexOf('=');
+        if (line.slice(0, idx).trim() === 'FAMILY_ACCESS_KEY') {
+          const val = line.slice(idx + 1).trim().replace(/^["']|["']$/g, '');
+          if (val) return val;
+        }
+      }
+    } catch {}
+  }
+  return '';
+}
+const _familyKey = loadFamilyAccessKey();
 const HEADERS = {
   'Content-Type': 'application/json',
   'User-Agent': 'Mozilla/5.0 (kids-school report)',
   'Notion-Version': '2022-06-28',
+  ...(_familyKey ? { 'X-Family-Key': _familyKey } : {}),
 };
 const DB_IDS = {
   log: '37aa27115b688001b2ffe5e6c8f82ab2',

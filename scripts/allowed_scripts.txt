@@ -20,6 +20,7 @@ scripts/version_stamp.py  # 등록 도구용 ?v= 다시 찍기 (stamp_versions.m
 scripts/test_version_stamp.py  # version_stamp.py 시험
 scripts/generate_pwa_icons.py
 scripts/guarded_preview_server.py
+scripts/notion_auth.py  # kids-school 독립 minmin-notion X-Family-Key 인증 헬퍼
 scripts/register_classcard.py  # 영어 클래스카드 연습 카드 DB 등록·사용 켜고 끄기 (자료 scripts/data/classcard/*.json)
 scripts/register_curriculum.py  # 교재·사료 마스터 DB(CURRICULUM_DB) 문항 등록 (자료 scripts/data/curriculum/*.json)
 scripts/register_minseo_korean.py

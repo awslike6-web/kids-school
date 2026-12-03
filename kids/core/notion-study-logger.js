@@ -158,7 +158,7 @@
             script.addEventListener('error', failed, { once: true });
           } else {
             script.onload = done; script.onerror = failed;
-            script.src = new URL('reward-grant.js?v=fb866919', source).href;
+            script.src = new URL('reward-grant.js?v=d394bbfb', source).href;
             script.async = false;
             document.head.appendChild(script);
           }

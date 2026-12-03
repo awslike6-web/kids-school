@@ -559,6 +559,7 @@ const SettingsManager = {
                     </button>
                 </div>
             </div>
+            ${window.FamilyAuth && typeof window.FamilyAuth.renderSettingsSection === 'function' ? window.FamilyAuth.renderSettingsSection() : ''}
         `;
     },
 
