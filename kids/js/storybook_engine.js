@@ -497,63 +497,64 @@ function getKstTodayYMD(date = new Date()) {
     return { childName, isMinsu, isAdmin, subject };
   }
 
-  async function dispenseStorybookReward(childName, subject, currencyAmount = 3, expAmount = 10) {
-    const PROXY_URL = (typeof APP_CONFIG !== 'undefined' && APP_CONFIG.WORKER_PROXY_URL) || "https://minmin-notion.awslike6.workers.dev";
-    const INVENTORY_DB_ID = (typeof APP_CONFIG !== 'undefined' && APP_CONFIG.INVENTORY_DB_ID) || "374a27115b688042bb61e6a102242e12";
+  const STORYBOOK_ENGINE_SRC = (typeof document !== 'undefined' && (
+    document.currentScript?.src ||
+    Array.from(document.scripts || []).find(s => (s.src || '').includes('storybook_engine.js'))?.src
+  )) || null;
 
-    const reqHeaders = { "Content-Type": "application/json" };
-    try {
-      const fk = ((window.FamilyAuth && typeof window.FamilyAuth.getKey === 'function' ? window.FamilyAuth.getKey() : '') || localStorage.getItem('FAMILY_ACCESS_KEY') || '').trim();
-      if (fk) reqHeaders['X-Family-Key'] = fk;
-    } catch {}
-
-    try {
-      const qResp = await fetch(`${PROXY_URL}/v1/databases/${INVENTORY_DB_ID}/query`, {
-        method: "POST",
-        headers: reqHeaders,
-        body: JSON.stringify({ filter: { property: "이름", title: { equals: childName } } })
+  function loadScriptOnce(relPath, matchToken) {
+    if (typeof document === 'undefined' || !STORYBOOK_ENGINE_SRC) return Promise.resolve(false);
+    const existing = Array.from(document.scripts || []).find(s => (s.src || '').includes(matchToken));
+    if (existing) {
+      if (existing.dataset?.loaded === '1') return Promise.resolve(true);
+      return new Promise(resolve => {
+        existing.addEventListener('load', () => resolve(true), { once: true });
+        existing.addEventListener('error', () => resolve(false), { once: true });
+        setTimeout(() => resolve(true), 1500);
       });
-      if (!qResp.ok) return false;
-      const qData = await qResp.json();
-      if (!qData.results || qData.results.length === 0) return false;
+    }
+    return new Promise(resolve => {
+      const script = document.createElement('script');
+      script.src = new URL(relPath, STORYBOOK_ENGINE_SRC).href;
+      script.async = false;
+      script.onload = () => { script.dataset.loaded = '1'; resolve(true); };
+      script.onerror = () => resolve(false);
+      document.head.appendChild(script);
+    });
+  }
 
-      const page = qData.results[0];
-      const pageId = page.id;
-      const props = page.properties;
+  async function ensureRewardGrant() {
+    if (window.MinminRewardGrant && typeof window.MinminRewardGrant.grant === 'function') {
+      return window.MinminRewardGrant;
+    }
+    if (typeof APP_CONFIG === 'undefined' || typeof getDaughterRewardCount !== 'function') {
+      await loadScriptOnce('../config.js?v=62919648', '/config.js');
+    }
+    if (typeof window.calculateLevelInfo !== 'function') {
+      await loadScriptOnce('../core/notion-reward.js?v=1181a473', 'notion-reward.js');
+    }
+    if (!window.MinminRewardGrant) {
+      await loadScriptOnce('../core/reward-grant.js?v=d394bbfb', 'reward-grant.js');
+    }
+    return window.MinminRewardGrant || null;
+  }
 
-      const patchProps = {};
-      // 1. 재화 지급 (+3)
-      if (childName === '민서') {
-        const curHaribo = props["하리보 젤리 개수"]?.number || props["슬라임 파츠 개수"]?.number || 0;
-        patchProps["하리보 젤리 개수"] = { number: curHaribo + currencyAmount };
-      } else {
-        const curDia = props["다이아몬드 개수"]?.number || 0;
-        patchProps["다이아몬드 개수"] = { number: curDia + currencyAmount };
+  async function dispenseStorybookReward(childName, subject, currencyAmount = 3) {
+    try {
+      const grantMod = await ensureRewardGrant();
+      if (!grantMod || typeof grantMod.grant !== 'function') {
+        console.warn('[Storybook Reward] MinminRewardGrant를 불러오지 못했습니다.');
+        return false;
       }
-
-      // 2. 과목 경험치 지급 (+10)
-      const expPropName = `${subject} 경험치`;
-      if (props[expPropName] !== undefined) {
-        const curExp = props[expPropName]?.number || 0;
-        patchProps[expPropName] = { number: curExp + expAmount };
-      }
-
-      // 3. 일일 과목 획득 누적
-      const dailyPropName = `오늘 획득_${subject}`;
-      if (props[dailyPropName] !== undefined) {
-        const curDaily = props[dailyPropName]?.number || 0;
-        patchProps[dailyPropName] = { number: curDaily + currencyAmount };
-      }
-
-      const pResp = await fetch(`${PROXY_URL}/v1/pages/${pageId}`, {
-        method: "PATCH",
-        headers: reqHeaders,
-        body: JSON.stringify({ properties: patchProps })
+      const currentTheme = childName === '민서' ? '슬라임' : '마인크래프트';
+      return await grantMod.grant(currencyAmount, true, null, {
+        childName,
+        currentTheme,
+        subject,
+        createdAt: Date.now()
       });
-
-      return pResp.ok;
     } catch (err) {
-      console.warn("[Storybook Reward Error]", err);
+      console.warn('[Storybook Reward Error]', err);
       return false;
     }
   }
@@ -575,7 +576,7 @@ function getKstTodayYMD(date = new Date()) {
     }
 
     const currencyUnit = isMinsu ? '💎 다이아몬드 +3개' : '🍬 하리보 젤리 +3개';
-    const expUnit = `⭐ ${subject} 경험치 +10 EXP`;
+    const expUnit = `⭐ ${subject} 경험치 +3 EXP`;
 
     let bodyHtml = '';
     if (isAdmin) {
@@ -609,7 +610,7 @@ function getKstTodayYMD(date = new Date()) {
         <div class="reward-highlight-badge">${currencyUnit} &amp; ${expUnit}</div>
       `;
       localStorage.setItem(rewardKey, 'true');
-      dispenseStorybookReward(childName, subject, 3, 10).then(success => {
+      dispenseStorybookReward(childName, subject, 3).then(success => {
         console.log(`[스토리북 보상 결과] ${childName} 완독 보상 지급:`, success);
       });
     }

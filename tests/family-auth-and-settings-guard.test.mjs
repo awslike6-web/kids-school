@@ -291,8 +291,8 @@ test('kids/core/study-activity.js: config.js 없이도 localStorage 키로 X-Fam
   assert.equal(calls[0].silent, true);
 });
 
-test('kids/js/storybook_engine.js: config.js 없이도 localStorage 키로 X-Family-Key 전송', async () => {
-  const store = makeStorage({ FAMILY_ACCESS_KEY: 'fam-story-key', currentUser: 'daughter' });
+test('kids/js/storybook_engine.js: MinminRewardGrant 경유로 ?force=true 최신 조회 및 X-Family-Key 전송', async () => {
+  const store = makeStorage({ FAMILY_ACCESS_KEY: 'fam-story-key', currentUser: 'daughter', currentTheme: '슬라임' });
   const calls = [];
   const doc = {
     readyState: 'loading',
@@ -311,10 +311,12 @@ test('kids/js/storybook_engine.js: config.js 없이도 localStorage 키로 X-Fam
     console,
     Date,
     Math,
+    Number,
     JSON,
     URLSearchParams,
     setTimeout,
     clearTimeout,
+    calculateLevelInfo: () => ({ level: 1, exp: 0, nextLevelExp: 100 }),
     fetch: async (url, init) => {
       calls.push({ url, method: init?.method, key: headerGet(init?.headers, 'x-family-key'), ua: headerGet(init?.headers, 'user-agent') });
       if (url.includes('/query')) {
@@ -339,11 +341,13 @@ test('kids/js/storybook_engine.js: config.js 없이도 localStorage 키로 X-Fam
   fakeWindow.window = fakeWindow;
 
   const ctx = vm.createContext(fakeWindow);
+  vm.runInContext(read('kids/core/reward-grant.js'), ctx);
   vm.runInContext(read('kids/js/storybook_engine.js'), ctx);
 
-  const ok = await fakeWindow.dispenseStorybookReward('민서', '국어', 3, 10);
+  const ok = await fakeWindow.dispenseStorybookReward('민서', '국어', 3);
   assert.equal(ok, true);
   assert.equal(calls.length, 2);
+  assert.ok(calls[0].url.includes('?force=true'), `묵은 캐시 방지를 위해 ?force=true 필요: ${calls[0].url}`);
   assert.equal(calls[0].key, 'fam-story-key');
   assert.equal(calls[1].key, 'fam-story-key');
   assert.equal(calls[0].ua, null);
