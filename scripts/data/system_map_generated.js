@@ -17,7 +17,6 @@ window.SYSTEM_MAP_GENERATED = {
     ["mod_quest_mastery", "pipe_worker_cache"],
     ["mod_reading_engine", "pipe_worker_cache"],
     ["mod_society_common", "pipe_fairy_tts"],
-    ["mod_storybook", "pipe_worker_cache"],
     ["src_audio_korean", "db_library"],
     ["src_audio_korean", "doc_korean_spec"],
     ["src_build_storybook", "doc_korean_spec"],
@@ -45,6 +44,7 @@ window.SYSTEM_MAP_GENERATED = {
       {"name": "ci_local.py", "path": "kids-school-main/scripts/ci_local.py", "domain": [], "docs": ["learning_log_math_rest_spec.md", "learning_record_spec.md", "learning_settings_chunk_spec.md"]},
       {"name": "guarded_preview_server.py", "path": "kids-school-main/scripts/guarded_preview_server.py", "domain": [], "docs": ["english_listen_place_L10_spec.md", "english_listen_place_spec.md", "family_quiz_spec.md"]},
       {"name": "load_playwright.cjs", "path": "kids-school-main/scripts/load_playwright.cjs", "domain": [], "docs": ["CORE_CATALOG.md"]},
+      {"name": "notion_auth.py", "path": "kids-school-main/scripts/notion_auth.py", "domain": [], "docs": []},
       {"name": "register_classcard.py", "path": "kids-school-main/scripts/register_classcard.py", "domain": [], "docs": ["english_spec.md", "CORE_CATALOG.md", "notion_schemas_school.md"]},
       {"name": "register_curriculum.py", "path": "kids-school-main/scripts/register_curriculum.py", "domain": [], "docs": ["math_2-2_four_digit_spec.md", "math_2-2_length_spec.md", "math_4-1_muldiv_spec.md"]},
       {"name": "spot_diff_align.py", "path": "kids-school-main/scripts/spot_diff_align.py", "domain": ["gallery"], "docs": ["gallery_archive_spec.md", "gallery_spot_diff_align_spec.md", "gallery_spot_diff_spec.md"]},
@@ -433,5 +433,5 @@ window.SYSTEM_MAP_GENERATED = {
       {"name": "FAMILY_QUIZ_DB", "path": "notion:FAMILY_QUIZ_DB", "domain": ["family"], "docs": []}
     ]
   },
-  "hidden": {"source": 34, "skill": 8, "module": 0, "pipe": 0, "db": 8}
+  "hidden": {"source": 35, "skill": 8, "module": 0, "pipe": 0, "db": 8}
 };
