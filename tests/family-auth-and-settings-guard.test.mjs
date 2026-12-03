@@ -33,7 +33,7 @@ function walkHtml(dir, out = []) {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
     const full = path.join(dir, entry.name);
     if (entry.isDirectory()) {
-      if (['.git', 'node_modules', 'archive', 'scratch'].includes(entry.name)) continue;
+      if (entry.name.startsWith('.') || ['node_modules', 'archive', 'scratch'].includes(entry.name)) continue;
       if (full.endsWith(path.join('tests', 'fixtures'))) continue;
       walkHtml(full, out);
     } else if (entry.name.endsWith('.html')) {
