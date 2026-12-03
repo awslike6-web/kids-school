@@ -256,6 +256,23 @@ body.theme--arcade .sr-icon-btn {
   transform: scale(0.96);
 }
 
+.sr-card-done {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #10b981;
+  color: #ffffff;
+  font-size: 0.78rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 8px rgba(16, 185, 129, 0.35);
+}
+
 .sr-card-icon {
   width: clamp(54px, 14vw, 64px);
   height: clamp(54px, 14vw, 64px);

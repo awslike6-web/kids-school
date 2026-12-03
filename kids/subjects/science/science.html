@@ -7,7 +7,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Nanum+Gothic:wght@400;700&family=Jua&family=Gaegu:wght@400;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../../css/science.css?v=94c2839e">
 <link rel="stylesheet" href="../../css/science-units.css?v=559a83cb">
-<link rel="stylesheet" href="../../css/subject-room-hub.css?v=719c8ffc">
+<link rel="stylesheet" href="../../css/fairy-settings-modal.css?v=b7888943">
+<link rel="stylesheet" href="../../css/subject-room-hub.css?v=44ee02b4">
 </head>
 <body>
 
@@ -316,7 +317,7 @@
 <script src="../../js/science_report.js?v=e28ebec3"></script>
 <script src="../../js/science_report_quiz.js?v=322ea769"></script> <!-- 보고서 실전 퀴즈 (묶음 D3) -->
 <script src="../../js/science_common.js?v=a0bb2da0"></script>
-<script src="../../core/subject-room-hub.js?v=54f21282"></script>
+<script src="../../core/subject-room-hub.js?v=bfb0ef44"></script>
 
 <script>
   const SCIENCE_UNITS = [
@@ -340,22 +341,22 @@
       num: 3, key: '3단원', label: '3단원 · 열과 우리 생활',
       storybook: 'science_temp_storybook.html',
       labs: [
-        { label: '1. 온도계 실험실', href: 'science_thermometer_lab.html' },
-        { label: '2. 고체 전도 실험실', href: 'science_conduction_lab.html' },
-        { label: '3. 액체 대류 실험실', href: 'science_liquid_convection_lab.html' },
-        { label: '4. 기체 대류 실험실', href: 'science_gas_convection_lab.html' },
-        { label: '5. 단열 실험실', href: 'science_insulation_lab.html' }
+        { label: '1. 온도계 실험실', href: 'science_thermometer_lab.html', doneKey: 'minmin_sci_u3_thermometer_cleared' },
+        { label: '2. 고체 전도 실험실', href: 'science_conduction_lab.html', doneKey: 'minmin_sci_u3_conduction_cleared' },
+        { label: '3. 액체 대류 실험실', href: 'science_liquid_convection_lab.html', doneKey: 'minmin_sci_u3_convection_cleared' },
+        { label: '4. 기체 대류 실험실', href: 'science_gas_convection_lab.html', doneKey: 'minmin_sci_u3_gas_convection_cleared' },
+        { label: '5. 단열 실험실', href: 'science_insulation_lab.html', doneKey: 'minmin_sci_u3_insulation_cleared' }
       ]
     },
     {
       num: 4, key: '4단원', label: '4단원 · 자원과 에너지',
       storybook: 'science_energy_storybook.html',
       labs: [
-        { label: '1. 풍력 발전기 실험실', href: 'science_wind_turbine_lab.html' },
-        { label: '2. 자원 유한성 실험실', href: 'science_resource_finite_lab.html' },
-        { label: '3. 신재생 에너지 실험실', href: 'science_renewable_energy_lab.html' },
-        { label: '4. 에너지 효율 실험실', href: 'science_energy_efficiency_lab.html' },
-        { label: '5. 에코 하우스 실험실', href: 'science_eco_house_lab.html' }
+        { label: '1. 풍력 발전기 실험실', href: 'science_wind_turbine_lab.html', doneKey: 'minmin_sci_u4_lab1_cleared' },
+        { label: '2. 자원 유한성 실험실', href: 'science_resource_finite_lab.html', doneKey: 'minmin_sci_u4_lab2_cleared' },
+        { label: '3. 신재생 에너지 실험실', href: 'science_renewable_energy_lab.html', doneKey: 'minmin_sci_u4_lab3_cleared' },
+        { label: '4. 에너지 효율 실험실', href: 'science_energy_efficiency_lab.html', doneKey: 'minmin_sci_u4_lab4_cleared' },
+        { label: '5. 에코 하우스 실험실', href: 'science_eco_house_lab.html', doneKey: 'minmin_sci_u4_lab5_cleared' }
       ]
     }
   ];
@@ -450,11 +451,14 @@
                         });
                     }
                 },
-                cards: () => [
+                cards: () => {
+                    const trackedLabs = unit.labs.filter((lab) => lab.doneKey);
+                    const allLabsCleared = trackedLabs.length > 0 && trackedLabs.every((lab) => localStorage.getItem(lab.doneKey) === 'true');
+                    return [
                     { label: '단원 동화', icon: 'book', tone: 'sky', href: unit.storybook },
                     { label: '핵심 용어방', icon: 'bulb', tone: 'mint', onClick: () => openScienceVocaDirect('5-2', unit.key) },
                     {
-                        label: '가상 실험실', icon: 'flask', tone: 'lavender',
+                        label: '가상 실험실', icon: 'flask', tone: 'lavender', done: allLabsCleared,
                         onClick: () => {
                             if (unit.labs.length === 1) {
                                 location.href = unit.labs[0].href;
@@ -464,10 +468,11 @@
                                 const list = document.createElement('div');
                                 list.className = 'sr-sheet-list';
                                 unit.labs.forEach((lab) => {
+                                    const cleared = Boolean(lab.doneKey && localStorage.getItem(lab.doneKey) === 'true');
                                     const a = document.createElement('a');
-                                    a.className = 'sr-sheet-item';
+                                    a.className = `sr-sheet-item${cleared ? ' is-active' : ''}`;
                                     a.href = lab.href;
-                                    a.innerHTML = `<span>${lab.label}</span><span>›</span>`;
+                                    a.innerHTML = `<span>${lab.label}</span><span>${cleared ? '✅' : '›'}</span>`;
                                     list.appendChild(a);
                                 });
                                 body.appendChild(list);
@@ -476,7 +481,7 @@
                     },
                     { label: '탐구 보고서', icon: 'pencil', tone: 'lemon', onClick: () => openScienceReport(unit.num) },
                     { label: '안전 시험', icon: 'shield', tone: 'peach', onClick: () => openMissionView('safety') }
-                ]
+                ]; }
             });
         };
         renderScienceHub();

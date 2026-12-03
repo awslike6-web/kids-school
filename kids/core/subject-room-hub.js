@@ -170,10 +170,6 @@
     const settingsBtn = shell.querySelector('#srSettingsBtn');
     settingsBtn.addEventListener('click', () => {
       const extras = typeof config.settingsItems === 'function' ? config.settingsItems(child) : (config.settingsItems || []);
-      if (extras.length === 0 && typeof window.SettingsManager !== 'undefined' && typeof window.SettingsManager.openModal === 'function') {
-        window.SettingsManager.openModal();
-        return;
-      }
       openSheet('설정 및 도구', (body, close) => {
         const list = document.createElement('div');
         list.className = 'sr-sheet-list';
@@ -182,7 +178,7 @@
           const item = document.createElement('button');
           item.type = 'button';
           item.className = 'sr-sheet-item';
-          item.innerHTML = '<span>요정·공부방 맞춤 설정</span><span>›</span>';
+          item.innerHTML = '<span>공부방 맞춤 설정</span><span>›</span>';
           item.onclick = () => { close(); window.SettingsManager.openModal(); };
           list.appendChild(item);
         }
@@ -237,6 +233,7 @@
         if (typeof card.onClick === 'function') el.addEventListener('click', card.onClick);
       }
       el.innerHTML = `
+        ${card.done ? '<span class="sr-card-done" aria-label="완료">✓</span>' : ''}
         <div class="sr-card-icon">${ICONS[card.icon] || ICONS.book}</div>
         <span class="sr-card-label">${card.label}</span>
       `;

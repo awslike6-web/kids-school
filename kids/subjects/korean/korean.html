@@ -9,7 +9,8 @@
 <!-- 📖 모바일 핀포인트 독해 뷰어 공통 스타일 -->
 <link rel="stylesheet" href="../../css/reading_engine.css?v=040aeca1">
 <link rel="stylesheet" href="../../css/grouped_list.css?v=bc47d69f">
-<link rel="stylesheet" href="../../css/subject-room-hub.css?v=719c8ffc">
+<link rel="stylesheet" href="../../css/fairy-settings-modal.css?v=b7888943">
+<link rel="stylesheet" href="../../css/subject-room-hub.css?v=44ee02b4">
 </head>
 <body>
 
@@ -131,7 +132,7 @@
 <script src="../../js/korean_sentence.js?v=206f1eed"></script>
 <script src="../../js/korean_mini_reading.js?v=2b93c925"></script>
 <script src="../../js/korean_common.js?v=e8c46b0b"></script>
-<script src="../../core/subject-room-hub.js?v=54f21282"></script>
+<script src="../../core/subject-room-hub.js?v=bfb0ef44"></script>
 
 <script>
   document.addEventListener("DOMContentLoaded", () => {
@@ -145,6 +146,9 @@
     if (window.SubjectRoomHub) {
         window.SubjectRoomHub.render({
             title: '국어 방',
+            settingsItems: (child) => child === 'minsu'
+                ? [{ label: '받아쓰기 훈련소', onClick: () => openMissionView('dictation') }]
+                : [],
             cards: (child) => child === 'minseo'
                 ? [
                     { label: '단원 동화', icon: 'book', tone: 'pink', onClick: () => openMissionView('storybook') },

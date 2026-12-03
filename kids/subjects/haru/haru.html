@@ -13,7 +13,8 @@
   <link rel="stylesheet" href="../../css/haru-timeline-list.css?v=801fc73d">
 </head>
 <body>
-<link rel="stylesheet" href="../../css/subject-room-hub.css?v=719c8ffc">
+<link rel="stylesheet" href="../../css/fairy-settings-modal.css?v=b7888943">
+<link rel="stylesheet" href="../../css/subject-room-hub.css?v=44ee02b4">
 <div id="subjectRoomHub"></div>
 <div class="haru-container sr-legacy-hidden" id="haruLegacyContainer">
   <div id="haruBackToHubBar" style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
@@ -709,6 +710,7 @@
 <script src="../../core/fairy-config.js?v=556cfe19"></script>
 <script src="../../core/fairy-tts.js?v=653e7029"></script>
 <script src="../../core/fairy-settings-catalog.js?v=080e1dc2"></script>
+<script src="../../core/fairy-settings-engine.js?v=a5b6e4c7"></script>
 <script src="../../core/fairy-engine.js?v=f5ff3e27"></script>
 <script src="../../core/daily-diary-base.js?v=b94efa2f"></script> <script src="../../core/daily-diary-forms.js?v=087c41a7"></script> <script src="../../core/daily-diary-sync.js?v=3a7c18b0"></script> <script src="../../core/daily-diary-submit.js?v=0bf77abb"></script>
 <script src="data/haru_data.js?v=bcc45932"></script>
@@ -718,7 +720,7 @@
 <script src="js/haru-safety-quiz.js?v=3dc46753"></script>
 <script src="js/haru-special-days.js?v=defcb417"></script>
 <script src="js/haru_common.js?v=46167d57"></script>
-<script src="../../core/subject-room-hub.js?v=54f21282"></script>
+<script src="../../core/subject-room-hub.js?v=bfb0ef44"></script>
 <script>
   document.addEventListener("DOMContentLoaded", () => {
     const hubMount = document.getElementById('subjectRoomHub');
@@ -746,7 +748,10 @@
     if (window.SubjectRoomHub) {
       window.SubjectRoomHub.render({
         title: '하루 방',
-        onToggleTts: () => { if (typeof toggleHaruTts === 'function') toggleHaruTts(); },
+        onToggleTts: () => {
+          if (typeof stopAllSpeech === 'function') stopAllSpeech(true);
+          if (typeof toggleHaruTts === 'function') toggleHaruTts();
+        },
         cards: () => [
           { label: '30초 체크인', icon: 'check', tone: 'pink', onClick: () => { if (typeof openQuickCheckInModal === 'function') openQuickCheckInModal(); } },
           { label: '습관 루틴', icon: 'heart', tone: 'mint', onClick: () => openHaruTabView('habits') },
