@@ -157,7 +157,10 @@
         stripe.position.set(0, 0.005, rm.zStart);
         scene.add(stripe);
       }
-      const label = rm.label || (ROOM_PREFIX + (i + 1));
+      const fallback = ROOM_PREFIX + (i + 1);
+      const label = window.Gallery3DSeason
+        ? window.Gallery3DSeason.labelFor(rm, fallback)
+        : (rm.label || fallback);
       const signTex = makeSignTexture(THREE, theme, label);
       const signMat = new THREE.MeshBasicMaterial({ map: signTex, side: THREE.DoubleSide });
       const sign = new THREE.Mesh(state.unitPlane, signMat);
