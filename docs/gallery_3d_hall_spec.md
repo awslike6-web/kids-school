@@ -313,8 +313,16 @@ SEASON_DECOR = Object.freeze({
 8. 정적 검사(주석 뺀 소스): 시즌 모듈에 `PointLight`·`SpotLight`·`castShadow`·`Math.random`·`localStorage`·`innerHTML`·`speechSynthesis` 없음, `InstancedMesh`·`Points` 있음. 엔진에 `Gallery3DSeason`·`groupBy` 있음. `gallery-3d-layout.js`·`gallery-3d-scene.js`·`gallery-3d-season.js`·`gallery-3d-hall.js` 4개 모두 800줄 미만.
 9. `gallery.html` 순서: layout < scene < season < hall < `gallery_controller.js`, 상대 경로.
 
-### 8-8. 화면 확인과 결과 (구현 후 채움)
-- 실제 12월 작품이 아직 없으면, 미리보기 콘솔에서 지금 작품 몇 점의 사본에 `date: '2026-12-0X'`를 넣어 `Gallery3DHall.open({ items, theme, ... })`로 연다(코드에 시험용 분기를 넣지 않는다).
-- 확인할 것(360×800과 PC, neon·pastel): 12월 방의 벽·바닥 색, 전구 줄, 눈, 간판 `🎄 2026년 12월`, 11월 방은 원래 모습, 그림 색이 칙칙해지지 않음, 장식 방 밖에서 가만히 있으면 `requestAnimationFrame`이 멈춤, 닫은 뒤 캔버스 0개·콘솔 오류 없음.
-- 사진: 360×800 12월 방(neon 1장, pastel 1장).
+### 8-8. 화면 확인과 결과 (2026-12-05 구현 완료)
+- **파일**: `gallery-3d-layout.js` 571줄, `gallery-3d-scene.js` 243줄, `gallery-3d-season.js` 321줄, `gallery-3d-hall.js` 760줄, 시험 `tests/gallery-3d-season.test.mjs` 11개(기존 `tests/gallery-3d-hall.test.mjs` 35개 무수정 통과).
+- **미리보기 검증**(`scripts/guarded_preview_server.py`, Playwright Chromium SwiftShader, 실제 12월 작품이 아직 없어 콘솔에서 기존 8점 사본의 앞 3점에 `2026-12-05/03/01`, 뒤 5점에 `2026-11-20~10`을 넣어 `Gallery3DHall.open` 호출):
+  - **360×800 `neon` 12월 방**: 와인색 벽·짙은 초록 바닥·4색 앵두전구 줄·흰색 눈송이·선명한 작품 색상 육안 확인. `.g3d-room` = `🎄 2026년 12월`, `debugInfo().season` = `{ rooms: 1, active: true }`.
+  - **360×800 `pastel` 12월 방**: 연한 산호빛 벽·따뜻한 베이지 바닥·4색 앵두전구 줄·파란 눈송이·선명한 작품 색상 육안 확인. `.g3d-room` = `🎄 2026년 12월`, `debugInfo().season` = `{ rooms: 1, active: true }`.
+  - **360×800 11월 방**: 원래 보라색 테마 벽·`2026년 11월` 간판(트리 없음), `debugInfo().season` = `{ rooms: 1, active: false }`, 정지 상태 1.2초간 `requestAnimationFrame` 호출 `0`회 확인.
+  - **PC 1280×800 `neon`**: `budget: 24`, `season: { rooms: 1, active: true }`, 닫은 뒤 `canvas` 0개·`isOpen(): false` 확인.
+  - **오류**: `pageerror` 0건 (로컬 미리보기에서 인증 키 미등록 노션 동기화 401·`favicon.ico` 404만 발생).
+- **사진 (360×800, 로컬 임시 산출물)**:
+  - `D:/ai-sandbox/scratch/gallery3d_season_360x800_neon.png`
+  - `D:/ai-sandbox/scratch/gallery3d_season_360x800_pastel.png`
+- **확인 못 한 것**: 실제 안드로이드폰·태블릿 실기기에서의 터치·성능은 사용자가 확인해야 함.
 

@@ -14,7 +14,8 @@
     FRAME_CENTER_Y: 1.7,
     FRAME_MAX_W: 1.8,
     FRAME_MAX_H: 1.6,
-    END_GAP: 4
+    END_GAP: 4,
+    ROOM_GAP: 1.6
   });
 
   // 내부 계산용 보조 상수
@@ -123,6 +124,52 @@
   }
 
   /**
+   * 엄격한 'YYYY-MM-DD' 문자열에서 달 열쇠('YYYY-MM')와 월 번호(1~12)를 추출한다.
+   * @param {*} raw
+   * @returns {{ key: string, monthNum: number }}
+   */
+  function monthInfo(raw) {
+    const parsed = parseYearMonth(raw);
+    if (!parsed) {
+      return { key: "", monthNum: 0 };
+    }
+    return { key: raw.slice(0, 7), monthNum: parsed.month };
+  }
+
+  /**
+   * 항목 배열을 날짜 내림차순으로 안정 정렬한 새 배열을 돌려준다.
+   * 엄격한 YYYY-MM-DD가 아닌 항목은 모두 맨 뒤로 보낸다.
+   * @param {Array<object>} items
+   * @returns {Array<object>}
+   */
+  function sortByDateDesc(items) {
+    if (!Array.isArray(items) || items.length === 0) {
+      return [];
+    }
+    const wrapped = [];
+    for (let i = 0; i < items.length; i += 1) {
+      const item = items[i];
+      const raw = item && typeof item.date === "string" ? item.date : "";
+      const valid = parseYearMonth(raw) !== null;
+      wrapped.push({ item: item, idx: i, valid: valid, dateStr: valid ? raw : "" });
+    }
+    wrapped.sort(function (a, b) {
+      if (a.valid !== b.valid) {
+        return a.valid ? -1 : 1;
+      }
+      if (a.valid && a.dateStr !== b.dateStr) {
+        return a.dateStr > b.dateStr ? -1 : 1;
+      }
+      return a.idx - b.idx;
+    });
+    const out = [];
+    for (let i = 0; i < wrapped.length; i += 1) {
+      out.push(wrapped[i].item);
+    }
+    return out;
+  }
+
+  /**
    * 날짜 배열로부터 전시실 기간 라벨을 만든다.
    * @param {Array<string>} dates
    * @returns {string}
@@ -176,6 +223,133 @@
   }
 
   /**
+   * 달별 전시실(groupBy: 'month') 배치를 계산한다.
+   * @param {Array<object>} list
+   * @param {number} perRoom
+   * @param {{ width: number, height: number }} defaultSize
+   * @returns {{ frames: Array<object>, rooms: Array<object>, bounds: object, start: object }}
+   */
+  function buildMonthLayout(list, perRoom, defaultSize) {
+    const groups = [];
+    for (let i = 0; i < list.length; i += 1) {
+      const item = list[i] || {};
+      const info = monthInfo(item.date);
+      const last = groups.length > 0 ? groups[groups.length - 1] : null;
+      if (!last || last.month !== info.key || last.entries.length >= perRoom) {
+        groups.push({ month: info.key, monthNum: info.monthNum, entries: [] });
+      }
+      groups[groups.length - 1].entries.push({ item: item, globalIndex: i });
+    }
+
+    let gIdx = 0;
+    while (gIdx < groups.length) {
+      const monthKey = groups[gIdx].month;
+      if (monthKey === "") {
+        groups[gIdx].part = 1;
+        groups[gIdx].parts = 1;
+        gIdx += 1;
+        continue;
+      }
+      let end = gIdx + 1;
+      while (end < groups.length && groups[end].month === monthKey) {
+        end += 1;
+      }
+      const runLen = end - gIdx;
+      for (let t = gIdx; t < end; t += 1) {
+        groups[t].part = t - gIdx + 1;
+        groups[t].parts = runLen;
+      }
+      gIdx = end;
+    }
+
+    const frames = [];
+    let rowBase = 0;
+    for (let k = 0; k < groups.length; k += 1) {
+      const g = groups[k];
+      g.firstIndex = g.entries[0].globalIndex;
+      g.lastIndex = g.entries[g.entries.length - 1].globalIndex;
+      for (let j = 0; j < g.entries.length; j += 1) {
+        const entry = g.entries[j];
+        const item = entry.item;
+        const isLeft = j % PAIR_SIZE === 0;
+        const row = rowBase + Math.floor(j / PAIR_SIZE);
+        const z = -(CONST.START_GAP + row * CONST.SPACING + k * CONST.ROOM_GAP);
+
+        frames.push({
+          id: item.id,
+          index: entry.globalIndex,
+          roomIndex: k,
+          side: isLeft ? "left" : "right",
+          x: isLeft ? -HALF_HALL_WIDTH + WALL_INSET : HALF_HALL_WIDTH - WALL_INSET,
+          y: CONST.FRAME_CENTER_Y,
+          z: z,
+          rotY: isLeft ? HALF_PI : -HALF_PI,
+          width: defaultSize.width,
+          height: defaultSize.height,
+          title: normalizeText(item.title),
+          caption: normalizeText(item.caption),
+          imageUrl: item.imageUrl,
+          hasCutout: Boolean(item.hasCutout),
+          characterUrl: item.characterUrl
+        });
+      }
+      rowBase += Math.ceil(g.entries.length / PAIR_SIZE);
+    }
+
+    const endWallZ =
+      frames.length === 0
+        ? -(CONST.START_GAP + CONST.END_GAP)
+        : frames[frames.length - 1].z - CONST.END_GAP;
+
+    const rooms = [];
+    for (let k = 0; k < groups.length; k += 1) {
+      const g = groups[k];
+      const zStart =
+        k === 0
+          ? 0
+          : (frames[groups[k - 1].lastIndex].z + frames[g.firstIndex].z) / 2;
+      const zEnd =
+        k === groups.length - 1
+          ? endWallZ
+          : (frames[g.lastIndex].z + frames[groups[k + 1].firstIndex].z) / 2;
+      const dates = [];
+      for (let j = 0; j < g.entries.length; j += 1) {
+        dates.push(g.entries[j].item.date);
+      }
+      const baseLabel = g.month === "" ? "" : roomLabel(dates);
+      const label =
+        baseLabel && g.parts > 1 ? baseLabel + " · " + g.part : baseLabel;
+
+      rooms.push({
+        index: k,
+        label: label,
+        zStart: zStart,
+        zEnd: zEnd,
+        firstIndex: g.firstIndex,
+        lastIndex: g.lastIndex,
+        month: g.month,
+        monthNum: g.monthNum,
+        part: g.part,
+        parts: g.parts
+      });
+    }
+
+    const bounds = {
+      minX: -HALF_HALL_WIDTH + BOUND_MARGIN,
+      maxX: HALF_HALL_WIDTH - BOUND_MARGIN,
+      minZ: endWallZ + BOUND_MARGIN,
+      maxZ: ENTRANCE_MAX_Z
+    };
+
+    return {
+      frames: frames,
+      rooms: rooms,
+      bounds: bounds,
+      start: { x: 0, z: START_Z, yaw: START_YAW }
+    };
+  }
+
+  /**
    * 전시 항목 목록으로 액자, 전시실, 이동 경계, 시작 위치를 계산한다.
    * @param {Array<object>} items
    * @param {object} [opts]
@@ -185,6 +359,9 @@
     const list = Array.isArray(items) ? items : [];
     const perRoom = normalizePerRoom(opts);
     const defaultSize = fitFrame(DEFAULT_ASPECT);
+    if (opts && opts.groupBy === "month") {
+      return buildMonthLayout(list, perRoom, defaultSize);
+    }
     const frames = [];
 
     for (let i = 0; i < list.length; i += 1) {
@@ -388,6 +565,7 @@
     clampPosition: clampPosition,
     planTextures: planTextures,
     stepIndex: stepIndex,
-    roomLabel: roomLabel
+    roomLabel: roomLabel,
+    sortByDateDesc: sortByDateDesc
   });
 })();

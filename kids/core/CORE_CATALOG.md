@@ -73,7 +73,7 @@
 | `kids/subjects/quest/monster_lab_controller.js` · `parent_progress_controller.js` | `MonsterLab`, `ParentProgress` | 퀘스트 대기실·몬스터 도감·부모 진도 제어 패널 | `docs/monster_moreum_spec.md` |
 | `kids/core/family-mail.js` · `kids/common_space/family-mail-page.js` | `FamilyMail` | 가족 우체통 메시지 송수신·웹 푸시 구독 클라이언트 | `docs/family_mail_spec.md` |
 | `kids/core/family-quiz-store.js` · `kids/common_space/family-quiz-*.js` | `FamilyQuizStore` | 가족 출제 퀴즈(오빠가 낸 문제) 작성·풀이·노션 저장 | `docs/family_quiz_spec.md` |
-| `kids/common_space/gallery_controller.js` · `gallery-3d-*.js` · `gallery-spot-diff.js` · `gallery-mini-runner.js` | `Gallery3DHall`, `GallerySpotDiff` | 성장 아카이브 갤러리·3D 전시관·틀린그림찾기·캐릭터 런너 | `docs/gallery_archive_spec.md`, `docs/gallery_3d_hall_spec.md` |
+| `kids/common_space/gallery_controller.js` · `gallery-3d-*.js` · `gallery-spot-diff.js` · `gallery-mini-runner.js` | `Gallery3DHall`, `Gallery3DSeason`, `GallerySpotDiff` | 성장 아카이브 갤러리·3D 전시관(달별 방·12월 시즌 장식)·틀린그림찾기·캐릭터 런너 | `docs/gallery_archive_spec.md`, `docs/gallery_3d_hall_spec.md` |
 | `kids/common_space/my-room-*.js` · `voca_common.js` · `voca_modal.js` | `MyRoom`, `VocaCommon` | 마이룸 꾸미기·인형놀이·전 과목 통합 용어사전 | `docs/my_room_split_spec.md` |
 | `kids/js/parent_dashboard.js` · `parent_dashboard_render.js` | `ParentDashboard` | 부모 대시보드(능력치 레이더·신호등·주간 리포트) | `docs/parent_dashboard_split_spec.md` |
 | `kids/js/timetable_controller.js` · `timetable_grid.js` · `timetable_notices.js` | `TimetableController` | 주간 시간표 그리드·동적 알림장 오버레이 화면 | `docs/timetable_controller_split_spec.md` |

@@ -34,7 +34,7 @@
       cam: { x: 0, z: 0, yaw: 0, pitch: 0 }, currentIndex: -1, lastRoomIdx: -1,
       glide: null, keys: new Set(), pointers: new Set(), drag: null,
       rafId: 0, lastTickMs: 0, needsRender: false, blocked: false,
-      blockedTimer: 0, hintTimer: 0, cleanups: []
+      blockedTimer: 0, hintTimer: 0, cleanups: [], season: null
     };
   }
 
@@ -156,7 +156,10 @@
     if (idx !== state.lastRoomIdx) {
       state.lastRoomIdx = idx;
       if (idx >= 0) {
-        state.els.roomEl.textContent = rooms[idx].label || (MSG.roomPrefix + (idx + 1));
+        const fallback = MSG.roomPrefix + (idx + 1);
+        state.els.roomEl.textContent = window.Gallery3DSeason
+          ? window.Gallery3DSeason.labelFor(rooms[idx], fallback)
+          : (rooms[idx].label || fallback);
       } else {
         state.els.roomEl.textContent = "";
       }
@@ -436,15 +439,21 @@
       updateTextures(false);
     }
 
-    const C = window.Gallery3DLayout.CONST;
-    state.camera.position.set(state.cam.x, C.EYE_HEIGHT, state.cam.z);
-    state.camera.rotation.y = state.cam.yaw;
-    state.camera.rotation.x = state.cam.pitch;
-    state.renderer.render(state.scene, state.camera);
-    state.needsRender = false;
+    const season = window.Gallery3DSeason;
+    const seasonOn = Boolean(season && season.isActive(state));
+    const seasonStep = seasonOn && season.step(state, now);
+
+    if (gliding || keying || state.needsRender || seasonStep) {
+      const C = window.Gallery3DLayout.CONST;
+      state.camera.position.set(state.cam.x, C.EYE_HEIGHT, state.cam.z);
+      state.camera.rotation.y = state.cam.yaw;
+      state.camera.rotation.x = state.cam.pitch;
+      state.renderer.render(state.scene, state.camera);
+      state.needsRender = false;
+    }
 
     const active = Boolean(state.glide) || state.keys.size > 0 || Boolean(state.drag && state.drag.moved);
-    if (active || state.needsRender) {
+    if (active || state.needsRender || seasonOn) {
       state.rafId = requestAnimationFrame(tick);
     } else {
       state.lastTickMs = 0;
@@ -610,6 +619,7 @@
   function disposeSceneResources() {
     if (state.scene) {
       state.scene.traverse((obj) => {
+        if (obj.isInstancedMesh && typeof obj.dispose === "function") obj.dispose();
         if (obj.geometry && typeof obj.geometry.dispose === "function") obj.geometry.dispose();
         const mats = Array.isArray(obj.material) ? obj.material : (obj.material ? [obj.material] : []);
         for (let i = 0; i < mats.length; i++) {
@@ -711,12 +721,13 @@
     state.unitBox = new THREE.BoxGeometry(1, 1, 1);
     state.placeholders.load = SCENE.makePlaceholderTexture(THREE, state.theme, MSG.loading);
     state.placeholders.err = SCENE.makePlaceholderTexture(THREE, state.theme, MSG.loadErr);
-    state.layout = window.Gallery3DLayout.buildLayout(opts.items || []);
+    state.layout = window.Gallery3DLayout.buildLayout(opts.items || [], { groupBy: "month" });
     state.cam = { x: state.layout.start.x, z: state.layout.start.z, yaw: state.layout.start.yaw, pitch: 0 };
     state.budget = getBudget();
 
     SCENE.buildHall(state);
     SCENE.buildFrames(state);
+    if (window.Gallery3DSeason) window.Gallery3DSeason.build(state);
     bindEvents();
     state.open = true;
     history.pushState({ gallery3d: true }, "");
@@ -737,7 +748,11 @@
     return {
       open: true, frames: state.frames.length, loadedTextures: state.loadedIds.size,
       pending: state.pending.size, budget: state.budget,
-      position: { x: state.cam.x, z: state.cam.z, yaw: state.cam.yaw }
+      position: { x: state.cam.x, z: state.cam.z, yaw: state.cam.yaw },
+      season: {
+        rooms: state.season ? state.season.rooms.length : 0,
+        active: Boolean(window.Gallery3DSeason && window.Gallery3DSeason.isActive(state))
+      }
     };
   }
 

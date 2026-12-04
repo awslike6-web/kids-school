@@ -300,9 +300,12 @@ function open3DHall() {
     const theme = currentAuthorFilter === '민수' ? 'neon'
         : currentAuthorFilter === '민서' ? 'pastel'
         : (isDaughterView ? 'pastel' : 'neon');
+    const sortedItems = window.Gallery3DLayout && typeof window.Gallery3DLayout.sortByDateDesc === 'function'
+        ? window.Gallery3DLayout.sortByDateDesc(items)
+        : items.slice();
     const detailModal = document.getElementById('detailModal');
     window.Gallery3DHall.open({
-        items,
+        items: sortedItems,
         theme,
         heading: isSpecial ? '🏛️ 추억 3D 전시관' : '🏛️ 꿈나무 3D 전시관',
         isBlocked: () => !!detailModal && detailModal.style.display === 'flex',
