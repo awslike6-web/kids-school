@@ -1,7 +1,7 @@
 # 🏛️ 꿈나무 갤러리 3D 전시관 명세서
 
-> **문서 버전**: v1.0 (2026-11-16)
-> **상태**: 구현 완료 (2026-11-16). 설계·검증: Claude, 초안: 안티그래비티(Argon 명세·코드 검토, Hydrogen 코드)
+> **문서 버전**: v1.1 (2026-12-05) — §8 시즌 장식(12월 연말·크리스마스 방) 추가
+> **상태**: v1.0 구현 완료 (2026-11-16). §8 시즌 장식은 명세 확정(2026-12-05 네온·카본 설계 검토 20건 반영), 구현 대기(담당: 안티그래비티 앱). 설계·검증: Claude, 초안: 안티그래비티(Argon 명세·코드 검토, Hydrogen 코드)
 > **근거**: 노션 통합 개발 현황판 카드 「3D 전시장」, `docs/gallery_archive_spec.md`, 갤러리 OSMU 순서(틀린그림찾기 → 캐릭터 런너 → 3D 전시관).
 > **기기**: 안드로이드폰(세로 360×800 안팎), 태블릿, PC. 셋 다 같은 조작이 되어야 한다.
 
@@ -211,3 +211,110 @@ div#gallery3dOverlay.g3d.g3d--{theme}  (position fixed, inset 0, z-index 900)
   - 닫자마자 다시 열기, 닫은 뒤 캔버스 0개, 콘솔 오류 없음을 확인했다.
   - 앞으로 27m 걸어가면 사진을 26장 유지한다(예산 24 + 여유 4).
 - **확인 못 한 것**: 미리보기 창이 가려져 있어 애니메이션이 느리게 돌았다. 실제 안드로이드폰·태블릿에서 터치 끌기·바닥 누르기·뒤로가기 버튼은 사용자가 확인해야 한다.
+
+---
+
+## 8. 시즌 장식 — 달별 전시실과 12월 연말 방 (v1.1, 2026-12-05)
+
+### 8-0. 진행 방식 (안티그래비티 앱 작업자는 꼭 지킨다)
+- `AGENTS.md` 순서대로 `GEMINI.md`(특히 §8·§9), `kids/core/CORE_CATALOG.md`의 3D 전시관 절, 이 문서 §3·§4를 먼저 읽는다.
+- **먼저 계획(바꿀 함수와 줄 범위, 새 파일 구성, 시험 목록, 이 절과 다르게 하려는 점)만 보고하고 멈춘다.** 승인 메시지를 받으면 구현한다.
+- 브랜치 `antigravity/gallery-season`에서 작업하고 그 브랜치까지만 푸시한다. **`main`에 병합·푸시하지 않는다.**
+- 노션·`kids/data/*.js`·`kids-archive`를 건드리지 않는다. 등록 도구를 실행하지 않는다. 화면은 `python scripts/guarded_preview_server.py`로 본다.
+- 커밋 전: `node scripts/stamp_versions.mjs`(캐시 `?v=` 맞춤), `python -X utf8 scripts/ci_local.py` 통과, 바뀐 파일마다 `python -X utf8 G:/master-tower/scripts/verify_contracts.py --mode git-diff` → `[ALL PASS]`.
+- 커밋 끝 `Agent: antigravity (모델)` — 모델 이름은 관제탑 `scripts/agent_commit_rules.json` 목록과 글자까지 같게(예: `gemini-4-neon`, `gemini-4-hydrogen`).
+- **완료 보고 규칙**: 실행한 명령과 출력 마지막 10줄을 원문 그대로, 커밋 해시와 `git diff --stat main...HEAD`, 360×800 화면 사진 경로. 하지 않은 일은 "하지 않음"으로 쓴다. 코드에 없는 문구를 보고에 지어 쓰지 않는다.
+
+### 8-1. 목표
+1. 전시실을 **10점씩 끊는 대신 달별로** 묶는다(한 달에 10점이 넘으면 그 달 안에서 나눔). 간판은 「2026년 12월」.
+2. **사진 날짜가 12월인 방**만 연말·크리스마스 분위기로 꾸민다: 벽·바닥 색 바꾸기, 앵두전구 줄, 눈송이. 간판·위쪽 알약에 `🎄`.
+3. 오늘 날짜로 전시관 전체를 바꾸지 않는다. 2026년 12월 방은 내년에 봐도 크리스마스 방이다(12년 기록이라 되돌릴 일이 없게).
+4. 장식은 표 하나(`SEASON_DECOR`)로만 정한다. 지금은 12월 한 줄. 봄·생일 장식은 나중에 줄만 더한다(이번 범위 아님).
+
+### 8-2. 범위
+| 파일 | 할 일 |
+| :--- | :--- |
+| `kids/common_space/gallery-3d-season.js` (신규, 180~300줄) | `window.Gallery3DSeason` — 장식 표, 장식 짓기, 움직임 |
+| `kids/common_space/gallery-3d-layout.js` | `buildLayout(items, { groupBy: 'month' })` 추가. **옵션이 없을 때의 결과는 한 글자도 바뀌지 않는다**(기존 시험 그대로 통과) |
+| `kids/common_space/gallery-3d-scene.js` | 간판 글자를 `Gallery3DSeason.labelFor`로 (3~5줄) |
+| `kids/common_space/gallery-3d-hall.js` | `groupBy: 'month'` 넘기기, 장식 짓기·움직임 연결, `debugInfo().season` (합계 20줄 안쪽, 파일 800줄 미만 유지) |
+| `kids/common_space/gallery_controller.js` | `open3DHall()`이 넘기는 항목을 날짜 내림차순으로 정렬한 사본으로(목록 화면 순서는 그대로) |
+| `kids/common_space/gallery.html` | `gallery-3d-season.js`를 `gallery-3d-scene.js` 다음, `gallery-3d-hall.js` 앞에 상대 경로로 |
+| `tests/gallery-3d-season.test.mjs` (신규) | §8-7 |
+| `kids/core/CORE_CATALOG.md`, 이 문서 §8-8 | 결과 기록 |
+
+### 8-3. 달별 전시실 (`groupBy: 'month'`) — 계산 모듈
+- 달 열쇠: `item.date`가 `roomLabel`과 같은 **엄격한** `YYYY-MM-DD`(월 01~12, 일 01~31, 앞뒤 여분 글자 없음)일 때만 앞 7글자(`YYYY-MM`), 그 밖(`'2026-12'`, `'2026-13-01'`, `'2026-12-01T00:00'`, 빈 값 등)은 모두 `''`(날짜 없음, `monthNum: 0`).
+- 입력 순서대로 걸으며, **달 열쇠가 바뀌거나 지금 방이 `perRoom`(기본 10, 짝수 규칙 그대로)점이 차면** 새 방을 연다.
+- **새 방은 늘 새 줄에서 시작한다**: 앞 방이 왼쪽 자리에서 끝났으면 그 줄의 오른쪽 자리는 비워 둔다(두 방이 같은 z를 나눠 쓰지 않음).
+- 좌우: 전역 순번 `i`가 아니라 **방 안 순번 `j`**(0부터)로 정한다. `j % 2 === 0`이면 왼쪽, 아니면 오른쪽(`side`·`x`·`rotY` 모두). 그래서 모든 방의 첫 액자는 왼쪽이다.
+- z: 방 k(0부터)의 시작 줄 `rowBase` = 앞 방들의 `ceil(작품 수 / 2)` 합(첫 방 0). 방 안 j번째 작품의 줄 `row = rowBase + floor(j / 2)`. `z = −(START_GAP + row × SPACING + k × ROOM_GAP)`, `CONST.ROOM_GAP = 1.6`(간판·띠 자리). 예: 12월 3점(줄 0·1) 다음 11월 첫 액자는 row 2, k 1 → z = −(4 + 6.4 + 1.6) = −12. 인접 방의 끝 줄과 첫 줄 간격 = `SPACING + ROOM_GAP = 4.8`m.
+- `frames[i].index`는 전역 순번 그대로, `roomIndex`는 k.
+- `rooms[k]`에 더하는 칸(month 모드에서만): `month`(`'YYYY-MM'` 또는 `''`), `monthNum`(1~12, 날짜 없으면 0), `part`, `parts`. `part`·`parts`는 `monthNum`이 아니라 **같은 `month`('YYYY-MM') 값이 연속된 방 묶음** 단위로 1부터 센다(2025-12와 2026-12는 다른 묶음, 떨어져 나온 같은 달도 다른 묶음).
+- `label`: `roomLabel(그 방 날짜들)`, `parts > 1`이면 뒤에 `" · {part}"`(예: `2026년 12월 · 2`). **날짜 없는 방(`month === ''`)은 여러 방으로 나뉘어도 `label: ""`, `part: 1`, `parts: 1`**(엔진이 `전시실 N`으로 채움).
+- 경계: 방 k의 `zEnd`와 방 k+1의 `zStart`는 **같은 값**, 두 방의 마지막 줄 z와 첫 줄 z의 한가운데. 첫 방 `zStart = 0`, 마지막 방 `zEnd = 끝벽 z`. 끝벽·`bounds`·`start` 규칙은 §3-3 그대로(마지막 액자 z 기준).
+- `groupBy`가 없거나 `'month'`가 아니면 §3의 동작·출력 구조 그대로(**새 칸을 더하지 않는다**). 시즌 모듈은 `room.monthNum`이 없으면 장식 없음으로 본다.
+- 엔진은 늘 `buildLayout(items, { groupBy: 'month' })`로 부른다.
+- 정렬은 계산 모듈에 순수 함수 `sortByDateDesc(items)`로 둔다(시험 가능하게): 엄격한 `YYYY-MM-DD`가 아닌 항목은 모두 날짜 없음으로 맨 뒤, 유효 날짜끼리는 문자열 내림차순, 같은 날짜·날짜 없음끼리는 원래 순서(안정 정렬). **입력 배열을 바꾸지 않고 새 배열**을 돌려준다. 컨트롤러 `open3DHall()`이 이 결과를 넘기고, 목록 화면(`renderGallery`) 순서는 바꾸지 않는다. `Gallery3DLayout` 공개 목록에 `sortByDateDesc`를 더한다.
+
+### 8-4. 장식 표 — `Gallery3DSeason.SEASON_DECOR`
+```js
+SEASON_DECOR = Object.freeze({
+  12: Object.freeze({
+    key: 'xmas', emoji: '🎄',
+    tint: { neon:   { wall: '#3a1530', floor: '#16261c' },    // 와인색 벽 + 짙은 초록 바닥
+            pastel: { wall: '#fbe8e2', floor: '#efe1cf' } },  // 연한 산호빛 벽 + 따뜻한 베이지
+    garland: { colors: ['#ff4d5e', '#ffd34d', '#4dff8a', '#4dc3ff'], spacing: 0.35, y: 3.25,
+               sag: 0.12, swag: 1.6, radius: 0.045, twinkleSec: 0.6 },
+    snow: { count: 60, speed: 0.35, size: { neon: 0.07, pastel: 0.11 }, color: { neon: '#ffffff', pastel: '#6fa8ff' } }
+  })
+});
+```
+- 값은 그대로 쓰되, 화면에서 그림이 묻히면 색만 조정하고 보고에 적는다(구조는 바꾸지 않는다).
+- 테마 판정: `state.theme === Gallery3DScene.THEMES.pastel`이면 `pastel`, 아니면 `neon`.
+
+### 8-5. `Gallery3DSeason` 계약 (IIFE, 공개 객체 `Object.freeze`, 다른 전역 금지)
+| 이름 | 하는 일 |
+| :--- | :--- |
+| `SEASON_DECOR` | §8-4 |
+| `decorFor(room)` | `room.monthNum`에 맞는 장식 또는 `null`. 순수 함수 |
+| `labelFor(room, fallback)` | 장식이 있으면 `"{emoji} {label 또는 fallback}"`, 없으면 `label 또는 fallback`. 순수 함수 |
+| `snowPositions(count, box, seed)` | `box = {minX,maxX,minY,maxY,minZ,maxZ}` 안의 점 `count`개를 `[x,y,z,…]` 일반 배열로. 같은 seed면 같은 결과(시드 난수, `Math.random` 금지). 순수 함수 |
+| `build(state)` | 장식이 있는 방마다 장식을 `state.scene`에 더하고 `state.season = { rooms: [...], lastStep: 0, twinkleAt: 0, colorShift: 0 }`. 장식 방 수를 돌려줌. `state.THREE`, `state.layout`, `state.scene`, `state.theme`만 쓴다 |
+| `isActive(state)` | 카메라가 들어 있는 장식 방이 있고 동작 줄이기가 꺼져 있으면 true. z는 안쪽이 음수라 `zStart > zEnd`다: 조건은 `z <= (zStart === 0 ? 0 : zStart − 1) && z >= zEnd + 1`(방 길이가 2m 이하면 `z <= zStart && z >= zEnd`). 동작 줄이기 값은 `build`에서 `matchMedia('(prefers-reduced-motion: reduce)').matches`를 **한 번만** 읽어 `state.season.reducedMotion`에 둔다(매 프레임 `matchMedia` 금지) |
+| `step(state, nowMs)` | `isActive`가 아니면 false. `lastStep === 0`이면 `lastStep = twinkleAt = nowMs`로 시작. 직전 단계에서 33ms 미만이면 false. 아니면 `dt = min((nowMs − lastStep)/1000, 0.1)`로 **카메라가 들어 있는 장식 방 하나만** 눈을 `speed × dt` 내리고(`y < minY`면 상자 높이만큼 위로 감쌈) `geometry.attributes.position.needsUpdate = true`, `twinkleSec`마다 전구 색을 한 칸 돌리고 `instanceColor.needsUpdate = true`. true |
+
+장식 방 하나에 더하는 것(모두 `state.scene`에 직접 더해서 기존 `close()` 정리가 dispose하게 한다. 모듈 수준의 공유 자원 금지):
+1. **벽·바닥 색**: 양쪽 벽 앞 평면 2장(x = ±(HALL_WIDTH/2 − 0.01), 방의 z 구간 전체, 높이 HALL_HEIGHT, 안쪽을 봄)과 바닥 평면 1장(y = 0.002, `rotation.x = −π/2`). `MeshLambertMaterial(tint)`에 `polygonOffset: true, polygonOffsetFactor: −1, polygonOffsetUnits: −1`(폰 깊이 버퍼에서 기존 벽·바닥과 깜빡이지 않게). 기존 전시실 바닥 띠(y = 0.005)는 그대로 위에 보인다. 액자(x = ±3.95)보다 벽 쪽이라 액자를 가리지 않는다. 그림 평면은 원래 `MeshBasicMaterial`이라 벽이 어두워져도 그림 색은 그대로다.
+2. **앵두전구 줄**: 양쪽 벽마다 `InstancedMesh` 1개(`SphereGeometry(radius, 8, 6)` + `MeshBasicMaterial({ color: 0xffffff, fog: false })` — 조명·안개의 영향을 안 받아 스스로 빛나 보임). 방의 z 구간을 `spacing`마다 한 알, 중심 x = ±(HALL_WIDTH/2 − 0.01 − radius)(벽에 파묻히지 않게), 높이 = `y − sag × |sin(π × (방 zStart에서 잰 거리 / swag))|`(구간마다 아래로 늘어진 줄). 색은 `setColorAt`으로 `colors`를 차례로 넣고 `instanceColor.needsUpdate = true`. 행렬을 다 넣은 뒤 `computeBoundingSphere()`(안 하면 원점 기준 구로 잡혀 화면에서 사라질 수 있음).
+3. **눈송이**: `THREE.Points` 1개, `snowPositions(count, 방 상자, 방 index)`를 `Float32Array`로, `PointsMaterial({ size, sizeAttenuation: true, map: 32px 둥근 흐림 CanvasTexture, transparent: true, depthWrite: false, color })`(size·color는 테마별). 방 상자 = `{ minX: −3.5, maxX: 3.5, minY: 0.2, maxY: 3.8, minZ: room.zEnd, maxZ: room.zStart }`. 이 점 위치 배열은 방마다 따로 둔다(공유 금지).
+4. **금지**: `PointLight`·`SpotLight`·`RectAreaLight` 등 빛 추가, 그림자, 후처리(bloom 등), 방마다 다른 셰이더, `Math.random`(시드 난수만), `localStorage`·`fetch`·`innerHTML`·`speechSynthesis`.
+
+### 8-6. 엔진 연결 (hall.js, 합계 20줄 안쪽)
+- `createEmptyState`에 `season: null`.
+- `disposeSceneResources`의 순회에서 `obj.isInstancedMesh`이면 `obj.dispose()`도 부른다(인스턴스 버퍼). `Points`의 geometry·material·map은 지금 순회가 이미 dispose한다.
+- 열린 직후·탭 복귀·상세 창 막힘 해제·화면 크기 변경 뒤의 다시 그리기는 `renderer.render` 직접 호출이 아니라 `requestRender()`(→ `tick`)로 한다. 그래야 12월 방 안에 서 있으면 고리가 이어진다. 지금 코드가 이미 그렇다면 그대로 둔다.
+- 장면을 지을 때 `SCENE.buildFrames(state)` 다음에 `if (window.Gallery3DSeason) window.Gallery3DSeason.build(state);`.
+- `tick`: `const seasonOn = SEASON && SEASON.isActive(state); const seasonStep = seasonOn && SEASON.step(state, now);` 그리기는 지금 조건 **또는** `seasonStep`, 고리 계속은 지금 조건 **또는** `seasonOn`. 장식 방 밖에서 가만히 있으면 지금처럼 고리가 멈춰야 한다(배터리). 상세 창이 떠 있거나(`checkBlocked`) 탭이 가려지면 지금처럼 멈춘다.
+- 장식 방 안에서 멈춰 있을 때도 눈이 내리려면, 활공·걷기가 장식 방 안에서 끝났을 때 고리가 이어져야 한다(`seasonOn`이 고리를 이어 줌). 상세 창을 닫은 뒤에는 기존 막힘 해제 → `requestRender()`로 다시 돈다.
+- `updateRoomLabel`과 장면 간판은 `Gallery3DSeason.labelFor(room, '전시실 ' + (i + 1))`을 쓴다(모듈이 없으면 지금 방식).
+- `debugInfo()`에 `season: { rooms: 장식 방 수, active: isActive 결과 }`.
+
+### 8-7. 시험 (`tests/gallery-3d-season.test.mjs`, node `vm`, 네트워크·노션 없음)
+1. 시즌 모듈이 DOM 없이 로드되고 `Gallery3DSeason` 하나만 공개(장식 짓기 함수는 부르지 않음).
+2. 달별 묶기 — 표본: 12월 3점 → 11월 12점 → 날짜 없음 1점(입력 순서). 방 4개(12월·11월 · 1·11월 · 2·날짜 없음), `monthNum` 12/11/11/0, `part/parts`, 라벨 `2026년 11월 · 2`, 각 액자 `roomIndex`, 방 `firstIndex/lastIndex`, `bounds.minZ`.
+3. 서로 다른 방의 액자가 같은 z를 쓰지 않는다. 12월 방(3점)의 마지막 줄은 왼쪽만 있고, 다음 방 첫 액자는 `side === 'left'`, z = −12. 인접 방 끝 줄·첫 줄 간격 4.8.
+4. 방 경계가 이어진다(k의 `zEnd` = k+1의 `zStart` = 두 줄 z의 한가운데, 예: −9.6), 모든 액자가 자기 방 구간 안, 첫 `zStart = 0`, 마지막 `zEnd` = 끝벽.
+5. `groupBy` 없이 부르면 출력이 기존과 같다(새 칸 없음). 기존 `tests/gallery-3d-hall.test.mjs`는 고치지 않고 그대로 통과.
+5-1. 경계 입력: `items = []`, 다른 해 같은 달(2026-12·2025-12 → 다른 방, 둘 다 `parts: 1`), 날짜 없음 11점(방 2개, 둘 다 `label: ""`·`part: 1`), `perRoom: 3`(4로 올림), 비정규 날짜(`'2026-13-01'` 등 → 날짜 없음).
+5-2. `sortByDateDesc`: 내림차순, 안정 정렬, 비정규·빈 날짜 맨 뒤, 원본 배열 불변.
+6. `decorFor`(12월 방 → 장식, 11월·0 → null), `labelFor`(🎄 붙음/안 붙음/fallback).
+7. `snowPositions`: 개수 × 3, 모두 상자 안, 같은 seed 같은 결과, 다른 seed 다른 결과.
+8. 정적 검사(주석 뺀 소스): 시즌 모듈에 `PointLight`·`SpotLight`·`castShadow`·`Math.random`·`localStorage`·`innerHTML`·`speechSynthesis` 없음, `InstancedMesh`·`Points` 있음. 엔진에 `Gallery3DSeason`·`groupBy` 있음. `gallery-3d-layout.js`·`gallery-3d-scene.js`·`gallery-3d-season.js`·`gallery-3d-hall.js` 4개 모두 800줄 미만.
+9. `gallery.html` 순서: layout < scene < season < hall < `gallery_controller.js`, 상대 경로.
+
+### 8-8. 화면 확인과 결과 (구현 후 채움)
+- 실제 12월 작품이 아직 없으면, 미리보기 콘솔에서 지금 작품 몇 점의 사본에 `date: '2026-12-0X'`를 넣어 `Gallery3DHall.open({ items, theme, ... })`로 연다(코드에 시험용 분기를 넣지 않는다).
+- 확인할 것(360×800과 PC, neon·pastel): 12월 방의 벽·바닥 색, 전구 줄, 눈, 간판 `🎄 2026년 12월`, 11월 방은 원래 모습, 그림 색이 칙칙해지지 않음, 장식 방 밖에서 가만히 있으면 `requestAnimationFrame`이 멈춤, 닫은 뒤 캔버스 0개·콘솔 오류 없음.
+- 사진: 360×800 12월 방(neon 1장, pastel 1장).
+
