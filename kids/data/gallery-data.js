@@ -29,6 +29,32 @@ const DEFAULT_GALLERY_DATA = [
     "videoBtnText": "🎄 눈 내리는 크리스마스 AI 영상 감상하기 ✨"
   },
   {
+    "id": "art_minseo_20261201_heart_island",
+    "author": "민서",
+    "authorKey": "daughter",
+    "title": "❤️ 황금 방울이 반짝이는 민서의 하트섬 (실물 & AI 영상)",
+    "category": "만들기/공예",
+    "categoryIcon": "✂️",
+    "date": "2026-12-01",
+    "grade": "1학년",
+    "imageUrl": "https://raw.githubusercontent.com/awslike6-web/kids-archive/main/assets/media/minseo/2026_elem_1/minseo_20261201_heart_island.jpg",
+    "galleryImages": [
+      "https://raw.githubusercontent.com/awslike6-web/kids-archive/main/assets/media/minseo/2026_elem_1/minseo_20261201_heart_island.jpg"
+    ],
+    "hasCutout": false,
+    "artistNote": "분홍색 점토로 만든 폭신한 섬 위에 빨간 하트를 올리고, 반짝이는 황금 방울들을 듬뿍 꾸며 완성한 민서의 하트섬 작품입니다! 하트에서 황금빛이 퍼지고 방울들이 딸랑딸랑 춤추는 AI 영상도 함께 감상해 보세요. ❤️🔔✨",
+    "likes": 0,
+    "stickers": {
+      "heart": 0,
+      "thumb": 0,
+      "star": 0,
+      "trophy": 0
+    },
+    "comments": [],
+    "videoUrl": "https://raw.githubusercontent.com/awslike6-web/kids-archive/main/assets/media/minseo/2026_elem_1/minseo_20261201_heart_island_video.mp4",
+    "videoBtnText": "✨ 하트섬 마법 AI 영상 감상하기 🎬"
+  },
+  {
     "id": "art_minseo_20261118_lego_owl",
     "author": "민서",
     "authorKey": "daughter",
