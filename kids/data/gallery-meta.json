@@ -349,5 +349,15 @@
     "grade": "1학년",
     "videoUrl": "https://raw.githubusercontent.com/awslike6-web/kids-archive/main/assets/media/minseo/2026_elem_1/minseo_20261201_heart_island_video.mp4",
     "videoBtnText": "✨ 하트섬 마법 AI 영상 감상하기 🎬"
+  },
+  "art_minsu_20261201_monster_musicbox": {
+    "title": "🎵 빙글빙글 도는 민수의 몬스터 오르골 (실물 & AI 영상)",
+    "category": "만들기/공예",
+    "categoryIcon": "✂️",
+    "date": "2026-12-01",
+    "artistNote": "하얀 도자기 오르골 위에 개구쟁이 검은 몬스터가 보드를 타고 빙글빙글 돌아가는 민수의 멋진 도자기 공예 오르골 작품입니다! 오르골 멜로디에 맞춰 몬스터가 살아 움직이며 활짝 웃는 AI 영상도 함께 감상해 보세요. 🎵👾✨",
+    "grade": "5학년",
+    "videoUrl": "https://raw.githubusercontent.com/awslike6-web/kids-archive/main/assets/media/minsu/2026_elem_5/minsu_20261201_monster_musicbox_video.mp4",
+    "videoBtnText": "🎵 몬스터 오르골 AI 영상 감상하기 🎬"
   }
 }
