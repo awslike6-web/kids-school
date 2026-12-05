@@ -29,6 +29,32 @@ const DEFAULT_GALLERY_DATA = [
     "videoBtnText": "🎄 눈 내리는 크리스마스 AI 영상 감상하기 ✨"
   },
   {
+    "id": "art_minseo_20261202_yellow_star_tree",
+    "author": "민서",
+    "authorKey": "daughter",
+    "title": "⭐ 민서의 노란별 크리스마스 트리 (실물 & AI 변신 영상)",
+    "category": "만들기/공예",
+    "categoryIcon": "✂️",
+    "date": "2026-12-02",
+    "grade": "1학년",
+    "imageUrl": "https://raw.githubusercontent.com/awslike6-web/kids-archive/main/assets/media/minseo/2026_elem_1/minseo_20261202_yellow_star_tree.jpg",
+    "galleryImages": [
+      "https://raw.githubusercontent.com/awslike6-web/kids-archive/main/assets/media/minseo/2026_elem_1/minseo_20261202_yellow_star_tree.jpg"
+    ],
+    "hasCutout": false,
+    "artistNote": "초록색 트리 꼭대기에 노란 별을 예쁘게 만들어 올리고 눈사람과 황금 방울로 꾸민 민서의 크리스마스 트리 작품입니다! 눈 내리는 숲속의 반짝이는 진짜 대형 트리로 마법처럼 변신하는 AI 영상도 함께 감상해 보세요. ⭐🎄❄️✨",
+    "likes": 0,
+    "stickers": {
+      "heart": 0,
+      "thumb": 0,
+      "star": 0,
+      "trophy": 0
+    },
+    "comments": [],
+    "videoUrl": "https://raw.githubusercontent.com/awslike6-web/kids-archive/main/assets/media/minseo/2026_elem_1/minseo_20261202_yellow_star_tree_video.mp4",
+    "videoBtnText": "⭐ 크리스마스 트리 마법 변신 영상 보기 🎄"
+  },
+  {
     "id": "art_minseo_20261201_heart_island",
     "author": "민서",
     "authorKey": "daughter",
