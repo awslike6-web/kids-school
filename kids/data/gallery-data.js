@@ -3,6 +3,32 @@
 
 const DEFAULT_GALLERY_DATA = [
   {
+    "id": "art_together_20261205_christmas_tree",
+    "author": "공동",
+    "authorKey": "together",
+    "title": "🎄 창가에 반짝이는 우리 집 크리스마스 트리 장식 (실물 & AI 영상)",
+    "category": "만들기/공예",
+    "categoryIcon": "✂️",
+    "date": "2026-12-05",
+    "grade": "민수 & 민서 합작",
+    "imageUrl": "https://raw.githubusercontent.com/awslike6-web/kids-archive/main/assets/media/together/2026_elem/together_20261205_christmas_tree.jpg",
+    "galleryImages": [
+      "https://raw.githubusercontent.com/awslike6-web/kids-archive/main/assets/media/together/2026_elem/together_20261205_christmas_tree.jpg"
+    ],
+    "hasCutout": false,
+    "artistNote": "어제 민수와 민서가 학교에서 받아온 나뭇가지·솔방울·눈꽃·전구 크리스마스 장식을 창가에 예쁘게 걸어 완성했어요! 따뜻한 불빛과 창밖으로 눈이 내리는 크리스마스 분위기 AI 영상도 함께 담았습니다. 🎄❄️✨",
+    "likes": 0,
+    "stickers": {
+      "heart": 0,
+      "thumb": 0,
+      "star": 0,
+      "trophy": 0
+    },
+    "comments": [],
+    "videoUrl": "https://raw.githubusercontent.com/awslike6-web/kids-archive/main/assets/media/together/2026_elem/together_20261205_christmas_tree_video.mp4",
+    "videoBtnText": "🎄 눈 내리는 크리스마스 AI 영상 감상하기 ✨"
+  },
+  {
     "id": "art_minseo_20261118_lego_owl",
     "author": "민서",
     "authorKey": "daughter",
