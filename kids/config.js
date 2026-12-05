@@ -231,6 +231,8 @@ function loadCoreScripts(localBasePath, scripts, onComplete) {
     function flushPendingQueues() {
         try { window.StudyActivity?.flush?.(); } catch {}
         try { window.MinminRewardGrant?.flushQueue?.(); } catch {}
+        try { window.StudyLogStore?.flushQueue?.(); } catch {}
+        try { window.LearningLog?.flush?.(); } catch {}
     }
     function setKey(val, options) {
         const trimmed = String(val || '').trim();

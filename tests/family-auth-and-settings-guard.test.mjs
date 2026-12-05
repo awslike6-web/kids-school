@@ -167,6 +167,15 @@ test('kids/config.js FamilyAuth: X-Family-Key 자동 부착 범위 및 설정창
   assert.equal(calls[3].key, null);
   assert.equal(calls[4].key, null);
   assert.equal(calls[5].key, null);
+
+  // 키 저장 시 4대 오프라인 대기열(StudyActivity · MinminRewardGrant · StudyLogStore · LearningLog) 모두 즉시 플러시
+  const flushed = [];
+  fakeWindow.StudyActivity = { flush: () => flushed.push('StudyActivity') };
+  fakeWindow.MinminRewardGrant = { flushQueue: () => flushed.push('MinminRewardGrant') };
+  fakeWindow.StudyLogStore = { flushQueue: () => flushed.push('StudyLogStore') };
+  fakeWindow.LearningLog = { flush: () => flushed.push('LearningLog') };
+  fakeWindow.FamilyAuth.setKey('fam-secret-02');
+  assert.deepEqual(flushed, ['StudyActivity', 'MinminRewardGrant', 'StudyLogStore', 'LearningLog']);
 });
 
 test('kids/core/reward-grant.js: config.js 없이도 localStorage 키로 X-Family-Key 전송', async () => {
