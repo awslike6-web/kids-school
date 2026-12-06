@@ -336,3 +336,44 @@ function renderRadarChart(canvasId, label, scores, isPink, customLabels) {
   });
 }
 
+
+const STUDY_SUBJECT_EMOJI = { 국어: "📖", 수학: "🧮", 영어: "🔤", 사회: "🏛️", 과학: "🧪", 하루: "🌱" };
+
+function renderTodayStudyUI(prefix, summary) {
+  const totalEl = document.getElementById(prefix + "-today-study-total");
+  const chipsEl = document.getElementById(prefix + "-today-study-chips");
+  const bonusEl = document.getElementById(prefix + "-today-study-bonus");
+  if (!totalEl || !chipsEl) return;
+  if (!summary || !Array.isArray(summary.bySubject)) {
+    totalEl.textContent = "기록 없음";
+    chipsEl.innerHTML = "";
+    if (bonusEl) { bonusEl.textContent = ""; bonusEl.style.display = "none"; }
+    return;
+  }
+  const ansText = summary.totalAnswers > 0 ? ` · 정답 ${summary.totalAnswers}문제` : "";
+  totalEl.textContent = `총 ${summary.totalMinutes}분${ansText}`;
+  chipsEl.innerHTML = summary.bySubject.map(item => {
+    const emoji = STUDY_SUBJECT_EMOJI[item.subject] || "📘";
+    const active = item.minutes > 0 || item.answers > 0 || item.qualified;
+    const cls = ["today-study-chip", active ? "is-active" : "", item.qualified ? "is-qualified" : ""].filter(Boolean).join(" ");
+    const minLabel = item.minutes > 0 ? `${item.minutes}분` : (item.answers > 0 ? `${item.answers}문제` : "0분");
+    const check = item.qualified ? " ✓" : "";
+    return `<div class="${cls}"><span class="chip-subj">${emoji} ${item.subject}${check}</span><span class="chip-min">${minLabel}</span></div>`;
+  }).join("");
+  if (bonusEl) {
+    bonusEl.style.display = "";
+    const qCnt = (summary.qualifiedSubjects || []).length;
+    if (summary.diversityBonusMinutes > 0 && summary.nextTier) {
+      bonusEl.className = "today-study-bonus";
+      bonusEl.textContent = `🌈 ${qCnt}과목 골고루 보너스 +${summary.diversityBonusMinutes}분 달성! (${summary.nextTier.remaining}과목 더 하면 +${summary.nextTier.minutes}분)`;
+    } else if (summary.diversityBonusMinutes > 0) {
+      bonusEl.className = "today-study-bonus";
+      bonusEl.textContent = `🏆 ${qCnt}과목 골고루 보너스 최고 단계(+${summary.diversityBonusMinutes}분) 달성!`;
+    } else if (summary.nextTier) {
+      bonusEl.className = "today-study-bonus is-idle";
+      bonusEl.textContent = `🎯 오늘 ${summary.nextTier.subjects}과목 이상 공부(과목당 3분↑ 또는 문제 풀이)하면 보너스 +${summary.nextTier.minutes}분!`;
+    } else {
+      bonusEl.style.display = "none";
+    }
+  }
+}

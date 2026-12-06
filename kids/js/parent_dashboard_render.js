@@ -1,8 +1,9 @@
 // kids/js/parent_dashboard_render.js - parent_dashboard.js 분리 2/2: 데이터 로드·위젯·이벤트 등록 (순서대로 로드)
 // 능력치 그래프·숙련도·연속일·완공률·신호등: 지난 계산값을 저장해 두고 화면을 열자마자 먼저 그린다.
 // 노션 전체 읽기(어휘 2,300여 개·일지 31일치)는 몇 초 걸리므로, 새 값이 오면 그때 바꿔 그린다 (2026-12-02)
-const LEARNING_STATS_CACHE_KEY = "PD_LEARNING_STATS_V1";
+const LEARNING_STATS_CACHE_KEY = "PD_LEARNING_STATS_V2";
 const learningStatsShown = new Set(); // 화면에 값이 있는 아이. 창 복귀로 다시 읽을 때는 보이는 값을 두고 새 값만 바꿔 그린다
+
 function renderLearningStats(name, s, note) {
   const prefix = name === "민수" ? "ms" : "ds";
   const isMinseo = name === "민서";
@@ -12,6 +13,7 @@ function renderLearningStats(name, s, note) {
   set("-streak-fill", el => { el.style.width = Math.min(Math.round((s.streak / 7) * 100), 100) + "%"; });
   set("-completion-num", el => { el.textContent = s.completion + "%"; });
   set("-completion-fill", el => { el.style.width = s.completion + "%"; });
+  renderTodayStudyUI(prefix, s.todayStudy);
   renderTrafficUI(prefix + "-traffic-list", s.traffic);
   // 레벨 축은 자기 최고 과목 = 100, 어휘 숙련도는 그래프 아래 줄에 따로 표시
   renderRadarChart(prefix + "-radar-chart", isMinseo ? "민서 맞춤 성장 밸런스" : "민수 과목 밸런스", s.radar.scores, isMinseo, s.radar.labels);
@@ -213,11 +215,12 @@ async function loadDashboardDataOnce() {
             ticketEl.classList.remove("loading-shimmer");
           }
 
-          // 2~5. 연속 학습일·완공률·망각곡선 신호등·레이더(민수 5대 교과 / 민서 5각 밸런스)·어휘 숙련도
+          // 2~5. 연속 학습일·완공률·오늘 공부시간·망각곡선 신호등·레이더·어휘 숙련도
           const stats = {
             streak: calcStreak(studyLogs, name),
             completion: LearningStats.calcCompletion(vocaList, name),
-            traffic: LearningStats.buildTrafficLights(vocaList, name),
+            todayStudy: LearningStats.calcDailyStudySummary(studyLogs, name),
+            traffic: LearningStats.buildTrafficLights(vocaList, name, Date.now(), { settingProp: props["학습설정"] }),
             radar: buildRadarForChild(props, studyLogs, name),
             mastery: LearningStats.formatMasteryText(LearningStats.masterySummary(vocaList, name)),
           };

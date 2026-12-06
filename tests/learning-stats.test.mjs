@@ -174,3 +174,75 @@ test('loadVoca: 생성일 구간 3개를 동시에 묻는다', async () => {
   assert.equal(filters[1].and[0].created_time.on_or_after, filters[0].created_time.before);
   assert.equal(filters[2].created_time.on_or_after, filters[1].and[1].created_time.before);
 });
+
+
+test('buildTrafficLights: 미학습 옛 단원(1구간)·빈 학생은 제외하고 3·3·3 단원 단위로 묶는다', () => {
+  const pageWithUnit = (word, unit, subjects, students, mastery, achieved = false, edited = '2026-11-27T10:00:00.000Z') => ({
+    last_edited_time: edited,
+    properties: {
+      단어: { type: 'title', title: [{ plain_text: word }] },
+      단원: text(unit),
+      과목: multi(subjects),
+      학생: multi(students),
+      숙련도: text(mastery),
+      달성: { type: 'checkbox', checkbox: achieved },
+    },
+  });
+  const list = [
+    pageWithUnit('Nice to meet you.', '1구간', ['영어'], [], '', false, '2026-07-13T00:00:00.000Z'),
+    pageWithUnit('old untouched', '1구간', ['영어'], ['민수'], '', false, '2026-07-13T00:00:00.000Z'),
+    pageWithUnit('rusty1', 'L9', ['영어'], ['민수'], '9|2026-10-20|2026-10-28', true, '2026-10-28T00:00:00.000Z'),
+    pageWithUnit('silver1', 'L11', ['영어'], ['민수'], '6|2026-11-27|2026-11-27', false, '2026-11-27T00:00:00.000Z'),
+    pageWithUnit('sci1', '3. 열과 우리 생활', ['과학'], ['민수'], '3||2026-11-10', false, '2026-11-10T00:00:00.000Z'),
+    pageWithUnit('kor1', '1. 작품에 대한 의견을 나누어요', ['국어'], ['민수'], '3||2026-12-02', false, '2026-12-02T00:00:00.000Z'),
+    pageWithUnit('minseoEng', 'L2', ['영어'], ['민서'], '6|2026-11-30|2026-11-30', false, '2026-11-30T00:00:00.000Z'),
+  ].map(p => LS.parseVocaPage(p));
+  const settingProp = text(JSON.stringify({ questSettings: { minsu: { english: 'L11', science: ['3. 열과 우리 생활'] } } }));
+  const ms = LS.buildTrafficLights(list, '민수', NOW, { settingProp });
+  assert.ok(ms.every(t => !t.subject.includes('1구간')), '옛 미학습 1구간은 제외');
+  assert.equal(ms[0].subject, '과학 [3. 열과 우리 생활]');
+  assert.equal(ms[0].status, 'red');
+  assert.equal(ms[1].subject, '영어 [L9]');
+  assert.equal(ms[1].status, 'red');
+  assert.ok(ms[1].days.includes('녹슨 왕관'));
+  assert.ok(ms.some(t => t.subject === '영어 [L11]' && t.status === 'yellow' && t.days.includes('은메달')));
+  assert.ok(ms.some(t => t.subject === '국어 [1. 작품에 대한 의견을 나누어요]' && t.status === 'green'));
+  const ds = LS.buildTrafficLights(list, '민서', NOW);
+  assert.equal(ds[0].subject, '영어 [L2]');
+  assert.equal(ds[0].status, 'yellow');
+});
+
+test('calcDailyStudySummary: 오늘 활동측정 합집합 분·과목별 분·골고루 보너스를 계산한다', () => {
+  const base = Date.parse('2026-12-02T10:00:00+09:00');
+  const actLog = (child, subject, ranges, answers = []) => ({
+    properties: {
+      학생: sel(child),
+      과목: text(subject),
+      입장: { type: 'date', date: { start: new Date(base).toISOString() } },
+      퇴장: { type: 'date', date: { start: new Date(base + 30 * 60000).toISOString() } },
+      활동측정: text(JSON.stringify({
+        v: 3, id: '11111111-1111-4111-8111-111111111111', kind: 'quiz',
+        ranges, answers,
+      })),
+    },
+  });
+  const logs = [
+    actLog('민수', '국어', [[base, base + 120000], [base + 120000, base + 240000]]),
+    actLog('민수', '국어', [[base + 60000, base + 180000]]),
+    actLog('민수', '영어', [[base + 300000, base + 360000]], [
+      { id: 'q1', at: base + 310000 }, { id: 'q2', at: base + 320000 },
+    ]),
+    actLog('민수', '과학', [[base + 400000, base + 520000], [base + 520000, base + 580000]]),
+  ];
+  const s = LS.calcDailyStudySummary(logs, '민수', NOW);
+  assert.equal(s.totalMinutes, 8);
+  assert.equal(s.totalAnswers, 2);
+  assert.deepEqual(s.qualifiedSubjects, ['국어', '영어', '과학']);
+  assert.equal(s.diversityBonusMinutes, 20);
+  assert.deepEqual(s.nextTier, { subjects: 4, minutes: 30, remaining: 1 });
+  const kor = s.bySubject.find(x => x.subject === '국어');
+  const soc = s.bySubject.find(x => x.subject === '사회');
+  assert.equal(kor.minutes, 4);
+  assert.equal(soc.minutes, 0);
+  assert.equal(soc.qualified, false);
+});

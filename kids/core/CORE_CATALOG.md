@@ -43,7 +43,7 @@
 | `kids/core/study-log-store.js` | `window.StudyLogStore` (`upsertStudyLog`, `refreshStreak`, `renderStreakBadge`) | `STUDY_LOG_DB` 당일 Upsert 단일 원천·연속 학습 스트릭 배지 | `docs/core_catalog_archive.md` |
 | `kids/core/learning-log.js` | `window.LearningLog` (`attempt`, `question`, `itemTracker`, `flush`) | 문항 단위 정오답·힌트 기록 (`STUDY_LOG_DB` `문항기록` JSON v1) | `docs/learning_record_spec.md` |
 | `kids/core/study-activity.js` | `window.StudyActivity` (`flush`, `recordCorrect`, `recordLessonComplete`) | 가디언 연동 실제 활동시간·정답 계측기 (`kids-screen-guardian`과 동일 사본 유지) | `docs/core_catalog_archive.md` |
-| `kids/core/learning-stats.js` | `window.LearningStats` (`buildRadar`, `calcStreak`, `masterySummary`) | 부모 대시보드·관제탑 공용 능력치 레이더·스트릭·숙련도 계산 단일 원천 | `docs/parent_dashboard_split_spec.md` |
+| `kids/core/learning-stats.js` | `window.LearningStats` (`buildRadar`, `calcStreak`, `calcDailyStudySummary`, `buildTrafficLights`, `masterySummary`) | 부모 대시보드·관제탑 공용 능력치 레이더·오늘 공부시간(과목별)·3·3·3 단원 망각곡선·스트릭·숙련도 계산 단일 원천 | `docs/parent_dashboard_split_spec.md` |
 | `kids/core/mission-reward-engine.js` | `claimMissionRewardOnce`, `openMissionRewardModal`, `grantVocaDwellReward` | 일일 1회 미션 보상 지급·축하 모달 렌더러 | `docs/core_catalog_archive.md` |
 
 ## 4. 🏛️ 과목방 허브·퀴즈·독해·동화·루틴 UI

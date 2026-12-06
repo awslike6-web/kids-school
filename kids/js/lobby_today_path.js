@@ -162,6 +162,14 @@
       .tp-head h2{font-size:1.1rem;font-weight:800;margin:0}
       .tp-count{margin-left:auto;font-size:.8rem;font-weight:800;padding:2px 10px;border-radius:999px}
       .tp-all{font-size:.8rem;font-weight:800}
+      .tp-subjs{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:10px;font-size:.74rem;font-weight:700}
+      .tp-chip{padding:3px 8px;border-radius:999px;border:1px solid transparent;opacity:.62}
+      .tp-chip.is-lit{opacity:1;font-weight:800}
+      .tp-hint{margin-left:auto;font-size:.72rem;opacity:.9}
+      .tp-minsu .tp-chip{background:rgba(30,41,59,.7);border-color:rgba(148,163,184,.25);color:#cbd5e1}
+      .tp-minsu .tp-chip.is-lit{background:rgba(34,211,238,.2);border-color:#22d3ee;color:#67e8f9}
+      .tp-minseo .tp-chip{background:#fff;border-color:#fbcfe8;color:#9ca3af}
+      .tp-minseo .tp-chip.is-lit{background:#dcfce7;border-color:#4ade80;color:#15803d}
       .tp-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
       @media (min-width:560px){.tp-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
       .tp-stop{position:relative;display:flex;flex-direction:column;gap:2px;min-height:96px;padding:10px 10px 8px;border-radius:16px;text-decoration:none;overflow:hidden;transition:transform .15s}
@@ -190,6 +198,32 @@
     document.head.appendChild(style);
   }
 
+  function renderSubjectLights(child, route, ledger, done, today) {
+    const TP = window.TodayPath;
+    const keys = eligibleOf(child);
+    if (!keys.length) return '';
+    const lit = new Set();
+    // 1. 오늘의 길 장부에 기록된 과목 (레슨·퀴즈·동화·독해 완료)
+    for (const kind of ['lesson', 'quiz', 'story', 'reading']) {
+      for (const s of (ledger && Array.isArray(ledger[kind]) ? ledger[kind] : [])) lit.add(s);
+    }
+    if (haruDone(child, today)) lit.add('haru');
+    // 2. 완료 표시된 정거장의 과목
+    (route.stops || []).forEach((stop, i) => { if (done[i] && stop.subject) lit.add(stop.subject); });
+    const count = keys.filter(k => lit.has(k)).length;
+    const tiers = child.isMinseo ? [{ n: 3, m: 20 }, { n: 2, m: 10 }] : [{ n: 4, m: 30 }, { n: 3, m: 20 }, { n: 2, m: 10 }];
+    const cur = tiers.find(t => count >= t.n);
+    const next = tiers.slice().reverse().find(t => t.n > count);
+    const hint = cur && next ? `🌈 보너스 +${cur.m}분! (${next.n - count}과목 더→+${next.m}분)`
+      : cur ? `🏆 골고루 최고 보너스 +${cur.m}분!`
+      : next ? `🎯 ${next.n}과목 골고루 하면 +${next.m}분!` : '';
+    const chips = keys.map(k => {
+      const on = lit.has(k);
+      return `<span class="tp-chip${on ? ' is-lit' : ''}">${SUBJECT_EMOJI[k] || '⭐'} ${esc(TP.SUBJECTS[k] || k)}${on ? '✓' : ''}</span>`;
+    }).join('');
+    return `<div class="tp-subjs" aria-label="오늘의 과목 불빛">${chips}${hint ? `<span class="tp-hint">${esc(hint)}</span>` : ''}</div>`;
+  }
+
   function render(container, route, child, today) {
     const TP = window.TodayPath;
     ensureStyle();
@@ -198,6 +232,7 @@
     const count = done.filter(Boolean).length;
     const next = done.findIndex(d => !d);
     const theme = child.isMinseo ? 'tp-minseo' : 'tp-minsu';
+    const lightsHtml = renderSubjectLights(child, route, ledger, done, today);
     const stops = route.stops.map((stop, i) => {
       const subjectName = TP.SUBJECTS[stop.subject] || '';
       const cls = ['tp-stop', done[i] ? 'is-done' : '', i === next ? 'is-next' : ''].filter(Boolean).join(' ');
@@ -211,6 +246,7 @@
     }).join('');
     container.innerHTML = `<section class="tp-card ${theme}" aria-label="오늘의 길" data-date="${esc(route.date)}">
         <div class="tp-head"><h2>🛤️ 오늘의 길</h2>${count === 4 ? `<span class="tp-all">🎉 오늘의 길 완주! +${BONUS}</span>` : ''}<span class="tp-count">${count}/4</span></div>
+        ${lightsHtml}
         <div class="tp-grid">${stops}</div>
       </section>`;
     container.hidden = false;

@@ -21,12 +21,25 @@
     민수: ['국어', '수학', '사회', '과학', '영어'],
     민서: ['국어', '수학', '영어'],
   };
+  // 오늘 공부시간 · 과목 다양성 기준 과목
+  const STUDY_SUBJECTS = {
+    민수: ['국어', '수학', '영어', '사회', '과학'],
+    민서: ['국어', '수학', '영어', '하루'],
+  };
+  // 과목 골고루 보너스 구간 (가디언 DIVERSITY_BONUS와 동일)
+  const DIVERSITY_TIERS = {
+    민수: [{ subjects: 4, minutes: 30 }, { subjects: 3, minutes: 20 }, { subjects: 2, minutes: 10 }],
+    민서: [{ subjects: 3, minutes: 20 }, { subjects: 2, minutes: 10 }],
+  };
   // VOCA_DB '과목' 값 → 능력치 과목 (정확히 같은 이름만 묶는다. 부분 일치 금지)
   const SUBJECT_ALIAS = { 받아쓰기: '국어', 센터: '국어' };
+  const STUDY_SUBJECT_MAP = { 국어: '국어', 받아쓰기: '국어', 센터: '국어', 수학: '수학', 영어: '영어', 사회: '사회', 과학: '과학', 하루: '하루', '데일리 루틴': '하루' };
   // STUDY_LOG_DB '과목' 값 중 하루 루틴 기록
   const HARU_SUBJECTS = ['하루', '데일리 루틴'];
-  // quest-mastery.js의 GOLD와 같아야 한다 (tests/learning-stats.test.mjs가 대조)
+  // quest-mastery.js의 SILVER·GOLD·RUSTY_DAYS와 같아야 한다 (tests/learning-stats.test.mjs가 대조)
+  const SILVER = 6;
   const MASTERY_MAX = 9;
+  const RUSTY_DAYS = 2;
   const PIGGY_SLOTS = 20;
   const LOG_DAYS = 31;
 
@@ -70,30 +83,42 @@
   }
 
   // ---------- 어휘 ----------
+  function parseMastery(text, achieved) {
+    const parts = String(text || '').split('|');
+    const raw = parseInt(parts[0], 10);
+    let c = isNaN(raw) ? 0 : Math.max(0, Math.min(MASTERY_MAX, raw));
+    if (achieved && c < MASTERY_MAX) c = MASTERY_MAX;
+    return { c, s: (parts[1] || '').trim(), r: (parts[2] || '').trim() };
+  }
   function masteryCount(text, achieved) {
-    if (achieved) return MASTERY_MAX;
-    const c = parseInt(String(text || '').split('|')[0], 10);
-    return isNaN(c) ? 0 : Math.max(0, Math.min(MASTERY_MAX, c));
+    return parseMastery(text, achieved).c;
+  }
+  function firstUnitSegment(unit) {
+    return String(unit || '').split('|').map(s => s.trim()).filter(Boolean)[0] || '';
   }
   function parseVocaPage(page) {
     const p = page.properties || {};
     const subjects = names(p['과목']);
     const masteryText = plain(p['숙련도']).trim();
     const achieved = p['달성']?.checkbox || false;
+    const masteryDetail = parseMastery(masteryText, achieved);
     return {
       word: plain(p['단어']) || plain(p['이름']) || '어휘',
       unit: plain(p['단원']) || p['단원']?.select?.name || '',
       subjects,
       axisSubjects: [...new Set(subjects.map(s => SUBJECT_ALIAS[s] || s))],
       targets: names(p['학생']),
+      grades: names(p['학년']),
       achieved,
-      mastery: masteryCount(masteryText, achieved),
+      mastery: masteryDetail.c,
+      masteryDetail,
       touched: achieved || masteryText !== '',
       examScope: p['시험범위']?.checkbox || false,
       lastEdited: page.last_edited_time,
     };
   }
-  function forChild(v, childName) { return v.targets.length === 0 || v.targets.includes(childName); }
+  // 빈 학생([])은 미배정·보관으로 간주해 아이에게 노출하지 않는다 ('공통'만 공용)
+  function forChild(v, childName) { return v.targets.includes(childName) || v.targets.includes('공통'); }
 
   // 과목별 숙련도: 연습한(숙련도 기록이 있는) 낱말의 단계 평균 %. 연습한 낱말이 없으면 percent=null
   function masterySummary(vocaList, childName) {
@@ -109,19 +134,33 @@
     return summary.map(s => (s.percent === null ? `${s.subject} 없음` : `${s.subject} ${s.percent}%(${s.touched}개)`)).join(' · ');
   }
 
-  // ---------- 저금통 ----------
-  function extractPiggyCoins(settingProp, childKey = 'minseo') {
+  // ---------- 학습설정 파싱 (저금통·현재 진도 단원) ----------
+  function parseSettingJson(settingProp) {
     try {
       const raw = settingProp?.rich_text || settingProp;
       let jsonText = '';
       if (typeof raw === 'string') jsonText = raw;
       else if (Array.isArray(raw)) jsonText = raw.map(t => t.plain_text || t.text?.content || '').join('');
-      if (!jsonText.trim()) return null;
-      const bank = JSON.parse(jsonText)?.piggyBank;
-      if (typeof bank?.coins === 'number') return bank.coins;
-      if (typeof bank?.[childKey]?.coins === 'number') return bank[childKey].coins;
-    } catch (_) { /* 깨진 JSON은 없는 것으로 */ }
+      return jsonText.trim() ? JSON.parse(jsonText) : null;
+    } catch (_) { return null; }
+  }
+  function extractPiggyCoins(settingProp, childKey = 'minseo') {
+    const bank = parseSettingJson(settingProp)?.piggyBank;
+    if (typeof bank?.coins === 'number') return bank.coins;
+    if (typeof bank?.[childKey]?.coins === 'number') return bank[childKey].coins;
     return null;
+  }
+  function extractActiveUnits(settingProp, childName) {
+    const key = childName === '민수' ? 'minsu' : 'minseo';
+    const qs = parseSettingJson(settingProp)?.questSettings?.[key];
+    const units = new Set();
+    if (!qs || typeof qs !== 'object') return units;
+    for (const field of ['english', 'korean', 'science', 'society', 'math']) {
+      const val = qs[field];
+      if (typeof val === 'string' && val.trim()) units.add(val.trim());
+      else if (Array.isArray(val)) val.forEach(u => { if (typeof u === 'string' && u.trim()) units.add(u.trim()); });
+    }
+    return units;
   }
 
   // ---------- 능력치 그래프 ----------
@@ -188,26 +227,190 @@
     if (!items.length) return 0;
     return Math.round(items.filter(v => v.achieved).length / items.length * 100);
   }
-  function buildTrafficLights(vocaList, childName, now = Date.now()) {
-    const items = vocaList
-      .filter(v => {
-        // 민서(초1) 신호등에서는 사회·과학·영어 어휘를 뺀다 (기존 동작 유지)
-        if (childName === '민서' && ['사회', '과학', '영어'].includes(v.subjects[0] || '')) return false;
-        return forChild(v, childName);
-      })
-      .map(v => {
-        const days = v.lastEdited ? Math.floor((now - new Date(v.lastEdited).getTime()) / 86400000) : 99;
-        let status, daysLabel;
-        if (!v.achieved) { status = 'red'; daysLabel = '미달성 · 학습 필요'; }
-        else if (days <= 3) { status = 'green'; daysLabel = `D+${days} 복습 완료`; }
-        else if (days <= 7) { status = 'yellow'; daysLabel = `D+${days} 복습 필요`; }
-        else { status = 'red'; daysLabel = `D+${days} 긴급 복습!`; }
-        const subject = v.subjects[0] || '어휘';
-        const label = v.unit ? `${subject} [${v.unit}] ${v.word}` : `${subject} ${v.word}`;
-        return { subject: label, status, days: daysLabel, priority: status === 'red' ? 0 : status === 'yellow' ? 1 : 2, daysNum: days };
-      })
-      .sort((a, b) => a.priority - b.priority || b.daysNum - a.daysNum)
-      .slice(0, 5);
+  function mergeIntervals(ranges) {
+    if (!ranges.length) return [];
+    const sorted = ranges.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+    const out = [sorted[0].slice()];
+    for (let i = 1; i < sorted.length; i++) {
+      const [s, e] = sorted[i], prev = out[out.length - 1];
+      if (s <= prev[1]) prev[1] = Math.max(prev[1], e);
+      else out.push([s, e]);
+    }
+    return out;
+  }
+  const sumIntervalsMs = ranges => mergeIntervals(ranges).reduce((n, [a, b]) => n + (b - a), 0);
+
+  // 오늘 총 공부시간 + 과목별 공부시간 (가디언 study-measurement.js와 동일한 활동측정 구간 합집합 기준)
+  function calcDailyStudySummary(studyLogs, childName, now = new Date()) {
+    const nowDate = now instanceof Date ? now : new Date(now);
+    const nowMs = nowDate.getTime();
+    const today = localDateStr(nowDate);
+    const dayStart = Date.parse(`${today}T00:00:00+09:00`);
+    const dayEnd = Math.min(dayStart + 86400000, nowMs);
+    const allRanges = [];
+    const allAnswers = new Set();
+    const bySubjRanges = new Map();
+    const bySubjAnswers = new Map();
+    const bySubjLessons = new Map();
+
+    for (const page of studyLogs || []) {
+      if (!logHasChild(page, childName)) continue;
+      const props = page.properties || {};
+      const actText = plain(props['활동측정']);
+      if (!actText) continue;
+      let record;
+      try { record = JSON.parse(actText); } catch (_) { continue; }
+      if (![2, 3].includes(record?.v) || typeof record.id !== 'string' || !/^[a-f0-9-]{36}$/.test(record.id)
+        || !['study', 'quiz'].includes(record.kind) || !Array.isArray(record.ranges)
+        || record.ranges.length > 256) continue;
+      const entered = Date.parse(props['입장']?.date?.start);
+      const exited = Date.parse(props['퇴장']?.date?.start);
+      if (!Number.isFinite(entered) || !Number.isFinite(exited) || exited < entered) continue;
+      const exitBound = exited + (exited % 60000 === 0 ? 59999 : 0);
+      if (record.ranges.some(r => !Array.isArray(r) || r.length !== 2
+        || !r.every(Number.isSafeInteger) || r[1] <= r[0] || r[1] - r[0] > 120000
+        || r[0] < entered || r[1] > exitBound || r[1] > nowMs)) continue;
+      const events = record.v === 3 ? record.answers : [];
+      if (!Array.isArray(events) || events.length > 256 || events.some(a => !a
+        || record.kind !== 'quiz' || typeof a.id !== 'string' || !a.id.length || a.id.length > 160
+        || !Number.isSafeInteger(a.at) || a.at < entered || a.at > exitBound || a.at > nowMs)) continue;
+
+      const rawSubj = logSubject(page);
+      const subj = STUDY_SUBJECT_MAP[rawSubj] || null;
+      for (const [s, e] of record.ranges) {
+        const a = Math.max(dayStart, s), b = Math.min(dayEnd, e);
+        if (b > a) {
+          allRanges.push([a, b]);
+          if (subj) {
+            if (!bySubjRanges.has(subj)) bySubjRanges.set(subj, []);
+            bySubjRanges.get(subj).push([a, b]);
+          }
+        }
+      }
+      for (const a of events) {
+        if (a.at >= dayStart && a.at < dayStart + 86400000) {
+          allAnswers.add(a.id);
+          if (subj) {
+            if (!bySubjAnswers.has(subj)) bySubjAnswers.set(subj, new Set());
+            bySubjAnswers.get(subj).add(a.id);
+          }
+        }
+      }
+      if (subj && record.kind === 'quiz' && Array.isArray(record.lessons) && record.lessons.length <= 256) {
+        for (const lesson of record.lessons) {
+          if (!lesson || typeof lesson.id !== 'string' || !Number.isSafeInteger(lesson.at)
+            || !Number.isSafeInteger(lesson.startedAt) || lesson.at < entered || lesson.at > exitBound
+            || lesson.at > nowMs || lesson.startedAt < dayStart || lesson.at >= dayStart + 86400000
+            || lesson.at - lesson.startedAt < 20000 || lesson.at - lesson.startedAt > 1800000) continue;
+          if (!bySubjLessons.has(subj)) bySubjLessons.set(subj, new Set());
+          bySubjLessons.get(subj).add(lesson.id);
+        }
+      }
+    }
+
+    const totalMs = sumIntervalsMs(allRanges);
+    const totalMinutes = Math.min(1440, Math.floor(totalMs / 60000));
+    const baseSubjects = STUDY_SUBJECTS[childName] || STUDY_SUBJECTS['민수'];
+    const bySubject = baseSubjects.map(subject => {
+      const activeMs = sumIntervalsMs(bySubjRanges.get(subject) || []);
+      const minutes = Math.min(1440, Math.floor(activeMs / 60000));
+      const answers = bySubjAnswers.get(subject)?.size || 0;
+      const lessons = bySubjLessons.get(subject)?.size || 0;
+      const qualified = activeMs >= 180000 || answers >= 1 || lessons >= 1;
+      return { subject, minutes, activeMs, answers, lessons, qualified };
+    });
+    const qualifiedSubjects = bySubject.filter(s => s.qualified).map(s => s.subject);
+    const tiers = DIVERSITY_TIERS[childName] || DIVERSITY_TIERS['민수'];
+    const matched = tiers.find(t => qualifiedSubjects.length >= t.subjects) || null;
+    const diversityBonusMinutes = matched ? matched.minutes : 0;
+    const nextAsc = tiers.slice().sort((a, b) => a.subjects - b.subjects).find(t => t.subjects > qualifiedSubjects.length) || null;
+    const nextTier = nextAsc ? { subjects: nextAsc.subjects, minutes: nextAsc.minutes, remaining: nextAsc.subjects - qualifiedSubjects.length } : null;
+    return { date: today, totalMinutes, totalSeconds: Math.floor(totalMs / 1000), totalAnswers: allAnswers.size, bySubject, qualifiedSubjects, diversityBonusMinutes, nextTier };
+  }
+
+  function buildTrafficLights(vocaList, childName, now = Date.now(), opts = {}) {
+    const nowDate = now instanceof Date ? now : new Date(now);
+    const today = localDateStr(nowDate);
+    const activeUnits = opts.activeUnits instanceof Set
+      ? opts.activeUnits
+      : (opts.settingProp ? extractActiveUnits(opts.settingProp, childName) : new Set());
+    const groups = new Map();
+
+    for (const v of vocaList || []) {
+      const subj = v.axisSubjects[0] || v.subjects[0] || '어휘';
+      // 민서(초1) 보관 과목(사회·과학)만 제외 (영어는 포함)
+      if (childName === '민서' && ['사회', '과학'].includes(subj)) continue;
+      if (!forChild(v, childName)) continue;
+      const unit = firstUnitSegment(v.unit);
+      const isActive = unit !== '' && activeUnits.has(unit);
+      // 미학습·비진도 옛날 단원은 신호등 노이즈에서 제외
+      if (!v.touched && !isActive && !v.examScope) continue;
+      const key = `${subj}::${unit || '기본'}`;
+      let g = groups.get(key);
+      if (!g) {
+        g = { subject: subj, unit, isActive, rusty: 0, silverReady: 0, inProgress: 0, freshGold: 0, touched: 0, latestDate: '' };
+        groups.set(key, g);
+      }
+      if (isActive) g.isActive = true;
+      if (!v.touched) continue;
+      g.touched++;
+      const md = v.masteryDetail || parseMastery('', v.achieved);
+      const refDate = md.r || md.s || toLocalDate(v.lastEdited);
+      if (refDate && refDate > g.latestDate) g.latestDate = refDate;
+      if (md.c >= MASTERY_MAX) {
+        const revDays = refDate ? daysBetweenStr(refDate, today) : 99;
+        if (revDays >= RUSTY_DAYS) g.rusty++;
+        else g.freshGold++;
+      } else if (md.c >= SILVER && (md.s || '') < today) {
+        g.silverReady++;
+      } else {
+        g.inProgress++;
+      }
+    }
+
+    const candidates = [...groups.values()].map(g => {
+      const daysSince = g.latestDate ? Math.max(0, daysBetweenStr(g.latestDate, today)) : 99;
+      let status, days, priority;
+      if (g.rusty > 0) {
+        status = 'red'; priority = 0; days = `녹슨 왕관 ${g.rusty}개 · 긴급 복습`;
+      } else if (g.touched > 0 && (g.silverReady > 0 || g.inProgress > 0) && daysSince >= 14) {
+        status = 'red'; priority = 0; days = `D+${daysSince} 복습 필요`;
+      } else if (g.silverReady > 0) {
+        status = 'yellow'; priority = 1; days = `은메달 ${g.silverReady}개 · 금메달 도전`;
+      } else if (g.touched > 0 && g.inProgress > 0 && daysSince >= 4) {
+        status = 'yellow'; priority = 1; days = `D+${daysSince} 이어서 학습`;
+      } else if (g.touched === 0) {
+        status = 'yellow'; priority = 1; days = '진도 단원 · 시작 전';
+      } else {
+        status = 'green'; priority = 2; days = daysSince === 0 ? '오늘 학습 완료' : `D+${daysSince} 복습 양호`;
+      }
+      const label = g.unit ? `${g.subject} [${g.unit}]` : g.subject;
+      const urgency = g.rusty * 20 + g.silverReady * 5 + g.inProgress * 2;
+      return { subject: label, rawSubject: g.subject, unit: g.unit, status, days, priority, isActive: g.isActive, urgency, daysNum: daysSince };
+    }).sort((a, b) =>
+      (a.priority - b.priority)
+      || ((a.isActive ? 0 : 1) - (b.isActive ? 0 : 1))
+      || (b.urgency - a.urgency)
+      || (b.daysNum - a.daysNum)
+      || (a.subject < b.subject ? -1 : a.subject > b.subject ? 1 : 0)
+    );
+
+    // 한 과목이 5칸을 독식하지 않게 1차에서 과목당 최대 2단원까지 고르고, 남는 칸을 채운다
+    const picked = [], rest = [], perSubj = new Map();
+    for (const c of candidates) {
+      const cnt = perSubj.get(c.rawSubject) || 0;
+      if (cnt < 2 && picked.length < 5) {
+        picked.push(c);
+        perSubj.set(c.rawSubject, cnt + 1);
+      } else {
+        rest.push(c);
+      }
+    }
+    for (const c of rest) {
+      if (picked.length >= 5) break;
+      picked.push(c);
+    }
+    const items = picked.map(({ subject, status, days, priority, daysNum }) => ({ subject, status, days, priority, daysNum }));
     return items.length ? items : [{ subject: '복습 항목 없음', status: 'green', days: '오늘 퀘스트 완료!' }];
   }
 
@@ -317,11 +520,12 @@
   }
 
   const api = {
-    AXES, LEVEL_SUBJECTS, MASTERY_SUBJECTS, SUBJECT_ALIAS, HARU_SUBJECTS, MASTERY_MAX, LOG_DAYS,
+    AXES, LEVEL_SUBJECTS, MASTERY_SUBJECTS, STUDY_SUBJECTS, DIVERSITY_TIERS, SUBJECT_ALIAS, HARU_SUBJECTS,
+    SILVER, MASTERY_MAX, RUSTY_DAYS, LOG_DAYS,
     localDateStr, toLocalDate, daysAgoStr,
-    masteryCount, parseVocaPage, masterySummary, formatMasteryText,
-    extractPiggyCoins, levelScores, buildRadar,
-    calcStreak, calcCompletion, buildTrafficLights,
+    parseMastery, masteryCount, parseVocaPage, masterySummary, formatMasteryText,
+    extractPiggyCoins, extractActiveUnits, levelScores, buildRadar,
+    calcStreak, calcCompletion, calcDailyStudySummary, buildTrafficLights,
     recentLogsBody, queryAll,
     dateSlices, queryAllSplit, loadVoca, loadRecentLogs,
   };

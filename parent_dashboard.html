@@ -7,7 +7,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Nanum+Gothic:wght@400;700&family=Jua&family=Gaegu:wght@400;700&display=swap" rel="stylesheet">
 <!-- Chart.js CDN for Radar Charts -->
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-<link rel="stylesheet" href="kids/css/parent_dashboard.css?v=a379318f">
+<link rel="stylesheet" href="kids/css/parent_dashboard.css?v=c4d49bbf">
 </head>
 <body>
 
@@ -50,6 +50,17 @@
           </h2>
           <p>사이버 아케이드 퀘스트 & 코어 마스터 훈련 중</p>
         </div>
+      </div>
+
+      <!-- ⏱️ 오늘 공부 시간 (총 시간 + 과목별 시간 + 골고루 보너스) -->
+      <div class="status-block today-study-block" id="ms-today-study-block">
+        <div class="status-title">
+          <span>⏱️ 오늘 공부 시간</span>
+          <span class="status-title-sub" id="ms-today-study-total">불러오는 중…</span>
+        </div>
+        <div class="today-study-chips" id="ms-today-study-chips"></div>
+        <div class="today-study-bonus" id="ms-today-study-bonus"></div>
+        <p class="today-study-note">공부방 활동측정 기준 · 가디언 공부 앱 시간은 가디언에서 합산</p>
       </div>
 
       <!-- 📊 과목별 성장 마스터 (6대 영역) -->
@@ -170,10 +181,10 @@
 
       <!-- 가디언 전용 부모 관리 화면 연결 -->
       <div class="status-block screentime-widget" id="ms-screentime-box" style="border: 1px solid #cbd5e1; border-radius: 16px; padding: 16px; margin-top: 15px;">
-        <h3 style="margin: 0 0 10px;">민수 · 김s 가디언</h3>
-        <p style="font-size: .9rem; line-height: 1.6;">학습 시간은 자동 지급되고 남은 시간은 계속 누적됩니다. 부모 로그인 후 실제 잔액·추가 시간·잠금을 관리해 주세요.</p>
-        <a id="ms-guardian-parent-link" href="https://kids-screen-guardian.awslike6.workers.dev/parent#minsu" target="_blank" rel="noopener noreferrer" style="display: inline-block; padding: 10px 14px; border-radius: 10px; background: #244c96; color: #fff; text-decoration: none;">부모 로그인 · 가디언 열기</a>
-        <p style="font-size: .75rem; color: #64748b; margin-bottom: 0;">아빠는 시간 관리, 엄마는 조회 전용입니다. 부모 기기를 처음 연결할 때 로그인 코드가 필요합니다.</p>
+        <h3 style="margin: 0 0 10px;">민수 · 김s 가디언 (시간 저금통 · 교환소)</h3>
+        <p style="font-size: .9rem; line-height: 1.6;">공부한 만큼 자유시간이 은행에 쌓이고, 골고루 공부하면 보너스(+10~30분)가 붙습니다. 쌓인 시간은 부모 관리 화면에서 소원권·다이아몬드·가족 쿠폰으로 바꿀 수 있어요.</p>
+        <a id="ms-guardian-parent-link" href="https://kids-screen-guardian.awslike6.workers.dev/parent#minsu" target="_blank" rel="noopener noreferrer" style="display: inline-block; padding: 10px 14px; border-radius: 10px; background: #244c96; color: #fff; text-decoration: none;">부모 로그인 · 시간 저금통 & 교환소 열기</a>
+        <p style="font-size: .75rem; color: #64748b; margin-bottom: 0;">아빠는 시간 관리·교환 승인, 엄마는 조회 전용입니다.</p>
       </div>
 
       <!-- 🌱 [데일리 루틴 & 저금통] 민수의 생활 습관 & 부모 칭찬 코칭 카드 -->
@@ -264,6 +275,17 @@
           </h2>
           <p>하리보 젤리 수집 & 핑꾸 하우스 꾸미기 모험 중</p>
         </div>
+      </div>
+
+      <!-- ⏱️ 오늘 공부 시간 (총 시간 + 과목별 시간 + 골고루 보너스) -->
+      <div class="status-block today-study-block" id="ds-today-study-block">
+        <div class="status-title">
+          <span>⏱️ 오늘 공부 시간</span>
+          <span class="status-title-sub" id="ds-today-study-total">불러오는 중…</span>
+        </div>
+        <div class="today-study-chips" id="ds-today-study-chips"></div>
+        <div class="today-study-bonus" id="ds-today-study-bonus"></div>
+        <p class="today-study-note">공부방 활동측정 기준 · 가디언 공부 앱 시간은 가디언에서 합산</p>
       </div>
 
       <!-- 📊 초1 맞춤 성장 마스터 (3대 교과 + 3대 활동 루틴) -->
@@ -384,10 +406,10 @@
 
       <!-- 가디언 전용 부모 관리 화면 연결 -->
       <div class="status-block screentime-widget" id="ds-screentime-box" style="border: 1px solid #cbd5e1; border-radius: 16px; padding: 16px; margin-top: 15px;">
-        <h3 style="margin: 0 0 10px;">민서 · 김s 가디언</h3>
-        <p style="font-size: .9rem; line-height: 1.6;">학습 시간은 자동 지급되고 남은 시간은 계속 누적됩니다. 부모 로그인 후 실제 잔액·추가 시간·잠금을 관리해 주세요.</p>
-        <a id="ds-guardian-parent-link" href="https://kids-screen-guardian.awslike6.workers.dev/parent#minseo" target="_blank" rel="noopener noreferrer" style="display: inline-block; padding: 10px 14px; border-radius: 10px; background: #244c96; color: #fff; text-decoration: none;">부모 로그인 · 가디언 열기</a>
-        <p style="font-size: .75rem; color: #64748b; margin-bottom: 0;">아빠는 시간 관리, 엄마는 조회 전용입니다. 부모 기기를 처음 연결할 때 로그인 코드가 필요합니다.</p>
+        <h3 style="margin: 0 0 10px;">민서 · 김s 가디언 (시간 저금통 · 교환소)</h3>
+        <p style="font-size: .9rem; line-height: 1.6;">공부한 만큼 자유시간이 은행에 쌓이고, 골고루 공부하면 보너스(+10~20분)가 붙습니다. 쌓인 시간은 부모 관리 화면에서 소원권·하리보 젤리·가족 쿠폰으로 바꿀 수 있어요.</p>
+        <a id="ds-guardian-parent-link" href="https://kids-screen-guardian.awslike6.workers.dev/parent#minseo" target="_blank" rel="noopener noreferrer" style="display: inline-block; padding: 10px 14px; border-radius: 10px; background: #244c96; color: #fff; text-decoration: none;">부모 로그인 · 시간 저금통 & 교환소 열기</a>
+        <p style="font-size: .75rem; color: #64748b; margin-bottom: 0;">아빠는 시간 관리·교환 승인, 엄마는 조회 전용입니다.</p>
       </div>
 
       <!-- 🌱 [통합교과 하루] 민서의 생활 습관 & 부모 칭찬 코칭 카드 -->
@@ -625,9 +647,9 @@ function closeRewardSystemGuide() {
 <script src="kids/config.js?v=3f58c488"></script>
 <script src="kids/data/gallery-data.js?v=73066f6f"></script>
 <script src="kids/core/screentime-tracker.js?v=8ff321ea"></script>
-<script src="kids/core/learning-stats.js?v=f6d64741"></script>
-<script src="kids/js/parent_dashboard.js?v=8aec83ec"></script>
-<script src="kids/js/parent_dashboard_render.js?v=6090429c"></script>
+<script src="kids/core/learning-stats.js?v=7ba00c8f"></script>
+<script src="kids/js/parent_dashboard.js?v=398eadc5"></script>
+<script src="kids/js/parent_dashboard_render.js?v=bab41ff5"></script>
 </body>
 </html>
 
