@@ -85,6 +85,40 @@ class WorkflowParityTest(unittest.TestCase):
         self.assertIn('--test-concurrency=1', node)
 
 
+class ContractStepTest(unittest.TestCase):
+    """관제탑 계약 검사 단계(로컬 전용, 2026-12-06): 관제탑 안에 있을 때만 붙고 없으면 빠진다."""
+
+    def test_checker_found_only_when_tower_scripts_exist(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            school = Path(tmp) / 'kids-school-main'
+            school.mkdir()
+            self.assertIsNone(ci_local.tower_contract_checker(school))
+            (Path(tmp) / 'scripts').mkdir()
+            (Path(tmp) / 'scripts' / 'verify_contracts.py').write_text('', encoding='utf-8')
+            self.assertEqual(ci_local.tower_contract_checker(school), Path(tmp) / 'scripts' / 'verify_contracts.py')
+
+    def test_step_added_with_git_diff_against_push_base(self):
+        fake = Path('/tower/scripts/verify_contracts.py')
+        with mock.patch.object(ci_local, 'tower_contract_checker', return_value=fake), \
+             mock.patch.object(ci_local, 'contract_base', return_value='origin/main'):
+            cmd = dict(ci_local.steps(4))['계약 검사 (verify_contracts)']
+        self.assertIn(str(fake), cmd)
+        self.assertEqual(cmd[cmd.index('--mode') + 1], 'git-diff')
+        self.assertEqual(cmd[cmd.index('--base') + 1], 'origin/main')
+        with mock.patch.object(ci_local, 'tower_contract_checker', return_value=None):
+            self.assertNotIn('계약 검사 (verify_contracts)', dict(ci_local.steps(4)))
+
+    def test_contract_base_is_merge_base_or_head(self):
+        ok = mock.Mock(returncode=0, stdout=b'0123456789abcdef\n')
+        with mock.patch.object(ci_local.subprocess, 'run', return_value=ok) as run:
+            self.assertEqual(ci_local.contract_base(), '0123456789abcdef')
+        self.assertEqual(run.call_args.args[0][-3:], ['merge-base', 'HEAD', 'origin/main'])
+        with mock.patch.object(ci_local.subprocess, 'run', return_value=mock.Mock(returncode=1, stdout=b'')):
+            self.assertEqual(ci_local.contract_base(), 'HEAD')
+        with mock.patch.object(ci_local.subprocess, 'run', side_effect=OSError('git 없음')):
+            self.assertEqual(ci_local.contract_base(), 'HEAD')
+
+
 class FindNodeTest(unittest.TestCase):
     """PATH에 node가 없는 실행 환경(안티그래비티 앱 등) 대비: 기본 위치 탐색과 원인 안내."""
 

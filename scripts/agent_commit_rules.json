@@ -109,8 +109,9 @@
     "l2_paths": {
       "kids-school": ["kids/core/", "kids/subjects/quest/", "kids/playground/world/core/", "workers/", "sw.js",
                       "scripts/register_", "scripts/build_gallery.py"],
-      "master-tower": ["workers/", "api/", "scripts/sync_", "scripts/register_", "scripts/log_", ".githooks/"]
+      "master-tower": ["workers/", "api/", "scripts/sync_", "scripts/register_", "scripts/log_", ".githooks/",
+                       "kids-screen-guardian/worker/", "kids-screen-guardian/learning/"]
     },
-    "l2_exclude": [".md", "tests/", "/test_", "docs/", "_cache.json"]
+    "l2_exclude": [".md", "tests/", "/test_", "/test/", ".test.", "docs/", "_cache.json"]
   }
 }
