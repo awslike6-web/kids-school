@@ -1,6 +1,6 @@
 # ⚡ Cloudflare Worker: minmin-notion 엣지 캐시 & 프록시 배포 가이드
 
-이 문서는 **노션 REST API 초고속 엣지 캐싱(Cache API)**, **단일 번들링(/api/bootstrap)**, **Microsoft Edge Neural AI TTS**, 그리고 **📸 스마트폰 퀵업로드 미디어 파이프라인 2.1(/api/upload-media)**을 통합 지원하는 **`minmin-notion`** 워커를 배포하고 갱신하는 매뉴얼입니다.
+이 문서는 **노션 REST API 초고속 엣지 캐싱(Cache API)**, **Microsoft Edge Neural AI TTS**, 그리고 **📸 스마트폰 퀵업로드 미디어 파이프라인 2.1(/api/upload-media)**을 통합 지원하는 **`minmin-notion`** 워커를 배포하고 갱신하는 매뉴얼입니다. 최신 경로·가족 인증(`X-Family-Key`) 계약의 원본은 관제탑 `workers/minmin-notion/README.md`입니다. `/api/bootstrap`은 2026-12-06부터 410입니다.
 
 ---
 
@@ -75,6 +75,7 @@ curl -i "https://minmin-notion.awslike6.workers.dev/health"
 {
   "status": "ok",
   "service": "minmin-notion-edge-cache",
-  "features": ["notion-proxy", "l1-memory-cache", "l2-cache-api", "bootstrap-bundle", "edge-tts", "quick-upload-pipeline"]
+  "features": ["notion-proxy", "daycare-guard", "family-auth", "public-read-allowlist", "l1-memory-cache", "l2-cache-api", "edge-tts", "..."],
+  "familyAuthConfigured": true
 }
 ```
