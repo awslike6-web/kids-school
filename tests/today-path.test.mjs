@@ -441,3 +441,34 @@ test('14. 싣기: 같은 버전 문자열, 로비 세 태그 연속 유지', () 
   const src = read('kids/core/today-path.js');
   assert.doesNotMatch(src, /toISOString|\.split\('T'\)/);
 });
+
+
+test('15. 오늘의 과목 불빛: 노션 오늘 학습일지에서 과목별 분·유효 완료 과목(3분↑/정답/하루)을 추출한다', () => {
+  const sb = {
+    window: null, localStorage: { getItem() { return null; }, setItem() {} },
+    document: { getElementById() { return null; }, createElement() { return {}; }, head: { appendChild() {} } },
+    addEventListener() {}, setTimeout, clearTimeout, Date, JSON, Math, Set, Map, Array, Object, Number, String, Promise,
+  };
+  sb.window = sb;
+  vm.createContext(sb);
+  vm.runInContext(read('kids/js/lobby_today_path.js'), sb);
+  const start = Date.parse('2026-12-06T10:00:00+09:00');
+  const now = Date.parse('2026-12-06T12:00:00+09:00');
+  const mk = (subj, ranges, answers = []) => ({
+    properties: {
+      과목: { rich_text: [{ plain_text: subj }] },
+      입장: { date: { start: new Date(start).toISOString() } },
+      퇴장: { date: { start: new Date(start + 20 * 60000).toISOString() } },
+      활동측정: { rich_text: [{ plain_text: JSON.stringify({ v: 3, id: '11111111-1111-4111-8111-111111111111', kind: answers.length ? 'quiz' : 'study', ranges, answers }) }] },
+    },
+  });
+  const res = sb.LobbyTodayPath.extractTodayCloudSubjects([
+    mk('국어', [[start, start + 120000], [start + 120000, start + 240000]]), // 4분 → qualified
+    mk('영어', [[start + 300000, start + 360000]], [{ id: 'a1', at: start + 310000 }]), // 1분+정답 → qualified
+    mk('사회', [[start + 400000, start + 500000]]), // 1분40초 → 미달
+    { properties: { 과목: { rich_text: [{ plain_text: '하루' }] }, 입장: { date: { start: new Date(start).toISOString() } } } },
+  ], '2026-12-06', now);
+  assert.deepEqual([...res.qualified].sort(), ['english', 'haru', 'korean']);
+  assert.equal(res.minutes.korean, 4);
+  assert.equal(res.minutes.english, 1);
+});

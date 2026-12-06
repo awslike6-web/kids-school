@@ -12,9 +12,17 @@
   const MAX_PAGES = 5;
   const EMOJI = { today: '🎒', tomorrow: '🔭', review: '🔁', rotate: '🎡' };
   const SUBJECT_EMOJI = { korean: '📖', math: '🧮', english: '🔤', society: '🏛️', science: '🧪', haru: '🌱' };
+  const CLOUD_SUBJECT_MAP = {
+    국어: 'korean', 받아쓰기: 'korean', 센터: 'korean',
+    수학: 'math', 영어: 'english', 사회: 'society', 과학: 'science',
+    하루: 'haru', '데일리 루틴': 'haru'
+  };
+  const CLOUD_SYNC_TTL_MS = 60000;
   let token = 0;
   const inflight = {};
   const bonusInflight = {};
+  const cloudTodayCache = {};
+  const cloudTodayInflight = {};
   const BONUS = 3;
 
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -198,18 +206,161 @@
     document.head.appendChild(style);
   }
 
+  function plainProp(prop) {
+    if (!prop) return '';
+    const arr = prop.title || prop.rich_text || [];
+    return Array.isArray(arr) ? arr.map(t => t.plain_text ?? t.text?.content ?? '').join('') : '';
+  }
+
+  function mergeRanges(ranges) {
+    if (!ranges.length) return [];
+    const sorted = ranges.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+    const out = [sorted[0].slice()];
+    for (let i = 1; i < sorted.length; i++) {
+      const [s, e] = sorted[i], prev = out[out.length - 1];
+      if (s <= prev[1]) prev[1] = Math.max(prev[1], e);
+      else out.push([s, e]);
+    }
+    return out;
+  }
+
+  /** 노션 오늘 학습일지 행 → 과목별 분·유효 완료 과목 키(가디언 골고루 보너스와 동일 기준) */
+  function extractTodayCloudSubjects(pages, today, nowMs = Date.now()) {
+    const dayStart = Date.parse(`${today}T00:00:00+09:00`);
+    const dayEnd = Math.min(dayStart + 86400000, nowMs);
+    const byRanges = new Map(), byAnswers = new Map(), byLessons = new Map();
+    const haruDoneCloud = new Set();
+    for (const page of pages || []) {
+      const p = page && page.properties || {};
+      const subjRaw = (plainProp(p['과목']) || p['과목']?.select?.name || '').trim();
+      const key = CLOUD_SUBJECT_MAP[subjRaw];
+      if (!key) continue;
+      if (key === 'haru') {
+        const st = p['입장']?.date?.start || '';
+        const ms = Date.parse(st);
+        if (Number.isFinite(ms) && ms >= dayStart && ms < dayStart + 86400000) haruDoneCloud.add('haru');
+      }
+      const actText = plainProp(p['활동측정']);
+      if (!actText) continue;
+      let rec;
+      try { rec = JSON.parse(actText); } catch (_) { continue; }
+      if (![2, 3].includes(rec?.v) || !Array.isArray(rec.ranges) || rec.ranges.length > 256) continue;
+      const entered = Date.parse(p['입장']?.date?.start), exited = Date.parse(p['퇴장']?.date?.start);
+      if (!Number.isFinite(entered) || !Number.isFinite(exited) || exited < entered) continue;
+      const exitBound = exited + (exited % 60000 === 0 ? 59999 : 0);
+      if (rec.ranges.some(r => !Array.isArray(r) || r.length !== 2 || !r.every(Number.isSafeInteger)
+        || r[1] <= r[0] || r[1] - r[0] > 120000 || r[0] < entered || r[1] > exitBound || r[1] > nowMs)) continue;
+      for (const [s, e] of rec.ranges) {
+        const a = Math.max(dayStart, s), b = Math.min(dayEnd, e);
+        if (b > a) {
+          if (!byRanges.has(key)) byRanges.set(key, []);
+          byRanges.get(key).push([a, b]);
+        }
+      }
+      const events = rec.v === 3 && Array.isArray(rec.answers) ? rec.answers : [];
+      for (const a of events) {
+        if (a && typeof a.id === 'string' && a.id && Number.isSafeInteger(a.at) && a.at >= dayStart && a.at < dayStart + 86400000 && a.at <= nowMs) {
+          if (!byAnswers.has(key)) byAnswers.set(key, new Set());
+          byAnswers.get(key).add(a.id);
+        }
+      }
+      if (rec.kind === 'quiz' && Array.isArray(rec.lessons)) {
+        for (const l of rec.lessons) {
+          if (l && typeof l.id === 'string' && Number.isSafeInteger(l.at) && l.at >= dayStart && l.at < dayStart + 86400000 && l.at <= nowMs) {
+            if (!byLessons.has(key)) byLessons.set(key, new Set());
+            byLessons.get(key).add(l.id);
+          }
+        }
+      }
+    }
+    const minutes = {}, qualified = [];
+    const allKeys = new Set([...byRanges.keys(), ...byAnswers.keys(), ...byLessons.keys(), ...haruDoneCloud]);
+    for (const key of allKeys) {
+      const ms = mergeRanges(byRanges.get(key) || []).reduce((n, [a, b]) => n + (b - a), 0);
+      const mins = Math.min(1440, Math.floor(ms / 60000));
+      if (mins > 0) minutes[key] = mins;
+      if (ms >= 180000 || (byAnswers.get(key)?.size || 0) >= 1 || (byLessons.get(key)?.size || 0) >= 1 || haruDoneCloud.has(key)) {
+        qualified.push(key);
+      }
+    }
+    return { qualified, minutes };
+  }
+
+  /** 오늘 학습일지만 가볍게 읽어 다른 기기 학습도 로비 과목 불빛에 동기화(읽기 전용·실패 무시) */
+  async function queryTodayStudyLog(childName, today) {
+    if (typeof fetch !== 'function') return null;
+    const cfg = config();
+    const proxy = cfg.WORKER_PROXY_URL || 'https://minmin-notion.awslike6.workers.dev';
+    const db = cfg.STUDY_LOG_DB_ID || '37aa27115b688001b2ffe5e6c8f82ab2';
+    const until = Date.now() + 5000;
+    const pages = [];
+    let cursor;
+    for (let i = 0; i < 3; i++) {
+      const left = until - Date.now();
+      if (left <= 0) return null;
+      const controller = typeof AbortController === 'function' ? new AbortController() : null;
+      const timer = controller ? setTimeout(() => controller.abort(), left) : null;
+      try {
+        const body = {
+          filter: { and: [
+            { property: '학생', select: { equals: childName } },
+            { property: '입장', date: { on_or_after: `${today}T00:00:00+09:00` } }
+          ] },
+          sorts: [{ property: '입장', direction: 'descending' }],
+          page_size: 100,
+          ...(cursor ? { start_cursor: cursor } : {})
+        };
+        const res = await fetch(`${proxy}/v1/databases/${db}/query`, {
+          method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+          ...(controller ? { signal: controller.signal } : {})
+        });
+        if (!res.ok) return null;
+        const data = await res.json();
+        if (!data || !Array.isArray(data.results)) return null;
+        pages.push(...data.results);
+        if (!data.has_more || !data.next_cursor) break;
+        cursor = data.next_cursor;
+      } catch (_) {
+        return null;
+      } finally {
+        if (timer) clearTimeout(timer);
+      }
+    }
+    return pages;
+  }
+
+  function syncTodayCloudSubjects(child, today, container, my, force = false) {
+    const cacheKey = `${child.name}:${today}`;
+    const cached = cloudTodayCache[cacheKey];
+    if (!force && cached && Date.now() - cached.at < CLOUD_SYNC_TTL_MS) return;
+    if (cloudTodayInflight[cacheKey]) return;
+    cloudTodayInflight[cacheKey] = queryTodayStudyLog(child.name, today)
+      .then(pages => {
+        if (!pages) return;
+        cloudTodayCache[cacheKey] = { at: Date.now(), data: extractTodayCloudSubjects(pages, today) };
+        if (my !== token) return;
+        const route = window.TodayPath && window.TodayPath.loadRoute(localStorage, child.name, today);
+        if (route) render(container, route, child, today);
+      })
+      .catch(() => {})
+      .finally(() => { delete cloudTodayInflight[cacheKey]; });
+  }
+
   function renderSubjectLights(child, route, ledger, done, today) {
     const TP = window.TodayPath;
     const keys = eligibleOf(child);
     if (!keys.length) return '';
     const lit = new Set();
-    // 1. 오늘의 길 장부에 기록된 과목 (레슨·퀴즈·동화·독해 완료)
+    // 1. 기기 장부(localStorage) 기록
     for (const kind of ['lesson', 'quiz', 'story', 'reading']) {
       for (const s of (ledger && Array.isArray(ledger[kind]) ? ledger[kind] : [])) lit.add(s);
     }
     if (haruDone(child, today)) lit.add('haru');
-    // 2. 완료 표시된 정거장의 과목
     (route.stops || []).forEach((stop, i) => { if (done[i] && stop.subject) lit.add(stop.subject); });
+    // 2. 노션 오늘 학습일지(다른 기기 학습 포함) 동기화 합집합
+    const cloud = cloudTodayCache[`${child.name}:${today}`]?.data;
+    if (cloud && Array.isArray(cloud.qualified)) cloud.qualified.forEach(k => lit.add(k));
+    const mins = (cloud && cloud.minutes) || {};
     const count = keys.filter(k => lit.has(k)).length;
     const tiers = child.isMinseo ? [{ n: 3, m: 20 }, { n: 2, m: 10 }] : [{ n: 4, m: 30 }, { n: 3, m: 20 }, { n: 2, m: 10 }];
     const cur = tiers.find(t => count >= t.n);
@@ -219,7 +370,8 @@
       : next ? `🎯 ${next.n}과목 골고루 하면 +${next.m}분!` : '';
     const chips = keys.map(k => {
       const on = lit.has(k);
-      return `<span class="tp-chip${on ? ' is-lit' : ''}">${SUBJECT_EMOJI[k] || '⭐'} ${esc(TP.SUBJECTS[k] || k)}${on ? '✓' : ''}</span>`;
+      const mText = mins[k] > 0 ? ` ${mins[k]}분` : '';
+      return `<span class="tp-chip${on ? ' is-lit' : ''}">${SUBJECT_EMOJI[k] || '⭐'} ${esc(TP.SUBJECTS[k] || k)}${on ? '✓' : ''}${mText}</span>`;
     }).join('');
     return `<div class="tp-subjs" aria-label="오늘의 과목 불빛">${chips}${hint ? `<span class="tp-hint">${esc(hint)}</span>` : ''}</div>`;
   }
@@ -328,7 +480,10 @@
       route = null;
     }
     const done = route ? TP.doneState(route, TP.readLedger(localStorage, child.name, today), haruDone(child, today)) : [];
-    if (route) render(container, route, child, today);
+    if (route) {
+      render(container, route, child, today);
+      syncTodayCloudSubjects(child, today, container, my);
+    }
     // 노선이 이미 있어도 고정 시간표는 하루 한 번 받아 둔다(버프 배지·다음 편성용, 코어가 실린 뒤에만)
     if (route && typeof window.fetchTimetableFromNotion === 'function') refreshTimetableOnce(today);
     if (route && !TP.shouldReplan(route, done)) {
@@ -347,6 +502,7 @@
     if (my !== token || !route) return;
     if (!parent) TP.saveRoute(localStorage, child.name, route); // 부모 시뮬레이터는 아이 기기 노선을 바꾸지 않음
     render(container, route, child, today);
+    syncTodayCloudSubjects(child, today, container, my);
     if (route.reviewPending && !parent) refreshReviewWhenReady(child, today, container, my);
   }
 
@@ -356,5 +512,5 @@
     if (event.persisted && window.__activeLobbyUser) mount(window.__activeLobbyUser);
   });
 
-  window.LobbyTodayPath = { mount, queryStudyLog, refreshStaticTimetable, maybeGrantBonus };
+  window.LobbyTodayPath = { mount, queryStudyLog, extractTodayCloudSubjects, refreshStaticTimetable, maybeGrantBonus };
 })();
