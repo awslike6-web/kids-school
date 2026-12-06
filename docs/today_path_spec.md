@@ -128,6 +128,7 @@ TodayPath.plan({
 
 ### 4-2. 학습일지 읽기 (하루 한 번)
 - `POST {Worker}/v1/databases/{STUDY_LOG_DB}/query`, 필터 `학생 = <아이>` AND `입장 ≥ 오늘−8일`, **`sorts: 입장 내림차순`**(쪽 경계 누락 방지, 2026-11-17 확인된 노션 동작), `page_size 100`, 최대 5쪽, 쪽은 차례로. `?force=true` 없이. **전체 예산 6초** — 넘기거나 어느 쪽이라도 실패하면 받은 것을 버리고 `history = null`(부분 자료로 하루를 고정하지 않음). 5쪽 상한에 닿으면 받은 만큼 쓴다(최신순이라 잘리는 것은 오래된 쪽).
+- **가족 인증(2026-12-06)**: 이 조회와 오늘의 과목 불빛 조회(`queryTodayStudyLog`)는 POST라 `config.js` `FamilyAuth`가 `X-Family-Key`를 붙이는데, 읽기 전용이므로 `familyAuthSilent: true`로 보낸다. 키가 없거나 틀리면 로비에서 인증 모달을 띄우지 않고 401 → `null`(기록 없음으로 그림). 시험: `tests/today-path.test.mjs` 12·16번.
 - KST 날짜(`입장`)로 **오늘 이전 7일**만(오늘은 빼서 하루 중 순위가 흔들리지 않게).
 - 측정 행(`ID`가 `학습활동_`로 시작하거나 `활동측정`이 있음): `과목`이 맵 한글과 정확히 같으면 `visits[키]`에 그 날짜(중복 없이).
 - 일지 행(그 밖): `문항기록`이 있으면 `LearningLog.decode` → `null`이면 건너뜀. `logs`에 `{ date, subject: 과목칸 원문, items }`.

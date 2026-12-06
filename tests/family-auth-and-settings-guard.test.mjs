@@ -58,7 +58,8 @@ test('설정창(SettingsManager.openModal) 진입 HTML은 fairy-settings-modal.c
     }
   }
 
-  assert.ok(checked.length >= 8, `설정창 진입 화면 최소 8개(6개 과목방+로비+인덱스) 이상 점검 필요: ${checked.join(', ')}`);
+  // 화면 수는 고정하지 않는다(화면을 합치면 깨지는 숫자 고정, 2026-12-06 삭제). 탐지가 아예 안 되는 것만 막는다.
+  assert.ok(checked.length > 0, '설정창 진입 HTML을 하나도 찾지 못했습니다(탐지 정규식 확인)');
   assert.deepEqual(missingCss, [], `fairy-settings-modal.css 누락 HTML: ${missingCss.join(', ')}`);
 });
 

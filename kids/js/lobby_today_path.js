@@ -65,6 +65,8 @@
         };
         const res = await fetch(`${proxy}/v1/databases/${db}/query`, {
           method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+          // 읽기 전용 조회: 키가 없거나 틀려도 로비에서 가족 인증 모달을 띄우지 않는다(config.js FamilyAuth)
+          familyAuthSilent: true,
           ...(controller ? { signal: controller.signal } : {})
         });
         if (!res.ok) return null;
@@ -312,6 +314,8 @@
         };
         const res = await fetch(`${proxy}/v1/databases/${db}/query`, {
           method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+          // 읽기 전용 조회: 키가 없거나 틀려도 로비에서 가족 인증 모달을 띄우지 않는다(config.js FamilyAuth)
+          familyAuthSilent: true,
           ...(controller ? { signal: controller.signal } : {})
         });
         if (!res.ok) return null;

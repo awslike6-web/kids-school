@@ -344,9 +344,11 @@ test('12. 학습일지 조회: 정렬·쪽 넘김·실패/시간 초과는 null,
     vm.runInContext(read('kids/js/lobby_today_path.js'), sb);
     return sb;
   };
+  const silentFlags = [];
   const ok = sandboxFor(async (url, opts) => {
     const body = JSON.parse(opts.body);
     calls.push(body);
+    silentFlags.push(opts.familyAuthSilent);
     return { ok: true, json: async () => (body.start_cursor ? { results: [{ id: 2 }], has_more: false } : { results: [{ id: 1 }], has_more: true, next_cursor: 'c2' }) };
   });
   const pages = await ok.LobbyTodayPath.queryStudyLog('민수', '2026-11-23', Date.now() + 2000);
@@ -354,6 +356,8 @@ test('12. 학습일지 조회: 정렬·쪽 넘김·실패/시간 초과는 null,
   assert.deepEqual(plain(calls[0].sorts), [{ property: '입장', direction: 'descending' }]);
   assert.deepEqual(plain(calls[0].filter.and), [{ property: '학생', select: { equals: '민수' } }, { property: '입장', date: { on_or_after: '2026-11-15' } }]);
   assert.equal(calls[1].start_cursor, 'c2');
+  // 읽기 전용 조회는 키가 없어도 로비에서 가족 인증 모달을 띄우지 않는다 (config.js familyAuthSilent, 2026-12-06)
+  assert.deepEqual(silentFlags, [true, true]);
   const failSecond = sandboxFor(async (url, opts) => (JSON.parse(opts.body).start_cursor
     ? { ok: false, json: async () => ({}) } : { ok: true, json: async () => ({ results: [{ id: 1 }], has_more: true, next_cursor: 'x' }) }));
   assert.equal(await failSecond.LobbyTodayPath.queryStudyLog('민수', '2026-11-23', Date.now() + 2000), null);
@@ -471,4 +475,20 @@ test('15. 오늘의 과목 불빛: 노션 오늘 학습일지에서 과목별 �
   assert.deepEqual([...res.qualified].sort(), ['english', 'haru', 'korean']);
   assert.equal(res.minutes.korean, 4);
   assert.equal(res.minutes.english, 1);
+});
+
+test('16. 로비의 노션 조회 fetch는 모두 familyAuthSilent (오늘 불빛 조회 포함, 내보내지 않는 함수라 원문으로 확인)', () => {
+  // 주석을 지운 뒤, 모든 fetch( 호출의 인자를 괄호 짝을 맞춰 잘라 낸다 (window.fetch·return fetch 등 모양과 무관)
+  const src = read('kids/js/lobby_today_path.js').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
+  const calls = [];
+  for (const m of src.matchAll(/\bfetch\(/g)) {
+    let depth = 0, i = m.index + m[0].length - 1;
+    for (; i < src.length; i++) {
+      if (src[i] === '(') depth++;
+      else if (src[i] === ')' && --depth === 0) break;
+    }
+    calls.push(src.slice(m.index, i + 1));
+  }
+  assert.ok(calls.length >= 2, `fetch 호출을 찾지 못함: ${calls.length}`);
+  assert.deepEqual(calls.filter(c => !/familyAuthSilent:\s*true/.test(c)), [], '로비의 fetch는 모두 읽기 전용 조회라 silent여야 한다');
 });

@@ -9,6 +9,8 @@
 - node 찾기: CI_LOCAL_NODE → PATH → 기본 설치 위치(Program Files\\nodejs 등). 끝내 없으면 찾아본 곳을 보여 주고 종료 코드 3.
   (안티그래비티 앱처럼 PATH가 다른 환경에서 푸시할 때 「node가 없다」는 원인을 바로 알 수 있게)
 - 단계를 더하거나 빼면 regression.yml도 같이 고친다. scripts/test_ci_local.py가 두 목록이 같은지 확인한다.
+- 로컬 전용 단계(2026-12-06~): 관제탑 계약 검사 verify_contracts.py --mode git-diff --repo kids-school-main --base <HEAD와 origin/main의 갈림 커밋>.
+  검사기가 관제탑에만 있어서 바로 위 폴더에 있을 때(G: 본 저장소)만 돌고, 없으면 ⚠️로 건너뜀을 알린다.
 """
 from __future__ import annotations
 
@@ -75,13 +77,38 @@ def find_node() -> tuple[str | None, str, list[str]]:
     return None, '', tried
 
 
+def tower_contract_checker(root: Path = ROOT) -> Path | None:
+    """관제탑 계약 검사기(../scripts/verify_contracts.py). G:/master-tower/kids-school-main처럼 관제탑 안에 있을 때만 있다.
+    D: worktree·GitHub Actions에는 없으므로 그 단계는 건너뛴다(로컬 전용, regression.yml에는 없음)."""
+    p = root.parent / 'scripts' / 'verify_contracts.py'
+    return p if p.is_file() else None
+
+
+def contract_base(root: Path = ROOT) -> str:
+    """계약 검사 기준 = HEAD와 origin/main의 갈림 커밋(merge-base) → 푸시할 커밋 전체가 범위에 들고,
+    origin/main이 앞서 나가도 남의 커밋은 섞이지 않는다. 못 찾으면 'HEAD'(커밋 안 한 변경만 — main()이 ⚠️로 알림).
+    출력 인코딩 문제를 피하려고 바이트로 받아 ascii로 푼다."""
+    try:
+        res = subprocess.run(['git', '-C', str(root), 'merge-base', 'HEAD', 'origin/main'],
+                             stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, stdin=subprocess.DEVNULL)
+    except OSError:
+        return 'HEAD'
+    sha = res.stdout.decode('ascii', 'replace').strip()
+    return sha if res.returncode == 0 and sha else 'HEAD'
+
+
 def steps(concurrency: int, node: str = 'node') -> list[tuple[str, list[str]]]:
     py = [sys.executable, '-X', 'utf8']
-    return [
+    out = [
         ('회귀 시험 (node)', [node, '--test', f'--test-concurrency={concurrency}', '--test-reporter=dot', NODE_TEST_GLOB]),
         ('어휘·교재 등록기 시험 (파이썬)', py + ['-m', 'unittest', *PY_UNITTESTS]),
         ('scripts 허용 목록', py + ['scripts/check_scripts_allowlist.py', '--all']),
     ]
+    checker = tower_contract_checker()
+    if checker:  # 2026-12-06: 계약 검사가 어떤 훅에서도 자동으로 돌지 않던 것을 푸시 관문에 붙임
+        out.append(('계약 검사 (verify_contracts)', py + [str(checker), '--mode', 'git-diff', '--repo', ROOT.name,
+                                                       '--base', contract_base()]))
+    return out
 
 
 def run_step(name: str, cmd: list[str], verbose: bool) -> tuple[bool, float, str]:
@@ -129,6 +156,11 @@ def main() -> int:
     if how != 'PATH':
         print(f'ℹ️ PATH에 node가 없어 {how}에서 찾음: {node} (시험 안에서 부르는 node도 이걸 쓰도록 PATH 앞에 붙임)')
         os.environ['PATH'] = str(Path(node).parent) + os.pathsep + os.environ.get('PATH', '')
+    if not tower_contract_checker():
+        print(f'⚠️ 계약 검사 건너뜀: {ROOT.parent / "scripts" / "verify_contracts.py"} 없음 '
+              '(관제탑 밖 worktree. G:/master-tower/kids-school-main에서 푸시하면 돈다)')
+    elif contract_base() == 'HEAD':
+        print('⚠️ 계약 검사: origin/main을 못 찾아 HEAD 기준(커밋 안 한 변경만 검사)')
     failed: list[str] = []
     total = time.monotonic()
     for name, cmd in steps(max(1, args.concurrency), node):
