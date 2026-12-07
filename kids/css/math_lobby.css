@@ -210,6 +210,7 @@
   .sector-title.gs-3 { color: var(--cyan); }
   .sector-title.gs-4 { color: #a78bfa; }
   .sector-title.gs-5 { color: #f59e0b; }
+  .sector-title.gs-6 { color: #fb7185; }
   .pill-count { font-weight: 700; opacity: 0.75; }
   
   .sector-title.topic-nat { color: var(--green); }

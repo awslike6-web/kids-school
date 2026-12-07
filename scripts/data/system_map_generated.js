@@ -111,10 +111,11 @@ window.SYSTEM_MAP_GENERATED = {
       {"name": "math_4-2_shapes_spec.md", "path": "kids-school-main/docs/math_4-2_shapes_spec.md", "domain": ["math"], "docs": ["math_4-2_shapes_spec.md", "math_4_graph_spec.md", "math_spec.md"]},
       {"name": "math_4_graph_spec.md", "path": "kids-school-main/docs/math_4_graph_spec.md", "domain": ["math"], "docs": ["math_2-2_graph_spec.md", "math_4_graph_spec.md", "math_spec.md"]},
       {"name": "math_5-1_corr_spec.md", "path": "kids-school-main/docs/math_5-1_corr_spec.md", "domain": ["math"], "docs": ["math_5-1_corr_spec.md", "math_spec.md", "core_catalog_archive.md"]},
-      {"name": "math_5-1_factor_spec.md", "path": "kids-school-main/docs/math_5-1_factor_spec.md", "domain": ["math"], "docs": ["math_5-1_corr_spec.md", "math_5-1_factor_spec.md", "math_spec.md"]},
+      {"name": "math_5-1_factor_spec.md", "path": "kids-school-main/docs/math_5-1_factor_spec.md", "domain": ["math"], "docs": ["math_5-1_corr_spec.md", "math_5-1_factor_spec.md", "math_6-1_fracdiv_spec.md"]},
       {"name": "math_5-1_fraction_spec.md", "path": "kids-school-main/docs/math_5-1_fraction_spec.md", "domain": ["math"], "docs": ["math_4-1_muldiv_spec.md", "math_5-1_corr_spec.md", "math_5-1_factor_spec.md"]},
       {"name": "math_5-1_mixcalc_spec.md", "path": "kids-school-main/docs/math_5-1_mixcalc_spec.md", "domain": ["math"], "docs": ["math_5-1_mixcalc_spec.md", "math_5-1_polyarea_spec.md", "math_spec.md"]},
       {"name": "math_5-1_polyarea_spec.md", "path": "kids-school-main/docs/math_5-1_polyarea_spec.md", "domain": ["math"], "docs": ["math_4-2_shapes_spec.md", "math_5-1_polyarea_spec.md", "math_spec.md"]},
+      {"name": "math_6-1_fracdiv_spec.md", "path": "kids-school-main/docs/math_6-1_fracdiv_spec.md", "domain": ["math"], "docs": ["math_6-1_fracdiv_spec.md", "math_spec.md"]},
       {"name": "monster_moreum_spec.md", "path": "kids-school-main/docs/monster_moreum_spec.md", "domain": ["quest"], "docs": ["monster_rotek_spec.md", "CORE_CATALOG.md", "core_catalog_archive.md"]},
       {"name": "monster_rotek_spec.md", "path": "kids-school-main/docs/monster_rotek_spec.md", "domain": ["quest"], "docs": ["core_catalog_archive.md"]},
       {"name": "notice_web_intake_spec.md", "path": "kids-school-main/docs/notice_web_intake_spec.md", "domain": ["timetable"], "docs": ["notice_web_intake_spec.md", "timetable_diary_spec.md"]},
@@ -332,6 +333,9 @@ window.SYSTEM_MAP_GENERATED = {
       {"name": "fraction_add-core.js", "path": "kids-school-main/kids/subjects/math/js/fraction_add-core.js", "domain": ["math"], "docs": ["math_3-2_fraction_spec.md", "math_4-2_ladder_spec.md", "math_5-1_fraction_spec.md"]},
       {"name": "fraction_add-labs-a.js", "path": "kids-school-main/kids/subjects/math/js/fraction_add-labs-a.js", "domain": ["math"], "docs": ["math_4-2_ladder_spec.md", "core_catalog_archive.md"]},
       {"name": "fraction_add-labs-b.js", "path": "kids-school-main/kids/subjects/math/js/fraction_add-labs-b.js", "domain": ["math"], "docs": ["math_4-2_ladder_spec.md", "core_catalog_archive.md"]},
+      {"name": "fraction_div-core.js", "path": "kids-school-main/kids/subjects/math/js/fraction_div-core.js", "domain": ["math"], "docs": ["math_6-1_fracdiv_spec.md"]},
+      {"name": "fraction_div-draw.js", "path": "kids-school-main/kids/subjects/math/js/fraction_div-draw.js", "domain": ["math"], "docs": ["math_6-1_fracdiv_spec.md"]},
+      {"name": "fraction_div-labs.js", "path": "kids-school-main/kids/subjects/math/js/fraction_div-labs.js", "domain": ["math"], "docs": ["math_6-1_fracdiv_spec.md"]},
       {"name": "fraction_group-core.js", "path": "kids-school-main/kids/subjects/math/js/fraction_group-core.js", "domain": ["math"], "docs": ["math_3-2_fraction_spec.md", "core_catalog_archive.md"]},
       {"name": "fraction_group-draw.js", "path": "kids-school-main/kids/subjects/math/js/fraction_group-draw.js", "domain": ["math"], "docs": ["math_2-1_mul_spec.md", "math_3-2_fraction_spec.md", "core_catalog_archive.md"]},
       {"name": "fraction_group-labs.js", "path": "kids-school-main/kids/subjects/math/js/fraction_group-labs.js", "domain": ["math"], "docs": ["math_3-2_fraction_spec.md", "core_catalog_archive.md"]},
@@ -435,5 +439,5 @@ window.SYSTEM_MAP_GENERATED = {
       {"name": "FAMILY_QUIZ_DB", "path": "notion:FAMILY_QUIZ_DB", "domain": ["family"], "docs": []}
     ]
   },
-  "hidden": {"source": 35, "skill": 8, "module": 0, "pipe": 0, "db": 8}
+  "hidden": {"source": 37, "skill": 8, "module": 0, "pipe": 0, "db": 8}
 };
