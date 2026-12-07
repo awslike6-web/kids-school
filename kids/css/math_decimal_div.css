@@ -1,0 +1,233 @@
+/* 초등 6학년 1학기 '3. 소수의 나눗셈' 테마 및 세로셈 판 (docs/math_6-1_decdiv_spec.md) */
+body.mx-theme-ddiv61 {
+  --mx-head-a: #15803d;
+  --mx-head-b: #059669;
+  --mx-line: #bbf7d0;
+  --mx-strong: #14532d;
+  --mx-sub: #4b5563;
+  --mx-accent: #16a34a;
+  --mx-accent-dark: #15803d;
+  --mx-soft: #f0fdf4;
+  --mx-softer: #dcfce7;
+}
+
+.dd-board {
+  width: 100%;
+  max-width: 300px;
+  margin: 8px auto 12px;
+  padding: 9px 10px;
+  background: #ffffff;
+  border: 2px solid var(--mx-line, #bbf7d0);
+  border-radius: 16px;
+  text-align: center;
+  overflow-x: hidden;
+  box-sizing: border-box;
+}
+
+.dd-grid {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: stretch;
+  max-width: 100%;
+}
+
+.dd-row {
+  display: flex;
+  align-items: center;
+}
+
+.dd-gutter {
+  width: 36px;
+  flex: 0 0 36px;
+  padding-right: 4px;
+  text-align: right;
+  font-size: 1.25rem;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--mx-strong, #14532d);
+  box-sizing: border-box;
+}
+
+.dd-body {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex: 1;
+  padding-left: 8px;
+  box-sizing: border-box;
+}
+
+.dd-roof {
+  border-top: 2.5px solid var(--mx-strong, #14532d);
+}
+
+.dd-roof::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: -2.5px;
+  bottom: 0;
+  width: 6px;
+  border-right: 2.5px solid var(--mx-strong, #14532d);
+  border-radius: 0 7px 7px 0 / 0 50% 50% 0;
+  pointer-events: none;
+}
+
+.dd-cell {
+  position: relative;
+  width: 32px;
+  height: 32px;
+  flex: 0 0 32px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.3rem;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--mx-strong, #14532d);
+  border: none;
+  border-radius: 6px;
+  box-sizing: border-box;
+}
+
+.dd-cell.dd-ghost {
+  color: #9ca3af;
+}
+
+.dd-pt {
+  position: absolute;
+  right: -4px;
+  bottom: 1px;
+  width: 8px;
+  text-align: center;
+  font-size: 1.35rem;
+  font-weight: 900;
+  line-height: 1;
+  color: var(--mx-strong, #14532d);
+  pointer-events: none;
+  z-index: 2;
+}
+
+.dd-pt.dd-ghost {
+  color: #9ca3af;
+}
+
+.dd-brow {
+  padding: 1px 0;
+}
+
+.dd-bar {
+  width: 100%;
+  height: 2px;
+  background: var(--mx-strong, #14532d);
+  border-radius: 1px;
+}
+
+.dd-zero {
+  color: #ea580c;
+}
+
+.dd-now {
+  background: #fef08a;
+}
+
+.dd-arrow {
+  position: absolute;
+  right: -6px;
+  top: -11px;
+  width: 12px;
+  text-align: center;
+  font-size: 0.85rem;
+  font-weight: 900;
+  line-height: 1;
+  color: var(--mx-accent, #16a34a);
+  pointer-events: none;
+  z-index: 3;
+  /* 올라가는 장면만 보여 주고 사라진다(남아 있으면 몫의 소수점을 가림) */
+  animation: dd-rise 1.2s ease-out both;
+}
+
+@keyframes dd-rise {
+  0% {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  40% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  75% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(0);
+  }
+}
+
+.dd-helper {
+  display: block;
+  max-width: 300px;
+  margin: 6px auto 10px;
+  padding: 8px 14px;
+  background: var(--mx-soft, #f0fdf4);
+  border: 1.5px solid var(--mx-line, #bbf7d0);
+  border-radius: 12px;
+  color: var(--mx-strong, #14532d);
+  font-size: 1.05rem;
+  font-weight: 800;
+  text-align: center;
+  box-sizing: border-box;
+}
+
+.dd-board [hidden],
+.dd-helper[hidden] {
+  display: none;
+}
+
+.dd-hide {
+  visibility: hidden;
+}
+
+/* 정답 전 빈 틀은 나누는 수·나누어지는 수만: 계산 줄은 나타날 때 자리를 차지한다 */
+.dd-prow.dd-hide,
+.dd-brow.dd-hide,
+.dd-srow.dd-wait {
+  display: none;
+}
+
+/* 6관 이야기 문제 상황 글 */
+.dd-fact {
+  margin: 0 0 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--mx-soft);
+  color: var(--mx-strong);
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+@media (max-width: 374px) {
+  .dd-board {
+    padding: 8px;
+  }
+  .dd-gutter {
+    width: 32px;
+    flex-basis: 32px;
+    font-size: 1.15rem;
+  }
+  .dd-cell {
+    width: 30px;
+    height: 30px;
+    flex-basis: 30px;
+    font-size: 1.2rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dd-arrow {
+    display: none;
+  }
+}
