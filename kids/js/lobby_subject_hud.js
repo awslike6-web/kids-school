@@ -278,6 +278,9 @@ function create(ctx) {
     const minsuText = document.getElementById('minsuGuardianText');
     const minsuBars = document.getElementById('minsuGuardianBars');
 
+    // 1순위: 가디언 서버의 진짜 남은 시간·저금 도장(lobby_guardian_bank.js). 받은 값이 있으면 그것만 그린다.
+    if (window.GuardianBank && window.GuardianBank.updatePill(childName)) return;
+
     let summary = null;
     if (typeof window.ScreenTimeTracker !== 'undefined' && typeof window.ScreenTimeTracker.getScreenTimeSummary === 'function') {
       summary = window.ScreenTimeTracker.getScreenTimeSummary(childName);
@@ -295,8 +298,9 @@ function create(ctx) {
           minseoBar.style.width = `${pct}%`;
         }
       } else {
-        minseoText.textContent = `${USER_CONFIGS.minseo.defaultGuardianMins}분 남음`;
-        if (minseoBar) minseoBar.style.width = '65%';
+        // 가디언 값을 아직 못 받았으면 지어낸 분 대신 중립 문구(2026-12-07)
+        minseoText.textContent = '⏳ 확인 중';
+        if (minseoBar) minseoBar.style.width = '0%';
       }
     }
 
@@ -304,7 +308,7 @@ function create(ctx) {
       if (totalStudied > 0) {
         minsuText.textContent = `GUARDIAN: +${totalStudied}m`;
       } else {
-        minsuText.textContent = `GUARDIAN: ${USER_CONFIGS.minsu.defaultGuardianMins}m`;
+        minsuText.textContent = 'GUARDIAN: --';
       }
     }
     if (minsuBars && totalStudied > 0) {

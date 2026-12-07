@@ -82,7 +82,6 @@ const USER_CONFIGS = {
     name: '민수', key: 'son', themeClass: 'theme--arcade',
     htmlClasses: ['dark', 'theme-minsu'],
     subjects: ['english', 'korean', 'math', 'society', 'science', 'haru'],
-    defaultGuardianMins: 100,
     studyWorlds: [
       { title: '🧮 수학 월드', color: '#f59e0b', rooms: [{ name: '수학 멀티버스 대모험', href: 'kids/subjects/math/math.html', desc: '단원 동화부터 실전 연산까지!' }] },
       { title: '✍️ 국어 월드', color: '#ec4899', rooms: [{ name: '국어 문장 구성방', href: 'kids/subjects/korean/korean.html', desc: '어휘, 정밀독해, AI토론까지!' }] },
@@ -97,7 +96,6 @@ const USER_CONFIGS = {
     name: '민서', key: 'daughter', themeClass: 'theme--hideout',
     htmlClasses: ['light', 'theme-minseo'],
     subjects: ['korean', 'math', 'english', 'haru'],
-    defaultGuardianMins: 45,
     studyWorlds: [
       { title: '🧮 수학 월드', color: '#f59e0b', rooms: [{ name: '수학 놀이터 대모험', href: 'kids/subjects/math/math.html', desc: '단원 동화부터 세로셈 연산까지!' }] },
       { title: '✍️ 국어 월드', color: '#ec4899', rooms: [{ name: '국어 문장 구성방', href: 'kids/subjects/korean/korean.html', desc: '감정 스토리북과 논리 대화방' }] },

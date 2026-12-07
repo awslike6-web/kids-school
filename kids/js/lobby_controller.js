@@ -418,6 +418,8 @@
     const targetName = childName || getRealChildName(activeUserKey);
     if (typeof window.openScreenTimeReceiptModal === 'function') {
       window.openScreenTimeReceiptModal(targetName);
+      // 정산 창 안에 가디언 「🏦 시간 저금통」(도장·쿠폰·교환)을 붙인다
+      if (window.GuardianBank) window.GuardianBank.attachToModal(targetName);
     }
   };
 
