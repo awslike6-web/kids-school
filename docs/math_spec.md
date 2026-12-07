@@ -322,6 +322,11 @@ graph TD
 - 새 그리기 부품 `FracDivDraw`(막대 나누어 주기·칠한 칸 묶기), 계산 부품 `FracDivCore`(5-1 `FractionCore`·`FracReduceCore`를 불러 씀), 약분 디딤돌은 5-1 `Frac5Draw.divideRow`. 계단: ⬇ `fraction_reduce.html` · ⬇ `fractions_multiplication.html`. 명세 `docs/math_6-1_fracdiv_spec.md`.
 - 다음 차례: 6-1 2단원 각기둥과 각뿔.
 
+### 17-4) ⚖️ 6-1 비와 비율 (2026-12-07)
+- `ratio.html`(key `ratio61`, 민수 틀): 관 7개 — 두 수 비교하기(뺄셈·나눗셈, 대응 표) · 비로 나타내기(기호 `:`·「~에 대한」·기준량과 비교하는 양, 구슬 그림) · 비율(분수·소수, 전체에 대한 비율) · 비율이 쓰이는 경우(빠르기·인구 밀도·소금물 진하기, 가·나 비교 카드) · 백분율(칸 그림·소수·분수 ↔ %) · 백분율이 쓰이는 경우(득표율·할인율·성공률) · ⚡ 연습 마당 + 퀴즈 배틀(노션 CURRICULUM_DB `6-1`·`4. 비와 비율`·탐구퀴즈 12제, `math_6-1_4.json`).
+- 한 줄 규칙 「`:` 오른쪽(「~에 대한」 앞)이 기준량, 비율 = 비교하는 양 ÷ 기준량, 백분율 = 비율 × 100」. 계산 부품 `RatioCore`(분수 `{n, d}`·소수 `{n, p}` 정수만, 보기 값은 곱해서 비교), 그리기 `RatioDraw`(대응 표·구슬·10/20/25/50칸 그림·가·나 비교 카드). 계단: ⬇ `rule_corr.html` · ⬇ `fraction_reduce.html`. 명세 `docs/math_6-1_ratio_spec.md`.
+- 다음 차례: 6-1 5단원 여러 가지 그래프.
+
 ### 17-3) 🔟 6-1 소수의 나눗셈 (2026-12-07)
 - `decimal_div.html`(key `ddiv61`, 민수 틀): 관 7개 — 자연수의 나눗셈으로(1/10배·1/100배, 도움 식) · 세로셈으로(자연수처럼 나누고 소수점 찍기) · 몫이 1보다 작을 때(일의 자리 0) · 끝에 0을 붙여요(자연수 ÷ 자연수 포함) · 몫에 0을 써요 · 어림과 이야기 · ⚡ 연습 마당 + 퀴즈 배틀(노션 CURRICULUM_DB `6-1`·`3. 소수의 나눗셈`·탐구퀴즈 12제, `math_6-1_3.json`).
 - 계산 방법은 「자연수처럼 나누고 소수점을 같은 자리에」 하나(분수로 고쳐 계산하기는 안 냄). 계산 부품 `DecDivCore`(소수는 `{n, p}` 정수만, 세로셈 칸 배치 `longDiv`), 그리기 `DecDivDraw`(빈 세로셈 틀 → 정답 뒤 풀이 장면). 계단: ⬇ `decimal_multiplication.html` · ⬇ `multiply_divide.html`. 명세 `docs/math_6-1_decdiv_spec.md`.

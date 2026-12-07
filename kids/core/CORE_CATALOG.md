@@ -64,7 +64,7 @@
 | `kids/core/screentime-tracker.js` | `window.ScreenTimeTracker` | 인벤토리 기반 스크린타임·일일 보상 누적 로컬 동기화 | `docs/core_catalog_archive.md` |
 | `kids/core/daily-diary-base.js` / `-forms.js` / `-submit.js` / `-sync.js` | `DailyDiary*` | 하루 마음일기 작성·폼·노션 제출·동기화 4분할 모듈 | `docs/daily_diary_split_spec.md` |
 | `kids/core/quick-uploader.js` | `QuickUploader` | 모바일 사진·작품 Worker `/api/upload-media` 퀵업로드 위젯 | `docs/gallery_archive_spec.md` |
-| `kids/subjects/math/js/math_explorer-shell.js` · `-quiz.js` · `-ladder.js` | `MathExplorer`, `MathDrill`, `MathExplorerQuiz`, `MathLadder` | 수학 단원 탐험관 공용 틀(관·3지선다·보상·퀴즈 배틀·🪜 계단). 단원 계산·그리기 부품(최근 6-1 `FracDivCore`·`FracDivDraw`, `PrismCore`·`PrismDraw`, `DecDivCore`·`DecDivDraw`)은 단원 명세 | `docs/math_spec.md` |
+| `kids/subjects/math/js/math_explorer-shell.js` · `-quiz.js` · `-ladder.js` | `MathExplorer`, `MathDrill`, `MathExplorerQuiz`, `MathLadder` | 수학 단원 탐험관 공용 틀(관·3지선다·보상·퀴즈 배틀·🪜 계단). 단원 계산·그리기 부품(최근 6-1 `FracDivCore`·`FracDivDraw`, `PrismCore`·`PrismDraw`, `DecDivCore`·`DecDivDraw`, `RatioCore`·`RatioDraw`)은 단원 명세 | `docs/math_spec.md` |
 
 ## 5. 🏰 로비·5분 퀘스트·가족 공간·월드
 | 파일 경로 | 전역 / 핵심 API | 한 줄 역할 | 상세 문서 |
