@@ -38,6 +38,9 @@ var APP_CONFIG = {
     // 🏰 Master Tower 종합 관제탑 (아빠 프로필 전용)
     MASTER_TOWER_URL: "https://master-tower.awslike6.workers.dev/",
 
+    // ⏱️ 스크린 가디언 서버 (로비 시간 저금통 조회 GET /api/kid/status, 가족 키로만 열림)
+    GUARDIAN_API_URL: "https://kids-screen-guardian.awslike6.workers.dev",
+
     // 👦👧 자녀 프로필 세팅 (조카들에게 분양 시 아이 이름과 나이에 맞게 수정하세요!)
     CHILDREN: {
         first: { 
