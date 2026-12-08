@@ -461,6 +461,14 @@
       pushCand(dec(Math.floor(q.n / 100) * 10 + (q.n % 10), 1), 'skip-zero', false);
     }
 
+    return arrangeChoices(p, q, { numBig: numBig, numSmall: numSmall, shapeMove: shapeMove, shapeOther: shapeOther, seen: seen }, r);
+  }
+
+  // 숫자/모양 갈래로 모은 오답 후보에서 짜임 A·B·C와 정답 자리(먼저 고르게)로 둘을 고른다
+  // (6-2 DecDiv2Core도 같이 씀) pools = { numBig, numSmall, shapeMove, shapeOther, seen, noC?, patterns? } — noC면 C 짜임 대신 A, patterns는 짜임 뽑기 목록(4개)
+  function arrangeChoices(p, q, pools, r) {
+    var numBig = pools.numBig, numSmall = pools.numSmall, shapeMove = pools.shapeMove, shapeOther = pools.shapeOther;
+    var seen = pools.seen, qp = places(q);
     // 메움(count-slip)은 따로 모아 두고, 고른 자리를 자연 오답으로 못 채울 때만 쓴다
     var nat = numBig.concat(numSmall), slips = [], lastQ = q.n % 10, dl;
     function addSlip(x) {
@@ -513,8 +521,8 @@
     }
 
     // 자연 숫자 오답이 하나뿐이면(몫에 0 쓰기 등) 숫자 오답 둘이 드는 A를 줄여 메움을 막는다
-    var pat = pickOne(nat.length >= 2 ? ['A', 'A', 'B', 'C'] : ['A', 'B', 'B', 'C'], r), got = null;
-    if (pat === 'C') {
+    var pat = pickOne(pools.patterns || (nat.length >= 2 ? ['A', 'A', 'B', 'C'] : ['A', 'B', 'B', 'C']), r), got = null;
+    if (pat === 'C' && !pools.noC) {
       got = bySlot(pairsC);
       if (got) { p.pattern = 'C'; return out(got); }
     }
@@ -579,6 +587,13 @@
     places: places,
     digitsOf: digitsOf,
     longDiv: longDiv,
+    dec: dec,
+    pow10: pow10,
+    cmpDec: cmpDec,
+    shiftDec: shiftDec,
+    isValidCand: isValidCand,
+    pickPosChoices: pickPosChoices,
+    arrangeChoices: arrangeChoices,
     makeProblem: makeProblem,
     wrongChoices: wrongChoices,
     hintFor: hintFor,
