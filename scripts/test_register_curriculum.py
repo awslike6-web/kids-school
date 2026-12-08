@@ -181,10 +181,10 @@ class ValidateTest(unittest.TestCase):
     def test_schema_new_option_and_off_screen_zone_warn(self):
         with Patched([]):
             self.assertEqual(rc.check_schema(SEED), [])
-            grade = rc.check_schema({**SEED, "grade": "6-2"})
+            grade = rc.check_schema({**SEED, "grade": "9-1"})
             zone = rc.check_schema({**SEED, "items": [{**SEED["items"][0], "zone": "문화재도감"}]})
         self.assertEqual(len(grade), 1)
-        self.assertIn("6-2", grade[0])
+        self.assertIn("9-1", grade[0])
         self.assertEqual(len(zone), 1)  # 문화재도감은 선택지엔 있지만 사회방 화면이 안 읽음
         self.assertIn("화면", zone[0])
 
