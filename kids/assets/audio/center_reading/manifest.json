@@ -2455,7 +2455,7 @@
       "audio_file": "6151b90f0378018d0cd0f4da.mp3",
       "spoken_text": "머리를 맞대다",
       "sources": [
-        "3faa2711-5b68-819c-b9ab-e10a5e12d1d5"
+        "book_45"
       ],
       "kinds": [
         "word"
@@ -8445,7 +8445,7 @@
       "audio_file": "62fd85f19352220b94387476.mp3",
       "spoken_text": "귀가 얇다",
       "sources": [
-        "book_44"
+        "book_45"
       ],
       "kinds": [
         "word"
@@ -8455,7 +8455,227 @@
       "audio_file": "630607b91a5b1deee9902967.mp3",
       "spoken_text": "남의 말을 쉽게 믿고 잘 따르다",
       "sources": [
-        "book_44"
+        "book_45"
+      ],
+      "kinds": [
+        "meaning"
+      ]
+    },
+    "482f372b4a77451901200ea0": {
+      "audio_file": "482f372b4a77451901200ea0.mp3",
+      "spoken_text": "쓰레기를 환영하는 곳은 없습니다. 자기 동네에 쓰레기가 들어오는 것은 누구나 싫어합니다. 쓰레기는 해마다 늘어나는데 쓰레기를 처리할 곳이 없어 문제입니다. 쓰레기를 처리하는 방법은 두 가지입니다. 하나는 땅에 묻는 것이고, 다른 하나는 태우는 것입니다. 이 중에서 더 간단한 방법은 태우는 것입니다. 쓰레기를 묻으려면 장소가 필요하지만, 태우면 약간의 재만 남기 때문입니다. 그래서 쓰레기를 태우는 빈칸 소각장을 짓습니다. 그런데 쓰레기를 태울 때도 문제가 있습니다. 쓰레기 속에는 비닐이나 플라스틱도 들어 있는데, 이런 것들을 태우면 연기와 함께 건강에 해로운 빈칸 독성 물질이 나옵니다. 쓰레기가 동네에 들어오는 것도 싫어하는데, 독성 물질까지 나온다고 하니 주민들은 쓰레기 소각장을 더 빈칸 기피하게 됩니다. 그럼 쓰레기 소각장을 어떻게 지어야 할까요? 쓰레기 소각장을 만들려면, 무엇보다 쓰레기를 태울 때 연기나 독성 물질이 나오지 않게 하는 기술을 써야 합니다. 그래서 주민들에게 독성 물질로 인한 피해를 주지 말아야 합니다. 또한 쓰레기가 들어오더라도 환경을 깨끗하게 하여, 누구나 기분 좋은 빈칸 쾌적한 곳이 되도록 해야 합니다. 지금은 기술이 발달하여 연기와 독성 물질이 거의 나오지 않는 시설을 지을 수 있습니다. 또한 쓰레기가 보이거나 냄새나지 않게 깨끗한 시설을 만들 수 있습니다. ○○시에서는 쓰레기 소각장에 주민 편의 시설도 만들었습니다. 쓰레기 소각장의 굴뚝이 있는 곳에는 전망대가 있는 타워를 만들고, 쓰레기를 태울 때 나오는 열로 주변 지역에 난방을 할 수 있게 했습니다. 싼 비용으로 겨울에 집을 따뜻하게 할 수 있는 것입니다. 물론 쓰레기 냄새도 나지 않고, 쓰레기 소각장인지 모를 정도로 주변 환경이 깔끔해 빈칸 경관도 좋습니다. 그래서 이곳은 지역 주민과 관광객이 즐겨 찾는 지역 명소가 되었습니다. 모두가 싫어했던 쓰레기 소각장이 이제는 모두가 좋아하는 곳이 된 것입니다.",
+      "sources": [
+        "book_45"
+      ],
+      "kinds": [
+        "passage"
+      ]
+    },
+    "2c839e1a1dc9801cc0cec94a": {
+      "audio_file": "2c839e1a1dc9801cc0cec94a.mp3",
+      "spoken_text": "타워인가 굴뚝인가?",
+      "sources": [
+        "book_45"
+      ],
+      "kinds": [
+        "title"
+      ]
+    },
+    "603d9026ca6364496175e76e": {
+      "audio_file": "603d9026ca6364496175e76e.mp3",
+      "spoken_text": "안녕! 방금 읽을 이야기는 타워인가 굴뚝인가?이에요. 편안하게 읽어보고 문제를 풀어봐요!",
+      "sources": [
+        "book_45"
+      ],
+      "kinds": [
+        "intro"
+      ]
+    },
+    "ad2355f154caade860f4e0f5": {
+      "audio_file": "ad2355f154caade860f4e0f5.mp3",
+      "spoken_text": "소각",
+      "sources": [
+        "book_45"
+      ],
+      "kinds": [
+        "word"
+      ]
+    },
+    "6295a2b066c79fe490ac9d54": {
+      "audio_file": "6295a2b066c79fe490ac9d54.mp3",
+      "spoken_text": "불에 태워 없애는 것",
+      "sources": [
+        "book_45"
+      ],
+      "kinds": [
+        "meaning"
+      ]
+    },
+    "49582f4af914accaa105a95c": {
+      "audio_file": "49582f4af914accaa105a95c.mp3",
+      "spoken_text": "매립",
+      "sources": [
+        "book_45"
+      ],
+      "kinds": [
+        "word"
+      ]
+    },
+    "f90356223bcfba835d5045b6": {
+      "audio_file": "f90356223bcfba835d5045b6.mp3",
+      "spoken_text": "쓰레기나 흙 등을 땅에 묻어 채워 넣는 것",
+      "sources": [
+        "book_45"
+      ],
+      "kinds": [
+        "meaning"
+      ]
+    },
+    "4a4b377a6b17cf5c85982c36": {
+      "audio_file": "4a4b377a6b17cf5c85982c36.mp3",
+      "spoken_text": "기피하다",
+      "sources": [
+        "book_45"
+      ],
+      "kinds": [
+        "word"
+      ]
+    },
+    "8ddee1c89d6ddae9d9db64bb": {
+      "audio_file": "8ddee1c89d6ddae9d9db64bb.mp3",
+      "spoken_text": "꺼리거나 싫어하여 피하다",
+      "sources": [
+        "book_45"
+      ],
+      "kinds": [
+        "meaning"
+      ]
+    },
+    "b7208d53e5fc19233af11cb2": {
+      "audio_file": "b7208d53e5fc19233af11cb2.mp3",
+      "spoken_text": "쾌적하다",
+      "sources": [
+        "book_45"
+      ],
+      "kinds": [
+        "word"
+      ]
+    },
+    "8fcefef708d3999444a009ad": {
+      "audio_file": "8fcefef708d3999444a009ad.mp3",
+      "spoken_text": "기분이 상쾌하고 즐겁다",
+      "sources": [
+        "book_45"
+      ],
+      "kinds": [
+        "meaning"
+      ]
+    },
+    "f36227ba6d6580fb6d3f5241": {
+      "audio_file": "f36227ba6d6580fb6d3f5241.mp3",
+      "spoken_text": "편의",
+      "sources": [
+        "book_45"
+      ],
+      "kinds": [
+        "word"
+      ]
+    },
+    "7dbe725adb0977a4bd2b9fe9": {
+      "audio_file": "7dbe725adb0977a4bd2b9fe9.mp3",
+      "spoken_text": "어떤 일을 하기 편한 것",
+      "sources": [
+        "book_45"
+      ],
+      "kinds": [
+        "meaning"
+      ]
+    },
+    "f4cb212ab38dbbb82bc6549a": {
+      "audio_file": "f4cb212ab38dbbb82bc6549a.mp3",
+      "spoken_text": "독성 물질",
+      "sources": [
+        "book_45"
+      ],
+      "kinds": [
+        "word"
+      ]
+    },
+    "212ba4187db0ae2deb0f8651": {
+      "audio_file": "212ba4187db0ae2deb0f8651.mp3",
+      "spoken_text": "사람이나 동물의 건강에 해로운 독이 들어 있는 성분",
+      "sources": [
+        "book_45"
+      ],
+      "kinds": [
+        "meaning"
+      ]
+    },
+    "cb46a844b7d6bc8abcf989bf": {
+      "audio_file": "cb46a844b7d6bc8abcf989bf.mp3",
+      "spoken_text": "경관",
+      "sources": [
+        "book_45"
+      ],
+      "kinds": [
+        "word"
+      ]
+    },
+    "c3675870b35634be4a2d0cce": {
+      "audio_file": "c3675870b35634be4a2d0cce.mp3",
+      "spoken_text": "자연이나 지역이 이루는 아름다운 풍경",
+      "sources": [
+        "book_45"
+      ],
+      "kinds": [
+        "meaning"
+      ]
+    },
+    "463f35b69700de822bd0f9cf": {
+      "audio_file": "463f35b69700de822bd0f9cf.mp3",
+      "spoken_text": "해결",
+      "sources": [
+        "book_45"
+      ],
+      "kinds": [
+        "word"
+      ]
+    },
+    "d62a368030a6afd1019b54d6": {
+      "audio_file": "d62a368030a6afd1019b54d6.mp3",
+      "spoken_text": "어려운 일이나 문제를 풀어 잘 처리하는 것",
+      "sources": [
+        "book_45"
+      ],
+      "kinds": [
+        "meaning"
+      ]
+    },
+    "50be6fbd6e316e99dddbd700": {
+      "audio_file": "50be6fbd6e316e99dddbd700.mp3",
+      "spoken_text": "서로 마주하여 어떤 일을 의논하거나 결정하기 위해 노력하다",
+      "sources": [
+        "book_45"
+      ],
+      "kinds": [
+        "meaning"
+      ]
+    },
+    "c2660fa73a270883746aedf6": {
+      "audio_file": "c2660fa73a270883746aedf6.mp3",
+      "spoken_text": "하늘의 별 따기",
+      "sources": [
+        "book_45"
+      ],
+      "kinds": [
+        "word"
+      ]
+    },
+    "5856abced8acf1a28876c6fa": {
+      "audio_file": "5856abced8acf1a28876c6fa.mp3",
+      "spoken_text": "이루기 매우 어려운 일이나 거의 불가능한 일을 이르는 말",
+      "sources": [
+        "book_45"
       ],
       "kinds": [
         "meaning"
@@ -8798,6 +9018,12 @@
       "audio_file": "7980f48017eaa383d768de12.mp3",
       "title": "띄어쓰기의 필요성과 역사",
       "order": 44
+    },
+    "book_45": {
+      "audio_hash": "482f372b4a77451901200ea0",
+      "audio_file": "482f372b4a77451901200ea0.mp3",
+      "title": "타워인가 굴뚝인가?",
+      "order": 45
     }
   },
   "settings": {
