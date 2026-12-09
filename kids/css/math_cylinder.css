@@ -1,0 +1,164 @@
+/* 6-2 원기둥, 원뿔, 구 탐험관 (cylinder.html) — docs/math_6-2_cyl_spec.md */
+
+.mx-theme-cyl62 {
+  --mx-accent: #15803d;
+  --mx-accent-soft: #f0fdf4;
+  --cy-line: #166534;
+  --cy-dash: #6b8f71;
+  --cy-face: #f0fdf4;
+  --cy-hl-fill: #fed7aa;
+  --cy-hl-red: #dc2626;
+  --cy-axis: #475569;
+  --cy-net-fill: #dcfce7;
+  --cy-chip-bg: #dcfce7;
+  --cy-chip-border: #86efac;
+}
+
+/* 1. 도형 보드 */
+.mx-board.cy-board {
+  max-width: 290px;
+  margin: 6px auto 10px;
+  padding: 2px 4px;
+  box-sizing: border-box;
+}
+
+.mx-board.cy-board svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* 2. 입체도형 면 · 선 · 강조 */
+.cy-face {
+  fill: var(--cy-face);
+  stroke: none;
+}
+
+.cy-line {
+  fill: none;
+  stroke: var(--cy-line);
+  stroke-width: 2.3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.cy-dash {
+  fill: none;
+  stroke: var(--cy-dash);
+  stroke-width: 1.8;
+  stroke-dasharray: 5 4;
+  stroke-linecap: round;
+}
+
+.cy-hl-fill {
+  fill: var(--cy-hl-fill);
+  stroke: var(--cy-line);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.cy-hl-line {
+  fill: none;
+  stroke: var(--cy-hl-red);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.cy-hl-dash {
+  fill: none;
+  stroke: var(--cy-hl-red);
+  stroke-width: 2.4;
+  stroke-dasharray: 5 4;
+  stroke-linecap: round;
+}
+
+.cy-hl-dot {
+  fill: var(--cy-hl-red);
+  stroke: #ffffff;
+  stroke-width: 1.5;
+}
+
+.cy-dot {
+  fill: var(--cy-line);
+}
+
+/* 3. 전개도 · 평면도형(돌려 만들기) */
+.cy-net {
+  fill: var(--cy-net-fill);
+  stroke: var(--cy-line);
+  stroke-width: 2.2;
+  stroke-linejoin: round;
+}
+
+.cy-flat {
+  fill: var(--cy-hl-fill);
+  stroke: var(--cy-line);
+  stroke-width: 2.2;
+  stroke-linejoin: round;
+}
+
+.cy-axis {
+  fill: none;
+  stroke: var(--cy-axis);
+  stroke-width: 2.2;
+  stroke-dasharray: 6 4;
+  stroke-linecap: round;
+}
+
+.cy-turn {
+  fill: none;
+  stroke: var(--mx-accent);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* 4. 꼬리표 · 보드 아래 풀이 글 */
+.cy-tag-bg {
+  fill: #ffffff;
+  stroke: var(--cy-line);
+  stroke-width: 1.5;
+}
+
+.cy-tag {
+  font-size: 12.5px;
+  font-weight: 700;
+  fill: #1f2937;
+}
+
+.cy-caption {
+  margin-top: 6px;
+  text-align: center;
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--mx-accent);
+}
+
+/* 5. 원주율 칩 · 상황 글 */
+.cy-chip {
+  width: fit-content;
+  margin: 0 auto 8px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--cy-chip-bg);
+  border: 1px solid var(--cy-chip-border);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--mx-accent);
+  text-align: center;
+}
+
+.cy-fact {
+  width: 100%;
+  max-width: 300px;
+  margin: 0 auto 10px;
+  padding: 10px 12px;
+  box-sizing: border-box;
+  background: var(--mx-accent-soft);
+  border: 1px solid var(--cy-chip-border);
+  border-radius: 12px;
+  font-size: 15px;
+  line-height: 1.55;
+  color: #1f2937;
+}
