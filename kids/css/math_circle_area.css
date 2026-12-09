@@ -1,0 +1,170 @@
+/* 6-2 원의 둘레와 넓이 탐험관 (circle_area.html) — docs/math_6-2_carea_spec.md */
+
+.mx-theme-carea62 {
+  --mx-accent: #db2777;
+  --mx-accent-soft: #fdf2f8;
+  --ca-fill: #bae6fd;
+  --ca-line: #0369a1;
+  --ca-pink: #db2777;
+  --ca-pink-soft: #fce7f3;
+  --ca-pink-border: #fbcfe8;
+  --ca-hexa: #0f766e;
+  --ca-square: #ea580c;
+  --ca-wedge-a: #bae6fd;
+  --ca-wedge-b: #fbcfe8;
+}
+
+/* 1. 도형 보드 */
+.mx-board.ca-board {
+  max-width: 290px;
+  margin: 6px auto 10px;
+  padding: 2px 4px;
+  box-sizing: border-box;
+}
+
+.mx-board.ca-board svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* 2. 원 · 다각형 · 선 · 칠하기 */
+.ca-circle {
+  fill: none;
+  stroke: var(--ca-line);
+  stroke-width: 2.5;
+}
+
+.ca-hexa {
+  fill: none;
+  stroke: var(--ca-hexa);
+  stroke-width: 2.2;
+  stroke-linejoin: round;
+}
+
+.ca-square {
+  fill: none;
+  stroke: var(--ca-square);
+  stroke-width: 2.2;
+  stroke-linejoin: round;
+}
+
+.ca-sq-out {
+  fill: none;
+  stroke: var(--ca-line);
+  stroke-width: 2.2;
+  stroke-linejoin: round;
+}
+
+.ca-sq-in {
+  fill: none;
+  stroke: var(--ca-pink);
+  stroke-width: 2.2;
+  stroke-linejoin: round;
+}
+
+.ca-fill {
+  fill: var(--ca-fill);
+}
+
+.ca-hole {
+  fill: #ffffff;
+}
+
+.ca-line {
+  fill: none;
+  stroke: var(--ca-pink);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.ca-dash {
+  stroke-dasharray: 5 4;
+}
+
+.ca-dot {
+  fill: var(--ca-pink);
+}
+
+/* 3. 부채꼴 잘라 붙인 직사각형 */
+.ca-wedge-up {
+  fill: var(--ca-wedge-a);
+  stroke: var(--ca-line);
+  stroke-width: 1.4;
+  stroke-linejoin: round;
+}
+
+.ca-wedge-down {
+  fill: var(--ca-wedge-b);
+  stroke: var(--ca-pink);
+  stroke-width: 1.4;
+  stroke-linejoin: round;
+}
+
+.ca-cut-h {
+  font-size: 11.5px;
+  font-weight: 700;
+  fill: var(--ca-pink);
+}
+
+.ca-cut-w {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 6px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ca-line);
+}
+
+/* 4. 꼬리표 · 보드 아래 풀이 글 */
+.ca-tag-bg {
+  fill: #ffffff;
+  stroke: var(--ca-pink);
+  stroke-width: 1.5;
+}
+
+.ca-tag {
+  font-size: 12.5px;
+  font-weight: 700;
+  fill: #1f2937;
+}
+
+.ca-caption {
+  margin-top: 6px;
+  text-align: center;
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--ca-pink);
+}
+
+/* 5. 원주율 칩 · 상황 글 */
+.ca-chip {
+  width: fit-content;
+  margin: 0 auto 8px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--ca-pink-soft);
+  border: 1px solid var(--ca-pink-border);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ca-pink);
+  text-align: center;
+}
+
+.ca-fact {
+  width: 100%;
+  max-width: 300px;
+  margin: 0 auto 10px;
+  padding: 10px 12px;
+  box-sizing: border-box;
+  background: var(--mx-accent-soft);
+  border: 1px solid var(--ca-pink-border);
+  border-radius: 12px;
+  font-size: 15px;
+  line-height: 1.55;
+  color: #1f2937;
+}
