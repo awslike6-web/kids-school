@@ -33,6 +33,7 @@ if (url.pathname === '/api/tts' || url.pathname.endsWith('/tts')) {
 - Edge 읽기 서비스가 거절하면 `/api/tts`가 **Gemini TTS**(`gemini-3.8-flash-tts`)로 대신 만든다. 가족 키(`X-Family-Key`) 요청만 쓸 수 있고, 키는 브라우저가 아니라 **Worker 비밀값**에만 둔다. 코드: 관제탑 `workers/minmin-notion/gemini-tts.js`
 - 바꾼 이유: OpenAI `tts-1`·`tts-1-hd`·`gpt-4o-mini-tts`가 2027-01-06에 종료된다. OpenAI가 권한 대체 모델 `gpt-realtime-2.1-mini`는 `/v1/audio/speech`에서 쓸 수 없고 Realtime API로 옮겨야 해서, 이미 Worker에 있는 Gemini 키를 쓰는 쪽을 골랐다.
 - 대체 음성은 **WAV**(`Content-Type: audio/wav`, 16비트 모노 24kHz)로 온다. Edge 음성은 그대로 mp3.
+- 읽을 문장만 보내므로 **말하기 속도·말투 설정은 대체 음성에 적용되지 않는다.** 2026-12-10 실제 호출에서 지시문을 문장 앞에 붙이면 지시문까지 소리 내어 읽었고, `systemInstruction`은 400(Developer instruction is not enabled)으로 거절됐다. 짧은 한 문장에 약 3~5초 걸린다(같은 날 실측 2.6초·3.3초·4.7초).
 - Cloudflare 대시보드 → `minmin-notion` → Settings → Variables and Secrets:
   | 이름 | 종류 | 값 |
   | :--- | :--- | :--- |
