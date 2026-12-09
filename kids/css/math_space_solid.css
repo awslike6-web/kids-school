@@ -1,0 +1,183 @@
+/* 초등 6학년 2학기 '3. 공간과 입체' 탐험관 테마 및 SpaceDraw 스타일 */
+body.mx-theme-space62 {
+  --mx-head-a: #ecfeff;
+  --mx-head-b: #ccfbf1;
+  --mx-line: #99f6e4;
+  --mx-strong: #115e59;
+  --mx-sub: #0f766e;
+  --mx-accent: #0f766e;
+  --mx-accent-dark: #134e4a;
+  --mx-soft: #f0fdfa;
+  --mx-softer: #f7fefc;
+}
+
+body.mx-theme-space62 [hidden] {
+  display: none !important;
+}
+
+.ss-wrap {
+  width: 100%;
+  max-width: 300px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  box-sizing: border-box;
+}
+
+.ss-svg {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.ss-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex-wrap: nowrap;
+  width: 100%;
+  max-width: 300px;
+  margin: 8px auto;
+  box-sizing: border-box;
+}
+
+.ss-row > .ss-wrap {
+  width: auto;
+  min-width: 0;
+  flex: 0 1 auto;
+  margin: 0;
+}
+
+.ss-iso-top > .ss-iso-wrap {
+  flex: 0 1 190px;
+}
+
+.ss-iso-top > .ss-view-wrap {
+  flex: 0 1 104px;
+}
+
+.ss-three > .ss-view-wrap,
+.ss-layers > .ss-view-wrap {
+  flex: 0 1 96px;
+}
+
+/* 세 그림·층 그림은 제목 줄을 맞추려고 위쪽 맞춤 */
+.ss-three,
+.ss-layers {
+  align-items: flex-start;
+}
+
+/* 쌓기나무 겨냥도 면·보조선 */
+.ss-top {
+  fill: #99f6e4;
+  stroke: #134e4a;
+  stroke-width: 1.2;
+  stroke-linejoin: round;
+}
+
+.ss-front {
+  fill: #5eead4;
+  stroke: #134e4a;
+  stroke-width: 1.2;
+  stroke-linejoin: round;
+}
+
+.ss-side {
+  fill: #2dd4bf;
+  stroke: #134e4a;
+  stroke-width: 1.2;
+  stroke-linejoin: round;
+}
+
+.ss-ghost {
+  fill: none;
+  stroke: #f97316;
+  stroke-width: 1.5;
+  stroke-dasharray: 4 3;
+  stroke-linecap: round;
+}
+
+/* 평면 그림(위·앞·옆·층) */
+.ss-cell {
+  fill: #ccfbf1;
+  stroke: #134e4a;
+  stroke-width: 1.4;
+  stroke-linejoin: round;
+}
+
+.ss-slot {
+  fill: none;
+  stroke: #94a3b8;
+  stroke-width: 1;
+  stroke-dasharray: 3 2;
+}
+
+.ss-num {
+  font-size: 15px;
+  font-weight: 700;
+  fill: #134e4a;
+  text-anchor: middle;
+}
+
+.ss-mark {
+  fill: none;
+  stroke: #f97316;
+  stroke-width: 2.5;
+}
+
+.ss-title {
+  font-size: 13px;
+  font-weight: 700;
+  fill: #115e59;
+}
+
+.ss-dir {
+  font-size: 11px;
+  font-weight: 600;
+  fill: #64748b;
+}
+
+/* 그림 보기 3칸 그리드 */
+.mx-choice-row.ss-pic-choices {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  width: 100%;
+  max-width: 300px;
+  gap: 8px;
+  margin: 8px auto;
+  box-sizing: border-box;
+}
+
+.mx-choice-row.ss-pic-choices .mx-choice {
+  min-height: 92px;
+  padding: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+}
+
+.mx-choice-row.ss-pic-choices .mx-choice svg {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+.ss-fact {
+  width: 100%;
+  max-width: 300px;
+  margin: 0 auto 10px;
+  padding: 10px 12px;
+  background: var(--mx-softer, #f7fefc);
+  border: 1px solid var(--mx-line, #99f6e4);
+  border-radius: 12px;
+  font-size: 15px;
+  line-height: 1.55;
+  color: #1f2937;
+  white-space: pre-line;
+  word-break: keep-all;
+  box-sizing: border-box;
+}
