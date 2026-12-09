@@ -65,6 +65,7 @@
 | `kids/core/daily-diary-base.js` / `-forms.js` / `-submit.js` / `-sync.js` | `DailyDiary*` | 하루 마음일기 작성·폼·노션 제출·동기화 4분할 모듈 | `docs/daily_diary_split_spec.md` |
 | `kids/core/quick-uploader.js` | `QuickUploader` | 모바일 사진·작품 Worker `/api/upload-media` 퀵업로드 위젯 | `docs/gallery_archive_spec.md` |
 | `kids/subjects/math/js/math_explorer-shell.js` · `-quiz.js` · `-ladder.js` | `MathExplorer`, `MathDrill`, `MathExplorerQuiz`, `MathLadder` | 수학 단원 탐험관 공용 틀(관·3지선다·보상·퀴즈 배틀·🪜 계단). 단원 계산·그리기 부품(최근 6-1 `FracDivCore`·`FracDivDraw`, `PrismCore`·`PrismDraw`, `DecDivCore`·`DecDivDraw`, `RatioCore`·`RatioDraw`, `VGraphCore`·`VGraphDraw`, `CVolCore`·`CVolDraw`, 6-2 `FracDiv2Core`·`FracDiv2Draw`, `DecDiv2Core`·`DecDiv2Draw`, `SpaceCore`·`SpaceDraw`, `PropCore`·`PropDraw`, `CAreaCore`·`CAreaDraw`, `CylCore`·`CylDraw`)은 단원 명세 | `docs/math_spec.md` |
+| `kids/subjects/math/js/math_choice-slots.js` | `MathSlots` | 수학 탐험관 오답 보기 둘을 「정답 자리 먼저 → 자연 오답 → 메움」으로 고르는 공용 부품(`pairs`·`bySlot`·`pickPair`·`pickNum`). 단원 계산 부품보다 먼저 싣는다 | `docs/math_spec.md` §18-7 |
 
 ## 5. 🏰 로비·5분 퀘스트·가족 공간·월드
 | 파일 경로 | 전역 / 핵심 API | 한 줄 역할 | 상세 문서 |

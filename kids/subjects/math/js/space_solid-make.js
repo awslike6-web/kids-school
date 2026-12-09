@@ -4,6 +4,7 @@
   'use strict';
 
   var C = global.SpaceCore || (typeof require === 'function' ? require('./space_solid-core.js') : null);
+  var MS = global.MathSlots || (typeof require === 'function' ? require('./math_choice-slots.js') : null);
   var randInt = C.randInt, pickOne = C.pickOne, pickRng = C.pickRng, shuffle = C.shuffle, josa = C.josa, copyH = C.copyH;
   var hKey = C.hKey, cellsOf = C.cellsOf, total = C.total, maxH = C.maxH, dims = C.dims;
   var normalize = C.normalize, connected = C.connected, makeShape = C.makeShape, topView = C.topView, frontHeights = C.frontHeights;
@@ -494,34 +495,8 @@
     }
     for (i = 1; i <= 3; i++) { addSlip(ans + i); addSlip(ans - i); }
 
-    function rankOf(pair) { return (pair[0].val < ans ? 1 : 0) + (pair[1].val < ans ? 1 : 0); }
-    function pairs(pool, needNat) {
-      var o2 = [], a2, b2;
-      for (a2 = 0; a2 < pool.length; a2++) for (b2 = a2 + 1; b2 < pool.length; b2++) {
-        if (needNat === 2 && (pool[a2].mistake === 'count-slip' || pool[b2].mistake === 'count-slip')) continue;
-        if (needNat === 1 && pool[a2].mistake === 'count-slip' && pool[b2].mistake === 'count-slip') continue;
-        o2.push([pool[a2], pool[b2]]);
-      }
-      return o2;
-    }
-    var slotNames = ['small', 'middle', 'big'];
-    var want = randInt(0, 2, r), order = [want], rest = shuffle([0, 1, 2], r), ri, ti, pi, hit, all;
-    for (ri = 0; ri < 3; ri++) if (rest[ri] !== want) order.push(rest[ri]);
-    var tries = [[nat, 2], [nat.concat(slips), 1], [nat.concat(slips), 0]];
-    for (ri = 0; ri < 3; ri++) {
-      for (ti = 0; ti < tries.length; ti++) {
-        all = pairs(tries[ti][0], tries[ti][1]); hit = [];
-        for (pi = 0; pi < all.length; pi++) if (rankOf(all[pi]) === order[ri]) hit.push(all[pi]);
-        if (hit.length) {
-          var got = pickOne(hit, r);
-          p.slot = slotNames[order[ri]];
-          return [{ text: got[0].text, mistake: got[0].mistake }, { text: got[1].text, mistake: got[1].mistake }];
-        }
-      }
-    }
-    var m = nat.concat(slips);
-    p.slot = slotNames[rankOf([m[0], m[1]])];
-    return [{ text: m[0].text, mistake: m[0].mistake }, { text: m[1].text, mistake: m[1].mistake }];
+    // 정답 자리 먼저 → 자연 오답 짝 → 메움 하나까지 → 메움 둘 (공용 MathSlots)
+    return MS.toChoices(MS.pickPair(p, r, nat, slips, MS.rankBy(function (c) { return c.val < ans; })));
   }
 
   function hintFor(mistake, p) {

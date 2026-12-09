@@ -1,6 +1,7 @@
 // 초등 6학년 1학기 '5. 여러 가지 그래프' 순수 계산 (VGraphCore, docs/math_6-1_vgraph_spec.md)
 (function (global) {
   'use strict';
+  var MS = global.MathSlots || (typeof require === 'function' ? require('./math_choice-slots.js') : null);
 
   var MAX_TRIES = 80;
   var LAB_KINDS = {
@@ -403,36 +404,8 @@
       if (nat.length + slips.length >= 5) break;
     }
 
-    function rankOf(pair) { return (pair[0].val < ans ? 1 : 0) + (pair[1].val < ans ? 1 : 0); }
-    function pairsNat(pool) {
-      var out = [], a, b;
-      for (a = 0; a < pool.length; a++) for (b = a + 1; b < pool.length; b++) if (pool[a].mistake !== 'count-slip' || pool[b].mistake !== 'count-slip') out.push([pool[a], pool[b]]);
-      return out;
-    }
-    function pairsAll(pool) {
-      var out = [], a, b;
-      for (a = 0; a < pool.length; a++) for (b = a + 1; b < pool.length; b++) out.push([pool[a], pool[b]]);
-      return out;
-    }
-    var slotNames = ['small', 'middle', 'big'], want = randInt(0, 2, r), order = [want], rest = shuffle([0, 1, 2], r), ri, ti, pi;
-    for (ri = 0; ri < 3; ri++) if (rest[ri] !== want) order.push(rest[ri]);
-    var tries = [nat, nat.concat(slips)], hit, all;
-    for (ri = 0; ri < 3; ri++) {
-      for (ti = 0; ti < tries.length; ti++) {
-        all = pairsNat(tries[ti]); hit = [];
-        for (pi = 0; pi < all.length; pi++) if (rankOf(all[pi]) === order[ri]) hit.push(all[pi]);
-        if (hit.length) { var got = pickOne(hit, r); p.slot = slotNames[order[ri]]; return [{ text: got[0].text, mistake: got[0].mistake }, { text: got[1].text, mistake: got[1].mistake }]; }
-      }
-    }
-    all = pairsAll(nat.concat(slips));
-    for (ri = 0; ri < 3; ri++) {
-      hit = [];
-      for (pi = 0; pi < all.length; pi++) if (rankOf(all[pi]) === order[ri]) hit.push(all[pi]);
-      if (hit.length) { var g2 = pickOne(hit, r); p.slot = slotNames[order[ri]]; return [{ text: g2[0].text, mistake: g2[0].mistake }, { text: g2[1].text, mistake: g2[1].mistake }]; }
-    }
-    var m = nat.concat(slips);
-    p.slot = slotNames[rankOf([m[0], m[1]])];
-    return [{ text: m[0].text, mistake: m[0].mistake }, { text: m[1].text, mistake: m[1].mistake }];
+    // 정답 자리 먼저 → 자연 오답 짝 → 메움 하나까지 → 메움 둘 (공용 MathSlots)
+    return MS.toChoices(MS.pickPair(p, r, nat, slips, MS.rankBy(function (c) { return c.val < ans; })));
   }
 
   function hintFor(mistake, p) {

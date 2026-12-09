@@ -1,6 +1,7 @@
 // 초등 6학년 1학기 '6. 직육면체의 겉넓이와 부피' 순수 계산 (CVolCore, docs/math_6-1_cvol_spec.md)
 (function (global) {
   'use strict';
+  var MS = global.MathSlots || (typeof require === 'function' ? require('./math_choice-slots.js') : null);
 
   var MAX_TRIES = 80;
   var LAB_KINDS = {
@@ -523,54 +524,9 @@
       }
     }
 
-    function rankOf(pair) { return (pair[0].val < ans ? 1 : 0) + (pair[1].val < ans ? 1 : 0); }
     function hasNoConvert(pair) { return pair[0].mistake === 'no-convert' || pair[1].mistake === 'no-convert'; }
-    function pairsNat(pool) {
-      var out = [], a2, b2;
-      for (a2 = 0; a2 < pool.length; a2++) {
-        for (b2 = a2 + 1; b2 < pool.length; b2++) {
-          if (pool[a2].mistake !== 'count-slip' || pool[b2].mistake !== 'count-slip') out.push([pool[a2], pool[b2]]);
-        }
-      }
-      return out;
-    }
-    function pairsAll(pool) {
-      var out = [], a2, b2;
-      for (a2 = 0; a2 < pool.length; a2++) {
-        for (b2 = a2 + 1; b2 < pool.length; b2++) out.push([pool[a2], pool[b2]]);
-      }
-      return out;
-    }
-
-    var slotNames = ['small', 'middle', 'big'], want = randInt(0, 2, r), order = [want], rest = shuffle([0, 1, 2], r);
-    var ri, ti, pi, tries = [nat, nat.concat(slips)], hit, cleanHit, all;
-    for (ri = 0; ri < 3; ri++) if (rest[ri] !== want) order.push(rest[ri]);
-
-    for (ri = 0; ri < 3; ri++) {
-      for (ti = 0; ti < tries.length; ti++) {
-        all = pairsNat(tries[ti]); hit = [];
-        for (pi = 0; pi < all.length; pi++) if (rankOf(all[pi]) === order[ri]) hit.push(all[pi]);
-        if (hit.length) {
-          cleanHit = hit.filter(function (pr) { return !hasNoConvert(pr); });
-          var got = pickOne(cleanHit.length ? cleanHit : hit, r);
-          p.slot = slotNames[order[ri]];
-          return [{ text: got[0].text, mistake: got[0].mistake }, { text: got[1].text, mistake: got[1].mistake }];
-        }
-      }
-    }
-    all = pairsAll(nat.concat(slips));
-    for (ri = 0; ri < 3; ri++) {
-      hit = [];
-      for (pi = 0; pi < all.length; pi++) if (rankOf(all[pi]) === order[ri]) hit.push(all[pi]);
-      if (hit.length) {
-        var g2 = pickOne(hit, r);
-        p.slot = slotNames[order[ri]];
-        return [{ text: g2[0].text, mistake: g2[0].mistake }, { text: g2[1].text, mistake: g2[1].mistake }];
-      }
-    }
-    var m = nat.concat(slips);
-    p.slot = slotNames[rankOf([m[0], m[1]])];
-    return [{ text: m[0].text, mistake: m[0].mistake }, { text: m[1].text, mistake: m[1].mistake }];
+    // 정답 자리 먼저(공용 MathSlots). 자연 오답 짝 중에서는 「단위 안 바꿈」이 없는 짝을 먼저
+    return MS.toChoices(MS.pickPair(p, r, nat, slips, MS.rankBy(function (c) { return c.val < ans; }), { prefer: function (pr) { return !hasNoConvert(pr); } }));
   }
 
   function hintFor(mistake, p) {

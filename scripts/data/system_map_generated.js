@@ -388,6 +388,7 @@ window.SYSTEM_MAP_GENERATED = {
       {"name": "length_time-core.js", "path": "kids-school-main/kids/subjects/math/js/length_time-core.js", "domain": ["math"], "docs": ["core_catalog_archive.md", "refactor_batches.md"]},
       {"name": "length_time-labs.js", "path": "kids-school-main/kids/subjects/math/js/length_time-labs.js", "domain": ["math"], "docs": ["math_2-1_length_spec.md", "core_catalog_archive.md"]},
       {"name": "math_bingo.js", "path": "kids-school-main/kids/subjects/math/js/math_bingo.js", "domain": ["math"], "docs": ["korean_spec.md", "math_1_bridge_spec.md", "math_2-1_ladder_spec.md"]},
+      {"name": "math_choice-slots.js", "path": "kids-school-main/kids/subjects/math/js/math_choice-slots.js", "domain": ["math"], "docs": ["math_spec.md", "CORE_CATALOG.md"]},
       {"name": "math_column-draw.js", "path": "kids-school-main/kids/subjects/math/js/math_column-draw.js", "domain": ["math"], "docs": ["math_2-1_ladder_spec.md", "math_3-1_addsub_spec.md", "math_4-1_muldiv_spec.md"]},
       {"name": "math_explorer-ladder.js", "path": "kids-school-main/kids/subjects/math/js/math_explorer-ladder.js", "domain": ["math"], "docs": ["korean_spec.md", "math_1_bridge_spec.md", "math_2-1_ladder_spec.md"]},
       {"name": "math_explorer-quiz.js", "path": "kids-school-main/kids/subjects/math/js/math_explorer-quiz.js", "domain": ["math"], "docs": ["math_4-2_shapes_spec.md", "math_4_graph_spec.md", "core_catalog_archive.md"]},

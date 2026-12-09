@@ -235,7 +235,7 @@ test('그리기 순수 함수·계단 카드', () => {
 test('화면 파일: 실림 순서·상대 경로·인라인 없음·줄 수·대문 카드·퀴즈 6-2·계단 칩', () => {
   const file = 'kids/subjects/math/circle_area.html';
   const html = read(file);
-  const js = ['math_explorer-shell', 'math_squishy', 'math_explorer-quiz', 'math_explorer-ladder', 'ratio-core', 'circle_area-core', 'circle_area-draw', 'circle_area-labs'];
+  const js = ['math_explorer-shell', 'math_squishy', 'math_explorer-quiz', 'math_explorer-ladder', 'math_choice-slots', 'ratio-core', 'circle_area-core', 'circle_area-draw', 'circle_area-labs'];
   assertLoadsInOrder(html, 'script', js.map((j) => `./js/${j}.js`), 'carea62');
   assertLoadsInOrder(html, 'style', ['../../css/math_explorer.css', '../../css/math_circle_area.css'], 'carea62');
   assertRelativeAssets(file, 'script', assetTags(html, 'script').map((t) => t.src));

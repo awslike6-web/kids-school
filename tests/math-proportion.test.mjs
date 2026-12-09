@@ -312,7 +312,7 @@ test('그리기 순수 함수·계단 카드', () => {
 test('화면 파일: 실림 순서·상대 경로·인라인 없음·줄 수·대문 카드·퀴즈 6-2·계단 칩', () => {
   const file = 'kids/subjects/math/proportion.html';
   const html = read(file);
-  const js = ['math_explorer-shell', 'math_squishy', 'math_explorer-quiz', 'math_explorer-ladder', 'ratio-core', 'proportion-core', 'proportion-draw', 'proportion-labs'];
+  const js = ['math_explorer-shell', 'math_squishy', 'math_explorer-quiz', 'math_explorer-ladder', 'math_choice-slots', 'ratio-core', 'proportion-core', 'proportion-draw', 'proportion-labs'];
   assertLoadsInOrder(html, 'script', js.map((j) => `./js/${j}.js`), 'prop62');
   assertLoadsInOrder(html, 'style', ['../../css/math_explorer.css', '../../css/math_proportion.css'], 'prop62');
   assertRelativeAssets(file, 'script', assetTags(html, 'script').map((t) => t.src));

@@ -12,7 +12,7 @@ function load(files) {
   for (const f of files) vm.runInContext(read(f), sandbox, { filename: f });
   return sandbox.window;
 }
-const W = load([`${JS}decimal_div-core.js`, `${JS}decimal_div2-core.js`, `${JS}decimal_div2-draw.js`]);
+const W = load([`${JS}math_choice-slots.js`, `${JS}decimal_div-core.js`, `${JS}decimal_div2-core.js`, `${JS}decimal_div2-draw.js`]);
 const DD = W.DecDivCore;
 const C = W.DecDiv2Core;
 const D = W.DecDiv2Draw;
@@ -272,7 +272,7 @@ test('한 판·연습 마당', () => {
 test('화면 파일: 실림 순서·상대 경로·인라인 없음·줄 수·대문 카드·퀴즈 6-2·계단 칩', () => {
   const file = 'kids/subjects/math/decimal_div2.html';
   const html = read(file);
-  const js = ['math_explorer-shell', 'math_squishy', 'math_explorer-quiz', 'math_explorer-ladder', 'decimal_div-core', 'decimal_div-draw', 'decimal_div2-core', 'decimal_div2-draw', 'decimal_div2-labs'];
+  const js = ['math_explorer-shell', 'math_squishy', 'math_explorer-quiz', 'math_explorer-ladder', 'math_choice-slots', 'decimal_div-core', 'decimal_div-draw', 'decimal_div2-core', 'decimal_div2-draw', 'decimal_div2-labs'];
   assertLoadsInOrder(html, 'script', js.map((j) => `./js/${j}.js`), 'ddiv62');
   assertLoadsInOrder(html, 'style', ['../../css/math_explorer.css', '../../css/math_decimal_div.css', '../../css/math_decimal_div2.css'], 'ddiv62');
   assertRelativeAssets(file, 'script', assetTags(html, 'script').map((t) => t.src));

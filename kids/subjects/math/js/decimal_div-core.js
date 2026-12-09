@@ -1,6 +1,7 @@
 // 초등 6학년 1학기 '3. 소수의 나눗셈' 순수 계산 (DecDivCore, docs/math_6-1_decdiv_spec.md)
 (function (global) {
   'use strict';
+  var MS = global.MathSlots || (typeof require === 'function' ? require('./math_choice-slots.js') : null);
 
   var MAX_TRIES = 200;
 
@@ -484,11 +485,7 @@
     function rankOf(pair) {
       return (cmpDec(pair[0].x, q) < 0 ? 1 : 0) + (cmpDec(pair[1].x, q) < 0 ? 1 : 0);
     }
-    function pairsA(pool) {
-      var out = [], x, y;
-      for (x = 0; x < pool.length; x++) for (y = x + 1; y < pool.length; y++) out.push([pool[x], pool[y]]);
-      return out;
-    }
+    function pairsA(pool) { return MS.pairs(pool, 0); }
     function pairsB(shapes, pool) {
       var out = [], x, y;
       for (x = 0; x < shapes.length; x++) for (y = 0; y < pool.length; y++) out.push([shapes[x], pool[y]]);
@@ -504,17 +501,10 @@
       }
       return out;
     }
-    // 정답 자리(작은·가운데·큰)를 먼저 고르게 정하고, 자연 오답 짝 → 메움 섞은 짝 차례로 찾는다
+    // 정답 자리(작은·가운데·큰)를 먼저 고르게 정하고, 자연 오답 짝 → 메움 섞은 짝 차례로 찾는다 (공용 MathSlots)
     function bySlot(make) {
-      var order = shuffle([0, 1, 2], r), tries = [make(nat), make(nat.concat(slips))], si, ti, hit, pi, all;
-      for (si = 0; si < order.length; si++) {
-        for (ti = 0; ti < tries.length; ti++) {
-          all = tries[ti]; hit = [];
-          for (pi = 0; pi < all.length; pi++) if (rankOf(all[pi]) === order[si]) hit.push(all[pi]);
-          if (hit.length) return pickOne(hit, r);
-        }
-      }
-      return null;
+      var got = MS.bySlot([function () { return make(nat); }, function () { return make(nat.concat(slips)); }], rankOf, r);
+      return got ? got.pair : null;
     }
     function out(pair) {
       return [{ text: fmt(pair[0].x), mistake: pair[0].mistake }, { text: fmt(pair[1].x), mistake: pair[1].mistake }];

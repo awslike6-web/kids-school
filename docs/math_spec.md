@@ -345,11 +345,19 @@ graph TD
 - 새 부품: 계산 `CAreaCore`(6-1 `RatioCore.josa`), 그리기 `CAreaDraw`. 계단: ⬇ `circle.html`(3-2 화면에 ⬆ 칩) · ⬇ `polygon_area.html` · ⬇ `decimal_multiplication.html`. 명세 `docs/math_6-2_carea_spec.md`.
 - 다음 차례: 6-2 6단원 원기둥, 원뿔, 구 ✅.
 
+### 18-7) 🧹 공용 보기 고르기 `MathSlots` (2026-12-10 대청소)
+- 오답 보기 둘을 「정답 자리 먼저」로 고르는 반복문이 단원마다 복붙돼 있던 것을 `kids/subjects/math/js/math_choice-slots.js`(전역 `MathSlots`) 한 벌로 모음. 정답 자리 = 세 보기를 작은 차례로 놓았을 때 정답이 놓이는 곳(small·middle·big), 자연 오답(실제 실수) → 메움(`count-slip`) 차례.
+- API: `pairs(pool, minNat)`(짝 안 자연 오답 최소 수 0·1·2) · `rankBy(isBelow)` · `bySlot(tries, rankOf, r, { prefer })` → `{ pair, slot, rank, index }` · `pickPair(p, r, nat, slips, rankOf, opts)`(모든 자리에서 자연 둘 → 메움 하나까지, 그래도 없으면 메움 둘. `p.slot` 기록) · `toChoices(pair, textOf)` · `pickNum(p, r, fmt, defStep)`(수 하나 답 `p.cands` 꼴, 가까운 메움 ± `p.step` × 1..3) · `SLOT_NAMES`.
+- 쓰는 곳: `pickNum` — `PropCore`·`CAreaCore`·`CylCore`(보기가 옛 코드와 seed마다 100% 같음). `pickPair` — `CVolCore`(prefer: 단위 안 바꿈 없는 짝 먼저)·`VGraphCore`·`SpaceMake`. `bySlot` — `DecDivCore`(100% 같음)·`RatioCore`(짜임 A·B·C는 단원이 만들어 넘김, `index`로 맞은 짜임을 앎).
+- 싣는 순서: 화면은 `math_choice-slots.js`를 단원 계산 부품(또는 `ratio-core.js`)보다 먼저 싣는다. 단원 코드에서는 별칭 `MS`(공간과 입체에 이미 `S` 변수가 있어 겹침을 피함). node 시험은 `require`, vm 상자 시험은 파일 목록 맨 앞에 넣는다.
+- 확인: 아홉 단원 시험 60개 + 공용 시험 `tests/math-choice-slots.test.mjs`. 바꾸기 전후 seed 대조(좋은 난수 1,500 seed × 종류): 메움 비율 같거나 줄고(직육면체 0.159 → 0.157, 그래프 0.154 → 0.144, 공간 0.145 → 0.139, 비율 0.131 그대로), 정답 자리 차이는 시작값마다 ±0.03 흔들리는 범위. 아홉 화면 375px에서 1~7관 보기 그림·누르기 오류 없음.
+- 단원마다 다른 「자연 오답 후보 만들기」(`wrongChoices` 앞부분)는 단원 고유라 그대로 둔다. 새 탐험관은 후보만 만들고 고르기는 `MathSlots`를 쓴다.
+
 ### 18-6) 🥫 6-2 원기둥, 원뿔, 구 (2026-12-10)
 - `cylinder.html`(key `cyl62`, 민수 틀): 관 7개 — 원기둥(밑면·옆면·높이 용어, 그림에서 높이·반지름 읽기) · 원기둥의 전개도(옆면 가로 = 지름 × 원주율, 세로 = 높이, 가로로 지름 구하기, 옆면 둘레) · 원뿔(밑면·옆면·원뿔의 꼭짓점·모선·높이) · 구(구의 중심·반지름, 무엇을 돌리면 어떤 입체) · 돌려 만들기(기준 변 = 높이, 다른 변 = 밑면의 반지름, 가장 긴 변 = 모선) · 비교하기(밑면 수·꼭짓점·앞/위에서 본 모양·각기둥·각뿔과 다른 점) · ⚡ 연습 마당 + 퀴즈 배틀(노션 CURRICULUM_DB `6-2`·`6. 원기둥, 원뿔, 구`·탐구퀴즈 12제, `math_6-2_6.json`).
 - 그림에는 이름 글 없이 길이 값만. 6·7관은 그림 없음(7관은 글로 바꾼 문제).
 - 새 부품: 계산 `CylCore`(6-1 `RatioCore.josa`), 그리기 `CylDraw`. 계단: ⬇ `prism_pyramid.html` · ⬇ `circle_area.html`(두 화면에 ⬆ 칩). 명세 `docs/math_6-2_cyl_spec.md`.
-- 6-2 여섯 단원이 모두 참(6학년 12단원 끝). 다음: 6-2 공용 보기 고르기(`pickNum` — `CAreaCore`·`CylCore`·`PropCore` 같은 꼴) 대청소 후보.
+- 6-2 여섯 단원이 모두 참(6학년 12단원 끝). 공용 보기 고르기 대청소 ✅ §18-7.
 
 ### 17-1) ➗ 6-1 분수의 나눗셈 (2026-12-07)
 - 6학년 첫 단원. 조사(2026-12-07): 2022 개정 6학년 12단원 모두 화면 없음 → 사용자 순서 **6-1 교과서 순서**(분수의 나눗셈 → 각기둥과 각뿔 → 소수의 나눗셈 → 비와 비율 → 여러 가지 그래프 → 직육면체의 겉넓이와 부피) 다음 6-2. 대문 `math.html`에 🎓 6학년 칸·걸러보기 버튼을 새로 두고, 자리를 위해 5학년 칸 옛 카드를 2줄 꼴로 줄임(화면 변화 없음).

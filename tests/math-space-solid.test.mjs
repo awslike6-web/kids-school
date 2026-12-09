@@ -382,7 +382,7 @@ test('그리기 순수 함수·계단 카드', () => {
 test('화면 파일: 실림 순서·상대 경로·인라인 없음·줄 수·대문 카드·퀴즈 6-2·계단 칩', () => {
   const file = 'kids/subjects/math/space_solid.html';
   const html = read(file);
-  const js = ['math_explorer-shell', 'math_squishy', 'math_explorer-quiz', 'math_explorer-ladder', 'space_solid-core', 'space_solid-make', 'space_solid-draw', 'space_solid-labs'];
+  const js = ['math_explorer-shell', 'math_squishy', 'math_explorer-quiz', 'math_explorer-ladder', 'space_solid-core', 'math_choice-slots', 'space_solid-make', 'space_solid-draw', 'space_solid-labs'];
   assertLoadsInOrder(html, 'script', js.map((j) => `./js/${j}.js`), 'space62');
   assertLoadsInOrder(html, 'style', ['../../css/math_explorer.css', '../../css/math_space_solid.css'], 'space62');
   assertRelativeAssets(file, 'script', assetTags(html, 'script').map((t) => t.src));

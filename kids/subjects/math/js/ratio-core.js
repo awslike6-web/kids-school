@@ -1,6 +1,7 @@
 // 초등 6학년 1학기 '4. 비와 비율' 순수 계산 (RatioCore, docs/math_6-1_ratio_spec.md)
 (function (global) {
   'use strict';
+  var MS = global.MathSlots || (typeof require === 'function' ? require('./math_choice-slots.js') : null);
 
   var MAX_TRIES = 200;
 
@@ -635,18 +636,8 @@
     }
 
     function rankOf(pair) { return (cmpVal(pair[0].val, ans) < 0 ? 1 : 0) + (cmpVal(pair[1].val, ans) < 0 ? 1 : 0); }
-    function pairsA(pool) {
-      var out = [], x, y;
-      for (x = 0; x < pool.length; x++) for (y = x + 1; y < pool.length; y++) {
-        if (pool[x].mistake !== 'count-slip' || pool[y].mistake !== 'count-slip') out.push([pool[x], pool[y]]);
-      }
-      return out;
-    }
-    function pairsSlip(pool) {
-      var out = [], x, y;
-      for (x = 0; x < pool.length; x++) for (y = x + 1; y < pool.length; y++) out.push([pool[x], pool[y]]);
-      return out;
-    }
+    function pairsA(pool) { return MS.pairs(pool, 1); }
+    function pairsSlip(pool) { return MS.pairs(pool, 0); }
     function pairsB(pool) {
       var out = [], x, y;
       for (x = 0; x < diff.length; x++) for (y = 0; y < pool.length; y++) out.push([diff[x], pool[y]]);
@@ -658,21 +649,11 @@
       return out;
     }
 
-    var slotNames = ['small', 'middle', 'big'], chosenSlot = pickOne(slotNames, r);
-    var slotRank = chosenSlot === 'small' ? 0 : (chosenSlot === 'middle' ? 1 : 2);
-    // 고른 자리를 먼저: 고른 짜임(자연) → 다른 짜임(자연) → 같은 차례로 메움 하나까지, 안 되면 다른 자리를 같은 차례로.
+    // 자리 차례(무작위)마다: 고른 짜임(자연) → 다른 짜임(자연) → 같은 차례로 메움 하나까지 (공용 MathSlots).
     // 메움 둘이 정답을 감싸는 짝(0.37·0.39)은 어느 자리도 안 될 때만
     function bySlot(tries) {
-      var rest = shuffle([0, 1, 2], r), order = [slotRank], ri, ti, pi, all, hit;
-      for (ri = 0; ri < rest.length; ri++) if (rest[ri] !== slotRank) order.push(rest[ri]);
-      for (ri = 0; ri < order.length; ri++) {
-        for (ti = 0; ti < tries.length; ti++) {
-          all = tries[ti][0](tries[ti][1]); hit = [];
-          for (pi = 0; pi < all.length; pi++) if (rankOf(all[pi]) === order[ri]) hit.push(all[pi]);
-          if (hit.length) return { pair: pickOne(hit, r), slot: slotNames[order[ri]], pat: tries[ti][0] };
-        }
-      }
-      return null;
+      var got = MS.bySlot(tries.map(function (t) { return function () { return t[0](t[1]); }; }), rankOf, r);
+      return got ? { pair: got.pair, slot: got.slot, pat: tries[got.index][0] } : null;
     }
     function triesFor(make) {
       var ms = nat.concat(slips), tries = [[make, nat]], others = shuffle([pairsA, pairsB, pairsC], r), ti;
@@ -690,7 +671,7 @@
     var got = bySlot(triesFor(pat === 'C' ? pairsC : (pat === 'B' ? pairsB : pairsA))) || bySlot([[pairsSlip, nat.concat(slips)]]);
     if (got) return out(got, got.pat === pairsC ? 'C' : (got.pat === pairsB ? 'B' : 'A'));
     var merged = nat.concat(slips, diff);
-    p.pattern = 'A'; p.slot = slotNames[rankOf([merged[0], merged[1]])];
+    p.pattern = 'A'; p.slot = MS.SLOT_NAMES[rankOf([merged[0], merged[1]])];
     return [{ text: merged[0].text, mistake: merged[0].mistake }, { text: merged[1].text, mistake: merged[1].mistake }];
   }
 

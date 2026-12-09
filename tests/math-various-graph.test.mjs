@@ -13,7 +13,7 @@ function load(files) {
   for (const f of files) vm.runInContext(read(f), sandbox, { filename: f });
   return sandbox.window;
 }
-const C = load([`${JS}various_graph-core.js`]).VGraphCore;
+const C = load([`${JS}math_choice-slots.js`, `${JS}various_graph-core.js`]).VGraphCore;
 
 function seeded(seed) {
   let s = seed >>> 0 || 1;
@@ -408,7 +408,7 @@ test('한 판·연습 마당', () => {
 test('화면 파일: 실림 순서·상대 경로·인라인 없음·줄 수·대문 카드·퀴즈 6-1·계단 칩', () => {
   const file = 'kids/subjects/math/various_graph.html';
   const html = read(file);
-  const js = ['math_explorer-shell', 'math_squishy', 'math_explorer-quiz', 'math_explorer-ladder', 'picture_graph-draw', 'various_graph-core', 'various_graph-draw', 'various_graph-labs'];
+  const js = ['math_explorer-shell', 'math_squishy', 'math_explorer-quiz', 'math_explorer-ladder', 'picture_graph-draw', 'math_choice-slots', 'various_graph-core', 'various_graph-draw', 'various_graph-labs'];
   assertLoadsInOrder(html, 'script', js.map((j) => `./js/${j}.js`), 'vgraph61');
   assertLoadsInOrder(html, 'style', ['../../css/math_explorer.css', '../../css/math_picture_graph.css', '../../css/math_various_graph.css'], 'vgraph61');
   assertRelativeAssets(file, 'script', assetTags(html, 'script').map((t) => t.src));

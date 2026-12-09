@@ -13,7 +13,7 @@ function load(files) {
   for (const f of files) vm.runInContext(read(f), sandbox, { filename: f });
   return sandbox.window;
 }
-const C = load([`${JS}cuboid_volume-core.js`]).CVolCore;
+const C = load([`${JS}math_choice-slots.js`, `${JS}cuboid_volume-core.js`]).CVolCore;
 
 function seeded(seed) {
   let s = seed >>> 0 || 1;
@@ -363,7 +363,7 @@ test('한 판·연습 마당', () => {
 test('화면 파일: 실림 순서·상대 경로·인라인 없음·줄 수·대문 카드·퀴즈 6-1·계단 칩', () => {
   const file = 'kids/subjects/math/cuboid_volume.html';
   const html = read(file);
-  const js = ['math_explorer-shell', 'math_squishy', 'math_explorer-quiz', 'math_explorer-ladder', 'cuboid_volume-core', 'cuboid_volume-draw', 'cuboid_volume-labs'];
+  const js = ['math_explorer-shell', 'math_squishy', 'math_explorer-quiz', 'math_explorer-ladder', 'math_choice-slots', 'cuboid_volume-core', 'cuboid_volume-draw', 'cuboid_volume-labs'];
   assertLoadsInOrder(html, 'script', js.map((j) => `./js/${j}.js`), 'cvol61');
   assertLoadsInOrder(html, 'style', ['../../css/math_explorer.css', '../../css/math_cuboid_volume.css'], 'cvol61');
   assertRelativeAssets(file, 'script', assetTags(html, 'script').map((t) => t.src));

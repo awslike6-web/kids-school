@@ -4,6 +4,7 @@
   'use strict';
 
   var R = global.RatioCore || (typeof require === 'function' ? require('./ratio-core.js') : null);
+  var MS = global.MathSlots || (typeof require === 'function' ? require('./math_choice-slots.js') : null);
   var josa = R.josa;
   var MAX_TRIES = 400;
 
@@ -395,33 +396,8 @@
 
   // ---------- 보기 ----------
   var SLOTS = ['small', 'middle', 'big'];
-  // 정답 자리를 먼저 고르고 자연 오답으로 채움 → 모자라면 메움(± step)
-  function pickNum(p, r) {
-    var ans = p.answerValue, step = p.step || 100, small = [], big = [], i, order, want, got;
-    p.cands.forEach(function (c) { (c.value < ans ? small : big).push(c); });
-    small = shuffle(small, r); big = shuffle(big, r);
-    function slips(dir) {
-      var out = [], k, v;
-      for (k = 1; k <= 3; k++) {
-        v = ans + dir * k * step;
-        if (v > 0 && !p.cands.some(function (c) { return c.value === v; })) out.push({ value: v, text: fmtC(v), mistake: 'count-slip' });
-      }
-      return out;
-    }
-    function tryTake(slot, maxFill) {
-      var nS = SLOTS.indexOf(slot), nB = 2 - nS, s = small.slice(0, nS), b = big.slice(0, nB), out;
-      if (maxFill) { s = s.concat(slips(-1)).slice(0, nS); b = b.concat(slips(1)).slice(0, nB); }
-      out = s.concat(b);
-      if (out.length !== 2 || out.filter(function (c) { return c.mistake === 'count-slip'; }).length > maxFill) return null;
-      return out;
-    }
-    want = pickOne(SLOTS, r);
-    order = shuffle(SLOTS.filter(function (s) { return s !== want; }), r);
-    if ((got = tryTake(want, 0)) || (got = tryTake(want, 1))) return got;
-    for (i = 0; i < order.length; i++) if ((got = tryTake(order[i], 0))) return got;
-    for (i = 0; i < order.length; i++) if ((got = tryTake(order[i], 2))) return got;
-    return slips(1).slice(0, 2);
-  }
+  // 정답 자리 먼저 → 자연 오답 → 가까운 메움 (공용 MathSlots)
+  function pickNum(p, r) { return MS.pickNum(p, r, fmtC, 100); }
   // 두 칸 다수결: 정답이 혼자 가장 높은 점수면 true
   function majorityAnswer(ans, w1, w2) {
     var all = [ans, w1, w2], score = [0, 0, 0], c, i, cnt;

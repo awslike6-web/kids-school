@@ -13,7 +13,7 @@ function load(files) {
   for (const f of files) vm.runInContext(read(f), sandbox, { filename: f });
   return sandbox.window;
 }
-const W = load([`${JS}ratio-core.js`]);
+const W = load([`${JS}math_choice-slots.js`, `${JS}ratio-core.js`]);
 const C = W.RatioCore;
 
 function seeded(seed) {
@@ -387,7 +387,7 @@ test('한 판·연습 마당', () => {
 test('화면 파일: 실림 순서·상대 경로·인라인 없음·줄 수·대문 카드·퀴즈 6-1·계단 칩', () => {
   const file = 'kids/subjects/math/ratio.html';
   const html = read(file);
-  const js = ['math_explorer-shell', 'math_squishy', 'math_explorer-quiz', 'math_explorer-ladder', 'ratio-core', 'ratio-draw', 'ratio-labs'];
+  const js = ['math_explorer-shell', 'math_squishy', 'math_explorer-quiz', 'math_explorer-ladder', 'math_choice-slots', 'ratio-core', 'ratio-draw', 'ratio-labs'];
   assertLoadsInOrder(html, 'script', js.map((j) => `./js/${j}.js`), 'ratio61');
   assertLoadsInOrder(html, 'style', ['../../css/math_explorer.css', '../../css/math_ratio.css'], 'ratio61');
   assertRelativeAssets(file, 'script', assetTags(html, 'script').map((t) => t.src));
