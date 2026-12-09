@@ -1,6 +1,6 @@
 // 📄 kids/core/fairy-tts.js (요정 음성 합성: Edge 실시간 음성 대기열 · 영어방 한영 나눠 읽기 · 브라우저 음성 대체 · 정지 · 말하기 속도)
 // - fairy-engine.js(코코 프리셋·캐릭터 목소리·칭찬 헬퍼)보다 먼저 실어야 한다.
-// - 실시간 음성은 Worker /api/tts 한 곳만 부른다. Edge가 막히면 Worker가 서버 비밀값으로 OpenAI를 대신 부른다.
+// - 실시간 음성은 Worker /api/tts 한 곳만 부른다. Edge가 막히면 Worker가 서버 비밀값으로 Gemini TTS를 대신 부른다(WAV).
 //   (브라우저에서 OpenAI를 직접 부르거나 키를 저장하지 않는다: 전사 헌법 §5)
 
 // 🎶 재생 상태
