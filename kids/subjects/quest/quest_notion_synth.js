@@ -87,32 +87,22 @@
 
       if (candidateRecords.length === 0) return [];
 
-      // 2) 학기/지혜반 스코프 필터링 (명시적 options.semesterScope 또는 부모 설정)
-      const requestedScope = options.semesterScope || '';
-      if (requestedScope && requestedScope !== 'all') {
+      // 2) 학기/과정 스코프 필터링 (학년 원소 일치 기준)
+      const requestedScope = String(options.semesterScope == null ? '' : options.semesterScope).trim();
+      const isSemScope = /^[1-6]-[12]$/.test(requestedScope);
+      if (requestedScope === 'jihye' || requestedScope === 'basic' || isSemScope) {
         const scopeFiltered = candidateRecords.filter(item => {
-          const gList = Array.isArray(item.grades) ? item.grades : [item.grade];
-          const gStr = gList.join(' ');
-          const wType = String(item.wordType || '');
-          const stage = String(item.stage || '');
-
-          if (requestedScope === 'jihye') {
-            return gStr.includes('지혜') || wType.includes('지혜') || stage.includes('지혜');
-          } else if (requestedScope === '5-1' || requestedScope === '1-1') {
-            if (gStr.includes(requestedScope)) return true;
-            const numMatch = stage.match(/\d+/);
-            if (numMatch && parseInt(numMatch[0], 10) <= 6 && subj === 'english') return true;
-            return false;
-          } else if (requestedScope === '5-2' || requestedScope === '1-2') {
-            if (gStr.includes(requestedScope)) return true;
-            const numMatch = stage.match(/\d+/);
-            if (numMatch && parseInt(numMatch[0], 10) >= 7 && subj === 'english') return true;
-            return !gStr.includes('5-1') && !gStr.includes('1-1') && !gStr.includes('지혜');
-          }
-          return true;
+          const gList = (Array.isArray(item.grades) ? item.grades : [item.grade])
+            .map(g => String(g == null ? '' : g).trim())
+            .filter(Boolean);
+          if (requestedScope === 'jihye') return gList.includes('지혜') || gList.includes('지혜반');
+          if (requestedScope === 'basic') return gList.includes('기초');
+          return gList.includes(requestedScope);
         });
         if (scopeFiltered.length > 0) {
           candidateRecords = scopeFiltered;
+        } else if (options.strictScope) {
+          return [];
         }
       }
 

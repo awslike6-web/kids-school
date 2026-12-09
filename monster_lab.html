@@ -451,12 +451,7 @@
             </span>
             <span class="text-[10px] text-gray-400 font-bold" id="badgeMinseoSemesterDesc">1-2학기 집중</span>
           </div>
-          <div class="grid grid-cols-4 gap-1" id="minseoSemesterTabGroup">
-            <button type="button" class="py-1.5 px-1.5 rounded-xl text-xs font-bold text-center border transition-all" data-sem="1-2" onclick="setParentSemester('minseo', '1-2')">1-2학기 ⭐</button>
-            <button type="button" class="py-1.5 px-1.5 rounded-xl text-xs font-bold text-center border transition-all" data-sem="1-1" onclick="setParentSemester('minseo', '1-1')">1-1학기</button>
-            <button type="button" class="py-1.5 px-1.5 rounded-xl text-xs font-bold text-center border transition-all" data-sem="basic" onclick="setParentSemester('minseo', 'basic')">기초·파닉스</button>
-            <button type="button" class="py-1.5 px-1.5 rounded-xl text-xs font-bold text-center border transition-all" data-sem="all" onclick="setParentSemester('minseo', 'all')">전체</button>
-          </div>
+          <div class="flex flex-wrap gap-1.5" id="minseoSemesterTabGroup"></div>
         </div>
 
         <!-- 국어 (동적 생성 컨테이너) -->
@@ -504,8 +499,8 @@
             <div class="flex items-center gap-2">
               <span class="text-sm">📚</span>
               <div>
-                <div class="text-white font-bold text-[11px]">1-1학기 및 기초 낱말 복습 풀 함께 섞기</div>
-                <div class="text-[10px] text-gray-400">4번 오답/복습 문제에 1-1학기 어휘를 함께 소환합니다.</div>
+                <div id="labelMinseoReviewSem1" class="text-white font-bold text-[11px]">직전 학기(1-1) 낱말 복습 함께 섞기</div>
+                <div id="descMinseoReviewSem1" class="text-[10px] text-gray-400">4번 오답/복습 문제에 1-1학기 어휘를 함께 불러옵니다.</div>
               </div>
             </div>
             <input type="checkbox" id="chkMinseoReviewSem1" class="w-4 h-4 rounded text-pink-400 accent-pink-400 cursor-pointer" onchange="toggleReviewOption('minseo', 'includeReviewSem1', this.checked)">
@@ -539,12 +534,7 @@
             </span>
             <span class="text-[10px] text-gray-400 font-bold" id="badgeMinsuSemesterDesc">5-2학기 집중 (기본)</span>
           </div>
-          <div class="grid grid-cols-4 gap-1" id="minsuSemesterTabGroup">
-            <button type="button" class="py-1.5 px-1.5 rounded-xl text-xs font-bold text-center border transition-all" data-sem="5-2" onclick="setParentSemester('minsu', '5-2')">5-2학기 ⭐</button>
-            <button type="button" class="py-1.5 px-1.5 rounded-xl text-xs font-bold text-center border transition-all" data-sem="5-1" onclick="setParentSemester('minsu', '5-1')">5-1학기</button>
-            <button type="button" class="py-1.5 px-1.5 rounded-xl text-xs font-bold text-center border transition-all" data-sem="jihye" onclick="setParentSemester('minsu', 'jihye')">지혜반</button>
-            <button type="button" class="py-1.5 px-1.5 rounded-xl text-xs font-bold text-center border transition-all" data-sem="all" onclick="setParentSemester('minsu', 'all')">전체</button>
-          </div>
+          <div class="flex flex-wrap gap-1.5" id="minsuSemesterTabGroup"></div>
         </div>
 
         <!-- 과학 (동적 생성 컨테이너) -->
@@ -619,8 +609,8 @@
               <div class="flex items-center gap-2">
                 <span class="text-sm">📚</span>
                 <div>
-                  <div class="text-white font-bold text-[11px]">1학기(5-1) 복습 단어 함께 섞기</div>
-                  <div class="text-[10px] text-gray-400">4번 오답/복습 문제에 1학기 핵심 어휘를 함께 소환합니다.</div>
+                  <div id="labelMinsuReviewSem1" class="text-white font-bold text-[11px]">직전 학기(5-1) 복습 단어 함께 섞기</div>
+                  <div id="descMinsuReviewSem1" class="text-[10px] text-gray-400">4번 오답/복습 문제에 5-1학기 어휘를 함께 불러옵니다.</div>
                 </div>
               </div>
               <input type="checkbox" id="chkMinsuReviewSem1" class="w-4 h-4 rounded text-neon-cyan accent-neon-cyan cursor-pointer" onchange="toggleReviewOption('minsu', 'includeReviewSem1', this.checked)">
@@ -772,12 +762,12 @@
   <script src="./kids/core/fairy-engine.js?v=f5ff3e27"></script>
   <script src="./kids/subjects/quest/quest_data_minsu.js?v=8004a533"></script>
   <script src="./kids/subjects/quest/quest_data_minseo.js?v=2d42b905"></script>
-  <script src="./kids/subjects/quest/quest_engine.js?v=119810e1"></script>
-  <script src="./kids/subjects/quest/quest_notion_synth.js?v=2391ded2"></script>
+  <script src="./kids/subjects/quest/quest_engine.js?v=070bb802"></script>
+  <script src="./kids/subjects/quest/quest_notion_synth.js?v=872a988e"></script>
   <script src="./kids/subjects/math/js/math_explorer-quiz.js?v=c996e3a6"></script>
   <script src="./kids/subjects/quest/quest-math-units.js?v=352991e4"></script>
-  <script src="./kids/subjects/quest/parent_unit_chips.js?v=6b655afd"></script>
-  <script src="./kids/subjects/quest/parent_progress_controller.js?v=c57a9ea0"></script>
+  <script src="./kids/subjects/quest/parent_unit_chips.js?v=baa193be"></script>
+  <script src="./kids/subjects/quest/parent_progress_controller.js?v=23e0630d"></script>
   <script src="./kids/common_space/gallery-runner-rewards.js?v=d5a38a06"></script>
   <script src="./kids/subjects/quest/monster_roster.js?v=0c234517"></script>
   <script src="./kids/subjects/quest/monster_lab_controller.js?v=a42a2b0c"></script>

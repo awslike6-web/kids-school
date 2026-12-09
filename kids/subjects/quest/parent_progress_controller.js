@@ -265,7 +265,57 @@
   const minseoUnitName = (subj, unit) => unitDisplayName('minseo', subj, unit);
   const minsuUnitName = (subj, unit) => unitDisplayName('minsu', subj, Array.isArray(unit) ? unit[0] : unit);
 
-  // 9. 단원 칩 가시성 및 배지 렌더링
+  // 9. 단원 칩 가시성 및 배지 렌더링 (아이별 공통)
+  function renderChildProgressSection(cfg) {
+    const Chips = window.ParentUnitChips;
+    const sets = currentParentSettings[cfg.child] || DEFAULT_PARENT_SETTINGS[cfg.child];
+    const savedSem = sets.semester || cfg.defaultSem;
+    const chipNodes = [...document.querySelectorAll(`#parent${cfg.cap}Settings .parent-chip`)];
+    const ownLists = chipNodes.map(b => b.getAttribute('data-sem-own') || '');
+    const tabs = Chips ? Chips.semesterTabs(cfg.child, ownLists, savedSem) : [];
+    const activeSem = Chips ? Chips.effectiveSemester(tabs, savedSem) : savedSem;
+
+    const tabBox = document.getElementById(`${cfg.child}SemesterTabGroup`);
+    if (Chips && tabBox) {
+      Chips.renderSemesterTabs({
+        container: tabBox, child: cfg.child, tabs, current: activeSem,
+        onPick: sem => setParentSemester(cfg.child, sem)
+      });
+    }
+    const semDesc = document.getElementById(`badge${cfg.cap}SemesterDesc`);
+    if (semDesc) semDesc.textContent = Chips ? Chips.semesterDesc(activeSem) : activeSem;
+
+    const baseCls = 'parent-chip py-1.5 px-2 rounded-xl text-xs font-bold text-center border transition-all ';
+    chipNodes.forEach(btn => {
+      const subj = btn.getAttribute('data-subject');
+      const unit = btn.getAttribute('data-unit');
+      const visible = Chips ? Chips.isChipVisible(btn.getAttribute('data-sem'), activeSem) : true;
+      btn.style.display = visible ? '' : 'none';
+      btn.className = baseCls + (cfg.isSelected(sets[subj], unit) ? cfg.onCls : cfg.offCls);
+    });
+
+    renderBundleSummary(cfg.child, `parent${cfg.cap}`, sets, cfg.bundleSubjs);
+    cfg.badges.forEach(([sCap, subj]) => {
+      const badge = document.getElementById(`badge${cfg.cap}${sCap}`);
+      if (badge) badge.textContent = bundleBadge(sets[subj], cfg.unitName(subj, sets[subj]));
+    });
+
+    const revInfo = Chips ? Chips.reviewSwitchText(cfg.child, activeSem) : null;
+    const chkRev = document.getElementById(`chk${cfg.cap}ReviewSem1`);
+    const lblRev = document.getElementById(`label${cfg.cap}ReviewSem1`);
+    const descRev = document.getElementById(`desc${cfg.cap}ReviewSem1`);
+    if (revInfo) {
+      if (lblRev) lblRev.textContent = revInfo.label;
+      if (descRev) descRev.textContent = revInfo.desc;
+      if (chkRev) {
+        chkRev.disabled = !revInfo.enabled;
+        chkRev.checked = revInfo.enabled && !!sets.includeReviewSem1;
+      }
+    } else if (chkRev) {
+      chkRev.checked = !!sets.includeReviewSem1;
+    }
+  }
+
   function renderParentProgressChips() {
     // 0) 🚀 오늘의 큰 버튼 과목 강조
     [['minseo', 'bg-[#ff85a2] text-white border-[#ff85a2] shadow-sm'], ['minsu', 'bg-neon-green text-[#023300] border-neon-green shadow-sm']].forEach(([child, onClass]) => {
@@ -276,95 +326,28 @@
       });
     });
 
-    // 1) 👧 민서 렌더링
-    const minseoSets = currentParentSettings.minseo || DEFAULT_PARENT_SETTINGS.minseo;
-    const minseoSem = minseoSets.semester || '1-2';
-
-    document.querySelectorAll('#minseoSemesterTabGroup button[data-sem]').forEach(btn => {
-      const s = btn.getAttribute('data-sem');
-      if (s === minseoSem) {
-        btn.className = 'py-1.5 px-1.5 rounded-xl text-xs font-bold text-center border transition-all bg-pink-500 text-white border-pink-400 shadow-sm font-black';
-      } else {
-        btn.className = 'py-1.5 px-1.5 rounded-xl text-xs font-bold text-center border transition-all bg-lab-bg/80 text-gray-400 border-lab-card-border hover:text-white';
-      }
+    renderChildProgressSection({
+      child: 'minseo', cap: 'Minseo', defaultSem: '1-2',
+      // 민서 설정값은 노션 단원명·정적 키 그대로라 정확히 일치할 때만 선택
+      isSelected: (setting, unit) => toUnitList(setting).includes(unit),
+      onCls: 'bg-[#ff85a2] text-white border-[#ff85a2] shadow-sm',
+      offCls: 'bg-lab-card/80 text-gray-300 border-lab-card-border hover:border-pink-300',
+      bundleSubjs: ['korean', 'english'],
+      badges: [['Korean', 'korean'], ['Math', 'math'], ['English', 'english']],
+      unitName: minseoUnitName
     });
 
-    const bMinseoSemDesc = document.getElementById('badgeMinseoSemesterDesc');
-    if (bMinseoSemDesc) {
-      const sMap = { '1-2': '1-2학기 집중 (기본 ⭐)', '1-1': '1-1학기 복습', 'basic': '기초·파닉스 집중', 'all': '전체 단원 펼침' };
-      bMinseoSemDesc.textContent = sMap[minseoSem] || minseoSem;
-    }
-
-    document.querySelectorAll('#parentMinseoSettings .parent-chip').forEach(btn => {
-      const subj = btn.getAttribute('data-subject');
-      const unit = btn.getAttribute('data-unit');
-      const btnSems = (btn.getAttribute('data-sem') || '').split(',').map(s => s.trim());
-
-      const isVisible = (minseoSem === 'all') || btnSems.length === 0 || btnSems.includes(minseoSem);
-      btn.style.display = isVisible ? '' : 'none';
-
-      // 민서 설정값은 노션 단원명·정적 키 그대로라 정확히 일치할 때만 선택 (1-1 받아쓰기 "4"와 1-2 "4회 (…)" 구분)
-      const isSelected = toUnitList(minseoSets[subj]).includes(unit);
-      if (isSelected) {
-        btn.className = 'parent-chip py-1.5 px-2 rounded-xl text-xs font-bold text-center border transition-all bg-[#ff85a2] text-white border-[#ff85a2] shadow-sm';
-      } else {
-        btn.className = 'parent-chip py-1.5 px-2 rounded-xl text-xs font-bold text-center border transition-all bg-lab-card/80 text-gray-300 border-lab-card-border hover:border-pink-300';
-      }
+    renderChildProgressSection({
+      child: 'minsu', cap: 'Minsu', defaultSem: '5-2',
+      isSelected: isUnitSelected,
+      onCls: 'bg-neon-green text-[#023300] border-neon-green shadow-sm',
+      offCls: 'bg-lab-card/80 text-gray-300 border-lab-card-border hover:border-neon-green/40',
+      bundleSubjs: ['english', 'korean', 'science', 'society'],
+      badges: [['Math', 'math'], ['English', 'english'], ['Korean', 'korean'], ['Science', 'science'], ['Society', 'society']],
+      unitName: minsuUnitName
     });
 
-    renderBundleSummary('minseo', 'parentMinseo', minseoSets, ['korean', 'english']);
-    [['badgeMinseoKorean', 'korean'], ['badgeMinseoMath', 'math'], ['badgeMinseoEnglish', 'english']].forEach(([id, subj]) => {
-      const badge = document.getElementById(id);
-      if (badge) badge.textContent = bundleBadge(minseoSets[subj], minseoUnitName(subj, minseoSets[subj]));
-    });
-
-    const chkMinseoRev = document.getElementById('chkMinseoReviewSem1');
-    if (chkMinseoRev) chkMinseoRev.checked = !!minseoSets.includeReviewSem1;
-
-    // 2) 👦 민수 렌더링
     const minsuSets = currentParentSettings.minsu || DEFAULT_PARENT_SETTINGS.minsu;
-    const minsuSem = minsuSets.semester || '5-2';
-
-    document.querySelectorAll('#minsuSemesterTabGroup button[data-sem]').forEach(btn => {
-      const s = btn.getAttribute('data-sem');
-      if (s === minsuSem) {
-        btn.className = 'py-1.5 px-1.5 rounded-xl text-xs font-bold text-center border transition-all bg-neon-cyan text-lab-bg border-neon-cyan shadow-sm font-black';
-      } else {
-        btn.className = 'py-1.5 px-1.5 rounded-xl text-xs font-bold text-center border transition-all bg-lab-bg/80 text-gray-400 border-lab-card-border hover:text-white';
-      }
-    });
-
-    const bMinsuSemDesc = document.getElementById('badgeMinsuSemesterDesc');
-    if (bMinsuSemDesc) {
-      const sMap = { '5-2': '5-2학기 집중 (기본 ⭐)', '5-1': '5-1학기 복습', 'jihye': '지혜반(특수학급) 집중', 'all': '전체 단원 펼침' };
-      bMinsuSemDesc.textContent = sMap[minsuSem] || minsuSem;
-    }
-
-    document.querySelectorAll('#parentMinsuSettings .parent-chip').forEach(btn => {
-      const subj = btn.getAttribute('data-subject');
-      const unit = btn.getAttribute('data-unit');
-      const btnSems = (btn.getAttribute('data-sem') || '').split(',').map(s => s.trim());
-
-      const isVisible = (minsuSem === 'all') || btnSems.length === 0 || btnSems.includes(minsuSem);
-      btn.style.display = isVisible ? '' : 'none';
-
-      const isSelected = isUnitSelected(minsuSets[subj], unit);
-      if (isSelected) {
-        btn.className = 'parent-chip py-1.5 px-2 rounded-xl text-xs font-bold text-center border transition-all bg-neon-green text-[#023300] border-neon-green shadow-sm';
-      } else {
-        btn.className = 'parent-chip py-1.5 px-2 rounded-xl text-xs font-bold text-center border transition-all bg-lab-card/80 text-gray-300 border-lab-card-border hover:border-neon-green/40';
-      }
-    });
-
-    renderBundleSummary('minsu', 'parentMinsu', minsuSets, ['english', 'korean', 'science', 'society']);
-
-    [['Math', 'math'], ['English', 'english'], ['Korean', 'korean'], ['Science', 'science'], ['Society', 'society']].forEach(([cap, subj]) => {
-      const badge = document.getElementById(`badgeMinsu${cap}`);
-      if (badge) badge.textContent = bundleBadge(minsuSets[subj], minsuUnitName(subj, minsuSets[subj]));
-    });
-
-    const chkMinsuRev1 = document.getElementById('chkMinsuReviewSem1');
-    if (chkMinsuRev1) chkMinsuRev1.checked = !!minsuSets.includeReviewSem1;
     const chkMinsuJihye = document.getElementById('chkMinsuJihye');
     if (chkMinsuJihye) chkMinsuJihye.checked = !!minsuSets.includeJihye;
     renderMinsuMathPicker();

@@ -167,6 +167,17 @@
   // ========================================================
   // 4. 🧠 부모 진도 설정값 로더 & 단원 전진 맵핑
   // ========================================================
+  // 직전 학기 계산 (5-2 → 5-1, 6-1 → 5-2, 1-1·비학기 → null)
+  function prevQuestSemester(sem) {
+    const s = String(sem == null ? '' : sem).trim();
+    const m = s.match(/^([1-6])-([12])$/);
+    if (!m) return null;
+    const grade = parseInt(m[1], 10);
+    const term = parseInt(m[2], 10);
+    if (term === 2) return `${grade}-1`;
+    return grade >= 2 ? `${grade - 1}-2` : null;
+  }
+
   function getParentQuestSettings(child) {
     try {
       const raw = localStorage.getItem('MINMIN_QUEST_SETTINGS');
@@ -339,12 +350,13 @@
         }
       }
 
-      // 오답 큐가 비어있을 때, 부모 복습 풀 확장 옵션(1-1 복습 풀) 연동
-      if (!reviewQuestion && parentSettings.includeReviewSem1) {
-        const revVoca = buildVocaQuestionsFromNotion('minseo', subj, '', { semesterScope: '1-1' });
+      // 오답 큐가 비어있을 때, 부모 복습 풀 확장 옵션(직전 학기 복습 풀) 연동
+      const prevSem = prevQuestSemester(parentSettings.semester || '1-2'); // 저장값 없으면 화면과 같은 기본 학기
+      if (!reviewQuestion && parentSettings.includeReviewSem1 && prevSem) {
+        const revVoca = buildVocaQuestionsFromNotion('minseo', subj, '', { semesterScope: prevSem, strictScope: true });
         if (revVoca.length > 0) {
           const sample = revVoca[Math.floor(Math.random() * revVoca.length)];
-          sample.formula = `[1-1 누적 복습 🔄] ${sample.formula || ''}`;
+          sample.formula = `[${prevSem} 누적 복습 🔄] ${sample.formula || ''}`;
           reviewQuestion = sample;
         }
       }
@@ -450,13 +462,14 @@
       }
     }
 
-    // 오답 큐가 비어있을 때, 부모 복습 풀 확장 옵션(5-1 복습 또는 지혜반 어휘) 연동
+    // 오답 큐가 비어있을 때, 부모 복습 풀 확장 옵션(직전 학기 복습 또는 지혜반 어휘) 연동
     if (!reviewQuestion) {
-      if (parentSettings.includeReviewSem1) {
-        const sem1Voca = buildVocaQuestionsFromNotion('minsu', subj, '', { semesterScope: '5-1' });
-        if (sem1Voca.length > 0) {
-          const sample = sem1Voca[Math.floor(Math.random() * sem1Voca.length)];
-          sample.formula = `[5-1 누적 복습 🔄] ${sample.formula || ''}`;
+      const prevSem = prevQuestSemester(parentSettings.semester || '5-2'); // 저장값 없으면 화면과 같은 기본 학기
+      if (parentSettings.includeReviewSem1 && prevSem) {
+        const prevVoca = buildVocaQuestionsFromNotion('minsu', subj, '', { semesterScope: prevSem, strictScope: true });
+        if (prevVoca.length > 0) {
+          const sample = prevVoca[Math.floor(Math.random() * prevVoca.length)];
+          sample.formula = `[${prevSem} 누적 복습 🔄] ${sample.formula || ''}`;
           reviewQuestion = sample;
         }
       } else if (parentSettings.includeJihye) {
@@ -574,6 +587,7 @@
   window.recordWrongItem = recordWrongItem;
   window.recordCorrectItem = recordCorrectItem;
   window.isValidQuestionForChild = isValidQuestionForChild;
+  window.prevQuestSemester = prevQuestSemester;
   window.getParentQuestSettings = getParentQuestSettings;
   window.NEXT_UNIT_MAP = NEXT_UNIT_MAP;
   window.getSubjectQuest = getSubjectQuest;

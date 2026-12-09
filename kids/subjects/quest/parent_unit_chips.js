@@ -9,7 +9,7 @@
  *   노션 캐시가 비었을 때만 기본 뼈대 칩(BASE_UNITS)을 비상용으로 그린다. 수학은 정적 문제은행 칩.
  * - 민서: 노션 단원 칩을 앞에, 정적 문제은행 칩(phonics 등)을 뒤에 둔다.
  * - 민수 수학 학년 단원 골라 담기(renderMathUnitPicker)도 여기서 그린다 (노션 수학 탐구퀴즈, docs/quest_math_units_spec.md).
- * - 선택·저장·묶음 규칙은 parent_progress_controller.js가 맡고, 여기서는 칩 DOM만 만든다.
+ * - 선택·저장·묶음 규칙은 parent_progress_controller.js가 맡고, 여기서는 칩 DOM과 학기 탭 순수 함수를 맡는다.
  * ==============================================================================
  */
 
@@ -19,6 +19,8 @@
   const CHILD_NAME = { minsu: '민수', minseo: '민서' };
   const SUBJECT_KEYS = [['영어', 'english'], ['과학', 'science'], ['사회', 'society'], ['국어', 'korean'], ['수학', 'math']];
   const CHIP_CLASS = 'parent-chip py-1.5 px-2 rounded-xl text-xs font-bold text-center border transition-all';
+  const SEM_RE = /^[1-6]-[12]$/;
+  const cleanStr = v => String(v == null ? '' : v).trim();
 
   // 기본 교과 뼈대 칩: 민서·수학은 정적 문제은행(quest_data_*.js)과 짝, 민수 노션 과목은 노션 캐시가 빌 때만 쓰는 비상용
   const BASE_UNITS = {
@@ -79,34 +81,128 @@
     return hit ? hit[1] : '';
   }
 
-  // 학기 알약 필터용 분류 (민수: 5-2/5-1/jihye, 민서: 1-2/1-1/basic)
-  function semTypeOf(child, r, stage) {
-    const gList = (Array.isArray(r.grades) ? r.grades : [r.grade])
-      .map(g => String(g || '').trim()).filter(g => g && g !== '공통');
-    const gStr = gList.join(' ');
-    if (child === 'minseo') {
-      if (gStr.includes('기초')) return 'basic,1-1,1-2'; // 기초(파닉스)는 학기와 무관하게 늘 보이게
-      if (gStr.includes('1-1')) return '1-1';
-      return '1-2';
+  // 학년 칸 원소만으로 칩 분류(data-sem) 산출 (단원명·어휘유형 해석 없음)
+  function semTypeOf(child, r) {
+    const rec = r || {};
+    const gList = (Array.isArray(rec.grades) ? rec.grades : [rec.grade])
+      .map(cleanStr).filter(g => g && g !== '공통');
+    const out = [];
+    const add = v => { if (v && !out.includes(v)) out.push(v); };
+    gList.forEach(g => {
+      if (SEM_RE.test(g)) add(g);
+      else if (g === '지혜' || g === '지혜반') add('jihye');
+      else if (g === '기초') { add('basic'); if (child === 'minseo') add('*'); } // 상시 노출은 아이2 판에서만
+    });
+    return out.join(',');
+  }
+
+  // 칩 보임 판정
+  function isChipVisible(dataSem, sem) {
+    const s = cleanStr(sem);
+    if (s === 'all') return true;
+    const list = cleanStr(dataSem).split(',').map(x => x.trim()).filter(Boolean);
+    if (list.length === 0) return true;
+    return list.includes(s) || list.includes('*');
+  }
+
+  // 아이 몫 학년(data-sem-own) 배열로 학기 버튼 목록 생성
+  function semesterTabs(child, ownLists, current) {
+    const cur = cleanStr(current);
+    const tokens = new Set();
+    (Array.isArray(ownLists) ? ownLists : []).forEach(raw => {
+      cleanStr(raw).split(',').map(x => x.trim()).filter(Boolean).forEach(t => tokens.add(t));
+    });
+    const semSet = new Set();
+    tokens.forEach(t => { if (SEM_RE.test(t)) semSet.add(t); });
+    if (SEM_RE.test(cur)) semSet.add(cur);
+
+    const tabs = [...semSet].sort().map(sem => ({ sem, label: sem }));
+    if (child === 'minsu' && (tokens.has('jihye') || cur === 'jihye')) {
+      tabs.push({ sem: 'jihye', label: '지혜반' });
+    } else if (child === 'minseo' && (tokens.has('basic') || cur === 'basic')) {
+      tabs.push({ sem: 'basic', label: '기초' });
     }
-    if (gStr.includes('지혜') || String(r.wordType || '').includes('지혜')) return 'jihye';
-    if (String(stage).includes('5-1')) return '5-1';
-    if (String(stage).includes('5-2')) return '5-2';
-    if (gStr.includes('5-1')) return '5-1';
-    if (gStr.includes('5-2')) return '5-2'; // 학년이 명시돼 있으면 단원명 숫자("[센터 5-2] 14번"의 5)로 추정하지 않음
-    const otherGrade = gList.find(g => /^\d-\d$/.test(g));
-    if (otherGrade) return otherGrade; // 다른 학년(4-1 등)은 그 학년 그대로 → '전체' 탭에서만 보임
-    const numMatch = String(stage).match(/\d+/);
-    return numMatch && parseInt(numMatch[0], 10) <= 6 ? '5-1' : '5-2';
+    tabs.push({ sem: 'all', label: '전체' });
+    return tabs;
+  }
+
+  // 실제 화면 적용 학기 (버튼 목록에 없으면 'all')
+  function effectiveSemester(tabs, current) {
+    const cur = cleanStr(current);
+    return Array.isArray(tabs) && tabs.some(t => t && t.sem === cur) ? cur : 'all';
+  }
+
+  // 직전 학기 (엔진 단일 함수에 위임)
+  function prevSemester(sem) {
+    return typeof window.prevQuestSemester === 'function' ? window.prevQuestSemester(sem) : null;
+  }
+
+  // 학기 설명 줄
+  function semesterDesc(sem) {
+    const s = cleanStr(sem);
+    if (SEM_RE.test(s)) return `${s}학기 집중`;
+    if (s === 'jihye') return '지혜반(특수학급) 집중';
+    if (s === 'basic') return '기초·파닉스 집중';
+    if (s === 'all') return '전체 단원 펼침';
+    return s;
+  }
+
+  // 복습 스위치 문구 및 활성 여부
+  function reviewSwitchText(child, sem) {
+    const prev = prevSemester(sem);
+    if (!prev) {
+      return {
+        enabled: false,
+        label: '직전 학기 복습 없음',
+        desc: '5-2처럼 2학기나 6-1처럼 새 학년 학기를 고르면 켤 수 있어요.'
+      };
+    }
+    const label = child === 'minseo'
+      ? `직전 학기(${prev}) 낱말 복습 함께 섞기`
+      : `직전 학기(${prev}) 복습 단어 함께 섞기`;
+    return {
+      enabled: true,
+      label,
+      desc: `4번 오답/복습 문제에 ${prev}학기 어휘를 함께 불러옵니다.`
+    };
+  }
+
+  // 학기 버튼 그리기
+  function renderSemesterTabs(o) {
+    if (!o || !o.container) return;
+    const { container, child, current, onPick } = o;
+    const tabs = Array.isArray(o.tabs) ? o.tabs : [];
+    const cur = cleanStr(current);
+    const onCls = child === 'minseo'
+      ? 'bg-pink-500 text-white border-pink-400 shadow-sm font-black'
+      : 'bg-neon-cyan text-lab-bg border-neon-cyan shadow-sm font-black';
+    const offCls = 'bg-lab-bg/80 text-gray-400 border-lab-card-border hover:text-white';
+    container.innerHTML = '';
+    tabs.forEach(tab => {
+      const active = tab.sem === cur;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `py-1.5 px-1.5 rounded-xl text-xs font-bold text-center border transition-all flex-1 min-w-[22%] ${active ? onCls : offCls}`;
+      btn.setAttribute('data-sem', tab.sem);
+      btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+      btn.textContent = active ? `✓ ${tab.label}` : tab.label;
+      btn.onclick = () => onPick && onPick(tab.sem);
+      container.appendChild(btn);
+    });
   }
 
   function isForChild(r, child) {
-    const targets = Array.isArray(r.target) ? r.target : (r.target ? [r.target] : []);
+    const targets = (Array.isArray(r.target) ? r.target : (r.target ? [r.target] : [])).map(cleanStr).filter(Boolean);
     return targets.length === 0 || targets.includes(CHILD_NAME[child]) || targets.includes('공통');
   }
 
+  function isOwnForChild(r, child) {
+    const targets = (Array.isArray(r.target) ? r.target : (r.target ? [r.target] : [])).map(cleanStr).filter(Boolean);
+    return targets.includes(CHILD_NAME[child]);
+  }
+
   /**
-   * 노션 VOCA 캐시 전수 탐색 → { units: {child: {subj: [{stage, semType}]}}, counts: {child: {'subj::단원': 어휘 수}} }
+   * 노션 VOCA 캐시 전수 탐색 → { units: {child: {subj: [{stage, semType, own, isDictation}]}}, counts, stars }
    */
   function collectNotionUnits() {
     const units = {}, idSets = {}, stars = {};
@@ -129,16 +225,17 @@
         const isDictation = subjs.some(s => String(s).includes('받아쓰기'));
         Object.keys(CHILD_NAME).forEach(child => {
           if (!isForChild(r, child)) return;
+          const own = isOwnForChild(r, child);
           subjs.forEach(s => {
             const subjKey = subjectKeyOf(s);
             if (!subjKey) return;
             stages.forEach(stage => {
-            const dupKey = `${child}::${subjKey}::${stage}::${r.id || r.word}`;
-            if (seenRecord.has(dupKey)) return;
-            seenRecord.add(dupKey);
-            units[child][subjKey].push({ stage, semType: semTypeOf(child, r, stage), isDictation });
-            const key = `${subjKey}::${stage}`;
-            if (r.id) (idSets[child][key] = idSets[child][key] || new Set()).add(r.id);
+              const dupKey = `${child}::${subjKey}::${stage}::${r.id || r.word}`;
+              if (seenRecord.has(dupKey)) return;
+              seenRecord.add(dupKey);
+              units[child][subjKey].push({ stage, semType: semTypeOf(child, r, stage), own, isDictation });
+              const key = `${subjKey}::${stage}`;
+              if (r.id) (idSets[child][key] = idSets[child][key] || new Set()).add(r.id);
               if (r.examScope) stars[child][key] = true; // 노션 `시험범위` 체크 → 칩 ⭐
             });
           });
@@ -152,18 +249,50 @@
     return { units, counts, stars };
   }
 
+  // 같은 단원의 여러 행 semType 합집합 (중복 제거)
+  function mergeSem(list) {
+    const out = [];
+    list.forEach(raw => {
+      cleanStr(raw).split(',').map(x => x.trim()).filter(Boolean).forEach(t => {
+        if (!out.includes(t)) out.push(t);
+      });
+    });
+    return out.join(',');
+  }
+
+  function groupByStage(list) {
+    const map = new Map();
+    list.forEach(item => {
+      let entry = map.get(item.stage);
+      if (!entry) {
+        entry = { stage: item.stage, sems: [], ownSems: [], isDictation: false };
+        map.set(item.stage, entry);
+      }
+      if (item.semType) entry.sems.push(item.semType);
+      if (item.own && item.semType) entry.ownSems.push(item.semType);
+      if (item.isDictation) entry.isDictation = true;
+    });
+    return [...map.values()].map(e => ({
+      stage: e.stage,
+      sem: mergeSem(e.sems),
+      ownSem: mergeSem(e.ownSems),
+      isDictation: e.isDictation
+    }));
+  }
+
   // "1단원 (1. 기분을 말해요)" → "1단원 기분을 말해요", "[센터 5-2] 14번 - …" → "14번 - …" (quest-mastery.js stageLabel과 같은 규칙)
   function prettyStage(stage) {
     return String(stage).replace(/^\[[^\]]*\]\s*/, '').replace(/\s*\(\d+\.\s*([^)]*)\)\s*$/, ' $1').trim();
   }
 
-  function makeChip(child, subj, unit, sem, label, onClick) {
+  function makeChip(child, subj, unit, sem, label, onClick, ownSem) {
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = CHIP_CLASS;
     btn.setAttribute('data-subject', subj);
     btn.setAttribute('data-unit', unit);
     btn.setAttribute('data-sem', sem);
+    if (typeof ownSem === 'string') btn.setAttribute('data-sem-own', ownSem);
     btn.textContent = label;
     btn.onclick = onClick;
     labelBook[child][`${subj}::${unit}`] = label;
@@ -179,27 +308,26 @@
     const baseUnits = (BASE_UNITS[child] && BASE_UNITS[child][subj]) || [];
     const counts = (found && found.counts[child]) || {};
     const isNotion = unit => counts[`${subj}::${unit}`] !== undefined;
-    const discovered = [...((found && found.units[child][subj]) || [])]
-      .sort((a, b) => a.stage.localeCompare(b.stage, 'ko', { numeric: true }));
+    const discovered = groupByStage([...((found && found.units[child][subj]) || [])]
+      .sort((a, b) => a.stage.localeCompare(b.stage, 'ko', { numeric: true })));
     container.innerHTML = '';
 
     if (child === 'minseo') {
-      // 노션 단원 먼저 (정확한 단원명으로 중복 제거), 정적 문제은행 칩은 뒤에
+      // 노션 단원 먼저 (단원당 칩 1개), 정적 문제은행 칩은 뒤에
       // 수학은 3·3·3 대상이 아니라 정적 문제은행 + 무한 암산만 쓴다 (노션 수학 개념 카드는 칩으로 내지 않음)
       const seen = new Set();
       (subj === 'math' ? [] : discovered).forEach(item => {
-        if (seen.has(item.stage)) return;
         seen.add(item.stage);
         const n = counts[`${subj}::${item.stage}`];
         const pretty = prettyStage(item.stage);
         // 1-1 받아쓰기 단원명은 숫자뿐("1")이라 "받아쓰기 1회"로 풀어 쓴다
         const name = item.isDictation ? `받아쓰기 ${/^\d+$/.test(pretty) ? `${pretty}회` : pretty}` : pretty;
         const label = `${item.isDictation ? '📝' : '📒'} ${name}${n ? ` · ${n}개` : ''}`;
-        container.appendChild(makeChip(child, subj, item.stage, item.semType, label, o.onPick(item.stage, true)));
+        container.appendChild(makeChip(child, subj, item.stage, item.sem, label, o.onPick(item.stage, true), item.ownSem));
       });
       baseUnits.forEach(item => {
         if (seen.has(item.unit)) return;
-        container.appendChild(makeChip(child, subj, item.unit, item.sem, item.label, o.onPick(item.unit, isNotion(item.unit))));
+        container.appendChild(makeChip(child, subj, item.unit, item.sem, item.label, o.onPick(item.unit, isNotion(item.unit)), item.sem));
       });
       return;
     }
@@ -207,23 +335,21 @@
     // 민수 노션 과목: 노션 단원 칩만 (라벨·⭐·어휘 수 모두 노션에서). 캐시가 비면 아래 비상용 뼈대 칩으로
     const stars = (found && found.stars && found.stars[child]) || {};
     if (subj !== 'math' && discovered.length > 0) {
-      const seen = new Set();
       discovered.forEach(item => {
-        if (seen.has(item.stage)) return;
-        seen.add(item.stage);
         const key = `${subj}::${item.stage}`;
         const label = `${prettyStage(item.stage)}${stars[key] ? ' ⭐' : ''}${counts[key] ? ` · ${counts[key]}개` : ''}`;
-        container.appendChild(makeChip(child, subj, item.stage, item.semType || '5-2', label, o.onPick(item.stage, true)));
+        container.appendChild(makeChip(child, subj, item.stage, item.sem, label, o.onPick(item.stage, true), item.ownSem));
       });
       return;
     }
 
     // 민수 수학(정적 문제은행) 또는 노션 캐시가 빈 경우: 기본 뼈대 → 노션에서 추가로 발견된 단원 (맨 앞 번호 기준 중복 제거)
+    // 여기 칩은 학기 버튼을 만들지 않는다: 수학은 학년 피커가 따로 있고(노션 수학 개념 행이 1~6학년), 비상용 뼈대 칩은 5-2 고정값이라 진급 뒤 낡은 버튼을 붙잡는다
     const seenUnitNumbers = new Set();
     baseUnits.forEach(item => {
       const uNum = leadingNumber(item.unit) || String(item.unit).trim();
       seenUnitNumbers.add(uNum);
-      container.appendChild(makeChip(child, subj, item.unit, item.sem, item.label, o.onPick(item.unit, isNotion(item.unit))));
+      container.appendChild(makeChip(child, subj, item.unit, item.sem, item.label, o.onPick(item.unit, isNotion(item.unit)), ''));
     });
     discovered.forEach(item => {
       const cleanKey = item.stage;
@@ -233,7 +359,7 @@
       const metaMap = o.metaMap;
       const metaLabel = metaMap && (metaMap[cleanKey] || metaMap[uNum] || metaMap['L' + uNum]);
       const label = metaLabel || (uNum ? `${uNum}단원 (${cleanKey})` : prettyStage(cleanKey));
-      container.appendChild(makeChip(child, subj, cleanKey, item.semType || '5-2', label, o.onPick(cleanKey, isNotion(cleanKey))));
+      container.appendChild(makeChip(child, subj, cleanKey, item.sem, label, o.onPick(cleanKey, isNotion(cleanKey)), ''));
     });
   }
 
@@ -355,5 +481,8 @@
     container.appendChild(el('p', 'text-[11px] text-gray-400 mt-1.5 leading-snug', summary));
   }
 
-  window.ParentUnitChips = { BASE_UNITS, collectNotionUnits, renderSubjectChips, labelOf, prettyStage, renderMathUnitPicker };
+  window.ParentUnitChips = {
+    BASE_UNITS, collectNotionUnits, renderSubjectChips, labelOf, prettyStage, renderMathUnitPicker,
+    semTypeOf, isChipVisible, semesterTabs, effectiveSemester, prevSemester, semesterDesc, reviewSwitchText, renderSemesterTabs
+  };
 })(window);
