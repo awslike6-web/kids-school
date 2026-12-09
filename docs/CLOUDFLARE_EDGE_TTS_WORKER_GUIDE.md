@@ -29,16 +29,20 @@ if (url.pathname === '/api/tts' || url.pathname.endsWith('/tts')) {
 
 ---
 
-## 🎙️ 1-1. OpenAI TTS 대체 경로 (2026-10-20)
-- Edge 읽기 서비스가 `HTTP 403`으로 거절되면 `/api/tts`가 OpenAI TTS로 대신 만든다. 키는 브라우저가 아니라 **Worker 비밀값**에만 둔다.
+## 🎙️ 1-1. Gemini TTS 대체 경로 (2026-12-10, 이전 OpenAI)
+- Edge 읽기 서비스가 거절하면 `/api/tts`가 **Gemini TTS**(`gemini-3.8-flash-tts`)로 대신 만든다. 가족 키(`X-Family-Key`) 요청만 쓸 수 있고, 키는 브라우저가 아니라 **Worker 비밀값**에만 둔다. 코드: 관제탑 `workers/minmin-notion/gemini-tts.js`
+- 바꾼 이유: OpenAI `tts-1`·`tts-1-hd`·`gpt-4o-mini-tts`가 2027-01-06에 종료된다. OpenAI가 권한 대체 모델 `gpt-realtime-2.1-mini`는 `/v1/audio/speech`에서 쓸 수 없고 Realtime API로 옮겨야 해서, 이미 Worker에 있는 Gemini 키를 쓰는 쪽을 골랐다.
+- 대체 음성은 **WAV**(`Content-Type: audio/wav`, 16비트 모노 24kHz)로 온다. Edge 음성은 그대로 mp3.
+- 읽을 문장만 보내므로 **말하기 속도·말투 설정은 대체 음성에 적용되지 않는다.** 2026-12-10 실제 호출에서 지시문을 문장 앞에 붙이면 지시문까지 소리 내어 읽었고, `systemInstruction`은 400(Developer instruction is not enabled)으로 거절됐다. 짧은 한 문장에 약 3~5초 걸린다(같은 날 실측 2.6초·3.3초·4.7초).
 - Cloudflare 대시보드 → `minmin-notion` → Settings → Variables and Secrets:
   | 이름 | 종류 | 값 |
   | :--- | :--- | :--- |
-  | `OPENAI_API_KEY` | Secret | OpenAI API 키 |
-  | `TTS_ENGINE` | Text (선택) | `openai` 이면 Edge 시도를 건너뛰고 바로 OpenAI (지연 감소) |
-  | `OPENAI_TTS_MODEL` | Text (선택) | 기본 `gpt-4o-mini-tts` (`tts-1`도 가능) |
-  | `OPENAI_TTS_VOICE` | Text (선택) | 기본 한국어 `coral`, 영어 `nova` |
-- 같은 목소리·속도·문장은 Cloudflare 캐시(`/__tts_cache/<SHA-256>.mp3`, 7일)에서 다시 내보내 과금을 줄인다. 응답 헤더 `X-TTS-Engine`(edge/openai)·`X-TTS-Cache`(HIT/MISS)로 확인.
+  | `GEMINI_API_KEY` | Secret | Gemini API 키 (`/v1/gemini`와 같이 씀) |
+  | `TTS_ENGINE` | Text (선택) | `gemini` 이면 Edge 시도를 건너뛰고 바로 Gemini. 예전 값 `openai`도 같은 뜻으로 받는다 |
+  | `GEMINI_TTS_MODEL` | Text (선택) | 기본 `gemini-3.8-flash-tts` |
+  | `GEMINI_TTS_VOICE` | Text (선택) | 기본 한국어 `Aoede`, 영어 `Kore` |
+- `OPENAI_API_KEY`·`OPENAI_TTS_MODEL`·`OPENAI_TTS_VOICE`는 더 이상 읽지 않는다. 배포 뒤 대시보드에서 지워도 된다.
+- 같은 목소리·속도·문장은 Cloudflare 캐시(`/__tts_cache/<SHA-256>.mp3`, Edge 7일·대체 음성 1시간)에서 다시 내보내 과금을 줄인다. 응답 헤더 `X-TTS-Engine`(edge/gemini)·`X-TTS-Cache`(HIT/MISS)로 확인.
 - 미니 독해처럼 고정 문장은 `scripts/build_mini_reading_audio.py`로 Edge mp3를 미리 만들어 두는 쪽이 비용 0원이다.
 
 ## ⚙️ 2. 프론트엔드 환경 설정 (`kids/config.js`)
