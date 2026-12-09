@@ -27,7 +27,13 @@
     return prop && prop.type === 'rich_text' ? joinPlainText(prop.rich_text).trim() : '';
   }
 
+  function selectOf(props, name) {
+    var prop = props[name];
+    return prop && prop.type === 'select' && prop.select && typeof prop.select.name === 'string' ? prop.select.name.trim() : '';
+  }
+
   // 노션 페이지 목록 → 문항 배열 (DOM 없음, 시험 대상). 보기는 '보기 1~4' 칸의 줄 단위 배열 계약.
+  // grade·unit(학년·단원 원문)은 5분 퀘스트 수학 단원 고르기가 단원별로 묶을 때 쓴다 (docs/quest_math_units_spec.md)
   function buildQuizFromPages(results) {
     if (!Array.isArray(results)) return [];
     var items = [];
@@ -41,7 +47,8 @@
       var ansProp = props['정답'];
       var ansNum = ansProp && typeof ansProp.number === 'number' ? ansProp.number : NaN;
       if (!q || lines.length < 2 || !Number.isInteger(ansNum) || ansNum < 1 || ansNum > lines.length) return;
-      items.push({ id: page.id || '', title: titleOf(props), q: q, choices: lines, answerIndex: ansNum - 1, explain: richOf(props, '해설') });
+      items.push({ id: page.id || '', title: titleOf(props), q: q, choices: lines, answerIndex: ansNum - 1, explain: richOf(props, '해설'),
+        grade: selectOf(props, '학년'), unit: richOf(props, '단원') });
     });
     items.sort(function (a, b) { return a.title.localeCompare(b.title, 'ko'); });
     return items;

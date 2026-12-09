@@ -1,0 +1,466 @@
+// 5분 퀘스트 수학 단원 고르기 (QuestMathUnits) — docs/quest_math_units_spec.md
+// 노션 CURRICULUM_DB 수학 탐구퀴즈를 불러와 단원 목록을 만들고 4+1 문제를 출제한다.
+// DOM 조작 없음(순수 자료·출제 모듈). 문항 해석은 MathExplorerQuiz.buildQuizFromPages를 쓴다.
+// 초안: 안티그래비티 Neon, 검토·시험·러너 연결: Claude (tests/quest-math-units.test.mjs)
+(function (root) {
+  'use strict';
+
+  const CACHE_KEY = 'MINMIN_MATH_QUIZ_CACHE_V1';
+  const MAX_UNITS = 6;
+  const DEFAULT_PROXY = 'https://minmin-notion.awslike6.workers.dev';
+  const DEFAULT_DB_ID = '3e8a27115b68806d94bfc81e9b3435fa';
+  const KEY_RE = /^\d-\d::\S/;
+  const GRADE_RE = /^\d-\d$/;
+
+  // 저장소 쓰기가 실패했을 때 같은 storage 객체에 한해 메모리로 대신 들고 있는다
+  let memCache = null;
+
+  // KST 기준 오늘 날짜(YYYY-MM-DD)
+  function kstToday() {
+    const d = new Date(Date.now() + 9 * 3600000);
+    const y = d.getUTCFullYear();
+    const m = String(d.getUTCMonth() + 1).padStart(2, '0');
+    const day = String(d.getUTCDate()).padStart(2, '0');
+    return `${y}-${m}-${day}`;
+  }
+
+  function quizParser() {
+    if (root.MathExplorerQuiz) return root.MathExplorerQuiz;
+    if (typeof require === 'function' && typeof module !== 'undefined' && module.exports) {
+      const m = require('../math/js/math_explorer-quiz.js');
+      return (m && m.buildQuizFromPages ? m : root.MathExplorerQuiz) || null;
+    }
+    return null;
+  }
+
+  function pickFields(it) {
+    return {
+      id: it.id, grade: String(it.grade == null ? '' : it.grade).trim(),
+      unit: String(it.unit == null ? '' : it.unit).replace(/\s+/g, ' ').trim(), title: it.title,
+      q: it.q, choices: it.choices, answerIndex: it.answerIndex, explain: it.explain
+    };
+  }
+
+  // ---------- 단원 열쇠 ----------
+  function makeKey(grade, unit) {
+    return `${grade}::${unit}`;
+  }
+
+  function isKey(v) {
+    return typeof v === 'string' && KEY_RE.test(v);
+  }
+
+  function parseKey(key) {
+    if (!isKey(key)) return null;
+    const idx = key.indexOf('::');
+    return { grade: key.slice(0, idx), unit: key.slice(idx + 2) };
+  }
+
+  function toKeys(value) {
+    const raw = Array.isArray(value) ? value : (typeof value === 'string' ? value.split('|') : []);
+    const out = [];
+    const seen = new Set();
+    for (let i = 0; i < raw.length; i += 1) {
+      const k = typeof raw[i] === 'string' ? raw[i].trim() : '';
+      if (isKey(k) && !seen.has(k)) {
+        seen.add(k);
+        out.push(k);
+      }
+    }
+    return out;
+  }
+
+  function unitLabel(key) {
+    const p = parseKey(key);
+    return p ? `${p.grade} ${p.unit}` : String(key);
+  }
+
+  // ---------- 문항 검증·단원 목록 ----------
+  function validItem(it) {
+    return Boolean(
+      it && it.id != null && String(it.id).length > 0 &&
+      typeof it.grade === 'string' && GRADE_RE.test(it.grade) &&
+      typeof it.unit === 'string' && it.unit.trim().length > 0 &&
+      typeof it.q === 'string' && it.q.trim().length > 0 &&
+      Array.isArray(it.choices) && it.choices.length >= 2 &&
+      Number.isInteger(it.answerIndex) && it.answerIndex >= 0 && it.answerIndex < it.choices.length
+    );
+  }
+
+  function listUnits(items) {
+    const map = new Map();
+    const list = Array.isArray(items) ? items : [];
+    for (let i = 0; i < list.length; i += 1) {
+      const it = list[i];
+      if (!validItem(it)) continue;
+      const key = makeKey(it.grade, it.unit);
+      const cur = map.get(key);
+      if (cur) cur.count += 1;
+      else map.set(key, { key, grade: it.grade, unit: it.unit, count: 1 });
+    }
+    return Array.from(map.values()).sort((a, b) => (
+      a.grade !== b.grade
+        ? (a.grade < b.grade ? -1 : 1)
+        : a.unit.localeCompare(b.unit, 'ko', { numeric: true })
+    ));
+  }
+
+  function nextUnitKey(units, key) {
+    if (!Array.isArray(units)) return null;
+    const idx = units.findIndex(u => u && u.key === key);
+    return idx >= 0 && idx + 1 < units.length ? units[idx + 1].key : null;
+  }
+
+  // ---------- 문항 변환·출제 ----------
+  function escapeHtml(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;');
+  }
+
+  function toQuestion(item, isPreview) {
+    const unitKey = makeKey(item.grade, item.unit);
+    const q = {
+      id: 'mu_' + item.id,
+      q: escapeHtml(item.q),
+      formula: escapeHtml('📐 ' + item.grade + ' · ' + item.unit),
+      options: item.choices.map(escapeHtml),
+      answer: item.answerIndex,
+      hint: escapeHtml(item.explain || ''),
+      source: 'notion_math_unit',
+      subject: 'math',
+      targetChild: 'minsu',
+      unitKey
+    };
+    if (isPreview) q.isPreview = true;
+    return q;
+  }
+
+  function shuffle(list, rand) {
+    const a = list.slice();
+    for (let i = a.length - 1; i > 0; i -= 1) {
+      const j = Math.floor(rand() * (i + 1));
+      const tmp = a[i];
+      a[i] = a[j];
+      a[j] = tmp;
+    }
+    return a;
+  }
+
+  function cloneQuestion(q) {
+    return { ...q, options: Array.isArray(q.options) ? q.options.slice() : q.options };
+  }
+
+  function buildQuest(opts) {
+    const o = opts || {};
+    const valid = (Array.isArray(o.items) ? o.items : []).filter(validItem);
+    const byKey = new Map();
+    for (let i = 0; i < valid.length; i += 1) {
+      const it = valid[i];
+      const k = makeKey(it.grade, it.unit);
+      if (!byKey.has(k)) byKey.set(k, []);
+      byKey.get(k).push(it);
+    }
+    const activeKeys = toKeys(o.keys).filter(k => byKey.has(k));
+    if (!activeKeys.length) return null;
+
+    const rand = typeof o.rng === 'function' ? o.rng : Math.random;
+    const isValid = typeof o.isValid === 'function' ? o.isValid : () => true;
+    const brand = o.brand || '수학';
+    const queue = Array.isArray(o.queue) ? o.queue : [];
+
+    const pools = new Map();
+    for (let i = 0; i < activeKeys.length; i += 1) {
+      const k = activeKeys[i];
+      pools.set(k, shuffle(byKey.get(k), rand));
+    }
+    const order = shuffle(activeKeys, rand);
+    const usedIds = new Set();
+    const usedQs = new Set();
+    let turn = 0;
+
+    function pickNext() {
+      for (let tries = 0; tries < order.length; tries += 1) {
+        const k = order[turn % order.length];
+        turn += 1;
+        const pool = pools.get(k);
+        while (pool.length) {
+          const it = pool.pop();
+          const qid = 'mu_' + it.id;
+          if (!usedIds.has(qid) && !usedQs.has(escapeHtml(it.q))) {
+            const qObj = toQuestion(it, false);
+            usedIds.add(qid);
+            usedQs.add(qObj.q);
+            return qObj;
+          }
+        }
+      }
+      return null;
+    }
+
+    const questions = [];
+    // 1~3번: 담은 단원을 돌아가며 하나씩
+    for (let i = 0; i < 3; i += 1) {
+      const q = pickNext();
+      if (q) questions.push(q);
+    }
+
+    // 4번: 오답 큐의 유효 문항(없으면 안 낸 문항)
+    const activeSet = new Set(activeKeys);
+    let q4 = null;
+    for (let i = 0; i < queue.length; i += 1) {
+      const entry = queue[i];
+      if (!entry || entry.source !== 'notion_math_unit') continue;
+      if (!activeSet.has(entry.unitKey) || !isValid(entry)) continue;
+      if (usedIds.has(entry.id) || usedQs.has(entry.q)) continue;
+      q4 = cloneQuestion(entry);
+      delete q4.isPreview; // 맛보기에서 틀려 큐에 들어온 문항도 4번에서는 보통 문항
+      usedIds.add(q4.id);
+      usedQs.add(q4.q);
+      break;
+    }
+    if (!q4) q4 = pickNext();
+    if (q4) questions.push(q4);
+
+    // 5번: 차례가 가장 뒤인 단원의 다음 단원 맛보기(없으면 안 낸 문항)
+    const units = listUnits(valid);
+    const unitIndex = new Map(units.map((u, idx) => [u.key, idx]));
+    let lastKey = activeKeys[0];
+    let maxIdx = unitIndex.has(lastKey) ? unitIndex.get(lastKey) : -1;
+    for (let i = 1; i < activeKeys.length; i += 1) {
+      const idx = unitIndex.has(activeKeys[i]) ? unitIndex.get(activeKeys[i]) : -1;
+      if (idx > maxIdx) {
+        maxIdx = idx;
+        lastKey = activeKeys[i];
+      }
+    }
+    const nextKey = nextUnitKey(units, lastKey);
+    let q5 = null;
+    if (nextKey && byKey.has(nextKey)) {
+      const nextPool = shuffle(byKey.get(nextKey), rand);
+      for (let i = 0; i < nextPool.length; i += 1) {
+        const qid = 'mu_' + nextPool[i].id;
+        if (!usedIds.has(qid) && !usedQs.has(escapeHtml(nextPool[i].q))) {
+          q5 = toQuestion(nextPool[i], true);
+          usedIds.add(qid);
+          usedQs.add(q5.q);
+          break;
+        }
+      }
+    }
+    if (!q5) q5 = pickNext();
+    if (q5) questions.push(q5);
+
+    // 5개가 안 되면 안 낸 문항 → 이미 낸 문항 복사 순으로 채움
+    while (questions.length < 5) {
+      const extra = pickNext();
+      if (!extra) break;
+      questions.push(extra);
+    }
+    let dupIdx = 0;
+    while (questions.length < 5 && questions.length > 0) {
+      questions.push(cloneQuestion(questions[dupIdx % questions.length]));
+      dupIdx += 1;
+    }
+
+    const title = activeKeys.length === 1
+      ? `${brand} · ${unitLabel(activeKeys[0])}`
+      : `${brand} · 수학 단원 ${activeKeys.length}개 섞기`;
+    return { title, keys: activeKeys, questions };
+  }
+
+  // ---------- 보관·노션 조회 ----------
+  function resolveStorage(s) {
+    if (s !== undefined) return s;
+    try { return root.localStorage || null; } catch (e) { return null; }
+  }
+
+  function readCache(storage) {
+    const st = resolveStorage(storage);
+    if (st) {
+      try {
+        const raw = st.getItem(CACHE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed.date === 'string' && Array.isArray(parsed.items)) {
+            memCache = { storage: st, date: parsed.date, items: parsed.items, failed: false };
+            return { date: parsed.date, items: parsed.items };
+          }
+        }
+      } catch (e) {}
+    }
+    if (memCache && memCache.storage === st && memCache.failed) {
+      return { date: memCache.date, items: memCache.items };
+    }
+    return null;
+  }
+
+  function writeCache(storage, date, items) {
+    const st = resolveStorage(storage);
+    let failed = !st;
+    if (st) {
+      try { st.setItem(CACHE_KEY, JSON.stringify({ date, items })); } catch (e) {
+        failed = true;
+        try { st.removeItem(CACHE_KEY); } catch (e2) {} // 옛 보관본이 새 목록(memCache)을 가리지 않게
+      }
+    }
+    memCache = { storage: st, date, items, failed };
+  }
+
+  async function fetchAll(opts) {
+    const o = opts || {};
+    const fetchFn = o.fetchImpl || (typeof root.fetch === 'function' ? root.fetch.bind(root) : null);
+    const maxPages = o.maxPages || 15;
+    if (typeof fetchFn !== 'function') throw new Error('fetch 없음');
+    const parser = quizParser();
+    if (!parser || typeof parser.buildQuizFromPages !== 'function') {
+      throw new Error('MathExplorerQuiz 없음');
+    }
+    const cfg = (root.APP_CONFIG && typeof root.APP_CONFIG === 'object') ? root.APP_CONFIG : {};
+    const url = (cfg.WORKER_PROXY_URL || DEFAULT_PROXY) +
+      '/v1/databases/' + (cfg.CURRICULUM_DB_ID || DEFAULT_DB_ID) + '/query';
+
+    const allPages = [];
+    let cursor = null;
+    let pageCount = 0;
+    while (true) {
+      pageCount += 1;
+      if (pageCount > maxPages) throw new Error('최대 쪽 수 초과');
+      const body = {
+        page_size: 100,
+        filter: {
+          and: [
+            { property: '과목', select: { equals: '수학' } },
+            { property: '구역', select: { equals: '탐구퀴즈' } }
+          ]
+        }
+      };
+      if (cursor) body.start_cursor = cursor;
+      const res = await fetchFn(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body)
+      });
+      if (!res || !res.ok) throw new Error('HTTP ' + (res ? res.status : 'err'));
+      const data = await res.json();
+      // 반쪽 목록을 하루 동안 보관하지 않도록 이상한 응답은 실패로 본다
+      if (!data || !Array.isArray(data.results)) throw new Error('노션 응답에 results 없음');
+      for (let i = 0; i < data.results.length; i += 1) allPages.push(data.results[i]);
+      if (!data.has_more) break;
+      if (!data.next_cursor) throw new Error('노션 응답에 next_cursor 없음');
+      cursor = data.next_cursor;
+    }
+    return parser.buildQuizFromPages(allPages).map(pickFields);
+  }
+
+  async function refresh(opts) {
+    const o = opts || {};
+    const todayFn = typeof o.today === 'function' ? o.today : kstToday;
+    try {
+      const items = await fetchAll({ fetchImpl: o.fetchImpl });
+      if (Array.isArray(items) && items.length > 0) {
+        writeCache(o.storage, todayFn(), items);
+        return items;
+      }
+      return null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  async function loadItems(opts) {
+    const o = opts || {};
+    const force = Boolean(o.force);
+    const budgetMs = o.budgetMs !== undefined ? o.budgetMs : 8000;
+    const todayFn = typeof o.today === 'function' ? o.today : kstToday;
+    const cached = readCache(o.storage);
+    const nowDate = todayFn();
+
+    if (!force && cached && cached.date === nowDate) {
+      return { items: cached.items, from: 'cache' };
+    }
+    if (!force && cached) {
+      refresh({ fetchImpl: o.fetchImpl, storage: o.storage, today: todayFn });
+      return { items: cached.items, from: 'stale' };
+    }
+
+    let timer = null;
+    const job = refresh({ fetchImpl: o.fetchImpl, storage: o.storage, today: todayFn });
+    const timeout = new Promise(resolve => {
+      timer = setTimeout(() => resolve(null), budgetMs);
+    });
+    const fresh = await Promise.race([job, timeout]);
+    if (timer !== null) clearTimeout(timer);
+    if (fresh && fresh.length) return { items: fresh, from: 'notion' };
+    if (cached && cached.items) return { items: cached.items, from: 'stale' };
+    return null;
+  }
+
+  function hasMissingKey(items, keys) {
+    const present = new Set();
+    for (let i = 0; i < items.length; i += 1) {
+      if (validItem(items[i])) present.add(makeKey(items[i].grade, items[i].unit));
+    }
+    return keys.some(k => !present.has(k));
+  }
+
+  async function loadQuest(unitValue, opts) {
+    const keys = toKeys(unitValue);
+    if (!keys.length) return null;
+    const o = opts || {};
+    let loaded = await loadItems({
+      force: false, budgetMs: o.budgetMs,
+      fetchImpl: o.fetchImpl, storage: o.storage, today: o.today
+    });
+    // 담은 단원이 보관본에 없으면(오늘 새로 등록·담음) 한 번 새로 받는다. 노션에서 지운 단원 때문에
+    // 매 판 기다리지 않게 강제 조회는 하루 한 번만 (CACHE_KEY + '_RETRY' = 그 날짜)
+    const st = resolveStorage(o.storage);
+    const todayFn = typeof o.today === 'function' ? o.today : kstToday;
+    let retriedToday = false;
+    try { retriedToday = !!st && st.getItem(CACHE_KEY + '_RETRY') === todayFn(); } catch (e) {}
+    if (loaded && loaded.from !== 'notion' && !retriedToday && hasMissingKey(loaded.items, keys)) {
+      try { if (st) st.setItem(CACHE_KEY + '_RETRY', todayFn()); } catch (e) {}
+      const retried = await loadItems({
+        force: true, budgetMs: o.budgetMs,
+        fetchImpl: o.fetchImpl, storage: o.storage, today: o.today
+      });
+      if (retried && retried.items) loaded = retried;
+    }
+    if (!loaded || !loaded.items || !loaded.items.length) return null;
+    return buildQuest({
+      items: loaded.items, keys, queue: o.queue,
+      rng: o.rng, isValid: o.isValid, brand: o.brand
+    });
+  }
+
+  // 러너용(quest-runner.js bootQuest): 아이1 수학이고 설정값이 열쇠일 때만 노션 퀴즈 4+1 판으로 바꾼다.
+  // 보관본이 있으면 바로, 없으면 최대 8초. 못 받으면 받은 quest(정적 출제)를 그대로 돌려준다
+  async function swapRunnerQuest(ctx) {
+    const c = ctx || {};
+    if (c.isMinseo || c.subj !== 'math' || !c.quest || !toKeys(c.unit).length) return c.quest;
+    try {
+      const mq = await loadQuest(c.unit, {
+        queue: typeof root.getAdaptiveQueue === 'function' ? root.getAdaptiveQueue('minsu', 'math') : [],
+        isValid: q => (typeof root.isValidQuestionForChild === 'function' ? root.isValidQuestionForChild('minsu', 'math', q) : true),
+        brand: String(c.quest.title || '').split(' · ')[0]
+      });
+      if (!mq || !mq.questions.length) return c.quest;
+      const shuffleFn = typeof root.withShuffledOptions === 'function' ? root.withShuffledOptions : q => q;
+      return { title: mq.title, icon: c.quest.icon, questions: mq.questions.map(shuffleFn) };
+    } catch (e) {
+      if (root.console) root.console.warn('[수학 단원 고르기] 노션 퀴즈를 못 받아 기본 수학 퀘스트로 출제합니다:', e && e.message);
+      return c.quest;
+    }
+  }
+
+  const api = {
+    CACHE_KEY, MAX_UNITS,
+    makeKey, parseKey, isKey, toKeys, unitLabel,
+    validItem, listUnits, nextUnitKey,
+    escapeHtml, toQuestion, buildQuest,
+    readCache, fetchAll, refresh, loadItems, loadQuest, swapRunnerQuest
+  };
+  root.QuestMathUnits = api;
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+})(typeof window !== 'undefined' ? window : globalThis);

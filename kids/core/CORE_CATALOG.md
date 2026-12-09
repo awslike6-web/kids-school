@@ -73,6 +73,7 @@
 | `kids/js/lobby_controller.js` · `lobby_config.js` · `lobby_subject_hud.js` · `lobby_today_path.js` | `LobbyController` | 민수(사이버)/민서(슬라임) 듀얼 테마 로비·2대 탭·오늘의 길 HUD | `docs/homeschool_spec.md` |
 | `kids/js/lobby_guardian_bank.js` | `GuardianBank` | 로비 가디언 칸·정산 창의 🏦 시간 저금통(가디언 `/api/kid/status`, 가족 키, 도장·쿠폰·교환, 읽기 전용) | `docs/homeschool_spec.md` 「로비 시간 저금통」 |
 | `kids/subjects/quest/quest-mastery.js` · `quest-lesson.js` · `quest-runner.js` · `quest_engine.js` | `QuestMastery`, `QuestLesson` | 5분 퀘스트 3·3·3 마스터리(은메달·금메달·녹슨 왕관)·에러리스 4대 UI·레슨 엔진 | `docs/quest_lesson_spec.md`, `.agent/skills/quest-engine-spec` |
+| `kids/subjects/quest/quest-math-units.js` | `QuestMathUnits` | 5분 퀘스트 수학 단원 고르기: 노션 수학 탐구퀴즈(2-1~6-2) 보관·단원 목록·「학년::단원」 열쇠·여러 단원 4+1 출제 (부모 칩 `ParentUnitChips.renderMathUnitPicker`) | `docs/quest_math_units_spec.md` |
 | `kids/subjects/quest/monster_lab_controller.js` · `parent_progress_controller.js` | `MonsterLab`, `ParentProgress` | 퀘스트 대기실·몬스터 도감·부모 진도 제어 패널 | `docs/monster_moreum_spec.md` |
 | `kids/core/family-mail.js` · `kids/common_space/family-mail-page.js` | `FamilyMail` | 가족 우체통 메시지 송수신·웹 푸시 구독 클라이언트 | `docs/family_mail_spec.md` |
 | `kids/core/family-quiz-store.js` · `kids/common_space/family-quiz-*.js` | `FamilyQuizStore` | 가족 출제 퀴즈(오빠가 낸 문제) 작성·풀이·노션 저장 | `docs/family_quiz_spec.md` |

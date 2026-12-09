@@ -71,8 +71,8 @@ test('공용 퀴즈: 노션 페이지 → 문항 (보기 줄 배열·정답 범�
     { properties: null }
   ]));
   assert.deepEqual(list, [
-    { id: '', title: 'Q01 하나', q: '질문1', choices: ['하나', '둘'], answerIndex: 0, explain: '해설1' },
-    { id: '', title: 'Q02 둘', q: '질문2', choices: ['가', '나', '다'], answerIndex: 2, explain: '해설2' }
+    { id: '', title: 'Q01 하나', q: '질문1', choices: ['하나', '둘'], answerIndex: 0, explain: '해설1', grade: '', unit: '' },
+    { id: '', title: 'Q02 둘', q: '질문2', choices: ['가', '나', '다'], answerIndex: 2, explain: '해설2', grade: '', unit: '' }
   ]);
   const body = plain(Q.buildQueryBody('5-2', '4. 소수의 곱셈'));
   assert.deepEqual(body.filter.and[2], { property: '단원', rich_text: { equals: '4. 소수의 곱셈' } });

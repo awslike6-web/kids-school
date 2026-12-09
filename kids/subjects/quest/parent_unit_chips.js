@@ -8,6 +8,7 @@
  * - 민수: 영어·국어·과학·사회는 노션 단원 칩만 (라벨 = 노션 단원명, ⭐ = 그 단원에 `시험범위` 체크 항목이 있음).
  *   노션 캐시가 비었을 때만 기본 뼈대 칩(BASE_UNITS)을 비상용으로 그린다. 수학은 정적 문제은행 칩.
  * - 민서: 노션 단원 칩을 앞에, 정적 문제은행 칩(phonics 등)을 뒤에 둔다.
+ * - 민수 수학 학년 단원 골라 담기(renderMathUnitPicker)도 여기서 그린다 (노션 수학 탐구퀴즈, docs/quest_math_units_spec.md).
  * - 선택·저장·묶음 규칙은 parent_progress_controller.js가 맡고, 여기서는 칩 DOM만 만든다.
  * ==============================================================================
  */
@@ -265,5 +266,94 @@
     return `${prettyStage(match)}${(found.stars[child] || {})[`${subj}::${match}`] ? ' ⭐' : ''}`;
   }
 
-  window.ParentUnitChips = { BASE_UNITS, collectNotionUnits, renderSubjectChips, labelOf, prettyStage };
+  // 🧮 민수 수학 학년 단원 골라 담기 (docs/quest_math_units_spec.md §4) — 담은 단원 요약(×)·학년 탭·단원 칩·요약 줄
+  // 초안: 안티그래비티 Hydrogen, 검토: Claude. 선택·저장은 parent_progress_controller.js(renderMinsuMathPicker)가 맡는다
+  function el(tag, className, text) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined) node.textContent = text;
+    return node;
+  }
+
+  function renderMathUnitPicker(o) {
+    const { container, onToggle, onGrade } = o || {};
+    if (!container) return;
+    const units = Array.isArray(o.units) ? o.units : [];
+    const selected = Array.isArray(o.selectedKeys) ? o.selectedKeys : [];
+    const max = o.max || 6;
+    container.textContent = '';
+
+    container.appendChild(el('p', 'text-[11px] text-gray-400 text-center', `── 학년 단원에서 골라 담기 (최대 ${max}개) ──`));
+    if (units.length === 0 && (o.status === 'loading' || o.status === 'error')) {
+      const msg = o.status === 'loading'
+        ? '🔄 노션 수학 퀴즈를 불러오는 중이에요'
+        : '⚠️ 노션 수학 퀴즈를 불러오지 못했어요. 인터넷을 확인해 주세요';
+      container.appendChild(el('p', 'text-[11px] text-gray-400 text-center py-1.5', msg));
+      return;
+    }
+
+    const unitMap = new Map(units.map(u => [u.key, u]));
+    const selectedSet = new Set(selected);
+
+    if (selected.length > 0) {
+      const pickedWrap = el('div', 'flex flex-wrap gap-1');
+      selected.forEach(key => {
+        const found = unitMap.get(key);
+        const idx = key.indexOf('::');
+        const fallback = idx >= 0 ? `${key.slice(0, idx)} ${key.slice(idx + 2)}` : key;
+        const label = found ? `${found.grade} ${found.unit} ×` : `${fallback} (노션에 없음) ×`;
+        const btn = el('button', 'py-1 px-2 rounded-full text-[11px] font-bold border bg-neon-green/15 text-neon-green border-neon-green/40', label);
+        btn.type = 'button';
+        btn.setAttribute('data-math-picked', key);
+        btn.onclick = () => onToggle && onToggle(key);
+        pickedWrap.appendChild(btn);
+      });
+      container.appendChild(pickedWrap);
+    }
+
+    const grades = [...new Set(units.map(u => u.grade))];
+    const activeGrade = grades.includes(o.activeGrade) ? o.activeGrade : grades[0];
+    const gradeCounts = {};
+    units.forEach(u => {
+      if (selectedSet.has(u.key)) gradeCounts[u.grade] = (gradeCounts[u.grade] || 0) + 1;
+    });
+
+    const tabWrap = el('div', 'grid grid-cols-5 gap-1');
+    grades.forEach(grade => {
+      const n = gradeCounts[grade] || 0;
+      const stateCls = grade === activeGrade
+        ? 'bg-neon-cyan text-lab-bg border-neon-cyan font-black'
+        : 'bg-lab-bg/80 text-gray-400 border-lab-card-border';
+      const btn = el('button', `py-1.5 px-1 rounded-xl text-xs font-bold text-center border transition-all ${stateCls}`, n > 0 ? `${grade} •${n}` : grade);
+      btn.type = 'button';
+      btn.setAttribute('data-math-grade', grade);
+      btn.onclick = () => onGrade && onGrade(grade);
+      tabWrap.appendChild(btn);
+    });
+    container.appendChild(tabWrap);
+
+    const unitWrap = el('div', 'grid grid-cols-1 gap-1.5');
+    units.filter(u => u.grade === activeGrade).forEach(u => {
+      const picked = selectedSet.has(u.key);
+      const stateCls = picked
+        ? 'bg-neon-green text-[#023300] border-neon-green shadow-sm'
+        : 'bg-lab-card/80 text-gray-300 border-lab-card-border hover:border-neon-green/40';
+      const btn = el('button', `py-1.5 px-2 rounded-xl text-xs font-bold text-left border transition-all whitespace-normal break-keep ${stateCls}`, `${u.unit} · ${u.count}제${picked ? ' ✓' : ''}`);
+      btn.type = 'button';
+      btn.setAttribute('data-math-unit', u.key);
+      btn.setAttribute('aria-pressed', picked ? 'true' : 'false');
+      btn.onclick = () => onToggle && onToggle(u.key);
+      unitWrap.appendChild(btn);
+    });
+    container.appendChild(unitWrap);
+
+    const totalCount = selected.reduce((sum, k) => sum + ((unitMap.get(k) && unitMap.get(k).count) || 0), 0);
+    const baseSummary = selected.length === 0
+      ? `노션 수학 퀴즈 ${units.length}단원 · 칩을 눌러 담아요`
+      : `📚 ${selected.length}개 단원 · 퀴즈 ${totalCount}제 · 노션 수학 퀴즈 ${units.length}단원`;
+    const summary = o.status === 'loading' ? `${baseSummary} · 🔄 최신화 중` : baseSummary;
+    container.appendChild(el('p', 'text-[11px] text-gray-400 mt-1.5 leading-snug', summary));
+  }
+
+  window.ParentUnitChips = { BASE_UNITS, collectNotionUnits, renderSubjectChips, labelOf, prettyStage, renderMathUnitPicker };
 })(window);

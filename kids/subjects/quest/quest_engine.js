@@ -101,6 +101,9 @@
         answer: questionObj.answer,
         hint: questionObj.hint || '',
         audioText: questionObj.audioText || '',
+        // 노션 문항의 출처 칸 (수학 단원 고르기 `notion_math_unit` 등) — 다음 판 유효성 검사에 쓴다
+        ...(questionObj.source ? { source: questionObj.source, subject: questionObj.subject || subj, targetChild: questionObj.targetChild || u } : {}),
+        ...(questionObj.unitKey ? { unitKey: questionObj.unitKey } : {}),
         failCount: 1,
         streak: 0,
         box: 1,
@@ -134,6 +137,12 @@
     const u = getNormalizedChildId(child);
 
     // 💡 [노션 어휘 출제 문항 검증] 노션 어휘 문제는 학생 타겟 및 과목 일치 여부로 안전 검증
+    // 수학 단원 고르기(quest-math-units.js) 노션 탐구퀴즈: 정적 은행에 없으니 아이·과목만 본다
+    if (questionObj.source === 'notion_math_unit') {
+      const opts = questionObj.options;
+      return questionObj.targetChild === u && questionObj.subject === subj && Array.isArray(opts) && opts.length >= 2 &&
+        Number.isInteger(questionObj.answer) && questionObj.answer >= 0 && questionObj.answer < opts.length;
+    }
     if (questionObj.source === 'notion_voca') {
       const targetChild = questionObj.targetChild || 'all';
       if (targetChild !== 'all' && targetChild !== u) return false;
@@ -568,4 +577,5 @@
   window.getParentQuestSettings = getParentQuestSettings;
   window.NEXT_UNIT_MAP = NEXT_UNIT_MAP;
   window.getSubjectQuest = getSubjectQuest;
+  window.withShuffledOptions = withShuffledOptions;
 })();

@@ -196,6 +196,8 @@
       }
     }
 
+    // 🧮 민수 수학 단원 고르기: 설정값이 「학년::단원」 열쇠면 노션 탐구퀴즈 4+1 판으로 (docs/quest_math_units_spec.md)
+    if (global.QuestMathUnits) currentQuest = await global.QuestMathUnits.swapRunnerQuest({ isMinseo, subj: currentSubj, unit: currentUnit, quest: currentQuest });
     // 기타 과목은 정적 폴백 문제가 없다: 수학 문제를 내지 않고 용어사전방으로 돌려보낸다
     if (isVocaOnlySubject && !masteryRound) { global.alert('단원을 불러오지 못했어요. 용어사전으로 돌아가요.'); global.location.href = vocaReturnUrl(); return; }
     // 🛡️ 최종 방어선: currentQuest의 questions가 비어있으면 절대 멈추지 않고 정적 문제은행으로 즉시 복구
