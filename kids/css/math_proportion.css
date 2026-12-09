@@ -1,0 +1,217 @@
+/* 6-2 비례식과 비례배분 탐험관 (proportion.html) — docs/math_6-2_prop_spec.md §3-1 */
+
+.mx-theme-prop62 {
+  --mx-accent: #0f766e;
+  --mx-accent-soft: #f0fdfa;
+  --pp-a: #5eead4;
+  --pp-a-line: #0f766e;
+  --pp-b: #fdba74;
+  --pp-b-line: #c2410c;
+}
+
+/* 1. 비례식 한 줄 (propLine) */
+.mx-board.pp-line {
+  max-width: 290px;
+  margin: 6px auto 10px;
+  padding: 2px 4px;
+  box-sizing: border-box;
+}
+
+.pp-term {
+  font-size: 22px;
+  font-weight: 700;
+  fill: #1f2937;
+}
+
+.pp-term-new {
+  fill: var(--pp-b-line);
+}
+
+.pp-sep {
+  fill: #475569;
+}
+
+.pp-box {
+  fill: #fef9c3;
+  stroke: #ca8a04;
+  stroke-width: 2;
+}
+
+.pp-arc {
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.pp-arc-top {
+  stroke: var(--pp-a-line);
+}
+
+.pp-arc-bottom {
+  stroke: var(--pp-b-line);
+}
+
+.pp-tag-bg {
+  fill: #ffffff;
+  stroke-width: 1.5;
+}
+
+.pp-tag-bg.pp-tag-top {
+  stroke: var(--pp-a-line);
+}
+
+.pp-tag-bg.pp-tag-bottom {
+  stroke: var(--pp-b-line);
+}
+
+.pp-tag {
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+.pp-tag.pp-tag-top {
+  fill: var(--pp-a-line);
+}
+
+.pp-tag.pp-tag-bottom {
+  fill: var(--pp-b-line);
+}
+
+/* 2. 풀이 줄 (chain): (화살표 + 다음 비)를 한 묶음으로 줄바꿈 */
+.pp-chain {
+  max-width: 300px;
+  margin: 8px auto 4px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px 6px;
+  font-size: 17px;
+  font-weight: 700;
+  color: #1f2937;
+}
+
+.pp-chain-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.pp-chain-step {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px 8px;
+  border-radius: 10px;
+  background: var(--mx-accent-soft);
+  white-space: nowrap;
+}
+
+.pp-chain-last {
+  background: #ffedd5;
+  color: var(--pp-b-line);
+}
+
+.pp-chain-arrow {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1.05;
+}
+
+.pp-chain-op {
+  font-size: 12px;
+  color: var(--pp-a-line);
+}
+
+.pp-chain-mark {
+  font-size: 16px;
+  color: #64748b;
+}
+
+/* 3. 비례배분 띠 (shareBar) */
+.pp-share {
+  width: 280px;
+  max-width: 100%;
+  margin: 8px auto 10px;
+}
+
+.pp-share-total {
+  text-align: center;
+  font-size: 15px;
+  font-weight: 700;
+  color: #334155;
+  margin-bottom: 4px;
+}
+
+.pp-share-bar {
+  display: flex;
+  height: 30px;
+}
+
+.pp-share-cell {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 700;
+  color: #1f2937;
+  overflow: hidden;
+  border: 1px solid #ffffff;
+}
+
+.pp-share-a {
+  background: var(--pp-a);
+}
+
+.pp-share-b {
+  background: var(--pp-b);
+}
+
+.pp-share-names {
+  display: flex;
+  margin-top: 4px;
+}
+
+.pp-share-name {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-size: 13px;
+  color: #334155;
+  min-width: 0;
+}
+
+.pp-share-name-a .pp-share-who {
+  color: var(--pp-a-line);
+  font-weight: 700;
+}
+
+.pp-share-name-b .pp-share-who {
+  color: var(--pp-b-line);
+  font-weight: 700;
+}
+
+.pp-share-sum {
+  font-size: 15px;
+  font-weight: 700;
+  color: #1f2937;
+}
+
+/* 4. 상황 글 (fact) */
+.pp-fact {
+  width: 100%;
+  max-width: 300px;
+  margin: 0 auto 10px;
+  padding: 10px 12px;
+  box-sizing: border-box;
+  background: var(--mx-accent-soft);
+  border: 1px solid #99f6e4;
+  border-radius: 12px;
+  font-size: 15px;
+  line-height: 1.55;
+  color: #1f2937;
+}
