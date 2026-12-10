@@ -115,7 +115,7 @@
 
         // 💡 [핵심 방어막] 부모 계정 시뮬레이터 가동 시 데이터 오염 방지
         const savedName = localStorage.getItem('currentUserName');
-        if (savedName === '아빠' || savedName === '엄마' || savedName === '어른') {
+        if (['아빠', '엄마', '어른', 'admin'].includes(savedName)) {
             console.log(`🛠️ [관리자 시뮬레이터 가동] ${savedName} 모드이므로 노션 서버 전송을 건너뛰고 프리패스합니다!`);
             return true; 
         }
@@ -158,7 +158,7 @@
             script.addEventListener('error', failed, { once: true });
           } else {
             script.onload = done; script.onerror = failed;
-            script.src = new URL('reward-grant.js?v=d394bbfb', source).href;
+            script.src = new URL('reward-grant.js?v=2d33a7a7', source).href;
             script.async = false;
             document.head.appendChild(script);
           }
@@ -167,7 +167,7 @@
       }
       ensureModule();
       return async function grantRewardAndShowUI(earned, isSilent = false, customExpType = null) {
-        if (['아빠', '엄마', '어른'].includes(localStorage.getItem('currentUserName'))) return true;
+        if (['아빠', '엄마', '어른', 'admin'].includes(localStorage.getItem('currentUserName'))) return true;
         const context = {
           childName: localStorage.getItem('currentUser') === 'son' ? '민수' : '민서',
           currentTheme: localStorage.getItem('currentTheme') || '마인크래프트',

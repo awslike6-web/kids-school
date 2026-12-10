@@ -72,7 +72,7 @@
     }
     function pageContext(win) {
         const saved=win.localStorage.getItem('currentUserName');
-        if (win.isAdmin || ['아빠','엄마','어른'].includes(saved)) return null;
+        if (win.isAdmin || ['아빠', '엄마', '어른', 'admin'].includes(saved)) return null;
         if (win.__guardianStudyPhase === 'paused' || win.document.getElementById('screenTimeReceiptModal')) return null;
         const path=win.location.pathname;
         if (/playground|deprecated|parent_|admin|print_|library|gallery|my-room|timetable/.test(path)) return null;

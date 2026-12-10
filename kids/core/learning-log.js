@@ -6,7 +6,7 @@
 
   var STORAGE_KEY = 'MINMIN_LEARNING_LOG_V1';
   var CHILDREN = ['민수', '민서'];
-  var ADULTS = ['아빠', '엄마', '어른']; // notion-study-logger.js·notion-voca.js 관리자 판정과 같음
+  var ADULTS = ['아빠', '엄마', '어른', 'admin']; // kids/core 부모 이름 목록 한 벌 (tests/adult-names.test.mjs가 대조)
   var KEY_RE = /^[a-z]:[^\s]{1,62}$/;
   var MAX_ITEMS = 300;
   var CHUNK_SIZE = 1900;

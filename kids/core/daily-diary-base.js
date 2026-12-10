@@ -73,7 +73,7 @@ function getCurrentDiaryTarget() {
         isMinsu = false;
     }
     const childName = isMinsu ? '민수' : '민서';
-    const isParentMode = (savedName === '아빠' || savedName === '엄마' || savedName === '어른' || savedName === 'admin' || currentProfile === 'admin');
+    const isParentMode = (['아빠', '엄마', '어른', 'admin'].includes(savedName) || currentProfile === 'admin');
 
     return { childName, isMinsu, isParentMode, savedName };
 }

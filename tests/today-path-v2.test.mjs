@@ -216,7 +216,7 @@ test('설정 저장: 기기에 학습설정 캐시가 없으면 노션 것을 �
   await drain();
   assert.equal(calls.filter(c => c.method === 'PATCH').length, 0);
   assert.equal(JSON.parse(bad.st.getItem('MINMIN_APP_SETTINGS_son')).vacation_mode, true); // 로컬엔 저장
-  assert.match(read('kids/core/fairy-settings-engine.js'), /savedName === '어른'/);
+  assert.match(read('kids/core/fairy-settings-engine.js'), /\['아빠', '엄마', '어른', 'admin'\]\.includes\(savedName\)/);
 });
 
 // ---------- 틀린 문항 먼저 ----------

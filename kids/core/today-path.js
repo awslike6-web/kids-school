@@ -16,7 +16,7 @@
   const KINDS = ['lesson', 'quiz', 'story', 'reading', 'visit']; // visit = 4번 체류 30초 (4번 판정에만, spec §15-1)
   const STUDY_KINDS = ['lesson', 'quiz', 'story', 'reading'];
   const DWELL_SECONDS = 30;
-  const PARENTS = ['아빠', '엄마', '어른'];
+  const PARENTS = ['아빠', '엄마', '어른', 'admin'];
   const ROUTE_PREFIX = 'MINMIN_TODAY_PATH_V1_';
   const DONE_PREFIX = 'MINMIN_TODAY_PATH_DONE_V1_';
   const DAY_MS = 86400000;

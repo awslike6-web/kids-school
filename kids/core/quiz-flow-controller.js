@@ -75,7 +75,7 @@
     // 아이별 키: kids_quiz_flow_mode_<민수|민서>_<과목> (2026-11-24). 예전 공용 키(kids_quiz_flow_mode_<과목>)는
     // 누구 것인지 알 수 없어 읽지 않는다 — 아이별 값은 로비가 노션 학습설정(quizFlow)에서 다시 받아 온다.
     const flowKey = (child, subj) => `${STORAGE_PREFIX}${child}_${subj}`;
-    const isParentSession = () => ['아빠', '엄마', '어른'].includes(localStorage.getItem('currentUserName'));
+    const isParentSession = () => ['아빠', '엄마', '어른', 'admin'].includes(localStorage.getItem('currentUserName'));
     // 부모 검수 중 바꾼 템포는 이 화면에서만 (아이 값·노션에 남기지 않음)
     const previewModes = {};
     /** 이 기기에 받아 둔 그 아이 노션 학습설정의 quizFlow (아이별 키가 아직 없을 때 — 업데이트 직후·로비 미경유) */
@@ -231,7 +231,7 @@
 
             // 관리자 모드(아빠/엄마/어른)에서는 테스트 오염 방지를 위해 클라우드 전송 건너뜀
             const savedName = localStorage.getItem('currentUserName');
-            if (savedName === '아빠' || savedName === '엄마' || savedName === '어른') {
+            if (['아빠', '엄마', '어른', 'admin'].includes(savedName)) {
                 console.log(`🛠️ [학습설정 관리자 프리패스] ${savedName} 모드이므로 로컬만 반영합니다.`);
                 return;
             }

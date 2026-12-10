@@ -64,7 +64,7 @@ function _matchesVocaRecord(record, options) {
         
         // 💡 부모님 프로필(아빠/엄마/어른)로 로그인해서 테스트 중일 때는,
         // 선택된 아이(son/daughter) 프로필을 기반으로 타겟팅을 스위칭해줍니다.
-        if (loginName === '아빠' || loginName === '엄마' || loginName === '어른') {
+        if (['아빠', '엄마', '어른', 'admin'].includes(loginName)) {
             const profile = window.currentProfile || localStorage.getItem('currentUser') || 'son';
             loginName = profile === 'daughter' ? '민서' : '민수';
         }
@@ -229,7 +229,7 @@ async function fetchVocaFromNotion(options = {}) {
     const forceRefresh = options.forceRefresh === true;
 
     let studentTarget = (options.studentName ?? window.currentUserName ?? "민수").trim();
-    if (studentTarget === '아빠' || studentTarget === '엄마' || studentTarget === '어른' || studentTarget === 'admin') {
+    if (['아빠', '엄마', '어른', 'admin'].includes(studentTarget)) {
         const profile = window.currentProfile || localStorage.getItem('currentUser') || 'son';
         studentTarget = profile === 'daughter' ? '민서' : '민수';
     }
@@ -305,7 +305,7 @@ async function fetchVocaFromNotion(options = {}) {
 async function prefetchVocaData(studentName = null) {
     try {
         let target = (studentName || window.currentUserName || '민수').trim();
-        if (target === '아빠' || target === '엄마' || target === '어른' || target === 'admin') {
+        if (['아빠', '엄마', '어른', 'admin'].includes(target)) {
             const profile = window.currentProfile || localStorage.getItem('currentUser') || 'son';
             target = profile === 'daughter' ? '민서' : '민수';
         }
@@ -395,7 +395,7 @@ async function updateVocaMasteryStatus(pageId, isMastered) {
     if (!pageId) return false;
     // 관리자 모드이거나 로컬 런타임이면 무시
     const savedName = localStorage.getItem('currentUserName');
-    if (savedName === '아빠' || savedName === '엄마' || savedName === '어른') {
+    if (['아빠', '엄마', '어른', 'admin'].includes(savedName)) {
         console.log(`🛠️ [마스터 프리패스] 관리자 모드이므로 노션 마스터 체크 갱신을 생략합니다.`);
         return true;
     }
@@ -481,7 +481,7 @@ async function fetchVocaUnitFresh(options = {}) {
 async function updateVocaMasteryProgress(pageId, masteryText, isAchieved = null) {
     if (!pageId) return false;
     const savedName = localStorage.getItem('currentUserName');
-    if (savedName === '아빠' || savedName === '엄마' || savedName === '어른') {
+    if (['아빠', '엄마', '어른', 'admin'].includes(savedName)) {
         console.log(`🛠️ [마스터 프리패스] 관리자 모드이므로 숙련도 동기화를 생략합니다.`);
         return true;
     }

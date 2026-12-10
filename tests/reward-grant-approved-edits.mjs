@@ -56,7 +56,7 @@ export function wrapper(owner) {
   };
 })();`;
 }
-export const extractedReward = text => stampedLoaderEdit(replaceOnce(normalize(text), normalize(rewardBody), wrapper('notion-reward.js')));
+export const extractedReward = text => adultNamesEdit(stampedLoaderEdit(replaceOnce(normalize(text), normalize(rewardBody), wrapper('notion-reward.js'))), { short: 1, chain: 1 });
 
 // 2026-11-24 승인 변경: 보상 껍데기의 공용 모듈 로더 배열('파일명.js', '?v=값')도 scripts/stamp_versions.mjs가 내용 해시로 찍는다
 // (기대값은 운영 파일의 해시에서 만든다 — 해시가 맞는지는 tests/version-stamps.test.mjs가 따로 검사)
@@ -73,7 +73,7 @@ export function extractedLogger(text) {
   const constants = beforeLogger.slice(beforeLogger.indexOf('    const PROXY_URL'), beforeLogger.indexOf('    // 🕒 전역 학습 시작'));
   text = replaceOnce(text, constants, '');
   // 2026-11-24 승인 변경: 학습일지 모듈 폴백 로더를 자동 로더(notion-helper.js)와 같은 버전으로 (옛 버전이 따로 한 번 더 실리지 않게)
-  return replaceOnce(text, 'study-log-store.js?v=20261024-1', 'study-log-store.js?v=' + stampOfFile('kids/core/study-log-store.js'));
+  return adultNamesEdit(replaceOnce(text, 'study-log-store.js?v=20261024-1', 'study-log-store.js?v=' + stampOfFile('kids/core/study-log-store.js')), { short: 1, chain: 1 });
 }
 
 export function sharedSource() {
@@ -120,7 +120,7 @@ export function sharedSource() {
   // 동적 로더가 load 뒤 완료되어도 저장된 보상을 한 번 재시도한다.
   if (typeof document !== 'undefined' && document.readyState === 'complete') flushQueue();
 })(typeof window !== 'undefined' ? window : this);`);
-  return familyKeyHeaderEdit(expCarryEdit(rewardToastEdit('// 보상 지급·오프라인 대기열의 단일 원천. 공개 전역은 MinminRewardGrant 하나입니다.\n' + body + '\n')));
+  return adultNamesEdit(familyKeyHeaderEdit(expCarryEdit(rewardToastEdit('// 보상 지급·오프라인 대기열의 단일 원천. 공개 전역은 MinminRewardGrant 하나입니다.\n' + body + '\n'))), { short: 1, chain: 0 });
 }
 
 // 2026-11-06 승인 변경: 보상 알림 alert 창을 누를 필요 없는 작은 말풍선으로 바꿈 (공부 흐름 방해 방지)
@@ -167,4 +167,22 @@ export function familyKeyHeaderEdit(text) {
     + '    reqOpts.headers = headers;\n'
     + '    let response;\n'
     + '    try { response = await fetch(url, reqOpts); }\n');
+}
+
+// 2026-12-11 승인 변경: 부모 이름 판정을 kids/core 공식 목록 한 벌로 맞춘다 (tests/adult-names.test.mjs가 대조).
+// 짧은 목록 ['아빠', '엄마', '어른']과 savedName 하나씩 비교를 같은 목록의 includes로 바꾼다. 동작은 같다(저장되는 부모 이름은 아빠·엄마뿐).
+const ADULT_NAMES_CANON = "['아빠', '엄마', '어른', 'admin']";
+export function adultNamesEdit(text, expected) {
+  // 규칙마다 몇 번 바뀌어야 하는지 따로 검사한다(합계만 보면 엉뚱한 규칙이 대신 맞아도 통과함 — carbon 검토 2026-12-11).
+  // wrapper()는 승인 당시 껍데기 원문이라 옛 목록을 그대로 두고, 이 함수가 그 위에 덧입힌다.
+  const rules = {
+    short: ["['아빠', '엄마', '어른']", ADULT_NAMES_CANON],
+    chain: ["savedName === '아빠' || savedName === '엄마' || savedName === '어른'", `${ADULT_NAMES_CANON}.includes(savedName)`],
+  };
+  for (const [name, [before, after]] of Object.entries(rules)) {
+    const n = text.split(before).length - 1;
+    assert.equal(n, expected[name], `부모 이름 승인 변경 「${name}」 대상 개수`);
+    text = text.replaceAll(before, after);
+  }
+  return text;
 }

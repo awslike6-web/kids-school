@@ -24,19 +24,19 @@ window.roomStartTime = window.roomStartTime || new Date();
     if (typeof window === 'undefined' || typeof document === 'undefined') return;
 
     const submodules = [
-        'study-activity.js?v=25087ee5', // foreground, idle, interval ledger
-        'notion-cache-manager.js?v=dc0ca8ba', // ⚡ 캐시 & 프리패치 & syncAllNotionData
-        'notion-api-client.js?v=dcb0382d',      // 🌐 Worker 통신 & VOCA/독해 쿼리·파서, 노션 페이지 본문 읽기
+        'study-activity.js?v=a8e72a92', // foreground, idle, interval ledger
+        'notion-cache-manager.js?v=4fa80582', // ⚡ 캐시 & 프리패치 & syncAllNotionData
+        'notion-api-client.js?v=81465fd6',      // 🌐 Worker 통신 & VOCA/독해 쿼리·파서, 노션 페이지 본문 읽기
         'notion-timetable.js?v=bd83cfdf',      // ⏰ 시간표 파서·조회·캐시 (한 벌, 2026-11-27 묶음 D — 예전엔 api-client 안에 사본이 있었음)
         'study-log-store.js?v=80cfe205', // 📒 학습일지 일일 Upsert & 연속 학습 스트릭 단일 원천
-        'learning-log.js?v=5cf3ce8e', // 📒 문항 단위 학습 기록 (학습일지 행의 '문항기록' 칸)
+        'learning-log.js?v=2ed3aa4a', // 📒 문항 단위 학습 기록 (학습일지 행의 '문항기록' 칸)
         'timetable-boost.js?v=82713b6c', // 🚀 시간표 부스트(오늘 복습 1.2배·한도 150, 내일 예습 완주 +7) — 과목방에서도 적용 (2026-11-23)
-        'today-path.js?v=a7dff240', // 🛤️ 오늘의 길 완료 장부 (과목방·독해 완료 신호, lobby.html과 같은 버전 문자열)
-        'notion-study-logger.js?v=790c4cae', // 📝 학습일지 & 보상/레벨업 전송 엔진
+        'today-path.js?v=f2ad0eec', // 🛤️ 오늘의 길 완료 장부 (과목방·독해 완료 신호, lobby.html과 같은 버전 문자열)
+        'notion-study-logger.js?v=0633ae94', // 📝 학습일지 & 보상/레벨업 전송 엔진
         'stt-debouncer.js?v=11e203dd',      // 🎙️ STT 음성인식 디바운서
         'mission-reward-engine.js?v=4329b9a2',  // 💎 미션 보상 및 축하 모달
         'quiz-feedback-overlay.js?v=37cb3099',  // 🛡️ 오답 피드백 오버레이 & 이탈 방지 가드
-        'gemini-chat.js?v=afe4670a',        // 🧚 AI 요정 대화 (Worker 프록시 호출·재시도·안내 문구)
+        'gemini-chat.js?v=d68ecb1a',        // 🧚 AI 요정 대화 (Worker 프록시 호출·재시도·안내 문구)
         'chat-memory.js?v=ffe980a6' // 🧠 AI 대화 기억 보관소 저장 (창 닫을 때 요약 1줄)
     ];
 

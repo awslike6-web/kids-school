@@ -4,8 +4,8 @@
 (function() {
     const source=document.currentScript?.src || Array.from(document.scripts).find(s => (s.src || '').includes('notion-reward.js'))?.src;
     if (!source) return;
-    [['StudyActivity', 'study-activity.js', '?v=25087ee5'], ['StudyLogStore', 'study-log-store.js', '?v=80cfe205'],
-        ['LearningLog', 'learning-log.js', '?v=5cf3ce8e']].forEach(([globalName, file, version]) => {
+    [['StudyActivity', 'study-activity.js', '?v=a8e72a92'], ['StudyLogStore', 'study-log-store.js', '?v=80cfe205'],
+        ['LearningLog', 'learning-log.js', '?v=2ed3aa4a']].forEach(([globalName, file, version]) => {
         if (window[globalName] || Array.from(document.scripts).some(s => (s.src || '').includes(file))) return;
         const script=document.createElement('script');
         script.src=new URL(file + version,source).href; script.async=false;
@@ -90,7 +90,7 @@ async function sendStudyLogToNotion(options = {}) {
 
     // 💡 [핵심 방어막] 현재 로그인한 사람이 아빠나 엄마인지 실시간 체크 (부모 계정 시뮬레이터 가동 시 데이터 오염 방지)
     const savedName = localStorage.getItem('currentUserName');
-    if (savedName === '아빠' || savedName === '엄마' || savedName === '어른') {
+    if (['아빠', '엄마', '어른', 'admin'].includes(savedName)) {
         console.log(`🛠️ [관리자 시뮬레이터 가동] ${savedName} 모드이므로 노션 서버 전송을 건너뛰고 프리패스합니다!`);
         return true; 
     }
@@ -146,7 +146,7 @@ var grantRewardAndShowUI = (function () {
         script.addEventListener('error', failed, { once: true });
       } else {
         script.onload = done; script.onerror = failed;
-        script.src = new URL('reward-grant.js?v=d394bbfb', source).href;
+        script.src = new URL('reward-grant.js?v=2d33a7a7', source).href;
         script.async = false;
         document.head.appendChild(script);
       }
@@ -155,7 +155,7 @@ var grantRewardAndShowUI = (function () {
   }
   ensureModule();
   return async function grantRewardAndShowUI(earned, isSilent = false, customExpType = null) {
-    if (['아빠', '엄마', '어른'].includes(localStorage.getItem('currentUserName'))) return true;
+    if (['아빠', '엄마', '어른', 'admin'].includes(localStorage.getItem('currentUserName'))) return true;
     const context = {
       childName: localStorage.getItem('currentUser') === 'son' ? '민수' : '민서',
       currentTheme: localStorage.getItem('currentTheme') || '마인크래프트',

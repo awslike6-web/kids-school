@@ -6,7 +6,7 @@
 
   function getActiveChildName() {
     let name = (window.currentUserName || localStorage.getItem('currentUserName') || '민수').trim();
-    if (['아빠', '엄마', '어른'].includes(name)) {
+    if (['아빠', '엄마', '어른', 'admin'].includes(name)) {
       name = (window.currentProfile || localStorage.getItem('currentUser') || 'son') === 'daughter' ? '민서' : '민수';
     }
     return name;

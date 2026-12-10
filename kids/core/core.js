@@ -3,7 +3,7 @@
 // ========================================================
 
 var requiredCores = [
-    "study-activity.js?v=25087ee5",
+    "study-activity.js?v=a8e72a92",
     "notion-helper.js",
     // 🧚 요정 묶음 순서는 config.js 한 벌 (묶음 C). core.js는 로비가 이름만으로 동적으로 싣던 파일이라,
     // 배포 직후 옛 config.js(FAIRY_CORE_CHAIN 없음) 캐시와 만나도 core.js 전체가 멈추지 않게 같은 순서의 이름으로 갈음한다
@@ -23,7 +23,7 @@ window.currentUserName = localStorage.getItem('currentUserName') || '민수';
 window.currentChild = localStorage.getItem('currentChild') || (window.currentProfile === 'daughter' ? 'minseo' : 'minsu');
 window.currentTheme = localStorage.getItem('currentTheme') || (window.currentProfile === 'daughter' ? '슬라임' : '마인크래프트');
 window.savedName = localStorage.getItem('currentUserName');
-window.isAdmin = (window.savedName === '아빠' || window.savedName === '엄마');
+window.isAdmin = ['아빠', '엄마', '어른', 'admin'].includes(window.savedName);
 
 // 🏰 코어 및 테마 준비
 document.addEventListener("DOMContentLoaded", () => {
@@ -126,7 +126,7 @@ function getChosung(str) {
  * 보상 지급 연동 브릿지 공용 헬퍼
  */
 async function triggerAwardDispense(amount) {
-    const isAdminUser = window.isAdmin || (localStorage.getItem('currentUserName') === '아빠' || localStorage.getItem('currentUserName') === '엄마');
+    const isAdminUser = window.isAdmin || ['아빠', '엄마', '어른', 'admin'].includes(localStorage.getItem('currentUserName'));
     if (isAdminUser) {
         console.log("🛠️ 아버님/어머님 검수 중이므로 노션 실제 크레딧 지급을 프리패스합니다.");
         return true;
@@ -197,7 +197,7 @@ window.detectSubjectFromContext = detectSubjectFromContext;
  * 퇴장 시 일지 작성 자동 안전 배선 (동적 과목명 적용 및 비학습 화면 차단)
  */
 window.addEventListener("beforeunload", () => {
-    const isAdminUser = window.isAdmin || (localStorage.getItem('currentUserName') === '아빠' || localStorage.getItem('currentUserName') === '엄마');
+    const isAdminUser = window.isAdmin || ['아빠', '엄마', '어른', 'admin'].includes(localStorage.getItem('currentUserName'));
     if (isAdminUser) return;
 
     // 💡 이미 세션 학습일지가 발행되었거나 퀴즈 세션이 완료된 경우 중복 발행 원천 차단

@@ -101,7 +101,7 @@
     const next = getActiveChild() === 'minseo' ? 'minsu' : 'minseo';
     const isDaughter = next === 'minseo';
     const savedName = localStorage.getItem('currentUserName');
-    const isAdmin = savedName === '아빠' || savedName === '엄마' || savedName === '어른';
+    const isAdmin = ['아빠', '엄마', '어른', 'admin'].includes(savedName);
     localStorage.setItem('currentUser', isDaughter ? 'daughter' : 'son');
     localStorage.setItem('currentChild', next);
     localStorage.setItem('currentTheme', isDaughter ? 'theme--slime' : 'theme--minecraft');

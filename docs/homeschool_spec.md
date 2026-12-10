@@ -43,6 +43,7 @@
 
 * **데이터 격리**: localStorage.getItem('currentUser')를 기준으로 자녀 데이터를 엄격히 분리 보존한다.
 * **보상 지급**: 미션/퀴즈 완료 시 grantRewardAndShowUI(amount, type, reason)를 호출하여 즉시 노션 DB와 로컬 화면에 반영한다.
+* **부모 이름 목록 한 벌 (2026-12-11)**: `kids/core`가 「부모 로그인인가」(학습일지·보상·숙련도·대화 기억을 남기지 않음, 검수 화면)를 판정할 때는 모두 `['아빠', '엄마', '어른', 'admin'].includes(이름)` 한 가지 글자를 쓴다. 첫 화면(`index.html`)이 `currentUserName`에 저장하는 부모 이름은 아빠·엄마뿐이고, 어른·admin은 예전 화면 호환용이다. 공통 코어는 `config.js` 없이도 돌아야 해서 함수 하나로 모으지 않고 `tests/adult-names.test.mjs`가 공식 목록 밖에서 따옴표로 감싼 부모 이름이 나오는 줄을 모두 찾아 막는다(큰따옴표·`!==`·여러 줄 배열 포함, 로그인 이름과 `'admin'` 직접 비교도 금지). 일기·갤러리 작성자 구분, 우체통 받는 사람 목록 줄은 파일별 줄 수로 허용하되 그 줄에 로그인 값(`savedName`·`currentUserName` 등)이 섞이면 실패. 목록을 바꿀 때는 `kids/core` 전체와 이 시험의 공식 목록을 함께 바꾼다. `kids/common_space`·`kids/js` 화면 쪽 판정은 아직 각자 목록을 쓴다(2단계 미정).
 
 ---
 

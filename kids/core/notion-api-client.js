@@ -81,7 +81,7 @@ function getKstTodayYMD(date = new Date()) {
         if (pid && Array.isArray(record.target)) _vocaTargetMap.set(pid, record.target);
         if (options.filterByStudent !== false) {
             let loginName = (options.studentName ?? window.currentUserName ?? "민수").trim();
-            if (loginName === '아빠' || loginName === '엄마' || loginName === '어른') {
+            if (['아빠', '엄마', '어른', 'admin'].includes(loginName)) {
                 const profile = window.currentProfile || localStorage.getItem('currentUser') || 'son';
                 loginName = profile === 'daughter' ? '민서' : '민수';
             }
@@ -129,7 +129,7 @@ function getKstTodayYMD(date = new Date()) {
         const forceRefresh = options.forceRefresh === true;
 
         let studentTarget = (options.studentName ?? window.currentUserName ?? "민수").trim();
-        if (studentTarget === '아빠' || studentTarget === '엄마' || studentTarget === '어른' || studentTarget === 'admin') {
+        if (['아빠', '엄마', '어른', 'admin'].includes(studentTarget)) {
             const profile = window.currentProfile || localStorage.getItem('currentUser') || 'son';
             studentTarget = profile === 'daughter' ? '민서' : '민수';
         }
@@ -208,7 +208,7 @@ function getKstTodayYMD(date = new Date()) {
     async function patchVocaPage(pageId, properties, failLabel) {
         if (!pageId) return false;
         const savedName = localStorage.getItem('currentUserName');
-        if (savedName === '아빠' || savedName === '엄마' || savedName === '어른') return true;
+        if (['아빠', '엄마', '어른', 'admin'].includes(savedName)) return true;
         const targets = _vocaTargetMap.get(pageId);
         if (savedName === '민서' && Array.isArray(targets) && targets.length > 0 && !targets.includes('민서') && !targets.includes('공통')) return true;
         try {

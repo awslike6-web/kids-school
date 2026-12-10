@@ -93,6 +93,7 @@
 | `scripts/notion_auth.py` | `with_family_key()` | 공부방 파이썬 스크립트 전용 `X-Family-Key` 독립 인증 헬퍼 | `scripts/allowed_scripts.txt` |
 | `scripts/build_storybook.py` | 원클릭 동화 빌더 | 양면 펼침면 합성 + Edge-TTS + 75줄 표준 HTML 자동 생성 | `kids-school-main/GEMINI.md` §3 |
 | `scripts/register_voca.py` · `register_curriculum.py` · `register_classcard.py` | 노션 콘텐츠 공식 등록기 | 어휘(`VOCA_DB`)·교재/사료(`CURRICULUM_DB`)·영어 카드 등록 | `docs/notion_schemas_school.md` |
+| `tests/adult-names.test.mjs` | `['아빠', '엄마', '어른', 'admin']` | kids/core 부모 이름 목록 한 벌 가드 (공식 목록 밖 부모 이름 글자 금지, 작성자 구분 줄만 허용) | `docs/homeschool_spec.md` §3 |
 | `scripts/stamp_versions.mjs` | `node scripts/stamp_versions.mjs` | JS/CSS 내용 해시 기반 `?v=` 캐시버스팅 일괄 갱신 | `tests/version-stamps.test.mjs` |
 | `scripts/ci_local.py` | `python -X utf8 scripts/ci_local.py` | 공부방 로컬 CI (`node` 회귀 시험 · 파이썬 등록기 · `allowed_scripts`) | `.github/workflows/regression.yml` |
 | `scripts/build_system_map.py` | `python -X utf8 scripts/build_system_map.py` | 시스템 조감도 자동 데이터(`system_map_generated.js`) 갱신·검증 | `minmin_system_map.html` |

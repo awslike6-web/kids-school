@@ -196,7 +196,7 @@
     async function prefetchVocaData(studentName = null) {
         try {
             let target = (studentName || window.currentUserName || '민수').trim();
-            if (target === '아빠' || target === '엄마' || target === '어른' || target === 'admin') {
+            if (['아빠', '엄마', '어른', 'admin'].includes(target)) {
                 const profile = window.currentProfile || localStorage.getItem('currentUser') || 'son';
                 target = profile === 'daughter' ? '민서' : '민수';
             }

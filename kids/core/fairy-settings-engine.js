@@ -83,7 +83,7 @@ const SettingsManager = {
         
         // 관리자 모드(아빠/엄마 테스트 중)일 때는 오염 방지
         const savedName = localStorage.getItem('currentUserName');
-        if (savedName === '아빠' || savedName === '엄마' || savedName === '어른') {
+        if (['아빠', '엄마', '어른', 'admin'].includes(savedName)) {
             console.log(`🛠️ [설정 저장 프리패스] ${savedName} 모드이므로 로컬만 반영합니다.`);
             return;
         }

@@ -6,7 +6,7 @@
   const INVENTORY_DB_ID = typeof APP_CONFIG !== 'undefined' && APP_CONFIG.INVENTORY_DB_ID ? APP_CONFIG.INVENTORY_DB_ID : '374a27115b688042bb61e6a102242e12';
   const QUEUE_KEY = 'MINMIN_REWARD_QUEUE_V1';
   let flushing = null, pending = Promise.resolve();
-  const isAdmin = () => ['아빠', '엄마', '어른'].includes(localStorage.getItem('currentUserName'));
+  const isAdmin = () => ['아빠', '엄마', '어른', 'admin'].includes(localStorage.getItem('currentUserName'));
   function readQueue() {
     try {
       const queue = JSON.parse(localStorage.getItem(QUEUE_KEY) || '{}');
