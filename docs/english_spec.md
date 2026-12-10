@@ -357,6 +357,13 @@ graph TD
 * **핵심 어휘**: 장소(restaurant, bank, hospital, library, flower shop, park, school, candy shop, ice cream shop, museum, market, bookstore, post office, police station, bus stop, subway station, place, shop, house), 방향·위치(left, right, straight, corner, behind, block, turn, next), 층·순서(floor, first, second, third), 기타(map, town, tonight, eight, festival, gold, box, rock, bird), 숙어(go straight, turn left/right, next to, in front of, between A and B, on your left/right, one block, two blocks, on the corner, No problem)
 * **듣고 끌어다 놓기**: `docs/english_listen_place_L11_spec.md` · 장면 `map` (2026-11-07 병합)
 
+### 12단원(What Season Do You Like?) 핵심 어휘 & 계절 활동 표현 SSOT:
+* **단원 제재**: 좋아하는 계절·음식과 이유 묻고 답하기 (미래엔 강정진 2022 개정)
+* **노션 등록**:
+  - 2026-12-10 민수 클래스카드 1~3구간 반영 (`scripts/data/voca/english_5-2_L12.json` + `scripts/register_voca.py --apply`): **26행 = 단어 10 · 숙어 11 · 문장 5**
+* **핵심 문장**: `What season do you like?`, `I like ...`, `I can ...`, `What food do you like?`, `Why do you like it?`
+* **핵심 어휘**: 계절·단어(season, spring, summer, fall, winter, snowman, colorful leaves, because, like, why), 활동·숙어(swim in the sea, ride a bike, play with a beach ball, go skiing, go camping, see beautiful flowers, go swimming, go hiking, make a snowman, visit flower festivals, don't like)
+
 ---
 
 ## 8. 보상 및 시간표 부스트 규칙 (Rewards & Timetable Boost)

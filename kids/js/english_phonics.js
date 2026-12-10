@@ -78,6 +78,12 @@
         "tonight": "투나잇", "town": "타운", "between": "비트윈", "b": "비",
         "gold": "골드", "box": "박스", "rock": "락", "rocks": "락스",
 
+        // 12단원 (좋아하는 계절 & 이유 묻고 답하기) 핵심 단어
+        "season": "시즌", "spring": "스프링", "fall": "폴", "winter": "윈터", "snowman": "스노우맨",
+        "colorful": "컬러풀", "leaves": "리브즈", "swim": "스윔", "sea": "씨", "ride": "라이드",
+        "bike": "바이크", "beach": "비치", "skiing": "스키잉", "beautiful": "뷰티풀",
+        "flowers": "플라워즈", "swimming": "스위밍", "festivals": "페스티벌즈",
+
         // 관사 & 전치사 & 접속사
         "a": "어", "an": "앤", "the": "더",
         "in": "인", "on": "온", "at": "앳", "to": "투", "for": "포", "of": "오브", "with": "위드",
