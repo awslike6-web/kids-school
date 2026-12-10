@@ -360,7 +360,9 @@ graph TD
 ### 12단원(What Season Do You Like?) 핵심 어휘 & 계절 활동 표현 SSOT:
 * **단원 제재**: 좋아하는 계절·음식과 이유 묻고 답하기 (미래엔 강정진 2022 개정)
 * **노션 등록**:
-  - 2026-12-10 민수 클래스카드 1~3구간 반영 (`scripts/data/voca/english_5-2_L12.json` + `scripts/register_voca.py --apply`): **26행 = 단어 10 · 숙어 11 · 문장 5**
+  - 2026-12-10 민수 클래스카드 1~3구간 반영:
+    - VOCA_DB (`scripts/data/voca/english_5-2_L12.json` + `scripts/register_voca.py --apply`): **26행 = 단어 10 · 숙어 11 · 문장 5**
+    - 클래스카드 DB (`scripts/data/classcard/english_5-2_L12.json` + `scripts/register_classcard.py --apply`): **26장 = 1구간 10 · 2구간 10 · 3구간 6**
 * **핵심 문장**: `What season do you like?`, `I like ...`, `I can ...`, `What food do you like?`, `Why do you like it?`
 * **핵심 어휘**: 계절·단어(season, spring, summer, fall, winter, snowman, colorful leaves, because, like, why), 활동·숙어(swim in the sea, ride a bike, play with a beach ball, go skiing, go camping, see beautiful flowers, go swimming, go hiking, make a snowman, visit flower festivals, don't like)
 
