@@ -741,3 +741,6 @@ body.theme--minecraft .phonics-toggle-btn.active {
 .voca-spell-methods { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
 .voca-spell-prompt { font-size: 1.6rem; font-weight: bold; color: var(--primary); margin: 6px 0 8px; word-break: keep-all; }
 .voca-spell-host { margin: 0 -6px; color: #64748b; }
+/* 자판 글자 칸은 바탕이 투명·글자 진회색(클래스카드 밝은 카드 기준) → 민수 어두운 카드에서 안 보여 흰 바탕을 깐다 (2026-12-11 제보) */
+.voca-spell-host .qw-slots { background: #fff; }
+.voca-spell-host .qw-slots.done { background: var(--qw-accent-soft); }
