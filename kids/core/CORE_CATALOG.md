@@ -56,6 +56,7 @@
 | `kids/core/reading_engine.js` | `ReadingEngine` | 모바일 핀포인트 독해 뷰어·힌트·3단계 문제 엔진 | `docs/korean_spec.md` |
 | `kids/js/storybook_engine.js` | `initStorybook`, `dispenseStorybookReward` | PC 양면 책 넘김·모바일 웹툰 동화 공통 뷰어 (`MinminRewardGrant` 완독 보상) | `kids-school-main/GEMINI.md` §3 |
 | `kids/core/unit_chip_bar.js` | `UnitChipBar` | 단원 선택 칩 바 및 특별 활동 `?grade=&unit=` 쿼리 바인딩 | `docs/english_spec.md`, `docs/society_spec.md` |
+| `kids/js/english_qwerty.js` · `kids/js/english_spell_tiles.js` | `EnglishQwerty`, `EnglishSpellTiles` (`mount`·`tokenize`) | 영어 철자 입력기 두 벌(폰 자판·글자 블럭), 같은 `mount` 계약. 클래스카드·단어퐁당 공용 | `docs/english_spec.md` §2-3·§2-4 |
 | `kids/core/grouped_list.js` | `GroupedList` | 단원·범주별 아코디언/그룹 리스트 공통 렌더러 | `docs/core_catalog_archive.md` |
 | `kids/core/image_zoom_modal.js` | `openImageZoomModal` | 교과서 사료·실험 사진 고화질 확대 라이트박스 | `docs/science_spec.md`, `docs/society_spec.md` |
 | `kids/core/video-unit.js` | `VideoUnit` | 단원별 유튜브 학습 영상 임베드·완료 체크 공용 엔진 | `docs/science_spec.md` |

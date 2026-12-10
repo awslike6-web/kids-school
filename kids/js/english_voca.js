@@ -1,6 +1,6 @@
 // kids/js/english_voca.js
 // 🧩 [2·3·4단계] 초등 영어 어휘·문장 훈련소 모듈 (EnglishVoca)
-// - [2단계] 단어 퐁당 (3지선다 콕 터치 & 소리 듣기)
+// - [2단계] 단어 퐁당 (3지선다 콕 터치 & 소리 듣기 & ✍️ 뜻 보고 철자: 🧩 블럭 고르기 / ⌨️ 직접 타이핑)
 // - [3단계] 영단어/숙어방 (4종 모드 + 슬라임 철자 자석판)
 // - [4단계] 문장 조각 맞추기 (단어 블록 카드 순서 배열 + 1:1 파닉스 성공 카드)
 // - 네임스페이스: window.EnglishVoca
@@ -8,7 +8,9 @@
 (function() {
     'use strict';
 
-    let vocaPoolQuizMode = 'meaning'; // 'meaning' (단어 보고 뜻) or 'listening' (소리 듣고 뜻)
+    let vocaPoolQuizMode = 'meaning'; // 'meaning' (단어 보고 뜻) · 'listening' (소리 듣고 뜻) · 'spell' (뜻 보고 철자)
+    let vocaSpellInput = null;        // 지금 붙어 있는 철자 입력기 (EnglishSpellTiles·EnglishQwerty mount 결과)
+    const SPELL_METHODS = ['tiles', 'typing']; // 🧩 블럭 고르기 · ⌨️ 직접 타이핑 (아이별 기기 저장)
     let stage3QuizMode = null; // 'copy', 'toEnglish', 'toKorean', 'listening'
 
     const STAGE3_MODES = [
@@ -32,7 +34,97 @@
         else if (typeof window.renderSectionUI === 'function') window.renderSectionUI();
     }
 
+    // ✍️ 철자 방식 (아이별): english_voca_spell_method_son / _daughter
+    function spellMethodKey() {
+        return 'english_voca_spell_method_' + (localStorage.getItem('currentUser') === 'daughter' ? 'daughter' : 'son');
+    }
+
+    function getVocaSpellMethod() {
+        const saved = localStorage.getItem(spellMethodKey());
+        return SPELL_METHODS.includes(saved) ? saved : 'tiles';
+    }
+
+    function setVocaSpellMethod(method, onUpdate) {
+        if (!SPELL_METHODS.includes(method)) return;
+        localStorage.setItem(spellMethodKey(), method);
+        if (typeof onUpdate === 'function') onUpdate();
+        else if (typeof window.renderSectionUI === 'function') window.renderSectionUI();
+    }
+
+    function destroyVocaSpellInput() {
+        if (vocaSpellInput && typeof vocaSpellInput.destroy === 'function') vocaSpellInput.destroy();
+        vocaSpellInput = null;
+    }
+
+    function modeChipStyle(on) {
+        return `background:${on ? 'var(--primary)' : '#e2e8f0'}; color:${on ? '#fff' : '#475569'}; padding:7px 14px; border-radius:20px; font-size:0.9rem; font-family:'Jua',sans-serif;`;
+    }
+
+    // ✍️ 뜻 보고 철자: 한글 뜻을 보고 영단어를 블럭으로 고르거나 폰 자판으로 친다 (에러리스, 정답일 때만 영어 발음)
+    function renderVocaSpellUI(container, currentItem, helpers, toggleHtml, imageHtml) {
+        const answerWord = currentItem.word.trim();
+        const answerMeaning = (currentItem.meaning || '').trim();
+        const method = getVocaSpellMethod();
+        const Tiles = window.EnglishSpellTiles;
+        const Qwerty = window.EnglishQwerty;
+        const typable = Qwerty && Qwerty.buildSlots(answerWord).some(sl => sl.kind === 'key');
+        const tileable = Tiles && Tiles.tokenize(answerWord).length > 0;
+        const ready = method === 'typing' ? typable : tileable;
+        const safeWordEscaped = safeEscape(answerWord);
+
+        container.innerHTML = `
+            <div class="quiz-card voca-spell-card">
+                ${helpers.orderToggleHtml || ''}
+                <div style="font-size: 0.95rem; opacity:0.7; margin-bottom: 12px;">단어 퐁당 ${helpers.currentIdx + 1} / ${helpers.totalCount}</div>
+                ${toggleHtml}
+                <div class="voca-spell-methods">
+                    <button type="button" class="quiz-button" style="${modeChipStyle(method === 'tiles')}" onclick="window.EnglishVoca.setVocaSpellMethod('tiles')">🧩 블럭 고르기</button>
+                    <button type="button" class="quiz-button" style="${modeChipStyle(method === 'typing')}" onclick="window.EnglishVoca.setVocaSpellMethod('typing')">⌨️ 직접 타이핑</button>
+                </div>
+                ${imageHtml}
+                <div class="voca-spell-prompt">${answerMeaning}</div>
+                <div style="font-size: 1rem; color: #64748b; margin-bottom: 12px;">
+                    ${method === 'typing' ? '뜻에 맞는 영단어를 자판으로 쳐 보세요!' : '뜻에 맞는 영단어를 블럭으로 맞춰 보세요!'}
+                </div>
+                <div id="vocaSpellHost" class="voca-spell-host">${ready ? '' : '이 낱말은 철자 연습을 준비하지 못했어요. 건너뛰기를 눌러 주세요.'}</div>
+                <div style="display:flex; gap:10px; justify-content:center; margin-top:15px; flex-wrap:wrap;">
+                    <button class="quiz-button" style="background:#64748b; color:white;" onclick="window.speakEnglish('${safeWordEscaped}')">
+                        🔊 소리 힌트
+                    </button>
+                    <button class="quiz-button" style="background:var(--pink); color:white;" onclick="if(typeof window.skipEnglishQuestion==='function') window.skipEnglishQuestion(); else { window.activeQuizIdx++; window.renderSectionUI(); }">
+                        건너뛰기 ⏩
+                    </button>
+                </div>
+            </div>
+        `;
+        if (!ready) return;
+
+        let finished = false;
+        let wrongCount = 0;
+        const onComplete = () => {
+            if (finished) return;
+            finished = true;
+            if (typeof window.speakFairyTTS === 'function') window.speakFairyTTS("정답이에요! 스펠링을 완벽하게 맞췄어요!");
+            if (typeof window.speakEnglish === 'function') window.speakEnglish(answerWord);
+            if (typeof helpers.advanceQuiz === 'function') helpers.advanceQuiz(1200);
+        };
+        // 에러리스: 감점·빨간 X 없이 칸만 흔들린다. 오답노트에는 문항마다 첫 오답 한 번만 남긴다
+        const onWrong = (typed) => {
+            if (finished) return;
+            wrongCount += 1;
+            if (wrongCount === 1) {
+                if (typeof helpers.recordWrong === 'function') helpers.recordWrong(currentItem, typed || '철자 오류');
+                if (typeof window.fairyEncourage === 'function') window.fairyEncourage();
+            }
+        };
+        const host = document.getElementById('vocaSpellHost');
+        vocaSpellInput = method === 'typing'
+            ? Qwerty.mount(host, { answer: answerWord, guide: 'stuck', onComplete, onWrong: key => onWrong(key === 'space' ? '␣' : key) })
+            : Tiles.mount(host, { answer: answerWord, onComplete, onWrong });
+    }
+
     function renderVocaPoolUI(container, currentItem, helpers = {}) {
+        destroyVocaSpellInput();
         if (!currentItem) return;
         const answerWord = currentItem.word.trim();
         const answerMeaning = (currentItem.meaning || '').trim();
@@ -67,15 +159,23 @@
         };
 
         const toggleHtml = `
-            <div style="display:flex; justify-content:center; gap:8px; margin-bottom:16px;">
-                <button class="quiz-button" style="background:${vocaPoolQuizMode === 'meaning' ? 'var(--primary)' : '#e2e8f0'}; color:${vocaPoolQuizMode === 'meaning' ? '#fff' : '#475569'}; padding:7px 16px; border-radius:20px; font-size:0.9rem; font-family:'Jua',sans-serif;" onclick="window.EnglishVoca.setVocaPoolMode('meaning')">
+            <div style="display:flex; justify-content:center; flex-wrap:wrap; gap:8px; margin-bottom:16px;">
+                <button class="quiz-button" style="${modeChipStyle(vocaPoolQuizMode === 'meaning')}" onclick="window.EnglishVoca.setVocaPoolMode('meaning')">
                     🧐 뜻 맞추기 (단어 보기)
                 </button>
-                <button class="quiz-button" style="background:${vocaPoolQuizMode === 'listening' ? 'var(--primary)' : '#e2e8f0'}; color:${vocaPoolQuizMode === 'listening' ? '#fff' : '#475569'}; padding:7px 16px; border-radius:20px; font-size:0.9rem; font-family:'Jua',sans-serif;" onclick="window.EnglishVoca.setVocaPoolMode('listening')">
+                <button class="quiz-button" style="${modeChipStyle(vocaPoolQuizMode === 'listening')}" onclick="window.EnglishVoca.setVocaPoolMode('listening')">
                     🎧 소리 듣고 맞추기 (귀 쫑긋)
+                </button>
+                <button class="quiz-button" style="${modeChipStyle(vocaPoolQuizMode === 'spell')}" onclick="window.EnglishVoca.setVocaPoolMode('spell')">
+                    ✍️ 뜻 보고 철자 쓰기
                 </button>
             </div>
         `;
+
+        if (vocaPoolQuizMode === 'spell') {
+            renderVocaSpellUI(container, currentItem, helpers, toggleHtml, imageHtml);
+            return;
+        }
 
         const safeWordEscaped = safeEscape(answerWord);
 
@@ -629,6 +729,9 @@
 
     const EnglishVoca = {
         setVocaPoolMode,
+        getVocaPoolMode: () => vocaPoolQuizMode,
+        getVocaSpellMethod,
+        setVocaSpellMethod,
         renderVocaPoolUI,
         selectStage3Mode,
         showStage3ModeSelect,

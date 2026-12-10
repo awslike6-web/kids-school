@@ -58,7 +58,9 @@ graph TD
 | **`kids/js/english_common.js`** | 🏰 대문 파사드 (프로필 초기화, 오버레이 제어, 데이터 페칭, 학년/단원 필터링, 완료 학습일지 전송, 4선지 인쇄실) | 466줄 | `window.EnglishCommon` |
 | **`kids/js/english_storybook.js`** | 📚 [1단계] 스토리북 서가 도감 모듈 (단원별 동화 목록, 모달 렌더링, e-Book/웹툰 뷰어 연동) | 112줄 | `window.EnglishStorybook` |
 | **`kids/js/english_phonics.js`** | 🔤 [1단계 알파벳 & 3단계 파닉스] 발음 디딤돌 엔진 (1:1 파닉스 사전, Jenny Neural TTS 음성, [1단계] 알파벳 터치방, [3단계] 소리 귀 뚫기) | 372줄 | `window.EnglishPhonics` |
-| **`kids/js/english_voca.js`** | 🧩 [2·3·4단계] 어휘·문장 훈련소 ([2단계] 3지선다 퐁당, [3단계] 4종 어휘/슬라임 자석, [4단계] 문장 블록 빌더 & 성공 카드) | 545줄 | `window.EnglishVoca` |
+| **`kids/js/english_voca.js`** | 🧩 [2·3·4단계] 어휘·문장 훈련소 ([2단계] 퐁당 3지선다·소리·✍️ 뜻 보고 철자(아래 2-4), [3단계] 4종 어휘/슬라임 자석, [4단계] 문장 블록 빌더 & 성공 카드) | 755줄 | `window.EnglishVoca` |
+| **`kids/js/english_spell_tiles.js`** + `kids/css/english_spell_tiles.css` | 🧩 영어 철자 글자 블럭 입력기 (블럭 쪼개기 `tokenize`·맞은 앞부분 `matchedPrefix`·`mount`). 단어퐁당 블럭 방식과 클래스카드 2단계 철자 블럭이 같이 쓴다 | 177줄 | `window.EnglishSpellTiles` |
+| **`kids/js/english_qwerty.js`** + `kids/css/english_qwerty.css` | ⌨️ 폰용 영문 자판 + 글자 칸 입력기 (클래스카드 타이핑·단어퐁당 타이핑 방식 공용, 아래 2-3) | 423줄 | `window.EnglishQwerty` |
 | **`kids/js/english_chat.js`** | 🗣️ [6단계] AI 코코 회화 토론 모듈 (지문별 롤플레잉, 생각 확장 대화, 2026 플래그십 `gemini-3.8-flash` 적용, 부모 검수 뱃지) | 229줄 | `window.EnglishChat` |
 | **`kids/js/english_unit_bar.js`** | 📚 대기실 단원 칩 바 & 「이번 단원 특별 활동」 칸 (아래 2-2) | 약 200줄 | `window.EnglishUnitBar` |
 | **`kids/js/english_listen_place.js`** | 🎧 [특별 활동 공통 엔진] 듣고 끌어다 놓기 (Listen & Place) 엔진 (단원 확장형, 에러리스 피드백, 누르기·끌기 지원, VOCA DB 실시간 연동) | 약 500줄 | `window.EnglishListenPlace` |
@@ -111,6 +113,19 @@ graph TD
   - 노션에만 있는 행은 알려 주기만 하고 지우지 않는다.
 - **11단원 4구간 (2026-11-28)**: 담임 선생님이 알려 준 문장 10개(35~44번, `Where is the restaurant?` … `It is next to the rocks.`)를 4구간으로 넣었다(사용자 선택: 4구간 하나). 선생님 클래스카드에 아직 안 올라와서 **사용 끔**으로 등록했다. 올라오면 폰 노션에서 「사용」을 체크하거나 `register_classcard.py --file scripts/data/classcard/english_5-2_L11.json --set-use on --cards 35-44`.
 - **시험**: `scripts/test_register_classcard.py`(가짜 통신: 미리보기는 안 씀·새 행만·사용 칸은 처음만·`--set-use`·노션에만 있는 행·자료 L11 44장), `tests/english-unit-bar.test.mjs`(🃏 칸은 노션 단원 목록에 있을 때만), `tests/english-classcard.test.mjs` (등록 자료 → 노션 행 모양 → 실제 `Deck.buildDeck`(`tests/classcard-seed.mjs`)으로 만든 묶음: 사용 끈 카드·빈 구간 숨김·아이별 거르기·순번·`load`의 `?force=true`/기기 기억/준비 중·`listUnits`·끈 카드 별표 보존, 카드 묶음 글자·판 짝 1~2쌍과 오래 남은 카드 무작위 1만 회·작은 구간·맞혔을 때만 발음·점수·문제 만들기·철자 조각·음성/보기 섞기 규칙·싣는 순서), `tests/english-qwerty.test.mjs` (글자 칸 건너뜀·띄어쓰기 다듬기, 가짜 DOM으로 입력기 오타·완료 한 번·지우기·물리 키보드·위치 안내 3종·정리, 타이핑 비중 자리 계산).
+
+
+## 2-4. ✍️ 단어 퐁당 「뜻 보고 철자」 (2026-12-10)
+
+사용자 요청(2026-12-10): "영어 단어퐁당에서 한글 뜻을 보고 영단어 스펠링을 블럭으로도 고르고 타이핑 할수도 있게 고를 수 있는 것으로 개선하자."
+
+- **자리**: 영어방 「단어 퐁당」(`voca_pool`) 방식 단추가 세 개가 됐다: 🧐 뜻 맞추기 · 🎧 소리 듣고 맞추기 · **✍️ 뜻 보고 철자 쓰기**. 철자 방식에서는 그 아래 칩으로 **🧩 블럭 고르기**(기본)와 **⌨️ 직접 타이핑**을 고른다. 고른 값은 아이별로 기기에 `english_voca_spell_method_{son|daughter}`(`tiles`·`typing`).
+- **문제**: 지금처럼 노션 VOCA_DB 단어·숙어(문장 제외, `isVocaOrIdiomRecord`)에서 나온다. 화면에는 노션 「뜻풀이」만 크게 보이고 영어는 미리 보이지 않는다. 🔊 소리 힌트는 눌렀을 때만 읽는다.
+- **🧩 블럭**: `EnglishSpellTiles.mount` — 한 낱말은 글자, 두 낱말은 2~3글자 덩어리, 세 낱말 이상은 낱말 블럭(클래스카드와 같은 쪼개기). 다 놓았는데 틀리면 노란 테두리로 흔들리고 맞은 앞부분만 남긴다. 💡 한 조각 힌트 · ↺ 지우기 · 놓은 블럭 눌러 빼기.
+- **⌨️ 타이핑**: 클래스카드 폰 자판 `EnglishQwerty.mount`(위치 안내 `stuck`: 오타를 누르거나 3초 멈추면 정답 키 반짝). 폰 OS 키보드는 뜨지 않는다. `'`·띄어쓰기도 친다(`don't like`).
+- **에러리스·기록**: 감점·빨간 X·다시하기 창이 없다. 문항마다 첫 오답 한 번만 오답노트(`recordWrong`)와 `fairyEncourage`. 맞히면 칭찬 음성 + 영어 발음, `advanceQuiz(1200)`로 한 번만 넘어간다(보상·학습일지는 기존 퐁당과 같은 길).
+- **주의**: 영어방 공통 `.wrong`·`.correct` 클래스(english.css)가 빨간 테두리를 강제하므로 블럭 입력기는 `st-retry`·`st-done`만 쓴다.
+- **시험**: `tests/english-voca-spell.test.mjs` (블럭 쪼개기·판 계산·같은 글자 블럭·기본 섞기, 12단원 자료 단어·숙어 21개가 블럭·자판 모두 가능, 방식 저장·아이별 분리, 정답 한 번만 넘어감·오답노트 한 번, 입력기 떼기, 싣는 순서). 클래스카드는 `Cards.tokenize`가 이 부품을 부르므로 `tests/english-classcard.test.mjs`가 함께 지킨다.
 
 ---
 
@@ -363,6 +378,7 @@ graph TD
   - 2026-12-10 민수 클래스카드 1~3구간 반영:
     - VOCA_DB (`scripts/data/voca/english_5-2_L12.json` + `scripts/register_voca.py --apply`): **26행 = 단어 10 · 숙어 11 · 문장 5**
     - 클래스카드 DB (`scripts/data/classcard/english_5-2_L12.json` + `scripts/register_classcard.py --apply`): **26장 = 1구간 10 · 2구간 10 · 3구간 6**
+    - 2026-12-10 점검(Claude): 두 도구 미리보기 모두 「그대로 26 · 바뀔 칸 0 · 중복 0 · 노션에만 있음 0」. 노션 조회로 단원 키 `L12`만 있음, 시험범위 26행 켬, 카드번호 1~26 연속, 사용 26장 켬, 학생 민수 확인. 영어방 화면은 미리보기에 가족 인증 키가 없어(Worker 401) 실제 노션으로는 못 보고, 등록 자료 JSON을 페이지에 넣어 「L12 (12단원)」 칩과 단어퐁당만 확인했다.
 * **핵심 문장**: `What season do you like?`, `I like ...`, `I can ...`, `What food do you like?`, `Why do you like it?`
 * **핵심 어휘**: 계절·단어(season, spring, summer, fall, winter, snowman, colorful leaves, because, like, why), 활동·숙어(swim in the sea, ride a bike, play with a beach ball, go skiing, go camping, see beautiful flowers, go swimming, go hiking, make a snowman, visit flower festivals, don't like)
 

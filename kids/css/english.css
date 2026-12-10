@@ -733,3 +733,11 @@ body.theme--minecraft .phonics-toggle-btn.active {
   color: inherit;
   border: 2.5px solid var(--accent-orange);
 }
+
+/* ========================================================
+   ✍️ 단어 퐁당 「뜻 보고 철자」 (english_voca.js renderVocaSpellUI)
+   - 블럭 입력기는 english_spell_tiles.css, 폰 자판은 english_qwerty.css
+   ======================================================== */
+.voca-spell-methods { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+.voca-spell-prompt { font-size: 1.6rem; font-weight: bold; color: var(--primary); margin: 6px 0 8px; word-break: keep-all; }
+.voca-spell-host { margin: 0 -6px; color: #64748b; }

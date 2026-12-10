@@ -70,18 +70,8 @@
         });
     }
 
-    // 철자 조각: 한 낱말은 글자 단위, 두 낱말은 2~3글자 덩어리, 세 낱말은 낱말 단위
-    function tokenize(en) {
-        const words = en.trim().split(/\s+/);
-        if (words.length === 1) return words[0].split('');
-        if (words.length >= 3) return words;
-        const chunks = [];
-        words.forEach(w => {
-            if (w.length <= 4) chunks.push(w);
-            else { const mid = Math.ceil(w.length / 2); chunks.push(w.slice(0, mid), w.slice(mid)); }
-        });
-        return chunks;
-    }
+    // 철자 조각·맞은 앞부분 계산은 단어퐁당과 같이 쓰는 글자 블럭 부품(english_spell_tiles.js)에 한 벌만 둔다
+    const tokenize = en => window.EnglishSpellTiles.tokenize(en);
 
     const norm = s => String(s).toLowerCase().replace(/[^a-z0-9]/g, '');
 
@@ -273,12 +263,7 @@
         if (c.answered) readyFooter();
     }
 
-    function matchedPrefix() {
-        const t = c.tile;
-        let n = 0;
-        while (n < t.placed.length && t.pool[t.placed[n]].text === t.target[n]) n++;
-        return n;
-    }
+    const matchedPrefix = () => window.EnglishSpellTiles.matchedPrefix(c.tile);
 
     function renderTiles(q) {
         const t = c.tile;

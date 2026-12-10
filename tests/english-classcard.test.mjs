@@ -24,7 +24,7 @@ function sandbox() {
   };
   ctx.window = ctx;
   vm.createContext(ctx);
-  for (const f of ['kids/js/english_classcard.js', 'kids/js/english_classcard_grid.js', 'kids/js/english_classcard_cards.js']) {
+  for (const f of ['kids/js/english_spell_tiles.js', 'kids/js/english_classcard.js', 'kids/js/english_classcard_grid.js', 'kids/js/english_classcard_cards.js']) {
     vm.runInContext(read(f), ctx, { filename: f });
   }
   installSeedDeck(ctx);  // 등록 자료 → 노션 행 모양 → 실제 Deck.buildDeck (tests/classcard-seed.mjs)
@@ -331,7 +331,7 @@ test('공부방 규칙: 보기 섞기 부품·음성 엔진만 쓰고 브라우�
   }
   const html = read('kids/subjects/english/classcard.html');
   assert.doesNotMatch(html, /(src|href)="\/kids-school/, '상대 경로만');
-  const order = ['fairy-config.js', 'fairy-tts.js', 'fairy-engine.js', 'english_classcard.js', 'english_classcard_grid.js', 'english_classcard_cards.js', 'english_classcard_deck.js']
+  const order = ['fairy-config.js', 'fairy-tts.js', 'fairy-engine.js', 'english_classcard.js', 'english_spell_tiles.js', 'english_classcard_grid.js', 'english_classcard_cards.js', 'english_classcard_deck.js']
     .map(n => html.indexOf('/' + n));
   assert.ok(order.every(p => p > 0));
   assert.deepEqual(order, [...order].sort((a, b) => a - b), '싣는 순서');
