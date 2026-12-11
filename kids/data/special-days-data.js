@@ -6,6 +6,30 @@
 
 const DEFAULT_SPECIAL_DAYS_DATA = [
   {
+    "videoUrl": "",
+    "id": "evt_minseo_kimchi_making_20261209",
+    "author": "민서",
+    "category": "생태/텃밭/체험",
+    "categoryIcon": "🥬",
+    "title": "🥬 고사리손으로 정성껏! 민서의 1학년 김장 체험 🌶️",
+    "date": "2026-12-09",
+    "desc": "12월 9일 수요일, 서울원신초등학교 1학년 1반 친구들과 함께 김치 만들기 체험을 했습니다! 앞치마와 비닐장갑을 야무지게 끼고 절인 배추 잎 사이사이에 맛있는 빨간 양념을 골고루 버무려, 직접 담은 김치통을 품에 안고 뿌듯하게 브이! 🥬🌶️✨",
+    "imageUrl": "https://raw.githubusercontent.com/awslike6-web/kids-archive/main/assets/media/minseo/activities/minseo_20261209_kimchi_making_01.jpg",
+    "galleryImages": [
+      "https://raw.githubusercontent.com/awslike6-web/kids-archive/main/assets/media/minseo/activities/minseo_20261209_kimchi_making_01.jpg",
+      "https://raw.githubusercontent.com/awslike6-web/kids-archive/main/assets/media/minseo/activities/minseo_20261209_kimchi_making_02.jpg",
+      "https://raw.githubusercontent.com/awslike6-web/kids-archive/main/assets/media/minseo/activities/minseo_20261209_kimchi_making_03.jpg"
+    ],
+    "likes": 0,
+    "stickers": {
+      "heart": 0,
+      "thumb": 0,
+      "star": 0,
+      "trophy": 0
+    },
+    "comments": []
+  },
+  {
     "videoUrl": "https://photos.app.goo.gl/zvKaWo3oJojgHi8Q9",
     "id": "evt_together_school_festival_20261126",
     "author": "공동",
