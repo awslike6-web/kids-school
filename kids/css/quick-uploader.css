@@ -34,10 +34,10 @@
   background: #ffffff;
   border-radius: 28px;
   box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.35);
-  padding: 24px 20px;
+  padding: 18px 18px 0;
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 14px;
   transform: translateY(20px) scale(0.96);
   transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
   box-sizing: border-box;
@@ -54,11 +54,11 @@
   justify-content: space-between;
   align-items: center;
   border-bottom: 1px solid #f1f5f9;
-  padding-bottom: 12px;
+  padding-bottom: 10px;
 }
 
 .qu-title {
-  font-size: 1.25rem;
+  font-size: 1.1rem;
   font-weight: 800;
   color: #1e293b;
   display: flex;
@@ -112,8 +112,8 @@
 
 .qu-chip {
   flex: 1 1 calc(25% - 8px);
-  min-width: 80px;
-  padding: 10px 8px;
+  min-width: 64px;
+  padding: 8px 4px;
   border-radius: 16px;
   border: 1.5px solid #e2e8f0;
   background: #f8fafc;
@@ -152,15 +152,17 @@
 .qu-chip-group.category .qu-chip {
   flex: 1 1 calc(50% - 8px);
   flex-direction: row;
-  padding: 12px 10px;
-  gap: 8px;
+  padding: 8px;
+  gap: 6px;
+  font-size: 0.88rem;
+  word-break: keep-all;
 }
 
 /* 사진 업로드 영역 */
 .qu-photo-area {
   border: 2px dashed #cbd5e1;
   border-radius: 20px;
-  padding: 16px;
+  padding: 12px;
   background: #f8fafc;
   display: flex;
   flex-direction: column;
@@ -170,7 +172,7 @@
   text-align: center;
   position: relative;
   transition: all 0.2s;
-  min-height: 140px;
+  min-height: 76px;
 }
 
 .qu-photo-area.has-file {
@@ -194,7 +196,8 @@
   background: #ffffff;
   border: 1.5px solid #cbd5e1;
   border-radius: 14px;
-  padding: 12px 14px;
+  padding: 14px 8px;
+  word-break: keep-all;
   font-size: 0.95rem;
   font-weight: 700;
   color: #1e293b;
@@ -229,8 +232,9 @@
 
 .qu-preview-img {
   width: 100%;
-  max-height: 220px;
-  object-fit: cover;
+  max-height: 200px;
+  object-fit: contain; /* 일기 글씨가 잘렸는지 사진 전체를 보고 확인한다 */
+  background: #e2e8f0;
   display: block;
 }
 
@@ -270,10 +274,24 @@
   box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
 }
 
+/* 상태 + 제출: 스크롤해도 창 아래에 붙어 있다 */
+.qu-footer {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0 -18px;
+  padding: 10px 18px 16px;
+  background: #ffffff;
+  box-shadow: 0 -6px 12px -8px rgba(15, 23, 42, 0.25);
+}
+
 /* 제출 버튼 */
 .qu-submit-btn {
   width: 100%;
-  padding: 16px;
+  padding: 14px;
   border: none;
   border-radius: 18px;
   background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);

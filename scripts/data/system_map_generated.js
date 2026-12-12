@@ -172,7 +172,7 @@ window.SYSTEM_MAP_GENERATED = {
       {"name": "my-room-main.js", "path": "kids-school-main/kids/common_space/my-room-main.js", "domain": [], "docs": ["homeschool_spec.md", "refactor_C_fairy_chain_spec.md", "world_module_spec.md"]},
       {"name": "voca_common.js", "path": "kids-school-main/kids/common_space/voca_common.js", "domain": [], "docs": ["other_subjects_spec.md", "CORE_CATALOG.md", "core_catalog_archive.md"]},
       {"name": "voca_modal.js", "path": "kids-school-main/kids/common_space/voca_modal.js", "domain": [], "docs": ["CORE_CATALOG.md", "core_catalog_archive.md"]},
-      {"name": "config.js", "path": "kids-school-main/kids/config.js", "domain": [], "docs": ["family_mail_spec.md", "family_quiz_spec.md", "homeschool_spec.md"]},
+      {"name": "config.js", "path": "kids-school-main/kids/config.js", "domain": [], "docs": ["family_mail_spec.md", "family_quiz_spec.md", "gallery_archive_spec.md"]},
       {"name": "center-reading-audio.js", "path": "kids-school-main/kids/core/center-reading-audio.js", "domain": ["korean"], "docs": ["korean_spec.md", "CORE_CATALOG.md", "core_catalog_archive.md"]},
       {"name": "chat-memory.js", "path": "kids-school-main/kids/core/chat-memory.js", "domain": [], "docs": ["english_spec.md", "CORE_CATALOG.md", "core_catalog_archive.md"]},
       {"name": "core.js", "path": "kids-school-main/kids/core/core.js", "domain": [], "docs": ["haru_spec.md", "homeschool_spec.md", "learning_record_spec.md"]},

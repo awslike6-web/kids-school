@@ -25,7 +25,7 @@ const AUTHOR_LINES = {
   'daily-diary-submit.js': 1,
   'daily-diary-sync.js': 6,
   'family-mail.js': 2,
-  'quick-uploader.js': 3,
+  'quick-uploader.js': 2,
 };
 
 const coreFiles = fs.readdirSync(CORE_DIR).filter(f => f.endsWith('.js')).sort();
