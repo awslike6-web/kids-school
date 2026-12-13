@@ -354,6 +354,15 @@ body {
 /* =========================================================
    2. 자연 & 예술 감상실 UI
    ========================================================= */
+.haru-art-door {
+  display: flex; align-items: center; gap: 14px; min-height: 84px; margin-bottom: 18px; padding: 14px 18px;
+  border: 3px solid var(--haru-coral); border-radius: var(--border-radius-main); background: #fff;
+  color: var(--dark); text-decoration: none; box-shadow: 0 6px 0 rgba(255, 107, 129, 0.25);
+}
+.haru-art-door:active { transform: translateY(3px); box-shadow: 0 3px 0 rgba(255, 107, 129, 0.25); }
+.haru-art-door-icon { font-size: 2.4rem; }
+.haru-art-door-text { flex: 1; font-size: 0.95rem; line-height: 1.4; }
+.haru-art-door-text b { display: block; font-size: 1.25rem; }
 .sky-art-container {
   display: grid;
   grid-template-columns: 1fr 1fr;

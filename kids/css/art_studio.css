@@ -1,0 +1,127 @@
+/* 🎨 미술 드로잉 스튜디오 — 배치·종이·도구 모음 (명세: docs/art_studio_spec.md §10) */
+:root {
+  --now: #e53935;            /* 지금 고른 색 (art-studio-ui.js가 바꾼다) */
+  --art-bg: #e9ebef;
+  --art-bar: #ffffff;
+  --art-line: #d5d9e0;
+  --art-ink: #23262d;
+  --art-soft: #5b6270;
+  --art-accent: #2f6fed;
+  --art-accent-soft: #e4edff;
+  --art-touch: 44px;
+}
+body[data-child="minseo"] { --art-accent: #c2417c; --art-accent-soft: #ffe8f2; --art-bg: #f3ecef; --art-line: #e3d6dc; }
+
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body {
+  overflow: hidden; overscroll-behavior: none; word-break: keep-all;
+  font-family: 'Pretendard', 'Nanum Gothic', 'Malgun Gothic', sans-serif;
+  color: var(--art-ink); background: var(--art-bg);
+  -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%;
+}
+button, input, output { font: inherit; color: inherit; }
+button, a { touch-action: manipulation; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 3px solid var(--art-accent); outline-offset: 2px; }
+
+.art-app {
+  height: 100vh; height: 100dvh;
+  display: grid; grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr);
+  grid-template-areas: "top" "view" "dock";
+}
+
+/* ---------- 단추 ---------- */
+.art-btn {
+  min-height: var(--art-touch); min-width: var(--art-touch); padding: 0 10px;
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  border: 1px solid var(--art-line); border-radius: 10px; background: var(--art-bar);
+  font-size: 15px; font-weight: 600; text-decoration: none; color: inherit; cursor: pointer; white-space: nowrap;
+}
+.art-btn:disabled { opacity: .35; cursor: default; }
+.art-btn[aria-pressed="true"] { border-color: var(--art-accent); background: var(--art-accent-soft); color: var(--art-accent); }
+.art-main { background: var(--art-accent); border-color: var(--art-accent); color: #fff; }
+
+/* ---------- 위 막대 ---------- */
+.art-top {
+  grid-area: top; display: flex; align-items: center; gap: 6px; padding: 6px 8px;
+  padding-top: max(6px, env(safe-area-inset-top));
+  background: var(--art-bar); border-bottom: 1px solid var(--art-line); user-select: none;
+}
+.art-title { flex: 1; margin: 0; font-size: 16px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.art-top-actions { display: flex; gap: 4px; }
+.art-wide { display: none; }
+
+/* ---------- 종이 ---------- */
+.art-view {
+  grid-area: view; position: relative; overflow: hidden; cursor: crosshair;
+  touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+}
+.art-paper { position: absolute; left: 0; top: 0; transform-origin: 0 0; background: #fff; box-shadow: 0 2px 14px rgb(20 24 40 / 22%); }
+.art-stage { position: absolute; inset: 0; isolation: isolate; background: #fff; }
+.art-layer { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.art-guide { position: absolute; inset: 0; pointer-events: none; }
+.art-guide::before, .art-guide::after { content: ''; position: absolute; display: none; border: 0 dashed #2f6fed88; }
+.art-guide::before { top: 0; bottom: 0; left: 50%; border-left-width: 3px; }
+.art-guide::after { left: 0; right: 0; top: 50%; border-top-width: 3px; }
+.art-guide[data-symmetry="x"]::before, .art-guide[data-symmetry="y"]::after,
+.art-guide[data-symmetry="both"]::before, .art-guide[data-symmetry="both"]::after { display: block; }
+
+.art-zoom { position: absolute; right: 8px; bottom: 8px; display: flex; gap: 4px; cursor: default; opacity: .85; }
+.art-zoom .art-btn { font-size: 13px; padding: 0 6px; }
+/* 심플은 확대했을 때만 「맞추기」 하나를 보여 준다 */
+body[data-mode="simple"] :is(.art-zoom[data-fitted="true"], .art-zoom .art-btn:not(#artZoomFit)) { display: none; }
+.art-warning {
+  position: absolute; top: 8px; left: 8px; right: 8px; margin: 0 auto; max-width: 460px; padding: 8px 12px;
+  border-radius: 10px; background: #fff4d6; border: 1px solid #e6c560; font-size: 14px; text-align: center; pointer-events: none;
+}
+
+/* ---------- 아래 도구 모음 ---------- */
+.art-dock {
+  grid-area: dock; display: flex; flex-wrap: wrap; gap: 6px; padding: 6px 8px;
+  padding-bottom: max(6px, env(safe-area-inset-bottom));
+  background: var(--art-bar); border-top: 1px solid var(--art-line); user-select: none;
+}
+.art-tools, .art-sizes, .art-drawer-tabs { display: flex; gap: 4px; }
+.art-tool, .art-size { border: 2px solid transparent; border-radius: 12px; background: transparent; cursor: pointer; padding: 0; }
+.art-tool {
+  width: 48px; height: 52px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  font-size: 12px; font-weight: 600; white-space: nowrap;
+}
+.art-tool i { font-style: normal; font-size: 22px; line-height: 1; }
+.art-size { width: 40px; height: 52px; display: grid; place-items: center; }
+.art-size b { display: block; border-radius: 50%; background: var(--art-ink); width: 8px; height: 8px; }
+.art-size:nth-child(2) b { width: 14px; height: 14px; }
+.art-size:nth-child(3) b { width: 23px; height: 23px; }
+.art-size:disabled { opacity: .3; }
+.art-tool[aria-pressed="true"], .art-size[aria-pressed="true"] { border-color: var(--art-accent); background: var(--art-accent-soft); }
+.art-dock-palette { flex: 1 1 100%; min-width: 0; }
+.art-now { display: inline-block; width: 22px; height: 22px; border-radius: 6px; background: var(--now); border: 1px solid #0003; }
+
+body[data-mode="simple"] :is([data-pro], .art-drawer-tabs, .art-panel) { display: none; }
+body[data-mode="simple"] .art-tools { flex: 1; justify-content: space-between; }
+body[data-mode="pro"] :is(.art-dock-palette, .art-sizes) { display: none; }
+body[data-mode="pro"] :is(.art-tools, .art-drawer-tabs) { flex: 1 1 100%; justify-content: space-between; }
+body[data-mode="pro"] .art-drawer-tabs .art-btn { flex: 1; }
+
+/* ---------- 넓은 화면: 도구는 왼쪽, 패널은 오른쪽 ---------- */
+@media (min-width: 700px) {
+  .art-wide { display: inline; }
+  .art-title { font-size: 18px; }
+  .art-tool { width: 60px; height: 58px; font-size: 13px; }
+  .art-tool i { font-size: 25px; }
+  .art-dock { flex-wrap: nowrap; align-items: center; gap: 14px; }
+  body[data-mode="simple"] .art-tools { flex: none; gap: 6px; }
+  .art-dock-palette { flex: 1 1 0; }
+  body[data-mode="pro"] :is(.art-tools, .art-drawer-tabs) { flex: none; }
+  body[data-mode="pro"] .art-drawer-tabs { margin-left: auto; }
+}
+@media (min-width: 900px) {
+  body[data-mode="pro"] .art-app {
+    grid-template: auto minmax(0, 1fr) / auto minmax(0, 1fr) 280px;
+    grid-template-areas: "top top top" "dock view panel";
+  }
+  body[data-mode="pro"] .art-dock { align-items: flex-start; border-top: 0; border-right: 1px solid var(--art-line); overflow-y: auto; }
+  body[data-mode="pro"] .art-tools { flex-direction: column; }
+  body[data-mode="pro"] .art-drawer-tabs { display: none; }
+}

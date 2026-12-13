@@ -1,0 +1,312 @@
+// 🎨 미술 스튜디오 화면 연결 — 전역 window.ArtStudio (명세: docs/art_studio_spec.md §9·§10)
+// 도구 모음, 심플·프로 모드, 레이어 목록, 단축키를 부품에 잇는다. 그리는 계산은 여기에 두지 않는다.
+(function (root) {
+  'use strict';
+  const doc = root.document, $ = id => doc.getElementById(id);
+  const { ArtEngine, ArtBrush, ArtColor, ArtStore, ArtOutline, ArtOutput, ArtCanvasView } = root;
+
+  // 아이별 자리. 민서에게 미술 과목이 생기면 minseo.home만 미술방으로 바꾼다.
+  const ROOMS = {
+    minsu: { name: '민수', mode: 'pro', home: '../../../lobby.html?user=minsu' },
+    minseo: { name: '민서', mode: 'simple', home: '../haru/haru.html?user=minseo' }
+  };
+  // 도구마다 굵기를 따로 기억한다. 가운데 값이 처음 굵기다(펜 12 = 실측 기본값).
+  const SIZES = { pen: [6, ArtBrush.DEFAULT_SIZE, 28], marker: [20, 36, 64], air: [40, 70, 110], eraser: [16, 36, 80] };
+  const SIMPLE_TOOLS = ['pen', 'marker', 'fill', 'eraser'];
+  const TAP_MOVE = 16; // 채우기·색집기는 이만큼 안 움직이고 뗐을 때만
+
+  function childOf() {
+    const asked = new URLSearchParams(root.location.search).get('user');
+    let kept = '';
+    try { kept = root.localStorage.getItem('currentUser') || root.localStorage.getItem('currentChild') || ''; } catch { /* 없으면 민수 */ }
+    return /^(minseo|daughter)$/.test(asked || kept) ? 'minseo' : 'minsu';
+  }
+  const child = childOf(), room = ROOMS[child];
+  const makeCanvas = (width, height) => Object.assign(doc.createElement('canvas'), { width, height });
+
+  const MODE_KEY = `art_mode_${child}`;
+  let mode = room.mode;
+  try { if (/^(simple|pro)$/.test(root.localStorage.getItem(MODE_KEY))) mode = root.localStorage.getItem(MODE_KEY); } catch { /* 기본 모드 */ }
+  let tool = 'pen', smoothing = ArtBrush.DEFAULT_SMOOTHING, symmetry = 'none', drawer = null;
+  const sizes = Object.fromEntries(Object.entries(SIZES).map(([name, list]) => [name, list[1]]));
+  let engine = null, view = null, autosave = null, ready = false;
+
+  // ---------- 알림과 확인 ----------
+  let toastTimer = null;
+  function notify(text) {
+    const toast = $('artToast');
+    toast.textContent = text;
+    // 열린 창보다 위에 보이게 다시 띄운다
+    if (toast.matches(':popover-open')) toast.hidePopover();
+    toast.showPopover();
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.hidePopover(), 2600);
+  }
+  function confirm(text, yes) {
+    const dialog = $('artConfirm');
+    $('artConfirmText').textContent = text;
+    $('artConfirmYes').textContent = yes;
+    return new Promise(resolve => {
+      let answer = false;
+      $('artConfirmYes').onclick = () => { answer = true; dialog.close(); };
+      $('artConfirmNo').onclick = () => dialog.close();
+      dialog.addEventListener('close', () => resolve(answer), { once: true });
+      dialog.showModal();
+    });
+  }
+
+  // ---------- 색 ----------
+  const color = ArtColor.create({ child, onChange: hex => doc.documentElement.style.setProperty('--now', hex) });
+  doc.documentElement.style.setProperty('--now', color.hex);
+
+  // ---------- 도구 ----------
+  const sizeTool = () => sizes[tool] === undefined ? 'pen' : tool;
+  const press = (box, key, value) => box.querySelectorAll(`[data-${key}]`).forEach(node => node.setAttribute('aria-pressed', String(node.dataset[key] === String(value))));
+  function renderTools() {
+    press($('artTools'), 'tool', tool);
+    const name = sizeTool(), size = sizes[name], sized = sizes[tool] !== undefined;
+    $('artSizes').querySelectorAll('button').forEach((button, i) => {
+      button.setAttribute('aria-pressed', String(sized && SIZES[name][i] === size));
+      button.disabled = !sized;
+    });
+    $('artSizeRange').disabled = !sized;
+    $('artSizeRange').value = String(size);
+    $('artSizeText').textContent = sized ? String(size) : '–';
+    $('artSmoothRange').value = String(smoothing);
+    $('artSmoothText').textContent = String(smoothing);
+    press($('artSymmetry'), 'symmetry', symmetry);
+    $('artGuide').dataset.symmetry = symmetry;
+    $('artView').dataset.tool = tool;
+  }
+  function setTool(next) {
+    if (mode === 'simple' && !SIMPLE_TOOLS.includes(next)) return;
+    tool = next; renderTools();
+  }
+  function setSize(value) {
+    if (sizes[tool] === undefined) return;
+    sizes[tool] = Math.min(ArtBrush.MAX_SIZE, Math.max(ArtBrush.MIN_SIZE, Math.round(value)));
+    renderTools();
+  }
+  function setDrawer(next) {
+    drawer = next;
+    $('artPanel').dataset.open = drawer || '';
+    press($('artDrawerTabs'), 'drawer', drawer || '');
+  }
+  function setMode(next) {
+    mode = next;
+    try { root.localStorage.setItem(MODE_KEY, mode); } catch { /* 이번만 적용 */ }
+    doc.body.dataset.mode = mode;
+    $('artMode').textContent = mode === 'simple' ? '🛠️ 프로 모드로 바꾸기' : '🌱 심플 모드로 바꾸기';
+    if (mode === 'simple') {
+      symmetry = 'none'; smoothing = ArtBrush.DEFAULT_SMOOTHING; setDrawer(null);
+      if (!SIMPLE_TOOLS.includes(tool)) tool = 'pen';
+      engine.selectTopVisible(); // 레이어 목록이 안 보이므로 보이는 맨 위 장에 그린다
+    }
+    renderTools();
+    view.refit();
+  }
+
+  // ---------- 레이어 목록 ----------
+  function button(text, label, onClick, disabled = false) {
+    const node = doc.createElement('button');
+    node.type = 'button'; node.className = 'art-btn'; node.textContent = text; node.disabled = disabled;
+    node.setAttribute('aria-label', label);
+    node.addEventListener('click', onClick);
+    return node;
+  }
+  function renderLayers() {
+    const layers = engine.layers;
+    const rows = layers.map((layer, i) => {
+      const row = doc.createElement('div'), name = doc.createElement('button');
+      row.className = 'art-layer-row';
+      row.classList.toggle('is-active', layer.id === engine.activeId);
+      name.type = 'button'; name.className = 'art-layer-name'; name.textContent = layer.name;
+      name.setAttribute('aria-pressed', String(layer.id === engine.activeId));
+      name.addEventListener('click', () => engine.setActive(layer.id));
+      row.append(
+        button(layer.visible ? '👁️' : '🙈', `${layer.name} ${layer.visible ? '숨기기' : '보이기'}`, () => engine.setVisible(layer.id, !layer.visible)),
+        name,
+        button('▲', `${layer.name} 위로`, () => engine.moveLayer(layer.id, 1), i === layers.length - 1),
+        button('▼', `${layer.name} 아래로`, () => engine.moveLayer(layer.id, -1), i === 0),
+        button('🗑️', `${layer.name} 지우기`, () => {
+          if (engine.removeLayer(layer.id)) notify('레이어를 지웠어요. ↩️로 되돌릴 수 있어요');
+        }, layers.length === 1)
+      );
+      return row;
+    });
+    $('artLayerList').replaceChildren(...rows.reverse()); // 위에 있는 장을 위에 보여 준다
+    $('artLayerAdd').disabled = layers.length >= ArtEngine.MAX_LAYERS;
+    const active = layers.find(layer => layer.id === engine.activeId), percent = Math.round(active.opacity * 100);
+    $('artOpacity').value = String(percent);
+    $('artOpacityText').textContent = `${percent}%`;
+  }
+  function renderOutline() {
+    $('artOutlineRow').hidden = !engine.outline;
+    $('artOutlineEye').textContent = engine.outlineVisible ? '👁️' : '🙈';
+    $('artOutlineEye').setAttribute('aria-label', engine.outlineVisible ? '밑그림 숨기기' : '밑그림 보이기');
+  }
+  function renderHistory() {
+    $('artUndo').disabled = !engine.canUndo;
+    $('artRedo').disabled = !engine.canRedo;
+  }
+
+  // ---------- 그리기 ----------
+  const on = {
+    start(point) {
+      if (!ready) return false;
+      if (drawer) setDrawer(null); // 좁은 화면의 서랍이 종이를 가리지 않게
+      if (tool === 'fill' || tool === 'pick') return true; // 손을 뗄 때 한다. 확대하려던 손가락에 칠해지지 않게
+      const name = point.eraser ? 'eraser' : tool;
+      const begun = engine.beginStroke({ tool: name, color: color.rgb, size: sizes[name], smoothing, symmetry }, point);
+      if (!begun) notify('숨긴 레이어예요. 👁️를 눌러 보이게 해 주세요');
+      else if (name !== 'eraser') color.use();
+      return begun;
+    },
+    move(point) { engine.moveStroke(point); },
+    end(point) {
+      if (engine.drawing) { engine.endStroke(); return; }
+      if (point.moved > TAP_MOVE) return;
+      if (tool === 'fill') {
+        if (engine.fillAt(point.x, point.y, color.rgb)) color.use();
+      } else if (tool === 'pick') {
+        const picked = engine.pickColor(point.x, point.y);
+        if (picked) { color.set(ArtColor.rgbToHex(picked)); setTool('pen'); }
+      }
+    },
+    cancel() { engine.cancelStroke(); },
+    zoom(value) {
+      $('artZoomFit').textContent = `${Math.round(value * 100)}%`;
+      $('artZoom').dataset.fitted = String(Math.abs(value - 1) < 0.01);
+    }
+  };
+
+  engine = ArtEngine.create({
+    stage: $('artStage'), makeCanvas,
+    onChange(kind) {
+      if (!engine) return; // 만드는 중
+      if (kind === 'history') renderHistory();
+      if (kind === 'layers') renderLayers();
+      if (kind === 'outline') renderOutline();
+      if (kind === 'paper' && ready) autosave.schedule();
+    }
+  });
+  view = ArtCanvasView.create({ viewport: $('artView'), paper: $('artPaper'), on });
+  autosave = ArtStore.createAutosave({ engine, child, onStatus: ok => { $('artWarning').hidden = ok; } });
+
+  // ---------- 버튼 ----------
+  const act = (id, run) => $(id).addEventListener('click', run);
+  async function attempt(work, text) {
+    try { await work(); } catch (error) { console.warn('[미술 스튜디오]', error); notify(text); }
+  }
+  act('artUndo', () => engine.undo());
+  act('artRedo', () => engine.redo());
+  act('artZoomIn', () => view.zoomBy(1.4));
+  act('artZoomOut', () => view.zoomBy(1 / 1.4));
+  act('artZoomFit', () => view.refit());
+  $('artZoom').addEventListener('pointerdown', event => event.stopPropagation()); // 단추 위에서는 그리지 않는다
+  act('artPrint', () => attempt(() => ArtOutput.print(engine, $('artPrintHolder'), makeCanvas), '인쇄 창을 열지 못했어요. ☰ 메뉴에서 파일로 저장해 보세요'));
+  act('artSave', () => {
+    $('artMenuDialog').close();
+    attempt(async () => { await ArtOutput.download(engine, room.name); notify('그림을 파일로 저장했어요'); }, '그림을 저장하지 못했어요. 다시 해 주세요');
+  });
+  act('artMenu', () => $('artMenuDialog').showModal());
+  act('artMode', () => { $('artMenuDialog').close(); setMode(mode === 'simple' ? 'pro' : 'simple'); });
+  act('artNew', () => { $('artMenuDialog').close(); $('artNewDialog').showModal(); });
+  $('artNewDialog').querySelectorAll('[data-paper]').forEach(node => node.addEventListener('click', () => {
+    engine.newPaper({ paper: node.dataset.paper });
+    view.setPaper(engine.width, engine.height);
+    renderOutline();
+    $('artNewDialog').close();
+  }));
+  doc.querySelectorAll('[data-close]').forEach(node => node.addEventListener('click', () => node.closest('dialog').close()));
+  $('artTools').addEventListener('click', event => { const node = event.target.closest('[data-tool]'); if (node) setTool(node.dataset.tool); });
+  $('artSizes').addEventListener('click', event => { const node = event.target.closest('[data-size]'); if (node) setSize(SIZES[sizeTool()][Number(node.dataset.size)]); });
+  $('artSymmetry').addEventListener('click', event => { const node = event.target.closest('[data-symmetry]'); if (node) { symmetry = node.dataset.symmetry; renderTools(); } });
+  $('artDrawerTabs').addEventListener('click', event => { const node = event.target.closest('[data-drawer]'); if (node) setDrawer(drawer === node.dataset.drawer ? null : node.dataset.drawer); });
+  $('artSizeRange').addEventListener('input', event => setSize(Number(event.target.value)));
+  $('artSmoothRange').addEventListener('input', event => { smoothing = Number(event.target.value); renderTools(); });
+  act('artLayerAdd', () => engine.addLayer());
+  act('artOutlineEye', () => engine.setOutlineVisible(!engine.outlineVisible));
+
+  let opacityFrom = null;
+  $('artOpacity').addEventListener('input', event => {
+    const layer = engine.layers.find(item => item.id === engine.activeId);
+    if (opacityFrom === null) opacityFrom = layer.opacity;
+    engine.setOpacity(layer.id, Number(event.target.value) / 100, { commit: false });
+    $('artOpacityText').textContent = `${event.target.value}%`;
+  });
+  $('artOpacity').addEventListener('change', event => {
+    engine.setOpacity(engine.activeId, Number(event.target.value) / 100, { from: opacityFrom === null ? undefined : opacityFrom });
+    opacityFrom = null;
+  });
+
+  const library = ArtOutline.createLibrary({
+    el: {
+      library: $('artLibrary'), grid: $('artOutlineGrid'), tidy: $('artTidy'), restore: $('artRestore'),
+      photoInput: $('artPhotoInput'), imageInput: $('artImageInput'), fromDrawing: $('artFromDrawing'),
+      photo: $('artPhoto'), preview: $('artPreview'), amount: $('artAmount'), photoOk: $('artPhotoOk'), photoCancel: $('artPhotoCancel')
+    },
+    child, builtins: root.ART_OUTLINES, store: ArtStore, makeCanvas, confirm, notify,
+    use: (source, meta) => engine.setOutline(source, meta),
+    flatten: () => engine.flatten()
+  });
+  act('artOutlines', () => library.show());
+
+  // ---------- 단축키 (한글 자판이어도 되게 자리로 본다) ----------
+  const KEYS = { KeyB: 'pen', KeyM: 'marker', KeyA: 'air', KeyE: 'eraser', KeyG: 'fill', KeyI: 'pick' };
+  root.addEventListener('keydown', event => {
+    if (doc.querySelector('dialog[open]')) return;
+    if (event.ctrlKey || event.metaKey) {
+      if (event.code === 'KeyZ') { event.preventDefault(); event.shiftKey ? engine.redo() : engine.undo(); }
+      if (event.code === 'KeyY') { event.preventDefault(); engine.redo(); }
+      return;
+    }
+    if (event.altKey) return;
+    if (event.code === 'Space' && !event.target.closest('button, a, input')) { event.preventDefault(); view.setSpace(true); }
+    if (KEYS[event.code]) setTool(KEYS[event.code]);
+    if (event.code === 'BracketLeft') setSize(sizes[sizeTool()] - (sizes[sizeTool()] > 20 ? 4 : 1));
+    if (event.code === 'BracketRight') setSize(sizes[sizeTool()] + (sizes[sizeTool()] >= 20 ? 4 : 1));
+    if (event.code === 'Digit0') view.refit();
+  });
+  root.addEventListener('keyup', event => { if (event.code === 'Space') view.setSpace(false); });
+  root.addEventListener('blur', () => view.setSpace(false));
+
+  // ---------- 저장과 나가기 ----------
+  doc.addEventListener('visibilitychange', () => { if (doc.visibilityState === 'hidden' && ready) autosave.flush(); });
+  root.addEventListener('pagehide', () => { if (ready) autosave.flush(); });
+  $('artExit').href = room.home;
+  $('artExit').addEventListener('click', async event => {
+    event.preventDefault();
+    const saved = !ready || await autosave.flush();
+    if (saved || await confirm('그림을 저장하지 못했어요. 그래도 나갈까요?', '나가기')) root.location.href = room.home;
+  });
+
+  async function openDraft() {
+    const draft = await ArtStore.loadDraft(child);
+    if (!draft || draft.blank) return;
+    const items = [];
+    for (const { blob, ...layer } of draft.layers) items.push({ ...layer, image: blob ? await ArtOutline.loadBlob(blob) : null });
+    engine.restore({ paper: draft.paper, items, active: draft.active });
+    if (draft.outline) {
+      engine.setOutline(await ArtOutline.loadBlob(draft.outline));
+      if (draft.outlineVisible === false) engine.setOutlineVisible(false);
+    }
+  }
+  async function start() {
+    doc.body.dataset.child = child;
+    $('artChild').textContent = room.name;
+    color.mountPalette($('artDockPalette'));
+    color.mountPicker($('artPicker'));
+    color.mountPalette($('artPanelPalette'));
+    setMode(mode);
+    await attempt(openDraft, '그리던 그림을 불러오지 못했어요');
+    view.setPaper(engine.width, engine.height);
+    renderLayers(); renderOutline(); renderHistory();
+    autosave.markSaved();
+    ready = true;
+    new ResizeObserver(() => { if (!view.busy) view.refit(true); }).observe($('artView'));
+  }
+  start();
+
+  root.ArtStudio = { ROOMS, SIZES, engine, view, color, get mode() { return mode; }, get tool() { return tool; } };
+})(window);

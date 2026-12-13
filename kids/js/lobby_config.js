@@ -55,6 +55,7 @@ const PLAYGROUND_ITEMS = {
   minsu: [
     { icon: '🌍', title: '내 친구 월드', desc: '내가 그린 캐릭터들이 사는 광장! 아레나에서 보스와 한판', href: 'kids/playground/world/hub.html', badge: 'NEW' },
     { icon: '🧸', title: '촉감 공방', desc: '딸깍 키캡, 비트패드, 신스, 물레 도자기! 손맛 좋은 장난감 13가지', href: 'kids/playground/tactile/index.html', badge: 'NEW' },
+    { icon: '🎨', title: '드로잉 스튜디오', desc: '레이어, 손떨림 보정, 대칭 자까지! 내 캐릭터를 그려서 A4로 인쇄', href: 'kids/subjects/art/art_studio.html?user=minsu', badge: '미술' },
     { icon: '⚔️', title: '브롤 DPS & 밸런스 연구소', desc: '5학년 수학 연계! 브롤러 스탯 분석 & 1:1 시뮬레이션', href: 'kids/playground/minsu/brawl_dps.html', badge: '인기' },
     { icon: '🎁', title: '스타 드롭 & 트로피 보관소', desc: '톡톡 탭해서 전설 스타 드롭 개봉 및 보상 획득!', href: 'kids/playground/minsu/starr_drop.html', badge: '보상' },
     { icon: '🌱', title: '30초 데일리 루틴 & 저금통', desc: '착한 습관 저금통 + 건강 운동 도장 + 마음 날씨 체크인', href: 'kids/subjects/haru/haru.html?user=minsu', badge: '매일' },

@@ -1,0 +1,303 @@
+// 미술 드로잉 스튜디오 핵심 로직: 페인트통, 실행 취소, 레이어 상한, 붓 판정, 색, 입구·로드 순서 (docs/art_studio_spec.md §13)
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+import fs from 'node:fs';
+import path from 'node:path';
+import { root, read, lineCount } from './split-rules.mjs';
+
+const require = createRequire(import.meta.url);
+const load = name => require(path.join(root, 'kids/subjects/art/js', `${name}.js`));
+const ArtFill = load('art-fill'), ArtHistory = load('art-history'), ArtBrush = load('art-brush');
+const ArtEngine = load('art-engine'), ArtColor = load('art-color'), ArtOutline = load('art-outline');
+const ArtOutput = load('art-output'), ArtStore = load('art-store'), ArtCanvasView = load('art-canvas-view');
+
+// '#'은 검은 선, '.'은 흰 바탕
+function sheet(rows) {
+    const height = rows.length, width = rows[0].length, data = new Uint8ClampedArray(width * height * 4).fill(255);
+    rows.forEach((row, y) => [...row].forEach((c, x) => { if (c === '#') data.fill(0, (y * width + x) * 4, (y * width + x) * 4 + 3); }));
+    return { width, height, data };
+}
+const RED = { r: 255, g: 0, b: 0 };
+const pixel = (data, width, x, y) => [...data.slice((y * width + x) * 4, (y * width + x) * 4 + 4)];
+
+// ---------- 페인트통 ----------
+test('페인트통: 닫힌 선 안만 칠하고 선 밑으로 1px만 들어간다', () => {
+    const { width, height, data } = sheet(['.........', '.#######.', '.#.....#.', '.#.....#.', '.#######.', '.........']);
+    const layer = new Uint8ClampedArray(width * height * 4); // 빈 새 레이어(선화는 아래 장에 있다)
+    const bounds = ArtFill.fill({ ref: data, layer, width, height, x: 3, y: 2, color: RED });
+    assert.deepEqual(bounds, { x: 1, y: 1, w: 7, h: 4 });
+    assert.deepEqual(pixel(layer, width, 2, 2), [255, 0, 0, 255]);
+    assert.deepEqual(pixel(layer, width, 1, 1), [255, 0, 0, 255], '선 밑 1px');
+    assert.equal(pixel(layer, width, 0, 0)[3], 0, '바깥은 그대로');
+});
+
+test('페인트통: 선이 같은 레이어에 있으면 선을 지우지 않는다', () => {
+    const { width, height, data } = sheet(['#####', '#...#', '#...#', '#####']);
+    const layer = new Uint8ClampedArray(width * height * 4);
+    for (let i = 0; i < data.length; i += 4) if (data[i] === 0) layer[i + 3] = 255; // 검은 선만 있는 레이어
+    layer[3 * 4 + 3] = 128; // 선 가장자리의 반투명 칸
+    ArtFill.fill({ ref: data, layer, width, height, x: 2, y: 1, color: RED });
+    assert.deepEqual(pixel(layer, width, 0, 1), [0, 0, 0, 255], '불투명한 선은 그대로');
+    const edge = pixel(layer, width, 3, 0);
+    assert.ok(edge[0] > 100 && edge[0] < 150 && edge[3] === 255, `반투명 칸은 밑에 깐 색과 섞인다: ${edge}`);
+});
+
+test('페인트통: 이미 칠한 곳을 다른 색으로 다시 칠하면 테두리가 남지 않는다', () => {
+    const { width, height, data } = sheet(['.......', '.#####.', '.#...#.', '.#####.', '.......']);
+    const layer = new Uint8ClampedArray(width * height * 4);
+    ArtFill.fill({ ref: data, layer, width, height, x: 3, y: 2, color: RED });
+    const merged = data.slice();
+    for (let p = 0; p < width * height; p++) if (data[p * 4] === 255 && layer[p * 4 + 3]) merged.set(layer.subarray(p * 4, p * 4 + 4), p * 4);
+    ArtFill.fill({ ref: merged, layer, width, height, x: 3, y: 2, color: { r: 0, g: 0, b: 255 } });
+    for (let p = 0; p < width * height; p++) if (layer[p * 4 + 3]) assert.deepEqual([...layer.slice(p * 4, p * 4 + 3)], [0, 0, 255]);
+});
+
+test('페인트통: 종이 밖·구석·같은 색에서도 안전하다', () => {
+    const { width, height, data } = sheet(['...', '...']);
+    for (const [x, y] of [[-1, 0], [0, -1], [3, 0], [0, 2]]) {
+        assert.equal(ArtFill.fill({ ref: data, layer: new Uint8ClampedArray(24), width, height, x, y, color: RED }), null);
+    }
+    const layer = new Uint8ClampedArray(24);
+    assert.deepEqual(ArtFill.fill({ ref: data, layer, width, height, x: 2, y: 1, color: RED }), { x: 0, y: 0, w: 3, h: 2 });
+    assert.deepEqual(ArtFill.fill({ ref: layer, layer, width, height, x: 0, y: 0, color: RED }), { x: 0, y: 0, w: 3, h: 2 });
+});
+
+test('페인트통: A4 전체와 구불구불한 미로에서도 끝난다(재귀·무한 반복 없음)', () => {
+    const width = 1240, height = 1754;
+    const maze = new Uint8ClampedArray(width * height * 4).fill(255);
+    let open = 0;
+    for (let y = 0; y < height; y++) {
+        for (let x = 0; x < width; x++) {
+            const wall = y % 4 === 0 && y > 0 && !((y / 4) % 2 ? x > width - 4 : x < 3);
+            if (wall) maze.fill(0, (y * width + x) * 4, (y * width + x) * 4 + 3); else open++;
+        }
+    }
+    assert.equal(ArtFill.regionMask(maze, width, height, 0, 0).count, open, '이어진 칸을 하나도 빠뜨리지 않는다');
+    const blank = new Uint8ClampedArray(width * height * 4).fill(255);
+    assert.equal(ArtFill.regionMask(blank, width, height, 600, 900).count, width * height);
+});
+
+// ---------- 실행 취소 ----------
+const step = (log, name, bytes = 1) => ({ bytes, undo: () => log.push(`-${name}`), redo: () => log.push(`+${name}`) });
+
+test('실행 취소: 20단계까지만 남고 새 일을 하면 다시 하기가 사라진다', () => {
+    const log = [], history = ArtHistory.create();
+    for (let i = 1; i <= 25; i++) history.push(step(log, i));
+    assert.equal(history.size, 20);
+    let undone = 0;
+    while (history.undo()) undone++;
+    assert.equal(undone, 20);
+    assert.equal(log.at(-1), '-6', '가장 오래된 5개는 버려졌다');
+    assert.equal(history.redo(), true);
+    assert.equal(log.at(-1), '+6');
+    history.push(step(log, 'new'));
+    assert.equal(history.canRedo, false);
+});
+
+test('실행 취소: 메모리 상한을 넘으면 오래된 것부터 버리되 방금 한 일은 남긴다', () => {
+    const history = ArtHistory.create({ maxBytes: 100 });
+    for (let i = 0; i < 5; i++) history.push(step([], i, 40));
+    assert.equal(history.size, 2);
+    history.push(step([], 'big', 500));
+    assert.equal(history.size, 1);
+    assert.equal(history.canUndo, true);
+});
+
+test('그림 조각: 한 색 타일은 색 하나로 줄이고 그대로 되살린다', () => {
+    const width = 300, height = 200, data = new Uint8ClampedArray(width * height * 4);
+    data.set([1, 2, 3, 255], (150 * width + 280) * 4); // 오른쪽 아래 타일에만 점
+    const set = ArtHistory.createTileSet(width, height);
+    set.mark(-50, -50, 999, 999); // 종이 밖으로 나간 획
+    const tiles = set.list(), box = ArtHistory.boundsOf(tiles);
+    assert.equal(tiles.length, 6);
+    assert.deepEqual(box, { x: 0, y: 0, w: width, h: height });
+    const packed = ArtHistory.packTiles({ data }, box, tiles);
+    assert.equal(packed.filter(tile => tile.pixels).length, 1);
+    assert.ok(ArtHistory.packedBytes(packed) < 20000);
+    const target = new Uint8ClampedArray(width * height * 4).fill(9);
+    ArtHistory.unpackTiles(packed, { data: target }, box);
+    assert.deepEqual(target, data);
+});
+
+// ---------- 레이어 (그리기는 흉내만 내는 캔버스) ----------
+function fakeEngine() {
+    const makeCanvas = (width, height) => ({
+        width, height, style: {}, className: '',
+        getContext: () => ({ clearRect() {}, fillRect() {}, drawImage() {}, getImageData: (x, y, w, h) => ({ data: new Uint8ClampedArray(w * h * 4) }), putImageData() {}, beginPath() {}, arc() {}, fill() {}, moveTo() {}, lineTo() {}, stroke() {} })
+    });
+    const stage = {
+        children: [],
+        removeChild(node) { this.children.splice(this.children.indexOf(node), 1); },
+        insertBefore(node, before) {
+            const old = this.children.indexOf(node);
+            if (old >= 0) this.children.splice(old, 1);
+            const at = before ? this.children.indexOf(before) : -1;
+            this.children.splice(at < 0 ? this.children.length : at, 0, node);
+        }
+    };
+    return { stage, engine: ArtEngine.create({ stage, makeCanvas, deps: { ArtHistory, ArtBrush, ArtFill } }) };
+}
+const ids = engine => engine.layers.map(layer => layer.id);
+
+test('레이어: 5장까지만 늘고 마지막 한 장은 지울 수 없다', () => {
+    const { engine, stage } = fakeEngine();
+    for (let i = 0; i < 4; i++) assert.equal(engine.addLayer(), true);
+    assert.equal(engine.addLayer(), false);
+    assert.equal(engine.layers.length, ArtEngine.MAX_LAYERS);
+    assert.deepEqual(stage.children, engine.layers.map(layer => layer.canvas), '화면 순서와 목록 순서가 같다');
+    engine.setOutline({ width: 800, height: 600 }, { id: 'cat' });
+    assert.equal(engine.layers.length, 5, '밑그림은 5장에 들지 않는다');
+    assert.equal(stage.children.at(-1), engine.outline.canvas, '밑그림은 맨 위');
+    for (const id of ids(engine).slice(1)) assert.equal(engine.removeLayer(id), true);
+    assert.equal(engine.removeLayer(ids(engine)[0]), false);
+});
+
+test('레이어: 지우기·순서·투명도를 되돌리고 다시 할 수 있다', () => {
+    const { engine } = fakeEngine();
+    engine.addLayer(); engine.addLayer();
+    const start = ids(engine), [, middle] = start, canvas = engine.layers[1].canvas;
+    engine.moveLayer(middle, 1);
+    assert.deepEqual(ids(engine), [start[0], start[2], middle]);
+    engine.removeLayer(middle);
+    assert.equal(engine.layers.length, 2);
+    engine.undo();
+    assert.equal(engine.layers[2].canvas, canvas, '지운 그림이 그대로 돌아온다');
+    engine.undo();
+    assert.deepEqual(ids(engine), start);
+    engine.redo(); engine.redo();
+    assert.equal(engine.layers.length, 2);
+    engine.undo(); engine.undo();
+    engine.setOpacity(middle, 0.3, { from: 1 });
+    assert.equal(engine.layers[1].opacity, 0.3);
+    engine.undo();
+    assert.equal(engine.layers[1].opacity, 1);
+});
+
+test('획: 끝내면 한 단계가 남고 취소하면 남지 않으며, 숨긴 레이어에는 그릴 수 없다', () => {
+    const { engine } = fakeEngine();
+    const brush = { tool: 'pen', color: RED, size: 12, smoothing: 4, symmetry: 'both' };
+    const at = (x, time) => ({ x, y: 100, pressure: 0.5, pointerType: 'touch', time });
+    assert.equal(engine.beginStroke(brush, at(100, 0)), true);
+    assert.equal(engine.beginStroke(brush, at(100, 0)), false, '두 획을 같이 그리지 않는다');
+    assert.equal(engine.undo(), false, '그리는 중에는 되돌리지 않는다');
+    engine.moveStroke(at(200, 16)); engine.endStroke();
+    assert.equal(engine.historySize, 1);
+    engine.beginStroke(brush, at(100, 0)); engine.cancelStroke();
+    assert.equal(engine.historySize, 1);
+    assert.equal(engine.drawing, false);
+    engine.setVisible(engine.activeId, false);
+    assert.equal(engine.beginStroke(brush, at(100, 0)), false);
+});
+
+// ---------- 붓·입력 ----------
+test('필압: 진짜 펜 값만 쓰고 0.5와 손가락은 속도로 굵기를 정한다', () => {
+    assert.equal(ArtBrush.isRealPressure('pen', 0.31), true);
+    for (const [type, value] of [['pen', 0.5], ['pen', 0], ['touch', 0.31], ['mouse', 0.8]]) assert.equal(ArtBrush.isRealPressure(type, value), false);
+    assert.ok(ArtBrush.pressureFactor(0.1) < ArtBrush.pressureFactor(0.5) && ArtBrush.pressureFactor(0.5) < ArtBrush.pressureFactor(1));
+    assert.ok(ArtBrush.speedFactor(0) > ArtBrush.speedFactor(3));
+    assert.equal(ArtBrush.speedFactor(1000), 0.75);
+});
+
+test('붓 기본값과 손떨림 보정', () => {
+    assert.equal(ArtBrush.DEFAULT_SIZE, 12);
+    assert.equal(ArtBrush.DEFAULT_SMOOTHING, 4);
+    assert.equal(ArtBrush.smoothingAlpha(0), 1);
+    assert.equal(ArtBrush.smoothingAlpha(4), 0.6);
+    assert.ok(Math.abs(ArtBrush.smoothingAlpha(99) - 0.1) < 1e-9);
+});
+
+test('대칭: 좌우·상하·네 방향으로 비춘다', () => {
+    const spots = mode => ArtBrush.mirrors(mode, 100, 200).map(f => f({ x: 10, y: 20 })).map(p => `${p.x},${p.y}`);
+    assert.deepEqual(spots('none'), ['10,20']);
+    assert.deepEqual(spots('x'), ['10,20', '90,20']);
+    assert.deepEqual(spots('y'), ['10,20', '10,180']);
+    assert.deepEqual(spots('both'), ['10,20', '90,20', '10,180', '90,180']);
+});
+
+test('두 번째 손가락: 막 닿았으면 확대, 그리던 중이면 손바닥', () => {
+    assert.equal(ArtCanvasView.startsPinch({ elapsed: 80, moved: 30 }), true);
+    assert.equal(ArtCanvasView.startsPinch({ elapsed: 900, moved: 3 }), true);
+    assert.equal(ArtCanvasView.startsPinch({ elapsed: 900, moved: 80 }), false);
+});
+
+// ---------- 색·밑그림·저장 ----------
+test('색: HSV로 갔다 와도 같고, 팔레트 4종 16색·명암 3칸·최근 8칸', () => {
+    assert.equal(ArtColor.PALETTES.length, 4);
+    for (const palette of ArtColor.PALETTES) {
+        assert.equal(new Set(palette.colors).size, 16, palette.title);
+        for (const hex of palette.colors) assert.equal(ArtColor.rgbToHex(ArtColor.hsvToRgb(ArtColor.rgbToHsv(ArtColor.hexToRgb(hex)))), hex);
+    }
+    const value = hex => ArtColor.rgbToHsv(ArtColor.hexToRgb(hex)).v;
+    const [light, same, dark] = ArtColor.tones('#c68642');
+    assert.equal(same, '#c68642');
+    assert.ok(value(light) > value(same) && value(same) > value(dark));
+    let recent = [];
+    for (let i = 0; i < 12; i++) recent = ArtColor.addRecent(recent, `#0000${String(i).padStart(2, '0')}`);
+    assert.equal(recent.length, 8);
+    assert.deepEqual(ArtColor.addRecent(['#a', '#b'], '#b'), ['#b', '#a']);
+});
+
+test('사진→선: 색이 바뀌는 자리에만 선이 생기고 빈 종이는 빈 종이다', () => {
+    const size = 120, blank = new Uint8ClampedArray(size * size * 4).fill(255);
+    assert.ok(ArtOutline.toLines(blank, size, size).every(v => v === 255));
+    const square = blank.slice();
+    for (let y = 30; y < 90; y++) for (let x = 30; x < 90; x++) square.set([90, 120, 200, 255], (y * size + x) * 4);
+    const lines = ArtOutline.toLines(square, size, size), dark = (x, y) => lines[y * size + x] < 120;
+    assert.ok([29, 30, 31, 32].some(x => dark(x, 60)), '왼쪽 테두리');
+    assert.ok(!dark(60, 60) && !dark(10, 60), '안쪽과 바깥은 하얗다');
+});
+
+test('자동 저장: 그대로면 쓰지 않고, 실패하면 알린 뒤 다음에 다시 쓴다', async () => {
+    const engine = { revision: 1, drawing: false, orientation: 'portrait', activeId: 1, outline: null, outlineVisible: true, layers: [{ id: 1, name: 'a', visible: true, opacity: 1, canvas: {}, revision: 1 }] };
+    const saved = [], status = [];
+    let broken = true;
+    const autosave = ArtStore.createAutosave({
+        engine, child: 'minseo', encode: async () => 'blob', onStatus: ok => status.push(ok),
+        save: async record => { if (broken) throw new Error('가득 참'); saved.push(record); }
+    });
+    const warn = console.warn;
+    console.warn = () => {};
+    assert.equal(await autosave.flush(), true);
+    assert.equal(saved.length, 0);
+    engine.revision = 2;
+    assert.equal(await autosave.flush(), false);
+    broken = false;
+    assert.equal(await autosave.flush(), true);
+    console.warn = warn;
+    assert.deepEqual(status, [false, true]);
+    assert.equal(saved[0].child, 'minseo');
+    assert.equal(saved[0].layers[0].blob, 'blob');
+});
+
+test('파일 이름은 기기 날짜로 짓는다', () => {
+    assert.equal(ArtOutput.fileName('민수', new Date(2026, 11, 14, 0, 5)), '미술_민수_20261214_0005.png');
+});
+
+// ---------- 입구와 파일 ----------
+test('화면: 부품을 쓰는 순서대로 싣고 모든 파일이 있으며 800줄을 넘지 않는다', () => {
+    const page = 'kids/subjects/art/art_studio.html', html = read(page);
+    const scripts = [...html.matchAll(/<script src="([^"?]+)/g)].map(match => match[1]);
+    assert.deepEqual(scripts, ['data/art-outlines.js', ...['history', 'brush', 'fill', 'engine', 'color', 'store', 'outline', 'output', 'canvas-view', 'studio-ui'].map(name => `js/art-${name}.js`)]);
+    const files = [...scripts, '../../css/art_studio.css', '../../css/art_studio-panels.css'].map(file => path.posix.join('kids/subjects/art', file));
+    for (const file of [...files, page]) {
+        assert.ok(fs.existsSync(path.join(root, file)), file);
+        assert.ok(lineCount(read(file)) < 800, file);
+        assert.doesNotMatch(read(file), /speechSynthesis|toISOString|innerHTML/, file);
+    }
+});
+
+test('밑그림 목록의 그림 파일이 모두 있고 id가 겹치지 않는다', () => {
+    const sandbox = {};
+    new Function('window', read('kids/subjects/art/data/art-outlines.js'))(sandbox);
+    assert.equal(new Set(sandbox.ART_OUTLINES.map(item => item.id)).size, sandbox.ART_OUTLINES.length);
+    for (const item of sandbox.ART_OUTLINES) assert.ok(fs.existsSync(path.join(root, 'kids/subjects/art', item.file)), item.file);
+});
+
+test('입구: 민서는 하루방 자연·예술, 민수는 놀이터 카드. 민서 로비에는 미술을 늘리지 않는다', () => {
+    const haru = read('kids/subjects/haru/haru.html'), tab = haru.slice(haru.indexOf('id="tab_art"'));
+    assert.ok(tab.includes('href="../art/art_studio.html?user=minseo"'));
+    const lobby = read('kids/js/lobby_config.js');
+    assert.equal(lobby.split('kids/subjects/art/art_studio.html').length - 1, 1);
+    assert.ok(lobby.includes("href: 'kids/subjects/art/art_studio.html?user=minsu'"));
+});

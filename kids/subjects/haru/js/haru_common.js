@@ -61,6 +61,8 @@ function setupChildProfileUI() {
   // 로비 복귀 링크
   const exitBtn = document.getElementById("haruExitBtn");
   if (exitBtn) exitBtn.href = `../../../lobby.html?user=${currentChild}`;
+  const artDoor = document.getElementById("haruArtDoor");
+  if (artDoor) artDoor.href = `../art/art_studio.html?user=${currentChild}`;
 
   // 상단 지갑 배너
   const currencyBadgeIcon = document.querySelector(".currency-badge > span:first-child");

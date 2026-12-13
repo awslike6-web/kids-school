@@ -67,6 +67,7 @@
 | `kids/core/quick-uploader.js` | `openQuickUploader`, `closeQuickUploader` | 모바일 사진·작품 Worker `/api/upload-media` 퀵업로드 위젯 (`config.js` FamilyAuth 먼저 로드) | `docs/gallery_archive_spec.md` |
 | `kids/subjects/math/js/math_explorer-shell.js` · `-quiz.js` · `-ladder.js` | `MathExplorer`, `MathDrill`, `MathExplorerQuiz`, `MathLadder` | 수학 단원 탐험관 공용 틀(관·3지선다·보상·퀴즈 배틀·🪜 계단). 단원 계산·그리기 부품(1-1 `NineCore`, `AddSubNineCore`, `CompareCore`·`CompareDraw`, 최근 6-1 `FracDivCore`·`FracDivDraw`, `PrismCore`·`PrismDraw`, `DecDivCore`·`DecDivDraw`, `RatioCore`·`RatioDraw`, `VGraphCore`·`VGraphDraw`, `CVolCore`·`CVolDraw`, 6-2 `FracDiv2Core`·`FracDiv2Draw`, `DecDiv2Core`·`DecDiv2Draw`, `SpaceCore`·`SpaceDraw`, `PropCore`·`PropDraw`, `CAreaCore`·`CAreaDraw`, `CylCore`·`CylDraw`)은 단원 명세 | `docs/math_spec.md` |
 | `kids/subjects/math/js/math_choice-slots.js` | `MathSlots` | 수학 탐험관 오답 보기 둘을 「정답 자리 먼저 → 자연 오답 → 메움」으로 고르는 공용 부품(`pairs`·`bySlot`·`pickPair`·`pickNum`). 단원 계산 부품보다 먼저 싣는다 | `docs/math_spec.md` §18-7 |
+| `kids/subjects/art/art_studio.html` · `js/art-*.js` · `data/art-outlines.js` | `ArtStudio`, `ArtEngine`, `ArtFill`, `ArtHistory`, `ArtOutline`, `ArtStore` | 미술 드로잉 스튜디오: 레이어·붓·페인트통·되돌리기, 사진→선 밑그림, PNG·A4 인쇄, 기기 저장(IndexedDB) | `docs/art_studio_spec.md` |
 
 ## 5. 🏰 로비·5분 퀘스트·가족 공간·월드
 | 파일 경로 | 전역 / 핵심 API | 한 줄 역할 | 상세 문서 |
