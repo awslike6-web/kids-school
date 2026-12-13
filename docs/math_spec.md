@@ -323,6 +323,11 @@ graph TD
 - 명세 `docs/math_1-1_number9_spec.md`·`docs/math_1-1_compare_spec.md`, 퀴즈 자료 `scripts/data/curriculum/math_1-1_1.json`·`math_1-1_4.json`, 시험 `tests/math-number9.test.mjs`·`tests/math-compare.test.mjs`.
 - 수학 대문 `math.html`이 605줄이 되어, 시험 13개에 박혀 있던 598~600줄 상한을 지금 헌법 기준(800줄 미만)으로 맞췄다.
 
+### 20) 🧺 1-1 덧셈과 뺄셈 (2026-12-13)
+- `add_sub_nine.html`(key `as9`, 민서 저학년 옵션): 관 7개 — 모으기 · 가르기 · 덧셈(늘어나기·합치기) · 뺄셈(덜어 내기·비교) · 0이 있는 계산 · 더할까 뺄까(이야기) · 🎯 셈 빙고 + 퀴즈 배틀. 수와 답은 모두 0~9, 10 만들기는 `addition_concept.html`.
+- 부품 `add_sub_nine-core.js`(`AddSubNineCore`, 조사·세는 말·과일은 `NineCore`를 불러 씀)·`add_sub_nine-labs.js`(`AddSubNineLabs`), `math_add_sub_nine.css`. 계단 ⬇ `number9.html` · ⬆ `addition_concept.html`.
+- 명세 `docs/math_1-1_addsub_spec.md`, 퀴즈 자료 `scripts/data/curriculum/math_1-1_3.json`, 시험 `tests/math-add-sub-nine.test.mjs`.
+
 ### 18-1) ➗ 6-2 분수의 나눗셈 (2026-12-08)
 - 6-2 첫 단원(사용자 순서 6-2 교과서 순서: 분수의 나눗셈 → 소수의 나눗셈 → 공간과 입체 → 비례식과 비례배분 → 원의 둘레와 넓이 → 원기둥, 원뿔, 구). 6-1 여섯 단원은 17-1~17-6.
 - `fraction_div2.html`(key `fdiv62`, 민수 틀): 관 7개 — 분모가 같은 분수 ÷ 분수 ①(분자끼리 나누어떨어짐) · ②(남은 칸은 한 묶음의 몇 분의 몇) · 분모가 다른 분수 ÷ 분수(쪼개서 통분 → 분자끼리) · 자연수 ÷ 분수((자연수 ÷ 분자) × 분모) · 분수의 곱셈으로(나누는 분수의 분모와 분자를 바꾸어 곱하기, 이 단원의 계산 규칙 하나) · 가분수·대분수 ÷ 분수(가분수로 바꿔서) · ⚡ 연습 마당 + 퀴즈 배틀(노션 CURRICULUM_DB `6-2`·`1. 분수의 나눗셈`·탐구퀴즈 12제, `math_6-2_1.json`).
