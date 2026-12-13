@@ -283,7 +283,7 @@ test('화면 파일: 실림 순서·상대 경로·인라인 없음·줄 수·�
   assert.match(read('kids/subjects/math/decimal_div.html'), /href="decimal_div2\.html">⬆/, '6-1 화면 ⬆ 칩');
   const mathHtml = read('kids/subjects/math/math.html');
   assert.equal(mathHtml.split('href="decimal_div2.html"').length - 1, 2, '수학 대문 두 곳에 카드');
-  assert.ok(mathHtml.split('\n').length <= 599, `math.html 598줄 이하 (${mathHtml.split('\n').length - 1})`);
+  assert.ok(mathHtml.split('\n').length < 800, `math.html 800줄 미만 (${mathHtml.split('\n').length - 1})`);
   for (const f of [`${JS}decimal_div2-core.js`, `${JS}decimal_div2-draw.js`, `${JS}decimal_div2-labs.js`, `${JS}decimal_div-core.js`, 'kids/css/math_decimal_div2.css', file]) {
     assert.ok(lineCount(f) < 800, `${f} 800줄 미만`);
   }

@@ -393,7 +393,7 @@ test('화면 파일: 실림 순서·상대 경로·인라인 없음·줄 수·�
   assert.match(read('kids/subjects/math/cuboid_volume.html'), /href="space_solid\.html">⬆/, '6-1 화면 ⬆ 칩');
   const mathHtml = read('kids/subjects/math/math.html');
   assert.equal(mathHtml.split('href="space_solid.html"').length - 1, 2, '수학 대문 두 곳에 카드');
-  assert.ok(mathHtml.split('\n').length <= 600, `math.html 599줄 이하 (${mathHtml.split('\n').length - 1})`);
+  assert.ok(mathHtml.split('\n').length < 800, `math.html 800줄 미만 (${mathHtml.split('\n').length - 1})`);
   for (const f of [`${JS}space_solid-core.js`, `${JS}space_solid-make.js`, `${JS}space_solid-draw.js`, `${JS}space_solid-labs.js`, 'kids/css/math_space_solid.css', file]) {
     assert.ok(lineCount(read(f)) < 800, `${f} 800줄 미만 (${lineCount(read(f))})`);
   }

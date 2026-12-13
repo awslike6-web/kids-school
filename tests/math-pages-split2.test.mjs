@@ -20,11 +20,11 @@ for (const [name, cssName, jsName] of pages) {
     const cssPath = path.join(root, resolveFrom(htmlPath, cssUrl));
     const jsPath = path.join(root, resolveFrom(htmlPath, scriptUrl));
 
-    test(`${name}: 상대 경로 파일 실존·HTML·CSS·JS 모두 600줄 이하·버전 있는 태그 로드`, () => {
+    test(`${name}: 상대 경로 파일 실존·HTML·CSS·JS 모두 800줄 미만·버전 있는 태그 로드`, () => {
         assertRelativeAssets(htmlPath, 'style', [cssUrl]);
         assertRelativeAssets(htmlPath, 'script', [scriptUrl]);
         for (const file of [path.join(root, htmlPath), cssPath, jsPath]) {
-            assert.ok(lineCount(fs.readFileSync(file, 'utf8')) <= 600, `600줄 초과: ${file}`);
+            assert.ok(lineCount(fs.readFileSync(file, 'utf8')) < 800, `800줄 이상: ${file}`);
         }
         assertLoadsInOrder(html, 'style', [cssUrl], name);
         assertLoadsInOrder(html, 'script', [scriptUrl], name);

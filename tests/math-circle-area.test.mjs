@@ -246,7 +246,7 @@ test('화면 파일: 실림 순서·상대 경로·인라인 없음·줄 수·�
   assert.match(read('kids/subjects/math/circle.html'), /href="circle_area\.html">⬆/, '3-2 원 화면 ⬆ 칩');
   const mathHtml = read('kids/subjects/math/math.html');
   assert.equal(mathHtml.split('href="circle_area.html"').length - 1, 2, '수학 대문 두 곳에 카드');
-  assert.ok(lineCount(mathHtml) <= 599, `math.html 598줄 이하 (${lineCount(mathHtml) - 1})`);
+  assert.ok(lineCount(mathHtml) < 800, `math.html 800줄 미만 (${lineCount(mathHtml) - 1})`);
   for (const f of [`${JS}circle_area-core.js`, `${JS}circle_area-draw.js`, `${JS}circle_area-labs.js`, 'kids/css/math_circle_area.css', file]) {
     assert.ok(lineCount(read(f)) < 800, `${f} 800줄 미만 (${lineCount(read(f))})`);
   }

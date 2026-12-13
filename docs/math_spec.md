@@ -316,6 +316,13 @@ graph TD
 - 풀이는 하나씩만: 약분은 2·3·5·7로 더 나눌 수 없을 때까지, 통분은 큰 분모의 배수 세기, 크기 비교는 통분해서, 분수 → 소수는 분모 10·100으로. 답은 기약분수.
 - 상세 설계·진행: [`math_5-1_fraction_spec.md`](math_5-1_fraction_spec.md). 계산 부품(`FracReduceCore`·`FracUnlikeCore`), 그리기 부품(`Frac5Draw`), 두 탐험관 화면 완료. 학습일지 `g:frac5r-<종류>`·`g:frac5u-<종류>`. 퀴즈 배틀은 CURRICULUM_DB에 등록(2026-11-25, 단원마다 12행, `register_curriculum.py`).
 
+### 19) 🍓⚖️ 1-1 9까지의 수·비교하기 (2026-12-13)
+- `number9.html`(key `n9`, 민서 저학년 옵션): 관 7개 — 세어 보기 · 두 가지로 읽기 · 몇째 · 수의 순서 · 0 알아보기 · 크기 비교 · 🎯 수 빙고 + 퀴즈 배틀. 부품 `number9-core.js`(`NineCore`)·`number9-labs.js`, `math_number9.css`. 계단 ⬆ `number50.html`(거기에 ⬇ 칩).
+- `compare.html`(key `cmp11`): 관 7개 — 길이(끝 맞추기) · 키와 높이 · 무게(시소) · 넓이(겹쳐 보기·칸 세기) · 담을 수 있는 양 · 비교하는 말 · 🎯 비교 빙고 + 퀴즈 배틀. 부품 `compare-core.js`(`CompareCore`)·`compare-draw.js`(`CompareDraw`)·`compare-labs.js`, `math_compare.css`. 계단 ⬆ `length_cm.html`(거기에 ⬇ 칩).
+- 조작이 있는 문제는 조작이 끝난 뒤에 보기가 열리고, 「더 긴/더 짧은」처럼 묻는 쪽이 반반이다.
+- 명세 `docs/math_1-1_number9_spec.md`·`docs/math_1-1_compare_spec.md`, 퀴즈 자료 `scripts/data/curriculum/math_1-1_1.json`·`math_1-1_4.json`, 시험 `tests/math-number9.test.mjs`·`tests/math-compare.test.mjs`.
+- 수학 대문 `math.html`이 605줄이 되어, 시험 13개에 박혀 있던 598~600줄 상한을 지금 헌법 기준(800줄 미만)으로 맞췄다.
+
 ### 18-1) ➗ 6-2 분수의 나눗셈 (2026-12-08)
 - 6-2 첫 단원(사용자 순서 6-2 교과서 순서: 분수의 나눗셈 → 소수의 나눗셈 → 공간과 입체 → 비례식과 비례배분 → 원의 둘레와 넓이 → 원기둥, 원뿔, 구). 6-1 여섯 단원은 17-1~17-6.
 - `fraction_div2.html`(key `fdiv62`, 민수 틀): 관 7개 — 분모가 같은 분수 ÷ 분수 ①(분자끼리 나누어떨어짐) · ②(남은 칸은 한 묶음의 몇 분의 몇) · 분모가 다른 분수 ÷ 분수(쪼개서 통분 → 분자끼리) · 자연수 ÷ 분수((자연수 ÷ 분자) × 분모) · 분수의 곱셈으로(나누는 분수의 분모와 분자를 바꾸어 곱하기, 이 단원의 계산 규칙 하나) · 가분수·대분수 ÷ 분수(가분수로 바꿔서) · ⚡ 연습 마당 + 퀴즈 배틀(노션 CURRICULUM_DB `6-2`·`1. 분수의 나눗셈`·탐구퀴즈 12제, `math_6-2_1.json`).

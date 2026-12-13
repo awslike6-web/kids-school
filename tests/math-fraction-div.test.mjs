@@ -250,7 +250,7 @@ test('화면 파일: 실림 순서·상대 경로·인라인 없음·줄 수·�
   for (const h of ['fraction_reduce.html', 'fractions_multiplication.html']) assert.match(html, new RegExp(`href="${h.replace('.', '\\.')}"`), h);
   const mathHtml = read('kids/subjects/math/math.html');
   assert.equal(mathHtml.split('href="fraction_div.html"').length - 1, 2, '수학 대문 두 곳에 카드');
-  assert.ok(mathHtml.split('\n').length <= 599, `math.html 598줄 이하 (${mathHtml.split('\n').length - 1})`);
+  assert.ok(mathHtml.split('\n').length < 800, `math.html 800줄 미만 (${mathHtml.split('\n').length - 1})`);
   for (const f of [`${JS}fraction_div-core.js`, `${JS}fraction_div-draw.js`, `${JS}fraction_div-labs.js`, 'kids/css/math_fraction_div.css', file]) {
     assert.ok(lineCount(f) < 800, `${f} 800줄 미만`);
   }

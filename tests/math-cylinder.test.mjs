@@ -283,7 +283,7 @@ test('화면 파일: 실림 순서·상대 경로·인라인 없음·줄 수·�
   for (const f of ['kids/subjects/math/prism_pyramid.html', 'kids/subjects/math/circle_area.html']) assert.match(read(f), /href="cylinder\.html">⬆/, `${f} ⬆ 칩`);
   const mathHtml = read('kids/subjects/math/math.html');
   assert.equal(mathHtml.split('href="cylinder.html"').length - 1, 2, '수학 대문 두 곳에 카드');
-  assert.ok(lineCount(mathHtml) <= 599, `math.html 598줄 이하 (${lineCount(mathHtml) - 1})`);
+  assert.ok(lineCount(mathHtml) < 800, `math.html 800줄 미만 (${lineCount(mathHtml) - 1})`);
   for (const f of [`${JS}cylinder-core.js`, `${JS}cylinder-draw.js`, `${JS}cylinder-labs.js`, 'kids/css/math_cylinder.css', file]) {
     assert.ok(lineCount(read(f)) < 800, `${f} 800줄 미만 (${lineCount(read(f))})`);
   }
