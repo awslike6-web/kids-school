@@ -278,6 +278,19 @@ test('끊김: 펜이 아주 잠깐 떨어졌다 닿으면 한 획으로 잇는�
     }
 });
 
+test('끊김: 점을 빠르게 찍거나, 점 찍고 바로 긋거나, 되돌아 그으면 잇지 않는다', () => {
+    const { send, wait, draw, count } = fakeView();
+    for (let i = 0; i < 6; i++) { // 10px씩 옆으로, 20ms만 떼며 점 찍기. 닿은 채 조금 미끄러진다
+        send('pointerdown', i, 'touch', 100 + i * 10, 100); wait(15);
+        send('pointermove', i, 'touch', 104 + i * 10, 100); send('pointerup', i, 'touch', 104 + i * 10, 100); wait(20);
+    }
+    send('pointerdown', 10, 'touch', 170, 100); // 점 찍고 바로 긋기
+    let x = draw(10, 'touch', 170, 100, 20); send('pointerup', 10, 'touch', x, 100); wait(20);
+    send('pointerdown', 11, 'touch', x - 30, 110); send('pointerup', 11, 'touch', x - 30, 110); wait(100); // 반대쪽으로 되돌아 긋기
+    assert.equal(count('start'), 8);
+    assert.equal(count('end'), 8);
+});
+
 test('끊김: 일부러 뗀 획은 잇지 않는다', () => {
     const { send, wait, draw, count } = fakeView();
     send('pointerdown', 1, 'pen', 100, 100); let x = draw(1, 'pen', 100, 100, 10); send('pointerup', 1, 'pen', x, 100);

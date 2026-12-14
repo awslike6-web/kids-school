@@ -21,7 +21,8 @@ body {
   -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%;
 }
 button, input, output { font: inherit; color: inherit; }
-button, a { touch-action: manipulation; }
+/* 도구 모음에 손이 닿아도 브라우저가 화면 전체를 확대하지 않게 한다. 서랍·창을 밀어 올리는 것만 된다 */
+html, body, button, a { touch-action: pan-x pan-y; }
 [hidden] { display: none !important; }
 :focus-visible { outline: 3px solid var(--art-accent); outline-offset: 2px; }
 

@@ -23,8 +23,14 @@
   const handTouch = ({ moved, rise }) => moved < 14 && rise > 20 ? 'takeover' : 'palm';
   const isResting = ({ elapsed, moved }) => elapsed > 700 && moved < 6; // 가만히 얹었다 뗀 손
 
-  // 떼기 직전 속도로 갈 수 있는 거리 안에서 다시 닿았는가 (CSS px, ms)
-  const joinsStroke = ({ gap, distance, speed }) => gap <= JOIN_MS && distance <= 12 + speed * gap * 1.3;
+  // 긋던 선이 가던 쪽으로, 떼기 직전 속도로 갈 만한 거리에 다시 닿았는가 (CSS px, ms).
+  // 점처럼 거의 안 움직인 획은 잇지 않는다. 빠르게 찍은 점이 선이 되었다(2026-12-14 태블릿)
+  function joinsStroke({ gap, moved, dx, dy, vx, vy }) {
+    if (gap > JOIN_MS || moved < 14) return false;
+    const distance = Math.hypot(dx, dy), speed = Math.hypot(vx, vy);
+    if (distance > 12 + speed * gap * 1.3) return false;
+    return distance < 6 || dx * vx + dy * vy > 0.5 * distance * speed; // 60도 넘게 꺾이면 새 획
+  }
 
   /**
    * viewport: 입력을 받는 네모, paper: 그 안에서 움직이는 종이(캔버스 겹침)
@@ -33,7 +39,7 @@
   function create({ viewport, paper, on, now = () => performance.now(), later = run => setTimeout(run, JOIN_MS), forget: drop = clearTimeout }) {
     let paperW = 1240, paperH = 1754;
     let fit = 1, zoom = 1, panX = 0, panY = 0;
-    let drawing = null;          // { id, type, startedAt, x, y, moved, last, speed }
+    let drawing = null;          // { id, type, startedAt, x, y, moved, last, vx, vy }
     let lifted = null;           // 방금 뗀 획 { stroke, point, at, timer } — 곧 다시 닿으면 잇는다
     let handDown = false;        // 손 대고 그리기
     const stats = { pen: 0, touch: 0, mouse: 0, joined: 0, palm: 0, pinch: 0, cancel: 0, lag: 0, gaps: [] }; // 주소에 check=1을 붙이면 화면에 보인다
@@ -121,9 +127,9 @@
     function join(event) {
       if (!lifted) return false;
       const { stroke, at, timer } = lifted;
-      const gap = now() - at, distance = Math.hypot(event.clientX - stroke.last.x, event.clientY - stroke.last.y);
-      if (stats.gaps.push(`${Math.round(gap)}ms ${Math.round(distance)}px`) > 5) stats.gaps.shift();
-      if (stroke.type !== event.pointerType || !joinsStroke({ gap, distance, speed: stroke.speed })) { settle(); return false; }
+      const gap = now() - at, dx = event.clientX - stroke.last.x, dy = event.clientY - stroke.last.y;
+      if (stats.gaps.push(`${Math.round(gap)}ms ${Math.round(Math.hypot(dx, dy))}px`) > 5) stats.gaps.shift();
+      if (stroke.type !== event.pointerType || !joinsStroke({ gap, dx, dy, moved: stroke.moved, vx: stroke.vx, vy: stroke.vy })) { settle(); return false; }
       drop(timer);
       lifted = null;
       stats.joined++;
@@ -134,8 +140,11 @@
       return true;
     }
     function follow(event) {
-      const { last } = drawing, time = event.timeStamp, step = Math.hypot(event.clientX - last.x, event.clientY - last.y);
-      if (time > last.time) drawing.speed = step / (time - last.time);
+      const { last } = drawing, time = event.timeStamp, elapsed = time - last.time;
+      if (elapsed > 0) { // 속도는 앞 값과 섞어 한 칸 떨림에 흔들리지 않게
+        drawing.vx = (drawing.vx + (event.clientX - last.x) / elapsed) / 2;
+        drawing.vy = (drawing.vy + (event.clientY - last.y) / elapsed) / 2;
+      }
       drawing.last = { x: event.clientX, y: event.clientY, time };
       drawing.moved = Math.max(drawing.moved, Math.hypot(event.clientX - drawing.x, event.clientY - drawing.y));
     }
@@ -177,7 +186,7 @@
       }
       if (event.button !== 0 && event.button !== 5) return;
       viewport.setPointerCapture?.(event.pointerId);
-      drawing = { id: event.pointerId, type, startedAt: now(), x: event.clientX, y: event.clientY, moved: 0, speed: 0, last: { x: event.clientX, y: event.clientY, time: event.timeStamp } };
+      drawing = { id: event.pointerId, type, startedAt: now(), x: event.clientX, y: event.clientY, moved: 0, vx: 0, vy: 0, last: { x: event.clientX, y: event.clientY, time: event.timeStamp } };
       if (on.start(toPoint(event)) === false) drawing = null;
     }
     function move(event) {
