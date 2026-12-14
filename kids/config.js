@@ -34,7 +34,7 @@ var APP_CONFIG = {
     CURRICULUM_DB_ID: "3e8a27115b68806d94bfc81e9b3435fa",       // 🏛️ 공부방 교재·사료 마스터 DB ID (전 과목 공용)
     FAMILY_QUIZ_DB_ID: "41ca27115b68801daa15dcd2844b913e",      // 🧩 가족 출제 DB (오빠가 낸 문제, docs/family_quiz_spec.md)
     CLASSCARD_DB_ID: "426a27115b6880c38712d98cf367adb4",        // 🃏 영어 클래스카드 연습 카드 DB (docs/english_spec.md §2-3, 등록 scripts/register_classcard.py)
-    THEATER_DB_ID: "",                                          // 🎬 미니 극장 DB (docs/mini_theater_spec.md, 비어 있으면 「준비 중」 안내)
+    THEATER_DB_ID: "436a27115b6881d482b3e870e56486d3",          // 🎬 미니 극장 DB (docs/mini_theater_spec.md)
 
     // 🏰 Master Tower 종합 관제탑 (아빠 프로필 전용)
     MASTER_TOWER_URL: "https://master-tower.awslike6.workers.dev/",

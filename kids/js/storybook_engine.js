@@ -528,7 +528,7 @@ function getKstTodayYMD(date = new Date()) {
       return window.MinminRewardGrant;
     }
     if (typeof APP_CONFIG === 'undefined' || typeof getDaughterRewardCount !== 'function') {
-      await loadScriptOnce('../config.js?v=d73fd69d', '/config.js');
+      await loadScriptOnce('../config.js?v=f45ef93d', '/config.js');
     }
     if (typeof window.calculateLevelInfo !== 'function') {
       await loadScriptOnce('../core/notion-reward.js?v=77753995', 'notion-reward.js');
