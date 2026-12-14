@@ -190,6 +190,33 @@ test('획: 끝내면 한 단계가 남고 취소하면 남지 않으며, 숨긴 
     assert.equal(engine.beginStroke(brush, at(100, 0)), false);
 });
 
+test('종이 방향: 들어가는 그림은 줄이지 않고, 되돌리면 원래 종이와 그림으로 돌아온다', () => {
+    const { width, height, data } = sheet(['....', '.##.', '...#']);
+    assert.deepEqual(ArtEngine.inkBounds(data, width, height, true), { x: 1, y: 1, w: 3, h: 2 });
+    assert.equal(ArtEngine.inkBounds(new Uint8ClampedArray(48), 4, 3, false), null);
+    const wide = ArtEngine.PAPER.landscape;
+    assert.deepEqual(ArtEngine.placeBox({ x: 100, y: 200, w: 400, h: 600 }, wide), { scale: 1, dx: 577, dy: 120 });
+    const big = ArtEngine.placeBox({ x: 0, y: 0, w: 1240, h: 1754 }, wide);
+    assert.ok(Math.abs(big.scale - 1240 / 1754) < 1e-9 && Math.abs(big.dy) < 1e-6);
+
+    const { engine } = fakeEngine();
+    engine.addLayer();
+    engine.setOutline({ width: 800, height: 600 }, { id: 'cat' });
+    const canvases = engine.layers.map(layer => layer.canvas), outline = engine.outline;
+    assert.equal(engine.turnPaper(), true);
+    assert.deepEqual([engine.width, engine.height, engine.orientation], [1754, 1240, 'landscape']);
+    assert.ok([...engine.layers, engine.outline].every(item => item.canvas.width === 1754));
+    engine.undo();
+    assert.equal(engine.orientation, 'portrait');
+    assert.deepEqual(engine.layers.map(layer => layer.canvas), canvases);
+    assert.equal(engine.outline, outline);
+    engine.redo();
+    engine.setOutline({ width: 800, height: 600 }, { id: 'dino' }); // 방향을 바꾼 뒤 밑그림도 바꿨다
+    engine.undo();
+    assert.equal(engine.outline.meta.id, 'dino');
+    assert.equal(engine.outline.canvas.width, 1240);
+});
+
 // ---------- 붓·입력 ----------
 test('필압: 진짜 펜 값만 쓰고 0.5와 손가락은 속도로 굵기를 정한다', () => {
     assert.equal(ArtBrush.isRealPressure('pen', 0.31), true);
@@ -215,10 +242,82 @@ test('대칭: 좌우·상하·네 방향으로 비춘다', () => {
     assert.deepEqual(spots('both'), ['10,20', '90,20', '10,180', '90,180']);
 });
 
-test('두 번째 손가락: 막 닿았으면 확대, 그리던 중이면 손바닥', () => {
-    assert.equal(ArtCanvasView.startsPinch({ elapsed: 80, moved: 30 }), true);
-    assert.equal(ArtCanvasView.startsPinch({ elapsed: 900, moved: 3 }), true);
-    assert.equal(ArtCanvasView.startsPinch({ elapsed: 900, moved: 80 }), false);
+// 화면 없이 손가락·펜 신호만 흘려 본다. clock으로 시간을 직접 움직인다.
+function fakeView() {
+    const handlers = {}, log = [], timers = [];
+    let clock = 10000;
+    const viewport = { addEventListener: (type, run) => { (handlers[type] ||= []).push(run); }, getBoundingClientRect: () => ({ left: 0, top: 0, width: 1256, height: 1770 }) };
+    const view = ArtCanvasView.create({
+        viewport, paper: { style: {} }, now: () => clock,
+        later: run => { const timer = { run, at: clock + ArtCanvasView.JOIN_MS }; timers.push(timer); return timer; }, forget: timer => { if (timer) timer.run = null; },
+        on: { start: p => { log.push(`start ${p.pointerType}`); }, move: () => log.push('move'), end: () => log.push('end'), cancel: () => log.push('cancel'), zoom() {} }
+    });
+    view.setPaper(1240, 1754);
+    const send = (type, id, pointerType, x, y, extra = {}) => handlers[type].forEach(run => run({ type, pointerId: id, pointerType, clientX: x, clientY: y, button: type === 'pointermove' ? -1 : 0, buttons: 1, width: 20, height: 20, pressure: 0.4, timeStamp: clock, preventDefault() {}, ...extra }));
+    const wait = ms => { clock += ms; for (const timer of timers) if (timer.run && timer.at <= clock) { const run = timer.run; timer.run = null; run(); } };
+    // 5ms마다 8px씩 긋는다
+    const draw = (id, pointerType, x, y, steps) => { for (let i = 1; i <= steps; i++) { wait(5); send('pointermove', id, pointerType, x + i * 8, y); } return x + steps * 8; };
+    const count = name => log.filter(item => item.startsWith(name)).length;
+    return { view, send, wait, draw, log, count };
+}
+
+test('끊김: 펜이 아주 잠깐 떨어졌다 닿으면 한 획으로 잇는다', () => {
+    for (const type of ['pen', 'touch', 'mouse']) {
+        const { send, wait, draw, count } = fakeView();
+        send('pointerdown', 1, type, 100, 100);
+        let x = 100;
+        for (let id = 1; id <= 5; id++) {
+            x = draw(id, type, x, 100, 10);
+            send('pointerup', id, type, x, 100);
+            wait(25); x += 30;
+            send('pointerdown', id + 1, type, x, 100);
+        }
+        send('pointerup', 6, type, x, 100); wait(200);
+        assert.equal(count('start'), 1, type);
+        assert.equal(count('end'), 1, type);
+    }
+});
+
+test('끊김: 일부러 뗀 획은 잇지 않는다', () => {
+    const { send, wait, draw, count } = fakeView();
+    send('pointerdown', 1, 'pen', 100, 100); let x = draw(1, 'pen', 100, 100, 10); send('pointerup', 1, 'pen', x, 100);
+    wait(25); send('pointerdown', 2, 'pen', x, 400); send('pointerup', 2, 'pen', x, 400); // 멀리
+    wait(150); send('pointerdown', 3, 'pen', x, 400); send('pointerup', 3, 'pen', x, 400); wait(150); // 늦게
+    assert.equal(count('start'), 3);
+    assert.equal(count('end'), 3);
+});
+
+test('손바닥: 두 군데가 닿아 있어도 진짜 펜은 그려지고 획이 지워지지 않는다', () => {
+    const { send, wait, draw, count } = fakeView();
+    send('pointerdown', 11, 'touch', 600, 900); wait(20); send('pointerdown', 12, 'touch', 640, 940); wait(300);
+    const before = count('start');
+    send('pointerdown', 1, 'pen', 100, 100); draw(1, 'pen', 100, 100, 5);
+    assert.equal(count('start'), before + 1, '확대로 잠기지 않는다');
+    const cancels = count('cancel');
+    send('pointerup', 11, 'touch', 600, 900); send('pointerdown', 13, 'touch', 600, 900); send('pointerdown', 14, 'touch', 650, 950);
+    assert.equal(count('cancel'), cancels, '펜으로 긋는 동안 닿은 손이 획을 지우지 않는다');
+});
+
+test('손바닥: 정전식 펜보다 손이 먼저 닿아 쉬고 있으면 펜이 그림을 이어받는다', () => {
+    const { view, send, wait, draw, log } = fakeView();
+    send('pointerdown', 1, 'touch', 600, 900); wait(500);
+    for (const id of [2, 3]) {
+        log.length = 0;
+        send('pointerdown', id, 'touch', 100, 100); const x = draw(id, 'touch', 100, 100, 5); send('pointerup', id, 'touch', x, 100); wait(200);
+        assert.deepEqual(log.filter(item => item !== 'move'), id === 2 ? ['cancel', 'start touch', 'end'] : ['start touch', 'end']);
+        assert.equal(view.zoom, 1);
+    }
+});
+
+test('두 손가락 확대는 그대로 되고, 펜 획이 시스템에 끊겨도 그린 만큼 남는다', () => {
+    const { view, send, wait, draw, log, count } = fakeView();
+    send('pointerdown', 1, 'touch', 600, 900); wait(60); send('pointerdown', 2, 'touch', 700, 900);
+    send('pointermove', 2, 'touch', 900, 900);
+    assert.ok(view.zoom > 2);
+    assert.deepEqual(log, ['start touch', 'cancel']);
+    send('pointerup', 1, 'touch', 600, 900); send('pointerup', 2, 'touch', 900, 900); wait(200);
+    send('pointerdown', 3, 'pen', 100, 100); draw(3, 'pen', 100, 100, 5); send('pointercancel', 3, 'pen', 140, 100); wait(200);
+    assert.equal(count('end'), 1);
 });
 
 // ---------- 색·밑그림·저장 ----------

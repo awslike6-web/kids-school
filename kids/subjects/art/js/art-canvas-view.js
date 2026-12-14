@@ -11,19 +11,27 @@
   const MIN_ZOOM = 0.5, MAX_ZOOM = 8;   // 화면 맞춤 크기의 배수
   const PALM_SIZE = 70;                 // 접촉 폭이 이보다 크면 손바닥으로 본다(CSS px)
   const PEN_GUARD_MS = 1000;            // 진짜 펜을 뗀 뒤 손가락 그리기를 막는 시간
-  const PINCH_MS = 250, PINCH_MOVE = 14; // 첫 손가락이 이만큼 그린 뒤에 닿은 손은 확대가 아니라 손바닥이다
+  const JOIN_MS = 60;                   // 이보다 짧게 떨어졌다 닿으면 접촉이 튄 것으로 보고 획을 잇는다
 
-  // 두 번째 손가락이 닿았을 때 확대로 볼지. 이미 그리는 중이면 그리기를 지킨다.
-  const startsPinch = ({ elapsed, moved }) => elapsed <= PINCH_MS || moved < PINCH_MOVE;
+  // 첫 손가락이 닿아 있을 때 두 번째 손이 닿은 뜻을 정한다.
+  // pinch: 확대 · palm: 그리는 중에 닿은 손바닥(무시) · takeover: 쉬던 손은 손바닥이었고 새로 닿은 것이 펜
+  function secondTouch({ elapsed, moved }) {
+    if (moved >= 14) return elapsed <= 120 ? 'pinch' : 'palm';
+    return elapsed <= 300 ? 'pinch' : 'takeover';
+  }
+  // 떼기 직전 속도로 갈 수 있는 거리 안에서 다시 닿았는가 (CSS px, ms)
+  const joinsStroke = ({ gap, distance, speed }) => gap <= JOIN_MS && distance <= 24 + speed * gap * 1.5;
 
   /**
    * viewport: 입력을 받는 네모, paper: 그 안에서 움직이는 종이(캔버스 겹침)
    * on: { start(point), move(point), end(point), cancel(), zoom(배율) }
    */
-  function create({ viewport, paper, on, now = () => performance.now() }) {
+  function create({ viewport, paper, on, now = () => performance.now(), later = run => setTimeout(run, JOIN_MS), forget: drop = clearTimeout }) {
     let paperW = 1240, paperH = 1754;
     let fit = 1, zoom = 1, panX = 0, panY = 0;
-    let drawing = null;          // { id, startedAt, x, y, moved }
+    let drawing = null;          // { id, type, startedAt, x, y, moved, last, speed }
+    let lifted = null;           // 방금 뗀 획 { stroke, point, at, timer } — 곧 다시 닿으면 잇는다
+    const stats = { pen: 0, touch: 0, mouse: 0, joined: 0, palm: 0, pinch: 0, cancel: 0, lag: 0, gaps: [] }; // 주소에 check=1을 붙이면 화면에 보인다
     let pinch = null;            // { distance, zoom, cx, cy, panX, panY }
     let locked = false;          // 확대가 끝나고 모든 손가락이 떨어질 때까지 그리기를 막는다
     let panning = null;          // 빈칸 + 끌기
@@ -81,6 +89,7 @@
       return { distance: Math.max(1, Math.hypot(a.x - b.x, a.y - b.y)), cx: (a.x + b.x) / 2, cy: (a.y + b.y) / 2 };
     }
     function beginPinch() {
+      stats.pinch++;
       if (drawing) { drawing = null; on.cancel(); }
       locked = true;
       pinch = { ...pinchState(), zoom, panX, panY };
@@ -94,23 +103,66 @@
       keepInside(); apply();
     }
 
+    // ---------- 획 시작과 끝 ----------
+    // 뗀 획을 정말로 끝낸다
+    function settle() {
+      if (!lifted) return;
+      const { stroke, point, timer } = lifted;
+      lifted = null;
+      drop(timer);
+      on.end({ ...point, moved: stroke.moved });
+    }
+    // 펜 끝이 튀거나 힘이 약해 잠깐 떨어진 것이면 같은 획으로 잇는다
+    function join(event) {
+      if (!lifted) return false;
+      const { stroke, at, timer } = lifted;
+      const gap = now() - at, distance = Math.hypot(event.clientX - stroke.last.x, event.clientY - stroke.last.y);
+      if (stats.gaps.push(`${Math.round(gap)}ms ${Math.round(distance)}px`) > 5) stats.gaps.shift();
+      if (stroke.type !== event.pointerType || !joinsStroke({ gap, distance, speed: stroke.speed })) { settle(); return false; }
+      drop(timer);
+      lifted = null;
+      stats.joined++;
+      drawing = { ...stroke, id: event.pointerId };
+      viewport.setPointerCapture?.(event.pointerId);
+      follow(event);
+      on.move(toPoint(event));
+      return true;
+    }
+    function follow(event) {
+      const { last } = drawing, time = event.timeStamp, step = Math.hypot(event.clientX - last.x, event.clientY - last.y);
+      if (time > last.time) drawing.speed = step / (time - last.time);
+      drawing.last = { x: event.clientX, y: event.clientY, time };
+      drawing.moved = Math.max(drawing.moved, Math.hypot(event.clientX - drawing.x, event.clientY - drawing.y));
+    }
+
     // ---------- 이벤트 ----------
     function down(event) {
       event.preventDefault();
-      const touch = event.pointerType === 'touch';
-      if (event.pointerType === 'pen') lastPenAt = now();
-      if (touch) {
-        if (Math.max(event.width || 0, event.height || 0) > PALM_SIZE) return; // 손바닥
+      const type = event.pointerType;
+      stats[type]++;
+      if (type === 'pen') {
+        lastPenAt = now();
+        // 진짜 펜이 언제나 먼저다. 손바닥이 확대로 잡혀 있었으면 푼다
+        pinch = null; locked = false; touches.clear();
+        if (drawing && drawing.type === 'touch') { drawing = null; on.cancel(); }
+      }
+      if (type === 'touch') {
+        if (Math.max(event.width || 0, event.height || 0) > PALM_SIZE || (drawing && drawing.type === 'pen')) { stats.palm++; return; }
         if (touches.size >= 2) return;
         touches.set(event.pointerId, { x: event.clientX, y: event.clientY });
         if (touches.size === 2) {
-          const palm = drawing && !startsPinch({ elapsed: now() - drawing.startedAt, moved: drawing.moved });
-          if (palm) touches.delete(event.pointerId); else beginPinch();
-          return;
+          const meaning = drawing ? secondTouch({ elapsed: now() - drawing.startedAt, moved: drawing.moved }) : 'pinch';
+          if (meaning === 'pinch') { beginPinch(); return; }
+          stats.palm++;
+          if (meaning === 'palm') { touches.delete(event.pointerId); return; }
+          touches.delete(drawing.id); // 쉬던 손이 찍은 점을 지우고 새로 닿은 쪽으로 그린다
+          drawing = null;
+          on.cancel();
         }
         if (now() - lastPenAt < PEN_GUARD_MS) return; // 펜을 쥔 손이 스친 것
       }
       if (drawing || locked || panning) return;
+      if (join(event)) return;
       if (spaceDown || event.button === 1) {
         panning = { id: event.pointerId, x: event.clientX - panX, y: event.clientY - panY };
         viewport.setPointerCapture?.(event.pointerId);
@@ -118,7 +170,7 @@
       }
       if (event.button !== 0 && event.button !== 5) return;
       viewport.setPointerCapture?.(event.pointerId);
-      drawing = { id: event.pointerId, startedAt: now(), x: event.clientX, y: event.clientY, moved: 0 };
+      drawing = { id: event.pointerId, type, startedAt: now(), x: event.clientX, y: event.clientY, moved: 0, speed: 0, last: { x: event.clientX, y: event.clientY, time: event.timeStamp } };
       if (on.start(toPoint(event)) === false) drawing = null;
     }
     function move(event) {
@@ -132,7 +184,8 @@
       }
       if (!drawing || drawing.id !== event.pointerId) return;
       event.preventDefault();
-      drawing.moved = Math.max(drawing.moved, Math.hypot(event.clientX - drawing.x, event.clientY - drawing.y));
+      follow(event);
+      stats.lag = Math.max(stats.lag, Math.round(now() - event.timeStamp));
       const list = event.getCoalescedEvents ? event.getCoalescedEvents() : [];
       for (const item of list.length ? list : [event]) on.move(toPoint(item));
     }
@@ -145,14 +198,19 @@
     function up(event) {
       if (event.pointerType === 'pen') lastPenAt = now();
       if (drawing && drawing.id === event.pointerId) {
-        const { moved } = drawing;
+        settle();
+        lifted = { stroke: drawing, point: toPoint(event), at: now(), timer: later(settle) };
         drawing = null;
-        on.end({ ...toPoint(event), moved });
       }
       forget(event);
     }
     function cancel(event) {
-      if (drawing && drawing.id === event.pointerId) { drawing = null; on.cancel(); }
+      if (drawing && drawing.id === event.pointerId) {
+        const { type, moved } = drawing;
+        stats.cancel++;
+        drawing = null;
+        if (type === 'pen') on.end({ ...toPoint(event), moved }); else on.cancel(); // 펜으로 그은 만큼은 남긴다
+      }
       forget(event);
     }
     function wheel(event) {
@@ -170,12 +228,12 @@
 
     return {
       setPaper(width, height) { paperW = width; paperH = height; refit(); },
-      refit, zoomBy, toPoint,
+      refit, zoomBy, toPoint, settle, stats,
       setSpace(down_) { spaceDown = down_; },
       get zoom() { return zoom; },
-      get busy() { return !!(drawing || pinch || panning); }
+      get busy() { return !!(drawing || lifted || pinch || panning); }
     };
   }
 
-  return { MIN_ZOOM, MAX_ZOOM, PALM_SIZE, PEN_GUARD_MS, startsPinch, create };
+  return { MIN_ZOOM, MAX_ZOOM, PALM_SIZE, PEN_GUARD_MS, JOIN_MS, secondTouch, joinsStroke, create };
 });

@@ -145,6 +145,9 @@
     $('artOutlineEye').textContent = engine.outlineVisible ? '👁️' : '🙈';
     $('artOutlineEye').setAttribute('aria-label', engine.outlineVisible ? '밑그림 숨기기' : '밑그림 보이기');
   }
+  function renderTurn() {
+    $('artTurn').textContent = engine.orientation === 'portrait' ? '🔄 종이를 가로로 바꾸기' : '🔄 종이를 세로로 바꾸기';
+  }
   function renderHistory() {
     $('artUndo').disabled = !engine.canUndo;
     $('artRedo').disabled = !engine.canRedo;
@@ -187,6 +190,7 @@
       if (kind === 'history') renderHistory();
       if (kind === 'layers') renderLayers();
       if (kind === 'outline') renderOutline();
+      if (kind === 'size') { view.setPaper(engine.width, engine.height); renderTurn(); }
       if (kind === 'paper' && ready) autosave.schedule();
     }
   });
@@ -198,8 +202,9 @@
   async function attempt(work, text) {
     try { await work(); } catch (error) { console.warn('[미술 스튜디오]', error); notify(text); }
   }
-  act('artUndo', () => engine.undo());
-  act('artRedo', () => engine.redo());
+  const undo = () => { view.settle(); engine.undo(); }, redo = () => { view.settle(); engine.redo(); };
+  act('artUndo', undo);
+  act('artRedo', redo);
   act('artZoomIn', () => view.zoomBy(1.4));
   act('artZoomOut', () => view.zoomBy(1 / 1.4));
   act('artZoomFit', () => view.refit());
@@ -211,11 +216,12 @@
   });
   act('artMenu', () => $('artMenuDialog').showModal());
   act('artMode', () => { $('artMenuDialog').close(); setMode(mode === 'simple' ? 'pro' : 'simple'); });
+  act('artTurn', () => { $('artMenuDialog').close(); view.settle(); if (engine.turnPaper()) notify('종이 방향을 바꿨어요. ↩️로 되돌릴 수 있어요'); });
   act('artNew', () => { $('artMenuDialog').close(); $('artNewDialog').showModal(); });
   $('artNewDialog').querySelectorAll('[data-paper]').forEach(node => node.addEventListener('click', () => {
     engine.newPaper({ paper: node.dataset.paper });
     view.setPaper(engine.width, engine.height);
-    renderOutline();
+    renderOutline(); renderTurn();
     $('artNewDialog').close();
   }));
   doc.querySelectorAll('[data-close]').forEach(node => node.addEventListener('click', () => node.closest('dialog').close()));
@@ -257,8 +263,8 @@
   root.addEventListener('keydown', event => {
     if (doc.querySelector('dialog[open]')) return;
     if (event.ctrlKey || event.metaKey) {
-      if (event.code === 'KeyZ') { event.preventDefault(); event.shiftKey ? engine.redo() : engine.undo(); }
-      if (event.code === 'KeyY') { event.preventDefault(); engine.redo(); }
+      if (event.code === 'KeyZ') { event.preventDefault(); event.shiftKey ? redo() : undo(); }
+      if (event.code === 'KeyY') { event.preventDefault(); redo(); }
       return;
     }
     if (event.altKey) return;
@@ -272,14 +278,25 @@
   root.addEventListener('blur', () => view.setSpace(false));
 
   // ---------- 저장과 나가기 ----------
-  doc.addEventListener('visibilitychange', () => { if (doc.visibilityState === 'hidden' && ready) autosave.flush(); });
-  root.addEventListener('pagehide', () => { if (ready) autosave.flush(); });
+  doc.addEventListener('visibilitychange', () => { if (doc.visibilityState === 'hidden' && ready) { view.settle(); autosave.flush(); } });
+  root.addEventListener('pagehide', () => { if (ready) { view.settle(); autosave.flush(); } });
   $('artExit').href = room.home;
   $('artExit').addEventListener('click', async event => {
     event.preventDefault();
+    view.settle();
     const saved = !ready || await autosave.flush();
     if (saved || await confirm('그림을 저장하지 못했어요. 그래도 나갈까요?', '나가기')) root.location.href = room.home;
   });
+
+  // 주소에 check=1을 붙이면 펜 신호를 화면에 적는다(끊김을 그 기기에서 살필 때)
+  function showCheck() {
+    const box = doc.createElement('p'), { stats } = view;
+    box.className = 'art-check';
+    $('artView').append(box);
+    setInterval(() => {
+      box.textContent = `펜 ${stats.pen} · 손 ${stats.touch} · 마우스 ${stats.mouse} | 이어 줌 ${stats.joined} · 손바닥 ${stats.palm} · 확대 ${stats.pinch} · 끊김 ${stats.cancel} | 늦음 ${stats.lag}ms | 다시 닿음 ${stats.gaps.join(', ') || '없음'}`;
+    }, 500);
+  }
 
   async function openDraft() {
     const draft = await ArtStore.loadDraft(child);
@@ -301,9 +318,10 @@
     setMode(mode);
     await attempt(openDraft, '그리던 그림을 불러오지 못했어요');
     view.setPaper(engine.width, engine.height);
-    renderLayers(); renderOutline(); renderHistory();
+    renderLayers(); renderOutline(); renderHistory(); renderTurn();
     autosave.markSaved();
     ready = true;
+    if (new URLSearchParams(root.location.search).get('check') === '1') showCheck();
     new ResizeObserver(() => { if (!view.busy) view.refit(true); }).observe($('artView'));
   }
   start();

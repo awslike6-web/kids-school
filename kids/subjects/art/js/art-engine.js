@@ -12,6 +12,32 @@
   const PAPER = { portrait: { width: 1240, height: 1754 }, landscape: { width: 1754, height: 1240 } };
   const MAX_LAYERS = 5;
 
+  // 그림이 있는 네모. 밑그림(opaque)은 흰 바탕이라 흰색이 아닌 칸을, 레이어는 투명하지 않은 칸을 센다.
+  function inkBounds(data, width, height, opaque) {
+    let x1 = width, y1 = height, x2 = -1, y2 = -1;
+    for (let y = 0, i = 0; y < height; y++) {
+      for (let x = 0; x < width; x++, i += 4) {
+        if (opaque ? Math.min(data[i], data[i + 1], data[i + 2]) > 240 : data[i + 3] === 0) continue;
+        if (x < x1) x1 = x;
+        if (x > x2) x2 = x;
+        if (y < y1) y1 = y;
+        y2 = y;
+      }
+    }
+    return x2 < 0 ? null : { x: x1, y: y1, w: x2 - x1 + 1, h: y2 - y1 + 1 };
+  }
+  function unionBox(a, b) {
+    if (!a || !b) return a || b;
+    const x = Math.min(a.x, b.x), y = Math.min(a.y, b.y);
+    return { x, y, w: Math.max(a.x + a.w, b.x + b.w) - x, h: Math.max(a.y + a.h, b.y + b.h) - y };
+  }
+  // 네모를 새 종이 가운데에 놓을 배율과 자리. 들어가면 크기를 그대로 둔다.
+  function placeBox(box, size) {
+    if (!box) return { scale: 1, dx: 0, dy: 0 };
+    const scale = Math.min(1, size.width / box.w, size.height / box.h);
+    return { scale, dx: size.width / 2 - (box.x + box.w / 2) * scale, dy: size.height / 2 - (box.y + box.h / 2) * scale };
+  }
+
   function create({ stage, makeCanvas, deps = root, historyOptions = {}, onChange = () => {} }) {
     const { ArtHistory, ArtBrush, ArtFill } = deps;
     let width = PAPER.portrait.width, height = PAPER.portrait.height, orientation = 'portrait';
@@ -273,23 +299,64 @@
     }
 
     // ---------- 밑그림 ----------
+    function outlineCanvas(source) {
+      const sw = source.naturalWidth || source.width, sh = source.naturalHeight || source.height;
+      const canvas = makeCanvas(width, height), ctx = context(canvas);
+      canvas.className = 'art-layer art-outline';
+      ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, width, height);
+      const full = Math.abs(sw / sh - width / height) < 0.01; // 종이와 같은 모양이면 꽉 채운다
+      const scale = Math.min(width / sw, height / sh) * (full ? 1 : 0.94);
+      ctx.drawImage(source, (width - sw * scale) / 2, (height - sh * scale) / 2, sw * scale, sh * scale);
+      return canvas;
+    }
     // source: 그릴 수 있는 그림(이미지·캔버스). 종이 가운데에 비율을 지켜 넣는다.
     function setOutline(source, meta = null) {
       if (outline) { release(outline.canvas); outline = null; }
       if (source) {
-        const sw = source.naturalWidth || source.width, sh = source.naturalHeight || source.height;
-        const canvas = makeCanvas(width, height), ctx = context(canvas);
-        canvas.className = 'art-layer art-outline';
-        ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, width, height);
-        const full = Math.abs(sw / sh - width / height) < 0.01; // 종이와 같은 모양이면 꽉 채운다
-        const scale = Math.min(width / sw, height / sh) * (full ? 1 : 0.94);
-        ctx.drawImage(source, (width - sw * scale) / 2, (height - sh * scale) / 2, sw * scale, sh * scale);
-        outline = { canvas, meta };
+        outline = { canvas: outlineCanvas(source), meta };
         outlineVisible = true;
       }
       arrange(); changed(null); onChange('outline');
     }
     function setOutlineVisible(visible) { outlineVisible = !!visible; arrange(); changed(null); onChange('outline'); }
+
+    // ---------- 종이 가로·세로 바꾸기 ----------
+    // 그린 것과 밑그림을 함께 가운데로 옮긴다. 새 종이보다 클 때만 줄이고, 되돌리기로 원래 종이로 돌아간다.
+    function turnPaper() {
+      if (stroke) return false;
+      const next = orientation === 'portrait' ? 'landscape' : 'portrait', size = PAPER[next];
+      const data = canvas => context(canvas).getImageData(0, 0, width, height).data;
+      let box = null;
+      for (const layer of layers) if (layer.revision > 0) box = unionBox(box, inkBounds(data(layer.canvas), width, height, false));
+      if (outline) box = unionBox(box, inkBounds(data(outline.canvas), width, height, true));
+      const { scale, dx, dy } = placeBox(box, size);
+      const redraw = (canvas, background) => {
+        const turned = makeCanvas(size.width, size.height), ctx = context(turned);
+        turned.className = canvas.className;
+        if (background) { ctx.fillStyle = background; ctx.fillRect(0, 0, size.width, size.height); }
+        ctx.drawImage(canvas, dx, dy, width * scale, height * scale);
+        return turned;
+      };
+      const from = { orientation, canvases: layers.map(layer => [layer, layer.canvas]), outline };
+      const to = {
+        orientation: next, canvases: layers.map(layer => [layer, redraw(layer.canvas)]),
+        outline: outline && { canvas: redraw(outline.canvas, '#ffffff'), meta: outline.meta }
+      };
+      const use = (state, other) => {
+        orientation = state.orientation;
+        ({ width, height } = PAPER[orientation]);
+        for (const [layer, canvas] of state.canvases) layer.canvas = canvas;
+        // 그 사이 밑그림을 바꿨으면 지금 밑그림을 이 종이에 맞춘다(밑그림은 되돌리기 대상이 아니다)
+        if (outline === other.outline) outline = state.outline;
+        else if (outline) outline = { canvas: outlineCanvas(outline.canvas), meta: outline.meta };
+        release(before); before = null;
+        arrange(); changed(null);
+        onChange('size'); onChange('layers'); onChange('outline');
+      };
+      use(to, from);
+      history.push({ bytes: (from.canvases.length + (from.outline ? 1 : 0)) * width * height * 4, undo: () => use(from, to), redo: () => use(to, from) });
+      return true;
+    }
 
     // ---------- 그리던 그림 되살리기 ----------
     // items: [{ name, visible, opacity, image }] 아래부터 차례로
@@ -311,7 +378,7 @@
 
     return {
       newPaper, addLayer, removeLayer, moveLayer, setActive, setVisible, setOpacity, selectTopVisible,
-      beginStroke, moveStroke, endStroke, cancelStroke, fillAt, pickColor, flatten, setOutline, setOutlineVisible, restore,
+      beginStroke, moveStroke, endStroke, cancelStroke, fillAt, pickColor, flatten, setOutline, setOutlineVisible, turnPaper, restore,
       undo: () => !stroke && history.undo(),
       redo: () => !stroke && history.redo(),
       get canUndo() { return history.canUndo; },
@@ -330,5 +397,5 @@
     };
   }
 
-  return { PAPER, MAX_LAYERS, create };
+  return { PAPER, MAX_LAYERS, inkBounds, placeBox, create };
 });
