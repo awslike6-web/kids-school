@@ -82,13 +82,13 @@
     emit('familymail:device', null);
   }
 
-  async function request(path, { method = 'GET', body, auth = true } = {}) {
+  async function request(path, { method = 'GET', body, auth = true, token = '' } = {}) {
     const headers = {};
     if (body !== undefined) headers['Content-Type'] = 'application/json';
     if (auth) {
-      const device = readDevice();
-      if (!device) throw new FamilyMailError(401, 'unauthorized', '이 기기를 먼저 등록해 주세요');
-      headers.Authorization = `Bearer ${device.token}`;
+      const bearer = token || (readDevice() || {}).token;
+      if (!bearer) throw new FamilyMailError(401, 'unauthorized', '이 기기를 먼저 등록해 주세요');
+      headers.Authorization = `Bearer ${bearer}`;
     }
     let response;
     try {
@@ -105,7 +105,8 @@
       const error = new FamilyMailError(response.status, (data && data.error) || 'server_error', (data && data.message) || '잠시 뒤에 다시 해 주세요');
       if (data && data.remaining !== undefined) error.remaining = data.remaining;
       if (data && data.retryAfter !== undefined) error.retryAfter = data.retryAfter;
-      if (response.status === 401 && auth) clearDevice();
+      // 아이별 등록(sendAs)이 거절된 것이면 이 기기 주인의 등록은 건드리지 않는다
+      if (response.status === 401 && auth && (!token || token === (readDevice() || {}).token)) clearDevice();
       throw error;
     }
     return data;
@@ -225,6 +226,33 @@
     const query = new URLSearchParams({ box: box === 'sent' ? 'sent' : 'inbox' });
     if (cursor) query.set('cursor', cursor);
     return request(`/messages?${query}`);
+  }
+
+  // ---------- 한 기기를 여럿이 쓸 때: 아이 이름으로 보내기만 ----------
+  // 기기 주인(받은 메시지·폰 알림)은 그대로 두고, 다른 아이의 등록을 따로 둔다 (docs/family_mail_spec.md §15)
+  const senderKey = key => `familyMailSender_${key}`;
+  function senderToken(key) {
+    const device = readDevice();
+    return device && device.member === key ? device.token : store.get('localStorage', senderKey(key)) || '';
+  }
+  const canSendAs = key => Boolean(member(key) && senderToken(key));
+
+  async function registerSender({ familyCode, member: key, label }) {
+    // previousToken을 보내지 않는다(보내면 서버가 기기 주인의 등록을 지운다)
+    const result = await request('/register', { method: 'POST', body: { familyCode, member: key, label: label || '' }, auth: false });
+    store.set('localStorage', senderKey(key), result.deviceToken);
+    return canSendAs(key);
+  }
+
+  async function sendAs(key, { to, text, clientId }) {
+    const token = senderToken(key);
+    if (!token) throw new FamilyMailError(401, 'unauthorized', '알림 연결을 먼저 해 주세요');
+    try {
+      return (await request('/send', { method: 'POST', body: { to, text, clientId }, token })).message;
+    } catch (error) {
+      if (error.status === 401) store.remove('localStorage', senderKey(key));
+      throw error;
+    }
   }
 
   const markRead = ids => request('/read', { method: 'POST', body: { ids } });
@@ -445,7 +473,7 @@
     MEMBERS, TEXT_LIMIT, FamilyMailError, draft,
     member, getDevice, register, unregister,
     pushStatus, enablePush, isInstalled,
-    send, newClientId, list, markRead, refreshUnread, onOpenMessage,
+    send, canSendAs, registerSender, sendAs, newClientId, list, markRead, refreshUnread, onOpenMessage,
     speak, formatTime, countChars, mailboxURL, watch,
     _internal: Object.freeze({ serverURL, showPopup, syncPush, BASE, SW_URL })
   });

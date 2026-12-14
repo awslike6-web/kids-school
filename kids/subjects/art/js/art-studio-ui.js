@@ -3,7 +3,7 @@
 (function (root) {
   'use strict';
   const doc = root.document, $ = id => doc.getElementById(id);
-  const { ArtEngine, ArtBrush, ArtColor, ArtStore, ArtOutline, ArtOutput, ArtCanvasView, ArtMission } = root;
+  const { ArtEngine, ArtBrush, ArtColor, ArtStore, ArtOutline, ArtOutput, ArtCanvasView, ArtMission, ArtReward, ArtStamp, ArtSubmit } = root;
 
   // 아이별 자리. 민서에게 미술 과목이 생기면 minseo.home만 미술방으로 바꾼다.
   const ROOMS = {
@@ -38,14 +38,16 @@
 
   // ---------- 알림과 확인 ----------
   let toastTimer = null;
-  function notify(text) {
+  // 빈 글이면 닫는다. 오래 걸리는 일은 keep을 길게 주고 끝나면 닫는다
+  function notify(text, keep = 2600) {
     const toast = $('artToast');
+    if (!text) { clearTimeout(toastTimer); if (toast.matches(':popover-open')) toast.hidePopover(); return; }
     toast.textContent = text;
     // 열린 창보다 위에 보이게 다시 띄운다
     if (toast.matches(':popover-open')) toast.hidePopover();
     toast.showPopover();
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => toast.hidePopover(), 2600);
+    toastTimer = setTimeout(() => toast.hidePopover(), keep);
   }
   function confirm(text, yes, no = '아니요') {
     const dialog = $('artConfirm');
@@ -323,6 +325,27 @@
     if (asked === 'today') mission.openToday(); else mission.showPicker();
   }
 
+  // ---------- 작품 내기와 부모님 도장 ----------
+  function mountSubmit() {
+    const stamps = ArtStamp.connect(child);
+    const submit = ArtSubmit.mount({
+      el: {
+        ask: $('artSubmitDialog'), preview: $('artSubmitPreview'), who: $('artSubmitWho'), title: $('artSubmitTitle'), note: $('artSubmitNote'), ok: $('artSubmitOk'),
+        done: $('artSubmitted'), doneTitle: $('artSubmittedTitle'), doneText: $('artSubmittedText'), doneMail: $('artSubmittedMail'), connect: $('artMailConnect'),
+        codeBox: $('artMailDialog'), codeText: $('artMailText'), code: $('artMailCode'), codeNote: $('artMailNote'), codeOk: $('artMailOk')
+      },
+      child, childName: room.name, prize: ArtReward.CHILDREN[child].prize, bonus: ArtStamp.BONUS, log: stamps.log, mail: root.FamilyMail, notify,
+      submitter: ArtSubmit.createSubmitter({ childName: room.name, log: stamps.log, send: payload => root.sendQuickUpload(payload), open: stamps.open }),
+      picture: () => ArtOutput.toPicture(engine, makeCanvas),
+      blank: () => engine.layers.every(layer => layer.revision === 0),
+      settle: () => view.settle(),
+      titleNow: () => mission.title || '자유 그림'
+    });
+    act('artSubmit', () => { $('artMenuDialog').close(); submit.show(); });
+    act('artMissionSubmit', () => { $('artMissionParty').close(); submit.show(); });
+    stamps.check().then(submit.tellLate);
+  }
+
   // ---------- 단축키 (한글 자판이어도 되게 자리로 본다) ----------
   const KEYS = { KeyB: 'pen', KeyM: 'marker', KeyA: 'air', KeyE: 'eraser', KeyG: 'fill', KeyI: 'pick' };
   root.addEventListener('keydown', event => {
@@ -387,6 +410,7 @@
     autosave.markSaved();
     ready = true;
     mountMission();
+    mountSubmit();
     if (new URLSearchParams(root.location.search).get('check') === '1') showCheck();
     new ResizeObserver(() => { if (!view.busy) view.refit(true); }).observe($('artView'));
   }

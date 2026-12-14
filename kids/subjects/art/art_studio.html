@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>그림 그리기 · 드로잉 스튜디오</title>
   <link rel="stylesheet" href="../../css/art_studio.css?v=0667d38d">
-  <link rel="stylesheet" href="../../css/art_studio-panels.css?v=65839f02">
+  <link rel="stylesheet" href="../../css/art_studio-panels.css?v=f79ad87f">
 </head>
 <body data-mode="simple">
   <div class="art-app" id="artApp">
@@ -101,6 +101,7 @@
   <dialog class="art-dialog" id="artMenuDialog" aria-label="메뉴">
     <h2>메뉴</h2>
     <button type="button" class="art-btn art-menu-item" id="artMissions">🎯 미션 고르기</button>
+    <button type="button" class="art-btn art-menu-item" id="artSubmit">📮 작품 내기 (부모님 도장 받기)</button>
     <button type="button" class="art-btn art-menu-item" id="artMode"></button>
     <button type="button" class="art-btn art-menu-item" id="artHand"></button>
     <button type="button" class="art-btn art-menu-item" id="artSave">💾 그림을 파일로 저장 (PNG)</button>
@@ -170,7 +171,39 @@
       <button type="button" class="art-btn" id="artMissionSave">💾 파일로 저장</button>
       <button type="button" class="art-btn" id="artMissionMore">🎯 다른 미션</button>
     </div>
-    <button type="button" class="art-btn art-main art-menu-item" data-close>그림 더 다듬기</button>
+    <button type="button" class="art-btn art-main art-menu-item" id="artMissionSubmit">📮 작품 내기 (부모님 도장 받기)</button>
+    <button type="button" class="art-btn art-menu-item" data-close>그림 더 다듬기</button>
+  </dialog>
+
+  <dialog class="art-dialog" id="artSubmitDialog" aria-label="작품 내기">
+    <h2>📮 작품 내기</h2>
+    <img class="art-preview art-submit-preview" id="artSubmitPreview" alt="낼 그림">
+    <p class="art-submit-who" id="artSubmitWho"></p>
+    <label class="art-field">제목<input type="text" id="artSubmitTitle" maxlength="30" autocomplete="off" enterkeyhint="send"></label>
+    <p class="art-caption" id="artSubmitNote" role="status"></p>
+    <div class="art-dialog-row">
+      <button type="button" class="art-btn" data-close>아니요</button>
+      <button type="button" class="art-btn art-main" id="artSubmitOk">낼래요</button>
+    </div>
+  </dialog>
+
+  <dialog class="art-dialog" id="artSubmitted" aria-label="낸 작품">
+    <h2 id="artSubmittedTitle"></h2>
+    <p id="artSubmittedText"></p>
+    <p class="art-caption" id="artSubmittedMail"></p>
+    <button type="button" class="art-btn art-menu-item" id="artMailConnect">🔔 부모님 폰 알림 연결 (부모님이)</button>
+    <button type="button" class="art-btn art-main art-menu-item" data-close>알겠어요</button>
+  </dialog>
+
+  <dialog class="art-dialog" id="artMailDialog" aria-label="부모님 폰 알림 연결">
+    <h2>🔔 부모님 폰 알림 연결</h2>
+    <p id="artMailText"></p>
+    <label class="art-field">가족 코드<input type="password" id="artMailCode" autocomplete="off"></label>
+    <p class="art-caption" id="artMailNote" role="alert"></p>
+    <div class="art-dialog-row">
+      <button type="button" class="art-btn" data-close>나중에</button>
+      <button type="button" class="art-btn art-main" id="artMailOk">연결하기</button>
+    </div>
   </dialog>
 
   <dialog class="art-dialog" id="artConfirm" aria-label="확인">
@@ -190,6 +223,9 @@
   <script src="../../core/notion-reward.js?v=77753995"></script>
   <script>window.__guardianStudyPhase = 'paused';</script>
   <script src="../../core/study-activity.js?v=8832ec91"></script>
+  <!-- 작품 내기: 사진 전송 함수만 쓰고(창 없음), 우체통은 보내기만 쓴다(자동 감시 없음) -->
+  <script src="../../core/quick-uploader.js?v=fa12e57d" data-send-only></script>
+  <script src="../../core/family-mail.js?v=0aa9c49f"></script>
   <script src="data/art-outlines.js?v=c7f5b7b0"></script>
   <script src="data/art-missions.js?v=552c9032"></script>
   <script src="js/art-history.js?v=51c06db5"></script>
@@ -199,10 +235,12 @@
   <script src="js/art-color.js?v=1ad520b2"></script>
   <script src="js/art-store.js?v=aa7d8300"></script>
   <script src="js/art-outline.js?v=1a4aed87"></script>
-  <script src="js/art-output.js?v=de5e14a3"></script>
+  <script src="js/art-output.js?v=70b46df4"></script>
   <script src="js/art-canvas-view.js?v=b0562a2c"></script>
-  <script src="js/art-reward.js?v=e4a882b8"></script>
-  <script src="js/art-mission.js?v=eb677eb9"></script>
-  <script src="js/art-studio-ui.js?v=0f7ed877"></script>
+  <script src="js/art-reward.js?v=d6402c92"></script>
+  <script src="js/art-mission.js?v=2afcecf2"></script>
+  <script src="js/art-stamp.js?v=256e2910"></script>
+  <script src="js/art-submit.js?v=c4ef1c28"></script>
+  <script src="js/art-studio-ui.js?v=b121bd70"></script>
 </body>
 </html>

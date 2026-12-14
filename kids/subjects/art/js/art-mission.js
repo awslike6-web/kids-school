@@ -76,7 +76,7 @@
    */
   function mount({ el, child, missions, storage, blank, newPaper, settle, confirm, notify, reward, phase }) {
     const group = missions[child], book = createBook({ child, storage }), doc = root.document;
-    let mission = null, tracker = null, shown = '', cheered = false, parties = 0;
+    let mission = null, tracker = null, shown = '', cheered = false, parties = 0, finished = '';
 
     const needText = need => `${need.strokes}획 · ${need.colors}색 · ${need.minutes}분`;
     function render() {
@@ -134,6 +134,7 @@
       settle();
       if (!mission || !tracker.progress.met) return;
       const { id } = mission, party = ++parties;
+      finished = mission.title;
       book.finish(id, dayOf(new Date()));
       const { n } = book.done(id);
       el.partyText.textContent = n > 1 ? `「${mission.title}」 미션을 벌써 ${n}번 완성했어요.` : `「${mission.title}」 미션을 처음 완성했어요.`;
@@ -167,8 +168,10 @@
         const { ms } = tracker.snapshot;
         if (Math.abs(ms - savedAt) >= 5000) { savedAt = ms; keep(); render(); }
       },
-      newPaper() { if (tracker) { tracker.clear(); keep(); render(); } },
-      get id() { return mission ? mission.id : null; }
+      newPaper() { finished = ''; if (tracker) { tracker.clear(); keep(); render(); } },
+      get id() { return mission ? mission.id : null; },
+      /** 이 종이에 그린 미션 이름(없으면 빈 글). 작품 내기의 처음 제목 */
+      get title() { return mission ? mission.title : finished; }
     };
   }
 

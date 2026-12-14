@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <!-- 🏅 작품 도장 — 부모님이 아이가 낸 그림을 보고 도장을 찍는다. 첫 화면 부모 메뉴(비밀번호 뒤)에서 들어온다. 명세: docs/art_studio_spec.md §12-2 -->
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>작품 도장 · 김s 공부방</title>
+  <link rel="stylesheet" href="./art-stamp-page.css?v=7cbf49d4">
+</head>
+<body>
+  <header class="as-top">
+    <h1>🏅 작품 도장</h1>
+    <a class="as-exit" id="asExit" href="../../index.html">다 했어요</a>
+  </header>
+  <main class="as-main">
+    <p class="as-status" id="asStatus" role="status">작품을 불러오는 중이에요…</p>
+    <button type="button" class="as-again" id="asAgain" hidden>다시 불러오기</button>
+    <div class="as-list" id="asList"></div>
+  </main>
+  <script src="../config.js?v=63056f4f"></script>
+  <script src="../subjects/art/js/art-reward.js?v=d6402c92"></script>
+  <script src="../subjects/art/js/art-stamp.js?v=256e2910"></script>
+  <script src="./art-stamp-page.js?v=882257cd"></script>
+</body>
+</html>

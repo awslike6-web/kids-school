@@ -64,10 +64,10 @@
 | `kids/core/timetable-boost.js` | `TimetableBoost` | 당일 시간표 과목 기준 1.2배 복습 경험치·일일 상한 부스트 계산 | `docs/timetable_diary_spec.md` |
 | `kids/core/screentime-tracker.js` | `window.ScreenTimeTracker` | 인벤토리 기반 스크린타임·일일 보상 누적 로컬 동기화 | `docs/core_catalog_archive.md` |
 | `kids/core/daily-diary-base.js` / `-forms.js` / `-submit.js` / `-sync.js` | `DailyDiary*` | 하루 마음일기 작성·폼·노션 제출·동기화 4분할 모듈 | `docs/daily_diary_split_spec.md` |
-| `kids/core/quick-uploader.js` | `openQuickUploader`, `closeQuickUploader` | 모바일 사진·작품 Worker `/api/upload-media` 퀵업로드 위젯 (`config.js` FamilyAuth 먼저 로드) | `docs/gallery_archive_spec.md` |
+| `kids/core/quick-uploader.js` | `openQuickUploader`, `closeQuickUploader`, `sendQuickUpload` | 모바일 사진·작품 Worker `/api/upload-media` 퀵업로드 위젯 (`config.js` FamilyAuth 먼저 로드). 전송만 쓰려면 `data-send-only`와 `sendQuickUpload(payload)` | `docs/gallery_archive_spec.md` |
 | `kids/subjects/math/js/math_explorer-shell.js` · `-quiz.js` · `-ladder.js` | `MathExplorer`, `MathDrill`, `MathExplorerQuiz`, `MathLadder` | 수학 단원 탐험관 공용 틀(관·3지선다·보상·퀴즈 배틀·🪜 계단). 단원 계산·그리기 부품(1-1 `NineCore`, `AddSubNineCore`, `CompareCore`·`CompareDraw`, 최근 6-1 `FracDivCore`·`FracDivDraw`, `PrismCore`·`PrismDraw`, `DecDivCore`·`DecDivDraw`, `RatioCore`·`RatioDraw`, `VGraphCore`·`VGraphDraw`, `CVolCore`·`CVolDraw`, 6-2 `FracDiv2Core`·`FracDiv2Draw`, `DecDiv2Core`·`DecDiv2Draw`, `SpaceCore`·`SpaceDraw`, `PropCore`·`PropDraw`, `CAreaCore`·`CAreaDraw`, `CylCore`·`CylDraw`)은 단원 명세 | `docs/math_spec.md` |
 | `kids/subjects/math/js/math_choice-slots.js` | `MathSlots` | 수학 탐험관 오답 보기 둘을 「정답 자리 먼저 → 자연 오답 → 메움」으로 고르는 공용 부품(`pairs`·`bySlot`·`pickPair`·`pickNum`). 단원 계산 부품보다 먼저 싣는다 | `docs/math_spec.md` §18-7 |
-| `kids/subjects/art/art.html` · `art_studio.html` · `js/art-*.js` · `data/art-outlines.js` · `data/art-missions.js` | `ArtStudio`, `ArtMission`, `ArtReward`, `ArtEngine`, `ArtFill`, `ArtHistory`, `ArtOutline`, `ArtStore` | 민수 미술방과 드로잉 스튜디오: 미션과 보상(하루 2개), 레이어·붓·페인트통·되돌리기, 사진→선 밑그림, PNG·A4 인쇄, 기기 저장(IndexedDB) | `docs/art_studio_spec.md` |
+| `kids/subjects/art/art.html` · `art_studio.html` · `js/art-*.js` · `data/art-outlines.js` · `data/art-missions.js` | `ArtStudio`, `ArtMission`, `ArtReward`, `ArtSubmit`, `ArtStamp`, `ArtEngine`, `ArtFill`, `ArtHistory`, `ArtOutline`, `ArtStore` | 민수 미술방과 드로잉 스튜디오: 미션과 보상(하루 2개), 작품 내기와 부모님 도장(도장 화면 `kids/common_space/art_stamp.html`), 레이어·붓·페인트통·되돌리기, 사진→선 밑그림, PNG·A4 인쇄, 기기 저장(IndexedDB) | `docs/art_studio_spec.md` |
 
 ## 5. 🏰 로비·5분 퀘스트·가족 공간·월드
 | 파일 경로 | 전역 / 핵심 API | 한 줄 역할 | 상세 문서 |
@@ -78,7 +78,7 @@
 | `kids/subjects/quest/parent_unit_chips.js` | `ParentUnitChips` | 부모 진도판 단원 칩·학기 버튼(노션 `학년` 칸에서 생성, 직전 학기 복습 문구) | `docs/quest_semester_tabs_spec.md` |
 | `kids/subjects/quest/quest-math-units.js` | `QuestMathUnits` | 5분 퀘스트 수학 단원 고르기: 노션 수학 탐구퀴즈(2-1~6-2) 보관·단원 목록·「학년::단원」 열쇠·여러 단원 4+1 출제 (부모 칩 `ParentUnitChips.renderMathUnitPicker`) | `docs/quest_math_units_spec.md` |
 | `kids/subjects/quest/monster_lab_controller.js` · `parent_progress_controller.js` | `MonsterLab`, `ParentProgress` | 퀘스트 대기실·몬스터 도감·부모 진도 제어 패널 | `docs/monster_moreum_spec.md` |
-| `kids/core/family-mail.js` · `kids/common_space/family-mail-page.js` | `FamilyMail` | 가족 우체통 메시지 송수신·웹 푸시 구독 클라이언트 | `docs/family_mail_spec.md` |
+| `kids/core/family-mail.js` · `kids/common_space/family-mail-page.js` | `FamilyMail` | 가족 우체통 메시지 송수신·웹 푸시 구독 클라이언트, 한 기기에서 아이 이름으로 보내기(`sendAs`) | `docs/family_mail_spec.md` |
 | `kids/core/family-quiz-store.js` · `kids/common_space/family-quiz-*.js` | `FamilyQuizStore` | 가족 출제 퀴즈(오빠가 낸 문제) 작성·풀이·노션 저장 | `docs/family_quiz_spec.md` |
 | `kids/common_space/gallery_controller.js` · `gallery-3d-*.js` · `gallery-spot-diff.js` · `gallery-mini-runner.js` | `Gallery3DHall`, `Gallery3DSeason`, `GallerySpotDiff` | 성장 아카이브 갤러리·3D 전시관(달별 방·12월 시즌 장식)·틀린그림찾기·캐릭터 런너 | `docs/gallery_archive_spec.md`, `docs/gallery_3d_hall_spec.md` |
 | `kids/common_space/my-room-*.js` · `voca_common.js` · `voca_modal.js` | `MyRoom`, `VocaCommon` | 마이룸 꾸미기·인형놀이·전 과목 통합 용어사전 | `docs/my_room_split_spec.md` |

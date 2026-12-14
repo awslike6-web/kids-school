@@ -19,37 +19,43 @@
 
   const LEFT_MS = 60000; // 이만큼 지나도 끝이 안 적힌 지급은 화면을 나간 것으로 본다
 
+  const parseOf = (storage, key) => { try { return JSON.parse(storage.getItem(key)) || {}; } catch { return {}; } };
+  const isParent = storage => { try { return PARENTS.includes(storage.getItem('currentUserName')); } catch { return false; } };
+
+  /** 보상 한 번 넣기: (번호, 개수) → 'paid' | 'queued'(끊겨서 대기열에 있음) | 'failed'. 같은 번호가 대기열에 있으면 또 넣지 않는다. */
+  function createGiver({ child, storage, grant, now = Date.now }) {
+    const who = CHILDREN[child], queued = entryId => Boolean(parseOf(storage, QUEUE_KEY)[entryId]);
+    return async (entryId, amount) => {
+      if (queued(entryId)) return 'queued';
+      try {
+        if (await grant(amount, true, null, { id: entryId, childName: who.childName, currentTheme: who.currentTheme, subject: '미술', createdAt: now() })) return 'paid';
+      } catch { /* 아래에서 못 넣은 것으로 본다 */ }
+      return queued(entryId) ? 'queued' : 'failed';
+    };
+  }
+
   /**
    * grant: MinminRewardGrant.grant · today(): 'YYYY-MM-DD' · now(): 밀리초
    * 장부 art_reward_{아이} = { day, ids: { 미션id: 시작한 시각(넣는 중) | 'done' } } — 이 기기의 오늘 것만 본다.
    */
   function create({ child, storage, today, grant, now = Date.now }) {
-    const KEY = `art_reward_${child}`, who = CHILDREN[child];
-    const parse = key => { try { return JSON.parse(storage.getItem(key)) || {}; } catch { return {}; } };
+    const KEY = `art_reward_${child}`, who = CHILDREN[child], parse = key => parseOf(storage, key);
+    const give = createGiver({ child, storage, grant, now });
     const idsOf = day => { const book = parse(KEY); return book.day === day && book.ids ? book.ids : {}; };
     const save = (day, ids) => { try { storage.setItem(KEY, JSON.stringify({ day, ids })); return true; } catch { return false; } };
-    const queued = entryId => Boolean(parse(QUEUE_KEY)[entryId]);
-    const isParent = () => { try { return PARENTS.includes(storage.getItem('currentUserName')); } catch { return false; } };
 
     async function pay(day, id) {
-      const entryId = `art-${child}-${day}-${id}`;
-      let paid = false;
-      if (!queued(entryId)) {
-        try {
-          paid = await grant(AMOUNT, true, null, { id: entryId, childName: who.childName, currentTheme: who.currentTheme, subject: '미술', createdAt: now() });
-        } catch { /* 아래에서 못 넣은 것으로 본다 */ }
-      }
-      const waiting = !paid && queued(entryId);
+      const result = await give(`art-${child}-${day}-${id}`, AMOUNT);
       const ids = idsOf(day);
-      if (paid || waiting) ids[id] = 'done'; else delete ids[id]; // 못 넣었으면 다시 받을 수 있다
+      if (result !== 'failed') ids[id] = 'done'; else delete ids[id]; // 못 넣었으면 다시 받을 수 있다
       if (parse(KEY).day === day) save(day, ids); // 자정을 넘겨 끝난 지급이 새날 장부를 건드리지 않게
-      if (paid) return `${who.prize} ${AMOUNT}개를 받았어요! (오늘 ${Object.keys(ids).length}/${PER_DAY})`;
-      return waiting ? '인터넷이 연결되면 보상이 들어가요.' : '지금은 보상을 넣지 못했어요.';
+      if (result === 'paid') return `${who.prize} ${AMOUNT}개를 받았어요! (오늘 ${Object.keys(ids).length}/${PER_DAY})`;
+      return result === 'queued' ? '인터넷이 연결되면 보상이 들어가요.' : '지금은 보상을 넣지 못했어요.';
     }
     return {
       /** 완성 창에 적을 글을 돌려준다. 기다리기 전에 장부부터 적어 잇달아 완성해도 한도를 넘지 않는다. */
       async give(id) {
-        if (isParent()) return '부모님 계정이라 보상은 넣지 않았어요.';
+        if (isParent(storage)) return '부모님 계정이라 보상은 넣지 않았어요.';
         const day = today(), ids = idsOf(day);
         if (ids[id]) return '이 미션의 보상은 오늘 이미 받았어요.';
         if (Object.keys(ids).length >= PER_DAY) return '오늘 미션 보상을 다 받았어요. 내일 또 받을 수 있어요.';
@@ -59,7 +65,7 @@
       },
       /** 넣는 중에 화면을 나가 끝을 보지 못한 보상을 한 번만 다시 넣는다. 먼저 done으로 적어 두 번 되풀이하지 않는다. */
       async resume() {
-        if (isParent()) return;
+        if (isParent(storage)) return;
         const day = today();
         for (const [id, state] of Object.entries(idsOf(day))) {
           if (state === 'done' || now() - state < LEFT_MS) continue; // 다른 탭이 지금 넣는 중일 수 있다
@@ -69,5 +75,5 @@
     };
   }
 
-  return { AMOUNT, PER_DAY, create };
+  return { AMOUNT, PER_DAY, LEFT_MS, CHILDREN, isParent, createGiver, create };
 });

@@ -253,6 +253,25 @@
     }
   }
 
+  // 사진 한 장을 보내고 Worker 응답을 돌려준다. 실패하면 화면에 그대로 보여 줄 말(friendly)을 담아 던진다.
+  // 미술 스튜디오의 「작품 내기」도 이 함수로 보낸다 (docs/art_studio_spec.md §12-2)
+  async function sendQuickUpload(payload) {
+    if (!window.FamilyAuth?.getKey()) {
+      await askFamilyKey('사진을 올리려면 가족 인증 키가 필요해요. 이 기기에서 한 번만 입력하면 됩니다.');
+    }
+    let resp = await postUpload(payload);
+    if (resp.status === 401) {
+      await askFamilyKey('가족 인증 키가 맞지 않아요. 다시 입력해 주세요.');
+      resp = await postUpload(payload);
+    }
+    if (resp.status === 401) throw uploadError('가족 인증 키가 맞지 않아요. 키를 확인하고 다시 시도해 주세요.');
+    if (!resp.ok) throw uploadError(`서버가 사진을 받지 못했어요 (${resp.status}). 잠시 뒤 다시 시도해 주세요.`);
+    const data = await resp.json();
+    window.FamilyAuth?.flushPendingQueues?.();
+    return data;
+  }
+  window.sendQuickUpload = sendQuickUpload;
+
   async function submitUpload() {
     if (isSubmitting || !compressedDataUrl) return;
 
@@ -273,19 +292,7 @@
     };
 
     try {
-      if (!window.FamilyAuth?.getKey()) {
-        await askFamilyKey('사진을 올리려면 가족 인증 키가 필요해요. 이 기기에서 한 번만 입력하면 됩니다.');
-      }
-      let resp = await postUpload(payload);
-      if (resp.status === 401) {
-        await askFamilyKey('가족 인증 키가 맞지 않아요. 다시 입력해 주세요.');
-        resp = await postUpload(payload);
-      }
-      if (resp.status === 401) throw uploadError('가족 인증 키가 맞지 않아요. 키를 확인하고 다시 시도해 주세요.');
-      if (!resp.ok) throw uploadError(`서버가 사진을 받지 못했어요 (${resp.status}). 잠시 뒤 다시 시도해 주세요.`);
-
-      const resData = await resp.json();
-      window.FamilyAuth?.flushPendingQueues?.();
+      const resData = await sendQuickUpload(payload);
 
       saveLocalQuickRecord({
         id: resData.id,
@@ -370,7 +377,8 @@
     if (overlay) overlay.classList.remove('active');
   };
 
-  // DOM 로드 시 모달 준비
+  // DOM 로드 시 모달 준비. 전송 함수만 쓰는 화면은 태그에 data-send-only를 붙인다(창을 만들지 않음)
+  if (document.currentScript?.hasAttribute('data-send-only')) return;
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', injectModalDom);
   } else {

@@ -50,5 +50,17 @@
     root.print();
   }
 
-  return { fileName, toPortrait, download, print };
+  // 작품 내기용: 흰 바탕에 합친 그림을 긴 변 1600px JPEG로
+  const SEND_SIDE = 1600;
+  function toPicture(engine, makeCanvas) {
+    const full = engine.flatten(), ratio = Math.min(1, SEND_SIDE / Math.max(full.width, full.height));
+    const small = makeCanvas(Math.round(full.width * ratio), Math.round(full.height * ratio)), ctx = small.getContext('2d');
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(full, 0, 0, small.width, small.height);
+    const url = small.toDataURL('image/jpeg', 0.86);
+    full.width = 0; small.width = 0;
+    return url;
+  }
+
+  return { fileName, toPortrait, toPicture, download, print };
 });
