@@ -1,0 +1,874 @@
+{
+ "results": [
+  {
+   "id": "sample-1",
+   "created_time": "2026-12-01T00:00:00.000Z",
+   "properties": {
+    "제목": {
+     "type": "title",
+     "title": [
+      {
+       "plain_text": "예시 · 신나는 댄스 따라 하기"
+      }
+     ]
+    },
+    "대상": {
+     "type": "multi_select",
+     "multi_select": [
+      {
+       "name": "민서"
+      }
+     ]
+    },
+    "카테고리": {
+     "type": "select",
+     "select": {
+      "name": "댄스"
+     }
+    },
+    "영상URL": {
+     "type": "url",
+     "url": "https://www.youtube.com/watch?v=nigzeqE0NvY"
+    },
+    "채널명": {
+     "type": "rich_text",
+     "rich_text": [
+      {
+       "plain_text": "예시 채널"
+      }
+     ]
+    },
+    "한줄소개": {
+     "type": "rich_text",
+     "rich_text": [
+      {
+       "plain_text": "거울처럼 따라 춰 봐요"
+      }
+     ]
+    },
+    "노출": {
+     "type": "checkbox",
+     "checkbox": true
+    },
+    "등록일": {
+     "type": "date",
+     "date": {
+      "start": "2026-12-10"
+     }
+    },
+    "연계링크": {
+     "type": "rich_text",
+     "rich_text": []
+    }
+   }
+  },
+  {
+   "id": "sample-2",
+   "created_time": "2026-12-01T00:00:00.000Z",
+   "properties": {
+    "제목": {
+     "type": "title",
+     "title": [
+      {
+       "plain_text": "예시 · 말랑 슬라임 만들기"
+      }
+     ]
+    },
+    "대상": {
+     "type": "multi_select",
+     "multi_select": [
+      {
+       "name": "민서"
+      }
+     ]
+    },
+    "카테고리": {
+     "type": "select",
+     "select": {
+      "name": "만들기"
+     }
+    },
+    "영상URL": {
+     "type": "url",
+     "url": "https://youtu.be/aSOBt24wxRk"
+    },
+    "채널명": {
+     "type": "rich_text",
+     "rich_text": [
+      {
+       "plain_text": "예시 채널"
+      }
+     ]
+    },
+    "한줄소개": {
+     "type": "rich_text",
+     "rich_text": [
+      {
+       "plain_text": "쭉쭉 늘어나는 슬라임"
+      }
+     ]
+    },
+    "노출": {
+     "type": "checkbox",
+     "checkbox": true
+    },
+    "등록일": {
+     "type": "date",
+     "date": {
+      "start": "2026-12-12"
+     }
+    },
+    "연계링크": {
+     "type": "rich_text",
+     "rich_text": []
+    }
+   }
+  },
+  {
+   "id": "sample-3",
+   "created_time": "2026-12-01T00:00:00.000Z",
+   "properties": {
+    "제목": {
+     "type": "title",
+     "title": [
+      {
+       "plain_text": "예시 · 문어 구조 작전"
+      }
+     ]
+    },
+    "대상": {
+     "type": "multi_select",
+     "multi_select": [
+      {
+       "name": "민서"
+      }
+     ]
+    },
+    "카테고리": {
+     "type": "select",
+     "select": {
+      "name": "자연"
+     }
+    },
+    "영상URL": {
+     "type": "url",
+     "url": "https://www.youtube.com/shorts/ROjo_rnyAl8"
+    },
+    "채널명": {
+     "type": "rich_text",
+     "rich_text": [
+      {
+       "plain_text": "예시 채널"
+      }
+     ]
+    },
+    "한줄소개": {
+     "type": "rich_text",
+     "rich_text": [
+      {
+       "plain_text": "문어를 도와줘요"
+      }
+     ]
+    },
+    "노출": {
+     "type": "checkbox",
+     "checkbox": true
+    },
+    "등록일": {
+     "type": "date",
+     "date": {
+      "start": "2026-12-11"
+     }
+    },
+    "연계링크": {
+     "type": "rich_text",
+     "rich_text": [
+      {
+       "plain_text": "kids/subjects/haru/haru.html?user=minseo"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "sample-4",
+   "created_time": "2026-12-01T00:00:00.000Z",
+   "properties": {
+    "제목": {
+     "type": "title",
+     "title": [
+      {
+       "plain_text": "예시 · 재생이 막힌 영상"
+      }
+     ]
+    },
+    "대상": {
+     "type": "multi_select",
+     "multi_select": [
+      {
+       "name": "민서"
+      }
+     ]
+    },
+    "카테고리": {
+     "type": "select",
+     "select": {
+      "name": "자연"
+     }
+    },
+    "영상URL": {
+     "type": "url",
+     "url": "https://www.youtube.com/watch?v=AAAAAAAAAAA"
+    },
+    "채널명": {
+     "type": "rich_text",
+     "rich_text": [
+      {
+       "plain_text": "예시 채널"
+      }
+     ]
+    },
+    "한줄소개": {
+     "type": "rich_text",
+     "rich_text": [
+      {
+       "plain_text": "자동으로 건너뛰는지 보는 카드"
+      }
+     ]
+    },
+    "노출": {
+     "type": "checkbox",
+     "checkbox": true
+    },
+    "등록일": {
+     "type": "date",
+     "date": {
+      "start": "2026-12-13"
+     }
+    },
+    "연계링크": {
+     "type": "rich_text",
+     "rich_text": []
+    }
+   }
+  },
+  {
+   "id": "sample-5",
+   "created_time": "2026-12-01T00:00:00.000Z",
+   "properties": {
+    "제목": {
+     "type": "title",
+     "title": [
+      {
+       "plain_text": "예시 · 마음을 말해 봐요"
+      }
+     ]
+    },
+    "대상": {
+     "type": "multi_select",
+     "multi_select": [
+      {
+       "name": "민서"
+      }
+     ]
+    },
+    "카테고리": {
+     "type": "select",
+     "select": {
+      "name": "생활"
+     }
+    },
+    "영상URL": {
+     "type": "url",
+     "url": "https://www.youtube.com/watch?v=cvh-D_ScKgs"
+    },
+    "채널명": {
+     "type": "rich_text",
+     "rich_text": [
+      {
+       "plain_text": "예시 채널"
+      }
+     ]
+    },
+    "한줄소개": {
+     "type": "rich_text",
+     "rich_text": [
+      {
+       "plain_text": "속상할 때는 이렇게"
+      }
+     ]
+    },
+    "노출": {
+     "type": "checkbox",
+     "checkbox": true
+    },
+    "등록일": {
+     "type": "date",
+     "date": {
+      "start": "2026-12-09"
+     }
+    },
+    "연계링크": {
+     "type": "rich_text",
+     "rich_text": []
+    }
+   }
+  },
+  {
+   "id": "sample-6",
+   "created_time": "2026-12-01T00:00:00.000Z",
+   "properties": {
+    "제목": {
+     "type": "title",
+     "title": [
+      {
+       "plain_text": "예시 · 둘이 같이 보는 영상"
+      }
+     ]
+    },
+    "대상": {
+     "type": "multi_select",
+     "multi_select": [
+      {
+       "name": "민서"
+      },
+      {
+       "name": "민수"
+      }
+     ]
+    },
+    "카테고리": {
+     "type": "select",
+     "select": {
+      "name": "과학"
+     }
+    },
+    "영상URL": {
+     "type": "url",
+     "url": "https://www.youtube.com/watch?v=Mw7KrW3sIow"
+    },
+    "채널명": {
+     "type": "rich_text",
+     "rich_text": [
+      {
+       "plain_text": "예시 채널"
+      }
+     ]
+    },
+    "한줄소개": {
+     "type": "rich_text",
+     "rich_text": [
+      {
+       "plain_text": "전기를 아껴요"
+      }
+     ]
+    },
+    "노출": {
+     "type": "checkbox",
+     "checkbox": true
+    },
+    "등록일": {
+     "type": "date",
+     "date": {
+      "start": "2026-12-08"
+     }
+    },
+    "연계링크": {
+     "type": "rich_text",
+     "rich_text": []
+    }
+   }
+  },
+  {
+   "id": "sample-7",
+   "created_time": "2026-12-01T00:00:00.000Z",
+   "properties": {
+    "제목": {
+     "type": "title",
+     "title": [
+      {
+       "plain_text": "예시 · 공기의 대류"
+      }
+     ]
+    },
+    "대상": {
+     "type": "multi_select",
+     "multi_select": [
+      {
+       "name": "민수"
+      }
+     ]
+    },
+    "카테고리": {
+     "type": "select",
+     "select": {
+      "name": "과학"
+     }
+    },
+    "영상URL": {
+     "type": "url",
+     "url": "https://www.youtube.com/watch?v=KbBeiqJVAKM"
+    },
+    "채널명": {
+     "type": "rich_text",
+     "rich_text": [
+      {
+       "plain_text": "예시 채널"
+      }
+     ]
+    },
+    "한줄소개": {
+     "type": "rich_text",
+     "rich_text": [
+      {
+       "plain_text": "따뜻한 공기는 어디로 갈까"
+      }
+     ]
+    },
+    "노출": {
+     "type": "checkbox",
+     "checkbox": true
+    },
+    "등록일": {
+     "type": "date",
+     "date": {
+      "start": "2026-12-12"
+     }
+    },
+    "연계링크": {
+     "type": "rich_text",
+     "rich_text": []
+    }
+   }
+  },
+  {
+   "id": "sample-8",
+   "created_time": "2026-12-01T00:00:00.000Z",
+   "properties": {
+    "제목": {
+     "type": "title",
+     "title": [
+      {
+       "plain_text": "예시 · 습도계의 원리"
+      }
+     ]
+    },
+    "대상": {
+     "type": "multi_select",
+     "multi_select": [
+      {
+       "name": "민수"
+      }
+     ]
+    },
+    "카테고리": {
+     "type": "select",
+     "select": {
+      "name": "과학"
+     }
+    },
+    "영상URL": {
+     "type": "url",
+     "url": "https://www.youtube.com/watch?v=mNnO_y6xWZ4"
+    },
+    "채널명": {
+     "type": "rich_text",
+     "rich_text": [
+      {
+       "plain_text": "예시 채널"
+      }
+     ]
+    },
+    "한줄소개": {
+     "type": "rich_text",
+     "rich_text": [
+      {
+       "plain_text": "젖은 수건으로 습도 재기"
+      }
+     ]
+    },
+    "노출": {
+     "type": "checkbox",
+     "checkbox": true
+    },
+    "등록일": {
+     "type": "date",
+     "date": {
+      "start": "2026-12-11"
+     }
+    },
+    "연계링크": {
+     "type": "rich_text",
+     "rich_text": []
+    }
+   }
+  },
+  {
+   "id": "sample-9",
+   "created_time": "2026-12-01T00:00:00.000Z",
+   "properties": {
+    "제목": {
+     "type": "title",
+     "title": [
+      {
+       "plain_text": "예시 · 단열재의 비밀"
+      }
+     ]
+    },
+    "대상": {
+     "type": "multi_select",
+     "multi_select": [
+      {
+       "name": "민수"
+      }
+     ]
+    },
+    "카테고리": {
+     "type": "select",
+     "select": {
+      "name": "과학"
+     }
+    },
+    "영상URL": {
+     "type": "url",
+     "url": "https://www.youtube.com/watch?v=_fRlOk-jNCE"
+    },
+    "채널명": {
+     "type": "rich_text",
+     "rich_text": [
+      {
+       "plain_text": "예시 채널"
+      }
+     ]
+    },
+    "한줄소개": {
+     "type": "rich_text",
+     "rich_text": [
+      {
+       "plain_text": "오래된 영상이라 목록에서 밀려남"
+      }
+     ]
+    },
+    "노출": {
+     "type": "checkbox",
+     "checkbox": true
+    },
+    "등록일": {
+     "type": "date",
+     "date": {
+      "start": "2026-11-01"
+     }
+    },
+    "연계링크": {
+     "type": "rich_text",
+     "rich_text": []
+    }
+   }
+  },
+  {
+   "id": "sample-10",
+   "created_time": "2026-12-01T00:00:00.000Z",
+   "properties": {
+    "제목": {
+     "type": "title",
+     "title": [
+      {
+       "plain_text": "예시 · 유물로 보는 역사"
+      }
+     ]
+    },
+    "대상": {
+     "type": "multi_select",
+     "multi_select": [
+      {
+       "name": "민수"
+      }
+     ]
+    },
+    "카테고리": {
+     "type": "select",
+     "select": {
+      "name": "사회"
+     }
+    },
+    "영상URL": {
+     "type": "url",
+     "url": "https://www.youtube.com/watch?v=I-S_3s_FUKE"
+    },
+    "채널명": {
+     "type": "rich_text",
+     "rich_text": [
+      {
+       "plain_text": "예시 채널"
+      }
+     ]
+    },
+    "한줄소개": {
+     "type": "rich_text",
+     "rich_text": [
+      {
+       "plain_text": "박물관 한 바퀴"
+      }
+     ]
+    },
+    "노출": {
+     "type": "checkbox",
+     "checkbox": true
+    },
+    "등록일": {
+     "type": "date",
+     "date": {
+      "start": "2026-12-10"
+     }
+    },
+    "연계링크": {
+     "type": "rich_text",
+     "rich_text": [
+      {
+       "plain_text": "kids/subjects/society/society.html"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "sample-11",
+   "created_time": "2026-12-01T00:00:00.000Z",
+   "properties": {
+    "제목": {
+     "type": "title",
+     "title": [
+      {
+       "plain_text": "예시 · 분수가 쉬워지는 그림"
+      }
+     ]
+    },
+    "대상": {
+     "type": "multi_select",
+     "multi_select": [
+      {
+       "name": "민수"
+      }
+     ]
+    },
+    "카테고리": {
+     "type": "select",
+     "select": {
+      "name": "수학"
+     }
+    },
+    "영상URL": {
+     "type": "url",
+     "url": "https://www.youtube.com/watch?v=CIxhlYjgJZI"
+    },
+    "채널명": {
+     "type": "rich_text",
+     "rich_text": [
+      {
+       "plain_text": "예시 채널"
+      }
+     ]
+    },
+    "한줄소개": {
+     "type": "rich_text",
+     "rich_text": [
+      {
+       "plain_text": "그림으로 보는 약분"
+      }
+     ]
+    },
+    "노출": {
+     "type": "checkbox",
+     "checkbox": true
+    },
+    "등록일": {
+     "type": "date",
+     "date": {
+      "start": "2026-12-09"
+     }
+    },
+    "연계링크": {
+     "type": "rich_text",
+     "rich_text": []
+    }
+   }
+  },
+  {
+   "id": "sample-12",
+   "created_time": "2026-12-01T00:00:00.000Z",
+   "properties": {
+    "제목": {
+     "type": "title",
+     "title": [
+      {
+       "plain_text": "예시 · 영어로 듣는 상식"
+      }
+     ]
+    },
+    "대상": {
+     "type": "multi_select",
+     "multi_select": [
+      {
+       "name": "민수"
+      }
+     ]
+    },
+    "카테고리": {
+     "type": "select",
+     "select": {
+      "name": "영어"
+     }
+    },
+    "영상URL": {
+     "type": "url",
+     "url": "https://www.youtube.com/watch?v=04PnZ7YXbM0"
+    },
+    "채널명": {
+     "type": "rich_text",
+     "rich_text": [
+      {
+       "plain_text": "예시 채널"
+      }
+     ]
+    },
+    "한줄소개": {
+     "type": "rich_text",
+     "rich_text": [
+      {
+       "plain_text": "짧은 영어 뉴스"
+      }
+     ]
+    },
+    "노출": {
+     "type": "checkbox",
+     "checkbox": true
+    },
+    "등록일": {
+     "type": "date",
+     "date": {
+      "start": "2026-12-07"
+     }
+    },
+    "연계링크": {
+     "type": "rich_text",
+     "rich_text": []
+    }
+   }
+  },
+  {
+   "id": "sample-13",
+   "created_time": "2026-12-01T00:00:00.000Z",
+   "properties": {
+    "제목": {
+     "type": "title",
+     "title": [
+      {
+       "plain_text": "예시 · 아직 공개 안 함"
+      }
+     ]
+    },
+    "대상": {
+     "type": "multi_select",
+     "multi_select": [
+      {
+       "name": "민서"
+      },
+      {
+       "name": "민수"
+      }
+     ]
+    },
+    "카테고리": {
+     "type": "select",
+     "select": {
+      "name": "자연"
+     }
+    },
+    "영상URL": {
+     "type": "url",
+     "url": "https://www.youtube.com/watch?v=vhzXePTRvfY"
+    },
+    "채널명": {
+     "type": "rich_text",
+     "rich_text": [
+      {
+       "plain_text": "예시 채널"
+      }
+     ]
+    },
+    "한줄소개": {
+     "type": "rich_text",
+     "rich_text": []
+    },
+    "노출": {
+     "type": "checkbox",
+     "checkbox": false
+    },
+    "등록일": {
+     "type": "date",
+     "date": {
+      "start": "2026-12-14"
+     }
+    },
+    "연계링크": {
+     "type": "rich_text",
+     "rich_text": []
+    }
+   }
+  },
+  {
+   "id": "sample-14",
+   "created_time": "2026-12-01T00:00:00.000Z",
+   "properties": {
+    "제목": {
+     "type": "title",
+     "title": [
+      {
+       "plain_text": "예시 · 주소가 틀린 행"
+      }
+     ]
+    },
+    "대상": {
+     "type": "multi_select",
+     "multi_select": [
+      {
+       "name": "민서"
+      }
+     ]
+    },
+    "카테고리": {
+     "type": "select",
+     "select": {
+      "name": "댄스"
+     }
+    },
+    "영상URL": {
+     "type": "url",
+     "url": "https://example.com/video"
+    },
+    "채널명": {
+     "type": "rich_text",
+     "rich_text": []
+    },
+    "한줄소개": {
+     "type": "rich_text",
+     "rich_text": []
+    },
+    "노출": {
+     "type": "checkbox",
+     "checkbox": true
+    },
+    "등록일": {
+     "type": "date",
+     "date": {
+      "start": "2026-12-14"
+     }
+    },
+    "연계링크": {
+     "type": "rich_text",
+     "rich_text": []
+    }
+   }
+  }
+ ]
+}

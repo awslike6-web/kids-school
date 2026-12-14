@@ -63,12 +63,14 @@ const PLAYGROUND_ITEMS = {
     { icon: '🧸', title: '촉감 공방', desc: '딸깍 키캡, 비트패드, 신스, 물레 도자기! 손맛 좋은 장난감 13가지', href: 'kids/playground/tactile/index.html', badge: 'NEW' },
     { icon: '⚔️', title: '브롤 DPS & 밸런스 연구소', desc: '5학년 수학 연계! 브롤러 스탯 분석 & 1:1 시뮬레이션', href: 'kids/playground/minsu/brawl_dps.html', badge: '인기' },
     { icon: '🎁', title: '스타 드롭 & 트로피 보관소', desc: '톡톡 탭해서 전설 스타 드롭 개봉 및 보상 획득!', href: 'kids/playground/minsu/starr_drop.html', badge: '보상' },
+    { icon: '🎬', title: '미니 극장', desc: '과학 실험, 역사, 수학 원리! 골라 둔 지식 영상 몇 편', href: 'kids/playground/theater/index.html', badge: 'NEW' },
     { icon: '🌱', title: '30초 데일리 루틴 & 저금통', desc: '착한 습관 저금통 + 건강 운동 도장 + 마음 날씨 체크인', href: 'kids/subjects/haru/haru.html?user=minsu', badge: '매일' },
     { icon: '🎲', title: '가족 보드게임 · 야추 다이스', desc: '내 캐릭터와 주사위 다섯 개! 한 기기로 돌아가며, 또는 각자 기기로 함께 놀아요', href: 'kids/playground/family/yacht.html', badge: '가족' },
     { icon: '⚫', title: '가족 보드게임 · 오목', desc: '내 캐릭터로 다섯 돌을 이어요. 한 기기로, 또는 각자 기기로', href: 'kids/playground/family/omok.html', badge: '가족' },
     { icon: '🎯', title: '가족 보드게임 · 윷놀이', desc: '내 캐릭터 말로 윷판을 한 바퀴! 한 기기로 돌아가며 2~4명이 함께해요', href: 'kids/playground/family/yut.html', badge: '가족' }
   ],
   minseo: [
+    { icon: '🎬', title: '미니 극장', desc: '댄스, 슬라임, 동물 친구들! 아빠가 골라 준 재미있는 영상', href: 'kids/playground/theater/index.html', badge: 'NEW' },
     { icon: '🌍', title: '내 친구 월드', desc: '내가 그린 친구들이 뛰어노는 광장에 놀러 가요!', href: 'kids/playground/world/hub.html', badge: 'NEW' },
     { icon: '🧸', title: '촉감 공방', desc: '바풍, 슬라임, 키캡 빙고, 칼림바! 말랑하고 딸깍하는 장난감', href: 'kids/playground/tactile/index.html', badge: 'NEW' },
     { icon: '🎨', title: '매직 컬러링 스튜디오', desc: '사진을 넣으면 밑그림으로 변신! 웹 색칠 & A4 도안 출력', href: 'kids/playground/minseo/coloring.html', badge: '미술' },
