@@ -131,6 +131,7 @@ window.SYSTEM_MAP_GENERATED = {
       {"name": "math_6-2_fracdiv_spec.md", "path": "kids-school-main/docs/math_6-2_fracdiv_spec.md", "domain": ["math"], "docs": ["math_6-2_fracdiv_spec.md", "math_spec.md"]},
       {"name": "math_6-2_prop_spec.md", "path": "kids-school-main/docs/math_6-2_prop_spec.md", "domain": ["math"], "docs": ["math_6-2_carea_spec.md", "math_6-2_prop_spec.md", "math_spec.md"]},
       {"name": "math_6-2_space_spec.md", "path": "kids-school-main/docs/math_6-2_space_spec.md", "domain": ["math"], "docs": ["math_6-2_space_spec.md", "math_spec.md"]},
+      {"name": "mini_theater_spec.md", "path": "kids-school-main/docs/mini_theater_spec.md", "domain": [], "docs": ["CORE_CATALOG.md", "notion_schemas_school.md"]},
       {"name": "monster_moreum_spec.md", "path": "kids-school-main/docs/monster_moreum_spec.md", "domain": ["quest"], "docs": ["monster_rotek_spec.md", "CORE_CATALOG.md", "core_catalog_archive.md"]},
       {"name": "monster_rotek_spec.md", "path": "kids-school-main/docs/monster_rotek_spec.md", "domain": ["quest"], "docs": ["core_catalog_archive.md"]},
       {"name": "notice_web_intake_spec.md", "path": "kids-school-main/docs/notice_web_intake_spec.md", "domain": ["timetable"], "docs": ["notice_web_intake_spec.md", "timetable_diary_spec.md"]},
@@ -217,7 +218,7 @@ window.SYSTEM_MAP_GENERATED = {
       {"name": "timetable-boost.js", "path": "kids-school-main/kids/core/timetable-boost.js", "domain": ["timetable"], "docs": ["english_spec.md", "homeschool_spec.md", "korean_spec.md"]},
       {"name": "today-path.js", "path": "kids-school-main/kids/core/today-path.js", "domain": [], "docs": ["today_path_spec.md", "CORE_CATALOG.md", "core_catalog_archive.md"]},
       {"name": "unit_chip_bar.js", "path": "kids-school-main/kids/core/unit_chip_bar.js", "domain": [], "docs": ["society_spec.md", "CORE_CATALOG.md", "core_catalog_archive.md"]},
-      {"name": "video-unit.js", "path": "kids-school-main/kids/core/video-unit.js", "domain": [], "docs": ["learning_settings_chunk_spec.md", "other_subjects_spec.md", "science_spec.md"]},
+      {"name": "video-unit.js", "path": "kids-school-main/kids/core/video-unit.js", "domain": [], "docs": ["learning_settings_chunk_spec.md", "mini_theater_spec.md", "other_subjects_spec.md"]},
       {"name": "admin_image_changer-core.js", "path": "kids-school-main/kids/js/admin_image_changer-core.js", "domain": [], "docs": ["core_catalog_archive.md"]},
       {"name": "admin_image_changer-main.js", "path": "kids-school-main/kids/js/admin_image_changer-main.js", "domain": [], "docs": ["core_catalog_archive.md"]},
       {"name": "english_classcard.js", "path": "kids-school-main/kids/js/english_classcard.js", "domain": ["english"], "docs": ["core_catalog_archive.md"]},
@@ -274,6 +275,9 @@ window.SYSTEM_MAP_GENERATED = {
       {"name": "yut-engine.js", "path": "kids-school-main/kids/playground/family/yut-engine.js", "domain": ["family"], "docs": ["family_yut_engine_spec.md", "family_yut_ui_spec.md", "core_catalog_archive.md"]},
       {"name": "yut-ui.js", "path": "kids-school-main/kids/playground/family/yut-ui.js", "domain": ["family"], "docs": ["family_room_spec.md", "family_yut_ui_spec.md", "core_catalog_archive.md"]},
       {"name": "tactile-hub.js", "path": "kids-school-main/kids/playground/tactile/tactile-hub.js", "domain": [], "docs": ["tactile_toys_spec.md", "core_catalog_archive.md"]},
+      {"name": "theater-core.js", "path": "kids-school-main/kids/playground/theater/theater-core.js", "domain": [], "docs": ["mini_theater_spec.md", "CORE_CATALOG.md"]},
+      {"name": "theater-player.js", "path": "kids-school-main/kids/playground/theater/theater-player.js", "domain": [], "docs": ["mini_theater_spec.md", "CORE_CATALOG.md"]},
+      {"name": "theater-ui.js", "path": "kids-school-main/kids/playground/theater/theater-ui.js", "domain": [], "docs": ["mini_theater_spec.md", "CORE_CATALOG.md"]},
       {"name": "arena-boss.js", "path": "kids-school-main/kids/playground/world/arena-boss.js", "domain": [], "docs": ["world_module_spec.md", "core_catalog_archive.md"]},
       {"name": "arena-fighter.js", "path": "kids-school-main/kids/playground/world/arena-fighter.js", "domain": [], "docs": ["world_module_spec.md", "core_catalog_archive.md"]},
       {"name": "arena-render.js", "path": "kids-school-main/kids/playground/world/arena-render.js", "domain": [], "docs": ["world_module_spec.md", "core_catalog_archive.md"]},
@@ -515,7 +519,8 @@ window.SYSTEM_MAP_GENERATED = {
     "db": [
       {"name": "CLASSCARD_DB", "path": "notion:CLASSCARD_DB", "domain": [], "docs": []},
       {"name": "FAMILY_MESSAGE_DB", "path": "notion:FAMILY_MESSAGE_DB", "domain": ["family"], "docs": []},
-      {"name": "FAMILY_QUIZ_DB", "path": "notion:FAMILY_QUIZ_DB", "domain": ["family"], "docs": []}
+      {"name": "FAMILY_QUIZ_DB", "path": "notion:FAMILY_QUIZ_DB", "domain": ["family"], "docs": []},
+      {"name": "THEATER_DB", "path": "notion:THEATER_DB", "domain": [], "docs": []}
     ]
   },
   "hidden": {"source": 38, "skill": 8, "module": 0, "pipe": 0, "db": 8}
