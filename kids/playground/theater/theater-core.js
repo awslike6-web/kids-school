@@ -4,8 +4,8 @@
 (function (root) {
   'use strict';
 
-  var PER_CATEGORY = 3;
-  var TOTAL = 10;
+  var PER_CATEGORY = 5;
+  var TOTAL = 20;
   var CACHE_KEY = 'MINMIN_THEATER_V1';
   var BLOCKED_KEY = 'MINMIN_THEATER_BLOCKED';
   var ADULTS = ['아빠', '엄마', '어른', 'admin'];
@@ -106,7 +106,7 @@
     return 0;
   }
 
-  // 아이에게 보일 목록: 대상·카테고리로 거르고, 최신순으로 카테고리당 3개·전체 10개만 남긴다.
+  // 아이에게 보일 목록: 대상·카테고리로 거르고, 최신순으로 카테고리당 5개·전체 20개만 남긴다.
   // 못 트는 영상(blocked)은 개수를 세기 전에 빼서 그 자리를 다음 영상이 채운다.
   function pick(items, childKey, blocked) {
     var child = CHILDREN[childKey];

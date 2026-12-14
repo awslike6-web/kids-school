@@ -63,15 +63,17 @@ test('아이별 격리: 자기 대상만, 민수에게는 댄스·만들기가 �
   assert.equal(Core.pick(mixed, 'someone').length, 0);
 });
 
-test('쌓이지 않는 목록: 최신순으로 카테고리당 3개, 전체 10개, 같은 영상은 한 번', () => {
+test('쌓이지 않는 목록: 최신순으로 카테고리당 5개, 전체 20개, 같은 영상은 한 번', () => {
   const many = [];
-  for (const cat of ['댄스', '만들기', '자연', '생활']) {
+  const cats = ['댄스', '만들기', '자연', '생활', '과학', '사회']; // 6종 × 5개 = 30개라 전체 제한까지 걸린다
+  for (const cat of cats) {
     for (let d = 1; d <= 9; d++) many.push(item(`${cat}${d}`, cat, `2026-12-0${d}`));
   }
   many.push(item('댄스9', '댄스', '2026-12-08'));
   const list = plain(Core.pick(many, 'minseo'));
-  assert.equal(list.length, Core.TOTAL);
-  for (const cat of ['댄스', '만들기', '자연', '생활']) assert.ok(list.filter((i) => i.category === cat).length <= 3);
+  assert.equal(list.length, 20);
+  for (const cat of cats) assert.ok(list.filter((i) => i.category === cat).length <= 5);
+  assert.deepEqual(plain(Core.pick(many.filter((i) => i.category === '댄스'), 'minseo')).map((i) => i.id), ['댄스9', '댄스8', '댄스7', '댄스6', '댄스5']);
   assert.equal(new Set(list.map((i) => i.id)).size, list.length);
   assert.deepEqual(list.map((i) => i.date), list.map((i) => i.date).toSorted().reverse());
   // 같은 날이면 나중에 만든 행이 먼저
@@ -80,9 +82,9 @@ test('쌓이지 않는 목록: 최신순으로 카테고리당 3개, 전체 10�
 });
 
 test('못 트는 영상은 빠지고 그 자리를 다음 영상이 채운다', () => {
-  const four = [4, 3, 2, 1].map((d) => item(`v${d}`, '자연', `2026-12-0${d}`));
-  assert.deepEqual(plain(Core.pick(four, 'minseo')).map((i) => i.id), ['v4', 'v3', 'v2']);
-  assert.deepEqual(plain(Core.pick(four, 'minseo', ['v4'])).map((i) => i.id), ['v3', 'v2', 'v1']);
+  const six = [6, 5, 4, 3, 2, 1].map((d) => item(`v${d}`, '자연', `2026-12-0${d}`));
+  assert.deepEqual(plain(Core.pick(six, 'minseo')).map((i) => i.id), ['v6', 'v5', 'v4', 'v3', 'v2']);
+  assert.deepEqual(plain(Core.pick(six, 'minseo', ['v6'])).map((i) => i.id), ['v5', 'v4', 'v3', 'v2', 'v1']);
   const session = memory();
   Core.addBlocked(session, 'v4');
   Core.addBlocked(session, 'v4');
