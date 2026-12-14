@@ -154,6 +154,15 @@ function create(ctx) {
       }
     }
 
+    // 미술: 한도가 미션 수(하루 2개)라 신호등 대신 이 기기에서 오늘 받은 수를 적는다 (장부는 art-reward.js)
+    const artSub = document.getElementById('minsu-sub-art');
+    if (artSub) {
+      let book = null;
+      try { book = JSON.parse(localStorage.getItem('art_reward_minsu')); } catch (_) { /* 깨졌으면 0으로 본다 */ }
+      const count = book && book.day === getTodayKstString() ? Object.keys(book.ids || {}).length : 0;
+      artSub.textContent = count >= 2 ? '💤 오늘 보상 완료' : `🎯 미션 보상 ${count}/2`;
+    }
+
     // 민수 5대 차원 포털 상태 (시간표 다중 과목 버프 + 일일 한도 신호등)
     const portalSubjects = ['english', 'korean', 'math', 'society', 'science'];
     portalSubjects.forEach(subjKey => {

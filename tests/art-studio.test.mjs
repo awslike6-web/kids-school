@@ -11,6 +11,8 @@ const load = name => require(path.join(root, 'kids/subjects/art/js', `${name}.js
 const ArtFill = load('art-fill'), ArtHistory = load('art-history'), ArtBrush = load('art-brush');
 const ArtEngine = load('art-engine'), ArtColor = load('art-color'), ArtOutline = load('art-outline');
 const ArtOutput = load('art-output'), ArtStore = load('art-store'), ArtCanvasView = load('art-canvas-view');
+const ArtMission = load('art-mission');
+const ArtReward = load('art-reward');
 
 // '#'은 검은 선, '.'은 흰 바탕
 function sheet(rows) {
@@ -409,12 +411,162 @@ test('파일 이름은 기기 날짜로 짓는다', () => {
     assert.equal(ArtOutput.fileName('민수', new Date(2026, 11, 14, 0, 5)), '미술_민수_20261214_0005.png');
 });
 
+// ---------- 미션 ----------
+const loadMissions = () => { const box = {}; new Function('window', read('kids/subjects/art/data/art-missions.js'))(box); return box.ART_MISSIONS; };
+
+test('미션: 획·색·시간이 모두 차야 완성이고, 지운 획과 지우개는 세지 않는다', () => {
+    let at = 0;
+    const tracker = ArtMission.createTracker({ need: { strokes: 3, colors: 2, minutes: 1 }, now: () => at });
+    tracker.push('#ff0000'); tracker.push('#ff0000'); tracker.push(null); tracker.push('#0000ff');
+    assert.deepEqual(tracker.progress, { strokes: 3, colors: 2, minutes: 0, met: false });
+    for (let i = 0; i <= 6; i++) { tracker.tick(); at += 10000; }
+    assert.equal(tracker.progress.met, true);
+    tracker.undo();
+    assert.deepEqual(tracker.progress, { strokes: 2, colors: 1, minutes: 1, met: false });
+    tracker.undo(); // 지우개를 되돌려도 획 수는 그대로
+    assert.equal(tracker.progress.strokes, 2);
+    tracker.redo(); tracker.redo();
+    assert.equal(tracker.progress.met, true);
+    tracker.undo(); tracker.push('#ff0000'); tracker.redo(); // 새로 그으면 다시 할 것이 없다
+    assert.equal(tracker.progress.colors, 1);
+});
+
+test('미션: 오래 쉰 시간은 빼고, 다시 열면 이어지며, 새 종이는 그린 시간만 남긴다', () => {
+    let at = 0;
+    const need = { strokes: 1, colors: 1, minutes: 1 }, now = () => at;
+    const tracker = ArtMission.createTracker({ need, now });
+    tracker.tick(); at = 10000; tracker.tick(); at = 10 * 60000; tracker.tick();
+    tracker.push('#111111');
+    assert.deepEqual(tracker.snapshot, { strokes: 1, colors: ['#111111'], ms: 10000 });
+    const again = ArtMission.createTracker({ need, saved: JSON.parse(JSON.stringify(tracker.snapshot)), now });
+    again.push('#111111'); again.push('#222222');
+    assert.deepEqual(again.snapshot, { strokes: 3, colors: ['#111111', '#222222'], ms: 10000 });
+    again.clear();
+    assert.deepEqual(again.snapshot, { strokes: 0, colors: [], ms: 10000 });
+    assert.deepEqual(ArtMission.createTracker({ need, saved: { strokes: 'x', colors: 5, ms: -1 }, now }).snapshot, { strokes: 0, colors: [], ms: 0 });
+});
+
+test('미션: 엔진의 되돌리기와 짝이 맞는다(획 표시, 레이어 추가는 세지 않음)', () => {
+    const seen = [], history = ArtHistory.create({ onChange: (how, step) => seen.push([how, !!(step && step.pixels)]) });
+    const step = pixels => ({ bytes: 1, pixels, undo() {}, redo() {} });
+    history.push(step(true)); history.push(step(false)); history.undo(); history.undo(); history.redo(); history.clear();
+    assert.deepEqual(seen, [['push', true], ['push', false], ['undo', false], ['undo', true], ['redo', true], ['clear', false]]);
+});
+
+test('미션: 목록의 id가 겹치지 않고 오늘의 미션은 하루마다 하나씩 돈다. 완성 기록은 쌓인다', () => {
+    for (const [child, group] of Object.entries(loadMissions())) {
+        assert.equal(new Set(group.list.map(item => item.id)).size, group.list.length, child);
+        for (const item of group.list) {
+            const need = ArtMission.needOf(group, item);
+            assert.ok(item.icon && item.title && item.hint && need.strokes > 0 && need.colors > 0 && need.minutes > 0, item.id);
+        }
+        const days = group.list.map((_, i) => ArtMission.todayOf(group.list, new Date(2026, 11, 14 + i, 23, 59)).id);
+        assert.equal(new Set(days).size, group.list.length);
+    }
+    const kept = new Map(), storage = { getItem: key => kept.has(key) ? kept.get(key) : null, setItem: (key, value) => kept.set(key, value), removeItem: key => kept.delete(key) };
+    const book = ArtMission.createBook({ child: 'minsu', storage });
+    book.finish('hero', '2026-12-14'); book.finish('hero', '2026-12-15');
+    assert.deepEqual(book.done('hero'), { n: 2, last: '2026-12-15' });
+    kept.set('art_mission_now_minsu', '{깨짐');
+    assert.equal(book.current, null);
+    assert.equal(ArtMission.dayOf(new Date(2026, 0, 5, 0, 30)), '2026-01-05');
+});
+
+// ---------- 보상과 공부 시간 ----------
+function rewardBox({ child = 'minsu', grant } = {}) {
+    const kept = new Map(), calls = [], box = { day: '2026-12-14', at: 1000, kept, calls };
+    box.storage = { getItem: key => kept.has(key) ? kept.get(key) : null, setItem: (key, value) => kept.set(key, value) };
+    box.make = () => ArtReward.create({ child, storage: box.storage, today: () => box.day, now: () => box.at, grant: async (...args) => { calls.push(args); return grant ? grant(args, box) : true; } });
+    box.ids = () => JSON.parse(kept.get(`art_reward_${child}`)).ids;
+    return box;
+}
+test('보상: 완성마다 5개, 같은 미션은 하루 한 번, 하루 두 미션까지. 다음 날 다시 받는다', async () => {
+    const box = rewardBox(), reward = box.make();
+    assert.match(await reward.give('hero'), /다이아몬드 5개를 받았어요! \(오늘 1\/2\)/);
+    assert.match(await reward.give('hero'), /오늘 이미 받았어요/);
+    assert.match(await reward.give('room'), /2\/2/);
+    assert.match(await reward.give('maze'), /다 받았어요/);
+    assert.equal(box.calls.length, 2);
+    const [amount, silent, type, context] = box.calls[0];
+    assert.deepEqual([amount, silent, type], [5, true, null]);
+    assert.deepEqual([context.childName, context.currentTheme, context.subject], ['민수', '마인크래프트', '미술']);
+    box.day = '2026-12-15';
+    assert.match(await reward.give('hero'), /1\/2/);
+});
+test('보상: 앞 지급이 끝나기 전에 잇달아 완성해도 두 개까지만 지급한다. 민서는 젤리', async () => {
+    const box = rewardBox({ child: 'minseo' }), reward = box.make();
+    const texts = await Promise.all(['a', 'b', 'c', 'a'].map(id => reward.give(id)));
+    assert.equal(box.calls.length, 2);
+    assert.match(texts[0], /하리보 젤리/);
+    assert.equal(box.calls[0][3].childName, '민서');
+});
+test('보상: 끊기면 대기열에 맡기고, 못 넣으면 장부에서 빼 다시 받을 수 있다. 부모 계정은 건너뛴다', async () => {
+    const offline = rewardBox({ grant: (args, box) => { box.kept.set('MINMIN_REWARD_QUEUE_V1', JSON.stringify({ [args[3].id]: {} })); return false; } });
+    assert.match(await offline.make().give('hero'), /인터넷이 연결되면/);
+    assert.deepEqual(offline.ids(), { hero: 'done' });
+    const broken = rewardBox({ grant: () => { throw new Error('지급 부품 없음'); } });
+    assert.match(await broken.make().give('hero'), /넣지 못했어요/);
+    assert.deepEqual(broken.ids(), {});
+    const parent = rewardBox(); parent.kept.set('currentUserName', '엄마');
+    assert.match(await parent.make().give('hero'), /부모님 계정/);
+    assert.equal(parent.calls.length, 0);
+    const full = rewardBox(); full.storage.setItem = () => { throw new Error('저장 공간 없음'); };
+    assert.match(await full.make().give('hero'), /넣지 못했어요/);
+    assert.equal(full.calls.length, 0);
+});
+test('보상: 넣는 중에 나가면 1분 뒤 한 번만 같은 번호로 다시 넣고, 대기열에 있으면 겹쳐 넣지 않는다', async () => {
+    const box = rewardBox({ grant: (args, { calls }) => calls.length === 1 ? new Promise(() => {}) : true });
+    box.make().give('hero');
+    assert.deepEqual(box.ids(), { hero: 1000 });
+    await box.make().resume(); // 방금 시작한 것은 다른 탭이 넣는 중일 수 있다
+    assert.equal(box.calls.length, 1);
+    box.at += 60000;
+    box.kept.set('currentUserName', '아빠');
+    await box.make().resume(); // 부모 계정에서 열어도 아이 보상이 사라지지 않는다
+    assert.deepEqual(box.ids(), { hero: 1000 });
+    box.kept.delete('currentUserName');
+    await Promise.all([box.make().resume(), box.make().resume()]);
+    assert.equal(box.calls.length, 2);
+    assert.equal(box.calls[1][3].id, box.calls[0][3].id);
+    assert.deepEqual(box.ids(), { hero: 'done' });
+    box.kept.set('art_reward_minsu', JSON.stringify({ day: box.day, ids: { room: 1000 } }));
+    box.kept.set('MINMIN_REWARD_QUEUE_V1', JSON.stringify({ [`art-minsu-${box.day}-room`]: {} }));
+    await box.make().resume();
+    assert.equal(box.calls.length, 2);
+    assert.deepEqual(box.ids(), { room: 'done' });
+});
+test('보상: 자정을 넘겨 끝난 지급은 새날 한도를 쓰지 않는다', async () => {
+    let finish;
+    const box = rewardBox({ grant: (args, { calls }) => calls.length === 1 ? new Promise(resolve => { finish = resolve; }) : true }), reward = box.make();
+    const late = reward.give('hero');
+    await null;
+    box.day = '2026-12-15';
+    await reward.give('room');
+    finish(true);
+    await late;
+    assert.deepEqual(box.ids(), { room: 'done' });
+});
+test('공부 시간: 스튜디오는 미션 중일 때만, 주소의 아이로 센다. 미술방 첫 화면은 세지 않는다', () => {
+    const { pageContext } = require('../kids/core/study-activity.js');
+    const at = (pathname, search, phase, saved = {}) => pageContext({
+        localStorage: { getItem: key => saved[key] ?? null }, __guardianStudyPhase: phase,
+        document: { getElementById: () => null }, location: { pathname, search }
+    });
+    const studio = '/kids-school/kids/subjects/art/art_studio.html';
+    assert.equal(at(studio, '?user=minsu', 'paused'), null);
+    assert.deepEqual(at(studio, '?user=minsu', 'study', { currentUser: 'daughter' }), { child: '민수', subject: '미술', kind: 'study' });
+    assert.equal(at(studio, '?user=minseo', 'study').child, '민서');
+    assert.equal(at('/kids/subjects/art/art.html', '?user=minsu'), null);
+});
+
 // ---------- 입구와 파일 ----------
 test('화면: 부품을 쓰는 순서대로 싣고 모든 파일이 있으며 800줄을 넘지 않는다', () => {
     const page = 'kids/subjects/art/art_studio.html', html = read(page);
     const scripts = [...html.matchAll(/<script src="([^"?]+)/g)].map(match => match[1]);
-    assert.deepEqual(scripts, ['data/art-outlines.js', ...['history', 'brush', 'fill', 'engine', 'color', 'store', 'outline', 'output', 'canvas-view', 'studio-ui'].map(name => `js/art-${name}.js`)]);
-    const files = [...scripts, '../../css/art_studio.css', '../../css/art_studio-panels.css'].map(file => path.posix.join('kids/subjects/art', file));
+    const core = ['config', 'core/reward-grant', 'core/notion-reward', 'core/study-activity'].map(name => `../../${name}.js`);
+    assert.deepEqual(scripts, [...core, 'data/art-outlines.js', 'data/art-missions.js', ...['history', 'brush', 'fill', 'engine', 'color', 'store', 'outline', 'output', 'canvas-view', 'reward', 'mission', 'studio-ui'].map(name => `js/art-${name}.js`)]);
+    assert.ok(html.indexOf("__guardianStudyPhase = 'paused'") < html.indexOf('core/study-activity.js')); // 자유 그리기는 공부 시간이 아니다
+    const files = [...scripts.filter(file => !core.includes(file)), '../../css/art_studio.css', '../../css/art_studio-panels.css'].map(file => path.posix.join('kids/subjects/art', file));
     for (const file of [...files, page]) {
         assert.ok(fs.existsSync(path.join(root, file)), file);
         assert.ok(lineCount(read(file)) < 800, file);
@@ -429,10 +581,16 @@ test('밑그림 목록의 그림 파일이 모두 있고 id가 겹치지 않는�
     for (const item of sandbox.ART_OUTLINES) assert.ok(fs.existsSync(path.join(root, 'kids/subjects/art', item.file)), item.file);
 });
 
-test('입구: 민서는 하루방 자연·예술, 민수는 놀이터 카드. 민서 로비에는 미술을 늘리지 않는다', () => {
+test('입구: 민서는 하루방 자연·예술, 민수는 로비 미술방. 민서 로비에는 미술을 늘리지 않는다', () => {
     const haru = read('kids/subjects/haru/haru.html'), tab = haru.slice(haru.indexOf('id="tab_art"'));
     assert.ok(tab.includes('href="../art/art_studio.html?user=minseo"'));
-    const lobby = read('kids/js/lobby_config.js');
-    assert.equal(lobby.split('kids/subjects/art/art_studio.html').length - 1, 1);
-    assert.ok(lobby.includes("href: 'kids/subjects/art/art_studio.html?user=minsu'"));
+    const { SUBJECT_META, USER_CONFIGS } = new Function('window', `${read('kids/js/lobby_config.js')}\nreturn { SUBJECT_META, USER_CONFIGS };`)({});
+    assert.equal(SUBJECT_META.art.href, 'kids/subjects/art/art.html');
+    for (const child of Object.values(USER_CONFIGS)) assert.ok(!child.subjects.includes('art')); // 오늘의 길 후보가 아니다
+    const lobby = read('lobby.html');
+    assert.equal(lobby.split("handleSubjectNodeClick('art')").length - 1, 1);
+    assert.ok(lobby.includes('id="minsu-node-art"'));
+    const room = read('kids/subjects/art/art.html');
+    assert.ok(room.includes("window.location.replace('../haru/haru.html?user=minseo')"));
+    assert.ok(room.includes('art_studio.html?user=minsu&mission=today'));
 });

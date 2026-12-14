@@ -3,11 +3,11 @@
 (function (root) {
   'use strict';
   const doc = root.document, $ = id => doc.getElementById(id);
-  const { ArtEngine, ArtBrush, ArtColor, ArtStore, ArtOutline, ArtOutput, ArtCanvasView } = root;
+  const { ArtEngine, ArtBrush, ArtColor, ArtStore, ArtOutline, ArtOutput, ArtCanvasView, ArtMission } = root;
 
   // 아이별 자리. 민서에게 미술 과목이 생기면 minseo.home만 미술방으로 바꾼다.
   const ROOMS = {
-    minsu: { name: '민수', mode: 'pro', home: '../../../lobby.html?user=minsu' },
+    minsu: { name: '민수', mode: 'pro', home: 'art.html?user=minsu' },
     minseo: { name: '민서', mode: 'simple', home: '../haru/haru.html?user=minseo' }
   };
   // 도구마다 굵기를 따로 기억한다. 가운데 값이 처음 굵기다(펜 12 = 실측 기본값).
@@ -22,6 +22,10 @@
     return /^(minseo|daughter)$/.test(asked || kept) ? 'minseo' : 'minsu';
   }
   const child = childOf(), room = ROOMS[child];
+  { // 공부 시간 측정(study-activity.js)이 주소로 아이를 정하므로, 주소에 없으면 적어 둔다
+    const url = new URL(root.location.href);
+    if (url.searchParams.get('user') !== child) { url.searchParams.set('user', child); root.history.replaceState(null, '', url); }
+  }
   const makeCanvas = (width, height) => Object.assign(doc.createElement('canvas'), { width, height });
 
   const MODE_KEY = `art_mode_${child}`;
@@ -29,7 +33,8 @@
   try { if (/^(simple|pro)$/.test(root.localStorage.getItem(MODE_KEY))) mode = root.localStorage.getItem(MODE_KEY); } catch { /* 기본 모드 */ }
   let tool = 'pen', smoothing = ArtBrush.DEFAULT_SMOOTHING, symmetry = 'none', drawer = null;
   const sizes = Object.fromEntries(Object.entries(SIZES).map(([name, list]) => [name, list[1]]));
-  let engine = null, view = null, autosave = null, ready = false;
+  let engine = null, view = null, autosave = null, mission = null, ready = false;
+  let working = null; // 지금 긋는 색. 지우개면 null(미션이 그린 양으로 세지 않는다)
 
   // ---------- 알림과 확인 ----------
   let toastTimer = null;
@@ -42,10 +47,11 @@
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => toast.hidePopover(), 2600);
   }
-  function confirm(text, yes) {
+  function confirm(text, yes, no = '아니요') {
     const dialog = $('artConfirm');
     $('artConfirmText').textContent = text;
     $('artConfirmYes').textContent = yes;
+    $('artConfirmNo').textContent = no;
     return new Promise(resolve => {
       let answer = false;
       $('artConfirmYes').onclick = () => { answer = true; dialog.close(); };
@@ -168,6 +174,8 @@
   const on = {
     start(point) {
       if (!ready) return false;
+      if (mission) mission.tick();
+      working = point.eraser || tool === 'eraser' ? null : color.hex;
       if (drawer) setDrawer(null); // 좁은 화면의 서랍이 종이를 가리지 않게
       if (tool === 'fill' || tool === 'pick') return true; // 손을 뗄 때 한다. 확대하려던 손가락에 칠해지지 않게
       const name = point.eraser ? 'eraser' : tool;
@@ -176,8 +184,9 @@
       else if (name !== 'eraser') color.use();
       return begun;
     },
-    move(point) { engine.moveStroke(point); },
+    move(point) { if (mission) mission.tick(); engine.moveStroke(point); },
     end(point) {
+      if (mission) mission.tick();
       if (engine.drawing) {
         if (point.rested) engine.cancelStroke(); else engine.endStroke(); // 얹었다 뗀 손의 점은 지운다(채우기는 오래 눌러도 된다)
         return;
@@ -199,9 +208,9 @@
 
   engine = ArtEngine.create({
     stage: $('artStage'), makeCanvas,
-    onChange(kind) {
+    onChange(kind, how, step) {
       if (!engine) return; // 만드는 중
-      if (kind === 'history') renderHistory();
+      if (kind === 'history') { renderHistory(); if (mission) mission.history(how, step && step.pixels ? working : null); }
       if (kind === 'layers') renderLayers();
       if (kind === 'outline') renderOutline();
       if (kind === 'size') { view.setPaper(engine.width, engine.height); renderTurn(); }
@@ -226,7 +235,7 @@
   act('artPrint', () => attempt(() => ArtOutput.print(engine, $('artPrintHolder'), makeCanvas), '인쇄 창을 열지 못했어요. ☰ 메뉴에서 파일로 저장해 보세요'));
   act('artSave', () => {
     $('artMenuDialog').close();
-    attempt(async () => { await ArtOutput.download(engine, room.name); notify('그림을 파일로 저장했어요'); }, '그림을 저장하지 못했어요. 다시 해 주세요');
+    savePicture();
   });
   act('artMenu', () => $('artMenuDialog').showModal());
   act('artMode', () => { $('artMenuDialog').close(); setMode(mode === 'simple' ? 'pro' : 'simple'); });
@@ -238,10 +247,14 @@
   });
   act('artTurn', () => { $('artMenuDialog').close(); view.settle(); if (engine.turnPaper()) notify('종이 방향을 바꿨어요. ↩️로 되돌릴 수 있어요'); });
   act('artNew', () => { $('artMenuDialog').close(); $('artNewDialog').showModal(); });
-  $('artNewDialog').querySelectorAll('[data-paper]').forEach(node => node.addEventListener('click', () => {
-    engine.newPaper({ paper: node.dataset.paper });
+  function newPaper(paper) {
+    engine.newPaper({ paper });
     view.setPaper(engine.width, engine.height);
     renderOutline(); renderTurn();
+    if (mission) mission.newPaper();
+  }
+  $('artNewDialog').querySelectorAll('[data-paper]').forEach(node => node.addEventListener('click', () => {
+    newPaper(node.dataset.paper);
     $('artNewDialog').close();
   }));
   doc.querySelectorAll('[data-close]').forEach(node => node.addEventListener('click', () => node.closest('dialog').close()));
@@ -277,6 +290,38 @@
     flatten: () => engine.flatten()
   });
   act('artOutlines', () => library.show());
+
+  // ---------- 미션 ----------
+  const savePicture = () => attempt(async () => { await ArtOutput.download(engine, room.name); notify('그림을 파일로 저장했어요'); }, '그림을 저장하지 못했어요. 다시 해 주세요');
+  function mountMission() {
+    const reward = ArtReward.create({
+      child, storage: root.localStorage, today: () => ArtMission.dayOf(new Date()),
+      grant: (...args) => root.MinminRewardGrant.grant(...args)
+    });
+    mission = ArtMission.mount({
+      el: {
+        bar: $('artMission'), name: $('artMissionName'), count: $('artMissionCount'), finish: $('artMissionFinish'),
+        picker: $('artMissionPicker'), grid: $('artMissionGrid'),
+        hint: $('artMissionHint'), hintTitle: $('artMissionHintTitle'), hintText: $('artMissionHintText'), hintNeed: $('artMissionHintNeed'), quit: $('artMissionQuit'),
+        party: $('artMissionParty'), partyText: $('artMissionPartyText'), partyReward: $('artMissionPartyReward'), more: $('artMissionMore')
+      },
+      child, missions: root.ART_MISSIONS, storage: root.localStorage, confirm, notify,
+      blank: () => !engine.outline && engine.layers.every(layer => layer.revision === 0),
+      newPaper: () => newPaper(engine.orientation),
+      settle: () => view.settle(),
+      reward: id => reward.give(id),
+      phase: name => { if (root.StudyActivity) root.StudyActivity.setPhase(name); } // 미션을 그리는 동안만 공부 시간
+    });
+    reward.resume();
+    act('artMissions', () => { $('artMenuDialog').close(); mission.showPicker(); });
+    act('artMissionSave', savePicture);
+    // 미술방에서 온 길: mission=today는 오늘의 미션, mission=pick은 고르기. 새로고침에는 다시 열지 않는다
+    const url = new URL(root.location.href), asked = url.searchParams.get('mission');
+    if (!asked) return;
+    url.searchParams.delete('mission');
+    root.history.replaceState(null, '', url);
+    if (asked === 'today') mission.openToday(); else mission.showPicker();
+  }
 
   // ---------- 단축키 (한글 자판이어도 되게 자리로 본다) ----------
   const KEYS = { KeyB: 'pen', KeyM: 'marker', KeyA: 'air', KeyE: 'eraser', KeyG: 'fill', KeyI: 'pick' };
@@ -341,6 +386,7 @@
     renderLayers(); renderOutline(); renderHistory(); renderTurn();
     autosave.markSaved();
     ready = true;
+    mountMission();
     if (new URLSearchParams(root.location.search).get('check') === '1') showCheck();
     new ResizeObserver(() => { if (!view.busy) view.refit(true); }).observe($('artView'));
   }

@@ -23,20 +23,20 @@
       while (past.length > 1 && bytesOf(past) + bytesOf(future) > maxBytes) past.shift();
     }
     return {
-      push(step) { past.push(step); future = []; trim(); onChange(); },
+      push(step) { past.push(step); future = []; trim(); onChange('push', step); },
       undo() {
         const step = past.pop();
         if (!step) return false;
-        step.undo(); future.push(step); onChange();
+        step.undo(); future.push(step); onChange('undo', step);
         return true;
       },
       redo() {
         const step = future.pop();
         if (!step) return false;
-        step.redo(); past.push(step); trim(); onChange();
+        step.redo(); past.push(step); trim(); onChange('redo', step);
         return true;
       },
-      clear() { past = []; future = []; onChange(); },
+      clear() { past = []; future = []; onChange('clear', null); },
       get canUndo() { return past.length > 0; },
       get canRedo() { return future.length > 0; },
       get size() { return past.length; },

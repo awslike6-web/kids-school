@@ -11,7 +11,7 @@ function getKstTodayYMD(date = new Date()) {
     const source=document.currentScript?.src || Array.from(document.scripts).find(s => (s.src || '').includes('storybook_engine.js'))?.src;
     if (!source) return;
     const script=document.createElement('script');
-    script.src=new URL('../core/study-activity.js?v=a8e72a92',source).href; script.async=false;
+    script.src=new URL('../core/study-activity.js?v=8832ec91',source).href; script.async=false;
     document.head.appendChild(script);
 })();
 // 🛤️ 오늘의 길 완료 장부도 한 번만 싣는다 (동화 완독 신호, docs/today_path_spec.md §5-2)
@@ -531,7 +531,7 @@ function getKstTodayYMD(date = new Date()) {
       await loadScriptOnce('../config.js?v=63056f4f', '/config.js');
     }
     if (typeof window.calculateLevelInfo !== 'function') {
-      await loadScriptOnce('../core/notion-reward.js?v=7b5fafe5', 'notion-reward.js');
+      await loadScriptOnce('../core/notion-reward.js?v=77753995', 'notion-reward.js');
     }
     if (!window.MinminRewardGrant) {
       await loadScriptOnce('../core/reward-grant.js?v=2d33a7a7', 'reward-grant.js');

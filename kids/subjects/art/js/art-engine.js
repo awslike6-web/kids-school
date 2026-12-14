@@ -47,7 +47,7 @@
     let before = null;           // 획을 긋기 전 레이어 사본(취소·되돌리기용)
     let live = null;             // 마커 획을 잠깐 담는 캔버스
     let stroke = null;
-    const history = ArtHistory.create({ ...historyOptions, onChange: () => onChange('history') });
+    const history = ArtHistory.create({ ...historyOptions, onChange: (how, step) => onChange('history', how, step) });
 
     const context = canvas => canvas.getContext('2d');
     const find = id => layers.find(layer => layer.id === id) || null;
@@ -175,6 +175,7 @@
     function pushPixels(layer, tiles, packed) {
       const box = ArtHistory.boundsOf(tiles);
       const step = {
+        pixels: true, // 획·채우기. 미션이 그린 양으로 센다
         bytes: ArtHistory.packedBytes(packed),
         undo: swap, redo: swap
       };

@@ -453,7 +453,8 @@
     // 1. 노션 인벤토리 DB 연동 호출
     if (typeof window.grantRewardAndShowUI === 'function') {
       try {
-        await window.grantRewardAndShowUI(2, false, 'art');
+        window.currentSubject = '미술'; // 과목이 없으면 지급 코드가 사회 경험치로 넣는다
+        await window.grantRewardAndShowUI(2, false);
       } catch (err) {
         console.warn('노션 보상 통신 우회:', err);
       }

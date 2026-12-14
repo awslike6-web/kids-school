@@ -562,6 +562,15 @@
             </div>
           </div>
 
+          <!-- 6. PORTAL 06: ART (카드 없이 바로 들어간다. 아래 글은 오늘 받은 미션 보상 수) -->
+          <div id="minsu-node-art" class="absolute bottom-2 left-1/2 -translate-x-1/2 z-20 group">
+            <button class="relative flex flex-col items-center focus:outline-none" onclick="handleSubjectNodeClick('art')" type="button">
+              <div id="minsu-orb-art" class="relative w-11 h-11 rounded-full bg-surface-container-high/90 border border-primary-container/70 flex items-center justify-center text-lg shadow-[0_0_14px_rgba(0,245,212,0.3)] group-hover:scale-110 transition-transform"><span>🎨</span></div>
+              <div id="minsu-badge-art" class="mt-1 flex items-center space-x-1 px-2 py-0.5 rounded-full bg-surface-container-lowest/80 border border-primary-container/40 backdrop-blur-md"><span class="text-[10px] font-mono font-bold text-primary">ART (미술)</span></div>
+              <span id="minsu-sub-art" class="mt-0.5 text-[9px] font-mono text-secondary bg-secondary/10 px-1.5 py-0.5 rounded border border-secondary/30">🎯 미션 보상 0/2</span>
+            </button>
+          </div>
+
           <!-- 5. PORTAL 05: SCIENCE -->
           <div id="minsu-node-science" class="absolute bottom-6 right-10 float-node-delayed z-20 group">
             <button class="relative flex flex-col items-center focus:outline-none" onclick="togglePortalCard('card-sci')" type="button">
@@ -762,9 +771,9 @@
   <script src="./kids/core/today-path.js?v=f2ad0eec"></script>
   <script src="./kids/js/lobby_today_path.js?v=58ceef05"></script>
   <script src="./kids/js/lobby_guardian_bank.js?v=1b6120eb"></script>
-  <script src="./kids/js/lobby_config.js?v=cb316676"></script>
-  <script src="./kids/js/lobby_subject_hud.js?v=65dc42a7"></script>
-  <script src="./kids/js/lobby_controller.js?v=020a12c8"></script>
+  <script src="./kids/js/lobby_config.js?v=12b74abb"></script>
+  <script src="./kids/js/lobby_subject_hud.js?v=b7323dde"></script>
+  <script src="./kids/js/lobby_controller.js?v=638b71c3"></script>
   <script src="./kids/core/quick-uploader.js?v=f4c6052c"></script>
   <script src="./kids/core/family-mail.js?v=7b6bb216" data-watch="popup"></script>
 </body>

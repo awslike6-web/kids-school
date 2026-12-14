@@ -4,7 +4,7 @@
 (function() {
     const source=document.currentScript?.src || Array.from(document.scripts).find(s => (s.src || '').includes('notion-reward.js'))?.src;
     if (!source) return;
-    [['StudyActivity', 'study-activity.js', '?v=a8e72a92'], ['StudyLogStore', 'study-log-store.js', '?v=80cfe205'],
+    [['StudyActivity', 'study-activity.js', '?v=8832ec91'], ['StudyLogStore', 'study-log-store.js', '?v=80cfe205'],
         ['LearningLog', 'learning-log.js', '?v=2ed3aa4a']].forEach(([globalName, file, version]) => {
         if (window[globalName] || Array.from(document.scripts).some(s => (s.src || '').includes(file))) return;
         const script=document.createElement('script');

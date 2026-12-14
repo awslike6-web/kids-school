@@ -210,7 +210,7 @@ window.SYSTEM_MAP_GENERATED = {
       {"name": "quiz-flow-controller.js", "path": "kids-school-main/kids/core/quiz-flow-controller.js", "domain": [], "docs": ["english_spec.md", "learning_settings_chunk_spec.md", "quiz_choice_shuffle_spec.md"]},
       {"name": "screentime-tracker.js", "path": "kids-school-main/kids/core/screentime-tracker.js", "domain": ["guardian"], "docs": ["english_spec.md", "homeschool_spec.md", "learning_settings_chunk_spec.md"]},
       {"name": "stt-debouncer.js", "path": "kids-school-main/kids/core/stt-debouncer.js", "domain": [], "docs": ["CORE_CATALOG.md", "core_catalog_archive.md"]},
-      {"name": "study-activity.js", "path": "kids-school-main/kids/core/study-activity.js", "domain": ["guardian"], "docs": ["haru_spec.md", "homeschool_spec.md", "learning_record_spec.md"]},
+      {"name": "study-activity.js", "path": "kids-school-main/kids/core/study-activity.js", "domain": ["guardian"], "docs": ["art_studio_spec.md", "haru_spec.md", "homeschool_spec.md"]},
       {"name": "subject-room-hub.js", "path": "kids-school-main/kids/core/subject-room-hub.js", "domain": [], "docs": ["CORE_CATALOG.md"]},
       {"name": "subject_engine.js", "path": "kids-school-main/kids/core/subject_engine.js", "domain": [], "docs": ["CORE_CATALOG.md", "core_catalog_archive.md"]},
       {"name": "timetable-boost.js", "path": "kids-school-main/kids/core/timetable-boost.js", "domain": ["timetable"], "docs": ["english_spec.md", "homeschool_spec.md", "korean_spec.md"]},
@@ -290,6 +290,7 @@ window.SYSTEM_MAP_GENERATED = {
       {"name": "garden.js", "path": "kids-school-main/kids/playground/world/garden.js", "domain": [], "docs": ["world_module_spec.md", "core_catalog_archive.md"]},
       {"name": "hub-logic.js", "path": "kids-school-main/kids/playground/world/hub-logic.js", "domain": [], "docs": ["world_module_spec.md", "core_catalog_archive.md"]},
       {"name": "hub.js", "path": "kids-school-main/kids/playground/world/hub.js", "domain": [], "docs": ["world_module_spec.md", "core_catalog_archive.md"]},
+      {"name": "art-missions.js", "path": "kids-school-main/kids/subjects/art/data/art-missions.js", "domain": [], "docs": ["art_studio_spec.md", "CORE_CATALOG.md"]},
       {"name": "art-outlines.js", "path": "kids-school-main/kids/subjects/art/data/art-outlines.js", "domain": [], "docs": ["art_studio_spec.md", "CORE_CATALOG.md"]},
       {"name": "art-brush.js", "path": "kids-school-main/kids/subjects/art/js/art-brush.js", "domain": [], "docs": ["art_studio_spec.md"]},
       {"name": "art-canvas-view.js", "path": "kids-school-main/kids/subjects/art/js/art-canvas-view.js", "domain": [], "docs": ["art_studio_spec.md"]},
@@ -297,8 +298,10 @@ window.SYSTEM_MAP_GENERATED = {
       {"name": "art-engine.js", "path": "kids-school-main/kids/subjects/art/js/art-engine.js", "domain": [], "docs": ["art_studio_spec.md"]},
       {"name": "art-fill.js", "path": "kids-school-main/kids/subjects/art/js/art-fill.js", "domain": [], "docs": ["art_studio_spec.md"]},
       {"name": "art-history.js", "path": "kids-school-main/kids/subjects/art/js/art-history.js", "domain": [], "docs": ["art_studio_spec.md"]},
+      {"name": "art-mission.js", "path": "kids-school-main/kids/subjects/art/js/art-mission.js", "domain": [], "docs": ["art_studio_spec.md"]},
       {"name": "art-outline.js", "path": "kids-school-main/kids/subjects/art/js/art-outline.js", "domain": [], "docs": ["art_studio_spec.md"]},
       {"name": "art-output.js", "path": "kids-school-main/kids/subjects/art/js/art-output.js", "domain": [], "docs": ["art_studio_spec.md"]},
+      {"name": "art-reward.js", "path": "kids-school-main/kids/subjects/art/js/art-reward.js", "domain": ["guardian"], "docs": ["art_studio_spec.md"]},
       {"name": "art-store.js", "path": "kids-school-main/kids/subjects/art/js/art-store.js", "domain": [], "docs": ["art_studio_spec.md"]},
       {"name": "art-studio-ui.js", "path": "kids-school-main/kids/subjects/art/js/art-studio-ui.js", "domain": [], "docs": ["art_studio_spec.md"]},
       {"name": "english_unit_activities.js", "path": "kids-school-main/kids/subjects/english/data/english_unit_activities.js", "domain": ["english"], "docs": ["english_listen_place_L10_spec.md", "english_listen_place_L11_spec.md", "english_listen_place_spec.md"]},
@@ -512,5 +515,5 @@ window.SYSTEM_MAP_GENERATED = {
       {"name": "FAMILY_QUIZ_DB", "path": "notion:FAMILY_QUIZ_DB", "domain": ["family"], "docs": []}
     ]
   },
-  "hidden": {"source": 37, "skill": 8, "module": 0, "pipe": 0, "db": 8}
+  "hidden": {"source": 38, "skill": 8, "module": 0, "pipe": 0, "db": 8}
 };

@@ -24,7 +24,7 @@ window.roomStartTime = window.roomStartTime || new Date();
     if (typeof window === 'undefined' || typeof document === 'undefined') return;
 
     const submodules = [
-        'study-activity.js?v=a8e72a92', // foreground, idle, interval ledger
+        'study-activity.js?v=8832ec91', // foreground, idle, interval ledger
         'notion-cache-manager.js?v=4fa80582', // ⚡ 캐시 & 프리패치 & syncAllNotionData
         'notion-api-client.js?v=81465fd6',      // 🌐 Worker 통신 & VOCA/독해 쿼리·파서, 노션 페이지 본문 읽기
         'notion-timetable.js?v=bd83cfdf',      // ⏰ 시간표 파서·조회·캐시 (한 벌, 2026-11-27 묶음 D — 예전엔 api-client 안에 사본이 있었음)

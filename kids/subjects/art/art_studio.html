@@ -5,8 +5,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>그림 그리기 · 드로잉 스튜디오</title>
-  <link rel="stylesheet" href="../../css/art_studio.css?v=617581bc">
-  <link rel="stylesheet" href="../../css/art_studio-panels.css?v=716e0412">
+  <link rel="stylesheet" href="../../css/art_studio.css?v=0667d38d">
+  <link rel="stylesheet" href="../../css/art_studio-panels.css?v=65839f02">
 </head>
 <body data-mode="simple">
   <div class="art-app" id="artApp">
@@ -19,6 +19,11 @@
         <button type="button" class="art-btn" id="artOutlines" aria-label="밑그림">🖼️<span class="art-wide"> 밑그림</span></button>
         <button type="button" class="art-btn" id="artPrint" aria-label="인쇄">🖨️<span class="art-wide"> 인쇄</span></button>
         <button type="button" class="art-btn" id="artMenu" aria-label="메뉴">☰</button>
+      </div>
+      <div class="art-mission" id="artMission" hidden>
+        <button type="button" class="art-mission-name" id="artMissionName"></button>
+        <span class="art-mission-count" id="artMissionCount"></span>
+        <button type="button" class="art-btn art-main" id="artMissionFinish" hidden>🎉 완성</button>
       </div>
     </header>
 
@@ -95,6 +100,7 @@
 
   <dialog class="art-dialog" id="artMenuDialog" aria-label="메뉴">
     <h2>메뉴</h2>
+    <button type="button" class="art-btn art-menu-item" id="artMissions">🎯 미션 고르기</button>
     <button type="button" class="art-btn art-menu-item" id="artMode"></button>
     <button type="button" class="art-btn art-menu-item" id="artHand"></button>
     <button type="button" class="art-btn art-menu-item" id="artSave">💾 그림을 파일로 저장 (PNG)</button>
@@ -141,6 +147,32 @@
     </div>
   </dialog>
 
+  <dialog class="art-dialog art-library" id="artMissionPicker" aria-label="미션 고르기">
+    <h2>🎯 무엇을 그려 볼까요? <button type="button" class="art-btn" data-close aria-label="닫기">✕</button></h2>
+    <div class="art-mission-grid" id="artMissionGrid"></div>
+  </dialog>
+
+  <dialog class="art-dialog" id="artMissionHint" aria-label="미션 설명">
+    <h2 id="artMissionHintTitle"></h2>
+    <p id="artMissionHintText"></p>
+    <p class="art-caption" id="artMissionHintNeed"></p>
+    <div class="art-dialog-row">
+      <button type="button" class="art-btn" id="artMissionQuit">미션 그만하기</button>
+      <button type="button" class="art-btn art-main" data-close>그리러 가기</button>
+    </div>
+  </dialog>
+
+  <dialog class="art-dialog" id="artMissionParty" aria-label="미션 완성">
+    <h2>🎉 미션 완성!</h2>
+    <p id="artMissionPartyText"></p>
+    <p class="art-party-reward" id="artMissionPartyReward" role="status"></p>
+    <div class="art-dialog-row">
+      <button type="button" class="art-btn" id="artMissionSave">💾 파일로 저장</button>
+      <button type="button" class="art-btn" id="artMissionMore">🎯 다른 미션</button>
+    </div>
+    <button type="button" class="art-btn art-main art-menu-item" data-close>그림 더 다듬기</button>
+  </dialog>
+
   <dialog class="art-dialog" id="artConfirm" aria-label="확인">
     <p id="artConfirmText"></p>
     <div class="art-dialog-row">
@@ -152,16 +184,25 @@
   <div class="art-toast" id="artToast" role="status" popover="manual"></div>
   <div class="art-print" id="artPrintHolder" aria-hidden="true"></div>
 
+  <!-- 보상 지급과 공부 시간. 미션을 그리는 동안만 세므로 멈춘 채로 시작한다 -->
+  <script src="../../config.js?v=63056f4f"></script>
+  <script src="../../core/reward-grant.js?v=2d33a7a7"></script>
+  <script src="../../core/notion-reward.js?v=77753995"></script>
+  <script>window.__guardianStudyPhase = 'paused';</script>
+  <script src="../../core/study-activity.js?v=8832ec91"></script>
   <script src="data/art-outlines.js?v=c7f5b7b0"></script>
-  <script src="js/art-history.js?v=9315d249"></script>
+  <script src="data/art-missions.js?v=552c9032"></script>
+  <script src="js/art-history.js?v=51c06db5"></script>
   <script src="js/art-brush.js?v=1a3e4028"></script>
   <script src="js/art-fill.js?v=855590f9"></script>
-  <script src="js/art-engine.js?v=67dcd7c2"></script>
+  <script src="js/art-engine.js?v=e8b0b9ce"></script>
   <script src="js/art-color.js?v=1ad520b2"></script>
   <script src="js/art-store.js?v=aa7d8300"></script>
   <script src="js/art-outline.js?v=1a4aed87"></script>
   <script src="js/art-output.js?v=de5e14a3"></script>
   <script src="js/art-canvas-view.js?v=b0562a2c"></script>
-  <script src="js/art-studio-ui.js?v=77fc7f24"></script>
+  <script src="js/art-reward.js?v=e4a882b8"></script>
+  <script src="js/art-mission.js?v=eb677eb9"></script>
+  <script src="js/art-studio-ui.js?v=0f7ed877"></script>
 </body>
 </html>
