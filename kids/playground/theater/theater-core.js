@@ -20,9 +20,10 @@
         { key: '댄스', icon: '💃', label: '댄스' },
         { key: '만들기', icon: '🫧', label: '만들기' },
         { key: '자연', icon: '🐙', label: '자연·동물' },
-        { key: '생활', icon: '💛', label: '생활·마음' }
+        { key: '생활', icon: '💛', label: '생활·마음' },
+        { key: '영어', icon: '🌐', label: '영어' }
       ],
-      also: ['과학', '사회', '수학', '영어']
+      also: ['과학', '사회', '수학']
     },
     minsu: {
       name: '민수',

@@ -104,6 +104,8 @@ test('다음 영상: 끝에서 처음으로 돌고, 하나뿐이면 없다', () 
 test('탭은 영상이 있는 카테고리만', () => {
   const tabs = plain(Core.tabsFor([item('a', '자연', ''), item('b', '과학', '')], 'minseo')).map((t) => t.key);
   assert.deepEqual(tabs, ['자연']);
+  // 영어는 두 아이 모두 탭이 있다
+  for (const kid of ['minseo', 'minsu']) assert.deepEqual(plain(Core.tabsFor([item('e', '영어', '')], kid)).map((t) => t.key), ['영어']);
 });
 
 test('지금 보는 사람: 아이는 고정, 어른만 바꿔 보기', () => {
