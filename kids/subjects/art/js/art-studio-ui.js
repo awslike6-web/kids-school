@@ -106,6 +106,17 @@
     view.refit();
   }
 
+  // 정전식 펜은 손과 똑같은 신호라, 손을 대고 그리려면 두 손가락 확대를 끈다. 심플은 처음부터 켜 둔다.
+  const HAND_KEY = `art_hand_${child}`;
+  let hand = room.mode === 'simple';
+  try { if (/^(on|off)$/.test(root.localStorage.getItem(HAND_KEY))) hand = root.localStorage.getItem(HAND_KEY) === 'on'; } catch { /* 기본값 */ }
+  function setHand(next) {
+    hand = next;
+    view.setHand(hand);
+    $('artHand').textContent = hand ? '🖐️ 손 대고 그리기: 켜짐' : '🖐️ 손 대고 그리기: 꺼짐';
+    $('artHand').setAttribute('aria-pressed', String(hand));
+  }
+
   // ---------- 레이어 목록 ----------
   function button(text, label, onClick, disabled = false) {
     const node = doc.createElement('button');
@@ -167,7 +178,10 @@
     },
     move(point) { engine.moveStroke(point); },
     end(point) {
-      if (engine.drawing) { engine.endStroke(); return; }
+      if (engine.drawing) {
+        if (point.rested) engine.cancelStroke(); else engine.endStroke(); // 얹었다 뗀 손의 점은 지운다(채우기는 오래 눌러도 된다)
+        return;
+      }
       if (point.moved > TAP_MOVE) return;
       if (tool === 'fill') {
         if (engine.fillAt(point.x, point.y, color.rgb)) color.use();
@@ -216,6 +230,12 @@
   });
   act('artMenu', () => $('artMenuDialog').showModal());
   act('artMode', () => { $('artMenuDialog').close(); setMode(mode === 'simple' ? 'pro' : 'simple'); });
+  act('artHand', () => {
+    setHand(!hand);
+    try { root.localStorage.setItem(HAND_KEY, hand ? 'on' : 'off'); } catch { /* 이번만 적용 */ }
+    $('artMenuDialog').close();
+    notify(hand ? '손이 닿아도 확대되지 않아요' : '두 손가락으로 확대할 수 있어요');
+  });
   act('artTurn', () => { $('artMenuDialog').close(); view.settle(); if (engine.turnPaper()) notify('종이 방향을 바꿨어요. ↩️로 되돌릴 수 있어요'); });
   act('artNew', () => { $('artMenuDialog').close(); $('artNewDialog').showModal(); });
   $('artNewDialog').querySelectorAll('[data-paper]').forEach(node => node.addEventListener('click', () => {
@@ -315,7 +335,7 @@
     color.mountPalette($('artDockPalette'));
     color.mountPicker($('artPicker'));
     color.mountPalette($('artPanelPalette'));
-    setMode(mode);
+    setMode(mode); setHand(hand);
     await attempt(openDraft, '그리던 그림을 불러오지 못했어요');
     view.setPaper(engine.width, engine.height);
     renderLayers(); renderOutline(); renderHistory(); renderTurn();

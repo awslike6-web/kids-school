@@ -250,7 +250,7 @@ function fakeView() {
     const view = ArtCanvasView.create({
         viewport, paper: { style: {} }, now: () => clock,
         later: run => { const timer = { run, at: clock + ArtCanvasView.JOIN_MS }; timers.push(timer); return timer; }, forget: timer => { if (timer) timer.run = null; },
-        on: { start: p => { log.push(`start ${p.pointerType}`); }, move: () => log.push('move'), end: () => log.push('end'), cancel: () => log.push('cancel'), zoom() {} }
+        on: { start: p => { log.push(`start ${p.pointerType}`); }, move: () => log.push('move'), end: p => log.push(p.rested ? 'cancel' : 'end'), cancel: () => log.push('cancel'), zoom() {} }
     });
     view.setPaper(1240, 1754);
     const send = (type, id, pointerType, x, y, extra = {}) => handlers[type].forEach(run => run({ type, pointerId: id, pointerType, clientX: x, clientY: y, button: type === 'pointermove' ? -1 : 0, buttons: 1, width: 20, height: 20, pressure: 0.4, timeStamp: clock, preventDefault() {}, ...extra }));
@@ -269,7 +269,7 @@ test('끊김: 펜이 아주 잠깐 떨어졌다 닿으면 한 획으로 잇는�
         for (let id = 1; id <= 5; id++) {
             x = draw(id, type, x, 100, 10);
             send('pointerup', id, type, x, 100);
-            wait(25); x += 30;
+            wait(20); x += 30;
             send('pointerdown', id + 1, type, x, 100);
         }
         send('pointerup', 6, type, x, 100); wait(200);
@@ -282,7 +282,7 @@ test('끊김: 일부러 뗀 획은 잇지 않는다', () => {
     const { send, wait, draw, count } = fakeView();
     send('pointerdown', 1, 'pen', 100, 100); let x = draw(1, 'pen', 100, 100, 10); send('pointerup', 1, 'pen', x, 100);
     wait(25); send('pointerdown', 2, 'pen', x, 400); send('pointerup', 2, 'pen', x, 400); // 멀리
-    wait(150); send('pointerdown', 3, 'pen', x, 400); send('pointerup', 3, 'pen', x, 400); wait(150); // 늦게
+    wait(45); send('pointerdown', 3, 'pen', x, 400); send('pointerup', 3, 'pen', x, 400); wait(150); // 빠른 점선만큼 늦게
     assert.equal(count('start'), 3);
     assert.equal(count('end'), 3);
 });
@@ -307,6 +307,29 @@ test('손바닥: 정전식 펜보다 손이 먼저 닿아 쉬고 있으면 펜�
         assert.deepEqual(log.filter(item => item !== 'move'), id === 2 ? ['cancel', 'start touch', 'end'] : ['start touch', 'end']);
         assert.equal(view.zoom, 1);
     }
+});
+
+test('손 대고 그리기: 확대하지 않고, 위에 닿은 펜이 그리며, 얹었다 뗀 손의 점은 지운다', () => {
+    const { view, send, wait, draw, log } = fakeView();
+    view.setHand(true);
+    const marks = () => log.filter(item => item !== 'move');
+    // 손이 먼저, 곧바로 펜
+    send('pointerdown', 1, 'touch', 600, 900); wait(50);
+    send('pointerdown', 2, 'touch', 500, 700); draw(2, 'touch', 500, 700, 8);
+    send('pointerdown', 3, 'touch', 640, 950); send('pointermove', 1, 'touch', 620, 910); // 긋는 중에 손이 더 닿고 밀린다
+    send('pointerup', 2, 'touch', 564, 700); wait(100);
+    assert.deepEqual(marks(), ['start touch', 'cancel', 'start touch', 'end']);
+    assert.equal(view.zoom, 1);
+    // 펜이 먼저, 곧바로 손
+    log.length = 0;
+    send('pointerdown', 4, 'touch', 500, 700); wait(20); send('pointerdown', 5, 'touch', 600, 900);
+    const x = draw(4, 'touch', 500, 700, 8); send('pointerup', 4, 'touch', x, 700); wait(100);
+    assert.deepEqual(marks(), ['start touch', 'end']);
+    // 손만 얹었다 뗌 → 지움, 짧게 톡 → 점으로 남김
+    log.length = 0;
+    send('pointerdown', 6, 'touch', 600, 900); wait(800); send('pointerup', 6, 'touch', 601, 900); wait(100);
+    send('pointerdown', 7, 'touch', 600, 900); wait(80); send('pointerup', 7, 'touch', 600, 900); wait(100);
+    assert.deepEqual(marks(), ['start touch', 'cancel', 'start touch', 'end']);
 });
 
 test('두 손가락 확대는 그대로 되고, 펜 획이 시스템에 끊겨도 그린 만큼 남는다', () => {

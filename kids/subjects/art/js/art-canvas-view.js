@@ -11,7 +11,7 @@
   const MIN_ZOOM = 0.5, MAX_ZOOM = 8;   // 화면 맞춤 크기의 배수
   const PALM_SIZE = 70;                 // 접촉 폭이 이보다 크면 손바닥으로 본다(CSS px)
   const PEN_GUARD_MS = 1000;            // 진짜 펜을 뗀 뒤 손가락 그리기를 막는 시간
-  const JOIN_MS = 60;                   // 이보다 짧게 떨어졌다 닿으면 접촉이 튄 것으로 보고 획을 잇는다
+  const JOIN_MS = 35;                   // 이보다 짧게 떨어졌다 닿으면 접촉이 튄 것으로 보고 획을 잇는다. 60은 빠른 점선까지 이었다(2026-12-14 태블릿)
 
   // 첫 손가락이 닿아 있을 때 두 번째 손이 닿은 뜻을 정한다.
   // pinch: 확대 · palm: 그리는 중에 닿은 손바닥(무시) · takeover: 쉬던 손은 손바닥이었고 새로 닿은 것이 펜
@@ -19,8 +19,12 @@
     if (moved >= 14) return elapsed <= 120 ? 'pinch' : 'palm';
     return elapsed <= 300 ? 'pinch' : 'takeover';
   }
+  // 「손 대고 그리기」: 확대는 없다. 손바닥은 펜 끝보다 아래에 있으므로, 긋기 전이면 더 위에 닿은 쪽을 펜으로 본다.
+  const handTouch = ({ moved, rise }) => moved < 14 && rise > 20 ? 'takeover' : 'palm';
+  const isResting = ({ elapsed, moved }) => elapsed > 700 && moved < 6; // 가만히 얹었다 뗀 손
+
   // 떼기 직전 속도로 갈 수 있는 거리 안에서 다시 닿았는가 (CSS px, ms)
-  const joinsStroke = ({ gap, distance, speed }) => gap <= JOIN_MS && distance <= 24 + speed * gap * 1.5;
+  const joinsStroke = ({ gap, distance, speed }) => gap <= JOIN_MS && distance <= 12 + speed * gap * 1.3;
 
   /**
    * viewport: 입력을 받는 네모, paper: 그 안에서 움직이는 종이(캔버스 겹침)
@@ -31,6 +35,7 @@
     let fit = 1, zoom = 1, panX = 0, panY = 0;
     let drawing = null;          // { id, type, startedAt, x, y, moved, last, speed }
     let lifted = null;           // 방금 뗀 획 { stroke, point, at, timer } — 곧 다시 닿으면 잇는다
+    let handDown = false;        // 손 대고 그리기
     const stats = { pen: 0, touch: 0, mouse: 0, joined: 0, palm: 0, pinch: 0, cancel: 0, lag: 0, gaps: [] }; // 주소에 check=1을 붙이면 화면에 보인다
     let pinch = null;            // { distance, zoom, cx, cy, panX, panY }
     let locked = false;          // 확대가 끝나고 모든 손가락이 떨어질 때까지 그리기를 막는다
@@ -151,7 +156,9 @@
         if (touches.size >= 2) return;
         touches.set(event.pointerId, { x: event.clientX, y: event.clientY });
         if (touches.size === 2) {
-          const meaning = drawing ? secondTouch({ elapsed: now() - drawing.startedAt, moved: drawing.moved }) : 'pinch';
+          const moved = drawing ? drawing.moved : 0;
+          const meaning = handDown ? (drawing ? handTouch({ moved, rise: drawing.last.y - event.clientY }) : 'palm')
+            : drawing ? secondTouch({ elapsed: now() - drawing.startedAt, moved }) : 'pinch';
           if (meaning === 'pinch') { beginPinch(); return; }
           stats.palm++;
           if (meaning === 'palm') { touches.delete(event.pointerId); return; }
@@ -199,6 +206,13 @@
       if (event.pointerType === 'pen') lastPenAt = now();
       if (drawing && drawing.id === event.pointerId) {
         settle();
+        if (handDown && drawing.type === 'touch' && isResting({ elapsed: now() - drawing.startedAt, moved: drawing.moved })) {
+          const { moved } = drawing;
+          drawing = null; stats.palm++;
+          on.end({ ...toPoint(event), moved, rested: true });
+          forget(event);
+          return;
+        }
         lifted = { stroke: drawing, point: toPoint(event), at: now(), timer: later(settle) };
         drawing = null;
       }
@@ -229,11 +243,12 @@
     return {
       setPaper(width, height) { paperW = width; paperH = height; refit(); },
       refit, zoomBy, toPoint, settle, stats,
+      setHand(on_) { handDown = on_; if (on_) { pinch = null; locked = false; } },
       setSpace(down_) { spaceDown = down_; },
       get zoom() { return zoom; },
       get busy() { return !!(drawing || lifted || pinch || panning); }
     };
   }
 
-  return { MIN_ZOOM, MAX_ZOOM, PALM_SIZE, PEN_GUARD_MS, JOIN_MS, secondTouch, joinsStroke, create };
+  return { MIN_ZOOM, MAX_ZOOM, PALM_SIZE, PEN_GUARD_MS, JOIN_MS, secondTouch, handTouch, joinsStroke, create };
 });
