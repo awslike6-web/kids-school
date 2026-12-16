@@ -25,3 +25,6 @@ git
 .git_commit_msg.txt
 /test_*.js
 *.tmp
+
+# 작업용 임시 폴더 (agy 초안·화면 사진·점검 산출물). git에 올리지 않고 계약 검사 대상에서도 빠진다 (2026-12-17)
+scratch/
