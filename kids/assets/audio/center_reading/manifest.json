@@ -4435,7 +4435,7 @@
       "audio_file": "6bcfd7a22ee46eb6d85219f2.mp3",
       "spoken_text": "기준",
       "sources": [
-        "3eca2711-5b68-8172-8ee1-d7d0099f0bd4"
+        "book_46"
       ],
       "kinds": [
         "word"
@@ -8445,7 +8445,7 @@
       "audio_file": "62fd85f19352220b94387476.mp3",
       "spoken_text": "귀가 얇다",
       "sources": [
-        "book_45"
+        "book_46"
       ],
       "kinds": [
         "word"
@@ -8455,7 +8455,7 @@
       "audio_file": "630607b91a5b1deee9902967.mp3",
       "spoken_text": "남의 말을 쉽게 믿고 잘 따르다",
       "sources": [
-        "book_45"
+        "book_46"
       ],
       "kinds": [
         "meaning"
@@ -8676,6 +8676,206 @@
       "spoken_text": "이루기 매우 어려운 일이나 거의 불가능한 일을 이르는 말",
       "sources": [
         "book_45"
+      ],
+      "kinds": [
+        "meaning"
+      ]
+    },
+    "f43db2512ed4d1734e87215c": {
+      "audio_file": "f43db2512ed4d1734e87215c.mp3",
+      "spoken_text": "우리의 일상생활은 '초'와 '분', '센티미터(cm)'와 '미터(m)', '그램(g)'과 '킬로그램(kg)' 등 다양한 단위로 가득해요. 이러한 단위는 언제, 왜 만들어졌을까요? 단위는 빈칸 물물 교환 때문에 만들어졌어요. 사람들은 물물 교환을 하면서 물건의 길이나 무게를 정확하게 재고 싶어 했어요. 그래야 거래에서 손해를 안 보기 때문이지요. 이때부터 사람들은 저울이나 자처럼 물건을 재는 도구를 통일하려 했어요. 도구를 통일하려면 기준이 있어야겠죠? 이 기준을 만들면서 탄생한 것이 단위예요. 단위는 이집트에서 처음 만들어졌어요. 이 단위의 이름은 '큐빗(cubit)'이에요. 큐빗은 팔꿈치에서부터 세 번째 손가락까지의 길이를 뜻해요. 1큐빗은 약 45.8cm라고 해요. 이집트의 피라미드는 큐빗 빈칸 덕분에 만들어질 수 있었어요. 피라미드를 만들기 위해서는 재료가 되는 돌을 똑같은 크기로 만들어야 했어요. 돌의 높이나 길이가 다르면 어떤 일이 생길까요? 높이 쌓거나 이어 붙일 때 빈틈이 생겨 무너질 수 있어요. 실제로 피라미드 밑면의 네 변 길이는 20cm밖에 차이 나지 않는다고 해요. 돌들의 크기가 비슷하기 때문이지요. 빈칸 이것이 어떻게 가능했을까요? 단위를 사용해서 돌의 길이를 정확하게 쟀기 때문이에요. 다른 나라도 자신들만의 단위를 만들기 시작했어요. 그런데 나라 간 교류가 많아지자 단위가 문제가 됐어요. 서로 다른 단위를 통일해야 할 필요가 생긴 거지요. 그래서 프랑스에서는 '미터법'을 만들었어요. 미터법은 'm', 'kg'을 단위로 사용해요. 현재 많은 나라에서 미터법을 사용하고 있어요. 우리나라에서도 1960년대부터 미터법을 사용하기로 했고요. 이렇게 해서 여러 나라가 동일하게 물건을 잴 수 있게 되었답니다.",
+      "sources": [
+        "book_46"
+      ],
+      "kinds": [
+        "passage"
+      ]
+    },
+    "1ecab2ffbfd3f1c446e910be": {
+      "audio_file": "1ecab2ffbfd3f1c446e910be.mp3",
+      "spoken_text": "단위의 탄생과 미터법",
+      "sources": [
+        "book_46"
+      ],
+      "kinds": [
+        "title"
+      ]
+    },
+    "f0ad4fbac9c626de8a7c5f3b": {
+      "audio_file": "f0ad4fbac9c626de8a7c5f3b.mp3",
+      "spoken_text": "안녕! 방금 읽을 이야기는 단위의 탄생과 미터법이에요. 편안하게 읽어보고 문제를 풀어봐요!",
+      "sources": [
+        "book_46"
+      ],
+      "kinds": [
+        "intro"
+      ]
+    },
+    "40c1ac4bec39e3f4e9840714": {
+      "audio_file": "40c1ac4bec39e3f4e9840714.mp3",
+      "spoken_text": "거래",
+      "sources": [
+        "book_46"
+      ],
+      "kinds": [
+        "word"
+      ]
+    },
+    "147d054640ee6b2aeee73b58": {
+      "audio_file": "147d054640ee6b2aeee73b58.mp3",
+      "spoken_text": "이익을 얻으려고 물건을 사고팔거나 돈을 빌리고 빌려주는 것",
+      "sources": [
+        "book_46"
+      ],
+      "kinds": [
+        "meaning"
+      ]
+    },
+    "6b6fcd5f799861f19de71bec": {
+      "audio_file": "6b6fcd5f799861f19de71bec.mp3",
+      "spoken_text": "통일",
+      "sources": [
+        "book_46"
+      ],
+      "kinds": [
+        "word"
+      ]
+    },
+    "7bee892e71fe1ffae5ebf5a8": {
+      "audio_file": "7bee892e71fe1ffae5ebf5a8.mp3",
+      "spoken_text": "서로 다른 것을 같게 맞추는 것",
+      "sources": [
+        "book_46"
+      ],
+      "kinds": [
+        "meaning"
+      ]
+    },
+    "33513c7fb856bf258b52fb77": {
+      "audio_file": "33513c7fb856bf258b52fb77.mp3",
+      "spoken_text": "탄생",
+      "sources": [
+        "book_46"
+      ],
+      "kinds": [
+        "word"
+      ]
+    },
+    "84cf315f2532dcf045deb42e": {
+      "audio_file": "84cf315f2532dcf045deb42e.mp3",
+      "spoken_text": "조직, 제도, 사업체 등이 새로 생김",
+      "sources": [
+        "book_46"
+      ],
+      "kinds": [
+        "meaning"
+      ]
+    },
+    "b19ad449b2e2dd37fca62702": {
+      "audio_file": "b19ad449b2e2dd37fca62702.mp3",
+      "spoken_text": "교류",
+      "sources": [
+        "book_46"
+      ],
+      "kinds": [
+        "word"
+      ]
+    },
+    "3e4e93e961cadc6eedb70bf0": {
+      "audio_file": "3e4e93e961cadc6eedb70bf0.mp3",
+      "spoken_text": "다른 곳에 사는 사람들이 서로 만나거나 연락하면서 물건이나 의견을 주고받는 것",
+      "sources": [
+        "book_46"
+      ],
+      "kinds": [
+        "meaning"
+      ]
+    },
+    "eeb29eea35c80ca21a7ebdbe": {
+      "audio_file": "eeb29eea35c80ca21a7ebdbe.mp3",
+      "spoken_text": "물물 교환",
+      "sources": [
+        "book_46"
+      ],
+      "kinds": [
+        "word"
+      ]
+    },
+    "e3e41faa332cfcc208af64d9": {
+      "audio_file": "e3e41faa332cfcc208af64d9.mp3",
+      "spoken_text": "돈을 사용하지 않고 서로 다른 물건을 직접 맞바꾸는 거래",
+      "sources": [
+        "book_46"
+      ],
+      "kinds": [
+        "meaning"
+      ]
+    },
+    "db5c0eddb05a3d61c70103c4": {
+      "audio_file": "db5c0eddb05a3d61c70103c4.mp3",
+      "spoken_text": "미터법",
+      "sources": [
+        "book_46"
+      ],
+      "kinds": [
+        "word"
+      ]
+    },
+    "ca9eaf061d11a5059ec7832f": {
+      "audio_file": "ca9eaf061d11a5059ec7832f.mp3",
+      "spoken_text": "길이의 단위 미터(m)와 무게의 단위 킬로그램(kg)을 기준으로 삼아 세계 여러 나라가 함께 쓰는 단위 체계",
+      "sources": [
+        "book_46"
+      ],
+      "kinds": [
+        "meaning"
+      ]
+    },
+    "c8f9b2cf3b21a03e227fa90a": {
+      "audio_file": "c8f9b2cf3b21a03e227fa90a.mp3",
+      "spoken_text": "사물을 평가하거나 비교하고 재는 데 바탕이 되는 표준",
+      "sources": [
+        "book_46"
+      ],
+      "kinds": [
+        "meaning"
+      ]
+    },
+    "15c1f9cb99313a8dcfde785e": {
+      "audio_file": "15c1f9cb99313a8dcfde785e.mp3",
+      "spoken_text": "동일",
+      "sources": [
+        "book_46"
+      ],
+      "kinds": [
+        "word"
+      ]
+    },
+    "2f29945d03123d5218505d6d": {
+      "audio_file": "2f29945d03123d5218505d6d.mp3",
+      "spoken_text": "어떤 것과 서로 다르지 않고 똑같음",
+      "sources": [
+        "book_46"
+      ],
+      "kinds": [
+        "meaning"
+      ]
+    },
+    "377c68a3a8dee082fe7f8095": {
+      "audio_file": "377c68a3a8dee082fe7f8095.mp3",
+      "spoken_text": "혀를 내두르다",
+      "sources": [
+        "book_46"
+      ],
+      "kinds": [
+        "word"
+      ]
+    },
+    "5c9f8764d61e0067cd72a5b4": {
+      "audio_file": "5c9f8764d61e0067cd72a5b4.mp3",
+      "spoken_text": "몹시 놀라거나 어이없어서 말을 못 할 정도이다",
+      "sources": [
+        "book_46"
       ],
       "kinds": [
         "meaning"
@@ -9024,6 +9224,12 @@
       "audio_file": "482f372b4a77451901200ea0.mp3",
       "title": "타워인가 굴뚝인가?",
       "order": 45
+    },
+    "book_46": {
+      "audio_hash": "f43db2512ed4d1734e87215c",
+      "audio_file": "f43db2512ed4d1734e87215c.mp3",
+      "title": "단위의 탄생과 미터법",
+      "order": 46
     }
   },
   "settings": {
