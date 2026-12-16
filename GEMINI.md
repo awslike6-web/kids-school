@@ -150,7 +150,7 @@
 공부방 플랫폼의 장기 지속 가능성과 모바일 초고속 로딩, 그리고 파일 파편화로 인한 경로 지옥을 방지하기 위해 아래 5대 원칙을 엄수한다:
 0. **🛡️ 속도보다 무결성 최우선 & 골디락스 적정 응집도 (Quality Over Speed & Cohesion)**:
    - **무결성 우선 (Zero Rush)**: 마감이나 속도에 쫓겨 임기응변으로 코드를 덧붙이거나 성급하게 쪼개지 않는다. 시간이 더 들더라도 오류 없이 완벽한 최적화와 안정성을 담보하며 한 걸음씩 진행한다.
-   - **골디락스 적정 응집도 (300~600줄 최적, 절대 상한 800줄 미만)**: 무분별한 50~100줄 단위 나노 파편화(Nano-fragmentation)는 네트워크 RTT 지연, 파일 누락/404 깨짐, 경로 지옥을 유발하므로 금지한다. 단일 책임이 명확한 완성형 도메인 단위(300~600줄)를 유지한다. (예외: 촉감 공방 시제품 원본 `kids/playground/tactile/vendor/`는 고치지 않고 통째로 바꾸는 섬이다 — [`docs/tactile_toys_spec.md`](docs/tactile_toys_spec.md) §3)
+   - **골디락스 적정 응집도 (300~600줄 적정)**: 크기 상한은 상위 `../GEMINI.md` §7-2(800줄 초과 분리 검토 경고 / 1,200줄 초과 차단)를 따른다. 50~100줄 단위로 잘게 쪼개지 않는다(파일 누락·404, 경로 꼬임). (예외: 촉감 공방 시제품 원본 `kids/playground/tactile/vendor/`는 고치지 않고 통째로 바꾸는 섬이다 — [`docs/tactile_toys_spec.md`](docs/tactile_toys_spec.md) §3)
    - **3대 대문 파사드 & IIFE 캡슐화**: 외부 화면은 3대 대문 파사드(`design-system.css`, `core.js`, `notion-helper.js` 등)를 통해 투명하게 호출하고, 분리 모듈은 즉시실행함수(IIFE) 또는 네임스페이스로 격리하여 전역 변수 충돌을 원천 방지한다.
    - **작업 구역 및 카탈로그 실시간 동기화**: 모듈 분리나 작업 완료 즉시 노션 4대 DB 기록과 함께 해당 과목 spec 명세서 및 **[`kids/core/CORE_CATALOG.md`](file:///kids/core/CORE_CATALOG.md)**를 100% 갱신한다.
 1. **중복 복붙 원천 차단 (Zero Copy-Paste)**:
@@ -164,12 +164,8 @@
 4. **정기 리팩토링(대청소) 의무**:
    - 단원이 3~4개 추가되거나 분기 결산 시점에는 반드시 코드 전수조사를 실시하여, 중복된 로직과 CSS를 공통 코어로 합치고 파일 크기를 다이어트(리팩토링)한다.
 
-5. **🛡️ 자연어 문자열 파싱 금지 & 계약(Contract) 우선 및 KST 단일 날짜 표준 (Contract-First)**:
-   - **자연어 텍스트 추론 금지**: 노션의 사람용 제목/상세설명(`단원`, `상세설명`)을 정규식, `split(',')`, `includes`로 파싱하는 분기문을 일체 금지한다. 단원 목록 분할은 쉼표 대신 `|` 또는 배열을 사용한다.
-   - **식별자 단일 계약**: 단원/어휘 식별은 오직 노션 `page_id` 원문 또는 정규화된 복합키(`{학생}::{과목}::{학기}::{단원원문}`)로만 처리한다.
-   - **KST 로컬 날짜 단일 표준**: `.toISOString().slice(0, 10)` 또는 `.split('T')[0]` 사용을 금지하고, 로컬 날짜(`YYYY-MM-DD`) 헬퍼를 사용한다.
-   - **사전 계약 검증 필수**: 배포/커밋 전 `python -X utf8 scripts/verify_contracts.py --mode git-diff` (또는 `--mode file --file {경로}`)를 실행해 `[ALL PASS]`를 확인한다 (`pre-commit-contract-gate` 스킬 준수).
-   - **커밋 출처 표시**: 커밋 메시지 맨 끝에 `Agent: {도구} ({모델})` 한 줄을 남긴다. 예: `Agent: antigravity (gemini-3.8-flash)`, `Agent: antigravity (gemini-4-argon)`. 도구·모델은 관제탑 `scripts/agent_commit_rules.json` 목록과 글자까지 같게 쓴다. 사람 커밋과 등록 도구 자동 커밋은 제외한다. 다른 에이전트 브랜치를 병합할 때는 병합 커밋에 `교정: [태그] 내용`을 남긴다. 상세 규칙은 상위 헌법 `../GEMINI.md` §2와 관제탑 `docs/AGENT_COMMIT_PROTOCOL.md`.
+5. **🛡️ 계약 우선·KST 날짜·커밋 전 검사·커밋 출처 (상위 헌법 그대로)**:
+   - 자연어 파싱 금지와 `page_id`·복합키(`{학생}::{과목}::{학기}::{단원원문}`), KST 날짜 헬퍼는 `../GEMINI.md` §7-9, 커밋 전 `python -X utf8 scripts/verify_contracts.py --mode git-diff` `[ALL PASS]`(`pre-commit-contract-gate` 스킬)는 §7-10, 커밋 끝 `Agent:` 줄과 병합 `교정:` 줄은 §2를 따른다.
 
 ---
 

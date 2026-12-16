@@ -677,8 +677,8 @@ window.SYSTEM_MAP_DATA = {
 
 // <AUTO-SYNC:START> scripts/sync_agent_skills.py가 자동으로 다시 씁니다. 직접 고치지 마세요.
 window.SYSTEM_MAP_AUTO = {
-  "lastUpdated": "2026-12-12",
-  "catalogUpdatedAt": "2026-12-12 11:23",
+  "lastUpdated": "2026-12-15",
+  "catalogUpdatedAt": "2026-12-15 02:40",
   "skills": [
     {
       "name": "gallery-special-day-register",

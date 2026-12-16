@@ -55,7 +55,7 @@ description: 5분 퀘스트(quest_runner.html, 퀘스트 러너) 작업 시 사�
 
 ## 3. 작업 절차
 1. 코드를 고치기 전에 ASDST 계획을 보고합니다. 노션 스키마나 동기화 로직 변경은 패스트트랙 대상이 아니므로 반드시 승인을 받습니다.
-2. 엔진(`quest-mastery.js`)은 DOM을 만지지 않게 유지합니다. 화면은 `quest-ui-renderer.js`, 흐름은 `quest-runner.js`에서 다룹니다. 각 파일은 800줄 미만이어야 합니다.
+2. 엔진(`quest-mastery.js`)은 DOM을 만지지 않게 유지합니다. 화면은 `quest-ui-renderer.js`, 흐름은 `quest-runner.js`에서 다룹니다. 파일 크기는 상위 `GEMINI.md` §7-2(800줄 초과 분리 검토 경고 / 1,200줄 초과 차단)를 따릅니다.
 3. **단위 검증**: 정적 서버를 띄우고 `scripts/verify_quest_mastery.html`을 열어 전부 PASS인지 확인합니다. 규칙을 바꿨으면 `scripts/verify_quest_mastery.js`에 케이스를 추가합니다.
 4. **화면 검증**: 아래 두 주소를 폰 너비(375px)에서 확인합니다.
    - `quest_runner.html?subject=english&user=minsu&unit=L9` (마스터리)

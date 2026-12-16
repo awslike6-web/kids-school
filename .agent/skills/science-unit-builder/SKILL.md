@@ -105,7 +105,7 @@ description: 초등 과학 단원(가상 실험실, 『실험관찰』 실험연
    - **숨김 탭 Retina DPI 보정**: `ScienceU3Engine.setupHiDPICanvas(canvas)` 사용 (숨김 탭 `display:none` 상태에서도 부모 `.sim-viewport` 폭을 폴백 측정하여 0px 붕괴 방지).
    - **rAF 절전 루프**: `ScienceU3Engine.createLoop(drawFn)`으로 백그라운드 탭 전환 시 CPU/배터리 점유율 0% 유지.
    - **1회성 보석 트랜잭션 잠금**: `ScienceU3Engine.completeLabQuiz(...)` 및 `localStorage` 키(`minmin_sci_u{N}_{labId}_cleared`)로 중복 적립 차단 및 `science.html` 대기실 칩 `✅` 배지 연동.
-   - **골디락스 줄 수 상한**: 모든 가상 실험실 HTML 및 JS 파일은 **절대 상한 800줄 미만**(권장 450~720줄)을 유지합니다.
+   - **골디락스 줄 수 상한**: 가상 실험실 HTML·JS는 화면 1곳 전용 기능이므로 **800줄이 되기 전에 나눕니다**(권장 450~720줄, 상위 `GEMINI.md` §7-2: 800줄 초과 경고 / 1,200줄 초과 차단).
 
 ---
 
