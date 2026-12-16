@@ -148,7 +148,7 @@ graph TD
 - `kids/css/haru-timeline-clock.css` (518줄): 타임머신 헤더·시계판·필터.
 - `kids/css/haru-timeline-list.css` (459줄): 타임라인 목록·스티커·모달·반응형.
 
-`haru.html`은 기존 링크 자리에서 위 순서대로 `../../css/{파일명}?v=20261031-haru-split`을 직접 로드합니다. 새 줄 수는 머리 주석 포함이며 모두 600줄 이하입니다. 원본은 `tests/fixtures/haru-css-split/haru.css`에 보관하고 `tests/haru-css-split.test.mjs`가 재결합 일치·링크·크기·경계를 검사합니다. 상세 계약은 [하루 CSS 분리 명세서](haru_css_split_spec.md)입니다.
+`haru.html`은 기존 링크 자리에서 위 순서대로 `../../css/{파일명}?v=20261031-haru-split`을 직접 로드합니다. 새 줄 수는 머리 주석 포함이며 모두 600줄 이하입니다. 원본은 `tests/fixtures/haru-css-split/haru.css`에 보관하고 `tests/haru-css-split.test.mjs`가 재결합 일치·링크·크기·경계를 검사합니다. 상세 계약은 [하루 CSS 분리 명세서](archive/haru_css_split_spec.md)입니다.
 
 | 모듈 파일명 | 라인 수 | 전담 역할 및 책임 | 핵심 함수 |
 | :--- | :---: | :--- | :--- |

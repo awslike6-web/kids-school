@@ -2,7 +2,7 @@
 
 > 작성 2026-11-27 · 작성 Claude Code · 실행 안티그래비티 **Gemini 4 Hydrogen (Medium)**
 > 위험도: 화면 모양은 그대로이고 HTML의 버전 표시와 도구·시험만 바뀌므로 **L1-리팩터**다. 다만 `kids/subjects/quest/` 아래 HTML도 고치게 되는데, 이 경로가 L2 목록에 있어서 커밋 훅이 `검토:` 줄을 찾는다. 검토는 Claude가 diff를 보고 한다(§7).
-> 전체 순서: [`docs/refactor_batches.md`](refactor_batches.md) 묶음 A.
+> 전체 순서: [`docs/refactor_batches.md`](../refactor_batches.md) 묶음 A.
 
 ## 1. 왜 하나
 - `scripts/stamp_versions.mjs`는 **이미 `?v=`가 붙은 자리만** 파일 내용 해시로 맞춘다. 버전 표시가 아예 없는 자리는 그대로 둔다.

@@ -28,6 +28,6 @@
 
 ## 화면 증거
 
-- [모바일 시계·규칙](math-phase1-clock-390.png), [PC 시계·규칙](math-phase1-clock-1280.png)
-- [모바일 도장](math-phase1-stamp-390.png), [PC 도장](math-phase1-stamp-1280.png)
-- [모바일 꾸미기](math-phase1-art-390.png), [PC 꾸미기](math-phase1-art-1280.png)
+- [모바일 시계·규칙](../math-phase1-clock-390.png), [PC 시계·규칙](../math-phase1-clock-1280.png)
+- [모바일 도장](../math-phase1-stamp-390.png), [PC 도장](../math-phase1-stamp-1280.png)
+- [모바일 꾸미기](../math-phase1-art-390.png), [PC 꾸미기](../math-phase1-art-1280.png)

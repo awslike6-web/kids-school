@@ -2,7 +2,7 @@
 
 > **문서 버전**: v1.0 (2026-11-01)
 > **상태**: 구현 완료 (2026-11-01, Claude 검증 완료)
-> **근거**: GEMINI §8-0 골디락스(파일당 800줄 미만, 300~600줄 최적), §8-4 정기 리팩토링. 노션 현황판 카드 「800줄 초과 파일 정기 대청소」 두 번째 목록. 같은 방식의 앞선 작업: `docs/voca_common_split_spec.md`, `docs/math_number50_split_spec.md`.
+> **근거**: GEMINI §8-0 골디락스(파일당 800줄 미만, 300~600줄 최적), §8-4 정기 리팩토링. 노션 현황판 카드 「800줄 초과 파일 정기 대청소」 두 번째 목록. 같은 방식의 앞선 작업: `docs/archive/voca_common_split_spec.md`, `docs/math_number50_split_spec.md`.
 > **작업자 참고**: `AGENTS.md` 순서대로 `GEMINI.md`, `kids/core/CORE_CATALOG.md`를 먼저 읽는다.
 
 ---
@@ -72,7 +72,7 @@
 | tests/vertical-math-split.test.mjs | 184 |
 | tests/fixtures/vertical-math-split/vertical_math_logic.js | 879 |
 | kids/core/CORE_CATALOG.md | 1292 |
-| docs/vertical_math_split_spec.md | 114 |
+| docs/archive/vertical_math_split_spec.md | 114 |
 
 위 표는 마지막 개행을 별도 줄로 세지 않는 물리 줄 수입니다.
 

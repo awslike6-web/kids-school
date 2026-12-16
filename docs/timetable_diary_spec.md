@@ -51,9 +51,9 @@ graph TD
 | [`kids/config.js`](file:///g:/master-tower/kids-school-main/kids/config.js) | **글로벌 환경 설정**: 워커 프록시 URL, DB ID 모음. |
 | [`festival.html`](../festival.html) · [`festival_2026_data.js`](../kids/data/festival_2026_data.js) · [`festival.css`](../kids/css/festival.css) · [`festival_controller.js`](../kids/js/festival_controller.js) | **2026 원신초 학예발표회 안내 (2026-11-20)**: `timetable.html` 상단 `#festivalGuideBtn`에서 진입. 1단계 핵심 요약·민서(1·6·11·13)/민수(5·12)/10번 확인필요 중심 타임라인 + 타 학년 사이 무대·학교 원문 `<details>` 접이식 + 현장 진행 체크(`localStorage`). 시험: `tests/festival-guide.test.mjs`. |
 
-시간표 JS는 기존 `kids/config.js` → `kids/core/notion-timetable.js` 뒤에서 controller → grid → notices 순서로 연달아 로드합니다(클래식 스크립트, 상대 경로, 세 태그 모두 `?v=20261031-timetable-split`). 기존 전역 API·최상위 상태·DOM·통신 방식은 보존합니다. 분리 계약은 [`timetable_controller_split_spec.md`](timetable_controller_split_spec.md), 원문·부분 로드·전역 함수/상태·이벤트/타이머 검증은 [`tests/timetable-split.test.mjs`](../tests/timetable-split.test.mjs)를 따릅니다.
+시간표 JS는 기존 `kids/config.js` → `kids/core/notion-timetable.js` 뒤에서 controller → grid → notices 순서로 연달아 로드합니다(클래식 스크립트, 상대 경로, 세 태그 모두 `?v=20261031-timetable-split`). 기존 전역 API·최상위 상태·DOM·통신 방식은 보존합니다. 분리 계약은 [`timetable_controller_split_spec.md`](archive/timetable_controller_split_spec.md), 원문·부분 로드·전역 함수/상태·이벤트/타이머 검증은 [`tests/timetable-split.test.mjs`](../tests/timetable-split.test.mjs)를 따릅니다.
 
-시간표 CSS는 기존 Google Fonts 링크 다음에서 `kids/css/timetable.css` → `kids/css/timetable-overlay.css`를 상대 경로·동일 버전 `?v=20261031-timetable-css-split`으로 바로 다음 줄에 연속 로드합니다. 원본 규칙·선언 순서·들여쓰기를 보존하며 `@import`는 쓰지 않습니다. 분리 계약은 [`timetable_css_split_spec.md`](timetable_css_split_spec.md), 고정 원본 재결합·600줄 상한·블록 경계·참조 검증은 [`tests/timetable-css-split.test.mjs`](../tests/timetable-css-split.test.mjs)를 따릅니다.
+시간표 CSS는 기존 Google Fonts 링크 다음에서 `kids/css/timetable.css` → `kids/css/timetable-overlay.css`를 상대 경로·동일 버전 `?v=20261031-timetable-css-split`으로 바로 다음 줄에 연속 로드합니다. 원본 규칙·선언 순서·들여쓰기를 보존하며 `@import`는 쓰지 않습니다. 분리 계약은 [`timetable_css_split_spec.md`](archive/timetable_css_split_spec.md), 고정 원본 재결합·600줄 상한·블록 경계·참조 검증은 [`tests/timetable-css-split.test.mjs`](../tests/timetable-css-split.test.mjs)를 따릅니다.
 
 ---
 

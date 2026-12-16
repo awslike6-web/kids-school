@@ -35,7 +35,7 @@ window.SYSTEM_MAP_GENERATED = {
       {"name": "create_device_invite.mjs", "path": "daycare-helper/scripts/create_device_invite.mjs", "domain": ["daycare"], "docs": ["CORE_CATALOG.md"]},
       {"name": "verify_js_modules.py", "path": "daycare-helper/scripts/verify_js_modules.py", "domain": ["daycare"], "docs": ["CORE_CATALOG.md", "flash_spec_20261108_daily_flow_ui.md", "implementation_plan_20261108_daily_flow.md"]},
       {"name": "verify_memo_workspace.mjs", "path": "daycare-helper/scripts/verify_memo_workspace.mjs", "domain": ["daycare"], "docs": ["CORE_CATALOG.md", "flash_spec_20261108_daily_flow_ui.md"]},
-      {"name": "add_activity_photo.py", "path": "kids-school-main/scripts/add_activity_photo.py", "domain": ["gallery"], "docs": ["gallery_archive_spec.md", "haru_spec.md", "refactor_A_version_stamps_spec.md"]},
+      {"name": "add_activity_photo.py", "path": "kids-school-main/scripts/add_activity_photo.py", "domain": ["gallery"], "docs": ["gallery_archive_spec.md", "haru_spec.md", "core_catalog_archive.md"]},
       {"name": "build_gallery.py", "path": "kids-school-main/scripts/build_gallery.py", "domain": ["gallery"], "docs": ["gallery_archive_spec.md", "gallery_character_runner_spec.md", "gallery_multi_character_spec.md"]},
       {"name": "build_system_map.py", "path": "kids-school-main/scripts/build_system_map.py", "domain": [], "docs": ["family_mail_spec.md", "homeschool_spec.md", "society_5-2_unit3_spec.md"]},
       {"name": "check_commit_msg.py", "path": "kids-school-main/scripts/check_commit_msg.py", "domain": [], "docs": ["core_catalog_archive.md"]},
@@ -65,7 +65,7 @@ window.SYSTEM_MAP_GENERATED = {
       {"name": "verify_math_phase2.cjs", "path": "kids-school-main/scripts/verify_math_phase2.cjs", "domain": ["math"], "docs": ["core_catalog_archive.md"]},
       {"name": "verify_spot_diff_align.py", "path": "kids-school-main/scripts/verify_spot_diff_align.py", "domain": ["gallery"], "docs": ["gallery_spot_diff_align_spec.md", "core_catalog_archive.md"]},
       {"name": "verify_study_log_store.js", "path": "kids-school-main/scripts/verify_study_log_store.js", "domain": ["guardian"], "docs": ["core_catalog_archive.md"]},
-      {"name": "version_stamp.py", "path": "kids-school-main/scripts/version_stamp.py", "domain": [], "docs": ["gallery_archive_spec.md", "refactor_A_version_stamps_spec.md", "core_catalog_archive.md"]}
+      {"name": "version_stamp.py", "path": "kids-school-main/scripts/version_stamp.py", "domain": [], "docs": ["gallery_archive_spec.md", "core_catalog_archive.md"]}
     ],
     "skill": [
       {"name": "art_studio_spec.md", "path": "kids-school-main/docs/art_studio_spec.md", "domain": [], "docs": ["family_mail_spec.md", "haru_spec.md", "other_subjects_spec.md"]},
@@ -79,8 +79,7 @@ window.SYSTEM_MAP_GENERATED = {
       {"name": "family_yut_engine_spec.md", "path": "kids-school-main/docs/family_yut_engine_spec.md", "domain": ["family"], "docs": ["family_yut_ui_spec.md", "core_catalog_archive.md"]},
       {"name": "family_yut_ui_spec.md", "path": "kids-school-main/docs/family_yut_ui_spec.md", "domain": ["family"], "docs": ["family_room_spec.md", "core_catalog_archive.md"]},
       {"name": "gallery_3d_hall_spec.md", "path": "kids-school-main/docs/gallery_3d_hall_spec.md", "domain": ["gallery"], "docs": ["gallery_archive_spec.md", "CORE_CATALOG.md", "core_catalog_archive.md"]},
-      {"name": "gallery_character_runner_fix_spec.md", "path": "kids-school-main/docs/gallery_character_runner_fix_spec.md", "domain": ["gallery"], "docs": ["gallery_multi_character_spec.md"]},
-      {"name": "gallery_character_runner_spec.md", "path": "kids-school-main/docs/gallery_character_runner_spec.md", "domain": ["gallery"], "docs": ["gallery_archive_spec.md", "gallery_character_runner_fix_spec.md", "gallery_multi_character_spec.md"]},
+      {"name": "gallery_character_runner_spec.md", "path": "kids-school-main/docs/gallery_character_runner_spec.md", "domain": ["gallery"], "docs": ["gallery_archive_spec.md", "gallery_multi_character_spec.md", "gallery_runner_star_bank_spec.md"]},
       {"name": "gallery_multi_character_spec.md", "path": "kids-school-main/docs/gallery_multi_character_spec.md", "domain": ["gallery"], "docs": ["gallery_archive_spec.md", "gallery_character_runner_spec.md", "gallery_runner_star_bank_spec.md"]},
       {"name": "gallery_runner_star_bank_spec.md", "path": "kids-school-main/docs/gallery_runner_star_bank_spec.md", "domain": ["gallery"], "docs": ["gallery_character_runner_spec.md", "runner_friendship_spec.md", "core_catalog_archive.md"]},
       {"name": "gallery_spot_diff_align_spec.md", "path": "kids-school-main/docs/gallery_spot_diff_align_spec.md", "domain": ["gallery"], "docs": ["gallery_archive_spec.md", "gallery_spot_diff_spec.md", "spot_diff_cutout_spec.md"]},
@@ -169,7 +168,7 @@ window.SYSTEM_MAP_GENERATED = {
       {"name": "gallery-3d-layout.js", "path": "kids-school-main/kids/common_space/gallery-3d-layout.js", "domain": ["gallery"], "docs": ["gallery_3d_hall_spec.md", "gallery_archive_spec.md", "core_catalog_archive.md"]},
       {"name": "gallery-3d-scene.js", "path": "kids-school-main/kids/common_space/gallery-3d-scene.js", "domain": ["gallery"], "docs": ["gallery_3d_hall_spec.md", "gallery_archive_spec.md", "core_catalog_archive.md"]},
       {"name": "gallery-3d-season.js", "path": "kids-school-main/kids/common_space/gallery-3d-season.js", "domain": ["gallery"], "docs": ["gallery_3d_hall_spec.md"]},
-      {"name": "gallery-mini-runner.js", "path": "kids-school-main/kids/common_space/gallery-mini-runner.js", "domain": ["gallery"], "docs": ["gallery_archive_spec.md", "gallery_character_runner_fix_spec.md", "gallery_character_runner_spec.md"]},
+      {"name": "gallery-mini-runner.js", "path": "kids-school-main/kids/common_space/gallery-mini-runner.js", "domain": ["gallery"], "docs": ["gallery_archive_spec.md", "gallery_character_runner_spec.md", "gallery_multi_character_spec.md"]},
       {"name": "gallery-modal-manager.js", "path": "kids-school-main/kids/common_space/gallery-modal-manager.js", "domain": ["gallery"], "docs": ["gallery_archive_spec.md", "gallery_character_runner_spec.md", "gallery_runner_star_bank_spec.md"]},
       {"name": "gallery-runner-rewards.js", "path": "kids-school-main/kids/common_space/gallery-runner-rewards.js", "domain": ["gallery", "guardian"], "docs": ["gallery_runner_star_bank_spec.md", "runner_friendship_spec.md", "world_module_spec.md"]},
       {"name": "gallery-spot-diff.js", "path": "kids-school-main/kids/common_space/gallery-spot-diff.js", "domain": ["gallery"], "docs": ["gallery_archive_spec.md", "gallery_character_runner_spec.md", "gallery_runner_star_bank_spec.md"]},
@@ -185,7 +184,7 @@ window.SYSTEM_MAP_GENERATED = {
       {"name": "daily-diary-base.js", "path": "kids-school-main/kids/core/daily-diary-base.js", "domain": ["timetable"], "docs": ["gallery_archive_spec.md", "timetable_diary_spec.md", "CORE_CATALOG.md"]},
       {"name": "daily-diary-forms.js", "path": "kids-school-main/kids/core/daily-diary-forms.js", "domain": ["timetable"], "docs": ["gallery_archive_spec.md", "timetable_diary_spec.md", "core_catalog_archive.md"]},
       {"name": "daily-diary-submit.js", "path": "kids-school-main/kids/core/daily-diary-submit.js", "domain": ["timetable"], "docs": ["gallery_archive_spec.md", "timetable_diary_spec.md", "core_catalog_archive.md"]},
-      {"name": "fairy-chatbot.js", "path": "kids-school-main/kids/core/fairy-chatbot.js", "domain": [], "docs": ["homeschool_spec.md", "refactor_A_version_stamps_spec.md", "refactor_C_fairy_chain_spec.md"]},
+      {"name": "fairy-chatbot.js", "path": "kids-school-main/kids/core/fairy-chatbot.js", "domain": [], "docs": ["homeschool_spec.md", "refactor_C_fairy_chain_spec.md", "CORE_CATALOG.md"]},
       {"name": "fairy-config.js", "path": "kids-school-main/kids/core/fairy-config.js", "domain": [], "docs": ["family_omok_spec.md", "family_yacht_spec.md", "family_yut_ui_spec.md"]},
       {"name": "fairy-settings-catalog.js", "path": "kids-school-main/kids/core/fairy-settings-catalog.js", "domain": [], "docs": ["family_omok_spec.md", "family_yacht_spec.md", "family_yut_ui_spec.md"]},
       {"name": "fairy-settings-engine.js", "path": "kids-school-main/kids/core/fairy-settings-engine.js", "domain": [], "docs": ["gallery_runner_star_bank_spec.md", "learning_settings_chunk_spec.md", "refactor_C_fairy_chain_spec.md"]},
@@ -332,7 +331,7 @@ window.SYSTEM_MAP_GENERATED = {
       {"name": "average_probability-core.js", "path": "kids-school-main/kids/subjects/math/js/average_probability-core.js", "domain": ["math"], "docs": ["core_catalog_archive.md"]},
       {"name": "average_probability-labs-a.js", "path": "kids-school-main/kids/subjects/math/js/average_probability-labs-a.js", "domain": ["math"], "docs": ["core_catalog_archive.md"]},
       {"name": "average_probability-labs-b.js", "path": "kids-school-main/kids/subjects/math/js/average_probability-labs-b.js", "domain": ["math"], "docs": ["core_catalog_archive.md"]},
-      {"name": "bar_line-core.js", "path": "kids-school-main/kids/subjects/math/js/bar_line-core.js", "domain": ["math"], "docs": ["math_4_graph_spec.md", "core_catalog_archive.md", "devlog_review_2026-11.md"]},
+      {"name": "bar_line-core.js", "path": "kids-school-main/kids/subjects/math/js/bar_line-core.js", "domain": ["math"], "docs": ["math_4_graph_spec.md", "core_catalog_archive.md", "refactor_batches.md"]},
       {"name": "bar_line-draw.js", "path": "kids-school-main/kids/subjects/math/js/bar_line-draw.js", "domain": ["math"], "docs": ["math_4_graph_spec.md", "core_catalog_archive.md"]},
       {"name": "bar_line-labs.js", "path": "kids-school-main/kids/subjects/math/js/bar_line-labs.js", "domain": ["math"], "docs": ["math_4_graph_spec.md", "core_catalog_archive.md"]},
       {"name": "base_ten-draw.js", "path": "kids-school-main/kids/subjects/math/js/base_ten-draw.js", "domain": ["math"], "docs": ["math_1_bridge_spec.md", "math_2-1_ladder_spec.md", "math_2-2_four_digit_spec.md"]},
@@ -495,7 +494,7 @@ window.SYSTEM_MAP_GENERATED = {
       {"name": "space_solid-draw.js", "path": "kids-school-main/kids/subjects/math/js/space_solid-draw.js", "domain": ["math"], "docs": ["math_6-2_space_spec.md"]},
       {"name": "space_solid-labs.js", "path": "kids-school-main/kids/subjects/math/js/space_solid-labs.js", "domain": ["math"], "docs": ["math_6-2_space_spec.md"]},
       {"name": "space_solid-make.js", "path": "kids-school-main/kids/subjects/math/js/space_solid-make.js", "domain": ["math"], "docs": ["math_6-2_space_spec.md", "math_spec.md"]},
-      {"name": "table_graph-core.js", "path": "kids-school-main/kids/subjects/math/js/table_graph-core.js", "domain": ["math"], "docs": ["math_2-2_graph_spec.md", "core_catalog_archive.md", "devlog_review_2026-11.md"]},
+      {"name": "table_graph-core.js", "path": "kids-school-main/kids/subjects/math/js/table_graph-core.js", "domain": ["math"], "docs": ["math_2-2_graph_spec.md", "core_catalog_archive.md", "refactor_batches.md"]},
       {"name": "table_graph-draw.js", "path": "kids-school-main/kids/subjects/math/js/table_graph-draw.js", "domain": ["math"], "docs": ["math_2-1_classify_spec.md", "math_2-2_graph_spec.md", "math_3-2_picgraph_spec.md"]},
       {"name": "table_graph-labs.js", "path": "kids-school-main/kids/subjects/math/js/table_graph-labs.js", "domain": ["math"], "docs": ["math_2-2_graph_spec.md", "core_catalog_archive.md"]},
       {"name": "time_clock-core.js", "path": "kids-school-main/kids/subjects/math/js/time_clock-core.js", "domain": ["math"], "docs": ["math_2-2_time_spec.md", "core_catalog_archive.md"]},
@@ -523,5 +522,5 @@ window.SYSTEM_MAP_GENERATED = {
       {"name": "THEATER_DB", "path": "notion:THEATER_DB", "domain": [], "docs": []}
     ]
   },
-  "hidden": {"source": 38, "skill": 8, "module": 0, "pipe": 0, "db": 8}
+  "hidden": {"source": 37, "skill": 8, "module": 0, "pipe": 0, "db": 8}
 };

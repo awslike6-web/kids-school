@@ -4,7 +4,7 @@
 - 하루방 특별한 날 탭이 갤러리와 같은 `kids/data/special-days-data.js` 하나만 읽는다. `haru_data.js`의 `defaultEvents`(예시 3건 포함)는 지웠다.
 - 하루방은 지금 아이의 행사와 공동·공통·아빠·엄마 행사만 보여 준다(날짜 최신순).
 - 하루방에만 있던 생일 영상 2편 목록(`videos`)은 `special-days-data.js`의 생일 항목으로 옮겼다. 데이터 배열 본문은 빌더가 읽고 쓸 수 있게 JSON 형식으로 바꿨다(나머지 내용은 그대로, node로 깊은 비교 확인).
-- 등록: 관제탑 `scripts/sync_quick_upload.py --cat "특별한 날"` → 빌더 `scripts/add_activity_photo.py` ([`gallery_archive_spec.md` §5](gallery_archive_spec.md)).
+- 등록: 관제탑 `scripts/sync_quick_upload.py --cat "특별한 날"` → 빌더 `scripts/add_activity_photo.py` ([`gallery_archive_spec.md` §5](../gallery_archive_spec.md)).
 
 ## 화면 확인 (노션 쓰기 차단 서버 `guarded_preview_server.py` 8767, 모바일 375×812)
 | 확인 | 민서 (`haru.html?user=minseo`) | 민수 (`haru.html?user=minsu`) |

@@ -128,7 +128,7 @@ graph TD
 - `kids/subjects/science/`의 `science_season_airmass_lab.html`(420줄)·`science_cloud_lab.html`(241줄)·`science_wind_lab.html`(230줄)은 같은 이름의 CSS를 `../../css/`, JS를 `./js/`에서 `?v=20261031-science-split`으로 로드한다.
 - CSS는 각각 339·250·289줄, JS는 각각 418·344·304줄이다. 태그 내부 원문·나머지 DOM·전역 함수·기존 로드 순서를 보존하며, `design-system.css` → 개별 CSS, 개별 클래식 JS → `study-activity.js?v=20261023` 순서다.
 - 세 JS는 최상위에서 `min_science_gems`를 읽고 `gemCount`를 갱신한다. 구름은 `cloudCanvas.getContext('2d')`도 즉시 실행하고, 계절·기단은 `DOMContentLoaded`에서 `selectAirmass('siberia')`를 호출한다. 뒤 스크립트 선언에는 의존하지 않는다.
-- 주요 전역 API: 계절·기단 `switchMode`·`selectAirmass`·`setSeason`·`highlightMatrix`, 구름 `setSmokeMode`·`pressPump`·`openCap`·`startSqueeze`·`endSqueeze`, 바람 `switchLabMode`·`toggleLamp`·`setWindTime`. 원문·마크업·초기 접근 계약 시험은 `tests/science-labs-split.test.mjs`, 분리 계약은 `docs/science_labs_split_spec.md`를 따른다. 화면 비교는 해당 명세서 §6의 별도 확인이다.
+- 주요 전역 API: 계절·기단 `switchMode`·`selectAirmass`·`setSeason`·`highlightMatrix`, 구름 `setSmokeMode`·`pressPump`·`openCap`·`startSqueeze`·`endSqueeze`, 바람 `switchLabMode`·`toggleLamp`·`setWindTime`. 원문·마크업·초기 접근 계약 시험은 `tests/science-labs-split.test.mjs`, 분리 계약은 `docs/archive/science_labs_split_spec.md`를 따른다. 화면 비교는 해당 명세서 §6의 별도 확인이다.
 
 ### 3) 📝 『실험관찰』 실험연계 디지털 탐구 보고서 (`renderLabReportUI`)
 - **단원별 완벽 분리 지원**:

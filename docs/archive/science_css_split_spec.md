@@ -2,7 +2,7 @@
 
 > **문서 버전**: v1.0 (2026-11-01)
 > **상태**: 구현 완료 (2026-11-01, Claude 검증 완료)
-> **근거**: GEMINI §8-0 골디락스(파일당 800줄 미만, 300~600줄 최적), §8-4 정기 리팩토링. 노션 현황판 카드 「800줄 초과 파일 정기 대청소」. 최초 개행 수 집계는 799였으나, 계획 단계에서 마지막 개행 없는 `}`를 포함한 실제 800줄을 확인했다. 같은 방식의 앞선 CSS 작업: `docs/math_number50_split_spec.md`, `docs/gallery_css_split_spec.md`.
+> **근거**: GEMINI §8-0 골디락스(파일당 800줄 미만, 300~600줄 최적), §8-4 정기 리팩토링. 노션 현황판 카드 「800줄 초과 파일 정기 대청소」. 최초 개행 수 집계는 799였으나, 계획 단계에서 마지막 개행 없는 `}`를 포함한 실제 800줄을 확인했다. 같은 방식의 앞선 CSS 작업: `docs/math_number50_split_spec.md`, `docs/archive/gallery_css_split_spec.md`.
 > **작업자 참고**: `AGENTS.md` 순서대로 `GEMINI.md`, `kids/core/CORE_CATALOG.md`를 먼저 읽는다.
 
 ---
@@ -71,7 +71,7 @@
 | `tests/fixtures/science-css-split/science.css` | 800 |
 | `tests/fixtures/science-css-split/science.html` | 411 |
 | `kids/core/CORE_CATALOG.md` | 1296 |
-| `docs/science_css_split_spec.md` | 83 |
+| `docs/archive/science_css_split_spec.md` | 83 |
 
 물리 줄 수 기준이다. 첫 CSS는 400번째 빈 줄 뒤 개행도 보존하므로 `split(/\r?\n/).length`로는 401로 집계되지만 두 CSS 모두 600줄 이하이다. `tests/fixtures/`는 사용자 확인대로 계약 검사기의 줄 수 제외 대상이다.
 

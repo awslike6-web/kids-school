@@ -2,7 +2,7 @@
 
 > **문서 버전**: v1.0 (2026-10-31)
 > **상태**: 구현·검증 완료 (2026-10-31 Claude 확인)
-> **근거**: GEMINI §8-0 골디락스(파일당 800줄 미만, 300~600줄 최적), §8-4 정기 리팩토링. 노션 현황판 카드 「800줄 초과 파일 정기 대청소」 두 번째 목록. 같은 방식의 앞선 작업: `docs/gallery_css_split_spec.md`, `docs/haru_css_split_spec.md`.
+> **근거**: GEMINI §8-0 골디락스(파일당 800줄 미만, 300~600줄 최적), §8-4 정기 리팩토링. 노션 현황판 카드 「800줄 초과 파일 정기 대청소」 두 번째 목록. 같은 방식의 앞선 작업: `docs/archive/gallery_css_split_spec.md`, `docs/archive/haru_css_split_spec.md`.
 > **작업자 참고**: `AGENTS.md` 순서대로 `GEMINI.md`, `kids/core/CORE_CATALOG.md`를 먼저 읽는다.
 
 ---
@@ -65,7 +65,7 @@
 | `tests/fixtures/timetable-css-split/timetable.css` | 1010 | 분리 전 원본 바이트 보존, 계약 검사 줄 수 대상 제외 |
 | `kids/core/CORE_CATALOG.md` | 1273 | 두 CSS의 역할·로드 순서·시험 등록 |
 | `docs/timetable_diary_spec.md` | 206 | 두 CSS의 파일 구성·로드 계약 기록 |
-| `docs/timetable_css_split_spec.md` | 83 | 구현 결과·검증 한계 기록 |
+| `docs/archive/timetable_css_split_spec.md` | 83 | 구현 결과·검증 한계 기록 |
 
 물리 줄 수 기준입니다. 마지막 개행을 별도 항목으로 세는 시험의 `split(/\r?\n/).length`에서는 CSS가 각각 459·554로 집계되며 모두 600줄 이하입니다. fixture는 계약 검사기의 `tests/fixtures/` 제외 대상이므로 1010줄을 그대로 보존합니다.
 

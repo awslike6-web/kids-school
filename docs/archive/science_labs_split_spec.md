@@ -76,7 +76,7 @@
 | `tests/fixtures/science-labs-split/science_wind_lab.json` | 2 |
 | `docs/science_spec.md` | 192 |
 | `kids/core/CORE_CATALOG.md` | 1270 |
-| `docs/science_labs_split_spec.md` | 89 |
+| `docs/archive/science_labs_split_spec.md` | 89 |
 
 ### 검증 결과 및 남은 확인
 

@@ -76,7 +76,7 @@
 | `tests/fixtures/haru-css-split/haru.css` | 2756 | 원본 보존용 정적 fixture |
 | `kids/core/CORE_CATALOG.md` | 1227 | §2-8 CSS 구성 등록 |
 | `docs/haru_spec.md` | 175 | §6 스타일 로드 계약 |
-| `docs/haru_css_split_spec.md` | 97 | 구현 결과·검증 한계 |
+| `docs/archive/haru_css_split_spec.md` | 97 | 구현 결과·검증 한계 |
 
 원본 fixture는 2,756줄입니다. 마지막 개행까지 `split(/\r?\n/).length`로 세는 시험에서는 실제 줄 수보다 1 크게 집계하며 모든 새 CSS가 여전히 600줄 이하입니다.
 

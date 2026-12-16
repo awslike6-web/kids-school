@@ -165,7 +165,7 @@ graph TD
 - **뺄셈 앞 수가 작을 때**: 블록·세로셈·수직선 모든 탭에서 안내(`renderSubtractionGuide`)만 보여 준다.
 - **요정 코코 실시간 음성 구연 해설 (TTS)**: `speakFairyTTS` 단일 파사드를 통해 각 단계마다 계산 원리와 주의점을 친절하게 설명.
 - **풀이와 화면의 계약**: `buildAdditionPlan`, `buildSubtractionPlan`, `buildMultiplicationPlan`, `buildDivisionPlan`(`math_operator_studio-plans.js`)이 단계마다 칠판 상태(`board`)를 함께 만들고, 세로셈 화면은 `board`만 그린다. 값 계산을 화면 쪽에 다시 쓰지 않는다.
-- **검증**: `tests/operator-studio-division.test.mjs`(나눗셈 전 범위), `tests/operator-studio-plans.test.mjs`(덧셈·뺄셈·곱셈 전 범위, 단계별 값 대조), `tests/operator-studio-views.test.mjs`(모든 탭 화면 조립, 블록 값 보존). 레이아웃은 시험으로 잡지 못하므로 쓰기 차단 서버에서 눈으로 확인한다. 기록: `docs/walkthrough_operator_studio_division.md`.
+- **검증**: `tests/operator-studio-division.test.mjs`(나눗셈 전 범위), `tests/operator-studio-plans.test.mjs`(덧셈·뺄셈·곱셈 전 범위, 단계별 값 대조), `tests/operator-studio-views.test.mjs`(모든 탭 화면 조립, 블록 값 보존). 레이아웃은 시험으로 잡지 못하므로 쓰기 차단 서버에서 눈으로 확인한다. 기록: `docs/archive/walkthrough_operator_studio_division.md`.
 
 ### 6) 🔷 초등 1-2 3단원 : 여러 가지 모양 탐험관 (`shapes.html`) [4대 물리 인터랙티브 랩]
 - **1️⃣ 개발 배경 & 계통형 연계**:
@@ -531,7 +531,7 @@ graph TD
 - 1,632줄 모양 HTML을 화면과 입체 관찰/물리/조립 컨트롤러로 분리. 모듈과 핵심 API는 `kids/core/CORE_CATALOG.md` 참조. 기존 cd9471e의 조립 완료·다시 조립·다음 작품 동작을 보존한다.
 - 시계·규칙의 새 문항은 수학적 상태로 생성하며 콘텐츠 DB에 새 문항을 쓰거나 스키마를 바꾸지 않는다. 기존 모양 콘텐츠의 CMS 이전은 이번 작업 범위에 포함하지 않는다.
 - 오디오·노션 공통 엔진과 학습 시간 계측을 재사용한다. 새 자유 조작에는 사탕을 반복 지급하지 않는다. 모양 분류의 기존 보상은 정답 중복 클릭을 차단한다.
-- 브라우저 검증과 실기기 음성 청취는 구분하며, 검증 근거·외부 검증 제한은 `docs/walkthrough_math_phase1.md`에 기록한다.
+- 브라우저 검증과 실기기 음성 청취는 구분하며, 검증 근거·외부 검증 제한은 `docs/archive/walkthrough_math_phase1.md`에 기록한다.
 
 ## 4. 수학 스토리북 제작 표준 프로토콜 (Storybook Generation Protocol)
 

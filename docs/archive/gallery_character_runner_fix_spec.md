@@ -2,7 +2,7 @@
 
 > **문서 버전**: v1.0 (2026-10-29 작성, 구현 전)
 > **대상**: 공부방 PR #3 (`codex/gallery-character-runner`, worktree `G:/master-tower/scratch/worktrees/gallery-character-school`)의 검수 결과 보완
-> **원 명세**: [`docs/gallery_character_runner_spec.md`](gallery_character_runner_spec.md) §5-4 규칙 4·6
+> **원 명세**: [`docs/gallery_character_runner_spec.md`](../gallery_character_runner_spec.md) §5-4 규칙 4·6
 > **작업 범위**: 공부방만. 관제탑 PR #4는 고치지 않는다.
 
 ---

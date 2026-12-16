@@ -2,7 +2,7 @@
 
 > **문서 버전**: v1.0 (2026-10-31)
 > **상태**: 구현·검증 완료 (2026-10-31 Claude 확인, 용어사전 로드 정리 포함)
-> **근거**: GEMINI §8-0 골디락스(파일당 800줄 미만, 300~600줄 최적), §8-4 정기 리팩토링. 노션 현황판 카드 「800줄 초과 파일 정기 대청소」의 4차분. 앞선 JS 분리: `docs/daily_diary_split_spec.md`.
+> **근거**: GEMINI §8-0 골디락스(파일당 800줄 미만, 300~600줄 최적), §8-4 정기 리팩토링. 노션 현황판 카드 「800줄 초과 파일 정기 대청소」의 4차분. 앞선 JS 분리: `docs/archive/daily_diary_split_spec.md`.
 > **작업자 참고**: `AGENTS.md` 순서대로 `GEMINI.md`, `kids/core/CORE_CATALOG.md`를 먼저 읽는다. 퀘스트 쪽 계약은 `docs/quest_lesson_spec.md`.
 
 ---

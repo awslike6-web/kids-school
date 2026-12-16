@@ -36,14 +36,14 @@
 | `kids/core/notion-timetable.js` | `window.NotionTimetable`, `fetchTimetableFromNotion` | 주간 시간표·알림장 파서·안정 정렬(`STABLE_SORTS`)·캐시 단일 원천 | `docs/timetable_diary_spec.md` |
 | `kids/core/notion-voca.js` | `fetchVocaFromNotion` | 과목·단원·학생별 VOCA_DB 조회·필터 헬퍼 | `docs/homeschool_spec.md` |
 | `kids/core/reward-grant.js` | `window.MinminRewardGrant` (`grant`, `flushQueue`, `toast`) | **보상 지급·오프라인 대기열 단일 원천** (`?force=true`, Web Locks, 복습 이월, `X-Family-Key`) | `docs/reward_grant_shared_spec.md` |
-| `kids/core/notion-reward.js` | `grantRewardAndShowUI`, `sendStudyLogToNotion`, `calculateLevelInfo` | 보상 직접 로드 1/3 (레벨 계산·학습일지·`reward-grant.js` 위임 껍데기) | `docs/notion_reward_split_spec.md` |
-| `kids/core/notion-reward-quiz.js` | `initQuizRewardSession`, `rewardQuizCorrect`, `finalizeQuizRewardSession` | 보상 직접 로드 2/3 (퀴즈 보상 세션·미션 보상·STT 접속사 채점) | `docs/notion_reward_split_spec.md` |
-| `kids/core/notion-reward-discussion.js` | `finalizeSentenceDiscussionSession` | 보상 직접 로드 3/3 (토론 보상·이탈 플러시·오답 안내·용어 정독 보상) | `docs/notion_reward_split_spec.md` |
+| `kids/core/notion-reward.js` | `grantRewardAndShowUI`, `sendStudyLogToNotion`, `calculateLevelInfo` | 보상 직접 로드 1/3 (레벨 계산·학습일지·`reward-grant.js` 위임 껍데기) | `docs/archive/notion_reward_split_spec.md` |
+| `kids/core/notion-reward-quiz.js` | `initQuizRewardSession`, `rewardQuizCorrect`, `finalizeQuizRewardSession` | 보상 직접 로드 2/3 (퀴즈 보상 세션·미션 보상·STT 접속사 채점) | `docs/archive/notion_reward_split_spec.md` |
+| `kids/core/notion-reward-discussion.js` | `finalizeSentenceDiscussionSession` | 보상 직접 로드 3/3 (토론 보상·이탈 플러시·오답 안내·용어 정독 보상) | `docs/archive/notion_reward_split_spec.md` |
 | `kids/core/notion-study-logger.js` | `window.NotionStudyLogger` | `STUDY_LOG_DB` 학습일지 전송 진입점·보상 껍데기(`notion-helper.js` 경로) | `docs/reward_grant_shared_spec.md` |
 | `kids/core/study-log-store.js` | `window.StudyLogStore` (`upsertStudyLog`, `refreshStreak`, `renderStreakBadge`) | `STUDY_LOG_DB` 당일 Upsert 단일 원천·연속 학습 스트릭 배지 | `docs/core_catalog_archive.md` |
 | `kids/core/learning-log.js` | `window.LearningLog` (`attempt`, `question`, `itemTracker`, `flush`) | 문항 단위 정오답·힌트 기록 (`STUDY_LOG_DB` `문항기록` JSON v1) | `docs/learning_record_spec.md` |
 | `kids/core/study-activity.js` | `window.StudyActivity` (`flush`, `recordCorrect`, `recordLessonComplete`) | 가디언 연동 실제 활동시간·정답 계측기 (`kids-screen-guardian`과 동일 사본 유지) | `docs/core_catalog_archive.md` |
-| `kids/core/learning-stats.js` | `window.LearningStats` (`buildRadar`, `calcStreak`, `calcDailyStudySummary`, `buildTrafficLights`, `masterySummary`) | 부모 대시보드·관제탑 공용 능력치 레이더·오늘 공부시간(과목별)·3·3·3 단원 망각곡선·스트릭·숙련도 계산 단일 원천 | `docs/parent_dashboard_split_spec.md` |
+| `kids/core/learning-stats.js` | `window.LearningStats` (`buildRadar`, `calcStreak`, `calcDailyStudySummary`, `buildTrafficLights`, `masterySummary`) | 부모 대시보드·관제탑 공용 능력치 레이더·오늘 공부시간(과목별)·3·3·3 단원 망각곡선·스트릭·숙련도 계산 단일 원천 | `docs/archive/parent_dashboard_split_spec.md` |
 | `kids/core/mission-reward-engine.js` | `claimMissionRewardOnce`, `openMissionRewardModal`, `grantVocaDwellReward` | 일일 1회 미션 보상 지급·축하 모달 렌더러 | `docs/core_catalog_archive.md` |
 
 ## 4. 🏛️ 과목방 허브·퀴즈·독해·동화·루틴 UI
@@ -63,7 +63,7 @@
 | `kids/core/today-path.js` | `window.TodayPath` (`markDone`, `snapshot`) | 로비 「오늘의 길」 과목별 완료 장부 단일 원천 | `docs/today_path_spec.md` |
 | `kids/core/timetable-boost.js` | `TimetableBoost` | 당일 시간표 과목 기준 1.2배 복습 경험치·일일 상한 부스트 계산 | `docs/timetable_diary_spec.md` |
 | `kids/core/screentime-tracker.js` | `window.ScreenTimeTracker` | 인벤토리 기반 스크린타임·일일 보상 누적 로컬 동기화 | `docs/core_catalog_archive.md` |
-| `kids/core/daily-diary-base.js` / `-forms.js` / `-submit.js` / `-sync.js` | `DailyDiary*` | 하루 마음일기 작성·폼·노션 제출·동기화 4분할 모듈 | `docs/daily_diary_split_spec.md` |
+| `kids/core/daily-diary-base.js` / `-forms.js` / `-submit.js` / `-sync.js` | `DailyDiary*` | 하루 마음일기 작성·폼·노션 제출·동기화 4분할 모듈 | `docs/archive/daily_diary_split_spec.md` |
 | `kids/core/quick-uploader.js` | `openQuickUploader`, `closeQuickUploader`, `sendQuickUpload` | 모바일 사진·작품 Worker `/api/upload-media` 퀵업로드 위젯 (`config.js` FamilyAuth 먼저 로드). 전송만 쓰려면 `data-send-only`와 `sendQuickUpload(payload)` | `docs/gallery_archive_spec.md` |
 | `kids/subjects/math/js/math_explorer-shell.js` · `-quiz.js` · `-ladder.js` | `MathExplorer`, `MathDrill`, `MathExplorerQuiz`, `MathLadder` | 수학 단원 탐험관 공용 틀(관·3지선다·보상·퀴즈 배틀·🪜 계단). 단원 계산·그리기 부품(1-1 `NineCore`, `AddSubNineCore`, `CompareCore`·`CompareDraw`, 최근 6-1 `FracDivCore`·`FracDivDraw`, `PrismCore`·`PrismDraw`, `DecDivCore`·`DecDivDraw`, `RatioCore`·`RatioDraw`, `VGraphCore`·`VGraphDraw`, `CVolCore`·`CVolDraw`, 6-2 `FracDiv2Core`·`FracDiv2Draw`, `DecDiv2Core`·`DecDiv2Draw`, `SpaceCore`·`SpaceDraw`, `PropCore`·`PropDraw`, `CAreaCore`·`CAreaDraw`, `CylCore`·`CylDraw`)은 단원 명세 | `docs/math_spec.md` |
 | `kids/subjects/math/js/math_choice-slots.js` | `MathSlots` | 수학 탐험관 오답 보기 둘을 「정답 자리 먼저 → 자연 오답 → 메움」으로 고르는 공용 부품(`pairs`·`bySlot`·`pickPair`·`pickNum`). 단원 계산 부품보다 먼저 싣는다 | `docs/math_spec.md` §18-7 |
@@ -81,10 +81,10 @@
 | `kids/core/family-mail.js` · `kids/common_space/family-mail-page.js` | `FamilyMail` | 가족 우체통 메시지 송수신·웹 푸시 구독 클라이언트, 한 기기에서 아이 이름으로 보내기(`sendAs`) | `docs/family_mail_spec.md` |
 | `kids/core/family-quiz-store.js` · `kids/common_space/family-quiz-*.js` | `FamilyQuizStore` | 가족 출제 퀴즈(오빠가 낸 문제) 작성·풀이·노션 저장 | `docs/family_quiz_spec.md` |
 | `kids/common_space/gallery_controller.js` · `gallery-3d-*.js` · `gallery-spot-diff.js` · `gallery-mini-runner.js` | `Gallery3DHall`, `Gallery3DSeason`, `GallerySpotDiff` | 성장 아카이브 갤러리·3D 전시관(달별 방·12월 시즌 장식)·틀린그림찾기·캐릭터 런너 | `docs/gallery_archive_spec.md`, `docs/gallery_3d_hall_spec.md` |
-| `kids/common_space/my-room-*.js` · `voca_common.js` · `voca_modal.js` | `MyRoom`, `VocaCommon` | 마이룸 꾸미기·인형놀이·전 과목 통합 용어사전 | `docs/my_room_split_spec.md` |
+| `kids/common_space/my-room-*.js` · `voca_common.js` · `voca_modal.js` | `MyRoom`, `VocaCommon` | 마이룸 꾸미기·인형놀이·전 과목 통합 용어사전 | `docs/archive/my_room_split_spec.md` |
 | `kids/playground/theater/index.html` · `theater-core.js` · `theater-player.js` · `theater-ui.js` | `MiniTheater` (`Core`, `createPlayer`) | 🎬 미니 극장: 노션에서 고른 아이별 유튜브 영상(카테고리당 5·전체 20), 추천·이탈 막는 재생 무대, 시간·보상 중립 | `docs/mini_theater_spec.md` |
-| `kids/js/parent_dashboard.js` · `parent_dashboard_render.js` | `ParentDashboard` | 부모 대시보드(능력치 레이더·신호등·주간 리포트) | `docs/parent_dashboard_split_spec.md` |
-| `kids/js/timetable_controller.js` · `timetable_grid.js` · `timetable_notices.js` | `TimetableController` | 주간 시간표 그리드·동적 알림장 오버레이 화면 | `docs/timetable_controller_split_spec.md` |
+| `kids/js/parent_dashboard.js` · `parent_dashboard_render.js` | `ParentDashboard` | 부모 대시보드(능력치 레이더·신호등·주간 리포트) | `docs/archive/parent_dashboard_split_spec.md` |
+| `kids/js/timetable_controller.js` · `timetable_grid.js` · `timetable_notices.js` | `TimetableController` | 주간 시간표 그리드·동적 알림장 오버레이 화면 | `docs/archive/timetable_controller_split_spec.md` |
 
 ## 6. 🎨 공통 CSS & 🤖 자동화·검증 스크립트
 | 파일 경로 | 용도 / 명령 | 한 줄 역할 | 상세 문서 |

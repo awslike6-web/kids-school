@@ -74,7 +74,7 @@ Cloudflare Worker 캐시를 통해 노션 데이터베이스와 안전하게 통
   - 보상 대기열은 페이지 `load`와 일반 지급 성공 직후, 같은 Promise를 재사용하여 FIFO 최대 10건을 조용히 재지급합니다. 모듈이 `load` 뒤 도착해도 초기 재시도를 합니다. 최신 인벤토리 조회(`?force=true`)와 지급 시점 부스트·일일 상한을 사용하므로 전날 실패분도 오늘 몫입니다. 상한 0개는 남겨 다음 날 재시도하고 부분 지급 성공은 삭제합니다. 학생 전환 후에도 항목의 학생에게 지급합니다. 검증: `tests/quest-reward-retry.test.mjs`(두 경로 각각 22개)·`tests/reward-grant-shared.test.mjs`, 계약: `docs/reward_grant_shared_spec.md`·`docs/quest_reward_retry_spec.md`.
   - 같은 탭의 지급은 순차 실행하며, Web Locks가 있으면 `minmin-reward-queue` 잠금으로 탭 사이도 직렬화합니다. **사용자 승인 선택**: Web Locks가 없어도 잠금 없이 자동 flush하며, 보상 보존을 우선해 두 탭의 드문 중복 지급 가능성을 수용합니다. PATCH 응답 유실 또는 성공 뒤 큐 삭제 전 종료 시에도 서버의 보상 id 중복 방지가 없어 정확히 한 번 지급을 보장할 수 없습니다.
   - `kids/core/notion-reward-quiz.js` (450줄): `setupDebouncedSTT`, 접속사 채점, 미션 보상, 퀴즈 보상 세션.
-  - `kids/core/notion-reward-discussion.js` (448줄): 이탈 시 세션 플러시, 토론 보상·대화 기억 연결, 오답 선택 안내, 이탈 확인, 용어 정독 보상. 원문 보존·부분 로드·전역 API·이벤트 검증은 `tests/notion-reward-split.test.mjs`, 분리 계약은 `docs/notion_reward_split_spec.md`입니다.
+  - `kids/core/notion-reward-discussion.js` (448줄): 이탈 시 세션 플러시, 토론 보상·대화 기억 연결, 오답 선택 안내, 이탈 확인, 용어 정독 보상. 원문 보존·부분 로드·전역 API·이벤트 검증은 `tests/notion-reward-split.test.mjs`, 분리 계약은 `docs/archive/notion_reward_split_spec.md`입니다.
   - `kids/core/notion-study-logger.js` (194줄): `STUDY_LOG_DB` 학습일지 전송 진입점(중복 방어막, 오답 리포트 수집 → `StudyLogStore.upsertStudyLog`), 보상 껍데기 → `reward-grant.js`, 부모 관리자 모드 격리, 상대 경로 로비 복귀. 기존 네임스페이스·전역 API를 유지합니다.
   - `kids/core/stt-debouncer.js`: STT 음성 인식 디바운스 및 세션 관리 (`setupDebouncedSTT`).
   - `kids/core/mission-reward-engine.js`: 미션 보상 지급 및 축하 모달 렌더러 (`claimMissionRewardOnce`, `openMissionRewardModal`, `grantVocaDwellReward`).
@@ -117,7 +117,7 @@ Cloudflare Worker 캐시를 통해 노션 데이터베이스와 안전하게 통
 - **어휘 숙련도** `masterySummary(vocaList, childName)` / `formatMasteryText(summary)`: VOCA_DB `숙련도` 단계(0~9, `달성` 체크 = 9) 평균을 연습한 낱말만으로 낸다. 과목 묶음은 `SUBJECT_ALIAS`(받아쓰기·센터 → 국어) 정확히 같은 이름만. 그래프에는 섞지 않고 레이더 아래 한 줄로 보여 준다. 단계 해석은 `quest-mastery.js` `parseMastery`·`GOLD`와 같아야 하며 시험이 대조한다.
 - **`calcStreak(logs, childName, now)`**: 노션 `입장`(UTC)을 현지 날짜로 바꿔 센다(오전 9시 전 학습이 전날로 빠지지 않음). 오늘보다 뒤 날짜는 뺀다. 읽는 일지가 최근 31일치라 연속일도 그 안에서만 센다. `calcCompletion`·`buildTrafficLights`는 기존 `달성` 기준 그대로.
 - **읽기** `queryAll(proxyUrl, dbId, body, { cache, fetch, retryMs })`: Worker `/query`를 끝까지 이어 읽고 429는 기다렸다 다시 묻는다. `recentLogsBody(days=31)`은 학습일지 최근 31일 조건(노션이 날짜만 받으면 UTC 자정으로 자르므로 `YYYY-MM-DDT00:00:00+09:00`으로 넘김).
-- **나눠 동시에 읽기** `loadVoca(proxyUrl, dbId, opts)`·`loadRecentLogs(proxyUrl, dbId, opts)`: 생성일(어휘, 2026-06-01~내일)·「입장」(일지, 최근 31일)을 겹치지 않는 구간 3개(`dateSlices`)로 나눠 `queryAllSplit`으로 동시에 읽고 페이지 ID로 중복을 뺀다. 일지는 입장 최신순으로 다시 정렬한다. 2026-12-02 부모 대시보드 첫 표시 10~20초 → 약 6.5초. 짧은 시간에 여러 번 열면 노션 429가 나므로 화면은 지난 계산값을 먼저 보여 준다(`docs/parent_dashboard_split_spec.md` §9).
+- **나눠 동시에 읽기** `loadVoca(proxyUrl, dbId, opts)`·`loadRecentLogs(proxyUrl, dbId, opts)`: 생성일(어휘, 2026-06-01~내일)·「입장」(일지, 최근 31일)을 겹치지 않는 구간 3개(`dateSlices`)로 나눠 `queryAllSplit`으로 동시에 읽고 페이지 ID로 중복을 뺀다. 일지는 입장 최신순으로 다시 정렬한다. 2026-12-02 부모 대시보드 첫 표시 10~20초 → 약 6.5초. 짧은 시간에 여러 번 열면 노션 429가 나므로 화면은 지난 계산값을 먼저 보여 준다(`docs/archive/parent_dashboard_split_spec.md` §9).
 - 시험: `tests/learning-stats.test.mjs`(13개, 노션 미접속). 부모 대시보드 연결: `parent_dashboard.js`의 `localDateStr`·`calcStreak`·`buildRadarForChild`.
 
 ---
@@ -163,12 +163,12 @@ Stitch AI 신규 시안 3종(민서 구름섬 클레이 파스텔 · 민수 SECT
 ### 마이룸 인라인 CSS·JS 분리 (2026-10-31)
 - `kids/common_space/my-room.html`(50줄)은 같은 폴더의 `my-room.css`(203줄), `my-room-core.js`(542줄) → `my-room-main.js`(490줄)를 원래 위치에서 상대 경로·`?v=20261031-room-split`로 로드합니다. 기존 `../config.js`가 먼저이며 클래식 스크립트·전역 상태·DOM·동작을 보존합니다.
 - **🧸 마이룸 인형 (2026-11-20, 내 친구 월드 P4b)**: `my-room.html`이 main 뒤에 갤러리 데이터·몬스터 로스터·월드 부품(`world-save`·`world-sprites`·`world-sfx`·`hub-logic`·`garden-logic`)과 `my-room-dolls.js`(`MyRoomDolls`: `TAGS`·`galId`·`parseGalId`·`nearTag`·`trimAlbum`·`renderDock`·`renderRoom`)·`my-room-dolls.css`를 싣는다. 「🧸 내 친구」 탭(`switchTab('friends')`)에서 찾은 갤러리 친구를 공짜로 배치(`gal:{artId}#{charKey}`, 기존 `배치 정보`에 저장), 방에서 성격대로 걷고 태그 가구(`MARKET_ITEMS` 선택 필드 `tag`: sleep·eat·bounce·music)에 반응, 톡 말풍선·실로폰, 🚶 산책 켜기/끄기(`myroom_doll_roam_{profile}`), 📸 사진첩(IndexedDB `kids_world_album`, 아이별 6장). main 연결 3줄(`switchTab`·`renderDock`·`renderRoomFurniture`). 마이룸 상태는 `let` 전역이라 이름으로 직접 읽는다. 시험 `tests/world-myroom.test.mjs`.
-- core는 상태·목록·저장/동기화 함수, main은 `initRoom`·`switchTab`·`buyItem`·`selectRoomMap`·가구 렌더링/드래그·`clearRoom`과 기존 `DOMContentLoaded` 등록을 담당합니다. 검증: `tests/my-room-split.test.mjs`(고정 fixture 원문·마크업·600줄 제한·core 단독 로드·전역 함수 보존), 분리 계약: `docs/my_room_split_spec.md`.
+- core는 상태·목록·저장/동기화 함수, main은 `initRoom`·`switchTab`·`buyItem`·`selectRoomMap`·가구 렌더링/드래그·`clearRoom`과 기존 `DOMContentLoaded` 등록을 담당합니다. 검증: `tests/my-room-split.test.mjs`(고정 fixture 원문·마크업·600줄 제한·core 단독 로드·전역 함수 보존), 분리 계약: `docs/archive/my_room_split_spec.md`.
 
 ### 교재 이미지 체인저 인라인 CSS·JS 분리 (2026-10-31)
 - 루트 `admin-image-changer.html`(247줄)은 원래 인라인 위치에서 `kids/css/admin_image_changer.css`(233줄), `kids/js/admin_image_changer-core.js`(459줄) → `kids/js/admin_image_changer-main.js`(412줄)를 상대 경로·`?v=20261031-admin-split`로 로드합니다. 기존 `kids/config.js`가 먼저이며 클래식 스크립트·전역 상태·DOM·원문·동작을 보존합니다.
 - core는 설정·상태, `switchMode`·`refreshCurrentModeData`·교재/어휘 조회·파싱·필터·`renderQuestions`, `DOMContentLoaded`·전역 드래그 이벤트 등록을 담당합니다. main은 `toggleDrawer`·항목 편집·이미지 처리·토큰 모달·GitHub 업로드·노션 갱신·신규 등록·`showToast`를 담당하며 통신 방식은 바꾸지 않습니다.
-- 검증: `tests/admin-image-changer-split.test.mjs`(고정 fixture 원문·마크업·600줄 제한·core 단독 로드·전역 함수 31개·이벤트 3개 보존, 모의 fetch만 사용). 분리 계약: `docs/admin_image_changer_split_spec.md`. 전후 화면 비교는 해당 명세서 §6에 따라 Claude가 담당합니다.
+- 검증: `tests/admin-image-changer-split.test.mjs`(고정 fixture 원문·마크업·600줄 제한·core 단독 로드·전역 함수 31개·이벤트 3개 보존, 모의 fetch만 사용). 분리 계약: `docs/archive/admin_image_changer_split_spec.md`. 전후 화면 비교는 해당 명세서 §6에 따라 Claude가 담당합니다.
 
 ## 2-0-1. 🎨 꿈나무 갤러리 & 성장 아카이브 코어 (Gallery & Growth Archive Engines)
 
@@ -348,7 +348,7 @@ Stitch AI 신규 시안 3종(민서 구름섬 클레이 파스텔 · 민수 SECT
 - **기타 과목 단원 영상 (2026-11-17)**: 같은 조건의 단원이면 `#unitFilterArea` 뒤에 `div.video-unit#unitVideoArea`를 두고 `VideoUnit.mount(div, vocaUnitVideoKey(과목, 단원))`. 열쇠 = `kids/common_space/voca.html?subject=…&unit=…`(URLSearchParams 표준형, 등록기 `unit_screen_url`과 글자까지 같음). 노션 행이 없으면 부품이 숨긴다. 자료 `scripts/data/curriculum/*_video.json`, 명세 `docs/other_subjects_spec.md` §6, 시험 `tests/voca-unit-video.test.mjs`(3).
 - `kids/common_space/voca_modal.js` (448줄): 단어 모달·TTS·음성 입력·요정 코코. 주요 전역 함수는 `openModal`, `closeModal`, `playWordViaTTS`, `askCocoFairy`입니다.
 - `kids/common_space/voca.html`에서 클래식 스크립트 `./voca_common.js` → `./voca_modal.js`를 같은 `?v=20261117-video`로 연속 로드합니다. 두 파일의 최상위 상태와 HTML 이벤트 전역 함수를 유지합니다.
-- 원문 보존·600줄 상한·HTML 배선·첫 파일 단독 실행·전역 함수/상태/이벤트/타이머 비교는 `tests/voca-common-split.test.mjs`, 분리 계약은 `docs/voca_common_split_spec.md`입니다.
+- 원문 보존·600줄 상한·HTML 배선·첫 파일 단독 실행·전역 함수/상태/이벤트/타이머 비교는 `tests/voca-common-split.test.mjs`, 분리 계약은 `docs/archive/voca_common_split_spec.md`입니다.
 
 ### 🌟 `unit_chip_bar.js` (과목방 공통 학기·단원 칩 바, 2026-11-06~)
 과목방 대기실에서 학기·단원을 먼저 고르면 각 활동이 단원 선택 화면 없이 그 단원으로 바로 시작하게 하는 공통 부품입니다. 새 과목방에 단원 칩이 필요하면 이 부품에 설정만 넘기고, 칩 바를 새로 짜지 않습니다.
@@ -787,7 +787,7 @@ Stitch AI 신규 시안 3종(민서 구름섬 클레이 파스텔 · 민수 SECT
 - `kids/js/vertical_math_logic.js` (434줄): 전역 상태·초기화·계산 메모장·숫자패드·화면 전환·난이도·문제 생성·시작. 기존 `startGame`·`showDifficultyModal`·`pressNum`·`exitRoom` 등의 전역 API를 유지합니다.
 - `kids/js/vertical_math_grid.js` (446줄): `simulateDivision`·`renderDynamicGrid`·`nextQuestion`·`submitAnswer`·`showResult`·`printWorksheet`. 채점·완주의 `fairyPraise`·`fairyEncourage`·`fairyReward` 호출을 보존합니다.
 - `kids/subjects/math/vertical_math.html`에서 상대 경로 `../../js/vertical_math_logic.js` → `../../js/vertical_math_grid.js`를 같은 `?v=20261101-vertical-split`로 연속 로드합니다. 클래식 스크립트·기존 전역 상태·HTML 이벤트 함수를 유지합니다.
-- 원문 재결합·600줄 상한·HTML 배선·첫 파일 단독 실행·전역 함수/상태/이벤트/타이머 비교는 `tests/vertical-math-split.test.mjs`, 분리 계약과 화면 확인 담당은 `docs/vertical_math_split_spec.md`를 따릅니다.
+- 원문 재결합·600줄 상한·HTML 배선·첫 파일 단독 실행·전역 함수/상태/이벤트/타이머 비교는 `tests/vertical-math-split.test.mjs`, 분리 계약과 화면 확인 담당은 `docs/archive/vertical_math_split_spec.md`를 따릅니다.
 
 ### 수학 50까지 수 JS·CSS 분리 (2026-11-01)
 
@@ -805,7 +805,7 @@ Stitch AI 신규 시안 3종(민서 구름섬 클레이 파스텔 · 민수 SECT
 - `kids/subjects/math/js/shapes_stamp.js`: 입체의 지정 평면 강조 → 잉크 → SVG 도장, 집/기차/나비 밑그림, 조각 추가·포인터 이동·방향키 이동·회전·삭제. 별도 공개 API 없이 `lab-6`, `lab-7` DOM에 연결.
 - `kids/subjects/math/math_play.css`: 두 활동 화면의 반응형 조작 패널과 접근성 스타일. 모든 신규 리소스는 상대 경로로 로드.
 - 오디오: 기존 `speakFairyTTS`, `fairyPraise`, `fairyEncourage` 재사용. 새로운 서버/API/DB 스키마는 추가하지 않음.
-- 검증: `node scripts/verify_math_phase1.cjs` (Playwright+Chrome, 외부 요청 모의 응답, 운영 DB 쓰기 없음). 결과 및 제한은 `docs/walkthrough_math_phase1.md`.
+- 검증: `node scripts/verify_math_phase1.cjs` (Playwright+Chrome, 외부 요청 모의 응답, 운영 DB 쓰기 없음). 결과 및 제한은 `docs/archive/walkthrough_math_phase1.md`.
 
 ### 🌟 `math_voca_data.js` & `math_voca.css` (수학 문장제 지시어 번역소 코어 2.0)
 `math_voca.html`(1,716줄 ➔ 495줄)의 골디락스 리팩토링으로 완성된 88제 마스터 데이터셋 캐시 및 전용 스타일시트입니다. 노션 `CURRICULUM_DB`(3e8a2711..., `구역: 지시어번역`) 및 `VOCA_DB`(375a2711...)와 100% 동기화되어 Zero-Hardcoding Headless CMS를 구현합니다.
@@ -1199,12 +1199,12 @@ Gemini 3.8 Flash (2026 플래그십 표준) 기반 실시간 영어 롤플레잉
 
 ### 과학방 대문 CSS 분리 (2026-11-01)
 - `kids/subjects/science/science.html`은 `../../css/science.css`(400줄: 기본·레이아웃·모달·퀴즈·애니메이션·인쇄) → `../../css/science-units.css`(401줄: 지문 요약·사진 뷰어·반응형·안전 게이트·단원 탭·실험실 칩)를 같은 `?v=20261101-science-css-split`로 연속 로드합니다.
-- 원본 1–400줄 / 401–800줄과 마지막 개행 없음을 보존하고, 둘째 파일에만 지정 머리 주석 한 줄을 추가합니다. `tests/science-css-split.test.mjs`가 고정 CSS·HTML fixture의 바이트 보존·절단 경계·600줄 제한·독립 CSS 블록·HTML 로드 계약을 검사합니다. 분리 계약과 Claude의 화면 비교는 `docs/science_css_split_spec.md`를 따릅니다.
+- 원본 1–400줄 / 401–800줄과 마지막 개행 없음을 보존하고, 둘째 파일에만 지정 머리 주석 한 줄을 추가합니다. `tests/science-css-split.test.mjs`가 고정 CSS·HTML fixture의 바이트 보존·절단 경계·600줄 제한·독립 CSS 블록·HTML 로드 계약을 검사합니다. 분리 계약과 Claude의 화면 비교는 `docs/archive/science_css_split_spec.md`를 따릅니다.
 
 ### 2단원 실험실 3개 인라인 CSS·JS 분리 (2026-10-31)
 - `kids/subjects/science/science_season_airmass_lab.html`(420줄)·`science_cloud_lab.html`(241줄)·`science_wind_lab.html`(230줄)은 같은 이름의 CSS를 `../../css/`에서, 클래식 JS를 `./js/`에서 원래 인라인 위치·`?v=20261031-science-split`으로 로드합니다. CSS는 각각 339·250·289줄, JS는 각각 418·344·304줄입니다.
 - 원문·DOM·전역 함수를 보존합니다. 주요 API는 계절·기단 `switchMode`·`selectAirmass`·`setSeason`·`highlightMatrix`, 구름 `setSmokeMode`·`pressPump`·`openCap`·`startSqueeze`·`endSqueeze`, 바람 `switchLabMode`·`toggleLamp`·`setWindTime`입니다. 기존 `design-system.css`가 개별 CSS보다 먼저, `study-activity.js?v=20261023`은 개별 JS보다 뒤에 있습니다.
-- 세 JS는 저장된 보석 수 읽기·`gemCount` 쓰기를 즉시 실행하며, 구름만 `cloudCanvas.getContext('2d')`를 추가 실행합니다. 계절·기단의 `DOMContentLoaded` 등록 1회와 나머지 0회를 포함해 `tests/science-labs-split.test.mjs`가 고정 fixture·허용 목록으로 검증합니다. 분리 계약: `docs/science_labs_split_spec.md`. 화면 비교는 해당 명세서 §6의 별도 확인입니다.
+- 세 JS는 저장된 보석 수 읽기·`gemCount` 쓰기를 즉시 실행하며, 구름만 `cloudCanvas.getContext('2d')`를 추가 실행합니다. 계절·기단의 `DOMContentLoaded` 등록 1회와 나머지 0회를 포함해 `tests/science-labs-split.test.mjs`가 고정 fixture·허용 목록으로 검증합니다. 분리 계약: `docs/archive/science_labs_split_spec.md`. 화면 비교는 해당 명세서 §6의 별도 확인입니다.
 
 전사 최고 거버넌스 헌법(규칙 7조: 골디락스 적정 응집도 300~600줄, 절대 상한 800줄 미만)에 의거하여, 기존 1,608줄의 비대했던 `science_common.js`를 1개의 초경량 대문 파사드와 5개의 전문 서브모듈로 완전 분리 구축한 엔진군입니다.
 
@@ -1460,7 +1460,7 @@ Gemini 3.8 Flash (2026 플래그십 표준) 기반 실시간 영어 롤플레잉
 - `kids/css/haru-timeline-clock.css` (518줄): 타임머신 헤더·시계판·필터.
 - `kids/css/haru-timeline-list.css` (459줄): 타임라인 목록·스티커·모달·반응형.
 - **로드 계약**: `kids/subjects/haru/haru.html`의 기존 스타일 링크 자리에서 위 순서대로 `../../css/{파일명}?v=20261031-haru-split`을 직접 로드합니다. `@import`는 쓰지 않습니다. JS·공개 API는 그대로입니다.
-- **회귀 시험**: `tests/haru-css-split.test.mjs`가 링크 순서·같은 버전·머리 주석·파일 크기·블록 경계·기존 파일 제거를 검사합니다(2026-11-14 고정 원본 대조 제거). 계약: `docs/haru_css_split_spec.md`.
+- **회귀 시험**: `tests/haru-css-split.test.mjs`가 링크 순서·같은 버전·머리 주석·파일 크기·블록 경계·기존 파일 제거를 검사합니다(2026-11-14 고정 원본 대조 제거). 계약: `docs/archive/haru_css_split_spec.md`.
 
 ### 🌟 `haru_common.js` (하루 라이프 허브 대문 파사드)
 자녀 프로필 동적 전환(민수 초5 데일리 ↔ 민서 초1 슬기로운 하루), 5대 라이프 탭 스위칭, 초고음질 요정 엔진(Edge-TTS) 음성 제어, 하늘 명화/동요 자연·예술 감상실을 총괄하는 초경량 라우팅 파사드입니다.
@@ -1749,9 +1749,9 @@ Google AI Studio에서 생성한 커스텀 보이스(`깐죽이 3` 등)와 고�
   - `kids/css/timetable.css` (458줄): 변수·네온 칠판 테마, 로비 모니터, 주간 격자·공지판.
   - `kids/css/timetable-overlay.css` (553줄): 이벤트 띠배너·요일 뱃지·과목 인디케이터, 모달·툴팁·모바일·가로모드·데스크톱 퀵탭 숨김.
 - **CSS 로드 순서**: `timetable.html`의 기존 Google Fonts 링크 다음에서 `kids/css/timetable.css` → `kids/css/timetable-overlay.css`를 상대 경로·동일 버전 `?v=20261031-timetable-css-split`으로 바로 다음 줄에 연속 로드합니다. 원문·규칙 순서를 보존하며 `@import`는 쓰지 않습니다.
-- **CSS 검증**: `tests/timetable-css-split.test.mjs`가 고정 fixture 재결합·600줄 상한·독립 블록 경계·상대 경로·로드 순서·캐시 버전을 검사합니다. 분리 계약은 `docs/timetable_css_split_spec.md`입니다.
+- **CSS 검증**: `tests/timetable-css-split.test.mjs`가 고정 fixture 재결합·600줄 상한·독립 블록 경계·상대 경로·로드 순서·캐시 버전을 검사합니다. 분리 계약은 `docs/archive/timetable_css_split_spec.md`입니다.
 - **로드 순서 (2026-10-31 분리, 2026-11-27 api-client 추가)**: `timetable.html`에서 기존 `kids/config.js` → `kids/core/notion-api-client.js`(알림 본문 읽기) → `kids/core/notion-timetable.js` 뒤에 controller → grid → notices를 상대 경로·동일 버전 `?v=20261031-timetable-split`의 클래식 스크립트로 연달아 싣습니다. 원문·전역 함수·상태·DOM·통신 방식은 유지합니다.
-- **검증**: `tests/timetable-split.test.mjs`가 고정 fixture 원문 재결합·본문 바이트 보존·600줄 상한·참조·부분 로드·전역 함수/상태·시계·이벤트/타이머 등록 일치를 검사합니다(모의 환경, 운영 노션 미접속). 분리 계약은 `docs/timetable_controller_split_spec.md`입니다.
+- **검증**: `tests/timetable-split.test.mjs`가 고정 fixture 원문 재결합·본문 바이트 보존·600줄 상한·참조·부분 로드·전역 함수/상태·시계·이벤트/타이머 등록 일치를 검사합니다(모의 환경, 운영 노션 미접속). 분리 계약은 `docs/archive/timetable_controller_split_spec.md`입니다.
 - **핵심 API**:
   | 메서드 | 설명 |
   | :--- | :--- |
@@ -1775,7 +1775,7 @@ Google AI Studio에서 생성한 커스텀 보이스(`깐죽이 3` 등)와 고�
   2. **워커 자동 처리**: 노션 갤러리 DB(`3dfa2711...`) `[퀵업로드]` 임시 카드 생성 ➔ 그 카드 번호(`notionPageId`, Worker v4.5~)와 함께 큐 보관(L2 Cache API 7일 보존) (GitHub Secret 가용 시 다이렉트 커밋 지원).
   3. **PC 일괄 완결**: `python scripts/sync_quick_upload.py` 실행 시 워커 대기 큐에서 폰 사진 자동 다운로드 ➔ `build_gallery.py` ➔ 작품 임시 카드의 `식별ID`를 `art_...`로 변경 ➔ `kids-archive` & `kids-school` 깃 푸시까지 한 번에 완결. 노션까지 성공한 항목만 큐에서 지운다.
 - **일기장 노션 동기화 (`daily-diary-sync.js`)**: `syncDiariesFromNotion(childName)` ➔ `fetchNotionDiaries`(구분 `마음일기`·`일기`·`종이일기`, 주인공 `{아이}`+`부모관리자`) ➔ `mergeNotionDiariesIntoLocal(remotes, childName)`. 신규 DB 전체 결과일 때는 `pruneStaleNotionEntries`가 노션에 없는 그 아이의 연동 캐시 항목을 지운다(미업로드·10분 이내 항목 보존). 상세 규칙은 `docs/timetable_diary_spec.md` DB 3. 검증: `node scripts/verify_diary_sync.js` (실제 노션 조회까지 `--live`, 다른 버전은 `--core-dir <네 파일이 있는 폴더>`).
-- **분리 회귀 시험**: `tests/daily-diary-split.test.mjs`가 고정 원본 fixture·600줄 상한·참조 다섯 곳·HTML 한 줄 배치·전역 함수·앞 파일만 로드하는 경우를 검사합니다. 상세 계약은 `docs/daily_diary_split_spec.md`입니다.
+- **분리 회귀 시험**: `tests/daily-diary-split.test.mjs`가 고정 원본 fixture·600줄 상한·참조 다섯 곳·HTML 한 줄 배치·전역 함수·앞 파일만 로드하는 경우를 검사합니다. 상세 계약은 `docs/archive/daily_diary_split_spec.md`입니다.
 - **핵심 API**:
   | 메서드 / 스크립트 | 설명 |
   | :--- | :--- |
@@ -1900,7 +1900,7 @@ Google AI Studio에서 생성한 커스텀 보이스(`깐죽이 3` 등)와 고�
 
 - 화면 연결 부품: `kids/js/parent_dashboard_render.js`의 `renderScreenTimeWidget(childName)`과 `parent_dashboard.html`의 자녀별 가디언 링크.
 - 부모 대시보드 JS 분리(2026-10-31): `kids/js/parent_dashboard.js`(당시 547줄, 설정·상태·권한·소원권·통계·레이더 차트. 2026-12-02 통계 계산은 `kids/core/learning-stats.js`로 옮겨 338줄) → `kids/js/parent_dashboard_render.js`(2026-12-02 590줄, `loadDashboardData`·지난 계산값 먼저 그리기·스크린타임·하루 코칭·안전 알림 위젯·이벤트 등록). HTML에서 두 클래식 스크립트를 `?v=20261031-dash-split`로 연달아 로드합니다. 기존 전역 함수·최상위 상태·DOM·동작은 유지하며 `localDateStr`·`calcStreak`는 첫 파일에 남습니다.
-- 분리 계약: `docs/parent_dashboard_split_spec.md`. `tests/parent-dashboard-split.test.mjs`가 고정 원본 재결합·600줄 제한·참조·부분 로드·전역 함수와 이벤트 등록 일치를 검사합니다.
+- 분리 계약: `docs/archive/parent_dashboard_split_spec.md`. `tests/parent-dashboard-split.test.mjs`가 고정 원본 재결합·600줄 제한·참조·부분 로드·전역 함수와 이벤트 등록 일치를 검사합니다.
 - 전용 관리 화면: https://kids-screen-guardian.awslike6.workers.dev/parent. 프로필은 진입 메뉴이며 실제 권한은 서버의 부모 세션으로 결정합니다.
 - 구현 원천: 관제탑 `kids-screen-guardian/worker/src/parent-auth.js`(일회 로그인·14일 HttpOnly 세션·동일 쿠키 연장·역할·해제), `parent-portal.js`(HTML/CSS·브라우저 소스 제공), `parent-client.js`(브라우저 JS 문자열·로그인·미확정 요청 재시도), `index.js`(정산·명령 영수증 원자 저장).
 - API: `GET /api/parent/summary`, `POST /api/parent/grant`(child/minutes/requestId), `POST /api/parent/lock`(child/isLocked/requestId). 추가·잠금은 아빠 인증 필요, 엄마는 조회만 허용합니다.

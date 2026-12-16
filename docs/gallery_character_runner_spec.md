@@ -4,7 +4,7 @@
 > **별 저금통·꾸미기·별 자석 확장**: [gallery_runner_star_bank_spec.md](gallery_runner_star_bank_spec.md). 노션 연동은 확장 모듈의 「런너기록」 속성으로만 제한합니다.
 > **상태**: 구현 완료 (2026-10-29). 공부방 A 검증 후 관제탑 B를 구현·검증했다. 실제 콘텐츠 등록·운영 노션 쓰기·main 병합/배포는 포함하지 않음.
 > **상위 규칙**: `kids-school-main/GEMINI.md`(§5 이미지 무결성, §6 오디오, §8 클린 코드·계약), `g:/master-tower/GEMINI.md`
-> **연계 문서**: [`docs/gallery_spot_diff_spec.md`](gallery_spot_diff_spec.md)(같은 방식의 선택 필드·빌더·등록 옵션 선례), [`docs/gallery_archive_spec.md`](gallery_archive_spec.md), [`docs/character_studio_handover.md`](character_studio_handover.md)(캐릭터 그래픽 규격·남매 테마), `kids/core/CORE_CATALOG.md`의 `monster_roster.js` 절
+> **연계 문서**: [`docs/gallery_spot_diff_spec.md`](gallery_spot_diff_spec.md)(같은 방식의 선택 필드·빌더·등록 옵션 선례), [`docs/gallery_archive_spec.md`](gallery_archive_spec.md), [`docs/archive/character_studio_handover.md`](archive/character_studio_handover.md)(캐릭터 그래픽 규격·남매 테마), `kids/core/CORE_CATALOG.md`의 `monster_roster.js` 절
 > **작업자 참고**: 코드를 쓰기 전에 `AGENTS.md` 순서대로 `GEMINI.md`, `CORE_CATALOG.md`, 위 연계 문서를 읽는다.
 
 ---
@@ -50,7 +50,7 @@
 | `kids/subjects/quest/quest-runner.js` | 민서 러너 파트너 그림·이름 반영 | 추가 15줄 이내 |
 | `monster_lab.html`, `quest_runner.html` | **가능하면 고치지 않는다.** 꼭 필요하면 각 5줄 이내 | |
 | `scripts/build_gallery.py` | `character` 선택 필드 변환·검증 (§4-2) | |
-| `kids/core/CORE_CATALOG.md`, `docs/gallery_archive_spec.md`, `docs/character_studio_handover.md`, 이 문서 | §11 | |
+| `kids/core/CORE_CATALOG.md`, `docs/gallery_archive_spec.md`, `docs/archive/character_studio_handover.md`, 이 문서 | §11 | |
 
 ### B: 관제탑
 | 파일 | 내용 |
@@ -246,4 +246,4 @@ GalleryMiniRunner.resizeWorld(world, aspect)       // 상대 거리·통과 상�
 - 관제탑 등록 모듈: `scripts/gallery_registration_options.py`의 `prepare_character`/`apply_character_plan`. 794줄이던 진입점의 선택 메타 처리를 분리해 `sync_quick_upload.py`를 708줄로 유지한다. 기존 함수는 진입점에서도 재노출한다.
 - API·저장 키·모듈: `kids/core/CORE_CATALOG.md`.
 - 작품 등록·부모 제작: `docs/gallery_archive_spec.md`.
-- 캐릭터 그래픽 규격·기존 6포즈와의 관계: `docs/character_studio_handover.md`.
+- 캐릭터 그래픽 규격·기존 6포즈와의 관계: `docs/archive/character_studio_handover.md`.
