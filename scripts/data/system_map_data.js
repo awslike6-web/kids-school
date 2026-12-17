@@ -681,6 +681,11 @@ window.SYSTEM_MAP_AUTO = {
   "catalogUpdatedAt": "2026-12-17 05:48",
   "skills": [
     {
+      "name": "english-unit-register",
+      "path": "kids-school-main/.agent/skills/english-unit-register/SKILL.md",
+      "summary": "초등 영어 단원 어휘와 클래스카드 DB를 함께 등록·갱신할 때 사용. 두 노션 DB 표기 차이, 공식 도구 미리보기→적용→재조회, 한글 발음 사전·버전 해시·회귀 시험·명세서 동기화 표준 절차."
+    },
+    {
       "name": "gallery-special-day-register",
       "path": "kids-school-main/.agent/skills/gallery-special-day-register/SKILL.md",
       "summary": "갤러리 작품이나 특별한 날 추억을 등록·수정할 때 사용. 공식 입구 sync_quick_upload.py 미리보기→실행, 작성자 저장값, 구글 포토 영상 링크, 등록 후 점검표 verify_gallery_entry.py, 사진 육안 확인, 결과 보고 형식을 정한 표준…"

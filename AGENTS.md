@@ -14,7 +14,7 @@
    - 종이일기 등록: [`docs/timetable_diary_spec.md` §5](docs/timetable_diary_spec.md)
    - 센터 교재·독해 등록: [`docs/korean_spec.md` §8-1](docs/korean_spec.md#센터-독해-등록-표준)
    - 민서 국어 단원 등록: `minseo-korean-unit` 스킬
-   - 영어 등 단원 어휘(VOCA_DB) 등록: `scripts/register_voca.py` + 자료 `scripts/data/voca/*.json` (`docs/english_spec.md` §7, 단원별 스크립트 금지)
+   - 영어 등 단원 어휘(VOCA_DB)·클래스카드 DB 등록: `english-unit-register` 스킬 (`scripts/register_voca.py` + `scripts/register_classcard.py`, `docs/english_spec.md` §7, 단원별 스크립트 금지)
    - 사회 사료·지도·도표, 과학 실험 문항(CURRICULUM_DB) 등록: `scripts/register_curriculum.py` + 자료 `scripts/data/curriculum/*.json` (`docs/society_spec.md` §6, 단원별 스크립트 금지)
 
 ## 작업별 스킬 (필요할 때 읽기)
@@ -27,6 +27,7 @@
   - `gallery-special-day-register` (갤러리 작품·특별한 날 등록·점검: 입구 미리보기→실행, 온 가족 작성자=`공동`, 구글 포토 링크, 등록 후 점검표, 육안 확인, 보고 형식)
   - `science-unit-builder` (초등 과학 5대 가상실험실 & NotebookLM 기반 『실험관찰』 실험연계 디지털 탐구 보고서·서술형 빌더·실험순서 조립 표준 제작)
   - `school-notice-intake` (하이클래스·클래스팅 웹 알림장 자동 수신 → 원문 보존·JSON 작성·공식 도구 노션 등록)
+  - `english-unit-register` (초등 영어 단원 VOCA_DB·클래스카드 DB 동시 등록·갱신, 발음 사전·버전 해시·시험·명세서 동기화 표준 절차)
 
 ## 로컬 실행·검증 메모 (이 PC 기준)
 - **OS·런타임**: Windows, **Node.js v24.22.0** (2026-10-20 설치). JS 엔진 검증은 `node scripts/verify_quest_mastery.js`처럼 명령으로 하고, 화면 확인은 정적 서버(`python -m http.server`)와 브라우저로 합니다.
