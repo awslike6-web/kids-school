@@ -21,10 +21,12 @@ window.SYSTEM_MAP_GENERATED = {
     ["src_audio_korean", "doc_korean_spec"],
     ["src_build_storybook", "doc_korean_spec"],
     ["src_build_storybook", "doc_society_spec"],
+    ["src_dev_log", "skill_auto_minsu-center-reading"],
     ["src_notices", "skill_auto_school-notice-intake"],
     ["src_quick_upload", "skill_auto_gallery-special-day-register"],
     ["src_reg_korean", "doc_korean_spec"],
     ["src_reg_reading", "doc_english_spec"],
+    ["src_reg_reading", "skill_auto_minsu-center-reading"],
     ["src_verify_quest", "doc_quest_lesson"],
     ["src_verify_quest", "skill_korean"]
   ],

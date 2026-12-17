@@ -691,6 +691,11 @@ window.SYSTEM_MAP_AUTO = {
       "summary": "민서 국어 단원 추가·수정 시 사용. 학교 받아쓰기 회차 문장에서 겹받침·맞춤법 낱말을 뽑아 5분방용 VOCA_DB 정제 어휘로 등록하고, 국어방 '🌱 민서 미니 독해' 지문과 Edge-TTS mp3를 만드는 표준 절차."
     },
     {
+      "name": "minsu-center-reading",
+      "path": "kids-school-main/.agent/skills/minsu-center-reading/SKILL.md",
+      "summary": "민수 언어치료 센터 독해 수업을 노션 LIBRARY_DB·VOCA_DB에 등록하고 Edge-TTS 고정 음성을 생성·검증·배포하는 표준 절차."
+    },
+    {
       "name": "quest-engine-spec",
       "path": "kids-school-main/.agent/skills/quest-engine-spec/SKILL.md",
       "summary": "5분 퀘스트 작업 시 사용. 3·3·3 마스터리 엔진, 동적 스테이지, 에러리스 4대 UI, 노션 VOCA_DB 숙련도/달성 동기화, 영어·국어·사회·과학 단원 연동, 퀘스트 보상·학습일지·가디언 계측 흐름을 수정·점검·확장하거나 검증할 때 호출."
