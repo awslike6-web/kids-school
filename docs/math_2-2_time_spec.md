@@ -26,6 +26,7 @@
 ## 3. 공통 설계 (2-2 길이 재기와 같음)
 
 - 민서에게 맞추기 그대로: 질문 자동 읽기·오답 힌트 자동 읽기(20자 안팎)·`question` 25자 이내(전제 문장은 안내표 `fact`)·한 문제 누르는 횟수 10번 이내(시계 끌기는 1번으로 셈)·문제 상자 안 동시 활성 버튼 4개 이하·버튼 56px·시각·시간 보기는 세로 1열·지난번 관 기억·`[다음 관 ▶]`·6문제마다 🍬1(하루 3개).
+- **2단계 힌트 시험 단원** (2026-12-18, [`interactive_phase2_spec.md`](interactive_phase2_spec.md)): 첫 오답은 힌트만, [🙋 도와줘요]나 다음 오답에 정답 반짝임·풀이. 첫 힌트 글에는 정답이 들어가면 안 되고, 겹치는 문제는 `hintsFor`가 다른 글로 바꾼다.
 - 틀 `MathExplorer.mount`(`rememberTab`, `wishBox`), `MathDrill.ask/rounds/algo/why`, `MathLadder`. 학습일지 `g:time2-<종류>`. key `time2`, 테마 `mx-theme-time2`(보라·민트), 몸 클래스 `mx-grade2`.
 - 계단 이동 칩: `⬇ 1학년 시계`(clock_rules.html) · `⬆ 3학년 길이와 시간`(length_time.html).
 

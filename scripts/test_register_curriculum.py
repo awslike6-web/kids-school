@@ -198,6 +198,21 @@ class ValidateTest(unittest.TestCase):
         with Patched(rows):
             self.assertEqual(rc.check_screen_limit({**SEED, "subject": "과학"}, {"실험실": 50}), [])
 
+    def test_hint_maps_to_notion_and_must_not_show_answer(self):
+        def with_hint(hint, **over):
+            return {**SEED, "items": [{**SEED["items"][0], "hint": hint, **over}]}
+        ok = with_hint("만세 운동이 일어난 해를 떠올려 봐요.")
+        rc.validate_seed(ok)
+        self.assertEqual(rv.value_of(rc.desired_props(ok, ok["items"][0])["힌트"]), "만세 운동이 일어난 해를 떠올려 봐요.")
+        self.assertNotIn("힌트", rc.desired_props(SEED, SEED["items"][0]))
+        with self.assertRaisesRegex(ValueError, "정답"):
+            rc.validate_seed(with_hint("답은 보기  나 예요"))
+        with self.assertRaisesRegex(ValueError, "정답"):  # 영문은 대소문자가 달라도 같은 답
+            rc.validate_seed(with_hint("look at the APPLE", choices=["apple", "pear"], answer=1))
+        short = with_hint("1주일은 7일이에요", choices=["7일", "10일"], answer=1)  # 짧은 답은 우연히 겹칠 수 있어 경고만
+        rc.validate_seed(short)
+        self.assertIn("힌트에 정답", rc.option_number_warnings(short)[0])
+
     def test_option_number_in_explanation_warns(self):
         def seed_with(text, key="explanation"):
             return {**SEED, "items": [{**SEED["items"][0], key: text}]}

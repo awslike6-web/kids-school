@@ -166,8 +166,10 @@
   }
 
   // opts.fractions: true면 질문·보기·힌트·해설·개념 카드·안내의 분수 표기를 세로 분수로 그린다
+  // opts.hintSteps: 2면 첫 오답에는 힌트만, 정답 반짝임과 풀이는 그다음에 (MathDrill.hintStage가 실린 화면만). 기본 1 = 첫 오답에 함께
   function makeUi(say, praise, encourage, opts) {
     var fractions = Boolean(opts && opts.fractions);
+    var hintSteps = opts && opts.hintSteps === 2 && global.MathDrill ? 2 : 1;
     function textEl(tag, cls, text) {
       return fillText(el(tag, cls), text, fractions);
     }
@@ -184,9 +186,10 @@
       hintEl.hidden = !text;
     }
 
-    // 에러리스 3지선다. 틀리면 고른 보기만 조용히 꺼지고 노란 힌트 + 정답 보기 반짝임.
+    // 에러리스 3지선다. 틀리면 고른 보기만 조용히 꺼지고 노란 힌트 + 정답 보기 반짝임(hintSteps 2면 반짝임은 두 번째에).
     // opts: { question, choices:[글자], answer: 원래 번호(0부터), hint: 글자|함수(틀린 번호),
-    //         explain, onSolved, column, sayQuestion, speak(읽는 글, 없으면 question), onWrong(고른 글자) — 문항기록용, 선택 }
+    //         explain, onSolved, column, sayQuestion, speak(읽는 글, 없으면 question), onWrong(고른 글자) — 문항기록용, 선택,
+    //         hintSteps 2에서만: sayHint(힌트·풀이 읽는 함수), onHelp(풀이가 열릴 때 한 번) }
     function choiceQuestion(opts) {
       var box = el('div', 'mx-choice-box');
       if (opts.question) box.appendChild(textEl('p', 'mx-question', opts.question));
@@ -197,6 +200,15 @@
       box.appendChild(hintEl);
       var solved = false;
       var answerBtn = null;
+      var stage = hintSteps === 2 ? global.MathDrill.hintStage({ button: button, hint: hint }, {
+        hintEl: hintEl, wrongs: opts.choices.length - 1, say: opts.sayHint,
+        solution: function () { return opts.explain || '반짝이는 보기를 눌러 볼까요?'; },
+        onSolution: function () {
+          if (answerBtn) answerBtn.classList.add('mx-glow');
+          if (typeof opts.onHelp === 'function') opts.onHelp();
+        }
+      }) : null;
+      if (stage) box.appendChild(stage.btn); // 계단 버튼보다 앞에 오게 미리 둔다
       arrangeChoices(opts.choices, { fixed: Boolean(opts.fixed) }).forEach(function (ch) {
         var btn = button(ch.text, opts.column ? 'mx-btn mx-choice mx-choice-wide' : 'mx-btn mx-choice');
         if (ch.index === opts.answer) answerBtn = btn;
@@ -207,6 +219,7 @@
             btn.classList.remove('mx-glow');
             btn.classList.add('is-correct');
             praise();
+            if (stage) stage.done();
             hint(hintEl, opts.explain ? '✨ ' + opts.explain : '');
             if (typeof opts.onSolved === 'function') opts.onSolved();
             return;
@@ -216,6 +229,10 @@
           if (typeof opts.onWrong === 'function') opts.onWrong(ch.text);
           encourage();
           var h = typeof opts.hint === 'function' ? opts.hint(ch.index) : opts.hint;
+          if (stage) {
+            stage.wrong(h);
+            return;
+          }
           hint(hintEl, '💡 ' + (h || '반짝이는 보기를 다시 살펴볼까요?'));
           if (answerBtn) answerBtn.classList.add('mx-glow');
         });
@@ -256,6 +273,7 @@
       josa: josa,
       button: button,
       hint: hint,
+      hintSteps: hintSteps,
       choiceQuestion: choiceQuestion,
       sequence: sequence,
       card: function (title) {
@@ -462,7 +480,7 @@
       var praise = function () { safeCall('fairyPraise'); };
       var encourage = function () { safeCall('fairyEncourage'); };
       return {
-        ui: makeUi(say, praise, encourage, { fractions: fractions }),
+        ui: makeUi(say, praise, encourage, { fractions: fractions, hintSteps: cfg.hintSteps }),
         say: say,
         praise: praise,
         encourage: encourage,

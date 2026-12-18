@@ -47,7 +47,7 @@
       var ansProp = props['정답'];
       var ansNum = ansProp && typeof ansProp.number === 'number' ? ansProp.number : NaN;
       if (!q || lines.length < 2 || !Number.isInteger(ansNum) || ansNum < 1 || ansNum > lines.length) return;
-      items.push({ id: page.id || '', title: titleOf(props), q: q, choices: lines, answerIndex: ansNum - 1, explain: richOf(props, '해설'),
+      items.push({ id: page.id || '', title: titleOf(props), q: q, choices: lines, answerIndex: ansNum - 1, explain: richOf(props, '해설'), hint: richOf(props, '힌트'),
         grade: selectOf(props, '학년'), unit: richOf(props, '단원') });
     });
     items.sort(function (a, b) { return a.title.localeCompare(b.title, 'ko'); });
@@ -248,6 +248,7 @@
         }
 
         var item = view.item;
+        var twoSteps = ui.hintSteps === 2; // 첫 오답에는 노션 '힌트' 칸만 (docs/interactive_phase2_spec.md §3-4)
         // 📒 문항 단위 학습 기록 (docs/learning_record_spec.md §5 3차): 노션 교재 문항 'c:' + page_id
         var LL = global.LearningLog;
         var track = (LL && LL.itemTracker && item.id)
@@ -267,8 +268,10 @@
           column: true,
           sayQuestion: Boolean(o.sayQuestion),
           speak: typeof o.speakText === 'function' ? o.speakText(item.q) : '',
-          hint: item.explain ? '힌트: ' + item.explain : '',
+          hint: twoSteps ? item.hint : (item.explain ? '힌트: ' + item.explain : ''),
           explain: item.explain,
+          sayHint: !o.sayQuestion ? null : function (t) { ctx.say(typeof o.speakText === 'function' ? o.speakText(t) : t); },
+          onHelp: function () { if (track) track.hint(); },
           onWrong: function (text) { if (track) track.wrong(text); },
           onSolved: function () {
             if (track) track.done();

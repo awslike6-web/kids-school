@@ -34,7 +34,7 @@
     if (global.MathDrill && typeof global.MathDrill.track === 'function') {
       return global.MathDrill.track(KEY, kind);
     }
-    return { wrong: function () {}, done: function () {} };
+    return { wrong: function () {}, hint: function () {}, done: function () {} };
   }
 
   var HINTS = {
@@ -49,10 +49,10 @@
     'before-as-minute': '정각까지 남은 분을 세어 봐요',
     'off-five': '5분씩 다시 세어 봐요',
     'before-hour': '몇 분 전은 한 시간 앞이에요',
-    'before-ignore': '전은 뒤로 돌린 시각이에요',
+    'before-ignore': '몇 분 전은 시계를 거꾸로 돌린 시각이에요',
     'hundred-hour': '1시간은 100분이 아니라 60분이에요',
     'hour-as-one': '1시간은 60분으로 바꾸어 더해요',
-    'hundred-split': '60분이 1시간이에요, 60씩 나눠요',
+    'hundred-split': '60분이 1시간이에요. 60분을 먼저 빼 봐요',
     'digit-split': '60분을 빼면 남은 분이 보여요',
     'ten-off': '10분씩 다시 세어 봐요',
     'hours-only': '시와 분을 함께 살펴봐요',
@@ -67,6 +67,24 @@
     'plus-one': '1주일은 다음 날이 아니라 7일 뒤예요',
     'off-min': '눈금을 다시 천천히 세어 봐요'
   };
+
+  // 첫 힌트에는 정답이 드러나지 않아야 한다. 정답이 힌트 글과 겹치는 문제만 다른 글로 (docs/interactive_phase2_spec.md §3-3)
+  function hintsFor(p) {
+    var over = null;
+    var text;
+    if (p.kind === 'h-to-min' && p.answerText === '100분') {
+      over = { 'hundred-hour': '1시간은 60분이에요. 60에 40을 더해요' };
+    } else if (p.kind === 'month-days' && p.month === 0) {
+      text = '10월 뒤에도 달이 더 있어요. 달력 끝까지 세어 봐요';
+      over = { 'ten-year': text, 'day-confuse': text };
+    } else if (p.kind === 'week-days' && p.answerText === '7일') {
+      text = '일요일부터 토요일까지 세어 봐요';
+      over = { 'ten-week': text, 'school-week': text };
+    } else if (p.kind === 'cal-week' && p.answerText === '7일') {
+      over = { 'minus-one': '달력에서 바로 위 칸을 봐요' };
+    }
+    return over ? Object.assign({}, HINTS, over) : HINTS;
+  }
 
   var LADDER1 = {
     title: '🪜 몇 시 30분',
@@ -156,8 +174,8 @@
       question: cfg.question !== undefined ? cfg.question : p.question,
       answer: cfg.answer !== undefined ? cfg.answer : p.answerText,
       wrongs: cfg.wrongs || toTokens(CORE.wrongChoices(p)),
-      hints: HINTS,
-      hint: cfg.hint || '시계와 단위를 다시 살펴봐요.',
+      hints: hintsFor(p),
+      hint: cfg.hint || '',
       explain: cfg.explain !== undefined ? cfg.explain : explainOf(p),
       prefix: KEY,
       kind: cfg.kind || p.kind,
@@ -183,6 +201,7 @@
     var tracker = makeTracker(p.kind);
     var solved = false;
     var curM = 0;
+    var lastWrong = null;
 
     function handleChange(pos) {
       curM = pos.m;
@@ -200,6 +219,13 @@
     var btns = ui.el('div', 'tc-btns');
     var hintEl = ui.el('div', 'mx-hint');
     hintEl.hidden = true;
+    // opts.solution을 준 문제(set5)만 2단계: 첫 오답은 세는 법, 그다음에 바늘 자리
+    var stage = opts.solution ? global.MathDrill.hintStage(ui, {
+      hintEl: hintEl,
+      say: say,
+      solution: opts.solution,
+      onSolution: function () { tracker.hint(); }
+    }) : null;
     var ctrlBtns = [];
 
     if (opts.fineButtons) {
@@ -228,14 +254,24 @@
         clk.lock(true);
         for (var i = 0; i < ctrlBtns.length; i += 1) ctrlBtns[i].disabled = true;
         ctx.praise();
+        if (stage) stage.done();
         ui.hint(hintEl, '✨ ' + explainOf(p));
         tracker.done();
         if (extra && counter && typeof counter.add === 'function') counter.add();
         next();
       } else {
         ctx.encourage();
+        if (stage && lastWrong === nowM) { // 바늘을 옮기지 않고 또 누른 것은 새 오답이 아니다
+          stage.again();
+          return;
+        }
+        lastWrong = nowM;
         tracker.wrong(nowM);
         var msg = opts.onWrong(nowM);
+        if (stage) {
+          stage.wrong(msg);
+          return;
+        }
         ui.hint(hintEl, '💡 ' + msg);
         say(msg);
       }
@@ -247,6 +283,7 @@
     box.appendChild(clk.el);
     box.appendChild(btns);
     box.appendChild(hintEl);
+    if (stage) box.appendChild(stage.btn);
     say(p.speak || p.question);
   }
 
@@ -308,7 +345,8 @@
       renderClockSet(box, ctx, p, extra, counter, next, {
         step: 5,
         fineButtons: false,
-        onWrong: function () {
+        onWrong: function () { return '숫자 한 칸이 5분이에요. 5씩 세어 봐요'; },
+        solution: function () {
           var targetNum = p.m / 5;
           return '긴바늘이 ' + targetNum + CORE.josaNum(targetNum, '을') + ' 가리켜야 해요';
         }
@@ -430,13 +468,13 @@
       if (p.kind === 'month-days') {
         askWrap(box, ctx, p, extra, counter, next, {
           hint: p.month === 0
-            ? '1월부터 12월까지 세어 봐요.'
+            ? '달력 끝까지 달을 세어 봐요.'
             : '주먹 손등으로 세어 봐요.'
         });
         return;
       }
       askWrap(box, ctx, p, extra, counter, next, {
-        hint: '1주일은 7일이에요.'
+        hint: '일요일부터 토요일까지 세어 봐요.'
       });
     }
   });
@@ -616,6 +654,7 @@
       key: KEY,
       rememberTab: true,
       wishBox: true,
+      hintSteps: 2,
       labs: [lab1, lab2, lab3, lab4, lab5, lab6, lab7],
       quiz: global.MathExplorerQuiz.create({
         grade: '2-2',
@@ -627,7 +666,7 @@
     });
   }
 
-  global.TimeClockLabs = { mount: mount };
+  global.TimeClockLabs = { mount: mount, hintsFor: hintsFor, ladders: [LADDER1, LADDER2] };
 
   if (global.document && global.document.readyState === 'loading') {
     global.document.addEventListener('DOMContentLoaded', mount);
