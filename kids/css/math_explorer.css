@@ -158,6 +158,7 @@ h1, h2, h3, .mx-title, .mx-main-title, .mx-modal-title, .mx-tab-title { font-fam
 }
 
 .mx-help { margin: 6px 0 2px; font-size: 0.92rem; }
+.mx-again { margin: 6px 0; font-size: 0.95rem; font-weight: 700; color: var(--mx-strong); }
 
 .mx-hint[hidden], .mx-help[hidden], .mx-btn-row[hidden], [hidden].mx-step-box { display: none; }
 

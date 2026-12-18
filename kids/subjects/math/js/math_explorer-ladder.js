@@ -215,16 +215,33 @@
     return { add: add, view: view };
   }
 
+  // 이번 판에서 처음에 틀린(missed) 문제를 순서대로 많아야 둘, 같은 유형의 새 문제로 (docs/math_retry_kind_spec.md)
+  function pickAgain(list, makeAgain) {
+    var used = list.slice();
+    var out = [];
+    for (var i = 0; i < list.length && out.length < 2; i += 1) {
+      var p = list[i].missed ? makeAgain(list[i], used) : null;
+      if (p) { out.push(p); used.push(p); }
+    }
+    return out;
+  }
+
   // 한 판씩 문제를 순서대로 풀고 끝나면 [한 판 더]로 새 판을 여는 진행기
   // o.perReward(보상 간격), o.nextButton(true면 [다음 관 ▶] — 틀의 ctx.goNext가 있을 때) — 2026-11-24 저학년 옵션
+  // o.makeAgain(문제, 이번 판 문제들) → 새 문제|null: 주면 처음에 틀린 유형을 판 끝에 한 번 더. 화면이 틀린 문제에 missed를 적어야 한다
   function rounds(container, ctx, o) {
     var cnt = counter(o.counterKey, { perReward: o.perReward });
     var roundEl = ctx.ui.el('div', 'mx-drill-round');
     container.appendChild(roundEl);
 
-    function makeStep(p, extra) {
+    function makeStep(p, extra, beforeNext) {
       return function (box, next) {
-        o.renderProblem(box, p, next, extra, cnt);
+        if (p.again) box.appendChild(ctx.ui.el('div', 'mx-again', '🔁 한 번 더!'));
+        o.renderProblem(box, p, function () {
+          if (p.again && !p.missed) box.appendChild(ctx.ui.el('div', 'mx-again', '🌱 이번에는 한 번에!'));
+          if (beforeNext) beforeNext();
+          next();
+        }, extra, cnt);
       };
     }
 
@@ -232,7 +249,12 @@
       roundEl.replaceChildren();
       var list = o.makeRound();
       var steps = [];
-      for (var i = 0; i < list.length; i += 1) steps.push(makeStep(list[i], extra));
+      function addAgain() {
+        pickAgain(list, o.makeAgain).forEach(function (p) { steps.push(makeStep(p, extra)); });
+      }
+      for (var i = 0; i < list.length; i += 1) {
+        steps.push(makeStep(list[i], extra, o.makeAgain && i === list.length - 1 ? addAgain : null));
+      }
       ctx.ui.sequence(roundEl, steps, function () {
         if (!extra) ctx.complete();
         roundEl.appendChild(ctx.ui.doneBadge('한 판 끝!'));
@@ -290,5 +312,5 @@
   }
 
   global.MathLadder = { attach: attachLadder };
-  global.MathDrill = { track: track, ask: ask, hintStage: hintStage, counter: counter, rounds: rounds, algo: algo, why: why, expr: expr, rewardIcon: rewardIcon };
+  global.MathDrill = { track: track, ask: ask, hintStage: hintStage, pickAgain: pickAgain, counter: counter, rounds: rounds, algo: algo, why: why, expr: expr, rewardIcon: rewardIcon };
 })(typeof window !== 'undefined' ? window : globalThis);

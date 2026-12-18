@@ -1,54 +1,18 @@
 // 탐험관 2단계 힌트 (docs/interactive_phase2_spec.md): 첫 오답 = 힌트만, [도와줘요]나 다음 오답 = 정답 반짝임 + 풀이
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import fs from 'node:fs';
-import vm from 'node:vm';
-import { El, store } from './tiny-dom.mjs';
+import { El } from './tiny-dom.mjs';
+import { read, JS, page, look, clockPage } from './explorer-page.mjs';
 
-const read = f => fs.readFileSync(new URL('../' + f, import.meta.url), 'utf8');
-const JS = 'kids/subjects/math/js/';
 const tick = () => new Promise(r => setTimeout(r, 0));
 const nz = s => String(s).replace(/\s/g, '');
 const BASE = '고른 보기를 하나 뺐어요. 남은 것에서 다시 골라 봐요.';
-
-function page({ log = true, quizItems = [], ladder = true } = {}) {
-  const calls = { say: [], encourage: 0, log: [], grant: 0 };
-  const nodes = {};
-  const track = key => ({ wrong: t => calls.log.push(['wrong', key, String(t)]), hint: () => calls.log.push(['hint', key]), done: () => calls.log.push(['done', key]) });
-  const win = {
-    localStorage: store(), console, setTimeout, Math,
-    speakFairyTTS: t => calls.say.push(t), fairyPraise() {}, fairyReward() {}, fairyEncourage: () => { calls.encourage += 1; },
-    grantRewardAndShowUI: async () => { calls.grant += 1; return true; }, MinminRewardGrant: {},
-    fetch: async () => ({ ok: true, json: async () => ({ results: quizItems }) }),
-    document: {
-      readyState: 'complete', head: new El('head'),
-      createElement: t => new El(t), createElementNS: (n, t) => new El(t),
-      createTextNode: t => { const e = new El('#text'); e._t = t; return e; },
-      querySelector: () => null,
-      getElementById: id => { if (id === 'mx-ladder-style') return null; if (!nodes[id]) { nodes[id] = new El('div'); nodes[id].root = true; } return nodes[id]; }
-    }
-  };
-  if (log) win.LearningLog = { keyFor: (p, id) => p + ':' + id, question: o => track(o.key), itemTracker: o => track(o.key) };
-  win.window = win;
-  vm.createContext(win);
-  const run = f => vm.runInContext(read(f), win, { filename: f });
-  for (const f of ['shell', 'quiz', ...(ladder ? ['ladder'] : [])]) run(`${JS}math_explorer-${f}.js`);
-  return { win, calls, nodes, run };
-}
 
 // 관 하나짜리 화면을 열고 그 관의 ctx로 상자를 만든다
 function open(pg, hintSteps, make) {
   let box;
   pg.win.MathExplorer.mount({ key: 'k', hintSteps, labs: [{ title: '관', render: (c, ctx) => { box = make(ctx); c.appendChild(box); } }] });
   return look(box);
-}
-function look(box) {
-  const btn = t => box.all(e => e.tag === 'button' && e.textContent.includes(t))[0];
-  return {
-    box, btn, help: () => btn('도와줘요'),
-    hint: () => { const h = box.querySelector('.mx-hint'); return h.hidden ? '' : h.textContent; },
-    glow: () => box.all(e => e.cls.has('mx-glow')).map(e => e.textContent)
-  };
 }
 const Q = (over = {}) => ({ question: '1시간 15분은 몇 분?', choices: ['75분', '115분', '16분'], answer: 0, hint: '1시간은 60분이에요', explain: '60분에 15분을 더해 75분이에요.', ...over });
 
@@ -167,19 +131,6 @@ test('5분 퀘스트에는 노션 힌트 칸이 넘어가지 않는다(해설 �
 });
 
 // ── 시각과 시간 ──
-function clockPage() {
-  const pg = page();
-  const clocks = [];
-  const made = () => ({ el: new El('div') });
-  pg.win.ClockDraw = { clock: o => { const p = { h: o.h, m: o.m }; const c = { el: new El('div'), get: () => p, set: (h, m) => { p.h = h; p.m = m; }, lock() {} }; if (o.draggable) clocks.push(c); return c; }, timeBar: made, dayBar: made, calendar: made };
-  pg.run(`${JS}time_clock-core.js`);
-  const mount = pg.win.MathExplorer.mount;
-  pg.win.MathExplorer.mount = c => { pg.config = c; };
-  pg.run(`${JS}time_clock-labs.js`);
-  pg.win.MathExplorer.mount = mount;
-  return { ...pg, clocks, C: pg.win.TimeClockCore, L: pg.win.TimeClockLabs };
-}
-
 test('시각과 시간: 첫 힌트에 정답이 없다 (1~5관 유형마다 300문제 이상, 계단 카드 포함)', () => {
   const pg = clockPage();
   assert.equal(pg.config.hintSteps, 2);

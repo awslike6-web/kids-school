@@ -27,6 +27,7 @@
 
 - 민서에게 맞추기 그대로: 질문 자동 읽기·오답 힌트 자동 읽기(20자 안팎)·`question` 25자 이내(전제 문장은 안내표 `fact`)·한 문제 누르는 횟수 10번 이내(시계 끌기는 1번으로 셈)·문제 상자 안 동시 활성 버튼 4개 이하·버튼 56px·시각·시간 보기는 세로 1열·지난번 관 기억·`[다음 관 ▶]`·6문제마다 🍬1(하루 3개).
 - **2단계 힌트 시험 단원** (2026-12-18, [`interactive_phase2_spec.md`](interactive_phase2_spec.md)): 첫 오답은 힌트만, [🙋 도와줘요]나 다음 오답에 정답 반짝임·풀이. 첫 힌트 글에는 정답이 들어가면 안 되고, 겹치는 문제는 `hintsFor`가 다른 글로 바꾼다.
+- **틀린 유형 다시 만나기 시험 단원** (2026-12-18, [`math_retry_kind_spec.md`](math_retry_kind_spec.md)): `TimeClockCore.makeAgain`이 같은 것을 배우는 새 문제를 고른다(「몇 분 전」의 방향, 100분 안팎, 날수가 같은 달 등). 2월 날수와 1년은 같은 문제를 그대로 한 번 더.
 - 틀 `MathExplorer.mount`(`rememberTab`, `wishBox`), `MathDrill.ask/rounds/algo/why`, `MathLadder`. 학습일지 `g:time2-<종류>`. key `time2`, 테마 `mx-theme-time2`(보라·민트), 몸 클래스 `mx-grade2`.
 - 계단 이동 칩: `⬇ 1학년 시계`(clock_rules.html) · `⬆ 3학년 길이와 시간`(length_time.html).
 

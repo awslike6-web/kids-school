@@ -563,6 +563,35 @@
     return out;
   }
 
+  // 다시 낼 문제가 틀린 문제 p와 같은 것을 배우는지 (docs/math_retry_kind_spec.md §3)
+  function sameSkill(p, q) {
+    if (p.kind === 'before') return q.dir === p.dir;
+    if (p.kind === 'cal-week') return (q.dir === 'before') === (p.dir === 'before');
+    if (p.kind === 'min-to-h') return (q.min >= 100) === (p.min >= 100);
+    if (p.kind === 'day-hours') return q.d === 1;
+    if (p.kind === 'month-days') return q.month > 0 && MONTH_DAYS[q.month - 1] === MONTH_DAYS[p.month - 1];
+    return true;
+  }
+
+  // 틀린 유형을 다른 숫자로 한 번 더. used: 이번 판에 나온 문제들. 낼 것이 없으면 null
+  function makeAgain(p, used, rng) {
+    var seen = {}, out = null, i, k;
+    if (p.kind === 'month-days' && (p.month === 0 || p.month === 2)) { // 비슷한 다른 문제가 없는 사실은 그대로 한 번 더
+      out = {};
+      for (k in p) if (k !== 'missed') out[k] = p[k];
+    } else {
+      for (i = 0; i < used.length; i++) seen[problemKey(used[i])] = true;
+      out = pickWithRetry(function () {
+        var cand = makeProblem(p.kind, rng);
+        if (seen[problemKey(cand)] || !sameSkill(p, cand)) return null;
+        // 방금 본 답을 그대로 눌러 맞히지 못하게 정답도 다르게 (날수가 같은 달은 예외)
+        return p.kind !== 'month-days' && cand.answerText === p.answerText ? null : cand;
+      }, null);
+    }
+    if (out) out.again = true;
+    return out;
+  }
+
   function bingoCallText(p) {
     if (p.kind === 'before') return p.h + '시 ' + p.m + '분 전은 몇 시 몇 분?';
     if (p.kind === 'week-days') return p.n + '주일은 며칠?';
@@ -658,6 +687,7 @@
     makeProblem: makeProblem,
     wrongChoices: wrongChoices,
     makeRound: makeRound,
+    makeAgain: makeAgain,
     makeBingo: makeBingo,
     makePromise: makePromise,
     setFeedback: setFeedback,
