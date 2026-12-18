@@ -1,6 +1,12 @@
 /* 5-2 수학 6단원 평균과 가능성 탐험관 전용 모양 (공용 틀은 math_explorer.css)
    회전판의 '빨강'은 학습 내용(색 이름)이라 쓰지만, 오답 표시에는 빨강을 쓰지 않는다. */
 
+/* 순서 카드와 접힌 버튼 사이, 문제 아래 도움 그림 */
+.mx-theme-average .mx-why { margin: 10px 0; }
+/* 놓은 카드와 다 쓴 버튼은 정말로 감춘다 (.mx-btn의 display가 hidden을 덮는다) */
+.mx-theme-average .mx-btn[hidden] { display: none; }
+.mx-later-pic:not(:empty) { margin-top: 10px; }
+
 /* 1관 ○ 옮기기 */
 .ap-col { fill: #f8fafc; stroke: #e2e8f0; stroke-width: 2; cursor: pointer; }
 .ap-col:hover { fill: #f0f9ff; }
@@ -22,6 +28,10 @@
 .ap-table-name { font-size: 0.8rem; color: #475569; font-weight: 700; }
 .ap-table-val { font-family: 'Jua', sans-serif; font-size: 1.2rem; color: #0f172a; }
 
+/* 3관 빠진 칸, 1관 두 사람 그림 */
+.ap-cell-missing { background: #fff7ed; outline: 2px dashed #c2410c; outline-offset: -2px; }
+.ap-dots-two { max-width: 190px; }
+
 /* 3관 모둠 비교·막대 */
 .ap-groups { display: flex; flex-wrap: wrap; gap: 10px; }
 .ap-group { flex: 1 1 200px; padding: 10px 12px; border-radius: 14px; background: var(--mx-softer); border: 2px solid var(--mx-soft); }
@@ -33,13 +43,13 @@
 
 /* 4관 가능성 화살표 */
 .ap-scale { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; margin-bottom: 12px; position: relative; }
-.ap-scale-step { text-align: center; font-size: 0.82rem; font-weight: 700; padding: 6px 2px; border-radius: 10px; color: #0f172a; }
+.ap-scale-step { text-align: center; font-size: 0.75rem; font-weight: 700; padding: 6px 0; word-break: keep-all; display: flex; align-items: center; justify-content: center; border-radius: 10px; color: #0f172a; }
 .ap-scale-0 { background: #e2e8f0; }
 .ap-scale-1 { background: #e0f2fe; }
 .ap-scale-2 { background: #ede9fe; }
 .ap-scale-3 { background: #dcfce7; }
 .ap-scale-4 { background: #bbf7d0; }
-.ap-situation { padding: 12px 14px; border-radius: 14px; background: #fffbeb; border: 2px solid #fde68a; font-size: 1.08rem; font-weight: 700; margin: 6px 0; }
+.ap-situation { padding: 12px 14px; border-radius: 14px; background: #fffbeb; border: 2px solid #fde68a; font-size: 1.08rem; font-weight: 700; margin: 10px 0 6px; }
 
 /* 회전판 */
 .ap-wedge { stroke: #ffffff; stroke-width: 2; }
@@ -48,6 +58,9 @@
 .ap-yellow { fill: #facc15; }
 .ap-spinner-rim { fill: none; stroke: #334155; stroke-width: 2.5; }
 .ap-spinner-pin { fill: #334155; }
+
+/* 문제 하나에 회전판 하나 */
+.ap-one-spinner { max-width: 180px; }
 
 /* 5관 수직선·카드 */
 .ap-zone-low { fill: #e0f2fe; }

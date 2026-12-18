@@ -52,39 +52,54 @@
     return avg * count - sum(known);
   }
 
-  // 회전판: 칸 비율(합 1). 색 이름은 화면 클래스와 짝.
-  var SPINNERS = {
-    ga: { name: '가', parts: [{ color: 'red', share: 1 / 2 }, { color: 'blue', share: 1 / 4 }, { color: 'yellow', share: 1 / 4 }] },
-    na: { name: '나', parts: [{ color: 'red', share: 1 / 4 }, { color: 'blue', share: 1 / 2 }, { color: 'yellow', share: 1 / 4 }] },
-    da: { name: '다', parts: [{ color: 'red', share: 1 / 4 }, { color: 'blue', share: 1 / 4 }, { color: 'yellow', share: 1 / 2 }] }
+  var COLOR_NAMES = { red: '빨강', blue: '파랑', yellow: '노랑' };
+  var COLORS = ['red', 'blue', 'yellow'];
+
+  // 6관 회전판 일곱 모양: 한 색이 절반 셋 · 세 색이 같음 · 한 색이 없음 셋 (빨강·파랑·노랑의 비율)
+  var SHAPES = {
+    red: [1 / 2, 1 / 4, 1 / 4],
+    blue: [1 / 4, 1 / 2, 1 / 4],
+    yellow: [1 / 4, 1 / 4, 1 / 2],
+    even: [1 / 3, 1 / 3, 1 / 3],
+    'no-red': [0, 1 / 2, 1 / 2],
+    'no-blue': [1 / 2, 0, 1 / 2],
+    'no-yellow': [1 / 2, 1 / 2, 0]
   };
 
-  var COLOR_NAMES = { red: '빨강', blue: '파랑', yellow: '노랑' };
+  function shapeParts(key) {
+    return SHAPES[key].map(function (share, i) { return { color: COLORS[i], share: share }; });
+  }
 
-  // 모의 실험: 기대 횟수에서 크게 벗어나지 않게 만든다(층화). 아이가 오해하지 않도록,
-  // 가장 넓은 칸이 언제나 가장 많이 나오고 나머지 둘은 기대값 ± jitter 안에 있다.
-  function simulate(spinner, times, rng) {
+  // 나온 횟수와 회전판 모양의 차이 (색마다 기대 횟수와의 차이를 더함)
+  function shapeGap(counts, key, n) {
+    return sum(SHAPES[key].map(function (share, i) { return Math.abs(counts[i] - share * n); }));
+  }
+
+  // 아이가 헷갈리지 않을 결과인가: 정답 모양과의 차이가 나머지 모든 모양과의 차이의 절반 이하,
+  // 한 색이 절반이면 그 색이 둘째보다 뚜렷이(50번에 8번) 많고, 세 색이 같으면 차이가 작다(50번에 5번)
+  function clearResult(counts, key, n) {
+    var mine = shapeGap(counts, key, n);
+    var far = Object.keys(SHAPES).every(function (k) { return k === key || mine <= shapeGap(counts, k, n) / 2; });
+    var sorted = counts.slice().sort(function (a, b) { return b - a; });
+    var at = COLORS.indexOf(key);
+    if (at >= 0 && (counts[at] !== sorted[0] || sorted[0] - sorted[1] < n * 0.16)) return false;
+    if (key === 'even' && sorted[0] - sorted[2] > n * 0.1) return false;
+    return far;
+  }
+
+  // 모의 실험: 기대 횟수에서 조금씩 흔들되, 헷갈리는 결과는 버리고 다시 만든다 → { red, blue, yellow }
+  function simulate(key, times, rng) {
     var n = times || 50;
-    var parts = spinner.parts;
-    var jitter = Math.max(1, Math.round(n * 0.06));
-    for (var t = 0; t < 100; t += 1) {
-      var counts = parts.map(function (p) { return Math.round(p.share * n) + randInt(-jitter, jitter, rng); });
-      var diff = n - sum(counts);
-      counts[counts.length - 1] += diff;
-      if (counts.some(function (c) { return c < 0; })) continue;
-      var bigIdx = 0;
-      parts.forEach(function (p, i) { if (p.share > parts[bigIdx].share) bigIdx = i; });
-      var ok = counts.every(function (c, i) { return i === bigIdx || c < counts[bigIdx]; });
-      var close = counts.every(function (c, i) { return Math.abs(c - parts[i].share * n) <= jitter + 1; });
-      if (ok && close) {
-        var out = {};
-        parts.forEach(function (p, i) { out[p.color] = counts[i]; });
-        return out;
-      }
+    var shape = SHAPES[key];
+    var first = shape.indexOf(Math.max.apply(null, shape));
+    var counts;
+    for (var t = 0; t < 300; t += 1) {
+      var wobble = t < 299 ? Math.round(n * 0.04) : 0;
+      counts = shape.map(function (share) { return share ? Math.round(share * n) + randInt(-wobble, wobble, rng) : 0; });
+      counts[first] += n - sum(counts);
+      if (clearResult(counts, key, n)) break;
     }
-    var fallback = {};
-    parts.forEach(function (p) { fallback[p.color] = Math.round(p.share * n); });
-    return fallback;
+    return { red: counts[0], blue: counts[1], yellow: counts[2] };
   }
 
   // 결과 순서대로 하나씩 보여 줄 때 쓰는 줄 (막대가 자라는 연출용)
@@ -102,36 +117,8 @@
     return seq;
   }
 
-  // 4관 상황 카드: level 0 불가능하다 · 1 ~아닐 것 같다 · 2 반반이다 · 3 ~일 것 같다 · 4 확실하다
+  // 4관 가능성의 다섯 단계. 상황 문장은 average_probability-chance.js가 만든다
   var LEVEL_WORDS = ['불가능하다', '~아닐 것 같다', '반반이다', '~일 것 같다', '확실하다'];
-
-  var SITUATIONS = [
-    { text: '주사위를 한 번 굴리면 눈의 수가 7이 나올 거예요.', level: 0, why: '주사위 눈은 1부터 6까지만 있어요.' },
-    { text: '동전을 한 번 던지면 숫자 면이 나올 거예요.', level: 2, why: '동전은 그림 면과 숫자 면 두 가지뿐이에요.' },
-    { text: '1부터 10까지 수 카드 중 한 장을 뽑으면 10 이하의 수가 나올 거예요.', level: 4, why: '카드가 모두 10 이하예요.' },
-    { text: '빨간 구슬 9개, 파란 구슬 1개가 든 주머니에서 꺼낸 구슬은 빨간색일 거예요.', level: 3, why: '빨간 구슬이 훨씬 많아요. 그래도 파란 구슬이 나올 수는 있어요.' },
-    { text: '빨간 구슬 1개, 파란 구슬 9개가 든 주머니에서 꺼낸 구슬은 빨간색일 거예요.', level: 1, why: '빨간 구슬은 1개뿐이에요. 나올 수는 있지만 드물어요.' },
-    { text: '1월 다음에는 2월이 올 거예요.', level: 4, why: '달력은 언제나 1월 다음이 2월이에요.' },
-    { text: '절반은 빨강, 절반은 파랑인 회전판을 돌리면 빨강에 멈출 거예요.', level: 2, why: '빨강과 파랑이 똑같이 넓어요.' },
-    { text: '흰 바둑돌만 들어 있는 통에서 꺼낸 바둑돌은 검은색일 거예요.', level: 0, why: '통 안에 검은 돌이 하나도 없어요.' }
-  ];
-
-  // 5관 주사위 조건 카드: 가능성(6분의 몇)으로 순서를 정한다
-  var DICE_CARDS = [
-    { text: '7 초과', sixths: 0 },
-    { text: '2 미만', sixths: 1 },
-    { text: '2의 배수', sixths: 3 },
-    { text: '2 이상', sixths: 5 },
-    { text: '1 이상 6 이하', sixths: 6 }
-  ];
-
-  // 0, 1/2, 1 중 하나로 나타낼 수 있는 가능성 → 글자 ('0', '1/2', '1'), 아니면 null
-  function numberWord(sixths) {
-    if (sixths === 0) return '0';
-    if (sixths === 3) return '1/2';
-    if (sixths === 6) return '1';
-    return null;
-  }
 
   global.AverageCore = {
     randInt: randInt,
@@ -141,13 +128,13 @@
     move: move,
     isLevel: isLevel,
     missingValue: missingValue,
-    SPINNERS: SPINNERS,
+    COLORS: COLORS,
+    SHAPES: SHAPES,
+    shapeParts: shapeParts,
+    clearResult: clearResult,
     COLOR_NAMES: COLOR_NAMES,
     simulate: simulate,
     sequenceOf: sequenceOf,
-    LEVEL_WORDS: LEVEL_WORDS,
-    SITUATIONS: SITUATIONS,
-    DICE_CARDS: DICE_CARDS,
-    numberWord: numberWord
+    LEVEL_WORDS: LEVEL_WORDS
   };
 })(typeof window !== 'undefined' ? window : globalThis);

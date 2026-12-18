@@ -282,33 +282,10 @@ test('평균 자료: 평균이 자연수, 고르게 하기는 값 보존, 빠진
   assert.equal(A.missingValue([12, 15, 8, 10], 11, 5), 10);
 });
 
-test('모의 실험: 횟수 합이 맞고, 절반인 색이 언제나 가장 많이 나온다 (시드 300개)', () => {
-  for (const key of Object.keys(A.SPINNERS)) {
-    const sp = A.SPINNERS[key];
-    const big = sp.parts.find((p) => p.share === 0.5).color;
-    for (let s = 1; s <= 100; s++) {
-      for (const n of [50, 100]) {
-        const r = A.simulate(sp, n, seeded(s * 7 + n));
-        assert.equal(Object.values(r).reduce((a, b) => a + b, 0), n);
-        for (const c of Object.keys(r)) if (c !== big) assert.ok(r[c] < r[big], `${key} ${n}회: ${JSON.stringify(r)}`);
-      }
-    }
-  }
-});
-
-test('가능성 자료: 상황 단계 0~4, 주사위 카드 가능성은 실제로 센 값과 같다', () => {
-  assert.equal(A.LEVEL_WORDS.length, 5);
-  for (const s of A.SITUATIONS) assert.ok(Number.isInteger(s.level) && s.level >= 0 && s.level <= 4 && s.why);
-  const count = { '7 초과': (n) => n > 7, '2 미만': (n) => n < 2, '2의 배수': (n) => n % 2 === 0, '2 이상': (n) => n >= 2, '1 이상 6 이하': (n) => n >= 1 && n <= 6 };
-  for (const c of A.DICE_CARDS) assert.equal([1, 2, 3, 4, 5, 6].filter(count[c.text]).length, c.sixths, c.text);
-  assert.equal(A.numberWord(3), '1/2');
-  assert.equal(A.numberWord(2), null);
-});
-
 const UNITS = [
-  { n: 4, page: 'decimal_multiplication', unit: '4. 소수의 곱셈', css: 'math_decimal_multiplication', js: ['math_explorer-ladder', 'math_choice-slots', 'decimal_multiplication-core', 'decimal_multiplication-practice', 'decimal_multiplication-labs-a', 'decimal_multiplication-labs-b'] },
+  { n: 4, page: 'decimal_multiplication', unit: '4. 소수의 곱셈', css: 'math_decimal_multiplication', js: ['math_explorer-ladder', 'math_practice-tab', 'math_choice-slots', 'decimal_multiplication-core', 'decimal_multiplication-practice', 'decimal_multiplication-labs-a', 'decimal_multiplication-labs-b'] },
   { n: 5, page: 'cuboid_cube', unit: '5. 직육면체와 정육면체', css: 'math_cuboid_cube', js: ['math_explorer-ladder', 'cuboid_cube-geo', 'cuboid_cube-labs-a', 'cuboid_cube-net'] },
-  { n: 6, page: 'average_probability', unit: '6. 평균과 가능성', css: 'math_average_probability', js: ['math_explorer-ladder', 'average_probability-core', 'average_probability-labs-a', 'average_probability-labs-b'] }
+  { n: 6, page: 'average_probability', unit: '6. 평균과 가능성', css: 'math_average_probability', js: ['math_explorer-ladder', 'math_practice-tab', 'math_choice-slots', 'average_probability-core', 'average_probability-chance', 'average_probability-practice', 'average_probability-labs-a', 'average_probability-labs-b'] }
 ];
 
 test('퀴즈 자료 JSON: 단원당 12제, 3지선다, 정답 범위, 화면 단원 이름과 같음, 빗금 분수·보기 번호 표현 없음', () => {

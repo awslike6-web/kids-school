@@ -2,7 +2,7 @@
 
 /* 순서 카드와 접힌 버튼 사이, 문제 아래 그림 */
 .mx-theme-decimal .mx-why { margin-top: 10px; }
-.dm-pic:not(:empty) { margin-top: 10px; }
+.mx-later-pic:not(:empty) { margin-top: 10px; }
 
 /* 1·2관 막대 모델 */
 .dm-bar-bg { fill: #f1f5f9; stroke: #94a3b8; stroke-width: 1.5; }
@@ -115,3 +115,6 @@ div.dm-part-d { background: #ede9fe; }
 @media (prefers-reduced-motion: reduce) {
   .dm-dot, .dm-digit { transition: none; }
 }
+
+/* 다 쓴 [다음 조각 보기]는 정말로 감춘다 (.mx-btn의 display가 hidden을 덮는다) */
+.mx-theme-decimal .mx-btn[hidden] { display: none; }

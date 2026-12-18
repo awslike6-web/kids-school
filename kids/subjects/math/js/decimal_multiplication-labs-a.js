@@ -1,13 +1,15 @@
 // 5-2 수학 4단원 소수의 곱셈: 1~3관 (DecimalLabsA)
 // 1관 (자연수)×(1보다 작은 소수) 90~91쪽 · 2관 (자연수)×(1보다 큰 소수) 92~93쪽 · 3관 (소수)×(소수) 모눈 94~95쪽
 // 관마다 연습 문제가 먼저(MathDrill.rounds), 막대·모눈 활동은 접힌 [🔍 살펴보기] 안에 있다 (docs/math_5-2_move_spec.md §3)
-// 싣는 순서: shell → ladder → choice-slots → core → practice → labs-a → labs-b(탐험관 띄우기)
+// 싣는 순서: shell → ladder → practice-tab → choice-slots → core → practice → labs-a → labs-b(탐험관 띄우기)
 // 객관식 보기는 공용 틀 ui.choiceQuestion이 window.QuizChoices.arrange로 섞고 원래 번호로 채점한다.
 (function (global) {
   'use strict';
 
   var C = global.DecimalCore;
   var P = global.DecimalPractice;
+  var practiceTab = global.MathPracticeTab.create(P).practiceTab;
+  var explore = global.MathPracticeTab.explore;
   var BAR_X = 24;
   var BAR_W = 392;
 
@@ -142,79 +144,6 @@
     }
 
     update();
-  }
-
-  // 살펴보기: 교과서 문제 하나, 풀고 나면 [🎲 다른 수로]. 완료·보상과는 상관없다
-  function explore(box, ctx, o) {
-    var ui = ctx.ui;
-    function run(p) {
-      box.replaceChildren();
-      o.solve(box, ctx, p, function () {
-        var row = ui.el('div', 'mx-btn-row');
-        row.appendChild(ui.button('🎲 다른 수로', 'mx-btn', function () { run(o.makeNext()); }));
-        box.appendChild(row);
-      });
-    }
-    run(o.first);
-  }
-
-  // 연습 문제 하나: 도움 식 → 그림(보고 푸는 문제만) → 3지선다. 처음 틀리면 같은 수로 칠한 그림을 아래에 한 번 편다
-  function renderPractice(ui, picture, box, p, next, extra, counter) {
-    if (p.helper) {
-      var line = ui.el('div', 'mx-formula');
-      line.appendChild(ui.el('span', 'mx-chip', p.helper));
-      box.appendChild(line);
-    }
-    if (p.note) box.appendChild(ui.guide(p.note));
-    if (p.pic && p.pic.first) box.appendChild(picture(ui, p.pic));
-    var later = p.pic && !p.pic.first ? ui.el('div', 'dm-pic') : null;
-    box.appendChild(global.MathDrill.ask(ui, {
-      question: p.question,
-      answer: p.answerText,
-      wrongs: p.wrongs,
-      order: p.order,
-      hints: P.hintsOf(p),
-      explain: p.explain,
-      prefix: P.PREFIX,
-      kind: p.kind,
-      extra: extra,
-      counter: counter,
-      onWrong: function () {
-        if (later && !later.firstChild) later.appendChild(picture(ui, p.pic));
-      },
-      onSolved: next
-    }));
-    if (later) box.appendChild(later);
-  }
-
-  // 관 하나의 모양: 순서 카드 → 접힌 까닭·살펴보기 → 연습 한 판
-  // o: { num, title, icon, sub, say, steps, why:[제목, 글], peek?:{ label, render(box, ctx) }, picture?(ui, pic), render?(ui, ctx, box, p, next, extra, counter) }
-  function practiceTab(o) {
-    return {
-      title: o.title,
-      icon: o.icon,
-      sub: o.sub,
-      render: function (container, ctx) {
-        var ui = ctx.ui;
-        var D = global.MathDrill;
-        var card = ui.card(o.title);
-        card.appendChild(D.algo(ui, o.steps));
-        card.appendChild(D.why(ui, o.why[0], o.why[1]));
-        if (o.peek) card.appendChild(D.peek(ctx, o.peek.label, o.peek.render));
-        var area = ui.el('div');
-        card.appendChild(area);
-        container.appendChild(card);
-        D.rounds(area, ctx, {
-          counterKey: P.PREFIX,
-          makeRound: function () { return P.makeRound(o.num); },
-          renderProblem: function (box, p, next, extra, counter) {
-            if (o.render) o.render(ctx, box, p, next, extra, counter);
-            else renderPractice(ui, o.picture, box, p, next, extra, counter);
-          }
-        });
-        ctx.say(o.say);
-      }
-    };
   }
 
   // 1·2관 문제의 그림: 곱하는 소수만큼 칠해 둔 막대 (답은 쓰지 않는다)
@@ -410,5 +339,5 @@
     }
   });
 
-  global.DecimalLabsA = { tab1: tab1, tab2: tab2, tab3: tab3, explore: explore, practiceTab: practiceTab };
+  global.DecimalLabsA = { tab1: tab1, tab2: tab2, tab3: tab3 };
 })(typeof window !== 'undefined' ? window : globalThis);
