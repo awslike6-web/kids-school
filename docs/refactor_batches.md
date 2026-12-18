@@ -126,3 +126,22 @@
 | 2026-11-28 | D2 | `quest-mastery.js`(792줄)의 문제 생성·한글 받침 분석 308줄을 `quest-questions.js`(333줄)로 그대로 옮김 → 엔진 521줄. 화면 3곳 태그 추가, 옛 HTML 캐시와 섞여도 엔진이 멈추지 않게 자가 삽입·지연 함수(카본 검토), 시험 `quest-questions-split.test.mjs` 6개, 옮기기 전후 같은 씨앗 문제 45개 같음 |
 | 2026-11-27 | D1 | 시간표 파서 두 벌(`notion-api-client.js` 안 사본 약 210줄 ↔ `notion-timetable.js`) → `notion-timetable.js` 한 벌(IIFE, 공개 9개 + `NotionTimetable`), 본문 읽기 4개는 api-client 한 벌. 사본에만 있던 정렬 수정을 옮겨 `timetable.html` 행 누락 위험도 고침. 시험 `notion-timetable.test.mjs` 5개. 카본 diff 검토 8개 중 3개 반영 |
 | 2026-11-27 | C | 요정 묶음 순서 한 벌 `config.js` `FAIRY_CORE_CHAIN`, 동적 목록 4곳이 펼쳐 씀(로비 engine↔catalog 순서 바로잡음·요정 파일 캐시됨), 태그 순서 12화면 바로잡음, 엔진 자가 삽입 경고, `tests/fairy-chain.test.mjs`(네온 medium 초안). 설계 검토 카본·네온 |
+| 2026-12-19 | 0 (2차 점검) | 12-21 월말 중간 점검 앞당겨 실시. 1차 A~G 유지 확인(`stamp_versions --check` 통과, 묶음 G 노션 인벤토리 재유입 0건). 2차 후보 H~N 정리 및 노션 현황판 15건 상태·메모 동기화 |
+
+---
+
+## 2차 중간 점검 (2026-12-19)
+
+11-28 이후 공부방 커밋 **145건** 추가(수학 JS 191개: `core` 60 · `labs` 52 · `draw` 36). 800줄 초과 **코드 파일은 0개**(데이터 파일 2개 제외), `stamp_versions.mjs --check` 전원 통과, 묶음 G 노션 `학습설정` 실조회 결과 민수(777자)·민서(973자) 모두 재유입 0건.
+
+### 2차 묶음 후보 (우선순위순)
+
+| 순위 | 묶음 | 대상 및 실측 근거 (2026-12-19) | 등급 | 비고 |
+| :-: | :--- | :--- | :---: | :--- |
+| 1 | **H. 문항기록 트래커 공용화** | `LearningLog` 지연 로딩 방어 래퍼(`missionTracker` 7곳·`makeTrack`/`makeTracker` 14곳·`ensureTrack` 등) **27개 파일** 중복 | L2 | 구 리팩토링 2번 ① 확장. `learning-log.js` 또는 `math_explorer-shell.js` 공용 헬퍼 1벌 |
+| 2 | **I. 학습설정 쓰기 단일화** | `학습설정` JSON 읽기→병합→1,900자 청킹→PATCH가 **6개 파일**에 분산(`fairy-settings-engine`, `quiz-flow-controller`, `reward-grant`, `parent_dashboard_render`, `haru-checkin-engine`, `parent_progress_controller`) | L2 | 구 리팩토링 2번 ②. 키 확장 시 덮어쓰기 방지 |
+| 3 | **J. 조감도 미등재 동기화** | `repo_health.py` 기준 문서에 없는 파일 **63개** | L0 | 명세서·`CORE_CATALOG.md` 보강 + `build_system_map.py` |
+| 4 | **K. 옛 수학 화면 7개 이관** | 11-28 보류 8개 중 `congruence_symmetry` 완료. 잔여 **7개**: 5-2 3개(`ranges_estimation`·`fractions_multiplication`·`fractions_training`), 1-2 4개(`addition_subtraction_concept`·`shapes`·`number50`·`clock_rules`) | L1-화면 | 5-2 옮기기 명세 별도 진행 중 — 겹치지 않게 확인 후 착수 |
+| 5 | **L. 동적 `<script>` 주입 점검** | 8곳 잔존(`config.js`, `fairy-engine.js`, `notion-helper.js`, `notion-reward.js`, `notion-study-logger.js`, `video-unit.js`, `storybook_engine.js`, `quest-mastery.js`). `timetable-boost.js`도 `notion-helper.js` 동적 로더 의존 | L2 | 구 리팩토링 1번 잔여 |
+| 6 | **M. 750~800줄 근접 21개 선별** | 750~797줄 파일 21개(신규: `fraction_div2-core` 794, `prism_pyramid-core` 791, `fraction_group-core` 789, `add_sub_nine-core` 782, `haru.html` 774, `ratio-core` 769, `gallery-3d-hall` 760 등) | 파일별 | 헌법 §7-2(800 경고/1,200 차단)상 억지 분리 금지, 두 책임 섞인 파일만 선별 |
+| 7 | **N. 인라인 JS 큰 구형 HTML** | `science_conduction_lab.html`(JS 491줄) 등 과학 실험실, `english_voca.html`(417줄), `math_voca.html`(406줄), `gugudan.html`(391줄), `minseo_lab.html`(243줄) | L1 | 정상 동작 중, 우선순위 하 |
