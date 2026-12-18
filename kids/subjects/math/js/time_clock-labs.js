@@ -37,6 +37,11 @@
     return { wrong: function () {}, hint: function () {}, done: function () {} };
   }
 
+  // 다시 만난 문제는 유형 이름 뒤에 ~2를 붙여 따로 기록한다 (docs/math_retry_kind_spec.md §4-3)
+  function logKind(p, kind) {
+    return (kind || p.kind) + (p.again ? '~2' : '');
+  }
+
   var HINTS = {
     'number-as-minute': '긴바늘 숫자에 5를 곱해 분을 읽어요',
     'next-number': '긴바늘이 가리키는 숫자를 다시 봐요',
@@ -178,7 +183,8 @@
       hint: cfg.hint || '',
       explain: cfg.explain !== undefined ? cfg.explain : explainOf(p),
       prefix: KEY,
-      kind: cfg.kind || p.kind,
+      kind: logKind(p, cfg.kind),
+      onWrong: function () { p.missed = true; },
       extra: cfg.extra !== undefined ? cfg.extra : extra,
       counter: counter,
       ladder: cfg.ladder || null,
@@ -198,7 +204,7 @@
   function renderClockSet(box, ctx, p, extra, counter, next, opts) {
     var ui = ctx.ui;
     var say = sayFor(ctx);
-    var tracker = makeTracker(p.kind);
+    var tracker = makeTracker(logKind(p));
     var solved = false;
     var curM = 0;
     var lastWrong = null;
@@ -266,6 +272,7 @@
           return;
         }
         lastWrong = nowM;
+        p.missed = true;
         tracker.wrong(nowM);
         var msg = opts.onWrong(nowM);
         if (stage) {
@@ -307,6 +314,7 @@
           perReward: 6,
           nextButton: true,
           makeRound: function () { return CORE.makeRound(num, Math.random); },
+          makeAgain: function (p, used) { return CORE.makeAgain(p, used, Math.random); },
           renderProblem: function (box, p, next, extra, counter) {
             if (p && p.fact) box.appendChild(ui.el('div', 'tc-fact', p.fact));
             spec.renderProblem(box, p, next, extra, counter, ctx);
