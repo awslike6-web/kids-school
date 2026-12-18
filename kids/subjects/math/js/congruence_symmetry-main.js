@@ -1,5 +1,5 @@
 // 5-2 수학 3단원 합동과 대칭: 탭·보상·공용 화면 도우미 (CSMain)
-// 싣는 순서: geo → views → fold → grid → quiz → main. 각 관은 render(container, ctx)로 그린다.
+// 싣는 순서: geo → views → fold → grid → 공용 틀(math_explorer-shell·quiz) → quiz → main. 각 관은 render(container, ctx)로 그린다.
 (function (global) {
   'use strict';
   // 보상 엔진은 과목이 없으면 기본 '사회' 칸에 적립한다 → 수학으로 명시 (시간표 부스트도 수학 기준, 2026-11-23)
@@ -9,16 +9,6 @@
   var SVG_NS = 'http://www.w3.org/2000/svg';
   var BOARD_VIEWBOX = '-0.6 -0.6 9.2 9.2';
 
-  function pad2(n) {
-    return n < 10 ? '0' + n : String(n);
-  }
-
-  // 로컬(KST) 날짜 YYYY-MM-DD. toISOString은 UTC라 쓰지 않는다.
-  function localDateKey(d) {
-    var date = d instanceof Date ? d : new Date();
-    return date.getFullYear() + '-' + pad2(date.getMonth() + 1) + '-' + pad2(date.getDate());
-  }
-
   function safeCall(fnName, arg) {
     var fn = global[fnName];
     if (typeof fn !== 'function') return;
@@ -26,16 +16,6 @@
       fn(arg);
     } catch (e) {
       // 음성·효과음 오류는 학습을 멈추지 않는다
-    }
-  }
-
-  function safeGrantReward(amount) {
-    if (typeof global.grantRewardAndShowUI !== 'function') return;
-    try {
-      var res = global.grantRewardAndShowUI(amount, false, 'math');
-      if (res && typeof res.catch === 'function') res.catch(function () {});
-    } catch (e) {
-      // 보상 저장 실패는 화면 진행을 막지 않는다 (notion-reward가 재시도·안내)
     }
   }
 
@@ -154,23 +134,21 @@
     var fold = global.CSFold || {};
     var grid = global.CSGrid || {};
     var quiz = global.CSQuiz || null;
-    var doneMap = [false, false, false, false, false, false];
+    var doneNow = []; // 이번에 연 화면에서 마친 관
     var tabButtons = [];
 
     var tabs = [views.tab1, views.tab2, fold.tab3, grid.tab4, fold.tab5, grid.tab6];
+    // 진도·보석은 탐험관 공용 틀의 저장을 함께 쓴다 (math_explorer-shell.js)
+    var progress = global.MathExplorer.openProgress({ key: 'cs', labs: tabs.slice() });
     tabs.push(quiz ? quiz.tab : null);
 
-    function countDone() {
-      return doneMap.filter(Boolean).length;
-    }
-
     function updateProgressUI() {
-      var done = countDone();
+      var done = progress.doneCount();
       if (doneCountEl) doneCountEl.textContent = String(done);
       if (progressFillEl) progressFillEl.style.width = Math.round((done / TABS_TOTAL) * 100) + '%';
       for (var i = 0; i < TABS_TOTAL; i += 1) {
         var btn = tabButtons[i];
-        if (btn && doneMap[i]) {
+        if (btn && progress.isLabDone(i)) {
           btn.classList.add('done');
           var badge = btn.querySelector('.cs-tab-badge');
           if (badge) badge.textContent = '✅';
@@ -178,40 +156,21 @@
       }
     }
 
-    // 6개 관을 모두 마치면 하루 한 번 +5 보너스 (학생·로컬 날짜별 키)
+    // 6개 관을 모두 마치면 하루 한 번 +5 보너스
     function openCompleteModal() {
       if (!modalEl) return;
-      var child = global.currentChild || 'minsu';
-      var key = 'math_cs_allclear_' + child + '_' + localDateKey();
-      var already = false;
-      try {
-        already = Boolean(global.localStorage.getItem(key));
-      } catch (e) {
-        already = false;
-      }
-      if (!already) {
-        safeGrantReward(5);
-        try {
-          global.localStorage.setItem(key, '1');
-        } catch (e) {
-          // 저장 실패 시 다음에 한 번 더 받을 수 있을 뿐이다
-        }
-      }
-      if (modalRewardEl) {
-        modalRewardEl.textContent = already
-          ? '오늘 보너스는 이미 받았어요. 내일 또 도전해요!'
-          : '보석 +5💎 보너스를 받았어요!';
-      }
+      var text = global.MathExplorer.bonusText(progress.payBonus());
+      if (modalRewardEl) modalRewardEl.textContent = text;
       modalEl.hidden = false;
     }
 
-    // 관 완주: 이번 페이지에서 처음일 때만 보석 1개
+    // 관 완주: ✅는 계속 남고, 보석 1개는 관마다 하루 한 번
     function markDone(idx) {
-      if (idx < 0 || idx >= TABS_TOTAL || doneMap[idx]) return;
-      doneMap[idx] = true;
+      if (idx < 0 || idx >= TABS_TOTAL || doneNow[idx]) return;
+      doneNow[idx] = true;
+      var allDone = progress.markLab(idx);
       updateProgressUI();
-      safeGrantReward(1);
-      if (countDone() === TABS_TOTAL) {
+      if (allDone) {
         safeCall('fairyReward');
         openCompleteModal();
       }
@@ -225,7 +184,7 @@
         say: say,
         praise: function () { safeCall('fairyPraise'); },
         encourage: function () { safeCall('fairyEncourage'); },
-        reward: function () { safeGrantReward(1); },
+        progress: progress,
         finale: function () { safeCall('fairyReward'); },
         svg: svgEl,
         complete: function () { markDone(tabIdx); }
@@ -275,7 +234,7 @@
     }
 
     updateProgressUI();
-    selectTab(0, false);
+    selectTab(progress.firstOpen(), false); // 아직 안 마친 첫 관부터
   }
 
   if (typeof document !== 'undefined') {
@@ -283,5 +242,5 @@
     else init();
   }
 
-  global.CSMain = { TABS_TOTAL: TABS_TOTAL, localDateKey: localDateKey, makeUi: makeUi };
+  global.CSMain = { TABS_TOTAL: TABS_TOTAL, makeUi: makeUi };
 })(typeof window !== 'undefined' ? window : globalThis);
