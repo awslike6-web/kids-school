@@ -366,7 +366,7 @@ window.SYSTEM_MAP_GENERATED = {
       {"name": "congruence_symmetry-geo.js", "path": "kids-school-main/kids/subjects/math/js/congruence_symmetry-geo.js", "domain": ["math"], "docs": ["core_catalog_archive.md"]},
       {"name": "congruence_symmetry-grid.js", "path": "kids-school-main/kids/subjects/math/js/congruence_symmetry-grid.js", "domain": ["math"], "docs": ["core_catalog_archive.md"]},
       {"name": "congruence_symmetry-main.js", "path": "kids-school-main/kids/subjects/math/js/congruence_symmetry-main.js", "domain": ["math"], "docs": ["core_catalog_archive.md"]},
-      {"name": "congruence_symmetry-quiz.js", "path": "kids-school-main/kids/subjects/math/js/congruence_symmetry-quiz.js", "domain": ["math"], "docs": ["quiz_choice_shuffle_spec.md", "core_catalog_archive.md"]},
+      {"name": "congruence_symmetry-quiz.js", "path": "kids-school-main/kids/subjects/math/js/congruence_symmetry-quiz.js", "domain": ["math"], "docs": ["math_spec.md", "quiz_choice_shuffle_spec.md", "core_catalog_archive.md"]},
       {"name": "congruence_symmetry-views.js", "path": "kids-school-main/kids/subjects/math/js/congruence_symmetry-views.js", "domain": ["math"], "docs": ["core_catalog_archive.md"]},
       {"name": "cuboid_cube-geo.js", "path": "kids-school-main/kids/subjects/math/js/cuboid_cube-geo.js", "domain": ["math"], "docs": ["math_6-1_prism_spec.md", "core_catalog_archive.md"]},
       {"name": "cuboid_cube-labs-a.js", "path": "kids-school-main/kids/subjects/math/js/cuboid_cube-labs-a.js", "domain": ["math"], "docs": ["core_catalog_archive.md"]},
