@@ -90,6 +90,45 @@ test('공용 퀴즈: 노션 페이지 → 문항 (보기 줄 배열·정답 범�
   assert.deepEqual(mixed.filter.or[1].and[3], { property: '구역', select: { equals: '탐구퀴즈' } });
 });
 
+test('공용 퀴즈: 연결이 끊기면 두 번 더 시도하고, 끊김·키 없음·문항 없음을 구분한다', async () => {
+  const ok = (results) => ({ ok: true, status: 200, json: async () => ({ results }) });
+  const bad = (status) => ({ ok: false, status, json: async () => ({}) });
+  const row = { id: 'p1', properties: {
+    이름: { type: 'title', title: [{ plain_text: 'Q01' }] },
+    '퀴즈 질문': { type: 'rich_text', rich_text: [{ plain_text: '무엇일까요?' }] },
+    '보기 1~4': { type: 'rich_text', rich_text: [{ plain_text: '가\n나\n다' }] },
+    정답: { type: 'number', number: 2 }
+  } };
+  // 답을 차례로 내주는 가짜 fetch. 글자 'down'은 네트워크 실패
+  const run = async (answers) => {
+    const sandbox = { window: {}, calls: 0 };
+    sandbox.fetch = async () => {
+      const a = answers[Math.min(sandbox.calls, answers.length - 1)];
+      sandbox.calls += 1;
+      if (a === 'down') throw new TypeError('Failed to fetch');
+      return a;
+    };
+    vm.createContext(sandbox);
+    vm.runInContext(read(JS + 'math_explorer-quiz.js'), sandbox);
+    const waits = [];
+    const retries = [];
+    const got = await sandbox.window.MathExplorerQuiz.loadQuiz('3-1', '2. 평면도형', {
+      wait: async (ms) => { waits.push(ms); },
+      onRetry: (n, total) => retries.push(n + '/' + total)
+    });
+    return { fail: got.fail, count: got.list.length, calls: sandbox.calls, waits, retries };
+  };
+
+  assert.deepEqual(await run([ok([row])]), { fail: '', count: 1, calls: 1, waits: [], retries: [] });
+  // 2026-12-18: 노션 구간이 400 「Bad origin」을 돌려준 뒤 돌아온 경우
+  assert.deepEqual(await run([bad(400), 'down', ok([row])]), { fail: '', count: 1, calls: 3, waits: [1500, 3500], retries: ['2/3', '3/3'] });
+  assert.deepEqual(await run(['down']), { fail: 'offline', count: 0, calls: 3, waits: [1500, 3500], retries: ['2/3', '3/3'] });
+  for (const status of [401, 403]) {
+    assert.deepEqual(await run([bad(status)]), { fail: 'key', count: 0, calls: 1, waits: [], retries: [] });
+  }
+  assert.deepEqual(await run([ok([])]), { fail: 'empty', count: 0, calls: 1, waits: [], retries: [] });
+});
+
 test('소수 계산: 정수 표현으로 곱하고 끝자리 0·앞자리 0을 규칙대로 표기한다', () => {
   assert.deepEqual(plain(D.parse('2.4')), { int: 24, places: 1 });
   assert.deepEqual(plain(D.parse('8')), { int: 8, places: 0 });

@@ -91,10 +91,43 @@
     var url = (cfg.WORKER_PROXY_URL || DEFAULT_PROXY) + '/v1/databases/' + (cfg.CURRICULUM_DB_ID || DEFAULT_DB_ID) + '/query';
     return fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(buildQueryBody(grade, unit)) })
       .then(function (res) {
-        if (!res.ok) throw new Error('HTTP ' + res.status);
+        if (!res.ok) {
+          var err = new Error('HTTP ' + res.status);
+          err.status = res.status;
+          throw err;
+        }
         return res.json();
       })
       .then(function (data) { return buildQuizFromPages(data && data.results); });
+  }
+
+  // 노션 구간이 잠깐 끊기면 스스로 다시 시도한다(2026-12-18 「400 Bad origin」 사고). 기다리는 시간 수 = 다시 시도 횟수
+  var RETRY_WAITS = [1500, 3500];
+  // 화면 안내: 연결 끊김·가족 키 없음·등록된 문항 없음은 할 일이 서로 달라서 문구를 나눈다
+  var FAIL_TEXT = {
+    offline: '연결이 잠시 끊겼어요. 조금 뒤에 다시 눌러 주세요.',
+    key: '가족 인증 키가 필요해요. 부모님께 키를 넣어 달라고 말해 주세요.',
+    empty: '아직 준비된 퀴즈가 없어요. 다른 관을 먼저 해 볼까요?'
+  };
+
+  // → Promise<{ list, fail }> (fail: '' | 'offline' | 'key' | 'empty'). 거절(reject)하지 않는다.
+  // opts(시험용·안내용): onRetry(지금 몇 번째, 모두 몇 번), wait(밀리초 → Promise)
+  function loadQuiz(grade, unit, opts) {
+    var o = opts || {};
+    var total = RETRY_WAITS.length + 1;
+    var wait = o.wait || function (ms) { return new Promise(function (done) { setTimeout(done, ms); }); };
+    function attempt(n) {
+      return fetchQuiz(grade, unit).then(function (list) {
+        return { list: list, fail: list.length ? '' : 'empty' };
+      }, function (err) {
+        // 키 문제는 다시 시도해도 같고, 시도마다 키 입력 창이 또 뜬다
+        if (err && (err.status === 401 || err.status === 403)) return { list: [], fail: 'key' };
+        if (n >= total) return { list: [], fail: 'offline' };
+        if (o.onRetry) o.onRetry(n + 1, total);
+        return wait(RETRY_WAITS[n - 1]).then(function () { return attempt(n + 1); });
+      });
+    }
+    return attempt(1);
   }
 
   // opts: { grade: '5-2', unit: '4. 소수의 곱셈'(또는 단원 글자 배열, 또는 { grade, unit } 배열), title: '🏆 소수의 곱셈 퀴즈 배틀', intro: '...', sayQuestion?: true(저학년: 질문 자동 읽기), speakText?: 함수(질문 → 읽는 글, 길이 단원의 m·cm) }
@@ -103,7 +136,7 @@
     var grade = o.grade || '5-2';
     var unit = o.unit || '';
     // 페이지가 살아 있는 동안 불러온 문항·보상 기록을 유지한다 (탭을 다시 열어도 다시 받지 않음)
-    var state = { questions: null, loading: false, error: false, idx: 0, rewarded: {}, cheered: false, redraw: null, session: {} };
+    var state = { questions: null, loading: false, retry: '', fail: '', idx: 0, rewarded: {}, cheered: false, redraw: null, session: {} };
 
     function render(container, ctx) {
       var ui = ctx.ui;
@@ -116,33 +149,32 @@
 
       function load() {
         state.loading = true;
-        state.error = false;
+        state.retry = '';
+        state.fail = '';
         draw();
-        fetchQuiz(grade, unit)
-          .then(function (list) {
-            state.questions = list.length ? list : null;
-            state.error = !list.length;
-            state.idx = 0;
-          })
-          .catch(function () {
-            state.questions = null;
-            state.error = true;
-          })
-          .then(function () {
-            state.loading = false;
-            // 불러오는 사이 탭을 옮겼다 돌아왔으면 지금 보이는 화면을 그린다
+        loadQuiz(grade, unit, {
+          onRetry: function (n, total) {
+            state.retry = '연결이 잠깐 끊겨서 다시 불러오고 있어요… (' + n + '/' + total + ')';
             if (typeof state.redraw === 'function') state.redraw();
-          });
+          }
+        }).then(function (got) {
+          state.questions = got.fail ? null : got.list;
+          state.fail = got.fail;
+          state.idx = 0;
+          state.loading = false;
+          // 불러오는 사이 탭을 옮겼다 돌아왔으면 지금 보이는 화면을 그린다
+          if (typeof state.redraw === 'function') state.redraw();
+        });
       }
 
       function draw() {
         body.replaceChildren();
         if (state.loading) {
-          body.appendChild(ui.guide('퀴즈를 불러오는 중이에요…'));
+          body.appendChild(ui.guide(state.retry || '퀴즈를 불러오는 중이에요…'));
           return;
         }
-        if (state.error || !state.questions) {
-          body.appendChild(ui.guide('퀴즈를 불러오지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.'));
+        if (state.fail || !state.questions) {
+          body.appendChild(ui.guide(FAIL_TEXT[state.fail] || FAIL_TEXT.offline));
           var row = el('div', 'mx-btn-row');
           row.appendChild(ui.button('다시 불러오기', 'mx-btn primary', load));
           body.appendChild(row);
@@ -216,6 +248,7 @@
   global.MathExplorerQuiz = {
     create: create,
     buildQuizFromPages: buildQuizFromPages,
-    buildQueryBody: buildQueryBody
+    buildQueryBody: buildQueryBody,
+    loadQuiz: loadQuiz
   };
 })(typeof window !== 'undefined' ? window : globalThis);
