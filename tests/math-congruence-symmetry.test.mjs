@@ -238,8 +238,8 @@ test('buildQuizFromPages keeps valid rows sorted by title and drops broken ones'
     { properties: null }
   ]));
   assert.deepEqual(list, [
-    { id: '', title: 'Q01 합동', q: '질문1', choices: ['하나', '둘'], answerIndex: 0, explain: '해설1', grade: '', unit: '' },
-    { id: '', title: 'Q02 대칭축', q: '질문2', choices: ['가', '나', '다'], answerIndex: 2, explain: '해설2', grade: '', unit: '' }
+    { id: '', title: 'Q01 합동', q: '질문1', choices: ['하나', '둘'], answerIndex: 0, explain: '해설1', hint: '', grade: '', unit: '' },
+    { id: '', title: 'Q02 대칭축', q: '질문2', choices: ['가', '나', '다'], answerIndex: 2, explain: '해설2', hint: '', grade: '', unit: '' }
   ]);
   assert.deepEqual(plain(Shared.buildQuizFromPages(undefined)), []);
   assert.equal(Q.UNIT, '3. 합동과 대칭');

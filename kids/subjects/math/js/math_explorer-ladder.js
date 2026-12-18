@@ -61,8 +61,46 @@
   function track(prefix, kind) {
     var log = global.LearningLog;
     var key = log && log.keyFor ? log.keyFor('g', prefix + '-' + kind) : null;
-    if (!log || !key || !log.question) return { wrong: noop, done: noop };
+    if (!log || !key || !log.question) return { wrong: noop, hint: noop, done: noop };
     return log.question({ subject: '수학', key: key });
+  }
+
+  // 2단계 힌트 진행 한 벌 (docs/interactive_phase2_spec.md): 첫 오답 → 힌트 + [도와줘요], 버튼이나 다음 오답 → 풀이
+  // o: { hintEl, solution: 함수 → 풀이 글, onSolution(풀이가 처음 열릴 때 한 번), say(읽는 함수, 선택),
+  //      wrongs(오답 보기 수, 선택) — 남은 보기가 정답뿐이면 바로 풀이 }
+  function hintStage(ui, o) {
+    var step = 0;
+    var over = false;
+    var now = '';
+    var count = 0;
+    function show(text) {
+      now = text;
+      ui.hint(o.hintEl, '💡 ' + text);
+      if (typeof o.say === 'function') o.say(text);
+    }
+    function openSolution() {
+      if (over || step === 2) return;
+      step = 2;
+      btn.hidden = true;
+      if (typeof o.onSolution === 'function') o.onSolution();
+      show(o.solution());
+    }
+    var btn = ui.button('🙋 도와줘요', 'mx-btn mx-help', openSolution);
+    btn.hidden = true;
+    return {
+      btn: btn,
+      wrong: function (text) {
+        if (over) return;
+        count += 1;
+        if (step === 2) { show(now); return; }
+        if (step === 1 || count >= o.wrongs) { openSolution(); return; }
+        step = 1;
+        btn.hidden = false;
+        show(text || '고른 보기를 하나 뺐어요. 남은 것에서 다시 골라 봐요.');
+      },
+      again: function () { if (!over && step) show(now); },
+      done: function () { over = true; btn.hidden = true; }
+    };
   }
 
   // 오답 유형별 힌트·계단 연결·더 풀기 카운터를 묶은 에러리스 3지선다
@@ -90,11 +128,15 @@
       column: Boolean(o.column),
       hint: function (wrongIdx) {
         var w = wrongOf(wrongIdx);
-        var h = (w && o.hints && o.hints[w.mistake]) || o.hint || '반짝이는 보기를 다시 살펴볼까요?';
+        var h = (w && o.hints && o.hints[w.mistake]) || o.hint || '';
+        if (ui.hintSteps === 2) return h; // 기본 글과 읽기는 틀이 단계에 맞춰 한 번만
+        h = h || '반짝이는 보기를 다시 살펴볼까요?';
         if (o.sayHint && typeof o.say === 'function') o.say(h);
         return h;
       },
       explain: o.explain,
+      sayHint: o.sayHint ? o.say : null,
+      onHelp: function () { tracker.hint(); }, // 2단계 화면에서 힌트 = 풀이까지 간 횟수
       onWrong: function (text) {
         tracker.wrong(text);
         if (o.ladder) attachLadder(box, o.ladder, ui, { label: o.ladderLabel, say: o.sayHint ? o.say : null });
@@ -248,5 +290,5 @@
   }
 
   global.MathLadder = { attach: attachLadder };
-  global.MathDrill = { track: track, ask: ask, counter: counter, rounds: rounds, algo: algo, why: why, expr: expr, rewardIcon: rewardIcon };
+  global.MathDrill = { track: track, ask: ask, hintStage: hintStage, counter: counter, rounds: rounds, algo: algo, why: why, expr: expr, rewardIcon: rewardIcon };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -26,6 +26,7 @@
               "media_url": "", "interactive_url": "..."}]}
   title·zone은 필수. question·choices·answer는 셋 다 쓰거나 셋 다 비운다
   (choices 2~4개, 줄바꿈 금지, answer는 1부터 센 번호). 나머지 칸은 적은 것만 쓴다.
+  hint(선택) = 노션 '힌트' 칸: 2단계 힌트 화면의 첫 힌트. 정답 글자가 들어 있으면 멈춘다 (docs/interactive_phase2_spec.md §4).
   셋을 "question": "", "choices": [], "answer": null 처럼 빈 값으로 적으면 노션의 질문·보기·정답 칸을 비운다
   (서술형·순서·별점 문항 행에 남은 엉뚱한 보기를 지울 때). 셋 다 빼면 그 칸들은 건드리지 않는다.
 
@@ -123,6 +124,17 @@ USAGE_NUMBER_RE = re.compile(r"(?<!\d)[1-5]\s*번(?:은|는|이|가|을|를|과|
 
 
 # ── 자료 검사 ───────────────────────────
+SHORT_ANSWER = 2  # 공백을 뺀 정답이 이 글자 수 이하(「8」「7일」)면 우연히 겹칠 수 있어 멈추지 않고 경고만
+
+
+def squeeze(text) -> str:
+    return re.sub(r"\s", "", str(text or "")).lower()
+
+
+def hint_shows_answer(item: dict) -> bool:
+    return squeeze(item["choices"][item["answer"] - 1]) in squeeze(item.get("hint"))
+
+
 def validate_seed(seed: dict) -> None:
     for key in ("subject", "grade", "unit", "items"):
         if not seed.get(key):
@@ -163,6 +175,8 @@ def validate_seed(seed: dict) -> None:
         answer = item["answer"]
         if isinstance(answer, bool) or not isinstance(answer, int) or not 1 <= answer <= len(choices):
             raise ValueError(f"[{title}] answer는 1~{len(choices)} 사이 번호여야 합니다 (1부터 셈): {answer!r}")
+        if hint_shows_answer(item) and len(squeeze(choices[answer - 1])) > SHORT_ANSWER:
+            raise ValueError(f"[{title}] hint에 정답 '{choices[answer - 1].strip()}'이 그대로 들어 있습니다 — 첫 힌트는 답을 말하지 않게 쓰세요")
 
 
 # ── 자료 → 노션 칸 ───────────────────────────
@@ -188,6 +202,8 @@ def desired_props(seed: dict, item: dict) -> dict:
         props["정답"] = {"number": None}
     if "explanation" in item:
         props["해설"] = rv.rich(item["explanation"])
+    if "hint" in item:
+        props["힌트"] = rv.rich(item["hint"])
     if "usage" in item:
         props["핵심 쓰임새/설명"] = rv.rich(item["usage"])
     if "media_url" in item:
@@ -245,11 +261,13 @@ def option_number_warnings(seed: dict) -> list[str]:
     warnings = []
     for i, item in enumerate(seed.get("items") or [], 1):
         title = (item.get("title") or "").strip() or f"{i}번째 문항"
-        for key, label, pattern in (("explanation", "해설", OPTION_NUMBER_RE), ("usage", "핵심 쓰임새/설명", USAGE_NUMBER_RE)):
+        for key, label, pattern in (("explanation", "해설", OPTION_NUMBER_RE), ("hint", "힌트", OPTION_NUMBER_RE), ("usage", "핵심 쓰임새/설명", USAGE_NUMBER_RE)):
             m = pattern.search(item.get(key) or "")
             if m:
                 warnings.append(f"[{title}] {label}에 보기 번호 표현 '{m.group(0).strip()}' — "
                                 f"화면이 보기를 섞으므로 내용으로 설명하세요")
+        if item.get("question") and hint_shows_answer(item):  # 긴 정답은 validate_seed가 이미 멈춘다
+            warnings.append(f"[{title}] 힌트에 정답 글자가 들어 있습니다 — 답을 말하는 힌트인지 눈으로 확인하세요")
     return warnings
 
 

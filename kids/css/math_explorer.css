@@ -157,7 +157,9 @@ h1, h2, h3, .mx-title, .mx-main-title, .mx-modal-title, .mx-tab-title { font-fam
   font-weight: 700;
 }
 
-.mx-hint[hidden], .mx-btn-row[hidden], [hidden].mx-step-box { display: none; }
+.mx-help { margin: 6px 0 2px; font-size: 0.92rem; }
+
+.mx-hint[hidden], .mx-help[hidden], .mx-btn-row[hidden], [hidden].mx-step-box { display: none; }
 
 .mx-done {
   display: inline-flex;

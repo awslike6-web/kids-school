@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
+import { El, store } from './tiny-dom.mjs';
 
 const JS = '../kids/subjects/math/js/';
 const read = f => fs.readFileSync(new URL(JS + f, import.meta.url), 'utf8');
@@ -10,30 +11,6 @@ const SRC = Object.fromEntries(['math_explorer-shell.js', 'math_explorer-quiz.js
 const plain = x => JSON.parse(JSON.stringify(x));
 const tick = () => new Promise(r => setTimeout(r, 0));
 const LABS = ['1관', '2관', '3관'].map(title => ({ title }));
-
-// 아주 작은 화면: 만들고 붙이고 누르는 것만
-class El {
-  constructor(tag) { this.tag = tag; this.children = []; this.style = {}; this.on = {}; this.hidden = false; this.disabled = false; this._t = ''; this.cls = new Set(); this.parent = null; }
-  set className(v) { this.cls = new Set(String(v).split(/\s+/).filter(Boolean)); }
-  get className() { return [...this.cls].join(' '); }
-  get classList() { return { add: c => this.cls.add(c), remove: c => this.cls.delete(c), contains: c => this.cls.has(c), toggle: (c, on) => (on ? this.cls.add(c) : this.cls.delete(c)) }; }
-  set textContent(v) { this._t = String(v); this.children = []; }
-  get textContent() { return this._t + this.children.map(c => c.textContent).join(''); }
-  setAttribute() {}
-  appendChild(c) { c.parent = this; this.children.push(c); return c; }
-  replaceChildren() { this.children.forEach(c => { c.parent = null; }); this.children = []; this._t = ''; }
-  addEventListener(t, f) { this.on[t] = f; }
-  all(test, out = []) { for (const c of this.children) { if (test(c)) out.push(c); c.all(test, out); } return out; }
-  querySelector(sel) { return this.all(c => c.cls.has(sel.slice(1)))[0] || null; }
-  get isConnected() { return Boolean(this.root || (this.parent && this.parent.isConnected)); }
-  scrollIntoView() {}
-  click() { if (!this.disabled) this.on.click(); }
-}
-
-function store(init = {}) {
-  const map = new Map(Object.entries({ currentUser: 'son', currentUserName: '민수', ...init }).filter(([, v]) => v !== null));
-  return { map, getItem: k => (map.has(k) ? map.get(k) : null), setItem: (k, v) => map.set(k, String(v)), removeItem: k => map.delete(k) };
-}
 
 // 페이지 하나 열기. storage를 다시 넘기면 새로고침
 function page({ storage = store(), grant = true, hasModule = true, quizItems } = {}) {
