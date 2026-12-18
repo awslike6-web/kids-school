@@ -1,14 +1,14 @@
 // 5-2 수학 3단원 합동과 대칭: 노션 퀴즈 배틀 (CSQuiz)
 // 문제·보기·정답·해설은 노션 CURRICULUM_DB에서만 읽는다. 하드코딩한 대체 문제는 두지 않는다.
-// 노션 조회·문항 변환·자동 재시도·실패 문구는 공용 MathExplorerQuiz(math_explorer-quiz.js, 먼저 실음)를 쓴다. 여기는 화면만 그린다.
+// 노션 조회·문항 변환·자동 재시도·실패 문구·네 문제 한 판은 공용 MathExplorerQuiz(math_explorer-quiz.js, 먼저 실음)를 쓴다. 여기는 화면만 그린다.
 (function (global) {
   'use strict';
 
   var GRADE = '5-2';
   var UNIT = '3. 합동과 대칭';
 
-  // 페이지가 살아 있는 동안 불러온 문항·보상 기록을 유지한다 (탭을 다시 열어도 다시 받지 않음)
-  var state = { questions: null, loading: false, retry: '', fail: '', idx: 0, rewarded: {} };
+  // 페이지가 살아 있는 동안 불러온 문항과 지금 판을 유지한다. 푼 문항은 기기에 남는다 (ctx.progress)
+  var state = { questions: null, loading: false, retry: '', fail: '', round: [], idx: 0, session: {} };
 
   function render(container, ctx) {
     var ui = ctx.ui;
@@ -33,7 +33,7 @@
       }).then(function (got) {
         state.questions = got.fail ? null : got.list;
         state.fail = got.fail;
-        state.idx = 0;
+        if (state.questions) global.MathExplorerQuiz.startRound(state, ctx.progress);
         state.loading = false;
         // 불러오는 사이 탭을 옮겼다 돌아왔으면 지금 보이는 화면을 그린다
         if (typeof state.redraw === 'function') state.redraw();
@@ -60,39 +60,40 @@
         body.appendChild(row);
         return;
       }
-      var list = state.questions;
-      if (state.idx >= list.length) {
-        var msg = list.length + '문제를 모두 풀었어요! 정말 멋져요!';
-        body.appendChild(el('p', 'cs-guide', msg));
-        // 탭을 다시 열 때마다 축하음이 반복되지 않게 한 바퀴에 한 번만
+      var view = global.MathExplorerQuiz.roundView(state, ctx.progress);
+      if (view.over) {
+        body.appendChild(el('p', 'cs-guide', view.overText));
+        body.appendChild(el('div', 'cs-quiz-total', view.totalText));
+        // 탭을 다시 열 때마다 축하음이 반복되지 않게 한 판에 한 번만
         if (!state.cheered) {
           state.cheered = true;
           ctx.finale();
         }
         var again = el('div', 'cs-btn-row');
-        again.appendChild(button('처음부터 다시', 'cs-btn primary', function () {
-          state.idx = 0;
-          state.cheered = false;
+        again.appendChild(button(view.againLabel, 'cs-btn primary', function () {
+          view.again();
           draw();
         }));
         body.appendChild(again);
         return;
       }
 
-      var item = list[state.idx];
-      body.appendChild(el('div', 'cs-quiz-counter', '문제 ' + (state.idx + 1) + ' / ' + list.length));
+      var item = view.item;
+      var totalEl = el('div', 'cs-quiz-total', view.totalText);
+      body.appendChild(el('div', 'cs-quiz-counter', view.counter));
       body.appendChild(el('p', 'cs-guide cs-quiz-question', item.q));
       var hintEl = el('div', 'cs-hint');
       hintEl.hidden = true;
       var choiceRow = el('div', 'cs-choice-row cs-quiz-choices');
       var nextRow = el('div', 'cs-btn-row');
       nextRow.hidden = true;
-      nextRow.appendChild(button('다음 문제 ▶', 'cs-btn primary', function () {
+      nextRow.appendChild(button(view.nextLabel, 'cs-btn primary', function () {
         state.idx += 1;
         draw();
       }));
       body.appendChild(choiceRow);
       body.appendChild(hintEl);
+      body.appendChild(totalEl);
       body.appendChild(nextRow);
 
       var solved = false;
@@ -110,10 +111,9 @@
             btn.classList.add('is-correct');
             ctx.praise();
             ui.hint(hintEl, item.explain ? '✨ ' + item.explain : '');
-            if (!state.rewarded[item.id || item.title || state.idx]) {
-              state.rewarded[item.id || item.title || state.idx] = true;
-              ctx.reward();
-            }
+            // 푼 문항 저장 + 보석은 문항마다 하루 한 번
+            ctx.progress.markQuestion(global.MathExplorerQuiz.keyOf(state, item));
+            totalEl.textContent = global.MathExplorerQuiz.totalText(state, ctx.progress);
             nextRow.hidden = false;
             return;
           }

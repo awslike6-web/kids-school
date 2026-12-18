@@ -1,14 +1,12 @@
 
     // ========================================================
-    // 전역 상태 & 보석 관리
+    // 전역 상태
     // ========================================================
-    let gems = parseInt(localStorage.getItem('min_science_gems') || '0', 10);
-    document.getElementById('gemCount').textContent = gems;
 
     let currentMode = 'map';
     let currentQuizIdx = 0;
-    let quizScore = 0;
     let quizAnswered = false;
+    let quizItem = null; // 문항 기록 (ScienceLabFinish)
 
     // Web Audio 사운드 엔진
     let audioCtx = null;
@@ -331,6 +329,7 @@
 
     function renderQuiz() {
         quizAnswered = false;
+        quizItem = window.ScienceLabFinish ? window.ScienceLabFinish.open({ labId: 'u2_airmass', part: currentQuizIdx }) : null;
         const q = QUIZ_LIST[currentQuizIdx];
         document.getElementById('qNum').textContent = currentQuizIdx + 1;
         document.getElementById('qText').innerHTML = q.q;
@@ -357,41 +356,36 @@
         document.getElementById('btnNextQuiz').style.display = 'none';
     }
 
-    function checkQuiz(selectedIdx, btnEl) {
-        if (quizAnswered) return;
-        quizAnswered = true;
-
-        const q = QUIZ_LIST[currentQuizIdx];
-        const allBtns = Array.from(document.querySelectorAll('.quiz-opt-btn'));
+    function showQuizFeedback(bg, color, border, html) {
         const feedback = document.getElementById('qFeedback');
+        feedback.style.display = 'block';
+        feedback.style.background = bg;
+        feedback.style.color = color;
+        feedback.style.border = border;
+        feedback.innerHTML = html;
+    }
 
-        if (selectedIdx === q.ans) {
-            btnEl.classList.add('correct');
-            feedback.style.display = 'block';
-            feedback.style.background = '#065f46';
-            feedback.style.color = '#d1fae5';
-            feedback.style.border = '1.5px solid #34d399';
-            feedback.innerHTML = `🎉 <b>정답입니다!</b> ${q.exp}`;
-            playSuccessSound();
+    function checkQuiz(selectedIdx, btnEl) {
+        if (quizAnswered || btnEl.disabled) return;
+        const q = QUIZ_LIST[currentQuizIdx];
 
-            quizScore++;
-            gems++;
-            localStorage.setItem('min_science_gems', gems);
-            document.getElementById('gemCount').textContent = gems;
-        } else {
-            btnEl.classList.add('wrong');
-            const correctPos = allBtns.findIndex(b => Number(b.getAttribute('data-choice-index')) === q.ans);
-            const correctBtn = correctPos >= 0 ? allBtns[correctPos] : allBtns[q.ans];
-            if (correctBtn) correctBtn.classList.add('correct');
-            const displayAnsNum = correctPos >= 0 ? correctPos + 1 : q.ans + 1;
-            feedback.style.display = 'block';
-            feedback.style.background = '#7f1d1d';
-            feedback.style.color = '#fee2e2';
-            feedback.style.border = '1.5px solid #f87171';
-            feedback.innerHTML = `💡 <b>아쉬워요!</b> 정답은 <b>${displayAnsNum}번</b>입니다.<br>${q.exp}`;
-            playTone(220, 'sawtooth', 0.25);
+        if (selectedIdx !== q.ans) {
+            // 에러리스: 경고음·정답 공개 없이 고른 보기만 흐리게 끄고 다시 고른다
+            btnEl.disabled = true;
+            btnEl.classList.add('is-off');
+            showQuizFeedback('#78350f', '#fde68a', '1.5px solid #d97706',
+                '💡 <b>다시 한번 생각해 볼까요?</b> 지도와 계절 카드에서 본 것을 떠올려 봐요!');
+            if (quizItem) quizItem.wrong(q.options[selectedIdx]);
+            return;
         }
 
+        quizAnswered = true;
+        btnEl.classList.add('correct');
+        document.querySelectorAll('.quiz-opt-btn').forEach(b => { b.disabled = true; });
+        showQuizFeedback('#065f46', '#d1fae5', '1.5px solid #34d399', `🎉 <b>정답이에요!</b> ${q.exp}`);
+        if (typeof window.fairyPraise === 'function') window.fairyPraise();
+        else playSuccessSound();
+        if (quizItem) quizItem.right();
         document.getElementById('btnNextQuiz').style.display = 'inline-flex';
     }
 
@@ -406,11 +400,11 @@
     }
 
     function showRewardModal() {
-        playFanfareSound();
-        gems += 5; // 완주 보너스
-        localStorage.setItem('min_science_gems', gems);
-        document.getElementById('gemCount').textContent = gems;
         document.getElementById('rewardModal').style.display = 'flex';
+        const note = document.getElementById('rewardNote');
+        note.textContent = '';
+        if (window.ScienceLabFinish) window.ScienceLabFinish.finishWithNote({ labId: 'u2_airmass', gems: 5 }, note);
+        else playFanfareSound();
     }
 
     function closeRewardModal() {

@@ -45,12 +45,6 @@
         font-family: 'Jua', sans-serif; font-size: 1.25rem; color: #38bdf8;
         display: flex; align-items: center; gap: 8px;
     }
-    .gem-badge {
-        background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
-        color: white; font-family: 'Jua', sans-serif; padding: 6px 14px;
-        border-radius: 20px; font-size: 0.95rem; display: flex; align-items: center; gap: 6px;
-        box-shadow: 0 2px 8px rgba(245, 158, 11, 0.3);
-    }
 
     .main-wrap {
         max-width: 980px; width: 100%; margin: 0 auto; padding: 18px 16px;
@@ -293,7 +287,6 @@
         <a href="science_season_airmass_lab.html" class="btn-back" style="background:#7c3aed; border-color:#c4b5fd; color:white;">🌏 [5] 계절·기단</a>
     </div>
     <div class="page-title">🧊 [실험 2] 이슬과 안개 발생 가상실험실</div>
-    <div class="gem-badge" id="gemDisplay">💎 <span id="gemCount">0</span>개</div>
 </div>
 
 <div class="main-wrap">
@@ -479,13 +472,18 @@
 
 </div>
 
+<script src="../../config.js?v=f45ef93d"></script>
+<script src="./js/science_lab_finish.js?v=6b8a4ad2"></script>
+<script src="../../core/notion-helper.js?v=a8cd554c"></script>
+<script src="../../core/fairy-config.js?v=556cfe19"></script>
+<script src="../../core/fairy-tts.js?v=653e7029"></script>
+<script src="../../core/fairy-settings-catalog.js?v=080e1dc2"></script>
+<script src="../../core/fairy-engine.js?v=f5ff3e27"></script>
 <script>
     let currentMode = 'dew'; // 'dew' or 'fog'
     let isFogging = false;
     let fogParticles = [];
     let fogAnimId = null;
-    let gems = parseInt(localStorage.getItem('min_science_gems') || '0', 10);
-    document.getElementById('gemCount').textContent = gems;
 
     // Web Audio 사운드
     let audioCtx = null;
@@ -656,51 +654,25 @@
     }
 
     // 퀴즈
-    let quizSolved = false;
-    function selectAnswer(ans) {
-        const slot = document.getElementById('blank1');
-        const msg = document.getElementById('quizMsg');
-
-        if (ans === '차가워져서') {
-            slot.textContent = '차가워져서 ❄️';
-            slot.style.background = '#0284c7';
-            slot.style.color = 'white';
-
-            msg.style.display = 'block';
-            msg.style.background = '#065f46';
-            msg.style.color = '#a7f3d0';
-            msg.innerHTML = "🎉 <b>딩동댕! 정답입니다!</b> 이슬과 안개 모두 공기 중의 수증기가 <b>차가워져서(응결되어)</b> 생긴 물방울이랍니다! (+1💎 획득)";
-
-            if (!quizSolved) {
-                quizSolved = true;
-                gems++;
-                localStorage.setItem('min_science_gems', gems);
-                document.getElementById('gemCount').textContent = gems;
+    // 정답 처리·보석·기록은 ScienceLabFinish 한 벌 (docs/interactive_phase1_spec.md §2)
+    let blankQuiz = null;
+    function quizOnce() {
+        if (!blankQuiz) blankQuiz = window.ScienceLabFinish.blankQuiz({
+            labId: 'u2_dew_fog', gems: 1, answer: '차가워져서', slot: '차가워져서 ❄️',
+            explain: '이슬과 안개 모두 공기 중의 수증기가 <b>차가워져서(응결되어)</b> 생긴 물방울이랍니다!',
+            hint: '얼음물 컵처럼 주위가 <b>시원하고 차가워질 때</b> 수증기가 물방울로 맺힌답니다! 다시 골라보세요.',
+            chime: function () {
                 playTone(523, 'sine', 0.15);
                 setTimeout(() => playTone(659, 'sine', 0.15), 120);
                 setTimeout(() => playTone(784, 'sine', 0.3), 240);
             }
-        } else {
-            slot.textContent = '다시 생각하기 💡';
-            slot.style.background = '#854d0e';
-            slot.style.color = '#fef08a';
-
-            msg.style.display = 'block';
-            msg.style.background = '#78350f';
-            msg.style.color = '#fde68a';
-            msg.innerHTML = "💡 <b>힌트</b>: 얼음물 컵처럼 주위가 <b>시원하고 차가워질 때</b> 수증기가 물방울로 맺힌답니다! 다시 골라보세요.";
-        }
+        });
+        return blankQuiz;
     }
-
-    function clearBlank() {
-        document.getElementById('blank1').textContent = '[ ❓ 선택 ]';
-        document.getElementById('blank1').style.background = '#1e3a66';
-        document.getElementById('blank1').style.color = '#38bdf8';
-        document.getElementById('quizMsg').style.display = 'none';
-    }
+    function selectAnswer(ans) { quizOnce().select(ans); }
+    function clearBlank() { quizOnce().clear(); }
 </script>
 
-<script src="../../core/study-activity.js?v=8832ec91"></script>
 <script src="../../core/video-unit.js?v=7be2644d"></script>
 </body>
 </html>

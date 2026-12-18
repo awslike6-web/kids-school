@@ -51,9 +51,9 @@ graph TD
 | :--- | :--- | :--- | :--- |
 | **선행 필수** | **🥽 실험실 안전 라이선스** | 복장, 비상 대처, 가열 장치 안전 수칙 5문항 | 전원 만점 시 **골드 연구원증** 발급 (+10💎) |
 | **1단원 팩** | **🧪 1단원 : 혼합물의 분리** | 동화(3권), 어휘 15종, 3대 분리 실험실, 탐구보고서 | 체 흔들기/스포이트/거름·증발 (+5💎) |
-| **2단원 팩** | **🌤️ 2단원 : 날씨와 우리 생활** | 동화(4권), 어휘 14종, 5대 날씨 실험실, 탐구보고서 | 5대 실험실(습도/이슬/구름/바람/기단) (+5💎) |
-| **3단원 팩** | **🔥 3단원 : 열과 우리 생활** | 동화(5권), 어휘 5종, 5대 열 실험실, 탐구보고서 | 5대 실험실(온도계/전도/액체대류/기체대류/단열) (+5💎) |
-| **4단원 팩** | **🌱 4단원 : 자원과 에너지** | 동화(1권, 서가 6권째), 어휘 5종, 5대 가상 실험실, 탐구보고서 | 5대 실험실(풍력/유한성/재생/효율/에코하우스) (+5💎) |
+| **2단원 팩** | **🌤️ 2단원 : 날씨와 우리 생활** | 동화(4권), 어휘 14종, 5대 날씨 실험실, 탐구보고서 | 5대 실험실(습도/이슬/구름/바람 각 +1💎, 기단 +5💎, 처음 한 번) |
+| **3단원 팩** | **🔥 3단원 : 열과 우리 생활** | 동화(5권), 어휘 5종, 5대 열 실험실, 탐구보고서 | 5대 실험실(온도계/전도/액체대류/기체대류/단열 각 +5💎, 처음 한 번) |
+| **4단원 팩** | **🌱 4단원 : 자원과 에너지** | 동화(1권, 서가 6권째), 어휘 5종, 5대 가상 실험실, 탐구보고서 | 5대 실험실(풍력/유한성/재생/효율/에코하우스 각 +5💎, 처음 한 번) |
 
 ---
 
@@ -80,7 +80,8 @@ graph TD
 | **핵심 용어방** | `kids/js/science_voca.js` | 352줄 | `window.ScienceVoca` | 2단계 학년/단원 선택, 단원 직결 오픈, 초성 퀴즈 검증 |
 | **가상 실험실** | `kids/js/science_lab.js` | 284줄 | `window.ScienceLab` | 1~6단원 노션 교재 DB 실시간 쿼리/캐싱(탐구보고서 확장 속성 보존 병합), 실험 퀴즈 UI |
 | **탐구 보고서** | `kids/js/science_report.js` | 743줄 | `window.ScienceReport` | 1~N단원 플러그앤플레이 실험연계 탐구 노트(개념표·SVG 도해·심화탐구) 및 서술형 빌더·순서 조립 미션 (+5💎) |
-| **3단원 공통엔진** | `kids/js/science_u3_engine.js` | 375줄 | `window.ScienceU3Engine` (별칭 `window.ScienceLabEngine`) | Retina DPI(숨김 탭 폴백), rAF 절전 루프, 퀴즈 보기 무작위 섞기, 보석 1회성 잠금 |
+| **3단원 공통엔진** | `kids/js/science_u3_engine.js` | 311줄 | `window.ScienceU3Engine` (별칭 `window.ScienceLabEngine`) | Retina DPI(숨김 탭 폴백), rAF 절전 루프, 퀴즈 보기 무작위 섞기. 지급·기록은 아래 부품이 맡음 |
+| **실험실 마침 부품** | `kids/subjects/science/js/science_lab_finish.js` | 199줄 | `window.ScienceLabFinish` | 실험실 15곳의 보석 지급(처음 한 번)·문항 기록·2단원 한 문장 퀴즈 (§5-7) |
 
 ---
 
@@ -127,7 +128,7 @@ graph TD
 #### 2단원 실험실 3개 인라인 분리 (2026-10-31)
 - `kids/subjects/science/`의 `science_season_airmass_lab.html`(420줄)·`science_cloud_lab.html`(241줄)·`science_wind_lab.html`(230줄)은 같은 이름의 CSS를 `../../css/`, JS를 `./js/`에서 `?v=20261031-science-split`으로 로드한다.
 - CSS는 각각 339·250·289줄, JS는 각각 418·344·304줄이다. 태그 내부 원문·나머지 DOM·전역 함수·기존 로드 순서를 보존하며, `design-system.css` → 개별 CSS, 개별 클래식 JS → `study-activity.js?v=20261023` 순서다.
-- 세 JS는 최상위에서 `min_science_gems`를 읽고 `gemCount`를 갱신한다. 구름은 `cloudCanvas.getContext('2d')`도 즉시 실행하고, 계절·기단은 `DOMContentLoaded`에서 `selectAirmass('siberia')`를 호출한다. 뒤 스크립트 선언에는 의존하지 않는다.
+- (2026-12-18: 가짜 보석 숫자판 `gemCount`·`min_science_gems`는 없앴고, 퀴즈는 `ScienceLabFinish`가 맡는다. §5-7) 구름은 `cloudCanvas.getContext('2d')`도 즉시 실행하고, 계절·기단은 `DOMContentLoaded`에서 `selectAirmass('siberia')`를 호출한다. 뒤 스크립트 선언에는 의존하지 않는다.
 - 주요 전역 API: 계절·기단 `switchMode`·`selectAirmass`·`setSeason`·`highlightMatrix`, 구름 `setSmokeMode`·`pressPump`·`openCap`·`startSqueeze`·`endSqueeze`, 바람 `switchLabMode`·`toggleLamp`·`setWindTime`. 원문·마크업·초기 접근 계약 시험은 `tests/science-labs-split.test.mjs`, 분리 계약은 `docs/archive/science_labs_split_spec.md`를 따른다. 화면 비교는 해당 명세서 §6의 별도 확인이다.
 
 ### 3) 📝 『실험관찰』 실험연계 디지털 탐구 보고서 (`renderLabReportUI`)
@@ -180,6 +181,11 @@ graph TD
    - 실제 순수 공부 시간 10분 단위 올림 보정.
    - 당일 획득 보상 50개 달성 시 `[🎫 30분 자유 시간 추가권]` 1장 자동 발급.
    - 부모 대시보드(`parent_dashboard.html`)에서 실시간 조회 및 원클릭 승인 (`학습설정` 클라우드 연동).
+7. **가상 실험실 15곳 (2·3·4단원, 2026-12-18)** — 상세 계약 [`interactive_phase1_spec.md` §2](interactive_phase1_spec.md):
+   - 퀴즈를 맞히면 `ScienceLabFinish.finish({ labId, gems })`가 진짜 지갑에 **실험실마다 처음 한 번** 지급한다. 금액: 구름·바람·이슬안개·습도 1, 나머지 5(기단은 5문제를 모두 맞혔을 때). 그 전까지는 기기 안 숫자만 올리고 지갑에는 들어가지 않았으며, 소급하지 않는다.
+   - 마침 열쇠 `minmin_sci_{u2_*|u3_*|u4_*}_cleared`(민서는 끝에 `_daughter`)를 `science.html`의 `doneKey`가 읽어 ✅를 붙인다. 부모 이름이면 열쇠도 지급도 없다.
+   - 오답은 경고음·빨간색·정답 공개 없이 고른 보기만 흐리게 끄고 다시 고른다. 문항 기록 키는 `s:sci-lab-<labId>:<번호>`.
+   - 새 실험실은 `config.js` → `science_lab_finish.js` → `notion-helper.js` → 요정 4개를 자기 스크립트보다 먼저 싣는다.
 
 ---
 
@@ -199,6 +205,6 @@ graph TD
 ---
 
 ## 7. 가디언 활동 시간 계측 (2026-10-23)
-* 가상 실험실 16개(`science_*_lab.html`, `science_virtual_lab.html`·`science_season_airmass_lab.html` 포함)는 `</body>` 직전에 `../../core/study-activity.js?v=20261023`을 직접 로드합니다. 터치·클릭·드래그로 실제 조작한 구간만 kind=study, 과목 '과학'으로 STUDY_LOG_DB에 기록되어 Guardian 학습시간(1분=1분)에 적립됩니다.
-* `science.html` 허브는 계속 측정에서 제외합니다. 실험실 화면의 정답 보너스(quiz)는 이번 범위가 아니며, 영상만 틀어 놓은 시간 인정 여부는 2단계에서 결정합니다.
-* 새 실험실을 만들 때는 같은 스크립트 한 줄을 반드시 넣습니다.
+* 가상 실험실 16개(`science_*_lab.html`, `science_virtual_lab.html`·`science_season_airmass_lab.html` 포함)는 활동 측정기 `study-activity.js`를 싣습니다. 2·3·4단원 15개는 `notion-helper.js`가 함께 부르므로 태그를 따로 두지 않고(2026-12-18~), `science_virtual_lab.html`만 직접 로드합니다. 터치·클릭·드래그로 실제 조작한 구간만 kind=study, 과목 '과학'으로 STUDY_LOG_DB에 기록되어 Guardian 학습시간(1분=1분)에 적립됩니다.
+* `science.html` 허브는 계속 측정에서 제외합니다. 영상만 틀어 놓은 시간 인정 여부는 2단계에서 결정합니다.
+* 새 실험실을 만들 때는 §5-7의 순서대로 `notion-helper.js`를 싣습니다(두 번 싣지 않게 `study-activity.js` 태그는 넣지 않음).

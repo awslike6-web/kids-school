@@ -157,54 +157,11 @@
     }
 
     // =========================================================================
-    // 5. 보석 리워드 트랜잭션 & 클리어 관리 (1회 한정 수령 가드)
+    // 5. 마친 실험실 확인
     // =========================================================================
-    function getLabStorageKey(labId) {
-        if (!labId) return 'minmin_sci_lab_cleared';
-        if (labId.startsWith('minmin_sci_')) return labId;
-        if (labId.startsWith('u4_') || labId.startsWith('u4-') || labId.includes('_u4_')) {
-            return `minmin_sci_${labId}_cleared`;
-        }
-        return `minmin_sci_u3_${labId}_cleared`;
-    }
-
+    // 마침 열쇠·보석·문항 기록은 ScienceLabFinish 한 벌이 맡는다 (docs/interactive_phase1_spec.md §2)
     function isLabCleared(labId) {
-        return localStorage.getItem(getLabStorageKey(labId)) === 'true';
-    }
-
-    function getCurrentGems() {
-        const stored = localStorage.getItem('min_science_gems') || localStorage.getItem('minmin_gems') || '0';
-        return parseInt(stored, 10) || 0;
-    }
-
-    function updateGemDisplay(newCount) {
-        const el = document.getElementById('gemCount');
-        if (el) el.textContent = newCount;
-    }
-
-    function grantLabReward(labId, amount, callback) {
-        const key = getLabStorageKey(labId);
-        const alreadyCleared = localStorage.getItem(key) === 'true';
-        let currentGems = getCurrentGems();
-
-        if (!alreadyCleared) {
-            localStorage.setItem(key, 'true');
-            currentGems += (amount || 5);
-            localStorage.setItem('min_science_gems', currentGems);
-            localStorage.setItem('minmin_gems', currentGems);
-            updateGemDisplay(currentGems);
-
-            // 성공 효과음 화음
-            playSuccessFanfare();
-
-            if (typeof callback === 'function') {
-                callback({ firstClear: true, gems: currentGems, reward: amount || 5 });
-            }
-        } else {
-            if (typeof callback === 'function') {
-                callback({ firstClear: false, gems: currentGems, reward: 0 });
-            }
-        }
+        return Boolean(window.ScienceLabFinish && window.ScienceLabFinish.isCleared(labId));
     }
 
     // =========================================================================
@@ -248,10 +205,6 @@
         setTimeout(() => playTone(880.00, 'triangle', 0.25, 0.25), 120); // 라
     }
 
-    function playWrongBuzzer() {
-        playTone(220, 'sawtooth', 0.25, 0.2);
-    }
-
     function playClickSound() {
         playTone(800, 'sine', 0.05, 0.1);
     }
@@ -285,6 +238,8 @@
         const { labId, slotId, feedbackId, answer, explanation, gemAmount = 5 } = config;
         const slotEl = document.getElementById(slotId);
         const fbEl = document.getElementById(feedbackId);
+        const lab = window.ScienceLabFinish || null;
+        const item = lab ? lab.open({ labId }) : null;
         const choiceBtns = shuffleChoices(document.querySelectorAll('.quiz-choice-btn'));
         const answerText = getChoiceText(choiceBtns.find(b => b.getAttribute('data-ans') === answer)) || answer;
 
@@ -300,44 +255,35 @@
 
         choiceBtns.forEach(btn => {
             btn.addEventListener('click', () => {
-                const selected = btn.getAttribute('data-ans');
-                if (selected === answer) {
-                    // 정답 처리
-                    if (slotEl) {
-                        slotEl.textContent = `${answerText} ✅`;
-                        slotEl.style.color = '#34d399';
-                        slotEl.style.borderBottomColor = '#10b981';
-                    }
-
-                    choiceBtns.forEach(b => {
-                        b.disabled = true;
-                        if (b.getAttribute('data-ans') === answer) {
-                            b.classList.add('correct');
-                        }
-                    });
-
-                    playCorrectChime();
-
-                    grantLabReward(labId, gemAmount, (res) => {
-                        if (fbEl) {
-                            fbEl.className = 'quiz-feedback-box correct show';
-                            const rewardMsg = res.firstClear 
-                                ? `🎉 <b>딩동댕! 정답입니다!</b> (+${res.reward}💎 획득!)` 
-                                : `🎉 <b>정답입니다!</b> (이미 보석을 획득했습니다)`;
-                            fbEl.innerHTML = `${rewardMsg}<br>${explanation}`;
-                        }
-                    });
-                } else {
-                    // 오답 처리
-                    playWrongBuzzer();
-                    btn.classList.add('wrong');
-                    setTimeout(() => btn.classList.remove('wrong'), 600);
-
+                if (btn.disabled) return;
+                if (btn.getAttribute('data-ans') !== answer) {
+                    // 에러리스: 경고음 없이 고른 보기만 흐리게 끄고 다시 고른다
+                    btn.disabled = true;
+                    btn.classList.add('is-off');
                     if (fbEl) {
                         fbEl.className = 'quiz-feedback-box wrong show';
                         fbEl.innerHTML = `💡 <b>다시 한번 생각해 볼까요?</b> 실험 화면의 변화를 자세히 관찰해보세요!`;
                     }
+                    if (item) item.wrong(getChoiceText(btn));
+                    return;
                 }
+
+                // 정답: 보석 지급을 기다리지 않고 바로 잠그고 해설을 보인다
+                choiceBtns.forEach(b => { b.disabled = true; });
+                btn.classList.add('correct');
+                if (slotEl) {
+                    slotEl.textContent = `${answerText} ✅`;
+                    slotEl.style.color = '#34d399';
+                    slotEl.style.borderBottomColor = '#10b981';
+                }
+                if (fbEl) {
+                    fbEl.className = 'quiz-feedback-box correct show';
+                    fbEl.innerHTML = `🎉 <b>정답이에요!</b><br>${explanation}`;
+                }
+                if (typeof window.fairyPraise === 'function') window.fairyPraise();
+                else playCorrectChime();
+                if (item) item.right();
+                if (lab) lab.finishWithNote({ labId, gems: gemAmount }, fbEl);
             });
         });
     }
@@ -351,25 +297,15 @@
         createLoop,
         initTabs,
         initSummaryAccordion,
-        getLabStorageKey,
         isLabCleared,
-        grantLabReward,
-        getCurrentGems,
-        updateGemDisplay,
         playTone,
         playSuccessFanfare,
         playCorrectChime,
-        playWrongBuzzer,
         playClickSound,
         setupQuiz
     };
 
     window.ScienceU3Engine = engineExport;
     window.ScienceLabEngine = engineExport;
-
-    // 초기 보석 카운트 동기화
-    document.addEventListener('DOMContentLoaded', () => {
-        updateGemDisplay(getCurrentGems());
-    });
 
 })(window);

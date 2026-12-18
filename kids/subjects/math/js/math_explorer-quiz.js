@@ -133,13 +133,59 @@
     return attempt(1);
   }
 
+  // 한 판 = 안 푼 문항을 목록 순서대로 4개. 남은 것이 5개 이하면 전부 (1문제짜리 판을 만들지 않음)
+  var ROUND = 4;
+  function idOf(item, idx) { return item.id || item.title || String(idx); }
+  function leftOf(list, solved) {
+    return (list || []).filter(function (item, i) { return solved.indexOf(idOf(item, i)) === -1; });
+  }
+  function nextRound(list, solved) {
+    var left = leftOf(list, solved);
+    return left.length <= ROUND + 1 ? left : left.slice(0, ROUND);
+  }
+
+  // 판 진행 한 벌 (탐험관 공용 퀴즈와 합동과 대칭 퀴즈가 함께 씀). progress = MathExplorer.openProgress(...)
+  // state.round는 판을 시작할 때만 정한다. 다시 그릴 때마다 계산하면 방금 푼 문제가 빠져 다음 문제를 건너뛴다.
+  function startRound(state, progress) {
+    state.round = nextRound(state.questions, progress.solved());
+    state.idx = 0;
+    state.session = {}; // 문항기록 회차: 판마다 새로 센다
+    state.cheered = !state.round.length; // 이미 다 푼 퀴즈를 다시 열면 소리 없이
+  }
+  function keyOf(state, item) { return idOf(item, state.questions.indexOf(item)); }
+  function totalText(state, progress) {
+    var total = state.questions.length;
+    return '모두 ' + total + '문제 중 ' + (total - leftOf(state.questions, progress.solved()).length) + '문제 풀었어요';
+  }
+  function roundView(state, progress) {
+    var total = state.questions.length;
+    var solved = progress.solved();
+    var next = nextRound(state.questions, solved).length;
+    // 맞히고 [다음 문제]를 누르지 않은 채 탭을 다녀왔으면 푼 문제는 건너뛴다
+    while (state.idx < state.round.length && solved.indexOf(keyOf(state, state.round[state.idx])) !== -1) state.idx += 1;
+    var over = state.idx >= state.round.length;
+    return {
+      over: over,
+      item: over ? null : state.round[state.idx],
+      counter: '문제 ' + (state.idx + 1) + ' / ' + state.round.length,
+      totalText: totalText(state, progress),
+      nextLabel: state.idx + 1 < state.round.length ? '다음 문제 ▶' : '한 판 끝내기 ▶',
+      overText: next ? state.round.length + '문제 끝! 여기서 쉬어도 좋아요.' : total + '문제를 모두 풀었어요! 정말 멋져요!',
+      againLabel: next ? '다음 ' + next + '문제 ▶' : '처음부터 다시',
+      again: function () {
+        if (!nextRound(state.questions, progress.solved()).length) progress.newLap(); // 다른 탭이 새 바퀴를 시작했을 수 있어 다시 본다
+        startRound(state, progress);
+      }
+    };
+  }
+
   // opts: { grade: '5-2', unit: '4. 소수의 곱셈'(또는 단원 글자 배열, 또는 { grade, unit } 배열), title: '🏆 소수의 곱셈 퀴즈 배틀', intro: '...', sayQuestion?: true(저학년: 질문 자동 읽기), speakText?: 함수(질문 → 읽는 글, 길이 단원의 m·cm) }
   function create(opts) {
     var o = opts || {};
     var grade = o.grade || '5-2';
     var unit = o.unit || '';
-    // 페이지가 살아 있는 동안 불러온 문항·보상 기록을 유지한다 (탭을 다시 열어도 다시 받지 않음)
-    var state = { questions: null, loading: false, retry: '', fail: '', idx: 0, rewarded: {}, cheered: false, redraw: null, session: {} };
+    // 페이지가 살아 있는 동안 불러온 문항과 지금 판을 유지한다. 푼 문항은 기기에 남는다 (ctx.progress)
+    var state = { questions: null, loading: false, retry: '', fail: '', round: [], idx: 0, cheered: false, redraw: null, session: {} };
 
     function render(container, ctx) {
       var ui = ctx.ui;
@@ -163,7 +209,7 @@
         }).then(function (got) {
           state.questions = got.fail ? null : got.list;
           state.fail = got.fail;
-          state.idx = 0;
+          if (state.questions) startRound(state, ctx.progress);
           state.loading = false;
           // 불러오는 사이 탭을 옮겼다 돌아왔으면 지금 보이는 화면을 그린다
           if (typeof state.redraw === 'function') state.redraw();
@@ -183,35 +229,34 @@
           body.appendChild(row);
           return;
         }
-        var list = state.questions;
-        if (state.idx >= list.length) {
-          body.appendChild(ui.guide(list.length + '문제를 모두 풀었어요! 정말 멋져요!'));
-          // 탭을 다시 열 때마다 축하음이 반복되지 않게 한 바퀴에 한 번만
+        var view = roundView(state, ctx.progress);
+        if (view.over) {
+          body.appendChild(ui.guide(view.overText));
+          body.appendChild(el('div', 'mx-quiz-total', view.totalText));
+          // 탭을 다시 열 때마다 축하음이 반복되지 않게 한 판에 한 번만
           if (!state.cheered) {
             state.cheered = true;
             ctx.finale();
           }
           var again = el('div', 'mx-btn-row');
-          again.appendChild(ui.button('처음부터 다시', 'mx-btn primary', function () {
-            state.session = {}; // 문항기록 회차: 다시 풀면 새로 센다
-            state.idx = 0;
-            state.cheered = false;
+          again.appendChild(ui.button(view.againLabel, 'mx-btn primary', function () {
+            view.again();
             draw();
           }));
           body.appendChild(again);
           return;
         }
 
-        var item = list[state.idx];
-        var key = item.id || item.title || String(state.idx);
+        var item = view.item;
         // 📒 문항 단위 학습 기록 (docs/learning_record_spec.md §5 3차): 노션 교재 문항 'c:' + page_id
         var LL = global.LearningLog;
         var track = (LL && LL.itemTracker && item.id)
-          ? LL.itemTracker({ subject: '수학', list: list, idx: state.idx, session: state.session, key: LL.keyFor('c', item.id) }) : null;
-        body.appendChild(el('div', 'mx-quiz-counter', '문제 ' + (state.idx + 1) + ' / ' + list.length));
+          ? LL.itemTracker({ subject: '수학', list: state.round, idx: state.idx, session: state.session, key: LL.keyFor('c', item.id) }) : null;
+        var totalEl = el('div', 'mx-quiz-total', view.totalText);
+        body.appendChild(el('div', 'mx-quiz-counter', view.counter));
         var nextRow = el('div', 'mx-btn-row');
         nextRow.hidden = true;
-        nextRow.appendChild(ui.button('다음 문제 ▶', 'mx-btn primary', function () {
+        nextRow.appendChild(ui.button(view.nextLabel, 'mx-btn primary', function () {
           state.idx += 1;
           draw();
         }));
@@ -227,13 +272,12 @@
           onWrong: function (text) { if (track) track.wrong(text); },
           onSolved: function () {
             if (track) track.done();
-            if (!state.rewarded[key]) {
-              state.rewarded[key] = true;
-              ctx.reward();
-            }
+            ctx.progress.markQuestion(keyOf(state, item)); // 푼 문항 저장 + 보석은 문항마다 하루 한 번
+            totalEl.textContent = totalText(state, ctx.progress);
             nextRow.hidden = false;
           }
         }));
+        body.appendChild(totalEl);
         body.appendChild(nextRow);
       }
 
@@ -253,6 +297,11 @@
     buildQuizFromPages: buildQuizFromPages,
     buildQueryBody: buildQueryBody,
     loadQuiz: loadQuiz,
+    nextRound: nextRound,
+    startRound: startRound,
+    roundView: roundView,
+    totalText: totalText,
+    keyOf: keyOf,
     failText: failText,
     retryText: retryText
   };

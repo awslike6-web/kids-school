@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>계절별 날씨와 공기 덩어리(기단) 탐구실 🌏 | 김s 과학실험실</title>
 <link rel="stylesheet" href="../../css/design-system.css?v=5fe8b77a">
-<link rel="stylesheet" href="../../css/science_season_airmass_lab.css?v=73fcf961">
+<link rel="stylesheet" href="../../css/science_season_airmass_lab.css?v=7788f6fd">
 </head>
 <body>
 
@@ -15,10 +15,6 @@
     <div class="page-title">
         <span>🌏</span>
         <span>계절과 공기 덩어리 탐구실</span>
-    </div>
-    <div class="gem-badge">
-        <span>💎</span>
-        <span id="gemCount">0</span>
     </div>
 </div>
 
@@ -382,7 +378,7 @@
             <div class="quiz-feedback" id="qFeedback"></div>
 
             <div class="quiz-nav-row">
-                <span id="quizHint" style="font-size: 0.88rem; color: #94a3b8;">정답을 고르면 코코의 음성 해설과 함께 보석이 적립돼요!</span>
+                <span id="quizHint" style="font-size: 0.88rem; color: #94a3b8;">5문제를 모두 풀면 보석 5개를 받아요!</span>
                 <button class="btn-next-quiz" id="btnNextQuiz" onclick="nextQuiz()">다음 문제 ➔</button>
             </div>
         </div>
@@ -405,16 +401,22 @@
         <span style="font-size: 3.5rem;">🏆🌏</span>
         <h2 style="font-family: 'Jua', sans-serif; font-size: 1.6rem; color: #a78bfa;">1급 꼬마 기상예보관 합격!</h2>
         <p style="font-size: 0.95rem; color: #cbd5e1; line-height: 1.5;">
-            사계절 날씨와 4대 공기 덩어리의 비밀을 완벽하게 마스터했어요!<br>
-            <b>보석 +5💎</b>가 성공적으로 적립되었습니다!
+            사계절 날씨와 4대 공기 덩어리의 비밀을 완벽하게 마스터했어요!
         </p>
+        <div id="rewardNote" style="color: #fde68a;"></div>
         <button class="reward-btn" onclick="closeRewardModal()">멋져요! 확인</button>
     </div>
 </div>
 
+<script src="../../config.js?v=f45ef93d"></script>
+<script src="./js/science_lab_finish.js?v=6b8a4ad2"></script>
+<script src="../../core/notion-helper.js?v=a8cd554c"></script>
+<script src="../../core/fairy-config.js?v=556cfe19"></script>
+<script src="../../core/fairy-tts.js?v=653e7029"></script>
+<script src="../../core/fairy-settings-catalog.js?v=080e1dc2"></script>
+<script src="../../core/fairy-engine.js?v=f5ff3e27"></script>
 <script src="../../core/quiz-flow-controller.js?v=4788d61e"></script>
-<script src="./js/science_season_airmass_lab.js?v=37e53032"></script>
+<script src="./js/science_season_airmass_lab.js?v=d3877eec"></script>
 
-<script src="../../core/study-activity.js?v=8832ec91"></script>
 </body>
 </html>

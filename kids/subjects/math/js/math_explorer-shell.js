@@ -31,16 +31,6 @@
     }
   }
 
-  function safeGrantReward(amount) {
-    if (typeof global.grantRewardAndShowUI !== 'function') return;
-    try {
-      var res = global.grantRewardAndShowUI(amount, false, 'math');
-      if (res && typeof res.catch === 'function') res.catch(function () {});
-    } catch (e) {
-      // 보상 저장 실패는 화면 진행을 막지 않는다 (notion-reward가 재시도·안내)
-    }
-  }
-
   function el(tag, className, text) {
     var node = document.createElement(tag);
     if (className) node.className = className;
@@ -307,6 +297,110 @@
     };
   }
 
+  // 📌 진도 저장 (docs/interactive_phase1_spec.md §3): 화면·아이마다 열쇠 하나. 마친 관(done)은 계속, 오늘 받은 보석(today)은 날짜마다 새로.
+  // 부모 이름이면 읽기만, 로그인이 없으면 저장도 지급도 없이 화면 안에서만 센다.
+  // o: { key, labs(관 배열), storage?, now? }
+  function openProgress(o) {
+    var storage = null;
+    try { storage = o.storage || global.localStorage; } catch (e) { storage = null; }
+    function raw(k) { try { return storage ? storage.getItem(k) : null; } catch (e) { return null; } }
+    var child = { son: 'minsu', daughter: 'minseo' }[raw('currentUser')] || '';
+    var parent = ['아빠', '엄마', '어른', 'admin'].indexOf(raw('currentUserName')) !== -1;
+    var storeKey = 'math_' + (o.key || 'explorer') + '_progress_' + child;
+    var keeps = Boolean(child) && !parent; // 저장·지급하는 화면인가
+    var data = load();
+    var lap = data.quiz.laps;
+    // 관 이름표는 제목: 관을 가운데 끼워 넣어도 ✅가 밀리지 않는다. 같은 제목이면 번호를 붙인다
+    var tags = [];
+    (o.labs || []).forEach(function (lab, i) {
+      var tag = String((lab && (lab.id || lab.title)) || i);
+      tags.push(tags.indexOf(tag) === -1 ? tag : tag + '#' + (i + 1));
+    });
+
+    function today() { return localDateKey(o.now ? o.now() : null); }
+    function arr(v) { return Array.isArray(v) ? v : []; }
+    function load() {
+      var d = null;
+      try { d = child ? JSON.parse(raw(storeKey)) : null; } catch (e) { d = null; }
+      if (!d || d.v !== 1) d = {};
+      var t = d.today || {};
+      var q = d.quiz || {};
+      return {
+        v: 1,
+        done: d.done && typeof d.done === 'object' ? d.done : {},
+        today: { d: t.d || '', labs: arr(t.labs), q: arr(t.q), bonus: arr(t.bonus) },
+        quiz: { solved: arr(q.solved), laps: Number(q.laps) || 0 }
+      };
+    }
+    // 쓸 때마다 저장된 값을 다시 읽어 고친다 (탭 두 개에서 서로 지우지 않게)
+    function update(change) {
+      if (keeps) data = load();
+      if (data.today.d !== today()) data.today = { d: today(), labs: [], q: [], bonus: [] };
+      change(data);
+      if (!keeps) return;
+      try { storage.setItem(storeKey, JSON.stringify(data)); } catch (e) { keeps = false; /* 저장이 안 되면 화면 안에서만 */ }
+    }
+    function full(has) { return tags.length > 0 && tags.every(has); }
+    function isDone(tag) { return Object.prototype.hasOwnProperty.call(data.done, tag); }
+    function isToday(tag) { return data.today.d === today() && data.today.labs.indexOf(tag) !== -1; }
+
+    // 하루 한 번 지급: kind = labs | q | bonus → 'paid' | 'already' | 'skip'
+    function pay(kind, id, amount) {
+      var paid = 'skip';
+      var ready = typeof global.grantRewardAndShowUI === 'function';
+      var pays = Boolean(child) && !parent;
+      if (pays && !ready) return paid; // 보상 엔진이 아직 없으면 표시도 남기지 않는다 (다시 하면 받음)
+      update(function (d) {
+        if (d.today[kind].indexOf(id) !== -1) { paid = 'already'; return; }
+        d.today[kind].push(id);
+        if (pays) paid = 'paid';
+      });
+      if (paid !== 'paid') return paid;
+      var day = data.today.d;
+      var res = false;
+      try { res = global.grantRewardAndShowUI(amount, false, 'math'); } catch (e) { res = false; }
+      Promise.resolve(res).catch(function () { return false; }).then(function (ok) {
+        // 거짓이어도 지급 모듈이 있으면 상한이거나 대기열에 들어간 것
+        if (ok || global.MinminRewardGrant) return;
+        update(function (d) { if (d.today.d === day) d.today[kind] = d.today[kind].filter(function (x) { return x !== id; }); });
+      });
+      return paid;
+    }
+
+    return {
+      tags: tags,
+      isLabDone: function (idx) { return isDone(tags[idx]); },
+      doneCount: function () { return tags.filter(isDone).length; },
+      firstOpen: function () { for (var i = 0; i < tags.length; i += 1) if (!isDone(tags[i])) return i; return 0; },
+      // → 이번 관으로 모두 마쳤나 (처음으로 다 찼거나, 오늘 하루에 다 풀었거나)
+      markLab: function (idx) {
+        var tag = tags[idx];
+        if (keeps) data = load(); // 다른 탭에서 이미 다 마쳤으면 축하 창을 또 띄우지 않는다
+        var hadAll = full(isDone);
+        var hadToday = full(isToday);
+        update(function (d) { if (!isDone(tag)) d.done[tag] = today(); });
+        pay('labs', tag, 1);
+        return (!hadAll && full(isDone)) || (!hadToday && full(isToday));
+      },
+      payBonus: function () { return pay('bonus', 'all', 5); },
+      solved: function () { if (keeps) data = load(); lap = data.quiz.laps; return data.quiz.solved.slice(); },
+      markQuestion: function (id) {
+        // 다른 탭이 새 바퀴를 시작했으면 지난 바퀴에서 푼 것은 새 바퀴에 넣지 않는다
+        update(function (d) { if (d.quiz.laps === lap && d.quiz.solved.indexOf(id) === -1) d.quiz.solved.push(id); });
+        pay('q', id, 1);
+      },
+      newLap: function () { update(function (d) { d.quiz = { solved: [], laps: d.quiz.laps + 1 }; }); lap = data.quiz.laps; }
+    };
+  }
+
+  // 완주 창 글: pay 결과별
+  function bonusText(result) {
+    if (result === 'already') return '오늘 보너스는 이미 받았어요. 내일 또 도전해요!';
+    if (result !== 'paid') return '모든 관을 마쳤어요!';
+    // 민서는 사탕, 민수는 보석 (지급 엔진은 아이별로 처리, 여기는 보이는 글자만, 2026-11-24)
+    return global.currentChild === 'minseo' ? '사탕 +5🍬 보너스를 받았어요!' : '보석 +5💎 보너스를 받았어요!';
+  }
+
   function mount(config) {
     var cfg = config || {};
     var tabsNav = document.getElementById('mxTabs');
@@ -317,7 +411,8 @@
     var total = labs.length;
     var tabs = labs.slice();
     if (cfg.quiz) tabs.push(cfg.quiz);
-    var doneMap = labs.map(function () { return false; });
+    var progress = openProgress({ key: cfg.key, labs: labs });
+    var doneNow = labs.map(function () { return false; }); // 이번에 연 화면에서 마친 관 (ctx.isDone)
     var tabButtons = [];
     var doneCountEl = document.getElementById('mxDoneCount');
     var totalEl = document.getElementById('mxTotal');
@@ -326,17 +421,13 @@
     var modalRewardEl = document.getElementById('mxCompleteReward');
     if (totalEl) totalEl.textContent = String(total);
 
-    function countDone() {
-      return doneMap.filter(Boolean).length;
-    }
-
     function updateProgressUI() {
-      var done = countDone();
+      var done = progress.doneCount();
       if (doneCountEl) doneCountEl.textContent = String(done);
       if (progressFillEl) progressFillEl.style.width = (total ? Math.round((done / total) * 100) : 0) + '%';
       for (var i = 0; i < total; i += 1) {
         var btn = tabButtons[i];
-        if (btn && doneMap[i]) {
+        if (btn && progress.isLabDone(i)) {
           btn.classList.add('done');
           var badge = btn.querySelector('.mx-tab-badge');
           if (badge) badge.textContent = '✅';
@@ -344,42 +435,21 @@
       }
     }
 
-    // 모든 관을 마치면 하루 한 번 +5 보너스 (단원·학생·로컬 날짜별 키)
+    // 모든 관을 마치면 하루 한 번 +5 보너스
     function openCompleteModal() {
       if (!modalEl) return;
-      var child = global.currentChild || 'minsu';
-      var key = 'math_' + (cfg.key || 'explorer') + '_allclear_' + child + '_' + localDateKey();
-      var already = false;
-      try {
-        already = Boolean(global.localStorage.getItem(key));
-      } catch (e) {
-        already = false;
-      }
-      if (!already) {
-        safeGrantReward(5);
-        try {
-          global.localStorage.setItem(key, '1');
-        } catch (e) {
-          // 저장 실패 시 다음에 한 번 더 받을 수 있을 뿐이다
-        }
-      }
-      if (modalRewardEl) {
-        // 민서는 사탕, 민수는 보석 (지급 엔진은 아이별로 처리, 여기는 보이는 글자만, 2026-11-24)
-        var minseo = global.currentChild === 'minseo';
-        modalRewardEl.textContent = already
-          ? '오늘 보너스는 이미 받았어요. 내일 또 도전해요!'
-          : (minseo ? '사탕 +5🍬 보너스를 받았어요!' : '보석 +5💎 보너스를 받았어요!');
-      }
+      var text = bonusText(progress.payBonus());
+      if (modalRewardEl) modalRewardEl.textContent = text;
       modalEl.hidden = false;
     }
 
-    // 관 완주: 이번 페이지에서 처음일 때만 보석 1개
+    // 관 완주: ✅는 계속 남고, 보석 1개는 관마다 하루 한 번
     function markDone(idx) {
-      if (idx < 0 || idx >= total || doneMap[idx]) return;
-      doneMap[idx] = true;
+      if (idx < 0 || idx >= total || doneNow[idx]) return;
+      doneNow[idx] = true;
+      var allDone = progress.markLab(idx);
       updateProgressUI();
-      safeGrantReward(1);
-      if (countDone() === total) {
+      if (allDone) {
         safeCall('fairyReward');
         openCompleteModal();
       }
@@ -396,10 +466,11 @@
         say: say,
         praise: praise,
         encourage: encourage,
-        reward: function () { safeGrantReward(1); },
         finale: function () { safeCall('fairyReward'); },
+        progress: progress,
         complete: function () { markDone(tabIdx); },
-        isDone: function () { return Boolean(doneMap[tabIdx]); },
+        // 「이번에 연 화면에서 마쳤나」. 저장된 ✅로 바꾸면 다음 날 더 풀기로 열려 마침 신호가 다시 오지 않는다
+        isDone: function () { return Boolean(doneNow[tabIdx]); },
         redraw: function () { selectTab(tabIdx, false); },
         // 다음 관 열기 (저학년 [다음 관 ▶], 2026-11-24). 마지막 관 다음은 퀴즈 탭
         hasNext: function () { return tabIdx + 1 < tabs.length; },
@@ -415,7 +486,7 @@
       try { global.localStorage.setItem(tabMemoryKey, String(idx)); } catch (e) { /* 기억 못 해도 진행 */ }
     }
     function savedTab() {
-      if (!cfg.rememberTab) return 0;
+      if (!cfg.rememberTab) return progress.firstOpen(); // 기억하지 않는 화면은 아직 안 마친 첫 관부터
       var n = 0;
       try { n = parseInt(global.localStorage.getItem(tabMemoryKey), 10); } catch (e) { n = 0; }
       return n >= 0 && n < tabs.length ? n : 0;
@@ -494,6 +565,8 @@
 
   global.MathExplorer = {
     mount: mount,
+    openProgress: openProgress,
+    bonusText: bonusText,
     makeUi: makeUi,
     localDateKey: localDateKey,
     shuffle: shuffle,
