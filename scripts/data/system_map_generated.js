@@ -93,7 +93,7 @@ window.SYSTEM_MAP_GENERATED = {
       {"name": "gallery_spot_diff_spec.md", "path": "kids-school-main/docs/gallery_spot_diff_spec.md", "domain": ["gallery"], "docs": ["gallery_archive_spec.md", "gallery_character_runner_spec.md", "gallery_spot_diff_align_spec.md"]},
       {"name": "homeschool_spec.md", "path": "kids-school-main/docs/homeschool_spec.md", "domain": [], "docs": ["homeschool_spec.md", "timetable_diary_spec.md", "CORE_CATALOG.md"]},
       {"name": "interactive_phase1_spec.md", "path": "kids-school-main/docs/interactive_phase1_spec.md", "domain": [], "docs": ["interactive_phase2_spec.md", "math_spec.md", "science_spec.md"]},
-      {"name": "interactive_phase2_spec.md", "path": "kids-school-main/docs/interactive_phase2_spec.md", "domain": [], "docs": ["math_2-2_time_spec.md", "math_spec.md"]},
+      {"name": "interactive_phase2_spec.md", "path": "kids-school-main/docs/interactive_phase2_spec.md", "domain": [], "docs": ["math_2-2_time_spec.md", "math_spec.md", "notion_schemas_school.md"]},
       {"name": "learning_record_spec.md", "path": "kids-school-main/docs/learning_record_spec.md", "domain": [], "docs": ["english_spec.md", "interactive_phase1_spec.md", "interactive_phase2_spec.md"]},
       {"name": "math_1-1_addsub_spec.md", "path": "kids-school-main/docs/math_1-1_addsub_spec.md", "domain": ["math"], "docs": ["math_1-1_addsub_spec.md", "math_1-1_number9_spec.md", "math_spec.md"]},
       {"name": "math_1-1_compare_spec.md", "path": "kids-school-main/docs/math_1-1_compare_spec.md", "domain": ["math"], "docs": ["math_1-1_compare_spec.md", "math_1-1_number9_spec.md", "math_spec.md"]},

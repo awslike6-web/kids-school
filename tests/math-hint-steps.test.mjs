@@ -199,8 +199,8 @@ test('시각과 시간: 첫 힌트에 정답이 없다 (1~5관 유형마다 300�
   }
   for (const [k, n] of Object.entries(count)) assert.ok(n >= 300, `${k} ${n}`);
   for (const { question: q } of pg.L.ladders) assert.ok(!nz(q.hint || '').includes(nz(q.choices[q.answer])));
-  const quiz = JSON.parse(read('scripts/data/curriculum/math_2-2_4.json')).items; // 힌트는 노션 칸을 만든 뒤 채운다
-  for (const q of quiz) assert.ok(!nz(q.hint || '').includes(nz(q.choices[q.answer - 1])), q.title);
+  const quiz = JSON.parse(read('scripts/data/curriculum/math_2-2_4.json')).items;
+  for (const q of quiz) assert.ok(q.hint && !nz(q.hint).includes(nz(q.choices[q.answer - 1])), q.title);
 });
 
 test('긴바늘 맞추기(set5): 첫 오답은 세는 법, 같은 자리에서 또 누르면 그대로, 다음 오답은 바늘 자리', () => {
