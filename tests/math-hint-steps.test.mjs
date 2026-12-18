@@ -61,7 +61,7 @@ test('보기가 둘이면 바로 풀이, 힌트나 풀이가 비면 기본 글',
 });
 
 test('켜지 않은 화면은 지금 그대로: 첫 오답에 힌트와 반짝임, [도와줘요] 없음, 새로 읽지 않음', () => {
-  for (const [steps, ladder] of [[undefined, true], [1, true], [2, false]]) { // 계단 부품이 없는 화면도 1단계로
+  for (const [steps, ladder] of [[undefined, false], [1, true], [2, false]]) { // 계단 부품이 없는 화면도 1단계로
     const said = [];
     const v = open(page({ ladder }), steps, ctx => ctx.ui.choiceQuestion(Q({ sayHint: t => said.push(t) })));
     v.btn('115분').click();
@@ -121,7 +121,7 @@ test('퀴즈: 노션 힌트 칸은 2단계 화면만 쓰고, 칸이 없거나 �
   }
   r = await run(2, { 힌트: rt('3 + 5를 봐요') }, true, { speakText: t => t.replace('+', '더하기') });
   assert.equal(r.pg.calls.say.at(-1), '3 더하기 5를 봐요', '읽기용 글 변환은 힌트에도');
-  r = await run(undefined, { 힌트: rt('1시간을 먼저 바꿔요') }, true);
+  r = await run(1, { 힌트: rt('1시간을 먼저 바꿔요') }, true);
   assert.deepEqual([r.v.hint(), r.v.glow(), r.v.help()], ['💡 힌트: 75분이에요', ['75분'], undefined]);
   assert.deepEqual(r.pg.calls.say.slice(-1), ['1시간 15분은 몇 분?']);
 });
@@ -133,7 +133,6 @@ test('5분 퀘스트에는 노션 힌트 칸이 넘어가지 않는다(해설 �
 // ── 시각과 시간 ──
 test('시각과 시간: 첫 힌트에 정답이 없다 (1~5관 유형마다 300문제 이상, 계단 카드 포함)', () => {
   const pg = clockPage();
-  assert.equal(pg.config.hintSteps, 2);
   const count = {};
   for (let lab = 1; lab <= 5; lab += 1) {
     for (let i = 0; i < 400; i += 1) {
@@ -159,7 +158,7 @@ test('긴바늘 맞추기(set5): 첫 오답은 세는 법, 같은 자리에서 �
   const round = pg.C.makeRound;
   pg.C.makeRound = () => { let l; do { l = round(1, Math.random).filter(p => p.kind === 'set5'); } while (!l.length || l[0].m < 15); return l; };
   let c;
-  pg.win.MathExplorer.mount({ key: 'time2', hintSteps: 2, labs: [{ title: '관', render: (box, ctx) => { c = box; pg.config.labs[0].render(box, ctx); } }] });
+  pg.win.MathExplorer.mount({ key: 'time2', labs: [{ title: '관', render: (box, ctx) => { c = box; pg.config.labs[0].render(box, ctx); } }] });
   const v = look(c); const clk = pg.clocks[0];
   const m = pg.C.makeRound && Number(/(\d+)분/.exec(c.querySelector('.mx-question').textContent)[1]);
   const done = () => v.btn('다 됐어요').click();

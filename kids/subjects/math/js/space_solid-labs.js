@@ -172,6 +172,10 @@
         global.MathDrill.rounds(area, ctx, {
           counterKey: KEY,
           makeRound: function () { return CORE.makeRound(num, Math.random); },
+          // 한 판을 만드는 데 오래 걸려 같은 유형 한 문제씩만 만들어 고른다
+          makeAgain: function (p, used, entry) {
+            return global.MathDrill.sameKind(function () { return [CORE.makeProblem(p.kind, Math.random)]; }, entry, used);
+          },
           renderProblem: function (box, p, next, extra, counter) {
             renderProblem(ui, box, p, next, extra, counter);
           }
