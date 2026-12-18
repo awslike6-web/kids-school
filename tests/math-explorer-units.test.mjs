@@ -177,9 +177,6 @@ test('소수 문제 만들기: 관별 범위·끝자리 조건과 한 판의 0 �
       const slots = D.pointSlots(prod);
       if (x.kind === 'trailing-zero') assert.ok(slots.trailingZeros > 0, '끝자리 0 문제');
       if (x.kind === 'leading-zero') assert.ok(slots.padded >= 2, '앞자리 0 채우기 문제');
-      const pc = D.pointChoices(prod);
-      assert.equal(new Set(pc.choices).size, 3, `보기 3개가 서로 다름: ${pc.choices}`);
-      assert.equal(pc.choices[pc.answer], D.format(prod));
     }
   }
 });
@@ -309,9 +306,9 @@ test('가능성 자료: 상황 단계 0~4, 주사위 카드 가능성은 실제�
 });
 
 const UNITS = [
-  { n: 4, page: 'decimal_multiplication', unit: '4. 소수의 곱셈', css: 'math_decimal_multiplication', js: ['decimal_multiplication-core', 'decimal_multiplication-labs-a', 'decimal_multiplication-labs-b'] },
-  { n: 5, page: 'cuboid_cube', unit: '5. 직육면체와 정육면체', css: 'math_cuboid_cube', js: ['cuboid_cube-geo', 'cuboid_cube-labs-a', 'cuboid_cube-net'] },
-  { n: 6, page: 'average_probability', unit: '6. 평균과 가능성', css: 'math_average_probability', js: ['average_probability-core', 'average_probability-labs-a', 'average_probability-labs-b'] }
+  { n: 4, page: 'decimal_multiplication', unit: '4. 소수의 곱셈', css: 'math_decimal_multiplication', js: ['math_explorer-ladder', 'math_choice-slots', 'decimal_multiplication-core', 'decimal_multiplication-practice', 'decimal_multiplication-labs-a', 'decimal_multiplication-labs-b'] },
+  { n: 5, page: 'cuboid_cube', unit: '5. 직육면체와 정육면체', css: 'math_cuboid_cube', js: ['math_explorer-ladder', 'cuboid_cube-geo', 'cuboid_cube-labs-a', 'cuboid_cube-net'] },
+  { n: 6, page: 'average_probability', unit: '6. 평균과 가능성', css: 'math_average_probability', js: ['math_explorer-ladder', 'average_probability-core', 'average_probability-labs-a', 'average_probability-labs-b'] }
 ];
 
 test('퀴즈 자료 JSON: 단원당 12제, 3지선다, 정답 범위, 화면 단원 이름과 같음, 빗금 분수·보기 번호 표현 없음', () => {
@@ -334,7 +331,7 @@ test('퀴즈 자료 JSON: 단원당 12제, 3지선다, 정답 범위, 화면 단
       assert.doesNotMatch(it.explanation, /\d번은|보기 \d|[①②③④]/, `${it.title}: 보기 번호 표현`);
     }
     assert.equal(titles.size, 12);
-    const labs = read(`${JS}${u.js[2]}.js`);
+    const labs = read(`${JS}${u.js.at(-1)}.js`);
     assert.ok(labs.includes(`unit: '${u.unit}'`), `${u.page}: 퀴즈 탭 단원 이름이 자료와 같음`);
   }
 });
@@ -369,7 +366,7 @@ test('보상·음성 계약: 공용 틀만 보석을 주고, 단원 파일은 sp
   assert.ok(shell.includes("grantRewardAndShowUI(amount, false, 'math')"));
   for (const name of ['speakFairyTTS', 'fairyPraise', 'fairyEncourage', 'fairyReward']) assert.ok(shell.includes(`'${name}'`), name);
   for (const u of UNITS) {
-    for (const j of u.js) {
+    for (const j of u.js.filter((x) => x !== 'math_explorer-ladder')) { // ladder는 공용 부품(더 풀기 보석)
       const src = read(`${JS}${j}.js`);
       assert.doesNotMatch(src, /speechSynthesis|toISOString|grantRewardAndShowUI|sort\(\(\) => Math\.random/, j);
     }

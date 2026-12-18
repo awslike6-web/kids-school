@@ -65,10 +65,6 @@
     return min + Math.floor(rand() * (max - min + 1));
   }
 
-  function pick(list, rng) {
-    return list[randInt(0, list.length - 1, rng)];
-  }
-
   // 1관: (자연수)×(1보다 작은 소수). 곱이 자연수가 되는 조합(5×0.4=2)은 뺀다.
   function makeLab1(rng) {
     for (var t = 0; t < 50; t += 1) {
@@ -101,11 +97,14 @@
     return { a: dec(7, 1), b: dec(8, 1) };
   }
 
-  // 4관: (1보다 큰 소수)×(1보다 큰 소수) 1.1~2.9 × 1.1~1.9 (넓이 4조각이 모두 보이게 소수 부분 0 아님)
+  // 4관: (1보다 큰 소수)×(1보다 큰 소수) 1.1~2.9 × 1.1~1.9 (넓이 4조각이 모두 보이게 소수 부분 0 아님, 곱의 끝자리 0 없이)
   function makeLab4(rng) {
-    var a = dec(randInt(1, 2, rng) * 10 + randInt(1, 9, rng), 1);
-    var b = dec(10 + randInt(1, 9, rng), 1);
-    return { a: a, b: b };
+    for (var t = 0; t < 50; t += 1) {
+      var a = dec(randInt(1, 2, rng) * 10 + randInt(1, 9, rng), 1);
+      var b = dec(10 + randInt(1, 9, rng), 1);
+      if ((a.int * b.int) % 10 !== 0) return { a: a, b: b };
+    }
+    return { a: dec(23, 1), b: dec(14, 1) };
   }
 
   // 넓이 4조각: 2.4×1.5 → [2×1, 0.4×1, 2×0.5, 0.4×0.5]
@@ -126,26 +125,23 @@
   var DRILL_KINDS = ['nat-dec', 'dec-nat', 'dec1-dec1', 'dec2-nat', 'dec1-dec2', 'trailing-zero', 'leading-zero'];
 
   function makeDrill(kind, rng) {
-    for (var t = 0; t < 80; t += 1) {
+    for (var t = 0; t < 400; t += 1) {
       var p = null;
       if (kind === 'nat-dec') p = { a: dec(randInt(3, 25, rng), 0), b: dec(randInt(11, 39, rng), 1) };
       else if (kind === 'dec-nat') p = { a: dec(randInt(11, 59, rng), 1), b: dec(randInt(2, 9, rng), 0) };
       else if (kind === 'dec1-dec1') p = { a: dec(randInt(11, 49, rng), 1), b: dec(randInt(11, 29, rng), 1) };
       else if (kind === 'dec2-nat') p = { a: dec(randInt(101, 499, rng), 2), b: dec(randInt(2, 9, rng), 0) };
       else if (kind === 'dec1-dec2') p = { a: dec(randInt(2, 9, rng), 1), b: dec(randInt(11, 59, rng), 2) };
-      else if (kind === 'trailing-zero') {
-        var pair = pick([[25, 14], [15, 12], [35, 12], [45, 16], [12, 15], [24, 15], [16, 25], [32, 15]], rng);
-        return { a: dec(pair[0], 1), b: dec(pair[1], 1), kind: kind };
-      } else if (kind === 'leading-zero') {
-        var lz = pick([[4, 2, 7, 1], [3, 2, 2, 1], [2, 2, 4, 1], [6, 1, 1, 2], [9, 2, 3, 1], [12, 2, 3, 1], [8, 2, 1, 1]], rng);
-        return { a: dec(lz[0], lz[1]), b: dec(lz[2], lz[3]), kind: kind };
-      }
+      else if (kind === 'trailing-zero') p = { a: dec(randInt(11, 49, rng), 1), b: dec(randInt(11, 29, rng), 1) };
+      else if (kind === 'leading-zero') p = { a: dec(randInt(2, 49, rng), 2), b: dec(randInt(2, 9, rng), 1) };
       if (!p) break;
       var prod = mul(p.a, p.b);
-      if (prod.int % 10 !== 0 && p.a.int % 10 !== 0 && p.b.int % 10 !== 0) {
-        p.kind = kind;
-        return p;
-      }
+      if (p.a.int % 10 === 0 || p.b.int % 10 === 0) continue;
+      if ((prod.int % 10 === 0) !== (kind === 'trailing-zero')) continue;
+      if (kind === 'leading-zero' && prod.int >= 100) continue;
+      if (pointSlots(prod).digits.length < 3) continue; // 소수점 찍을 칸이 하나뿐이면 틀릴 수 없다
+      p.kind = kind;
+      return p;
     }
     return { a: dec(27, 1), b: dec(12, 1), kind: 'dec1-dec1' };
   }
@@ -170,15 +166,6 @@
     return set;
   }
 
-  // 3지선다 보기: 정답과 소수점 위치만 다른 두 값 (×10, ÷10). 모두 다른 글자가 되게 한다.
-  function pointChoices(product) {
-    var right = format(product);
-    var up = format(dec(product.int, Math.max(product.places - 1, 0)));
-    var down = format(dec(product.int, product.places + 1));
-    var list = [right, up === right ? format(dec(product.int * 10, product.places)) : up, down];
-    return { choices: list, answer: 0 };
-  }
-
   global.DecimalCore = {
     dec: dec,
     parse: parse,
@@ -188,7 +175,6 @@
     compare: compare,
     pointSlots: pointSlots,
     areaParts: areaParts,
-    pointChoices: pointChoices,
     makeLab1: makeLab1,
     makeLab2: makeLab2,
     makeLab3: makeLab3,

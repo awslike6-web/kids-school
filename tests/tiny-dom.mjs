@@ -1,7 +1,7 @@
 // 탐험관 화면 시험용 가짜 화면과 저장소 (math-explorer-progress, math-hint-steps)
 // 아주 작은 화면: 만들고 붙이고 누르는 것만
 export class El {
-  constructor(tag) { this.tag = tag; this.children = []; this.style = {}; this.on = {}; this.hidden = false; this.disabled = false; this._t = ''; this.cls = new Set(); this.parent = null; }
+  constructor(tag) { this.tag = tag; this.children = []; this.style = { setProperty() {} }; this.on = {}; this.hidden = false; this.disabled = false; this._t = ''; this.cls = new Set(); this.parent = null; }
   set className(v) { this.cls = new Set(String(v).split(/\s+/).filter(Boolean)); }
   get className() { return [...this.cls].join(' '); }
   get classList() { return { add: c => this.cls.add(c), remove: c => this.cls.delete(c), contains: c => this.cls.has(c), toggle: (c, on) => (on ? this.cls.add(c) : this.cls.delete(c)) }; }
