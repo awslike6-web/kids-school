@@ -69,6 +69,13 @@ export function browser({ search = '', blocked = false, storage = {}, fetch: fet
     nest('resumeView', ['resumeSummary', 'resumeGame', 'newGame', 'resumeMultipleDevices']);
     nest('endView', ['endTitle', 'winners', 'playAgain', 'backToSetup']);
     nest('gameView', ['board', 'finishCell', 'waitingTray', 'turnHeading', 'turnBanner', 'turnAvatar', 'assistLabel', 'playersStatus', 'sticks', 'throwResult', 'throwButton', 'pendingList', 'helpText', 'moveText', 'confirmMove', 'actionMessage', 'endView']);
+  } else if (game === 'bingo') {
+    nest('setupView', ['playerSetup', 'gameOptions', 'setupError', 'startGame', 'singleDevice', 'multipleDevices']);
+    nest('resumeView', ['resumeSummary', 'resumeGame', 'newGame', 'resumeMultipleDevices']);
+    nest('buildTools', ['autoFill', 'clearBoard', 'customToggle']);
+    nest('customRow', ['customInput', 'customAdd']);
+    nest('endView', ['endTitle', 'winners', 'allBoards', 'playAgain', 'backToSetup']);
+    nest('gameView', ['callBanner', 'turnHeading', 'turnBanner', 'turnAvatar', 'progressText', 'board', 'helpText', 'buildTools', 'customRow', 'tray', 'readyButton', 'unreadyButton', 'calledList', 'playersStatus', 'endView']);
   } else {
     nest('setupView', ['playerSetup', 'boardSize', 'startGame', 'singleDevice', 'multipleDevices']);
     nest('endView', ['playAgain', 'backToSetup', 'winners', 'endTitle']);
@@ -113,13 +120,14 @@ export function browser({ search = '', blocked = false, storage = {}, fetch: fet
   };
   context.window = context; vm.createContext(context);
   const load = name => vm.runInContext(read(name), context, { filename: name });
-  const files = ['family-players.js', 'family-sound.js', 'family-room.js', 'family-room-ui.js', `${game}-engine.js`, `${game}-ui.js`];
+  const files = ['family-players.js', 'family-sound.js', 'family-room.js', 'family-room-ui.js',
+    ...(game === 'bingo' ? ['bingo-themes.js'] : []), `${game}-engine.js`, `${game}-ui.js`];
   files.forEach(load);
   const fire = (key, event = {}) => { for (const fn of listeners.get(key) || []) fn(event); };
   const $ = id => document.getElementById(id);
   const find = (text, host = body) => host.querySelectorAll('button').find(n => n.textContent === text);
   const connect = (s = snapshot()) => { const ws = sockets.at(-1); ws.open(); ws.message(s); return ws; };
-  const boot = () => (game === 'yacht' ? context.YachtUI : game === 'yut' ? context.YutUI : context.OmokUI).boot();
+  const boot = () => ({ yacht: context.YachtUI, yut: context.YutUI, bingo: context.BingoUI }[game] || context.OmokUI).boot();
   return { context, $, find, connect, boot, load, fire, tick, timers, store, nodes, sockets, requests, speech, Node, body };
 }
 export function players() {

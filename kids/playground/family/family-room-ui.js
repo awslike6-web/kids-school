@@ -46,7 +46,9 @@
     if (queued) return '자리 설정을 보내고 있어요.';
     return locked ? '연결과 자리 설정을 기다려 주세요.' : '';
   }
-  function mount({ gameType, maxSeats = 5, title, modes, createGame, hostOptions, onRoom, onGame, onLobby, onLocal, onView, onLock, validate }) {
+  // hiddenHands: 패를 숨기는 게임(빙고). 한 기기로 넘기기와 한 기기 여러 자리를 막습니다 (family_room_spec §10-1).
+  function mount({ gameType, maxSeats = 5, title, modes, createGame, hostOptions, onRoom, onGame, onLobby, onLocal, onView, onLock, validate,
+    hiddenHands = false }) {
     const root = document.getElementById('roomView'), strip = document.getElementById('roomStatus');
     const actions = document.getElementById('roomActions');
     let room = null, snapshot = null, lastPlaying = null, setup = null, editor = null, seatList = null;
@@ -72,6 +74,7 @@
     }
     function local() { release(); onLocal(null); }
     function continueLocal() {
+      if (hiddenHands) return;
       if (!lastPlaying || !validate(lastPlaying)) { invalid(); return; }
       const value = lastPlaying.state; release('local'); onLocal(value);
     }
@@ -95,7 +98,7 @@
       if (!text) return;
       strip.append(element('span', text));
       if (recovering || s.state !== 'connected') strip.append(button('처음 화면으로', local));
-      if (!broken && lastPlaying && (s.reason === 'missing' ||
+      if (!hiddenHands && !broken && lastPlaying && (s.reason === 'missing' ||
           s.offlineSince !== null && s.offlineSince !== undefined && Date.now() - s.offlineSince >= 30000))
         strip.append(button('이 기기 하나로 이어서 하기', continueLocal));
     }
@@ -173,6 +176,7 @@
         const people = drafts || [], next = initialSeat([...snapshot.seats.filter(p => p.owner !== snapshot.you), ...people]);
         if (next) { next.id = `p${people.length + 1}`; setup.setPlayers([...people, next]); editor.hidden = false; edited(setup.getPlayers()); }
       });
+      addButton.hidden = hiddenHands;
       startNote = element('p', '', 'family-room-note');
       const watch = button('구경만 하기', () => {
         spectator = true; autoSeat = false; drafts = []; queued = []; clearTimeout(debounce); deadlineReady = true;
@@ -207,7 +211,8 @@
         people.forEach(p => {
           const avatar = element('span'); F.playerAvatar(avatar, p, snapshot.seats); row.append(avatar);
           // 대기실에서는 접속 중인 사람의 자리를 뺏는 버튼을 두지 않습니다.
-          if (!isOnline(p.owner) && R.canClaim(snapshot, p.id)) row.append(claimButton(p, `${p.name} 내가 대신 하기`));
+          if (!isOnline(p.owner) && R.canClaim(snapshot, p.id) && !(hiddenHands && R.ownSeats(snapshot).length))
+            row.append(claimButton(p, `${p.name} 내가 대신 하기`));
         });
         if (R.permissionsFor(snapshot).host && member.id !== snapshot.you) row.append(button('내보내기', () => {
           if (R.permissionsFor(snapshot).host && snapshot.room.phase === 'lobby') room.kick(member.id);
