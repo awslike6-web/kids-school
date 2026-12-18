@@ -593,6 +593,7 @@
   }
 
   function hintFor(mistake, p) {
+    if (mistake === 'swap' && p && p.kind === 'relation-mul') return '누가 누구를 나누는지 봐요';
     if (mistake === 'upper-include' && p && p.upper) return josaNum(p.upper, 'eul') + ' 넘지 않게 세요';
     return HINTS[mistake] || '다시 생각해 봐요';
   }

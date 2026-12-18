@@ -37,11 +37,6 @@
     return { wrong: function () {}, hint: function () {}, done: function () {} };
   }
 
-  // 다시 만난 문제는 유형 이름 뒤에 ~2를 붙여 따로 기록한다 (docs/math_retry_kind_spec.md §4-3)
-  function logKind(p, kind) {
-    return (kind || p.kind) + (p.again ? '~2' : '');
-  }
-
   var HINTS = {
     'number-as-minute': '긴바늘 숫자에 5를 곱해 분을 읽어요',
     'next-number': '긴바늘이 가리키는 숫자를 다시 봐요',
@@ -183,8 +178,7 @@
       hint: cfg.hint || '',
       explain: cfg.explain !== undefined ? cfg.explain : explainOf(p),
       prefix: KEY,
-      kind: logKind(p, cfg.kind),
-      onWrong: function () { p.missed = true; },
+      kind: cfg.kind || p.kind,
       extra: cfg.extra !== undefined ? cfg.extra : extra,
       counter: counter,
       ladder: cfg.ladder || null,
@@ -204,7 +198,7 @@
   function renderClockSet(box, ctx, p, extra, counter, next, opts) {
     var ui = ctx.ui;
     var say = sayFor(ctx);
-    var tracker = makeTracker(logKind(p));
+    var tracker = makeTracker(p.kind);
     var solved = false;
     var curM = 0;
     var lastWrong = null;
@@ -272,7 +266,6 @@
           return;
         }
         lastWrong = nowM;
-        p.missed = true;
         tracker.wrong(nowM);
         var msg = opts.onWrong(nowM);
         if (stage) {
@@ -662,7 +655,6 @@
       key: KEY,
       rememberTab: true,
       wishBox: true,
-      hintSteps: 2,
       labs: [lab1, lab2, lab3, lab4, lab5, lab6, lab7],
       quiz: global.MathExplorerQuiz.create({
         grade: '2-2',

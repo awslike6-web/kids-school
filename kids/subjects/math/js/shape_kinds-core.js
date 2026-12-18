@@ -499,6 +499,7 @@
   }
 
   function hintFor(mistake, p) {
+    if (p && p.kind === 'circle-fact') return '원을 손가락으로 따라 그려 봐요'; // 바른 말이 곧 답이라
     if (mistake === 'piece-total' && p && p.answerText === '2개') return '사각형 조각만 세어요';
     if (mistake === 'tan-piece' && p && p.pieceId === 7) return '기울어도 변이 4개면 사각형';
     if (mistake === 'left-right' && p) {

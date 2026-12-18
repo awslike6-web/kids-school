@@ -116,7 +116,7 @@
       question: opt.question !== undefined ? opt.question : p.question,
       answer: opt.answer !== undefined ? opt.answer : p.answerText,
       wrongs: opt.wrongs || toTokens(CORE.wrongChoices(p)),
-      hints: HINTS,
+      hints: p.kind === 'm-is-cm' ? { 'zero-drop': '10cm가 열 번 모이면 1m예요', 'unit-ignore': HINTS['unit-ignore'] } : HINTS, // 기본 글은 답을 말한다
       hint: opt.hint || '길이와 단위를 다시 살펴봐요.',
       explain: opt.explain !== undefined ? opt.explain : explainOf(p),
       prefix: KEY,

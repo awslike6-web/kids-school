@@ -611,6 +611,10 @@
   }
 
   function hintFor(mistake, p) {
+    // 1t과 1000kg은 힌트가 곧 답이라 g과 kg으로 떠올리게 한다
+    var ans = p && (p.kind === 't-to-kg' || p.kind === 'kg-to-t') ? String(p.answerText).replace(/\s/g, '') : '';
+    if (ans === '1000kg') return '1kg은 몇 g이죠? 그만큼이에요';
+    if (ans === '1t') return '1000g은 몇 kg이죠? 똑같아요';
     if (p && p.unit === UNITS.wt && WT_HINTS[mistake]) return WT_HINTS[mistake];
     return HINTS[mistake] || '다시 생각해 봐요';
   }

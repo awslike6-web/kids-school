@@ -7,12 +7,12 @@ import { page, look, clockPage } from './explorer-page.mjs';
 const nz = s => String(s).replace(/\s/g, '');
 const MONTH_DAYS = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
 
-test('pickAgain: 틀린 순서대로 많아야 둘, 낼 것이 없으면 건너뛰고, 이미 고른 문제도 겹치지 않게 넘긴다', () => {
+test('pickAgain: 틀린 순서대로 정한 수까지, 낼 것이 없으면 건너뛰고, 이미 고른 문제도 겹치지 않게 넘긴다', () => {
   const { pickAgain } = page().win.MathDrill;
-  const run = (missed, none = []) => {
-    const list = ['a', 'b', 'c'].map(id => ({ id, missed: missed.includes(id) || undefined }));
+  const run = (missed, none = [], max = 2) => {
+    const list = ['a', 'b', 'c'].map(id => ({ p: { id }, missed: missed.includes(id) || undefined }));
     const usedLens = [];
-    const out = pickAgain(list, (p, used) => { usedLens.push(used.length); return none.includes(p.id) ? null : { id: p.id + '2' }; });
+    const out = pickAgain(list, ({ p }, used) => { usedLens.push(used.length); if (none === 'throw') throw Error('x'); return none.includes(p.id) ? null : { id: p.id + '2' }; }, max);
     return [[...out].map(p => p.id).join(), usedLens.join()];
   };
   assert.deepEqual(run(''), ['', '']);
@@ -23,6 +23,7 @@ test('pickAgain: 틀린 순서대로 많아야 둘, 낼 것이 없으면 건너�
   assert.deepEqual(run('abc'), ['a2,b2', '3,4']);
   assert.deepEqual(run('abc', ['a']), ['b2,c2', '3,3,4']);
   assert.deepEqual(run('a', ['a']), ['', '3']);
+  assert.deepEqual([run('abc', [], 1), run('abc', [], 0)[0], run('a', 'throw')[0]], [['a2', '3'], '', '']);
 });
 
 test('makeAgain: 15개 유형 모두 같은 것을 배우는 새 문제, 정답도 다르고, 첫 힌트에 정답이 없다', () => {
@@ -33,12 +34,11 @@ test('makeAgain: 15개 유형 모두 같은 것을 배우는 새 문제, 정답�
     for (let i = 0; i < 400; i += 1) {
       const list = C.makeRound(lab, Math.random);
       for (const p of list) {
-        p.missed = true;
         const q = C.makeAgain(p, list, Math.random);
         const tag = `${p.kind} 「${p.question}」 → `;
         assert.ok(q, tag + '없음');
         count[p.kind] = (count[p.kind] || 0) + 1;
-        assert.ok(q !== p && q.kind === p.kind && q.again === true && !('missed' in q) && !('again' in p), tag);
+        assert.ok(q !== p && q.kind === p.kind, tag);
         const asIs = p.kind === 'month-days' && (p.month === 0 || p.month === 2);
         if (asIs) assert.equal(key(q), key(p));
         else assert.ok(!list.some(x => key(x) === key(q)), tag + '이번 판에 나온 문제');
@@ -74,12 +74,13 @@ function roundsPage(opt = {}) {
   const pg = page(); const c = { complete: 0 }; const asked = [];
   const box = new El('div'); box.root = true; let done = false;
   const ui = pg.win.MathExplorer.makeUi(() => {}, () => {}, () => {}, {});
+  pg.win.currentChild = opt.child;
   pg.win.MathDrill.rounds(box, { ui, complete: () => { c.complete += 1; done = true; }, isDone: () => done || Boolean(opt.done) }, {
     counterKey: 'k', perReward: 6, makeRound: () => ['a', 'b', 'c'].map(id => ({ id })),
-    makeAgain: opt.off ? undefined : p => ({ id: p.id + '2', again: true }),
+    again: opt.off ? 0 : undefined, makeAgain: p => ({ id: p.id + '2' }),
     renderProblem: (b, p, next, extra, counter) => {
       asked.push(p.id);
-      b.appendChild(ui.button('틀림', '', () => { p.missed = true; }));
+      b.appendChild(ui.button('틀림', '', () => pg.win.MathDrill.missed()));
       b.appendChild(ui.button('맞힘', '', () => { if (extra) counter.add(); next(); }));
     }
   });
@@ -101,7 +102,9 @@ test('rounds: 다 맞히면 3문제, 틀리면 이어서 나오고 완료와 「
   assert.ok(r.text().includes('오늘 더 푼 문제 4개'), r.text());
 });
 
-test('rounds: makeAgain이 없는 화면은 틀려도 예전처럼 3문제', () => {
+test('rounds: 민서는 하나만, again 0인 화면은 틀려도 예전처럼 3문제', () => {
+  const m = roundsPage({ child: 'minseo' }); m.play('xxxo');
+  assert.deepEqual([m.asked.join(), m.c.complete], ['a,b,c,a2', 1]);
   const r = roundsPage({ off: true }); r.play('xxx');
   assert.deepEqual([r.asked.join(), r.c.complete, r.again()], ['a,b,c', 1, []]);
 });
@@ -115,7 +118,7 @@ function openLab(num, first, log = true) {
   const again = pg.C.makeAgain;
   pg.C.makeAgain = (...a) => { const q = again(...a); if (q) list.push(q); return q; };
   let c;
-  pg.win.MathExplorer.mount({ key: 'time2', hintSteps: 2, labs: [{ title: '관', render: (b, ctx) => { c = b; pg.config.labs[num - 1].render(b, ctx); } }] });
+  pg.win.MathExplorer.mount({ key: 'time2', labs: [{ title: '관', render: (b, ctx) => { c = b; pg.config.labs[num - 1].render(b, ctx); } }] });
   const steps = () => c.all(e => e.cls.has('mx-step-box'));
   const solve = (i, miss) => {
     const p = list[i]; const v = look(steps()[i]);

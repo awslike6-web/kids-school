@@ -4,6 +4,38 @@
 
   function noop() {}
 
+  // 틀렸을 때 돕는 방식을 아이마다 (docs/math_help_all_spec.md §2). 되돌리거나 줄일 때는 이 숫자만 고친다
+  // steps: 힌트 단계(2 = 첫 오답에는 힌트만, 1 = 힌트와 정답 반짝임 함께), again: 한 판에 다시 내는 문제 수(0 = 안 냄)
+  var HELP = { minsu: { steps: 2, again: 2 }, minseo: { steps: 2, again: 1 } };
+
+  function help() {
+    return HELP[global.currentChild] || HELP.minsu;
+  }
+
+  // 지금 풀고 있는 판의 문제 칸 { p, missed, picked, answer, again }. 판 밖(개념·빙고·놀이)에서는 null
+  var now = null;
+
+  function leave() { now = null; }
+
+  // 틀의 격려 함수가 부른다: 3지선다·채우기·끌기 모두 틀리면 여기로 온다
+  function missed() { if (now) now.missed = true; }
+
+  var BASE_HINT = '고른 보기를 하나 뺐어요. 남은 것에서 다시 골라 봐요.';
+
+  // 글에 정답이 홀로 서 있는가 (첫 힌트가 답을 말하지 않게). 「1000 kg」 = 「1000kg」, 「10」은 100·1/10·10.5와 다름
+  function tells(text, answer) {
+    var a = String(answer === undefined || answer === null ? '' : answer).replace(/\s/g, '');
+    var t = String(text || '');
+    if (!a || !t) return false;
+    var chars = a.split('').map(function (c) { return c.replace(/[.*+?^${}()|[\]\\\/]/g, '\\$&'); });
+    var head = /^\d/.test(a) ? '(^|[^가-힣A-Za-z\\d.,/])' : '(^|[^가-힣A-Za-z\\d./])';
+    var tail = '';
+    if (/\d$/.test(a)) tail = '(?!\\d|[.,/]\\d)';
+    else if (/[A-Za-z]$/.test(a)) tail = '(?![A-Za-z])'; // 「1m」는 「1mm」와 다름
+    else if (/^[가-힣]$/.test(a)) tail = '(?=(?:이에요|예요|은|는|이|가|을|를|와|과|의)?(?![가-힣]))'; // 「나」는 「나누어」와 다름
+    return new RegExp(head + chars.join('\\s*') + tail).test(t);
+  }
+
   // 계단 패널·카운터 전용 스타일을 head에 한 번만 넣는다
   function ensureStyle() {
     if (document.getElementById('mx-ladder-style')) return;
@@ -60,21 +92,24 @@
   // LearningLog가 있으면 문제 기록기를 반환하고 없으면 빈 객체를 반환한다
   function track(prefix, kind) {
     var log = global.LearningLog;
-    var key = log && log.keyFor ? log.keyFor('g', prefix + '-' + kind) : null;
+    var name = prefix + '-' + kind + (now && now.again ? '~2' : ''); // 다시 만난 문제는 따로 센다
+    var key = log && log.keyFor ? log.keyFor('g', name) : null;
     if (!log || !key || !log.question) return { wrong: noop, hint: noop, done: noop };
     return log.question({ subject: '수학', key: key });
   }
 
   // 2단계 힌트 진행 한 벌 (docs/interactive_phase2_spec.md): 첫 오답 → 힌트 + [도와줘요], 버튼이나 다음 오답 → 풀이
-  // o: { hintEl, solution: 함수 → 풀이 글, onSolution(풀이가 처음 열릴 때 한 번), say(읽는 함수, 선택),
+  // o: { hintEl, solution: 함수 → 풀이 글(비면 마지막 힌트를 다시), onSolution(풀이가 처음 열릴 때 한 번), say(읽는 함수, 선택),
+  //      answer(정답 글자, 선택) — 첫 힌트가 정답을 말하면 기본 글로 가린다,
   //      wrongs(오답 보기 수, 선택) — 남은 보기가 정답뿐이면 바로 풀이 }
   function hintStage(ui, o) {
     var step = 0;
     var over = false;
-    var now = '';
+    var shown = '';
+    var raw = ''; // 가리기 전의 힌트
     var count = 0;
     function show(text) {
-      now = text;
+      shown = text;
       ui.hint(o.hintEl, '💡 ' + text);
       if (typeof o.say === 'function') o.say(text);
     }
@@ -83,7 +118,7 @@
       step = 2;
       btn.hidden = true;
       if (typeof o.onSolution === 'function') o.onSolution();
-      show(o.solution());
+      show(o.solution() || (raw ? raw.replace(/([^.?!])$/, '$1.') + ' 반짝이는 보기를 눌러 봐요.' : '반짝이는 보기를 눌러 볼까요?'));
     }
     var btn = ui.button('🙋 도와줘요', 'mx-btn mx-help', openSolution);
     btn.hidden = true;
@@ -92,13 +127,14 @@
       wrong: function (text) {
         if (over) return;
         count += 1;
-        if (step === 2) { show(now); return; }
+        raw = text || raw;
+        if (step === 2) { show(shown); return; }
         if (step === 1 || count >= o.wrongs) { openSolution(); return; }
         step = 1;
         btn.hidden = false;
-        show(text || '고른 보기를 하나 뺐어요. 남은 것에서 다시 골라 봐요.');
+        show(text && !tells(text, o.answer) ? text : BASE_HINT);
       },
-      again: function () { if (!over && step) show(now); },
+      again: function () { if (!over && step) show(shown); },
       done: function () { over = true; btn.hidden = true; }
     };
   }
@@ -139,6 +175,7 @@
       onHelp: function () { tracker.hint(); }, // 2단계 화면에서 힌트 = 풀이까지 간 횟수
       onWrong: function (text) {
         tracker.wrong(text);
+        if (now && now.picked === undefined) { now.picked = text; now.answer = o.answer; } // 처음 틀린 질문 하나만
         if (o.ladder) attachLadder(box, o.ladder, ui, { label: o.ladderLabel, say: o.sayHint ? o.say : null });
         // o.onWrong(고른 글자, 오답 정보 {token, mistake}|null, 문제 상자): 5-1 디딤돌(덜 약분한 답이면 나누기 줄 열기)처럼 화면이 더 할 일
         if (typeof o.onWrong === 'function') o.onWrong(text, wrongOf(choices.indexOf(text)), box);
@@ -215,12 +252,53 @@
     return { add: add, view: view };
   }
 
-  // 이번 판에서 처음에 틀린(missed) 문제를 순서대로 많아야 둘, 같은 유형의 새 문제로 (docs/math_retry_kind_spec.md)
-  function pickAgain(list, makeAgain) {
-    var used = list.slice();
+  function bare(v) { return String(v).replace(/\s/g, ''); }
+
+  // 문제에 적힌 정답 글자들. 객체(소수·분수 값)는 견줄 수 없어 뺀다
+  function answersOf(p) {
+    var steps = Array.isArray(p.steps) ? p.steps.map(function (s) { return s && s.answerText; }) : [];
+    return [p.answerText, p.answer].concat(steps).filter(function (v) {
+      return v !== undefined && v !== null && v !== '' && typeof v !== 'object';
+    }).map(bare);
+  }
+
+  // 같은 유형의 다른 문제 (docs/math_help_all_spec.md §3-2): ① 정답이 방금 정답과도 잘못 고른 답과도 다름 → ② 정답은 같고 내용이 다름
+  // → ③ 같은 문제 그대로(바로 앞에서 풀었으면 내지 않음). 잘못 고른 답이 정답인 문제는 틀린 생각 그대로 맞으므로 내지 않는다
+  function sameKind(makeRound, entry, used) {
+    var p = entry.p;
+    if (!p || !p.kind) return null;
+    var seen = {};
+    used.forEach(function (u) { seen[JSON.stringify(u)] = true; });
+    var old = answersOf(p);
+    if (entry.answer !== undefined) old.push(bare(entry.answer)); // 질문이 여럿이면 어느 정답과도 겹치지 않게
+    var picked = entry.picked !== undefined ? bare(entry.picked) : null;
+    var second = null;
+    var until = Date.now() + 200;
+    for (var n = 0; n < 40 && Date.now() < until; n += 1) {
+      var list = makeRound();
+      for (var i = 0; i < list.length; i += 1) {
+        var c = list[i];
+        if (c.kind !== p.kind || seen[JSON.stringify(c)]) continue;
+        var as = answersOf(c);
+        if (picked !== null && as.indexOf(picked) >= 0) continue;
+        if (!old.some(function (v) { return as.indexOf(v) >= 0; })) return c;
+        second = second || c;
+      }
+    }
+    if (second) return second;
+    if (used[used.length - 1] === p) return null;
+    var copy = {};
+    Object.keys(p).forEach(function (k) { copy[k] = p[k]; });
+    return copy;
+  }
+
+  // 이번 판에서 처음에 틀린 칸을 순서대로 많아야 max개, 새 문제로. make(칸, 지금까지 나온 문제들) → 문제|null
+  function pickAgain(entries, make, max) {
+    var used = entries.map(function (e) { return e.p; });
     var out = [];
-    for (var i = 0; i < list.length && out.length < 2; i += 1) {
-      var p = list[i].missed ? makeAgain(list[i], used) : null;
+    for (var i = 0; i < entries.length && out.length < max; i += 1) {
+      var p = null;
+      try { p = entries[i].missed ? make(entries[i], used) : null; } catch (e) { p = null; } // 못 고르면 판을 그냥 끝낸다
       if (p) { out.push(p); used.push(p); }
     }
     return out;
@@ -228,17 +306,25 @@
 
   // 한 판씩 문제를 순서대로 풀고 끝나면 [한 판 더]로 새 판을 여는 진행기
   // o.perReward(보상 간격), o.nextButton(true면 [다음 관 ▶] — 틀의 ctx.goNext가 있을 때) — 2026-11-24 저학년 옵션
-  // o.makeAgain(문제, 이번 판 문제들) → 새 문제|null: 주면 처음에 틀린 유형을 판 끝에 한 번 더. 화면이 틀린 문제에 missed를 적어야 한다
+  // 처음에 틀린 유형은 판 끝에 한 번 더 낸다(아이별 수는 HELP, o.again으로 이 화면만 바꿈).
+  // o.makeAgain(문제, 이번 판 문제들, 칸) → 새 문제|null: 같은 유형 안에서도 같은 쪽을 골라야 하는 단원만 준다
   function rounds(container, ctx, o) {
     var cnt = counter(o.counterKey, { perReward: o.perReward });
     var roundEl = ctx.ui.el('div', 'mx-drill-round');
     container.appendChild(roundEl);
 
-    function makeStep(p, extra, beforeNext) {
+    var max = o.again !== undefined ? o.again : help().again;
+
+    function makeOne(entry, used) {
+      return o.makeAgain ? o.makeAgain(entry.p, used, entry) : sameKind(o.makeRound, entry, used);
+    }
+
+    function makeStep(entry, extra, beforeNext) {
       return function (box, next) {
-        if (p.again) box.appendChild(ctx.ui.el('div', 'mx-again', '🔁 한 번 더!'));
-        o.renderProblem(box, p, function () {
-          if (p.again && !p.missed) box.appendChild(ctx.ui.el('div', 'mx-again', '🌱 이번에는 한 번에!'));
+        now = entry;
+        if (entry.again) box.appendChild(ctx.ui.el('div', 'mx-again', '🔁 한 번 더!'));
+        o.renderProblem(box, entry.p, function () {
+          if (entry.again && !entry.missed) box.appendChild(ctx.ui.el('div', 'mx-again', '🌱 이번에는 한 번에!'));
           if (beforeNext) beforeNext();
           next();
         }, extra, cnt);
@@ -247,15 +333,16 @@
 
     function runRound(extra) {
       roundEl.replaceChildren();
-      var list = o.makeRound();
+      var entries = o.makeRound().map(function (p) { return { p: p }; });
       var steps = [];
       function addAgain() {
-        pickAgain(list, o.makeAgain).forEach(function (p) { steps.push(makeStep(p, extra)); });
+        pickAgain(entries, makeOne, max).forEach(function (p) { steps.push(makeStep({ p: p, again: true }, extra)); });
       }
-      for (var i = 0; i < list.length; i += 1) {
-        steps.push(makeStep(list[i], extra, o.makeAgain && i === list.length - 1 ? addAgain : null));
+      for (var i = 0; i < entries.length; i += 1) {
+        steps.push(makeStep(entries[i], extra, i === entries.length - 1 ? addAgain : null));
       }
       ctx.ui.sequence(roundEl, steps, function () {
+        leave();
         if (!extra) ctx.complete();
         roundEl.appendChild(ctx.ui.doneBadge('한 판 끝!'));
         roundEl.appendChild(cnt.view());
@@ -312,5 +399,5 @@
   }
 
   global.MathLadder = { attach: attachLadder };
-  global.MathDrill = { track: track, ask: ask, hintStage: hintStage, pickAgain: pickAgain, counter: counter, rounds: rounds, algo: algo, why: why, expr: expr, rewardIcon: rewardIcon };
+  global.MathDrill = { track: track, ask: ask, hintStage: hintStage, help: help, leave: leave, missed: missed, tells: tells, sameKind: sameKind, pickAgain: pickAgain, counter: counter, rounds: rounds, algo: algo, why: why, expr: expr, rewardIcon: rewardIcon };
 })(typeof window !== 'undefined' ? window : globalThis);

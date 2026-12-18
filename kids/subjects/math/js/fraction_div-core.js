@@ -579,6 +579,7 @@
   }
 
   function hintFor(mistake, p) {
+    if (mistake === 'mul-whole' && p && p.kind === 'fn-to-mul') return '하나를 ' + p.n + '등분해서 떠올려 봐요';
     if (mistake === 'mul-whole' && p && p.n) {
       return '× ' + josaNum(p.n, 'i') + ' 아니라 × 1/' + p.n + '이에요';
     }

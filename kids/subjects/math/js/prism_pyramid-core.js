@@ -686,7 +686,13 @@
     throw new Error('알 수 없는 문제 종류: ' + k);
   }
 
+  // 첫 힌트가 답을 말하지 않게 이 유형은 보는 법만 알려 준다 (docs/math_help_all_spec.md §4-3)
+  var SOFT = {
+    'prism-part-pic': '점인지, 선인지, 면인지 먼저 봐요', 'pyr-part-pic': '점인지, 선인지, 면인지 먼저 봐요',
+    'side-shape': '옆면 하나의 변이 몇 개인지 세어 봐요'
+  };
   function hintFor(mistake, p) {
+    if (p && SOFT[p.kind]) return SOFT[p.kind];
     if (mistake === 'wrong-rule' && p && p.what) {
       if (p.solidKind === 'prism') {
         if (p.what === 'face') return '각기둥의 면은 변 수 + 2예요';

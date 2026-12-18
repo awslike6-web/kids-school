@@ -202,7 +202,7 @@
       var answerBtn = null;
       var stage = hintSteps === 2 ? global.MathDrill.hintStage({ button: button, hint: hint }, {
         hintEl: hintEl, wrongs: opts.choices.length - 1, say: opts.sayHint,
-        solution: function () { return opts.explain || '반짝이는 보기를 눌러 볼까요?'; },
+        answer: opts.choices[opts.answer], solution: function () { return opts.explain; },
         onSolution: function () {
           if (answerBtn) answerBtn.classList.add('mx-glow');
           if (typeof opts.onHelp === 'function') opts.onHelp();
@@ -478,9 +478,9 @@
       // 세로 분수를 켠 화면은 "3/5"를 "5분의 3"으로 바꿔 읽는다
       var say = function (text) { safeCall('speakFairyTTS', fractions ? fracSpeech(text) : text); };
       var praise = function () { safeCall('fairyPraise'); };
-      var encourage = function () { safeCall('fairyEncourage'); };
+      var encourage = function () { if (global.MathDrill) global.MathDrill.missed(); safeCall('fairyEncourage'); };
       return {
-        ui: makeUi(say, praise, encourage, { fractions: fractions, hintSteps: cfg.hintSteps }),
+        ui: makeUi(say, praise, encourage, { fractions: fractions, hintSteps: cfg.hintSteps || (global.MathDrill ? global.MathDrill.help().steps : 1) }),
         say: say,
         praise: praise,
         encourage: encourage,
@@ -511,6 +511,7 @@
     }
 
     function selectTab(idx, scroll) {
+      if (global.MathDrill) global.MathDrill.leave();
       rememberTab(idx);
       tabButtons.forEach(function (b, i) {
         b.classList.toggle('active', i === idx);

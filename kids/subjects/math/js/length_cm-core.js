@@ -461,6 +461,8 @@
   }
 
   function hintFor(mistake, p) {
+    if (p && p.kind === 'ruler-fact') return '그렇게 재면 눈금이 맞을까요?'; // 바른 말이 곧 답이라
+    if (p && p.kind === 'unit-who' && p.eq) return '몇 번씩 쟀는지 비교해 봐요';
     if (mistake === 'end-read' && p && p.mode === 'slide') {
       return '옮긴 ' + (p.itemName || '연필') + ' 끝을 봐요';
     }

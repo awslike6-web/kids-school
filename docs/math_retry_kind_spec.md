@@ -1,6 +1,7 @@
 # 틀린 유형 다시 만나기 (한 단원 시험) 명세
 
 > 2026-12-18 시작. 상태: **코드 완성. 남은 것은 실제 폰 확인과 §5 판단**. 앞 단계: [`interactive_phase2_spec.md`](interactive_phase2_spec.md)(2단계 힌트).
+> **2026-12-18부터 탐험관 47곳에 넓혔다. 지금의 계약은 [`math_help_all_spec.md`](math_help_all_spec.md)이고, 이 문서는 시험 단원의 기록이다.**
 > 위험도: 공용 진행기(`MathDrill.rounds`)를 고치므로 **L2**. 노션 칸·행은 건드리지 않는다.
 
 ## 0. 왜

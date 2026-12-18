@@ -475,7 +475,16 @@
     return list.map(function (c) { return { text: c.text, mistake: c.mistake }; });
   }
 
+  // 첫 힌트가 답을 말하지 않게 이 유형은 보는 법만 알려 준다 (docs/math_help_all_spec.md §4-3)
+  var SOFT = {
+    'cyl-part': '점인지, 선인지, 면인지 먼저 봐요', 'cone-part': '점인지, 선인지, 면인지 먼저 봐요', 'sph-part': '점인지, 선인지, 면인지 먼저 봐요',
+    'turn-which': '바깥쪽 선이 돌며 지나는 자리를 봐요',
+    'cmp-count': '평평한 면과 뾰족한 점을 떠올려 봐요',
+    'cmp-view': '그쪽에서 본 테두리를 손가락으로 그려 봐요',
+    'vs-prism': '밑면의 모양과 개수를 하나씩 맞춰 봐요'
+  };
   function hintFor(mistake, p) {
+    if (p && SOFT[p.kind]) return SOFT[p.kind];
     if (p && p.mode === 'word' && p.hint) return p.hint;
     if (p && mistake === 'count-slip') {
       if (/^net-/.test(p.kind)) return p.kind === 'net-peri' ? '(가로 + 세로) × 2예요' : '지름 × 원주율을 다시 해 봐요';

@@ -578,7 +578,7 @@
     var seen = {}, out = null, i, k;
     if (p.kind === 'month-days' && (p.month === 0 || p.month === 2)) { // 비슷한 다른 문제가 없는 사실은 그대로 한 번 더
       out = {};
-      for (k in p) if (k !== 'missed') out[k] = p[k];
+      for (k in p) out[k] = p[k];
     } else {
       for (i = 0; i < used.length; i++) seen[problemKey(used[i])] = true;
       out = pickWithRetry(function () {
@@ -588,7 +588,6 @@
         return p.kind !== 'month-days' && cand.answerText === p.answerText ? null : cand;
       }, null);
     }
-    if (out) out.again = true;
     return out;
   }
 
