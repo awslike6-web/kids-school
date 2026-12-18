@@ -204,7 +204,7 @@ graph TD
   | 퀴즈 배틀 | 74~83쪽 | 노션 CURRICULUM_DB 탐구퀴즈 12제(3지선다) |
 - **픽토그램 공방** (80~83쪽): 4관·6관을 마치면 열리는 8×8 칸 색칠판. 한 칸을 칠하면 선대칭(좌우)·점대칭(중심 기준) 대응 칸이 함께 칠해진다. 보상 없음.
 - **퀴즈 콘텐츠 계약 (Zero Hardcoding)**: 자료 `scripts/data/curriculum/math_5-2_3.json` → 공식 도구 `scripts/register_curriculum.py`로 CURRICULUM_DB에 등록(2026-11-14, 12행). 화면은 `과목=수학 · 학년=5-2 · 단원 equals "3. 합동과 대칭" · 구역=탐구퀴즈`로만 읽고, 제목(Q01~Q12) 순으로 정렬한다. 연결이 안 되면 하드코딩 대체 문제 없이 "다시 불러오기"만 보여 준다. 문제는 그림 없이 글로만 풀리게 쓴다.
-- **퀴즈 불러오기 실패 안내 (공용 `MathExplorerQuiz.loadQuiz`, 2026-12-18)**: 연결 실패(네트워크·401/403 밖의 오류 응답)는 1.5초·3.5초 뒤 스스로 두 번 더 시도하고, 그동안 「연결이 잠깐 끊겨서 다시 불러오고 있어요… (2/3)」를 보여 준다. 끝내 안 되면 연결 끊김, 401·403은 바로 가족 인증 키 안내, 0건은 「아직 준비된 퀴즈가 없어요」로 나눈다. 계기: 노션 구간이 10분 넘게 `400 Bad origin`을 돌려준 사고. 5-2 합동과 대칭(`congruence_symmetry-quiz.js`)은 따로 된 파일이라 아직 예전 문구다.
+- **퀴즈 불러오기 실패 안내 (공용 `MathExplorerQuiz.loadQuiz`, 2026-12-18)**: 연결 실패(네트워크·401/403 밖의 오류 응답)는 1.5초·3.5초 뒤 스스로 두 번 더 시도하고, 그동안 「연결이 잠깐 끊겨서 다시 불러오고 있어요… (2/3)」를 보여 준다. 끝내 안 되면 연결 끊김, 401·403은 바로 가족 인증 키 안내, 0건은 「아직 준비된 퀴즈가 없어요」로 나눈다. 계기: 노션 구간이 10분 넘게 `400 Bad origin`을 돌려준 사고. 5-2 합동과 대칭(`congruence_symmetry-quiz.js`)도 화면만 따로 그리고 조회·재시도·문구(`loadQuiz`·`retryText`·`failText`)는 이 공용 부품을 쓴다.
 - **보상**: 관마다 처음 완주 시 💎1(페이지당 1회), 6개 관 모두 완주 시 하루 1회 +5(`localStorage` 키 `math_cs_allclear_{학생}_{로컬 YYYY-MM-DD}`), 퀴즈는 문항마다 처음 맞힐 때 1개. 지급은 `grantRewardAndShowUI(n, false, 'math')`.
 - **음성**: `speakFairyTTS`(안내·개념 🔊), `fairyPraise`(정답), `fairyEncourage`(오답), `fairyReward`(6관 완주·퀴즈 완주).
 - **모듈·API**: [`CORE_CATALOG.md`](../kids/core/CORE_CATALOG.md) 「합동과 대칭 탐험관」 절. 검증: `tests/math-congruence-symmetry.test.mjs`.

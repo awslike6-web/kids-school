@@ -110,6 +110,9 @@
     empty: '아직 준비된 퀴즈가 없어요. 다른 관을 먼저 해 볼까요?'
   };
 
+  function failText(fail) { return FAIL_TEXT[fail] || FAIL_TEXT.offline; }
+  function retryText(n, total) { return '연결이 잠깐 끊겨서 다시 불러오고 있어요… (' + n + '/' + total + ')'; }
+
   // → Promise<{ list, fail }> (fail: '' | 'offline' | 'key' | 'empty'). 거절(reject)하지 않는다.
   // opts(시험용·안내용): onRetry(지금 몇 번째, 모두 몇 번), wait(밀리초 → Promise)
   function loadQuiz(grade, unit, opts) {
@@ -154,7 +157,7 @@
         draw();
         loadQuiz(grade, unit, {
           onRetry: function (n, total) {
-            state.retry = '연결이 잠깐 끊겨서 다시 불러오고 있어요… (' + n + '/' + total + ')';
+            state.retry = retryText(n, total);
             if (typeof state.redraw === 'function') state.redraw();
           }
         }).then(function (got) {
@@ -174,7 +177,7 @@
           return;
         }
         if (state.fail || !state.questions) {
-          body.appendChild(ui.guide(FAIL_TEXT[state.fail] || FAIL_TEXT.offline));
+          body.appendChild(ui.guide(failText(state.fail)));
           var row = el('div', 'mx-btn-row');
           row.appendChild(ui.button('다시 불러오기', 'mx-btn primary', load));
           body.appendChild(row);
@@ -249,6 +252,8 @@
     create: create,
     buildQuizFromPages: buildQuizFromPages,
     buildQueryBody: buildQueryBody,
-    loadQuiz: loadQuiz
+    loadQuiz: loadQuiz,
+    failText: failText,
+    retryText: retryText
   };
 })(typeof window !== 'undefined' ? window : globalThis);
