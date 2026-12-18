@@ -80,13 +80,14 @@ const MASKED = `circle_area est-dia/mul, circle_area est-dia/sub3, cylinder cyl-
 
 const units = helpUnits();
 // 부품은 실었지만 아직 rounds로 옮기지 않은 화면: 3지선다 2단계 힌트만 켜짐 (자기 차례에 뺀다)
-const NO_ROUNDS = ['average_probability', 'cuboid_cube'];
+const NO_ROUNDS = ['cuboid_cube'];
 test('켜지는 화면은 50곳이고, 옛 탐험관은 부품이 없어 1단계 그대로', () => {
   assert.equal(units.length, 50);
   assert.ok(NO_ROUNDS.every(u => units.includes(u)));
   for (const u of ['congruence_symmetry']) assert.ok(!read(`${MATH}${u}.html`).includes('src="./js/math_explorer-ladder'));
 });
 
+const NEAR = ['average_probability']; // 답이 굳은 유형은 옆 유형도 다시 낸다 (math-average.test.mjs)
 const seenMasked = new Set();
 for (const unit of units) {
   test(`${unit}: 관마다 문제와 다시 낼 문제가 오류 없이 그려지고, 첫 힌트에 답이 없다`, () => {
@@ -111,7 +112,7 @@ for (const unit of units) {
           const q = opts.makeAgain ? opts.makeAgain(p, list, entry) : D.sameKind(opts.makeRound, entry, list);
           if (!q) { assert.equal(list.at(-1), p, `${tag} 다시 낼 문제 없음`); continue; }
           again += 1;
-          assert.equal(q.kind, p.kind, tag);
+          if (!NEAR.includes(unit)) assert.equal(q.kind, p.kind, tag);
           if (a && !opts.makeAgain) assert.notEqual(nz(q.answerText), nz(entry.picked), `${tag} 잘못 고른 답이 정답`);
           for (const o of [a, draw(q)[0]]) {
             if (!o) continue;

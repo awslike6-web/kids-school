@@ -160,7 +160,7 @@ test('연습: 첫 오답에 힌트와 그림이 한 번, 판 끝에 다시 만�
   tap(pg.asks[0].answer);
   const o = pg.asks[1];
   tap(o.wrongs[0].token);
-  const pics = () => box.all(e => e.cls.has('dm-pic')).map(e => e.children.length);
+  const pics = () => box.all(e => e.cls.has('mx-later-pic')).map(e => e.children.length);
   assert.deepEqual(pics(), [0, 1]);
   assert.ok(btns(box, '도와줘요').some(b => !b.hidden));
   tap(o.wrongs[1].token);
@@ -220,20 +220,7 @@ test('6관: 끝자리가 0일 때만 「0을 지우기 전에」, 어림은 답�
   assert.ok(x.box.textContent.includes('곱은 약 9쯤'));
 });
 
-test('평균·직육면체: 답을 돌려 말하던 첫 힌트를 바꾸고, 회전판 풀이에는 까닭이 남는다', () => {
-  const src = f => read(JS + f + '.js');
-  const pairs = [
-    ['cuboid_cube-labs-a', '앞·뒤 면도 눌러서 살펴봐요', '모두 밑면이 될 수 있어요.\','],
-    ['cuboid_cube-labs-a', '실선으로만 둘러싸인 면을 세어 봐요', '앞, 위, 옆이 보여요'],
-    ['average_probability-labs-a', '괄호 안의 수를 먼저 더해 봐요', '에서 빼 봐요'],
-    ['average_probability-labs-b', '언제나, 가끔, 전혀 중 어느 쪽일까요?', 'hint: item.why'],
-    ['average_probability-labs-b', '빨강이 얼마나 넓은지 봐요', 'hint: c.why'],
-    ['average_probability-labs-b', '3칸은 절반보다 넓을까요, 좁을까요?', '반보다 넓지만']
-  ];
-  for (const [f, now, old] of pairs) { assert.ok(src(f).includes(now) && now.length <= 26, now); assert.ok(!src(f).includes(old), old); }
-  const pg = unitPage('average_probability'); const v = look(pg.open(4));
-  v.btn('1').click(); // 「2분의 1」이나 「1」: 회전판 가의 정답은 0
-  assert.deepEqual([v.hint(), v.glow()], ['💡 빨강이 얼마나 넓은지 봐요', []]);
-  v.help().click();
-  assert.equal(v.hint(), '💡 회전판에 빨강이 없어요. 빨강에 멈추는 것은 불가능해요. 그래서 0이에요.');
+test('직육면체: 답을 돌려 말하던 첫 힌트를 바꾼다', () => {
+  const src = read(`${JS}cuboid_cube-labs-a.js`);
+  for (const [now, old] of [['앞·뒤 면도 눌러서 살펴봐요', "모두 밑면이 될 수 있어요.',"], ['실선으로만 둘러싸인 면을 세어 봐요', '앞, 위, 옆이 보여요']]) { assert.ok(src.includes(now) && now.length <= 26, now); assert.ok(!src.includes(old), old); }
 });

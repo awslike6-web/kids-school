@@ -1,9 +1,13 @@
 // 5-2 수학 6단원 평균과 가능성: 4~6관 + 탐험관 띄우기 (AverageLabsB)
 // 4관 가능성을 말로 140~141쪽 · 5관 가능성을 수로·비교 142~145쪽 · 6관 실험으로 판단 146~147쪽 · 퀴즈 배틀(노션)
+// 관마다 연습 문제가 먼저(MathPracticeTab). 6관은 실험이 곧 연습이다 (docs/math_5-2_move_spec.md §11)
 (function (global) {
   'use strict';
 
   var A = global.AverageCore;
+  var H = global.AverageChance;
+  var P = global.AveragePractice;
+  var practiceTab = global.MathPracticeTab.create(P).practiceTab;
   var COLOR_CLASS = { red: 'ap-red', blue: 'ap-blue', yellow: 'ap-yellow' };
 
   // 회전판: 12시부터 시계 방향으로 칸을 그린다
@@ -35,63 +39,38 @@
     ui.text(svg, x, y + 10, '2', cls);
   }
 
+  // 문제에 보이는 상황 글과 회전판
+  function showSituation(ui, p) {
+    if (!p.show) return null;
+    var box = ui.el('div');
+    box.appendChild(ui.el('div', 'ap-situation', p.show.text));
+    if (p.show.spinner) {
+      var board = ui.board('0 0 120 120', 'ap-one-spinner');
+      drawSpinner(board.svg, ui, p.show.spinner, 60, 60, 54);
+      box.appendChild(board.wrap);
+    }
+    return box;
+  }
+
   // ── 4관: 상황을 보고 가능성을 말로 ──
-  var tab4 = {
+  var tab4 = practiceTab({
+    num: 4,
     title: '4관 가능성 말로',
     icon: '💬',
     sub: '불가능~확실',
-    render: function (container, ctx) {
-      var ui = ctx.ui;
-      var el = ui.el;
-      container.appendChild(ui.concept('💬 가능성을 말로 나타내기', '가능성은 어떠한 상황에서 특정한 일이 일어나리라 기대할 수 있는 정도예요. 불가능하다, ~아닐 것 같다, 반반이다, ~일 것 같다, 확실하다로 나타낼 수 있어요.'));
-      var card = ui.card('가능성 말 고르기');
-      container.appendChild(card);
-      var scale = el('div', 'ap-scale');
-      A.LEVEL_WORDS.forEach(function (w, i) {
-        scale.appendChild(el('span', 'ap-scale-step ap-scale-' + i, w));
-      });
-      card.appendChild(scale);
-      var list = ui.shuffle(A.SITUATIONS).slice(0, 6);
-      var idx = 0;
-      var stage = el('div');
-      card.appendChild(stage);
-
-      function run() {
-        stage.replaceChildren();
-        var item = list[idx];
-        stage.appendChild(el('span', 'mx-step-label', '상황 ' + (idx + 1) + ' / ' + list.length));
-        stage.appendChild(el('div', 'ap-situation', item.text));
-        ctx.say(item.text);
-        stage.appendChild(ui.choiceQuestion({
-          question: '일이 일어날 가능성을 어떻게 말할 수 있을까요?',
-          choices: A.LEVEL_WORDS,
-          answer: item.level,
-          fixed: true,
-          hint: '언제나, 가끔, 전혀 중 어느 쪽일까요?',
-          explain: item.why + ' 그래서 \'' + A.LEVEL_WORDS[item.level] + '\'예요.',
-          onSolved: function () {
-            var row = el('div', 'mx-btn-row');
-            if (idx + 1 < list.length) {
-              row.appendChild(ui.button('다음 상황 ▶', 'mx-btn primary', function () {
-                idx += 1;
-                run();
-              }));
-            } else {
-              ctx.complete();
-              stage.appendChild(ui.doneBadge());
-            }
-            stage.appendChild(row);
-          }
-        }));
-      }
-
-      run();
-      ctx.say('4관이에요. 일이 일어날 가능성을 말로 나타내 볼까요?');
-    }
-  };
+    say: '4관이에요. 일이 일어날 가능성을 말로 나타내 볼까요?',
+    head: function (ui) {
+      var scale = ui.el('div', 'ap-scale');
+      A.LEVEL_WORDS.forEach(function (w, i) { scale.appendChild(ui.el('span', 'ap-scale-step ap-scale-' + i, w)); });
+      return scale;
+    },
+    why: ['💬 가능성을 말로 나타내기', '가능성은 어떠한 상황에서 특정한 일이 일어나리라 기대할 수 있는 정도예요. 하나도 없으면 불가능하다, 절반이면 반반이다, 모두 맞으면 확실하다예요. 절반보다 적으면 ~아닐 것 같다, 절반보다 많으면 ~일 것 같다예요.'],
+    show: showSituation
+  });
 
   // ── 5관: 0·2분의 1·1 수직선 → 주사위 카드 순서 ──
-  var NL = { x0: 40, x1: 400, y: 70 };
+  // 폰에서 글자가 작아지지 않게 320 너비로. 사이의 말 둘은 한 줄 위에 적어 겹치지 않는다
+  var NL = { x0: 38, x1: 282, y: 76 };
 
   function drawNumberLine(svg, ui, marks) {
     svg.replaceChildren();
@@ -107,9 +86,9 @@
     verticalHalf(svg, ui, NL.x0 + w / 2, NL.y + 34, 'mx-label mx-label-sm');
     ui.text(svg, NL.x1, NL.y + 26, '1', 'mx-label');
     ui.text(svg, NL.x0, NL.y - 24, '불가능하다', 'mx-label mx-label-sm');
-    ui.text(svg, NL.x0 + w / 4, NL.y - 24, '~아닐 것 같다', 'mx-label mx-label-sm mx-label-purple');
+    ui.text(svg, NL.x0 + w / 4, NL.y - 50, '~아닐 것 같다', 'mx-label mx-label-sm mx-label-purple');
     ui.text(svg, NL.x0 + w / 2, NL.y - 24, '반반이다', 'mx-label mx-label-sm');
-    ui.text(svg, NL.x0 + (3 * w) / 4, NL.y - 24, '~일 것 같다', 'mx-label mx-label-sm mx-label-purple');
+    ui.text(svg, NL.x0 + (3 * w) / 4, NL.y - 50, '~일 것 같다', 'mx-label mx-label-sm mx-label-purple');
     ui.text(svg, NL.x1, NL.y - 24, '확실하다', 'mx-label mx-label-sm');
     (marks || []).forEach(function (m) {
       var x = NL.x0 + m.t * w;
@@ -129,13 +108,13 @@
     var ui = ctx.ui;
     var el = ui.el;
     box.appendChild(ui.guide('회전판을 돌릴 때 빨강에 멈출 가능성을 수로 나타내 봐요. 불가능하다는 0, 반반이다는 2분의 1, 확실하다는 1이에요.'));
-    var spins = ui.board('0 0 420 130', 'mx-board-wide');
+    var spins = ui.board('0 0 320 130', 'mx-board-wide');
     SPIN_CASES.forEach(function (c, i) {
-      drawSpinner(spins.svg, ui, c.parts, 70 + i * 140, 58, 46);
-      ui.text(spins.svg, 70 + i * 140, 120, '회전판 ' + c.label, 'mx-label mx-label-sm');
+      drawSpinner(spins.svg, ui, c.parts, 55 + i * 105, 52, 46);
+      ui.text(spins.svg, 55 + i * 105, 116, '회전판 ' + c.label, 'mx-label mx-label-sm');
     });
     box.appendChild(spins.wrap);
-    var nl = ui.board('0 0 440 140', 'mx-board-wide');
+    var nl = ui.board('0 0 320 144', 'mx-board-wide');
     box.appendChild(nl.wrap);
     var marks = [];
     drawNumberLine(nl.svg, ui, marks);
@@ -170,190 +149,201 @@
     ui.sequence(box, steps, go);
   }
 
-  function dicePart(box, ctx, go) {
-    var ui = ctx.ui;
-    var el = ui.el;
-    box.appendChild(ui.guide('주사위를 한 번 굴릴 때, 카드의 일이 일어날 가능성이 낮은 것부터 차례로 눌러요. 1부터 6까지 중에서 몇 개가 맞는지 세어 보면 쉬워요.'));
-    var order = A.DICE_CARDS.slice().sort(function (a, b) { return a.sixths - b.sixths; });
-    var placed = el('div', 'ap-order-track');
-    box.appendChild(el('div', 'ap-order-head', '낮음 ⟶ 높음'));
-    box.appendChild(placed);
-    var pool = el('div', 'mx-btn-row');
-    box.appendChild(pool);
-    var hintEl = el('div', 'mx-hint');
-    hintEl.hidden = true;
-    box.appendChild(hintEl);
-    var step = 0;
-    var btns = {};
-    ui.shuffle(A.DICE_CARDS).forEach(function (c) {
-      var b = ui.button('🎲 ' + c.text, 'mx-btn ap-card', function () {
-        if (b.disabled) return;
-        if (c.text === order[step].text) {
-          b.disabled = true;
-          b.classList.remove('mx-glow');
-          b.hidden = true;
-          ctx.praise();
-          ui.hint(hintEl, '');
-          var chip = el('div', 'ap-order-chip', c.text + ' · 6개 중 ' + c.sixths + '개');
-          placed.appendChild(chip);
-          step += 1;
-          if (step === order.length) go();
-          return;
-        }
-        ctx.encourage();
-        var cnt = order[step];
-        ui.hint(hintEl, '💡 남은 카드 중 1~6에서 맞는 수가 가장 적은 카드를 찾아요. 반짝이는 카드는 6개 중 ' + cnt.sixths + '개예요.');
-        Object.keys(btns).forEach(function (k) { btns[k].classList.remove('mx-glow'); });
-        btns[cnt.text].classList.add('mx-glow');
-      });
-      btns[c.text] = b;
-      pool.appendChild(b);
-    });
+  // 틀리면 나오는 그림: 말과 수를 나란히 적은 수직선 (점은 찍지 않는다)
+  function linePicture(ui) {
+    var nl = ui.board('0 0 320 124', 'mx-board-wide');
+    drawNumberLine(nl.svg, ui, []);
+    return nl.wrap;
   }
 
-  var tab5 = {
+  // 주사위 카드 줄 세우기: 자리마다 힌트를 새로 센다. 첫 오답은 고른 카드만 끄고 힌트, [도와줘요]나 다음 오답에 맞는 카드가 반짝인다.
+  // 카드가 둘 남았으면 첫 오답에 바로 풀이, 마지막 한 장은 저절로 놓인다 (§11-6)
+  function orderProblem(ctx, box, p, next, extra, counter) {
+    var ui = ctx.ui;
+    var el = ui.el;
+    var D = global.MathDrill;
+    var tracker = D.track(P.PREFIX, p.kind);
+    box.appendChild(ui.guide('🎲 주사위를 한 번 굴려요. 카드의 일이 일어날 가능성이 낮은 것부터 차례로 눌러요.'));
+    box.appendChild(el('div', 'ap-order-head', '낮음 ⟶ 높음'));
+    var placed = el('div', 'ap-order-track');
+    box.appendChild(placed);
+    var poolRow = el('div', 'mx-btn-row');
+    box.appendChild(poolRow);
+    var foot = el('div');
+    box.appendChild(foot);
+    var buttons = {};
+    var step = 0;
+    var hintEl;
+    var stage;
+
+    function place(card) {
+      placed.appendChild(el('div', 'ap-order-chip', card.text + ' · 6개 중 ' + card.count + '개'));
+      buttons[card.text].hidden = true;
+      buttons[card.text].disabled = true;
+    }
+
+    function open() {
+      var want = p.cards[step];
+      foot.replaceChildren();
+      hintEl = el('div', 'mx-hint');
+      hintEl.hidden = true;
+      p.cards.slice(step).forEach(function (c) {
+        buttons[c.text].disabled = false;
+        buttons[c.text].classList.remove('is-off');
+      });
+      stage = D.hintStage(ui, {
+        hintEl: hintEl,
+        wrongs: p.cards.length - step - 1,
+        solution: function () { return '반짝이는 카드는 6개 중 ' + want.count + '개라서 남은 것 중 가장 낮아요.'; },
+        onSolution: function () {
+          buttons[want.text].classList.add('mx-glow');
+          tracker.hint();
+        }
+      });
+      foot.appendChild(hintEl);
+      foot.appendChild(stage.btn);
+    }
+
+    p.shuffled.forEach(function (card) {
+      var b = ui.button('🎲 ' + card.text, 'mx-btn ap-card', function () {
+        if (b.disabled || step >= p.cards.length - 1) return;
+        if (card.text !== p.cards[step].text) {
+          b.disabled = true;
+          b.classList.add('is-off');
+          tracker.wrong(card.text);
+          ctx.encourage(); // 판 끝에 다시 나오게
+          stage.wrong('카드마다 맞는 눈이 몇 개인지 세어 봐요');
+          return;
+        }
+        b.classList.remove('mx-glow');
+        ctx.praise();
+        stage.done();
+        place(card);
+        step += 1;
+        if (step < p.cards.length - 1) {
+          open();
+          return;
+        }
+        place(p.cards[step]);
+        foot.replaceChildren();
+        tracker.done();
+        if (extra) counter.add();
+        next();
+      });
+      buttons[card.text] = b;
+      poolRow.appendChild(b);
+    });
+    open();
+  }
+
+  var tab5 = practiceTab({
+    num: 5,
     title: '5관 가능성 수로',
     icon: '🎯',
     sub: '0 · 2분의 1 · 1',
-    render: function (container, ctx) {
-      var ui = ctx.ui;
-      container.appendChild(ui.concept('🎯 가능성을 수로, 그리고 비교하기', '일이 일어날 가능성을 0부터 1까지의 수로 나타내면 불가능하다는 0, 반반이다는 2분의 1, 확실하다는 1이에요. 가능성은 그 사이의 값일 수도 있어요.'));
-      var card1 = ui.card('회전판 가능성 수직선');
-      container.appendChild(card1);
-      var card2 = ui.card('주사위 카드 줄 세우기');
-      card2.hidden = true;
-      container.appendChild(card2);
-      spinnerPart(card1, ctx, function () {
-        card2.hidden = false;
-        dicePart(card2, ctx, function () {
-          ctx.complete();
-          card2.appendChild(ui.doneBadge());
-        });
-      });
-      ctx.say('5관이에요. 가능성을 수로 나타내 볼까요?');
+    say: '5관이에요. 가능성을 수로 나타내 볼까요?',
+    steps: ['불가능하다는 0이에요', '반반이다는 2분의 1이에요', '확실하다는 1이고, 나머지는 그 사이예요'],
+    why: ['🎯 가능성을 수로, 그리고 비교하기', '일이 일어날 가능성을 0부터 1까지의 수로 나타내면 불가능하다는 0, 반반이다는 2분의 1, 확실하다는 1이에요. 가능성은 그 사이의 값일 수도 있어요.'],
+    show: showSituation,
+    picture: linePicture,
+    peek: { label: '🔍 회전판과 수직선으로 살펴보기', render: function (box, ctx) { spinnerPart(box, ctx, function () { box.appendChild(ctx.ui.doneBadge('다 살펴봤어요!')); }); } },
+    render: function (ctx, box, p, next, extra, counter) {
+      if (p.kind !== 'order') return false;
+      orderProblem(ctx, box, p, next, extra, counter);
+      return true;
     }
-  };
+  });
 
   // ── 6관: 모의 실험 결과로 회전판 짐작 ──
-  var SPIN_KEYS = ['ga', 'na', 'da'];
+  var CHART_H = 130;
 
-  function experimentRound(stage, ctx, key, done) {
+  function drawChart(svg, ui, counts, n) {
+    svg.replaceChildren();
+    A.COLORS.forEach(function (c, i) {
+      var h = (counts[c] / (n * 0.6)) * CHART_H;
+      var x = 25 + i * 100;
+      svg.appendChild(ui.svg('rect', { x: x, y: 160 - h, width: 70, height: h, rx: 6, class: 'ap-wedge ' + COLOR_CLASS[c] }));
+      ui.text(svg, x + 35, 150 - h, counts[c] + '번', 'mx-label mx-label-sm');
+      ui.text(svg, x + 35, 176, A.COLOR_NAMES[c], 'mx-label mx-label-sm');
+    });
+  }
+
+  function experimentProblem(ctx, box, p, next, extra, counter) {
     var ui = ctx.ui;
     var el = ui.el;
-    var spinner = A.SPINNERS[key];
-    var times = 50;
-    stage.appendChild(ui.guide('친구가 가, 나, 다 중 한 회전판을 몰래 골랐어요. 돌린 결과를 보고 어느 회전판인지 짐작해 봐요.'));
-    var spins = ui.board('0 0 420 130', 'mx-board-wide');
-    SPIN_KEYS.forEach(function (k, i) {
-      drawSpinner(spins.svg, ui, A.SPINNERS[k].parts, 70 + i * 140, 58, 46);
-      ui.text(spins.svg, 70 + i * 140, 120, '회전판 ' + A.SPINNERS[k].name, 'mx-label mx-label-sm');
+    box.appendChild(ui.guide('친구가 세 회전판 중 하나를 몰래 골라 돌렸어요. 결과를 보고 어느 것인지 짐작해 봐요.'));
+    var spins = ui.board('0 0 320 130', 'mx-board-wide');
+    p.wheels.forEach(function (key, i) {
+      drawSpinner(spins.svg, ui, A.shapeParts(key), 55 + i * 105, 52, 46);
+      ui.text(spins.svg, 55 + i * 105, 116, '회전판 ' + H.LETTERS[i], 'mx-label mx-label-sm');
     });
-    stage.appendChild(spins.wrap);
-    var chart = ui.board('0 0 420 190', 'mx-board-wide');
-    stage.appendChild(chart.wrap);
+    box.appendChild(spins.wrap);
+    var chart = ui.board('0 0 320 190', 'mx-board-wide');
+    box.appendChild(chart.wrap);
     var row = el('div', 'mx-btn-row');
-    stage.appendChild(row);
-    stage.appendChild(el('p', 'mx-note', '※ 화면 속 모의 실험이에요. 진짜로 돌리면 결과가 조금씩 달라요.'));
+    box.appendChild(row);
+    box.appendChild(el('p', 'mx-note', '※ 화면 속 모의 실험이에요. 진짜로 돌리면 결과가 조금씩 달라요.'));
     var after = el('div');
-    stage.appendChild(after);
-    var counts = { red: 0, blue: 0, yellow: 0 };
-    var asked = false;
+    box.appendChild(after);
+    drawChart(chart.svg, ui, { red: 0, blue: 0, yellow: 0 }, 50);
 
-    function drawChart(n) {
-      var s = chart.svg;
-      s.replaceChildren();
-      var colors = ['red', 'blue', 'yellow'];
-      var maxC = Math.max(1, counts.red, counts.blue, counts.yellow);
-      colors.forEach(function (c, i) {
-        var h = (counts[c] / Math.max(maxC, n / 2)) * 130;
-        var x = 60 + i * 120;
-        s.appendChild(ui.svg('rect', { x: x, y: 160 - h, width: 70, height: h, rx: 6, class: 'ap-wedge ' + COLOR_CLASS[c] }));
-        ui.text(s, x + 35, 150 - h, counts[c] + '번', 'mx-label mx-label-sm');
-        ui.text(s, x + 35, 176, A.COLOR_NAMES[c], 'mx-label mx-label-sm');
-      });
-    }
-
-    function runSpins(n) {
-      var result = A.simulate(spinner, n);
+    // 막대가 자라는 것을 보여 주고 끝나면 done
+    function play(result, n, btn, done) {
       var seq = A.sequenceOf(result);
-      counts = { red: 0, blue: 0, yellow: 0 };
+      var counts = { red: 0, blue: 0, yellow: 0 };
+      var per = Math.ceil(n / 25);
       var i = 0;
-      var per = Math.max(1, Math.ceil(seq.length / 25));
-      spinBtn.disabled = true;
+      btn.disabled = true;
       var timer = setInterval(function () {
-        for (var k = 0; k < per && i < seq.length; k += 1) {
-          counts[seq[i]] += 1;
-          i += 1;
-        }
-        drawChart(n);
-        if (i >= seq.length) {
-          clearInterval(timer);
-          spinBtn.disabled = false;
-          if (!asked) ask();
-        }
-      }, 60);
+        for (var k = 0; k < per && i < seq.length; k += 1, i += 1) counts[seq[i]] += 1;
+        drawChart(chart.svg, ui, counts, n);
+        if (i < seq.length) return;
+        clearInterval(timer);
+        btn.hidden = true;
+        done();
+      }, 50);
     }
 
     var spinBtn = ui.button('🎡 50번 돌리기', 'mx-btn primary', function () {
-      runSpins(times);
-      if (times === 50) {
-        times = 100;
-        spinBtn.textContent = '🎡 100번 돌려 보기';
-      }
+      play(p.counts, 50, spinBtn, ask);
     });
     row.appendChild(spinBtn);
 
     function ask() {
-      asked = true;
-      var big = spinner.parts.filter(function (p) { return p.share === 0.5; })[0].color;
-      after.appendChild(ui.choiceQuestion({
-        question: '어느 회전판을 돌렸을까요?',
-        choices: SPIN_KEYS.map(function (k) { return '회전판 ' + A.SPINNERS[k].name; }),
-        answer: SPIN_KEYS.indexOf(key),
-        fixed: true,
-        hint: '가장 많이 나온 색을 보세요. 그 색이 가장 넓은(절반인) 회전판을 찾아요.',
-        explain: A.COLOR_NAMES[big] + '이 가장 많이 나왔어요. ' + A.COLOR_NAMES[big] + '이 절반인 회전판 ' + spinner.name + '일 가능성이 높아요.',
-        onSolved: done
+      after.appendChild(global.MathDrill.ask(ui, {
+        question: p.question,
+        answer: p.answerText,
+        wrongs: p.wrongs,
+        order: p.order,
+        hints: P.hintsOf(p),
+        explain: p.explain,
+        prefix: P.PREFIX,
+        kind: p.kind,
+        extra: extra,
+        counter: counter,
+        onSolved: function () {
+          var more = ui.button('🎡 같은 회전판을 100번 돌려 보기', 'mx-btn', function () {
+            play(A.simulate(p.shape, 100), 100, more, function () {
+              after.appendChild(el('p', 'mx-note', '많이 돌릴수록 칸의 넓이와 결과가 더 비슷해져요.'));
+            });
+          });
+          after.appendChild(more);
+          next();
+        }
       }));
     }
-
-    drawChart(50);
   }
 
-  var tab6 = {
+  var tab6 = practiceTab({
+    num: 6,
     title: '6관 실험 판단',
     icon: '🎡',
     sub: '결과로 짐작',
-    render: function (container, ctx) {
-      var ui = ctx.ui;
-      container.appendChild(ui.concept('🎡 실험 결과로 판단하기', '회전판을 여러 번 돌리면 넓은 칸의 색이 더 자주 나와요. 결과를 보고 어떤 회전판인지 짐작할 수 있어요. 많이 돌릴수록 칸의 넓이와 결과가 더 비슷해져요.'));
-      var card = ui.card('어느 회전판일까?');
-      container.appendChild(card);
-      var keys = ui.shuffle(SPIN_KEYS).slice(0, 2);
-      var r = 0;
-      var stage = ui.el('div');
-      card.appendChild(stage);
-      function run() {
-        stage.replaceChildren();
-        stage.appendChild(ui.el('span', 'mx-step-label', '실험 ' + (r + 1) + ' / ' + keys.length));
-        experimentRound(stage, ctx, keys[r], function () {
-          var row = ui.el('div', 'mx-btn-row');
-          if (r + 1 < keys.length) {
-            row.appendChild(ui.button('다음 실험 ▶', 'mx-btn primary', function () {
-              r += 1;
-              run();
-            }));
-          } else {
-            ctx.complete();
-            stage.appendChild(ui.doneBadge());
-          }
-          stage.appendChild(row);
-        });
-      }
-      run();
-      ctx.say('6관이에요. 회전판을 돌린 결과를 보고 어느 회전판인지 맞혀 볼까요?');
-    }
-  };
+    say: '6관이에요. 회전판을 돌린 결과를 보고 어느 회전판인지 맞혀 볼까요?',
+    steps: ['돌린 결과에서 많이 나온 색을 봐요', '넓은 칸일수록 자주 나와요', '결과와 가장 비슷한 회전판을 골라요'],
+    why: ['🎡 실험 결과로 판단하기', '회전판을 여러 번 돌리면 넓은 칸의 색이 더 자주 나와요. 결과를 보고 어떤 회전판인지 짐작할 수 있어요. 많이 돌릴수록 칸의 넓이와 결과가 더 비슷해져요.'],
+    render: experimentProblem
+  });
 
   function start() {
     var L = global.AverageLabsA;

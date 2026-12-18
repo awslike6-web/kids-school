@@ -6,7 +6,7 @@
 
   var C = global.DecimalCore;
   var P = global.DecimalPractice;
-  var practiceTab = global.DecimalLabsA.practiceTab;
+  var practiceTab = global.MathPracticeTab.create(P).practiceTab;
   var UNIT_PX = 100;
   var AREA_X = 44;
   var AREA_Y = 22;
@@ -140,7 +140,7 @@
     peek: {
       label: '🔍 네 조각으로 살펴보기',
       render: function (box, ctx) {
-        global.DecimalLabsA.explore(box, ctx, {
+        global.MathPracticeTab.explore(box, ctx, {
           first: { a: C.dec(24, 1), b: C.dec(15, 1) },
           makeNext: function () { return C.makeLab4(); },
           solve: areaProblem
