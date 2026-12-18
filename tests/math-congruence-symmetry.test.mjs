@@ -208,11 +208,14 @@ test('makePointPuzzle produces valid point-symmetric simple puzzles for seeds 1.
   }
 });
 
-// ── 노션 퀴즈 변환 (quiz.js) ──
+// ── 노션 퀴즈 변환 (공용 math_explorer-quiz.js를 씀, 2026-12-18) ──
 const quizBox = { window: {} };
 vm.createContext(quizBox);
-vm.runInContext(fs.readFileSync(path.join(root, 'kids/subjects/math/js/congruence_symmetry-quiz.js'), 'utf8'), quizBox);
+for (const f of ['math_explorer-quiz.js', 'congruence_symmetry-quiz.js']) {
+  vm.runInContext(fs.readFileSync(path.join(root, 'kids/subjects/math/js', f), 'utf8'), quizBox);
+}
 const Q = quizBox.window.CSQuiz;
+const Shared = quizBox.window.MathExplorerQuiz;
 
 const rt = (s) => ({ type: 'rich_text', rich_text: [{ plain_text: s }] });
 const page = (title, q, choices, answer, explain) => ({
@@ -226,7 +229,7 @@ const page = (title, q, choices, answer, explain) => ({
 });
 
 test('buildQuizFromPages keeps valid rows sorted by title and drops broken ones', () => {
-  const list = plain(Q.buildQuizFromPages([
+  const list = plain(Shared.buildQuizFromPages([
     page('Q02 대칭축', '질문2', '가\n나\n다', 3, '해설2'),
     page('Q01 합동', '질문1', ' 하나 \n\n둘 ', 1, '해설1'),
     page('Q03 정답 범위 밖', '질문3', '가\n나', 3, ''),
@@ -235,11 +238,37 @@ test('buildQuizFromPages keeps valid rows sorted by title and drops broken ones'
     { properties: null }
   ]));
   assert.deepEqual(list, [
-    { id: '', title: 'Q01 합동', q: '질문1', choices: ['하나', '둘'], answerIndex: 0, explain: '해설1' },
-    { id: '', title: 'Q02 대칭축', q: '질문2', choices: ['가', '나', '다'], answerIndex: 2, explain: '해설2' }
+    { id: '', title: 'Q01 합동', q: '질문1', choices: ['하나', '둘'], answerIndex: 0, explain: '해설1', grade: '', unit: '' },
+    { id: '', title: 'Q02 대칭축', q: '질문2', choices: ['가', '나', '다'], answerIndex: 2, explain: '해설2', grade: '', unit: '' }
   ]);
-  assert.deepEqual(plain(Q.buildQuizFromPages(undefined)), []);
+  assert.deepEqual(plain(Shared.buildQuizFromPages(undefined)), []);
   assert.equal(Q.UNIT, '3. 합동과 대칭');
+});
+
+test('quiz tab loads through the shared loader and shows retry and fail texts', async () => {
+  // 글자만 모으는 가짜 화면. loadQuiz는 공용 부품 것을 가로채 부른 값과 문구만 본다
+  const node = (tag, cls, text) => ({ kids: [], text: text || '', isConnected: true, classList: { add() {}, remove() {} },
+    appendChild(k) { this.kids.push(k); return k; }, replaceChildren() { this.kids = []; }, addEventListener(ev, fn) { this.click = fn; } });
+  const textOf = (n) => [n.text, ...n.kids.map(textOf)].filter(Boolean).join(' | ');
+  const real = Shared.loadQuiz;
+  for (const [fail, want] of [['offline', /연결이 잠시 끊겼어요/], ['key', /가족 인증 키가 필요해요/], ['empty', /아직 준비된 퀴즈가 없어요/]]) {
+    const box = node();
+    let during = '';
+    const calls = [];
+    Shared.loadQuiz = async (grade, unit, opts) => {
+      calls.push([grade, unit]);
+      opts.onRetry(2, 3);
+      during = textOf(box);
+      return { list: [], fail };
+    };
+    Q.tab.render(box, { ui: { el: node }, say() {} });
+    await new Promise((done) => setTimeout(done, 0));
+    assert.deepEqual(calls, [['5-2', '3. 합동과 대칭']]);
+    assert.match(textOf(box), want);
+    assert.match(textOf(box), /다시 불러오기/);
+    assert.match(during, /다시 불러오고 있어요… \(2\/3\)/);
+  }
+  Shared.loadQuiz = real;
 });
 
 test('page loads every congruence_symmetry script with relative paths in dependency order', () => {
@@ -247,6 +276,8 @@ test('page loads every congruence_symmetry script with relative paths in depende
   const order = ['geo', 'views', 'fold', 'grid', 'quiz', 'main'].map((n) => html.indexOf(`./js/congruence_symmetry-${n}.js`));
   order.forEach((pos) => assert.ok(pos > 0, 'script tag present'));
   for (let i = 1; i < order.length; i++) assert.ok(order[i] > order[i - 1], 'scripts in order');
+  const shared = html.indexOf('./js/math_explorer-quiz.js');
+  assert.ok(shared > 0 && shared < order[4], 'shared quiz loader before the quiz script');
   assert.ok(html.indexOf('../../core/fairy-engine.js') < order[0], 'fairy engine before page scripts');
   assert.ok(!/(src|href)="\//.test(html), 'no absolute paths');
   for (const n of ['geo', 'views', 'fold', 'grid', 'quiz', 'main']) {
