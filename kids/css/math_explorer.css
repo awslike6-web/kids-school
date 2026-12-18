@@ -340,6 +340,11 @@ h1, h2, h3, .mx-title, .mx-main-title, .mx-modal-title, .mx-tab-title { font-fam
   flex-shrink: 0;
 }
 
+/* 접힌 살펴보기 (MathDrill.peek): 열면 연습 문제와 구분되게 테두리 안에 */
+.mx-peek { display: flex; flex-direction: column; gap: 8px; margin: 8px 0 14px; }
+.mx-peek-box { padding: 12px; border: 2px dashed var(--mx-line, #cbd5e1); border-radius: 14px; }
+.mx-peek-box[hidden] { display: none; }
+
 .mx-why {
   display: flex;
   flex-direction: column;

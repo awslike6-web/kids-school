@@ -1,5 +1,9 @@
 /* 5-2 수학 4단원 소수의 곱셈 탐험관 전용 모양 (공용 틀은 math_explorer.css) */
 
+/* 순서 카드와 접힌 버튼 사이, 문제 아래 그림 */
+.mx-theme-decimal .mx-why { margin-top: 10px; }
+.dm-pic:not(:empty) { margin-top: 10px; }
+
 /* 1·2관 막대 모델 */
 .dm-bar-bg { fill: #f1f5f9; stroke: #94a3b8; stroke-width: 1.5; }
 .dm-bar-fill { fill: rgba(13, 148, 136, 0.45); stroke: #0f766e; stroke-width: 1.5; }

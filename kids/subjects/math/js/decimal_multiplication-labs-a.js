@@ -1,11 +1,13 @@
 // 5-2 수학 4단원 소수의 곱셈: 1~3관 (DecimalLabsA)
 // 1관 (자연수)×(1보다 작은 소수) 90~91쪽 · 2관 (자연수)×(1보다 큰 소수) 92~93쪽 · 3관 (소수)×(소수) 모눈 94~95쪽
-// 싣는 순서: math_explorer-shell → decimal_multiplication-core → labs-a → labs-b(탐험관 띄우기)
+// 관마다 연습 문제가 먼저(MathDrill.rounds), 막대·모눈 활동은 접힌 [🔍 살펴보기] 안에 있다 (docs/math_5-2_move_spec.md §3)
+// 싣는 순서: shell → ladder → choice-slots → core → practice → labs-a → labs-b(탐험관 띄우기)
 // 객관식 보기는 공용 틀 ui.choiceQuestion이 window.QuizChoices.arrange로 섞고 원래 번호로 채점한다.
 (function (global) {
   'use strict';
 
   var C = global.DecimalCore;
+  var P = global.DecimalPractice;
   var BAR_X = 24;
   var BAR_W = 392;
 
@@ -107,7 +109,7 @@
             question: a.int + ' × ' + f(b) + '의 답은 ' + a.int + '보다 클까요, 작을까요?',
             choices: [a.int + '보다 작아요', a.int + '보다 커요', ui.josa(String(a.int), 'gwa') + ' 같아요'],
             answer: bigger ? 1 : 0,
-            hint: bigger ? '1배보다 더 많이 칠했어요. 칠한 곳이 ' + a.int + opts.unit + ' 눈금을 넘었나요?' : '1보다 작은 수를 곱하면 1배 눈금까지 가지 못해요.',
+            hint: '칠한 끝이 1배 눈금의 어느 쪽인지 봐요',
             explain: bigger ? '1보다 큰 소수를 곱하면 원래 수보다 커져요.' : '1보다 작은 소수를 곱하면 원래 수보다 작아져요.',
             onSolved: next
           }));
@@ -121,18 +123,17 @@
             question: ui.josa(a.int + ' × ' + f(b), 'eun') + ' ' + natural + '의 몇 배일까요?',
             choices: ['10분의 1배', '10배', '100분의 1배'],
             answer: 0,
-            hint: ui.josa(f(b), 'eun') + ' ' + b.int + '의 10분의 1이에요. 곱도 똑같이 작아져요.',
+            hint: ui.josa(f(b), 'eul') + ' 10배 하면 ' + ui.josa(String(b.int), 'ieyo') + '. 그럼 거꾸로는요?',
             explain: ui.josa(f(b), 'eun') + ' ' + b.int + '의 10분의 1배이니까, 곱도 ' + natural + '의 10분의 1배예요.',
             onSolved: next
           }));
         },
         function (s, next) {
-          var pc = C.pointChoices(prod);
           s.appendChild(ui.choiceQuestion({
             question: a.int + ' × ' + f(b) + ' = ?',
-            choices: pc.choices,
-            answer: pc.answer,
-            hint: natural + '의 10분의 1배는 소수점이 왼쪽으로 한 칸 옮겨 가요.',
+            choices: P.pointTrio(prod),
+            answer: 0,
+            hint: '소수점 아래 자리 수를 다시 세어 봐요',
             explain: a.int + ' × ' + f(b) + ' = ' + f(prod) + ' (' + opts.thing + ' ' + f(prod) + opts.unit + ')',
             onSolved: next
           }));
@@ -143,74 +144,131 @@
     update();
   }
 
-  // 같은 관에서 문제 두 개: 교과서 문제 → 새 문제. 둘 다 풀면 관 완료.
-  function twoProblems(container, ctx, first, makeNext, opts) {
+  // 살펴보기: 교과서 문제 하나, 풀고 나면 [🎲 다른 수로]. 완료·보상과는 상관없다
+  function explore(box, ctx, o) {
     var ui = ctx.ui;
-    var card = ui.card(opts.title);
-    container.appendChild(card);
-    var problems = [first, makeNext()];
-    var idx = 0;
-    var stage = ui.el('div');
-    card.appendChild(stage);
-
-    function run() {
-      stage.replaceChildren();
-      stage.appendChild(ui.el('span', 'mx-step-label', '문제 ' + (idx + 1) + ' / ' + problems.length));
-      opts.solve(stage, problems[idx], function () {
+    function run(p) {
+      box.replaceChildren();
+      o.solve(box, ctx, p, function () {
         var row = ui.el('div', 'mx-btn-row');
-        if (idx + 1 < problems.length) {
-          row.appendChild(ui.button('다음 문제 ▶', 'mx-btn primary', function () {
-            idx += 1;
-            run();
-          }));
-        } else {
-          ctx.complete();
-          stage.appendChild(ui.doneBadge());
-          row.appendChild(ui.button('🎲 새 문제 더 풀기', 'mx-btn', function () {
-            problems.push(makeNext());
-            idx += 1;
-            run();
-          }));
-        }
-        stage.appendChild(row);
+        row.appendChild(ui.button('🎲 다른 수로', 'mx-btn', function () { run(o.makeNext()); }));
+        box.appendChild(row);
       });
     }
-    run();
+    run(o.first);
   }
 
-  var tab1 = {
+  // 연습 문제 하나: 도움 식 → 그림(보고 푸는 문제만) → 3지선다. 처음 틀리면 같은 수로 칠한 그림을 아래에 한 번 편다
+  function renderPractice(ui, picture, box, p, next, extra, counter) {
+    if (p.helper) {
+      var line = ui.el('div', 'mx-formula');
+      line.appendChild(ui.el('span', 'mx-chip', p.helper));
+      box.appendChild(line);
+    }
+    if (p.note) box.appendChild(ui.guide(p.note));
+    if (p.pic && p.pic.first) box.appendChild(picture(ui, p.pic));
+    var later = p.pic && !p.pic.first ? ui.el('div', 'dm-pic') : null;
+    box.appendChild(global.MathDrill.ask(ui, {
+      question: p.question,
+      answer: p.answerText,
+      wrongs: p.wrongs,
+      order: p.order,
+      hints: P.hintsOf(p),
+      explain: p.explain,
+      prefix: P.PREFIX,
+      kind: p.kind,
+      extra: extra,
+      counter: counter,
+      onWrong: function () {
+        if (later && !later.firstChild) later.appendChild(picture(ui, p.pic));
+      },
+      onSolved: next
+    }));
+    if (later) box.appendChild(later);
+  }
+
+  // 관 하나의 모양: 순서 카드 → 접힌 까닭·살펴보기 → 연습 한 판
+  // o: { num, title, icon, sub, say, steps, why:[제목, 글], peek?:{ label, render(box, ctx) }, picture?(ui, pic), render?(ui, ctx, box, p, next, extra, counter) }
+  function practiceTab(o) {
+    return {
+      title: o.title,
+      icon: o.icon,
+      sub: o.sub,
+      render: function (container, ctx) {
+        var ui = ctx.ui;
+        var D = global.MathDrill;
+        var card = ui.card(o.title);
+        card.appendChild(D.algo(ui, o.steps));
+        card.appendChild(D.why(ui, o.why[0], o.why[1]));
+        if (o.peek) card.appendChild(D.peek(ctx, o.peek.label, o.peek.render));
+        var area = ui.el('div');
+        card.appendChild(area);
+        container.appendChild(card);
+        D.rounds(area, ctx, {
+          counterKey: P.PREFIX,
+          makeRound: function () { return P.makeRound(o.num); },
+          renderProblem: function (box, p, next, extra, counter) {
+            if (o.render) o.render(ctx, box, p, next, extra, counter);
+            else renderPractice(ui, o.picture, box, p, next, extra, counter);
+          }
+        });
+        ctx.say(o.say);
+      }
+    };
+  }
+
+  // 1·2관 문제의 그림: 곱하는 소수만큼 칠해 둔 막대 (답은 쓰지 않는다)
+  function barPicture(ui, pic) {
+    var board = ui.board('0 0 440 140', 'mx-board-wide');
+    drawBar(board.svg, ui, { maxUnits: pic.tenths > 10 ? 3 : 1, a: C.dec(pic.n, 0), unit: '' }, pic.tenths);
+    return board.wrap;
+  }
+
+  var tab1 = practiceTab({
+    num: 1,
     title: '1관 1보다 작은 소수',
     icon: '🌾',
     sub: '자연수 × 0.□',
-    render: function (container, ctx) {
-      var ui = ctx.ui;
-      container.appendChild(ui.concept('🌾 (자연수) × (1보다 작은 소수)', '8 × 0.4는 8의 0.4배예요. 8을 10칸으로 나눈 것 중 4칸만큼이니까 3.2예요. 8 × 4 = 32를 먼저 계산하고 10분의 1배를 해도 돼요. 1보다 작은 수를 곱하면 원래 수보다 작아져요.'));
-      twoProblems(container, ctx, { a: C.dec(8, 0), b: C.dec(4, 1) }, function () { return C.makeLab1(); }, {
-        title: '잡곡 자루 막대 칠하기',
-        solve: function (stage, p, done) {
-          barProblem(stage, ctx, { maxUnits: 1, a: p.a, b: p.b, unit: ' kg', thing: '잡곡', story: '잡곡 ' + p.a.int + ' kg의 ' + f(p.b) + '배만큼 담으려고 해요.' }, done);
-        }
-      });
-      ctx.say('1관이에요. 자연수에 1보다 작은 소수를 곱해 볼까요?');
+    say: '1관이에요. 자연수에 1보다 작은 소수를 곱해 볼까요?',
+    steps: ['소수점을 빼고 곱해요 (8 × 4 = 32)', '0.4는 소수 한 자리예요', '소수점을 왼쪽으로 한 칸 옮겨요 (3.2)'],
+    why: ['🌾 (자연수) × (1보다 작은 소수)', '8 × 0.4는 8의 0.4배예요. 8을 10칸으로 나눈 것 중 4칸만큼이니까 3.2예요. 8 × 4 = 32를 먼저 계산하고 10분의 1배를 해도 돼요. 1보다 작은 수를 곱하면 원래 수보다 작아져요.'],
+    picture: barPicture,
+    peek: {
+      label: '🔍 막대로 살펴보기',
+      render: function (box, ctx) {
+        explore(box, ctx, {
+          first: { a: C.dec(8, 0), b: C.dec(4, 1) },
+          makeNext: function () { return C.makeLab1(); },
+          solve: function (stage, c, p, done) {
+            barProblem(stage, c, { maxUnits: 1, a: p.a, b: p.b, unit: ' kg', thing: '잡곡', story: '잡곡 ' + p.a.int + ' kg의 ' + f(p.b) + '배만큼 담으려고 해요.' }, done);
+          }
+        });
+      }
     }
-  };
+  });
 
-  var tab2 = {
+  var tab2 = practiceTab({
+    num: 2,
     title: '2관 1보다 큰 소수',
     icon: '🧴',
     sub: '자연수 × □.□',
-    render: function (container, ctx) {
-      var ui = ctx.ui;
-      container.appendChild(ui.concept('🧴 (자연수) × (1보다 큰 소수)', '7 × 2.4는 7을 2번 하고, 7의 0.4배를 더 한 만큼이에요. 7 × 24 = 168을 먼저 계산하고 10분의 1배를 하면 16.8이에요. 1보다 큰 수를 곱하면 원래 수보다 커져요.'));
-      twoProblems(container, ctx, { a: C.dec(7, 0), b: C.dec(24, 1) }, function () { return C.makeLab2(); }, {
-        title: '세제 통 막대 칠하기',
-        solve: function (stage, p, done) {
-          barProblem(stage, ctx, { maxUnits: 3, a: p.a, b: p.b, unit: ' L', thing: '세제', story: '세제 ' + p.a.int + ' L의 ' + f(p.b) + '배 용량 통이 있어요.' }, done);
-        }
-      });
-      ctx.say('2관이에요. 자연수에 1보다 큰 소수를 곱해 볼까요?');
+    say: '2관이에요. 자연수에 1보다 큰 소수를 곱해 볼까요?',
+    steps: ['소수점을 빼고 곱해요 (7 × 24 = 168)', '2.4는 소수 한 자리예요', '소수점을 왼쪽으로 한 칸 옮겨요 (16.8)'],
+    why: ['🧴 (자연수) × (1보다 큰 소수)', '7 × 2.4는 7을 2번 하고, 7의 0.4배를 더 한 만큼이에요. 7 × 24 = 168을 먼저 계산하고 10분의 1배를 하면 16.8이에요. 1보다 큰 수를 곱하면 원래 수보다 커져요.'],
+    picture: barPicture,
+    peek: {
+      label: '🔍 막대로 살펴보기',
+      render: function (box, ctx) {
+        explore(box, ctx, {
+          first: { a: C.dec(7, 0), b: C.dec(24, 1) },
+          makeNext: function () { return C.makeLab2(); },
+          solve: function (stage, c, p, done) {
+            barProblem(stage, c, { maxUnits: 3, a: p.a, b: p.b, unit: ' L', thing: '세제', story: '세제 ' + p.a.int + ' L의 ' + f(p.b) + '배 용량 통이 있어요.' }, done);
+          }
+        });
+      }
     }
-  };
+  });
 
   // 3관: 1 m × 1 m 모눈(100칸)에서 가로·세로 눈금 버튼으로 직사각형을 칠한다.
   var CELL = 28;
@@ -271,6 +329,7 @@
     hintEl.hidden = true;
     var after = el('div');
     var finished = false;
+    var misses = {};
 
     function check() {
       drawGrid(board.svg, ui, w, h);
@@ -282,9 +341,12 @@
         steps();
         return;
       }
-      var wrongW = w !== tw;
+      var side = w !== tw ? '가로' : '세로';
+      var len = w !== tw ? p.a : p.b;
+      misses[side] = (misses[side] || 0) + 1;
       ctx.encourage();
-      ui.hint(hintEl, '💡 ' + (wrongW ? '가로를 다시 볼까요? ' + f(p.a) + ' m는 ' + tw + '칸이에요.' : '세로를 다시 볼까요? ' + f(p.b) + ' m는 ' + th + '칸이에요.'));
+      // 첫 번째는 생각할 거리만, 두 번째부터 칸 수
+      ui.hint(hintEl, '💡 ' + side + '를 다시 봐요. ' + (misses[side] > 1 ? f(len) + ' m는 ' + len.int + '칸이에요.' : '한 칸은 0.1 m예요'));
     }
 
     buttonRow('가로', function (v) { w = v; check(); });
@@ -306,12 +368,11 @@
           }));
         },
         function (s, next) {
-          var pc = C.pointChoices(prod);
           s.appendChild(ui.choiceQuestion({
             question: '한 칸이 0.01 m²이니까, 색칠한 넓이 ' + ui.josa(f(p.a) + ' × ' + f(p.b), 'eun') + '?',
-            choices: pc.choices.map(function (c) { return c + ' m²'; }),
-            answer: pc.answer,
-            hint: '0.01이 ' + cells + '개예요. 자연수 ' + cells + '의 100분의 1배예요.',
+            choices: P.pointTrio(prod).map(function (c) { return c + ' m²'; }),
+            answer: 0,
+            hint: '한 칸이 0.01 m²예요. 몇 칸인가요?',
             explain: f(p.a) + ' × ' + f(p.b) + ' = ' + f(prod) + ' (소수 한 자리 × 소수 한 자리 → 소수 두 자리)',
             onSolved: next
           }));
@@ -322,20 +383,32 @@
     drawGrid(board.svg, ui, 0, 0);
   }
 
-  var tab3 = {
+  function gridPicture(ui, pic) {
+    var board = ui.board('0 0 320 316');
+    drawGrid(board.svg, ui, pic.w, pic.h);
+    return board.wrap;
+  }
+
+  var tab3 = practiceTab({
+    num: 3,
     title: '3관 모눈 넓이',
     icon: '🖼️',
     sub: '0.□ × 0.□',
-    render: function (container, ctx) {
-      var ui = ctx.ui;
-      container.appendChild(ui.concept('🖼️ (1보다 작은 소수) × (1보다 작은 소수)', '가로 0.8 m, 세로 0.6 m인 액자의 넓이는 0.8 × 0.6이에요. 1 m × 1 m 모눈에서 0.01 m² 칸이 48개이니까 0.48 m²예요. 8 × 6 = 48을 먼저 계산하고 100분의 1배를 해도 돼요.'));
-      twoProblems(container, ctx, { a: C.dec(8, 1), b: C.dec(6, 1) }, function () { return C.makeLab3(); }, {
-        title: '액자 넓이 모눈 칠하기',
-        solve: function (stage, p, done) { gridProblem(stage, ctx, p, done); }
-      });
-      ctx.say('3관이에요. 모눈종이에 칠해서 소수끼리 곱해 볼까요?');
+    say: '3관이에요. 모눈을 보면서 소수끼리 곱해 볼까요?',
+    steps: ['소수점을 빼고 곱해요 (8 × 6 = 48)', '소수점 아래 자리 수를 더해요 (1 + 1 = 2자리)', '두 자리가 되게 소수점을 찍어요 (0.48)'],
+    why: ['🖼️ (1보다 작은 소수) × (1보다 작은 소수)', '가로 0.8 m, 세로 0.6 m인 액자의 넓이는 0.8 × 0.6이에요. 1 m × 1 m 모눈에서 0.01 m² 칸이 48개이니까 0.48 m²예요. 8 × 6 = 48을 먼저 계산하고 100분의 1배를 해도 돼요.'],
+    picture: gridPicture,
+    peek: {
+      label: '🔍 모눈으로 살펴보기',
+      render: function (box, ctx) {
+        explore(box, ctx, {
+          first: { a: C.dec(8, 1), b: C.dec(6, 1) },
+          makeNext: function () { return C.makeLab3(); },
+          solve: function (stage, c, p, done) { gridProblem(stage, c, p, done); }
+        });
+      }
     }
-  };
+  });
 
-  global.DecimalLabsA = { tab1: tab1, tab2: tab2, tab3: tab3, twoProblems: twoProblems };
+  global.DecimalLabsA = { tab1: tab1, tab2: tab2, tab3: tab3, explore: explore, practiceTab: practiceTab };
 })(typeof window !== 'undefined' ? window : globalThis);

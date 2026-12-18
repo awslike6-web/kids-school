@@ -1,4 +1,4 @@
-// 2단계 힌트·틀린 유형 다시 만나기를 탐험관 47곳에 (docs/math_help_all_spec.md)
+// 2단계 힌트·틀린 유형 다시 만나기를 탐험관 50곳에 (docs/math_help_all_spec.md, 5-2는 docs/math_5-2_move_spec.md)
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { El } from './tiny-dom.mjs';
@@ -79,9 +79,12 @@ const MASKED = `circle_area est-dia/mul, circle_area est-dia/sub3, cylinder cyl-
   various_graph pie-ticks/pct-as-ticks`.split(/,\s+/);
 
 const units = helpUnits();
-test('켜지는 화면은 47곳이고, 옛 탐험관은 부품이 없어 1단계 그대로', () => {
-  assert.equal(units.length, 47);
-  for (const u of ['average_probability', 'congruence_symmetry', 'cuboid_cube', 'decimal_multiplication']) assert.ok(!read(`${MATH}${u}.html`).includes('src="./js/math_explorer-ladder'));
+// 부품은 실었지만 아직 rounds로 옮기지 않은 화면: 3지선다 2단계 힌트만 켜짐 (자기 차례에 뺀다)
+const NO_ROUNDS = ['average_probability', 'cuboid_cube'];
+test('켜지는 화면은 50곳이고, 옛 탐험관은 부품이 없어 1단계 그대로', () => {
+  assert.equal(units.length, 50);
+  assert.ok(NO_ROUNDS.every(u => units.includes(u)));
+  for (const u of ['congruence_symmetry']) assert.ok(!read(`${MATH}${u}.html`).includes('src="./js/math_explorer-ladder'));
 });
 
 const seenMasked = new Set();
@@ -92,10 +95,12 @@ for (const unit of units) {
     D.ask = (ui, o) => { if (asks) asks.push(o); return ask(ui, o); };
     D.rounds = (box, c, o) => { opts = o; ctx = c; return rounds(box, c, o); };
     let again = 0;
+    let found = 0;
     const draw = p => { asks = []; opts.renderProblem(new El('div'), p, () => {}, false, { add() {}, view: () => new El('span') }); const a = asks; asks = null; return a; };
     pg.config.labs.forEach((_, i) => {
       opts = null; pg.open(i);
       if (!opts) return;
+      found += 1;
       for (let n = 0; n < (FULL ? 8 : 2); n += 1) {
         const list = opts.makeRound();
         for (const p of list) {
@@ -115,7 +120,8 @@ for (const unit of units) {
         }
       }
     });
-    assert.ok(again > 0, unit);
+    if (NO_ROUNDS.includes(unit)) assert.equal(found, 0, `${unit}: rounds로 옮겼으면 NO_ROUNDS에서 뺀다`);
+    else assert.ok(again > 0, unit);
   });
 }
 

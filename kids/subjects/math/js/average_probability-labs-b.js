@@ -67,7 +67,7 @@
           choices: A.LEVEL_WORDS,
           answer: item.level,
           fixed: true,
-          hint: item.why + ' 위 화살표에서 알맞은 자리를 찾아봐요.',
+          hint: '언제나, 가끔, 전혀 중 어느 쪽일까요?',
           explain: item.why + ' 그래서 \'' + A.LEVEL_WORDS[item.level] + '\'예요.',
           onSolved: function () {
             var row = el('div', 'mx-btn-row');
@@ -146,8 +146,8 @@
           choices: ['0', HALF_WORD, '1'],
           answer: ['0', HALF_WORD, '1'].indexOf(c.word),
           fixed: true,
-          hint: c.why,
-          explain: '회전판 ' + c.label + ' → ' + c.word,
+          hint: '빨강이 얼마나 넓은지 봐요',
+          explain: c.why + ' 그래서 ' + c.word + '이에요.',
           onSolved: function () {
             marks.push({ t: c.t, label: c.label });
             drawNumberLine(nl.svg, ui, marks);
@@ -162,7 +162,7 @@
         choices: ['2분의 1과 1 사이', '0과 2분의 1 사이', '꼭 1'],
         answer: 0,
         fixed: true,
-        hint: '반보다 넓지만 전부는 아니에요. \'~일 것 같다\'가 있는 곳을 보세요.',
+        hint: '3칸은 절반보다 넓을까요, 좁을까요?',
         explain: '가능성은 0, 2분의 1, 1 말고도 그 사이 어디든 될 수 있어요. 4칸 중 3칸이면 \'~일 것 같다\' 쪽이에요.',
         onSolved: next
       }));

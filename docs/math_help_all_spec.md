@@ -1,6 +1,7 @@
 # 2단계 힌트·틀린 유형 다시 만나기를 탐험관 47곳에 (한꺼번에 적용) 명세
 
 > 2026-12-18 시작. 상태: **코드 완성. 남은 것은 실제 폰 확인과 §6**. 한 단원 시험: [`interactive_phase2_spec.md`](interactive_phase2_spec.md)(2단계 힌트), [`math_retry_kind_spec.md`](math_retry_kind_spec.md)(다시 만나기).
+> 2026-12-19: 5-2 소수의 곱셈·평균과 가능성·직육면체와 정육면체가 더해져 지금은 **50곳**이다([`math_5-2_move_spec.md`](math_5-2_move_spec.md)). 남은 옛 탐험관은 8곳. 아래 숫자는 처음 적용한 때의 것이다.
 > 위험도: 공용 부품(`math_explorer-shell.js`·`math_explorer-ladder.js`)을 고치므로 **L2**. 노션은 건드리지 않는다.
 
 ## 0. 왜, 그리고 정한 것

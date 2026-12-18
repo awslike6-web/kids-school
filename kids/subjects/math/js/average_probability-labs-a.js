@@ -395,7 +395,7 @@
         question: '식으로도 확인해요. ' + target * days.length + ' − (' + knownVals.join(' + ') + ') = ?',
         choices: [String(need), String(target), String(need + 5)],
         answer: 0,
-        hint: '먼저 ' + knownVals.join(' + ') + ' = ' + ui.josa(String(A.sum(knownVals)), 'eul') + ' 구하고, ' + target * days.length + '에서 빼 봐요.',
+        hint: '괄호 안의 수를 먼저 더해 봐요',
         explain: '목요일에는 ' + need + '쪽을 읽었어요. (평균 × 자료의 수) − (나머지의 합)으로 구할 수 있어요.',
         onSolved: go
       }));

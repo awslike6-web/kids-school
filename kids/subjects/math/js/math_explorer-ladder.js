@@ -391,6 +391,35 @@
     return wrap;
   }
 
+  // 접힌 살펴보기 활동 (docs/math_5-2_move_spec.md §3-1). 처음 열 때 한 번만 그리고, 다시 누르면 접는다.
+  // 같은 화면의 연습 문제에 「틀림」이 새지 않게 missed()를 부르지 않는 ctx를 따로 만든다. 완료·보상·문항기록도 없다
+  function peek(ctx, label, render) {
+    var ui = ctx.ui;
+    var wrap = ui.el('div', 'mx-peek');
+    var box = null;
+    function calm() {
+      try { if (typeof global.fairyEncourage === 'function') global.fairyEncourage(); } catch (e) { /* 소리 오류는 넘어간다 */ }
+    }
+    var btn = ui.button(label, 'mx-btn mx-peek-btn', function () {
+      if (box) {
+        box.hidden = !box.hidden;
+      } else {
+        box = ui.el('div', 'mx-peek-box');
+        wrap.appendChild(box);
+        var own = {};
+        Object.keys(ctx).forEach(function (k) { own[k] = ctx[k]; });
+        own.ui = global.MathExplorer.makeUi(ctx.say, ctx.praise, calm, { fractions: ui.fractions, hintSteps: ui.hintSteps });
+        own.encourage = calm;
+        own.complete = noop;
+        render(box, own);
+      }
+      btn.setAttribute('aria-expanded', box.hidden ? 'false' : 'true');
+    });
+    btn.setAttribute('aria-expanded', 'false');
+    wrap.appendChild(btn);
+    return wrap;
+  }
+
   // 식 한 줄 표시
   function expr(ui, text) {
     var node = ui.el('div', 'mx-expr');
@@ -399,5 +428,5 @@
   }
 
   global.MathLadder = { attach: attachLadder };
-  global.MathDrill = { track: track, ask: ask, hintStage: hintStage, help: help, leave: leave, missed: missed, tells: tells, sameKind: sameKind, pickAgain: pickAgain, counter: counter, rounds: rounds, algo: algo, why: why, expr: expr, rewardIcon: rewardIcon };
+  global.MathDrill = { track: track, ask: ask, hintStage: hintStage, help: help, leave: leave, missed: missed, tells: tells, sameKind: sameKind, pickAgain: pickAgain, counter: counter, rounds: rounds, algo: algo, why: why, peek: peek, expr: expr, rewardIcon: rewardIcon };
 })(typeof window !== 'undefined' ? window : globalThis);
