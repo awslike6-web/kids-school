@@ -593,11 +593,10 @@
   }
 
   // 8. 아이 원터치 직결 출격 파이프라인 (출격 시 roar 포효 포즈 연출 후 진입)
-  function launchQuestDirect(subj = 'math') {
+  function launchQuestDirect(subj = 'math', override = null) {
     pokeSound('launch');
     triggerHaptic([50, 80, 50]);
 
-    // 출격 중 시각 피드백 (버튼 눌림 유지 & 파트너 몬스터 포효 포즈 전환)
     const btn = document.getElementById('mainQuestBtn');
     if (btn) btn.classList.add('scale-95', 'opacity-90');
 
@@ -609,18 +608,17 @@
     const childKey = isMinseo ? 'minseo' : 'minsu';
     const settings = window.currentParentSettings || {};
     const rawUnit = (settings[childKey] && settings[childKey][subj]) ? settings[childKey][subj] : '';
-    // 다중 단원 묶음(배열)은 '|'로 이어 URL에 싣는다 (단원명에 쉼표가 있어 쉼표 구분 불가)
-    const chosenUnit = Array.isArray(rawUnit) ? rawUnit.join('|') : rawUnit;
+    const targetUrl = window.QuestMathPicker?.buildLaunchUrl
+      ? window.QuestMathPicker.buildLaunchUrl(subj, currentChild, rawUnit, override)
+      : `quest_runner.html?subject=${encodeURIComponent(subj)}&user=${encodeURIComponent(currentChild)}${rawUnit ? `&unit=${encodeURIComponent(Array.isArray(rawUnit) ? rawUnit.join('|') : rawUnit)}` : ''}`;
 
-    setTimeout(() => {
-      const targetUrl = `quest_runner.html?subject=${encodeURIComponent(subj)}&user=${encodeURIComponent(currentChild)}${chosenUnit ? `&unit=${encodeURIComponent(chosenUnit)}` : ''}`;
-      window.location.href = targetUrl;
-    }, 380);
+    setTimeout(() => { window.location.href = targetUrl; }, 380);
   }
 
-  // 9. 과목 선택 (서랍에서 터치 시 직결 출격)
+  // 9. 과목 선택 (서랍에서 터치 시 직결 출격 — 민수 수학은 2단계 아이 선택 바텀시트)
   function selectSubject(subj = 'math') {
     closeDrawer();
+    if (window.QuestMathPicker?.interceptSubject?.(isMinseo, subj, window.currentParentSettings, c => launchQuestDirect('math', c))) return;
     launchQuestDirect(subj);
   }
 

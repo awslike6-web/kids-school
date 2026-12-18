@@ -348,8 +348,58 @@ test('러너·화면 연결: 스크립트 로드와 bootQuest 분기', () => {
     assert.match(src, /kids\/subjects\/math\/js\/math_explorer-quiz\.js\?v=/, html);
     assert.match(src, /kids\/subjects\/quest\/quest-math-units\.js\?v=/, html);
   }
+  assert.match(read('monster_lab.html'), /kids\/subjects\/quest\/quest-math-picker\.js\?v=/);
   const runner = read('kids/subjects/quest/quest-runner.js');
-  assert.match(runner, /currentQuest = await global\.QuestMathUnits\.swapRunnerQuest\(\{ isMinseo, subj: currentSubj, unit: currentUnit, quest: currentQuest \}\)/);
+  assert.match(runner, /currentQuest = await global\.QuestMathUnits\.swapRunnerQuest\(\{[^}]*isMinseo,\s*subj: currentSubj,\s*unit: currentUnit,\s*mathMode:/);
+});
+
+test('13. 2단계 두루 복습(buildReviewQuest): maxGrade 이하 단원 분산·4번 오답 큐·5번 다음 학기 맛보기', () => {
+  const wrong = { id: 'mu_rev1', q: '두루복습 오답', options: ['1', '2', '3'], answer: 0, hint: 'h', source: 'notion_math_unit', subject: 'math', targetChild: 'minsu', unitKey: KB };
+  const overMax = { ...wrong, id: 'mu_over', q: '범위 밖 6-2 오답', unitKey: KF };
+  for (let seed = 1; seed <= 20; seed++) {
+    const q = QMU.buildReviewQuest({ items: ITEMS, maxGrade: '5-1', queue: [overMax, wrong], rng: seeded(seed), brand: '수학 분쇄 던전' });
+    assert.ok(q, `seed ${seed}`);
+    assert.equal(q.mode, 'review');
+    assert.equal(q.maxGrade, '5-1');
+    assert.equal(q.title, '수학 분쇄 던전 · 수학 두루 복습 (~5-1)');
+    assert.equal(q.questions.length, 5);
+    assert.equal(new Set(q.questions.map(x => x.id)).size, 5);
+    // 1~3번은 서로 다른 단원, 모두 5-1 이하
+    assert.equal(new Set(q.questions.slice(0, 3).map(x => x.unitKey)).size, 3);
+    assert.ok(q.questions.slice(0, 3).every(x => QMU.parseKey(x.unitKey).grade <= '5-1'));
+    // 4번은 범위 내 오답 큐(KB) — 6-2(overMax)는 무시됨
+    assert.equal(q.questions[3].q, '두루복습 오답');
+    // 5번은 5-1보다 위(6-2) 맛보기
+    assert.equal(q.questions[4].isPreview, true);
+    assert.equal(q.questions[4].unitKey, KF);
+  }
+  // maxGrade가 비어 있으면 전체 단원, 모든 문항보다 낮으면(안 배운 단원 방지) null 반환
+  const all = QMU.buildReviewQuest({ items: ITEMS, maxGrade: '', queue: [], rng: seeded(2), brand: '수학' });
+  assert.equal(all.title, '수학 · 수학 두루 복습');
+  assert.equal(all.questions.length, 5);
+  assert.equal(QMU.buildReviewQuest({ items: ITEMS, maxGrade: '1-1', queue: [], rng: seeded(2) }), null);
+  assert.equal(QMU.buildReviewQuest({ items: [] }), null);
+});
+
+test('14. swapRunnerQuest: mathMode=review면 두루 복습 판, 민서·타과목은 그대로', async () => {
+  const base = { title: '수학 분쇄 던전 · 두 자릿수 나눗셈', icon: '🧮', questions: [{ q: '정적' }] };
+  const storage = memStorage({ [QMU.CACHE_KEY]: JSON.stringify({ date: '2026-12-10', items: ITEMS }) });
+  const g = globalThis;
+  const saved = { ls: g.localStorage, q: g.getAdaptiveQueue, v: g.isValidQuestionForChild, s: g.withShuffledOptions };
+  let shuffled = 0;
+  g.localStorage = storage;
+  g.getAdaptiveQueue = () => [];
+  g.isValidQuestionForChild = () => true;
+  g.withShuffledOptions = q => { shuffled++; return q; };
+  try {
+    assert.equal(await QMU.swapRunnerQuest({ isMinseo: true, subj: 'math', unit: 'division', mathMode: 'review', quest: base }), base);
+    const rev = await QMU.swapRunnerQuest({ isMinseo: false, subj: 'math', unit: 'division', mathMode: 'review', maxGrade: '5-1', quest: base });
+    assert.equal(rev.title, '수학 분쇄 던전 · 수학 두루 복습 (~5-1)');
+    assert.equal(rev.questions.length, 5);
+    assert.equal(shuffled, 5);
+  } finally {
+    g.localStorage = saved.ls; g.getAdaptiveQueue = saved.q; g.isValidQuestionForChild = saved.v; g.withShuffledOptions = saved.s;
+  }
 });
 
 test('swapRunnerQuest: 민수 수학 열쇠면 노션 판(보기 섞음), 그 밖엔 받은 판 그대로', async () => {
