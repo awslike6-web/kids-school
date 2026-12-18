@@ -9,9 +9,6 @@
     let windAnimId = null;
     let smokeParticles = [];
 
-    let gems = parseInt(localStorage.getItem('min_science_gems') || '0', 10);
-    document.getElementById('gemCount').textContent = gems;
-
     // Web Audio
     let audioCtx = null;
     function getAudioContext() {
@@ -259,45 +256,20 @@
     }
 
     // 퀴즈
-    let quizSolved = false;
-    function selectAnswer(ans) {
-        const slot = document.getElementById('blank1');
-        const msg = document.getElementById('quizMsg');
-
-        if (ans === '고기압에서') {
-            slot.textContent = '고기압에서 ❄️';
-            slot.style.background = '#0284c7';
-            slot.style.color = 'white';
-
-            msg.style.display = 'block';
-            msg.style.background = '#065f46';
-            msg.style.color = '#a7f3d0';
-            msg.innerHTML = "🎉 <b>딩동댕! 정답입니다!</b> 공기는 항상 차갑고 빽빽한 <b>고기압(차가운 곳)에서 저기압(따뜻한 곳)</b>으로 불어갑니다! (+1💎 획득)";
-
-            if (!quizSolved) {
-                quizSolved = true;
-                gems++;
-                localStorage.setItem('min_science_gems', gems);
-                document.getElementById('gemCount').textContent = gems;
+    // 정답 처리·보석·기록은 ScienceLabFinish 한 벌 (docs/interactive_phase1_spec.md §2)
+    let blankQuiz = null;
+    function quizOnce() {
+        if (!blankQuiz) blankQuiz = window.ScienceLabFinish.blankQuiz({
+            labId: 'u2_wind', gems: 1, answer: '고기압에서', slot: '고기압에서 ❄️',
+            explain: '공기는 항상 차갑고 빽빽한 <b>고기압(차가운 곳)에서 저기압(따뜻한 곳)</b>으로 불어갑니다!',
+            hint: '공기는 빽빽하게 누르는 힘이 큰 <b>차가운 고기압에서</b> 가벼운 저기압 쪽으로 밀려난답니다! 다시 골라보세요.',
+            chime: function () {
                 playTone(523, 'sine', 0.15);
                 setTimeout(() => playTone(659, 'sine', 0.15), 120);
                 setTimeout(() => playTone(784, 'sine', 0.3), 240);
             }
-        } else {
-            slot.textContent = '다시 생각하기 💡';
-            slot.style.background = '#854d0e';
-            slot.style.color = '#fef08a';
-
-            msg.style.display = 'block';
-            msg.style.background = '#78350f';
-            msg.style.color = '#fde68a';
-            msg.innerHTML = "💡 <b>힌트</b>: 공기는 빽빽하게 누르는 힘이 큰 <b>차가운 고기압에서</b> 가벼운 저기압 쪽으로 밀려난답니다! 다시 골라보세요.";
-        }
+        });
+        return blankQuiz;
     }
-
-    function clearBlank() {
-        document.getElementById('blank1').textContent = '[ ❓ 선택 ]';
-        document.getElementById('blank1').style.background = '#1e3a66';
-        document.getElementById('blank1').style.color = '#38bdf8';
-        document.getElementById('quizMsg').style.display = 'none';
-    }
+    function selectAnswer(ans) { quizOnce().select(ans); }
+    function clearBlank() { quizOnce().clear(); }

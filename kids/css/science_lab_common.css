@@ -97,19 +97,6 @@ body {
     gap: 8px;
 }
 
-.gem-badge {
-    background: linear-gradient(135deg, #f59e0b 0%, #ea580c 100%);
-    color: white;
-    font-family: 'Jua', sans-serif;
-    padding: 6px 14px;
-    border-radius: 20px;
-    font-size: 0.95rem;
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    box-shadow: 0 2px 8px var(--accent-glow);
-}
-
 /* ==========================================================================
    2. 메인 컨테이너 & 헤더 배너
    ========================================================================== */
@@ -538,15 +525,14 @@ body {
     color: var(--success-text) !important;
 }
 
-.quiz-choice-btn.wrong {
-    background: #78350f !important;
-    border-color: #f59e0b !important;
-    color: #fef08a !important;
-}
-
+/* 다시 고르기(is-off): 틀린 보기는 색으로 알리지 않고 흐리게만 (에러리스) */
 .quiz-choice-btn:disabled {
     cursor: default;
     opacity: 0.85;
+}
+
+.quiz-choice-btn.is-off {
+    opacity: 0.4;
 }
 
 .quiz-feedback-box {

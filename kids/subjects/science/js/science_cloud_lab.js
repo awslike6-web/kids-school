@@ -5,8 +5,6 @@
     let isCloudFormed = false;
     let hasSmoke = true; // 응결핵 유무 (기본값 true)
     let isSqueezing = false;
-    let gems = parseInt(localStorage.getItem('min_science_gems') || '0', 10);
-    document.getElementById('gemCount').textContent = gems;
 
     // Web Audio 효과음 합성 엔진
     let audioCtx = null;
@@ -301,43 +299,16 @@
     }
 
     // 퀴즈 처리 (실패 없는 민수 인지 프로필)
-    let quizSolved = false;
-    function selectAnswer(ans) {
-        const slot = document.getElementById('blank1');
-        const msg = document.getElementById('quizMsg');
-
-        if (ans === '낮아져서') {
-            slot.textContent = '낮아져서 ❄️';
-            slot.style.background = '#0284c7';
-            slot.style.color = 'white';
-
-            msg.style.display = 'block';
-            msg.style.background = '#065f46';
-            msg.style.color = '#a7f3d0';
-            msg.innerHTML = "🎉 <b>딩동댕! 정답입니다!</b> 단열 팽창으로 온도가 <b>낮아져서(차가워져서)</b> 수증기가 향 연기(응결핵)에 달라붙어 구름이 생겨요! (+1💎 획득)";
-
-            if (!quizSolved) {
-                quizSolved = true;
-                gems++;
-                localStorage.setItem('min_science_gems', gems);
-                document.getElementById('gemCount').textContent = gems;
-                playSuccessSound();
-            }
-        } else {
-            slot.textContent = '다시 생각하기 💡';
-            slot.style.background = '#854d0e';
-            slot.style.color = '#fef08a';
-
-            msg.style.display = 'block';
-            msg.style.background = '#78350f';
-            msg.style.color = '#fde68a';
-            msg.innerHTML = "💡 <b>힌트</b>: 뚜껑을 열거나 손을 떼면 공기가 팽창하면서 온도가 <b>시원하게 낮아진답니다!</b> 다시 골라보세요.";
-        }
+    // 정답 처리·보석·기록은 ScienceLabFinish 한 벌 (docs/interactive_phase1_spec.md §2)
+    let blankQuiz = null;
+    function quizOnce() {
+        if (!blankQuiz) blankQuiz = window.ScienceLabFinish.blankQuiz({
+            labId: 'u2_cloud', gems: 1, answer: '낮아져서', slot: '낮아져서 ❄️',
+            explain: '단열 팽창으로 온도가 <b>낮아져서(차가워져서)</b> 수증기가 향 연기(응결핵)에 달라붙어 구름이 생겨요!',
+            hint: '뚜껑을 열거나 손을 떼면 공기가 팽창하면서 온도가 <b>시원하게 낮아진답니다!</b> 다시 골라보세요.',
+            chime: playSuccessSound
+        });
+        return blankQuiz;
     }
-
-    function clearBlank() {
-        document.getElementById('blank1').textContent = '[ ❓ 선택 ]';
-        document.getElementById('blank1').style.background = '#1e3a66';
-        document.getElementById('blank1').style.color = '#38bdf8';
-        document.getElementById('quizMsg').style.display = 'none';
-    }
+    function selectAnswer(ans) { quizOnce().select(ans); }
+    function clearBlank() { quizOnce().clear(); }

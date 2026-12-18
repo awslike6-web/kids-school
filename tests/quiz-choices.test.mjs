@@ -602,17 +602,16 @@ test('B4 science_safety.js: 안전 문제를 섞어 그리고 다시 도전 시 
   assert.match(overlayBody.innerHTML, /실험실 안전 라이선스 합격을 축하합니다/);
 });
 
-test('B5 science_season_airmass_lab.js: 보기를 섞어 data-choice-index로 채점하고 오답 시 섞인 위치의 정답 버튼과 번호를 표시한다', () => {
+test('B5 science_season_airmass_lab.js: 보기를 섞어 data-choice-index로 채점하고 오답이면 정답을 알리지 않고 그 보기만 끈 뒤 다시 고르게 한다', () => {
   const qOptions = makeMiniEl('div');
   const qFeedback = makeMiniEl('div');
   const qNum = makeMiniEl('span');
   const qText = makeMiniEl('div');
   const quizProgress = makeMiniEl('span');
   const btnNextQuiz = makeMiniEl('button');
-  const gemCount = makeMiniEl('span');
   const tabs = [makeMiniEl('button'), makeMiniEl('button'), makeMiniEl('button'), makeMiniEl('button')];
   const byId = {
-    qOptions, qFeedback, qNum, qText, quizProgress, btnNextQuiz, gemCount,
+    qOptions, qFeedback, qNum, qText, quizProgress, btnNextQuiz,
     modeMap: makeMiniEl('div'), modeSeason: makeMiniEl('div'), modeMatrix: makeMiniEl('div'), modeQuiz: makeMiniEl('div'),
     fairyMsg: makeMiniEl('div'),
   };
@@ -663,9 +662,18 @@ test('B5 science_season_airmass_lab.js: 보기를 섞어 data-choice-index로 �
   const wrongPos = origIndices.findIndex(idx => idx !== 0);
   renderedBtns[wrongPos].onclick();
 
-  assert.equal(renderedBtns[wrongPos].classList.contains('wrong'), true);
+  // 에러리스: 고른 보기만 끄고 정답은 알리지 않는다
+  assert.equal(renderedBtns[wrongPos].disabled, true);
+  assert.equal(renderedBtns[wrongPos].classList.contains('is-off'), true);
+  assert.equal(renderedBtns[expectedCorrectPos].classList.contains('correct'), false);
+  assert.match(qFeedback.innerHTML, /다시 한번/);
+  assert.doesNotMatch(qFeedback.innerHTML, /번<\/b>|정답은/);
+  assert.notEqual(btnNextQuiz.style.display, 'inline-flex');
+
+  renderedBtns[expectedCorrectPos].onclick();
   assert.equal(renderedBtns[expectedCorrectPos].classList.contains('correct'), true);
-  assert.match(qFeedback.innerHTML, new RegExp(`정답은 <b>${expectedCorrectPos + 1}번</b>`));
+  assert.match(qFeedback.innerHTML, /정답이에요/);
+  assert.equal(btnNextQuiz.style.display, 'inline-flex');
   assert.equal(sandbox.wrongNotes, undefined);
 });
 

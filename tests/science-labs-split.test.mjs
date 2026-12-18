@@ -48,20 +48,10 @@ for (const [name, globalFunctions] of pages) {
     test(`${name}: 다른 스크립트 없이 승인된 초기 접근·이벤트·전역 함수 보존`, () => {
         const isCloud = name === 'science_cloud_lab';
         const isSeason = name === 'science_season_airmass_lab';
-        for (const savedGems of [null, '17']) {
-            const storageReads = [];
+        {
             const domReads = [];
-            const gemWrites = [];
             const canvasReads = [];
             const events = [];
-            const gem = new Proxy({}, {
-                get(target, key) { throw new Error(`허용하지 않은 gemCount 읽기: ${String(key)}`); },
-                set(target, key, value) {
-                    assert.equal(key, 'textContent');
-                    gemWrites.push(value);
-                    return true;
-                }
-            });
             const context = deny('캔버스 컨텍스트');
             const canvas = new Proxy({}, {
                 get(target, key) {
@@ -76,9 +66,9 @@ for (const [name, globalFunctions] of pages) {
             });
             const documentMock = {
                 getElementById(id) {
-                    assert.ok(id === 'gemCount' || (isCloud && id === 'cloudCanvas'), `허용하지 않은 DOM 조회: ${id}`);
+                    assert.ok(isCloud && id === 'cloudCanvas', `허용하지 않은 DOM 조회: ${id}`);
                     domReads.push(id);
-                    return id === 'gemCount' ? gem : canvas;
+                    return canvas;
                 }
             };
             if (isSeason) {
@@ -88,13 +78,6 @@ for (const [name, globalFunctions] of pages) {
                     events.push(callback);
                 };
             }
-            const storageMock = {
-                getItem(key) {
-                    assert.equal(key, 'min_science_gems');
-                    storageReads.push(key);
-                    return savedGems;
-                }
-            };
             const restrict = (target, label) => new Proxy(target, {
                 get(object, key) {
                     if (Object.hasOwn(object, key)) return object[key];
@@ -105,13 +88,11 @@ for (const [name, globalFunctions] of pages) {
             const sandbox = {
                 window: deny('window'),
                 document: restrict(documentMock, 'document'),
-                localStorage: restrict(storageMock, 'localStorage')
+                localStorage: deny('localStorage')
             };
             vm.createContext(sandbox);
             vm.runInContext(fs.readFileSync(jsPath, 'utf8'), sandbox, { filename: jsPath, timeout: 1000 });
-            assert.deepEqual(storageReads, ['min_science_gems']);
-            assert.deepEqual(domReads, isCloud ? ['gemCount', 'cloudCanvas'] : ['gemCount']);
-            assert.deepEqual(gemWrites, [savedGems === null ? 0 : 17]);
+            assert.deepEqual(domReads, isCloud ? ['cloudCanvas'] : []);
             assert.deepEqual(canvasReads, isCloud ? ['2d'] : []);
             assert.equal(events.length, isSeason ? 1 : 0);
             for (const fn of globalFunctions) assert.equal(typeof sandbox[fn], 'function', `전역 함수 누락: ${fn}`);

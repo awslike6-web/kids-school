@@ -47,12 +47,6 @@
         font-family: 'Jua', sans-serif; font-size: 1.25rem; color: #38bdf8;
         display: flex; align-items: center; gap: 8px;
     }
-    .gem-badge {
-        background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
-        color: white; font-family: 'Jua', sans-serif; padding: 6px 14px;
-        border-radius: 20px; font-size: 0.95rem; display: flex; align-items: center; gap: 6px;
-        box-shadow: 0 2px 8px rgba(245, 158, 11, 0.3);
-    }
 
     .main-wrap {
         max-width: 980px; width: 100%; margin: 0 auto; padding: 18px 16px;
@@ -294,7 +288,6 @@
         <a href="science_season_airmass_lab.html" class="btn-back" style="background:#7c3aed; border-color:#c4b5fd; color:white;">🌏 [5] 계절·기단</a>
     </div>
     <div class="page-title">🌡️ [실험 1] 건습구 습도계 가상실험실</div>
-    <div class="gem-badge" id="gemDisplay">💎 <span id="gemCount">0</span>개</div>
 </div>
 
 <div class="main-wrap">
@@ -476,6 +469,13 @@
 
 </div>
 
+<script src="../../config.js?v=f45ef93d"></script>
+<script src="./js/science_lab_finish.js?v=6b8a4ad2"></script>
+<script src="../../core/notion-helper.js?v=a8cd554c"></script>
+<script src="../../core/fairy-config.js?v=556cfe19"></script>
+<script src="../../core/fairy-tts.js?v=653e7029"></script>
+<script src="../../core/fairy-settings-catalog.js?v=080e1dc2"></script>
+<script src="../../core/fairy-engine.js?v=f5ff3e27"></script>
 <script>
     // 교과서 표준 습도표 데이터 (건구 16 ~ 30°C, 차이 0 ~ 6°C)
     const HUMIDITY_TABLE_DATA = {
@@ -491,8 +491,6 @@
 
     let dryTemp = 24;
     let wetTemp = 18;
-    let gems = parseInt(localStorage.getItem('min_science_gems') || '0', 10);
-    document.getElementById('gemCount').textContent = gems;
 
     // Web Audio 사운드
     let audioCtx = null;
@@ -646,46 +644,19 @@
     }
 
     // 퀴즈 처리 (실패 없는 민수 인지 프로필)
-    let quizSolved = false;
-    function selectAnswer(ans) {
-        const slot = document.getElementById('blank1');
-        const msg = document.getElementById('quizMsg');
-
-        if (ans === '빼앗아가기') {
-            slot.textContent = '빼앗아가기 ❄️';
-            slot.style.background = '#0284c7';
-            slot.style.color = 'white';
-
-            msg.style.display = 'block';
-            msg.style.background = '#065f46';
-            msg.style.color = '#a7f3d0';
-            msg.innerHTML = "🎉 <b>딩동댕! 정답입니다!</b> 젖은 거즈의 물이 증발하면서 열을 <b>빼앗아가기(시원해지기)</b> 때문에 습구 온도가 더 낮아집니다! (+1💎 획득)";
-
-            if (!quizSolved) {
-                quizSolved = true;
-                gems++;
-                localStorage.setItem('min_science_gems', gems);
-                document.getElementById('gemCount').textContent = gems;
-                playSuccess();
-            }
-        } else {
-            slot.textContent = '다시 생각하기 💡';
-            slot.style.background = '#854d0e';
-            slot.style.color = '#fef08a';
-
-            msg.style.display = 'block';
-            msg.style.background = '#78350f';
-            msg.style.color = '#fde68a';
-            msg.innerHTML = "💡 <b>힌트</b>: 여름에 수영장에서 물 밖으로 나오면 바람이 불 때 <b>시원한(열을 빼앗기는)</b> 느낌을 떠올려 보세요! 다시 골라보세요.";
-        }
+    // 정답 처리·보석·기록은 ScienceLabFinish 한 벌 (docs/interactive_phase1_spec.md §2)
+    let blankQuiz = null;
+    function quizOnce() {
+        if (!blankQuiz) blankQuiz = window.ScienceLabFinish.blankQuiz({
+            labId: 'u2_hygrometer', gems: 1, answer: '빼앗아가기', slot: '빼앗아가기 ❄️',
+            explain: '젖은 거즈의 물이 증발하면서 열을 <b>빼앗아가기(시원해지기)</b> 때문에 습구 온도가 더 낮아집니다!',
+            hint: '여름에 수영장에서 물 밖으로 나오면 바람이 불 때 <b>시원한(열을 빼앗기는)</b> 느낌을 떠올려 보세요! 다시 골라보세요.',
+            chime: playSuccess
+        });
+        return blankQuiz;
     }
-
-    function clearBlank() {
-        document.getElementById('blank1').textContent = '[ ❓ 선택 ]';
-        document.getElementById('blank1').style.background = '#1e3a66';
-        document.getElementById('blank1').style.color = '#38bdf8';
-        document.getElementById('quizMsg').style.display = 'none';
-    }
+    function selectAnswer(ans) { quizOnce().select(ans); }
+    function clearBlank() { quizOnce().clear(); }
 
     // 초기화
     document.addEventListener('DOMContentLoaded', () => {
@@ -694,7 +665,6 @@
     });
 </script>
 
-<script src="../../core/study-activity.js?v=8832ec91"></script>
 <script src="../../core/video-unit.js?v=7be2644d"></script>
 </body>
 </html>
