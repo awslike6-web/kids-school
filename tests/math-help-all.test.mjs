@@ -1,4 +1,4 @@
-// 2단계 힌트·틀린 유형 다시 만나기를 탐험관 50곳에 (docs/math_help_all_spec.md, 5-2는 docs/math_5-2_move_spec.md)
+// 2단계 힌트·틀린 유형 다시 만나기를 탐험관에 (docs/math_help_all_spec.md, 5-2는 docs/math_5-2_move_spec.md)
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { El } from './tiny-dom.mjs';
@@ -79,8 +79,8 @@ const MASKED = `circle_area est-dia/mul, circle_area est-dia/sub3, cylinder cyl-
   various_graph pie-ticks/pct-as-ticks`.split(/,\s+/);
 
 const units = helpUnits();
-test('켜지는 화면은 51곳이다 (옛 탐험관은 모두 옮김)', () => {
-  assert.equal(units.length, 51);
+test('켜지는 화면은 52곳이다 (남은 옛 탐험관 여섯은 docs/math_3-4_move_spec.md)', () => {
+  assert.equal(units.length, 52);
 });
 
 const NEAR = ['average_probability', 'cuboid_cube', 'congruence_symmetry']; // 답이 굳은 유형은 옆 유형도 다시 낸다 (math-average·math-cuboid·math-congruence-symmetry.test.mjs)
