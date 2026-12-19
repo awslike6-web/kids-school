@@ -7,7 +7,9 @@
   var C = global.LenTimeCore;
   var P = global.LenTimePractice;
   var D = global.LenTimeDraw;
-  var practiceTab = global.MathPracticeTab.create(P).practiceTab;
+  var T = global.MathPracticeTab.create(P);
+  var practiceTab = T.practiceTab;
+  var askPlain = T.askPlain;
   var explore = global.MathPracticeTab.explore;
 
   function showData(ui, p) {
@@ -17,19 +19,6 @@
 
   function helpPicture(ui, pic) {
     return pic.type === 'zoom' ? D.zoom(ui, pic.bar) : D.pack(ui, pic);
-  }
-
-  // 살펴보기의 3지선다: 연습과 같은 문제 부품, 기록은 남지 않는다
-  function askPlain(stage, ctx, p, done) {
-    var hints = P.hintsOf(p);
-    stage.appendChild(ctx.ui.choiceQuestion({
-      question: p.question,
-      choices: [p.answerText, p.wrongs[0].token, p.wrongs[1].token],
-      answer: 0,
-      hint: function (i) { return i > 0 ? hints[p.wrongs[i - 1].mistake] : ''; },
-      explain: p.explain,
-      onSolved: done
-    }));
   }
 
   // ── 1관 자로 재기 ──

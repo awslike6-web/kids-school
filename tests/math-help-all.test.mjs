@@ -79,8 +79,8 @@ const MASKED = `circle_area est-dia/mul, circle_area est-dia/sub3, cylinder cyl-
   various_graph pie-ticks/pct-as-ticks`.split(/,\s+/);
 
 const units = helpUnits();
-test('켜지는 화면은 52곳이다 (남은 옛 탐험관 여섯은 docs/math_3-4_move_spec.md)', () => {
-  assert.equal(units.length, 52);
+test('켜지는 화면은 53곳이다 (남은 옛 탐험관 다섯은 docs/math_3-4_move_spec.md)', () => {
+  assert.equal(units.length, 53);
 });
 
 const NEAR = ['average_probability', 'cuboid_cube', 'congruence_symmetry']; // 답이 굳은 유형은 옆 유형도 다시 낸다 (math-average·math-cuboid·math-congruence-symmetry.test.mjs)

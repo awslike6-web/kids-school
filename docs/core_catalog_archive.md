@@ -533,8 +533,10 @@ Stitch AI 신규 시안 3종(민서 구름섬 클레이 파스텔 · 민수 SECT
 ### ➗ 3-1 나눗셈 탐험관 (2026-11-28, 옛 화면을 공용 틀로)
 
 옛 `division_concept.html`(461줄, 인라인 225줄·박힌 번개 퀴즈)을 공용 틀로 옮김(묶음 F3). 계단: ⬇ 곱셈구구 연습(`gugudan.html`) · ⬆ 4-1 곱셈과 나눗셈.
-- `kids/subjects/math/js/division_concept-core.js` (`window.DivConceptCore`, 순수 모듈): `threeChoices(정답, 후보)`(정답 먼저·중복·1 미만 빼고 3개)·`makeShare`(접시 2~6 × 몫 2~6, 오답 몫±1·접시 수)·`makeFact`(단 × □ = 수, 오답 몫±1·나누는 수)·`remText`·`makeRemainder`(나머지 0 포함, 오답 1은 몫을 덜 세어 나머지 ≥ 나누는 수인 약속 위반, 오답 2는 계산이 틀림, `check` 검산식).
-- `kids/subjects/math/js/division_concept-labs.js` (`window.DivConceptLabs`): 1관 똑같이 나누기(「한 접시에 하나씩 나눠 주기」를 눌러 다 나눈 뒤 몫 고르기)·2관 곱셈구구 짝꿍·3관 몫과 나머지(3-2 맛보기, 맞히면 친구별 사탕·남은 사탕 그림) + 퀴즈 배틀(`3-1`·`3. 나눗셈`). `kids/css/math_division_concept.css`(`mx-theme-divide3`).
+2026-12-19에 「연습 먼저」 모양으로 다시 씀(`docs/math_3-4_move_spec.md` §6). 위 계단은 3-2 나눗셈(`div_by_one.html`)으로 바뀌고 `division_concept-core.js`는 지웠다.
+- `kids/subjects/math/js/division_concept-practice.js` (`window.DivConceptPractice`, 화면 코드 없음): `makeProblem(유형, rng, 쓸 수)`·`makeRound(관, rng)`·`hintsOf(문제)`·`numbers`·`KINDS`(14유형)·`PREFIX`(`div3`).
+- `kids/subjects/math/js/division_concept-draw.js` (`window.DivConceptDraw`): `rows`(묶음 줄, 남는 것은 점선)·`table`(몇 단의 수 아홉 칸)·`plates`(접시·친구)·`dots`(점 배열).
+- `kids/subjects/math/js/division_concept-labs.js` (`window.DivConceptLabs`): 1관 똑같이 나누기·2관 곱셈구구 짝꿍·3관 몫과 나머지(3-2 맛보기) + 퀴즈 배틀(`3-1`·`3. 나눗셈`). `kids/css/math_division_concept.css`(`mx-theme-divide3`).
 - 퀴즈 자료 `scripts/data/curriculum/math_3-1_3.json`(12제). 시험 `tests/math-division-concept3.test.mjs`.
 
 ### 📐 3-1 평면도형 탐험관 (2026-11-28, 옛 화면을 공용 틀로)
