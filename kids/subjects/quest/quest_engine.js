@@ -312,7 +312,8 @@
       const nextMap = (NEXT_UNIT_MAP.minseo && NEXT_UNIT_MAP.minseo[subj]) ? NEXT_UNIT_MAP.minseo[subj] : {};
       const nextUnitKey = nextMap[currentUnitKey] || (nextMap.current === currentUnitKey ? nextMap.next : null);
 
-      const mainPool = mData[currentUnitKey] || [];
+      const tagMinseoMath = (item, uk) => (subj === 'math' && item && uk ? { ...item, unitKey: item.unitKey || uk } : item);
+      const mainPool = (mData[currentUnitKey] || []).map(item => tagMinseoMath(item, currentUnitKey));
       const nextPool = nextUnitKey ? (mData[nextUnitKey] || []) : [];
 
       // 💡 노션 용어사전 캐시 기반 어휘 문제 동적 합성 및 융합
@@ -322,7 +323,7 @@
       // 🎲 수학 과목: 답 외우기 원천 차단 무한 랜덤 암산 1문제 우선 융합
       if (subj === 'math') {
         const mm = generateDynamicMentalMath('minseo', currentUnitKey);
-        if (mm) combinedMain.unshift(mm);
+        if (mm) combinedMain.unshift(tagMinseoMath(mm, currentUnitKey));
       }
 
       // 🏛️ 사회/과학 과목: 노션 교재·사료/실험 탐구 퀴즈 1문제 우선 융합
@@ -334,6 +335,9 @@
       if (vocaQuestions.length > 0) {
         // 어휘 문제를 1개 융합하여 교과 개념 드릴의 다양성 부여
         combinedMain.push(...vocaQuestions.slice(0, 1));
+      }
+      if (subj === 'math') {
+        combinedMain = combinedMain.map(item => tagMinseoMath(item, currentUnitKey));
       }
 
       // 1~3번: 현재 진도 문제 3개 (우선 융합 문제 보장 + 셔플)
@@ -353,6 +357,29 @@
             i--;
             saveAdaptiveQueue('minseo', subj, queue);
           }
+        }
+      }
+
+      // 오답 큐가 비어있을 때, 수학은 다른 단원(맛보기 다음 단원 제외) 중 약한 단원(weak)에서 복습 1문항 우선 출제
+      if (!reviewQuestion && subj === 'math' && typeof window !== 'undefined' && window.QuestUnitMastery &&
+          typeof window.QuestUnitMastery.readSubject === 'function' && typeof window.QuestUnitMastery.buildStatusMap === 'function') {
+        try {
+          const otherKeys = Object.keys(mData).filter(k => k !== currentUnitKey && k !== nextUnitKey && Array.isArray(mData[k]) && mData[k].length > 0);
+          if (otherKeys.length > 0) {
+            const mMap = window.QuestUnitMastery.readSubject('minseo', 'math') || {};
+            const statusMap = window.QuestUnitMastery.buildStatusMap(otherKeys, mMap, { queue });
+            const weakUnits = otherKeys.filter(k => statusMap[k] === 'weak');
+            if (weakUnits.length > 0) {
+              const scoreFn = typeof window.QuestUnitMastery.weakScore === 'function' ? window.QuestUnitMastery.weakScore : () => 1;
+              weakUnits.sort((a, b) => scoreFn(mMap[b], {}) - scoreFn(mMap[a], {}));
+              const weakUnit = weakUnits[0];
+              const weakPool = mData[weakUnit];
+              const sample = weakPool[Math.floor(Math.random() * weakPool.length)];
+              reviewQuestion = tagMinseoMath(sample, weakUnit);
+            }
+          }
+        } catch (e) {
+          console.warn('[QuestUnitMastery] 민서 수학 약한 단원 복습 조회 실패:', e);
         }
       }
 
@@ -379,7 +406,7 @@
       // 5번: 🎁 다음 단원 비밀 맛보기 탐험 (하트 면제!)
       if (nextPool.length > 0) {
         const nextSample = nextPool[Math.floor(Math.random() * nextPool.length)];
-        selected.push({ ...nextSample, isPreview: true });
+        selected.push({ ...tagMinseoMath(nextSample, nextUnitKey), isPreview: true });
       } else if (combinedMain.length > 4) {
         selected.push(combinedMain[4]);
       }

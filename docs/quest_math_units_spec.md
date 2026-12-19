@@ -150,3 +150,4 @@
   - `quest-runner-ui.js` 완주 시(`mountClearPartner`) 및 `quest-math-picker.js` 열림 시 `pushChanges`가 `saveLearningSettingsPatch({ ownKey: 'unitMastery', cacheTiming: 'after', merge })`로 병합 전송 후 성공 시 dirty 해제(`quest-runner.js`·`reward-grant.js`는 수정하지 않음).
   - `MINMIN_CLOUD_SETTINGS_{민수|민서}` 캐시와 로컬 값을 `mergeRecord`로 병합한다. 당일 같은 문항은 첫 시도만 기록(리벤지 어뷰징 방지)하며, 멀티기기 동시 오프라인 풀이는 `max(ok/ng)` 기준으로 합친다.
 - **UI 연동**: `parent_unit_chips.js` 단원 칩에 `weak`→` 💪` / `strong`→` ⭐` 표시, `quest-math-picker.js` 두루 복습 카드 부제에 약한 단원 수 안내.
+- **민서 수학 확장**: `quest_engine.js`가 민서 수학(`100num`·`addsub`·`shapes`) 문항에 `unitKey`를 부착해 `QuestUnitMastery` 기록·클라우드 동기화를 자동 연동하고, 4번 오답 큐가 비면 다른 단원 중 `weak` 단원에서 1문항을 우선 복습한다(`parent_unit_chips.js` 민서 수학 칩에도 `💪`/`⭐` 표시).
