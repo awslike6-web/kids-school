@@ -398,3 +398,53 @@ test('11. 교차 검토 반영: 과목 키 정규화, 중첩 rich_text 캐시, p
   const rawAfter = JSON.parse(st.getItem(QUM.STORAGE_KEY));
   assert.equal(rawAfter._dirty.minsu['math::4-2::1. 분수의 덧셈과 뺄셈'], true);
 });
+
+test('12. 민서 수학 5분 퀘스트: unitKey 부착, 원본 뱅크 비변이, 정오답 기록 시 minseo.math 누적', () => {
+  const st = makeStorage();
+  const qumCode = fs.readFileSync(path.join(ROOT, 'kids/subjects/quest/quest-unit-mastery.js'), 'utf8');
+  const minseoDataCode = fs.readFileSync(path.join(ROOT, 'kids/subjects/quest/quest_data_minseo.js'), 'utf8');
+  const eng = loadQuestEngineWithMocks(st, null);
+  vm.runInContext(qumCode, eng);
+  vm.runInContext(minseoDataCode, eng);
+
+  const origFirst = eng.minseoMasterBank.math['100num'][0];
+  assert.equal(origFirst.unitKey, undefined);
+
+  const quest = eng.getSubjectQuest('math', '100num', 'mixed', 'minseo');
+  assert.equal(quest.questions.length, 5);
+  assert.equal(quest.questions[0].unitKey, '100num');
+  assert.equal(quest.questions[1].unitKey, '100num');
+  assert.equal(quest.questions[2].unitKey, '100num');
+  assert.equal(quest.questions[4].isPreview, true);
+  assert.equal(quest.questions[4].unitKey, 'addsub');
+  assert.equal(origFirst.unitKey, undefined);
+
+  eng.recordCorrectItem('minseo', 'math', quest.questions[0]);
+  eng.recordWrongItem('minseo', 'math', quest.questions[1]);
+  // 5번 맛보기는 기록에서 제외
+  eng.recordWrongItem('minseo', 'math', quest.questions[4]);
+
+  const saved = eng.QuestUnitMastery.readSubject('minseo', 'math', { skipCloud: true });
+  assert.equal(saved['100num'].ok, 1);
+  assert.equal(saved['100num'].ng, 1);
+  assert.equal(saved.addsub, undefined);
+});
+
+test('13. 민서 수학 4번 슬롯: 오답 큐가 비었을 때 다른 약한 단원(weak) 우선 복습, 약한 단원 없으면 현재 단원 유지', () => {
+  const st = makeStorage();
+  const qumCode = fs.readFileSync(path.join(ROOT, 'kids/subjects/quest/quest-unit-mastery.js'), 'utf8');
+  const minseoDataCode = fs.readFileSync(path.join(ROOT, 'kids/subjects/quest/quest_data_minseo.js'), 'utf8');
+  const eng = loadQuestEngineWithMocks(st, null);
+  vm.runInContext(qumCode, eng);
+  vm.runInContext(minseoDataCode, eng);
+
+  // 기록 없음 → 4번(인덱스 3)도 현재 단원 100num
+  const qBefore = eng.getSubjectQuest('math', '100num', 'mixed', 'minseo');
+  assert.equal(qBefore.questions[3].unitKey, '100num');
+
+  // shapes 단원에 오답 기록 → weak 상태
+  eng.QuestUnitMastery.recordOutcome('minseo', 'math', 'shapes', false, { today: '2026-12-19', itemId: 's_ng_1' });
+  const qAfter = eng.getSubjectQuest('math', '100num', 'mixed', 'minseo');
+  assert.equal(qAfter.questions[3].unitKey, 'shapes');
+  assert.ok(eng.minseoMasterBank.math.shapes.some(it => it.id === qAfter.questions[3].id));
+});

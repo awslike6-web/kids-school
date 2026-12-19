@@ -325,9 +325,25 @@
         const label = `${item.isDictation ? '📝' : '📒'} ${name}${n ? ` · ${n}개` : ''}`;
         container.appendChild(makeChip(child, subj, item.stage, item.sem, label, o.onPick(item.stage, true), item.ownSem));
       });
+      let minseoMathStatus = null;
+      if (child === 'minseo' && subj === 'math' && window.QuestUnitMastery &&
+          typeof window.QuestUnitMastery.readSubject === 'function' && typeof window.QuestUnitMastery.buildStatusMap === 'function') {
+        try {
+          minseoMathStatus = window.QuestUnitMastery.buildStatusMap(
+            baseUnits.map(b => b.unit),
+            window.QuestUnitMastery.readSubject('minseo', 'math') || {},
+            { queue: (typeof window.getAdaptiveQueue === 'function' ? window.getAdaptiveQueue('minseo', 'math') : null) || [] }
+          );
+        } catch (e) {
+          minseoMathStatus = null;
+        }
+      }
       baseUnits.forEach(item => {
         if (seen.has(item.unit)) return;
-        container.appendChild(makeChip(child, subj, item.unit, item.sem, item.label, o.onPick(item.unit, isNotion(item.unit)), item.sem));
+        const baseLabel = String(item.label || '');
+        const st = minseoMathStatus ? minseoMathStatus[item.unit] : '';
+        const badge = st === 'weak' ? ' 💪' : (st === 'strong' && !baseLabel.includes('⭐') ? ' ⭐' : '');
+        container.appendChild(makeChip(child, subj, item.unit, item.sem, `${baseLabel}${badge}`, o.onPick(item.unit, isNotion(item.unit)), item.sem));
       });
       return;
     }
