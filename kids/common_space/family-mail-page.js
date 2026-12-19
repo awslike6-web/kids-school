@@ -216,9 +216,14 @@
     back.setAttribute('aria-label', '뒤로');
     const meBox = el('div', 'fm-me');
     meBox.append(document.createTextNode('나는 '), el('span', 'fm-me-emoji', me.emoji), el('span', 'fm-me-name', me.name));
+    const bgmBtn = el('button', 'bgm-mini-btn', '🎵');
+    bgmBtn.type = 'button';
+    bgmBtn.setAttribute('data-bgm-toggle', '');
+    bgmBtn.setAttribute('aria-label', '배경음악 전환');
     const gear = btn('fm-icon-btn', '⚙️', () => openSettings(device));
     gear.setAttribute('aria-label', '설정');
-    header.append(back, meBox, gear);
+    header.append(back, meBox, bgmBtn, gear);
+    if (window.BgmPlayer && typeof window.BgmPlayer.syncUi === 'function') window.BgmPlayer.syncUi();
 
     const tabs = el('div', 'fm-tabs');
     tabs.setAttribute('role', 'tablist');

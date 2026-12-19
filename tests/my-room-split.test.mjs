@@ -29,7 +29,7 @@ test('마이룸: 상대 경로 파일 실존·HTML·CSS·JS 600줄 이하·confi
     const dollUrls = ['../data/gallery-data.js', '../subjects/quest/monster_roster.js', '../playground/world/core/world-save.js',
         '../playground/world/core/world-sprites.js', '../playground/world/core/world-voice.js', '../playground/world/core/world-sfx.js', '../playground/world/hub-logic.js',
         '../playground/world/garden-logic.js', './my-room-dolls.js'];
-    assert.deepEqual(assetTags(html, 'script').map(tag => tag.url), ['../config.js', ...scriptUrls, ...dollUrls]);
+    assert.deepEqual(assetTags(html, 'script').map(tag => tag.url), ['../config.js', ...scriptUrls, ...dollUrls, '../core/bgm-player.js']);
 });
 
 test('마이룸: 인라인 style·script가 남지 않음', () => {

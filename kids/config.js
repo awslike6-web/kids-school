@@ -140,7 +140,7 @@ function getRewardWealthHtml(theme, count, imageBasePath) {
 // ============================================================================
 var FAIRY_CORE_CHAIN = [
     'fairy-config.js?v=556cfe19',
-    'fairy-tts.js?v=653e7029',
+    'fairy-tts.js?v=d1e81be5',
     'fairy-settings-catalog.js?v=f4d0bb98',
     'fairy-engine.js?v=f5ff3e27'
 ];

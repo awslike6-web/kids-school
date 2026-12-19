@@ -10,6 +10,7 @@
     back: '<svg viewBox="0 0 24 24"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg>',
     soundOn: '<svg viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>',
     soundOff: '<svg viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>',
+    music: '<svg viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>',
     settings: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>',
     chevron: '<svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>',
     book: '<svg viewBox="0 0 24 24"><path d="M2 4h7a4 4 0 0 1 4 4v12a3 3 0 0 0-3-3H2z"/><path d="M22 4h-7a4 4 0 0 0-4 4v12a3 3 0 0 1 3-3h8z"/></svg>',
@@ -139,6 +140,7 @@
       <header class="sr-mini-header">
         <a class="sr-icon-btn" id="srBackBtn" href="${backHref}" aria-label="로비로 돌아가기">${ICONS.back}</a>
         <div class="sr-header-right">
+          <button type="button" class="sr-icon-btn" id="srBgmBtn" data-bgm-toggle data-bgm-custom-icon="1" aria-label="배경음악 전환">${ICONS.music}</button>
           <button type="button" class="sr-icon-btn" id="srTtsBtn" aria-label="음성 전환"></button>
           <button type="button" class="sr-icon-btn" id="srSettingsBtn" aria-label="설정">${ICONS.settings}</button>
         </div>
@@ -152,6 +154,15 @@
 
     mount.innerHTML = '';
     mount.appendChild(shell);
+
+    const bgmBtn = shell.querySelector('#srBgmBtn');
+    if (bgmBtn) {
+      if (window.BgmPlayer && typeof window.BgmPlayer.syncUi === 'function') {
+        window.BgmPlayer.syncUi();
+      } else {
+        bgmBtn.hidden = true;
+      }
+    }
 
     const ttsBtn = shell.querySelector('#srTtsBtn');
     syncTtsButton(ttsBtn);

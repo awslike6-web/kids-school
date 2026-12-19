@@ -22,6 +22,7 @@
 | `kids/core/fairy-engine.js` | `fairyPraise`, `fairyEncourage`, `fairyHint`, `fairyReward`, `fairyGreet` | 요정·캐릭터 페르소나 상황별 음성 라우터·음성 ON/OFF (`CHAIN` 4번) | `docs/refactor_C_fairy_chain_spec.md` |
 | `kids/core/fairy-settings-engine.js` | `window.SettingsManager` | 공부방 통합 맞춤 설정 모달 (`fairy-settings-modal.css` 정적 로드 필수) | `docs/core_catalog_archive.md` |
 | `kids/core/fairy-chatbot.js` | `FairyChatbot` | 화면 플로팅 코코 AI 요정 질문 창·대화 기억 연동 | `docs/core_catalog_archive.md` |
+| `kids/core/bgm-player.js` | `window.BgmPlayer` | 공간별(민수·민서·공용) 확장형 BGM 재생·곡 설정 모달·TTS 자동 덕킹 (`bgm-player.css`) | `docs/bgm_system_spec.md` |
 | `kids/core/center-reading-audio.js` | `CenterReadingAudio` | 센터 독해 고정 MP3 사전 생성 오디오 재생기 | `docs/korean_spec.md` |
 | `kids/core/stt-debouncer.js` | `setupDebouncedSTT` | 음성 인식(STT) 디바운스·세션 관리 | `docs/english_spec.md` |
 | `kids/core/gemini-chat.js` | `fetchWithGeminiRetry`, `buildFullAISystemPrompt` | Worker `/v1/gemini` 재시도·아이별 말투 AI 대화 공용 IIFE | `docs/core_catalog_archive.md` |

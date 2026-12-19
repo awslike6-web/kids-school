@@ -420,8 +420,13 @@ function saveTodaySkyNote() {
   speakText(`오늘의 하늘 관찰 기록 완료! "${val}" 참 멋진 관찰이에요!`);
 }
 
+let haruRainResumeTimer = null;
 function playRainSound() {
   try {
+    if (haruRainResumeTimer) { clearTimeout(haruRainResumeTimer); haruRainResumeTimer = null; }
+    if (window.BgmPlayer && typeof window.BgmPlayer.suspend === 'function') {
+      window.BgmPlayer.suspend('asmr');
+    }
     const ctx = new (window.AudioContext || window.webkitAudioContext)();
     const bufferSize = ctx.sampleRate * 2;
     const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
@@ -436,6 +441,15 @@ function playRainSound() {
     filter.frequency.value = 1000;
     noise.connect(filter);
     filter.connect(ctx.destination);
+    const finishRain = () => {
+      if (haruRainResumeTimer) { clearTimeout(haruRainResumeTimer); haruRainResumeTimer = null; }
+      if (window.BgmPlayer && typeof window.BgmPlayer.resume === 'function') {
+        window.BgmPlayer.resume('asmr');
+      }
+      try { ctx.close(); } catch (e) {}
+    };
+    noise.onended = finishRain;
+    haruRainResumeTimer = setTimeout(finishRain, 2400);
     noise.start();
     speakText("촉촉한 비가 내리는 날, 풀잎 위 달팽이 친구를 노래해 보아요!");
   } catch(e) {}
