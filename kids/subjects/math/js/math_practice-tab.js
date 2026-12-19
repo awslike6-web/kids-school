@@ -1,9 +1,11 @@
 // 수학 탐험관 공용: 「연습 먼저, 활동은 접힌 살펴보기」 관 만들기 (MathPracticeTab)
-// 쓰는 곳: 5-2 소수의 곱셈·평균과 가능성. 명세 docs/math_5-2_move_spec.md §3·§11-8
+// 쓰는 곳: 5-2 소수의 곱셈·평균과 가능성·직육면체·합동과 대칭. 명세 docs/math_5-2_move_spec.md §3·§11-8·§13-6
 // 싣는 순서: shell → ladder → practice-tab → 단원 문제 부품 → labs
 // 단원 문제 부품 P = { PREFIX, makeRound(관 번호), hintsOf(문제), makeAgain?(문제) → 새 문제|null }
 (function (global) {
   'use strict';
+
+  var QUIET = { wrong: function () {}, hint: function () {}, done: function () {} };
 
   // 살펴보기: 교과서 문제 하나, 풀고 나면 [🎲 다른 수로]. 완료·보상과는 상관없다
   function explore(box, ctx, o) {
@@ -90,7 +92,72 @@
       };
     }
 
-    return { practiceTab: practiceTab };
+    // ───────── 누르기 문제의 틀 (docs/math_5-2_move_spec.md §12-6·§13-6): 바구니·모서리·칸·모눈점을 눌러 답한다 ─────────
+    // 첫 오답은 고른 것만 끄고 힌트, [도와줘요]나 다음 오답에 정답이 반짝이고 풀이. 누를 것이 정답만 남으면 첫 오답에 바로 풀이
+    // o: { wrongs: 틀린 자리 수, paint(상태 { off, glow, fixed }, 고르기 함수) → 그림, hint: 첫 힌트 글 또는 함수(고른 것), soft?(고른 것) → 틀린 것은 아닌 답에 할 말,
+    //      picture?(), quiet: 살펴보기라서 기록하지 않음 }
+    function tapStep(ctx, box, p, o, next) {
+      var ui = ctx.ui;
+      var D = global.MathDrill;
+      var tracker = o.quiet ? QUIET : D.track(P.PREFIX, p.kind);
+      var state = { off: {}, glow: null, fixed: false };
+      box.appendChild(ui.el('p', 'mx-question', p.question));
+      var holder = ui.el('div');
+      box.appendChild(holder);
+      var hintEl = ui.el('div', 'mx-hint');
+      hintEl.hidden = true;
+      var set = {
+        hintEl: hintEl,
+        wrongs: o.wrongs,
+        solution: function () { return p.explain + (o.glowText || ''); },
+        onSolution: function () {
+          state.glow = p.answerText;
+          tracker.hint();
+          paint();
+        }
+      };
+      var stage = D.hintStage(ui, set);
+      box.appendChild(hintEl);
+      box.appendChild(stage.btn);
+      var later = ui.el('div', 'mx-later-pic');
+      box.appendChild(later);
+
+      function paint() { holder.replaceChildren(o.paint(state, pick)); }
+
+      function pick(key) {
+        if (state.fixed || state.off[key]) return;
+        if (key === p.answerText) {
+          state.fixed = true;
+          state.glow = null;
+          ctx.praise();
+          stage.done();
+          ui.hint(hintEl, '✨ ' + p.explain);
+          tracker.done();
+          paint();
+          next();
+          return;
+        }
+        state.off[key] = true;
+        var soft = o.soft ? o.soft(key) : '';
+        if (soft) {
+          // 맞는 생각이라 틀렸다고 하지 않는다. 판 끝에 한 번 더 만나기만 한다
+          set.wrongs -= 1;
+          if (!o.quiet) D.missed();
+          ui.hint(hintEl, soft);
+          paint();
+          return;
+        }
+        tracker.wrong(o.label ? o.label(key) : key);
+        ctx.encourage();
+        stage.wrong(typeof o.hint === 'function' ? o.hint(key) : o.hint);
+        if (o.picture && !later.firstChild) later.appendChild(o.picture());
+        paint();
+      }
+
+      paint();
+    }
+
+    return { practiceTab: practiceTab, tapStep: tapStep };
   }
 
   global.MathPracticeTab = { create: create, explore: explore };

@@ -7,7 +7,7 @@ import { El, store } from './tiny-dom.mjs';
 
 const JS = '../kids/subjects/math/js/';
 const read = f => fs.readFileSync(new URL(JS + f, import.meta.url), 'utf8');
-const SRC = Object.fromEntries(['math_explorer-shell.js', 'math_explorer-quiz.js', 'congruence_symmetry-quiz.js', 'congruence_symmetry-main.js'].map(f => [f, read(f)]));
+const SRC = Object.fromEntries(['math_explorer-shell.js', 'math_explorer-quiz.js'].map(f => [f, read(f)]));
 const plain = x => JSON.parse(JSON.stringify(x));
 const tick = () => new Promise(r => setTimeout(r, 0));
 const LABS = ['1관', '2관', '3관'].map(title => ({ title }));
@@ -220,65 +220,52 @@ const notionPages = n => Array.from({ length: n }, (_, i) => ({
   properties: { 제목: { type: 'title', title: [{ plain_text: 'Q' + String(i).padStart(2, '0') }] }, '퀴즈 질문': rt('질문' + i), '보기 1~4': rt('맞음\n아님\n다름'), 정답: { number: 1 }, 해설: rt('풀이') }
 }));
 
-// 공용 퀴즈와 합동과 대칭 퀴즈를 같은 시나리오로
-function quizTab(pg, kind) {
+function quizTab(pg) {
   const progress = pg.M.openProgress({ key: 'k', labs: [] });
   const box = new El('div'); box.root = true;
-  let tab, ctx;
-  if (kind === 'mx') {
-    tab = pg.Q.create({ grade: '5-2', unit: 'u' });
-    pg.M.mount({ key: 'k', labs: [{ title: '관', render: (c, x) => { ctx = x; } }] });
-    ctx = { ...ctx, progress };
-  } else {
-    vm.runInContext(SRC['congruence_symmetry-quiz.js'], pg.win);
-    vm.runInContext(SRC['congruence_symmetry-main.js'], pg.win);
-    tab = pg.win.CSQuiz.tab;
-    const say = () => {};
-    ctx = { ui: pg.win.CSMain.makeUi(say), say, praise: say, encourage: say, finale: () => pg.win.fairyReward(), progress };
-  }
+  let ctx;
+  const tab = pg.Q.create({ grade: '5-2', unit: 'u' });
+  pg.M.mount({ key: 'k', labs: [{ title: '관', render: (c, x) => { ctx = x; } }] });
+  ctx = { ...ctx, progress };
   const btn = text => box.all(e => e.tag === 'button' && e.textContent.includes(text))[0];
   return { box, btn, open: () => tab.render(box, ctx), has: t => box.textContent.includes(t), solve: () => { btn('맞음').click(); } };
 }
 
-for (const kind of ['mx', 'cs']) {
-  test(`퀴즈 화면(${kind}): 네 문제 한 판, 나갔다 와도 이어지고, 다 푼 뒤 다시 열면 소리 없음`, async () => {
-    const s = store();
-    const a = page({ storage: s, quizItems: notionPages(6) });
-    const t = quizTab(a, kind);
-    t.open(); await tick(); await tick();
-    assert.ok(t.has('문제 1 / 4') && t.has('모두 6문제 중 0문제'), t.box.textContent);
-    t.solve();
-    assert.ok(t.has('6문제 중 1문제')); // 맞히면 바로 센다
-    t.open(); // [다음 문제]를 누르지 않고 다른 관을 다녀와도 푼 문제를 또 풀지 않고, 판도 밀리지 않는다
-    assert.ok(t.has('질문1') && t.has('문제 2 / 4') && t.has('6문제 중 1문제'));
-    t.open();
-    assert.ok(t.has('질문1') && t.has('문제 2 / 4'));
-    assert.equal(a.sum(), 1);
+test('퀴즈 화면: 네 문제 한 판, 나갔다 와도 이어지고, 다 푼 뒤 다시 열면 소리 없음', async () => {
+  const s = store();
+  const a = page({ storage: s, quizItems: notionPages(6) });
+  const t = quizTab(a);
+  t.open(); await tick(); await tick();
+  assert.ok(t.has('문제 1 / 4') && t.has('모두 6문제 중 0문제'), t.box.textContent);
+  t.solve();
+  assert.ok(t.has('6문제 중 1문제')); // 맞히면 바로 센다
+  t.open(); // [다음 문제]를 누르지 않고 다른 관을 다녀와도 푼 문제를 또 풀지 않고, 판도 밀리지 않는다
+  assert.ok(t.has('질문1') && t.has('문제 2 / 4') && t.has('6문제 중 1문제'));
+  t.open();
+  assert.ok(t.has('질문1') && t.has('문제 2 / 4'));
+  assert.equal(a.sum(), 1);
 
-    const b = page({ storage: s, quizItems: notionPages(6) }); // 새로고침
-    const u = quizTab(b, kind);
-    u.open(); await tick(); await tick();
-    assert.ok(u.has('질문1') && u.has('문제 1 / 5'), u.box.textContent);
-    for (let i = 0; i < 5; i += 1) { u.solve(); u.btn(i < 4 ? '다음 문제' : '한 판 끝내기').click(); }
-    assert.ok(u.has('6문제를 모두 풀었어요') && u.btn('처음부터 다시'));
-    u.open();
-    assert.deepEqual([b.sum(), b.calls.sound.length], [5, 1]);
-    if (kind === 'mx') {
-      assert.deepEqual(b.calls.q.map(q => [q.size, q.idx]), [0, 1, 2, 3, 4].map(i => [5, i]));
-      assert.equal(new Set(b.calls.q.map(q => q.session)).size, 1);
-    }
+  const b = page({ storage: s, quizItems: notionPages(6) }); // 새로고침
+  const u = quizTab(b);
+  u.open(); await tick(); await tick();
+  assert.ok(u.has('질문1') && u.has('문제 1 / 5'), u.box.textContent);
+  for (let i = 0; i < 5; i += 1) { u.solve(); u.btn(i < 4 ? '다음 문제' : '한 판 끝내기').click(); }
+  assert.ok(u.has('6문제를 모두 풀었어요') && u.btn('처음부터 다시'));
+  u.open();
+  assert.deepEqual([b.sum(), b.calls.sound.length], [5, 1]);
+  assert.deepEqual(b.calls.q.map(q => [q.size, q.idx]), [0, 1, 2, 3, 4].map(i => [5, i]));
+  assert.equal(new Set(b.calls.q.map(q => q.session)).size, 1);
 
-    const c = page({ storage: s, quizItems: notionPages(6) });
-    const v = quizTab(c, kind);
-    v.open(); await tick(); await tick();
-    assert.ok(v.has('6문제를 모두 풀었어요'));
-    assert.equal(c.calls.sound.length, 0);
-    v.btn('처음부터 다시').click();
-    assert.ok(v.has('문제 1 / 4') && v.has('6문제 중 0문제'));
-    for (let i = 0; i < 4; i += 1) { v.solve(); v.btn(i < 3 ? '다음 문제' : '한 판 끝내기').click(); }
-    assert.ok(v.has('4문제 끝!') && v.btn('다음 2문제'));
-    assert.deepEqual([c.sum(), c.calls.sound.length], [0, 1]);
-    v.btn('다음 2문제').click();
-    assert.ok(v.has('질문4') && v.has('문제 1 / 2'));
-  });
-}
+  const c = page({ storage: s, quizItems: notionPages(6) });
+  const v = quizTab(c);
+  v.open(); await tick(); await tick();
+  assert.ok(v.has('6문제를 모두 풀었어요'));
+  assert.equal(c.calls.sound.length, 0);
+  v.btn('처음부터 다시').click();
+  assert.ok(v.has('문제 1 / 4') && v.has('6문제 중 0문제'));
+  for (let i = 0; i < 4; i += 1) { v.solve(); v.btn(i < 3 ? '다음 문제' : '한 판 끝내기').click(); }
+  assert.ok(v.has('4문제 끝!') && v.btn('다음 2문제'));
+  assert.deepEqual([c.sum(), c.calls.sound.length], [0, 1]);
+  v.btn('다음 2문제').click();
+  assert.ok(v.has('질문4') && v.has('문제 1 / 2'));
+});
