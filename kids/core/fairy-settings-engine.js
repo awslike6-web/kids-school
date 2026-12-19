@@ -320,8 +320,7 @@ const SettingsManager = {
             <div class="fairy-settings-card">
                 <div class="fairy-settings-header">
                     <div class="fairy-settings-title">
-                        <span class="settings-icon">⚙️</span>
-                        <span>공부방 맞춤 설정</span>
+                        <span>공부방 설정</span>
                     </div>
                     <button type="button" class="fairy-settings-close-btn" onclick="SettingsManager.closeModal();" aria-label="닫기">✕</button>
                 </div>
@@ -329,7 +328,7 @@ const SettingsManager = {
                     <!-- 동적 콘텐츠 렌더링 -->
                 </div>
                 <div class="fairy-settings-footer">
-                    <button type="button" class="fairy-settings-save-btn" onclick="SettingsManager.closeModal();">설정 완료 ✨</button>
+                    <button type="button" class="fairy-settings-save-btn" onclick="SettingsManager.closeModal();">완료</button>
                 </div>
             </div>
         </div>
@@ -385,10 +384,15 @@ const SettingsManager = {
         // 2) 효과음 스위치
         const sfxChecked = settings.sfx_enabled ? "checked" : "";
 
-        // 3) BGM 목록 옵션
-        const bgmOptions = (typeof BGM_CATALOG !== 'undefined')
-            ? BGM_CATALOG.map(b => `<option value="${b.id}" ${settings.bgm_track === b.id ? 'selected' : ''}>${b.name}</option>`).join('')
-            : `<option value="off">🔇 배경음악 끄기</option>`;
+        // 3) 공간별 BGM 설정 진입 행 (bgm-player.js 로드 화면에서만 노출)
+        const bgmRowHtml = (typeof window.BgmPlayer !== 'undefined' && typeof window.BgmPlayer.openSettingsModal === 'function')
+            ? `<div class="setting-row">
+                    <div class="setting-label-group">
+                        <div class="setting-label">배경음악 (BGM)</div>
+                    </div>
+                    <button type="button" class="voice-preview-btn" id="btnOpenBgmFromSettings" onclick="SettingsManager.closeModal(); window.BgmPlayer.openSettingsModal();">곡 선택 ›</button>
+                </div>`
+            : '';
 
         // 4) 테마 스킨 칩
         const themeChips = (typeof THEME_CATALOG !== 'undefined')
@@ -396,7 +400,6 @@ const SettingsManager = {
                 const isActive = settings.theme_skin === t.id ? "active" : "";
                 return `
                 <button type="button" class="theme-chip ${isActive}" onclick="SettingsManager.set('theme_skin', '${t.id}'); SettingsManager.renderModalContent();">
-                    <span class="theme-chip-icon">${t.icon}</span>
                     <span class="theme-chip-name">${t.name}</span>
                 </button>
                 `;
@@ -406,30 +409,29 @@ const SettingsManager = {
         // 5) 말하기 속도 칩 (fairy-tts.js의 속도 함수, 아이별 저장. 영어방 속도 단추와 같은 값)
         const speechRateChips = (rates, current, setter, sample) => rates.map(r => `
                 <button type="button" class="theme-chip ${Math.abs(current - r.rate) < 0.03 ? 'active' : ''}" onclick="window.${setter}?.(${r.rate}); SettingsManager.renderModalContent(); ${sample}">
-                    <span class="theme-chip-icon">${r.icon}</span>
                     <span class="theme-chip-name">${r.name}</span>
                 </button>`).join('');
         const koreanRateChips = speechRateChips([
-            { rate: 0.85, icon: '🐢', name: '느리게' },
-            { rate: 1.0, icon: '🙂', name: '보통' },
-            { rate: 1.15, icon: '🐇', name: '빠르게' }
+            { rate: 0.85, name: '느리게' },
+            { rate: 1.0, name: '보통' },
+            { rate: 1.15, name: '빠르게' }
         ], typeof getKoreanSpeechRate === 'function' ? getKoreanSpeechRate() : 1.0,
             'setKoreanSpeechRate', "window.speakFairyTTS?.('이 빠르기로 읽어 줄게요. 잘 들리나요?', { skipPreset: true, skipStatic: true });");
         const englishRateChips = speechRateChips([
-            { rate: 0.5, icon: '🐢', name: '0.5배' },
-            { rate: 0.75, icon: '🌱', name: '0.75배' },
-            { rate: 0.85, icon: '🟩', name: '0.85배 기본' },
-            { rate: 1.0, icon: '⚡', name: '1배' }
+            { rate: 0.5, name: '0.5배' },
+            { rate: 0.75, name: '0.75배' },
+            { rate: 0.85, name: '0.85배' },
+            { rate: 1.0, name: '1배' }
         ], typeof getEnglishSpeechRate === 'function' ? getEnglishSpeechRate() : 0.85,
             'setEnglishSpeechRate', "window.speakEnglish?.('Hello! I will read at this speed.');");
 
-        const studentBadge = currentStudent === 'daughter' ? '👧 민서 맞춤' : '👦 민수 맞춤';
+        const studentBadge = currentStudent === 'daughter' ? '민서' : '민수';
 
         bodyEl.innerHTML = `
             <!-- 섹션 1: 목소리 페르소나 -->
             <div class="settings-section">
                 <div class="section-title">
-                    <span>🎙️ 학습 파트너 목소리</span>
+                    <span>학습 파트너 목소리</span>
                     <span class="student-tag">${studentBadge}</span>
                 </div>
                 <div class="voice-card-list">
@@ -440,51 +442,41 @@ const SettingsManager = {
             <!-- 섹션 2: 효과음 & 오디오 -->
             <div class="settings-section">
                 <div class="section-title">
-                    <span>🔊 효과음 및 오디오</span>
+                    <span>효과음 및 오디오</span>
                 </div>
                 <div class="setting-row">
                     <div class="setting-label-group">
-                        <div class="setting-label">퀴즈 효과음 (딩동댕 / 폭죽)</div>
-                        <div class="setting-subtext">외출 중이거나 조용한 곳에서는 끌 수 있어요.</div>
+                        <div class="setting-label">퀴즈 효과음</div>
                     </div>
                     <label class="toggle-switch">
                         <input type="checkbox" ${sfxChecked} onchange="SettingsManager.set('sfx_enabled', this.checked)">
                         <span class="slider"></span>
                     </label>
                 </div>
-                <div class="setting-row">
-                    <div class="setting-label-group">
-                        <div class="setting-label">배경음악 (BGM)</div>
-                        <div class="setting-subtext">공부할 때 잔잔하게 흘러나오는 음악을 골라보세요.</div>
-                    </div>
-                    <select class="settings-select" onchange="SettingsManager.set('bgm_track', this.value)">
-                        ${bgmOptions}
-                    </select>
-                </div>
+                ${bgmRowHtml}
             </div>
 
-            <!-- 섹션 2-1: 말하기 속도 (실시간 음성·센터 독해 MP3. 짧은 칭찬 음성은 원래 속도) -->
+            <!-- 섹션 2-1: 말하기 속도 -->
             <div class="settings-section">
                 <div class="section-title">
-                    <span>🗣️ 말하기 속도</span>
+                    <span>말하기 속도</span>
                     <span class="student-tag">${studentBadge}</span>
                 </div>
-                <div class="setting-subtext" style="margin:0 0 8px;">한국어 (요정 안내·지문 읽기)</div>
+                <div class="setting-subtext" style="margin:0 0 8px;">한국어</div>
                 <div class="theme-chip-grid">
                     ${koreanRateChips}
                 </div>
-                <div class="setting-subtext" style="margin:14px 0 8px;">영어 원어민 (영어방 속도 단추와 같아요)</div>
+                <div class="setting-subtext" style="margin:14px 0 8px;">영어</div>
                 <div class="theme-chip-grid">
                     ${englishRateChips}
                 </div>
             </div>
 
-            <!-- 섹션 2-2: 방학 모드 (오늘의 길, docs/today_path_spec.md §15-3) -->
+            <!-- 섹션 2-2: 방학 모드 -->
             <div class="settings-section">
                 <div class="setting-row">
                     <div class="setting-label-group">
-                        <div class="setting-label">🏖️ 방학 모드 <span class="student-tag">${studentBadge}</span></div>
-                        <div class="setting-subtext">부모님과 정해요. 켜면 「오늘의 길」이 학교 시간표 대신 여러 과목을 골고루 골라 줘요.</div>
+                        <div class="setting-label">방학 모드 <span class="student-tag">${studentBadge}</span></div>
                     </div>
                     <label class="toggle-switch">
                         <input type="checkbox" ${settings.vacation_mode === true ? 'checked' : ''} onchange="SettingsManager.set('vacation_mode', this.checked)">
@@ -493,27 +485,24 @@ const SettingsManager = {
                 </div>
             </div>
 
-            <!-- 섹션 3: 공부방 테마 스킨 -->
+            <!-- 섹션 3: 테마 스킨 -->
             <div class="settings-section">
                 <div class="section-title">
-                    <span>🎨 공부방 테마 스킨</span>
+                    <span>테마 스킨</span>
                 </div>
                 <div class="theme-chip-grid">
                     ${themeChips}
                 </div>
             </div>
 
-            <!-- 섹션 4: 노션 클라우드 데이터 동기화 -->
+            <!-- 섹션 4: 노션 동기화 -->
             <div class="settings-section">
                 <div class="section-title">
-                    <span>☁️ 노션 클라우드 최신 동기화</span>
+                    <span>노션 동기화</span>
                 </div>
                 <div class="setting-row" style="flex-direction:column; align-items:flex-start; gap:10px;">
-                    <div class="setting-subtext" style="line-height:1.5; color:#64748b; font-size:0.85rem;">
-                        부모님이 스마트폰 노션 앱에서 추가/수정한 어휘, 독해 지문, 퀴즈 데이터를 전체 과목에 즉시 반영합니다.
-                    </div>
                     <button type="button" class="fairy-settings-save-btn" id="btnSyncNotionInSettings" style="width:100%; padding:11px 16px; font-size:0.95rem; background:linear-gradient(135deg, #0284c7 0%, #2563eb 100%); box-shadow:0 4px 12px rgba(37,99,235,0.3); border:none; border-radius:14px; cursor:pointer; color:#fff; font-family:'Jua',sans-serif;" onclick="SettingsManager.triggerNotionSync(this)">
-                        🔄 노션 전체 데이터 지금 최신화하기
+                        노션 데이터 최신화
                     </button>
                 </div>
             </div>

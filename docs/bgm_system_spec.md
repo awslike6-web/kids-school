@@ -39,5 +39,5 @@
 - TTS 연동(`kids/core/fairy-tts.js`): 4대 발화 경로(센터 MP3, 프리셋, 실시간 문장 대기열, WebSpeech)에서 `fairy-audio-start` / `fairy-audio-end` / `fairy-audio-stop` 이벤트 발행. `BgmPlayer`는 `Set<reason>` + 350ms 복구 디바운스 + 15초 워치독으로 펌핑·영구 덕킹을 차단한다.
 
 ## 5. 역할별 UI
-- **로비(`lobby.html`)**: 민서·민수 헤더 보조 바에 컴팩트 캡슐(`[🎵 BGM | ▾]`) 배치. `▾` 클릭 시 네이티브 `<dialog closedby="any">` 곡 설정 창(내 방 / 공용 공간 탭, 5초 미리듣기, 기본값 되돌리기) 오픈.
+- **로비(`lobby.html`)**: 민서·민수 헤더 보조 바에 ON/OFF 토글 버튼 1개(`🎵`)만 배치. 상세 곡 선택·미리듣기(1곡 끝까지 재생, `⏹`·모달 닫기 시 정지)는 우측 상단 `⚙️ 설정`(`SettingsManager`) → `배경음악 (BGM) → 곡 선택 ›`에서 네이티브 `<dialog closedby="any">` 창을 열어 설정.
 - **과목방·미술방·공용 공간**: 모바일 헤더 간결성을 위해 ON/OFF 토글 버튼 1개(`data-bgm-toggle`)만 배치.

@@ -6,7 +6,7 @@
     'core.js?v=e085de05', // 버전 해시로 싣는다 — 옛 config.js와 새 core.js가 섞이지 않게 (묶음 C)
     'notion-helper.js',
     ...FAIRY_CORE_CHAIN, // 🧚 요정 묶음 순서는 config.js 한 벌 (묶음 C, 예전엔 engine이 catalog보다 앞이었음)
-    'fairy-settings-engine.js?v=ded9082a',
+    'fairy-settings-engine.js?v=e666573e',
     'fairy-chatbot.js?v=bb696a92',
     'daily-diary-base.js',
     'daily-diary-forms.js',

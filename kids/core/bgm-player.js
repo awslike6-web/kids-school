@@ -28,7 +28,6 @@
   const FADE_RECOVER_MS = 400;
   const TTS_UNDUCK_DEBOUNCE_MS = 350;
   const TTS_WATCHDOG_MS = 15000;
-  const PREVIEW_DURATION_MS = 5000;
 
   // 최상위 실행 시점에 스크립트 경로 캡처 (이벤트 핸들러 안에서는 currentScript가 null)
   const CAPTURED_SCRIPT_SRC = (typeof document !== 'undefined' && document.currentScript && document.currentScript.src)
@@ -167,7 +166,6 @@
   function createRuntime() {
     let audio = null;
     let previewAudio = null;
-    let previewTimer = null;
     let previewTrackId = null;
     let channel = 'none';
     let profile = null;
@@ -454,7 +452,6 @@
     // ── 미리듣기 (별도 Audio 객체, 메인 BGM 일시정지) ──
 
     function stopPreview() {
-      if (previewTimer) { clearTimeout(previewTimer); previewTimer = null; }
       if (previewAudio) {
         try { previewAudio.pause(); previewAudio.removeAttribute('src'); previewAudio.load(); } catch (e) {}
         previewAudio = null;
@@ -480,7 +477,6 @@
       previewAudio.addEventListener('error', onFail, { once: true });
       const p = previewAudio.play();
       if (p && typeof p.catch === 'function') p.catch(onFail);
-      previewTimer = setTimeout(stopPreview, PREVIEW_DURATION_MS);
       renderModalContent();
     }
 
@@ -544,13 +540,13 @@
       dlg.setAttribute('closedby', 'any');
       dlg.setAttribute('aria-labelledby', 'bgmDialogTitle');
       dlg.innerHTML = [
-        '<div class="bgm-dialog-head"><div><h2 id="bgmDialogTitle" class="bgm-dialog-title">🎵 배경음악 설정</h2><p id="bgmDialogSub" class="bgm-dialog-sub"></p></div>',
+        '<div class="bgm-dialog-head"><h2 id="bgmDialogTitle" class="bgm-dialog-title">배경음악 설정</h2>',
         '<button type="button" class="bgm-dialog-close" data-bgm-close aria-label="닫기">✕</button></div>',
         '<div class="bgm-dialog-tabs" role="tablist" aria-label="공간 선택">',
         '<button type="button" class="bgm-tab-btn" role="tab" data-bgm-tab="self">내 방</button>',
         '<button type="button" class="bgm-tab-btn" role="tab" data-bgm-tab="common">공용 공간</button></div>',
         '<div class="bgm-track-list" id="bgmTrackList"></div>',
-        '<div class="bgm-dialog-foot"><button type="button" class="bgm-reset-btn" id="bgmResetBtn">↺ 기본값으로 되돌리기</button>',
+        '<div class="bgm-dialog-foot"><button type="button" class="bgm-reset-btn" id="bgmResetBtn">기본값</button>',
         '<button type="button" class="bgm-done-btn" data-bgm-close>닫기</button></div>'
       ].join('');
 
@@ -587,12 +583,9 @@
       const childLabel = isDaughter ? '민서' : '민수';
       dialogEl.classList.toggle('bgm-theme-minseo', isDaughter);
       dialogEl.classList.toggle('bgm-theme-minsu', !isDaughter);
-      const subEl = dialogEl.querySelector('#bgmDialogSub');
-      if (subEl) subEl.textContent = `${childLabel} 프로필 전용 설정 (다른 프로필과 분리 저장)`;
-
       const tabs = [
-        [dialogEl.querySelector('[data-bgm-tab="self"]'), `🏠 ${childLabel}의 방`, activeModalSlot === 'self'],
-        [dialogEl.querySelector('[data-bgm-tab="common"]'), '🎨 공용 공간', activeModalSlot === 'common']
+        [dialogEl.querySelector('[data-bgm-tab="self"]'), `${childLabel}의 방`, activeModalSlot === 'self'],
+        [dialogEl.querySelector('[data-bgm-tab="common"]'), '공용 공간', activeModalSlot === 'common']
       ];
       tabs.forEach(([el, text, active]) => {
         if (!el) return;
