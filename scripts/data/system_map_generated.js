@@ -95,6 +95,7 @@ window.SYSTEM_MAP_GENERATED = {
       {"name": "interactive_phase1_spec.md", "path": "kids-school-main/docs/interactive_phase1_spec.md", "domain": [], "docs": ["interactive_phase2_spec.md", "math_spec.md", "science_spec.md"]},
       {"name": "interactive_phase2_spec.md", "path": "kids-school-main/docs/interactive_phase2_spec.md", "domain": [], "docs": ["math_2-2_time_spec.md", "math_help_all_spec.md", "math_retry_kind_spec.md"]},
       {"name": "learning_record_spec.md", "path": "kids-school-main/docs/learning_record_spec.md", "domain": [], "docs": ["english_spec.md", "interactive_phase1_spec.md", "interactive_phase2_spec.md"]},
+      {"name": "learning_settings_chunk_spec.md", "path": "kids-school-main/docs/learning_settings_chunk_spec.md", "domain": [], "docs": ["CORE_CATALOG.md"]},
       {"name": "math_1-1_addsub_spec.md", "path": "kids-school-main/docs/math_1-1_addsub_spec.md", "domain": ["math"], "docs": ["math_1-1_addsub_spec.md", "math_1-1_number9_spec.md", "math_spec.md"]},
       {"name": "math_1-1_compare_spec.md", "path": "kids-school-main/docs/math_1-1_compare_spec.md", "domain": ["math"], "docs": ["math_1-1_compare_spec.md", "math_1-1_number9_spec.md", "math_spec.md"]},
       {"name": "math_1-1_number9_spec.md", "path": "kids-school-main/docs/math_1-1_number9_spec.md", "domain": ["math"], "docs": ["math_1-1_addsub_spec.md", "math_1-1_compare_spec.md", "math_1-1_number9_spec.md"]},
