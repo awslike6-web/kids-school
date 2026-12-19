@@ -6,6 +6,7 @@
   const DONE = 30;
   const ASSISTS = ['helper', 'tactic', 'classic'];
   const STATE_KEYS = ['v', 'gameType', 'stateVersion', 'turnPlayer', 'players', 'publicBoard', 'result', 'lastAction'];
+  const customMap = () => (typeof globalThis !== 'undefined' && globalThis.YutCustomMap) || null;
 
   const range = (from, to) => Array.from({ length: to - from + 1 }, (_, i) => from + i);
   const OUTER_FROM_15 = [...range(15, 20), DONE];
@@ -59,7 +60,7 @@
     return { sticks, result };
   }
 
-  function createGame(players, pieceCount = 4) {
+  function createGame(players, pieceCount = 4, mapConfig = null) {
     if (!Array.isArray(players) || players.length < 2 || players.length > 4 ||
         !Number.isInteger(pieceCount) || pieceCount < 2 || pieceCount > 4) {
       throw new Error('2~4명과 말 2~4개를 골라 주세요.');
@@ -92,13 +93,17 @@
         pieces.push({ id: `${person.id}-${i}`, owner: person.id, pos: WAITING, trail: [] });
       }
     }
+    const cm = customMap();
+    const map = mapConfig && cm ? cm.normalizeMap(mapConfig) : null;
+    const publicBoard = map ? { pieceCount, phase: 'throw', pending: [], log: [], pieces, map }
+      : { pieceCount, phase: 'throw', pending: [], log: [], pieces };
     return {
       v: 1,
       gameType: 'yut',
       stateVersion: 0,
       turnPlayer: 0,
       players: people,
-      publicBoard: { pieceCount, phase: 'throw', pending: [], log: [], pieces },
+      publicBoard,
       result: null,
       lastAction: null
     };
@@ -189,26 +194,35 @@
     const { to, nextTrail } = step;
     const moving = from === WAITING ? [target] : b.pieces.filter(p => p.owner === actor && p.pos === from);
     const pieceIds = moving.map(p => p.id), movingSet = new Set(pieceIds);
-    const captured = to === DONE ? [] : b.pieces.filter(p => p.owner !== actor && p.pos === to).map(p => p.id);
+    const captured1 = to === DONE ? [] : b.pieces.filter(p => p.owner !== actor && p.pos === to).map(p => p.id);
+    const cm = customMap();
+    const evRes = b.map && to !== DONE && cm ? cm.resolveLanding({ to, nextTrail, map: b.map, routeOf, DONE }) : null;
+    const finalPos = evRes ? evRes.finalPos : to;
+    const finalTrail = evRes ? evRes.finalTrail : nextTrail;
+    const bonusThrow = evRes ? evRes.bonusThrow : false;
+    const event = evRes ? evRes.event : null;
+    const captured2 = finalPos !== to && finalPos !== DONE ? b.pieces.filter(p => p.owner !== actor && p.pos === finalPos).map(p => p.id) : [];
+    const captured = [...new Set([...captured1, ...captured2])];
     const capturedSet = new Set(captured);
 
     const pieces = b.pieces.map(p => {
-      if (movingSet.has(p.id)) return { ...p, pos: to, trail: [...nextTrail] };
+      if (movingSet.has(p.id)) return { ...p, pos: finalPos, trail: [...finalTrail] };
       if (capturedSet.has(p.id)) return { ...p, pos: WAITING, trail: [] };
-      if (to !== DONE && p.owner === actor && p.pos === to) return { ...p, trail: [...nextTrail] };
+      if (finalPos !== DONE && p.owner === actor && p.pos === finalPos) return { ...p, trail: [...finalTrail] };
       return { ...p, trail: [...p.trail] };
     });
 
     const remPending = b.pending.filter((_, i) => i !== throwIndex);
     const log = [...b.log, { type: 'MOVE', by: actor, pieceId, throwIndex }];
-    const lastAction = { type: 'MOVE', by: actor, pieceIds, from, to, result: throwResult, captured };
+    const lastAction = event ? { type: 'MOVE', by: actor, pieceIds, from, to: finalPos, result: throwResult, captured, event }
+      : { type: 'MOVE', by: actor, pieceIds, from, to: finalPos, result: throwResult, captured };
 
     if (pieces.filter(p => p.owner === actor).every(p => p.pos === DONE)) {
       return { ...state, stateVersion: state.stateVersion + 1,
         publicBoard: { ...b, phase: 'over', pending: [], log, pieces },
         result: { type: 'win', winner: actor }, lastAction };
     }
-    if (captured.length > 0) {
+    if (captured.length > 0 || bonusThrow) {
       return { ...state, stateVersion: state.stateVersion + 1,
         publicBoard: { ...b, phase: 'throw', pending: remPending, log, pieces }, lastAction };
     }
@@ -225,7 +239,7 @@
     if (!state?.result || state.publicBoard?.phase !== 'over' ||
         !Array.isArray(state.players) || state.players.length < 2) return state;
     const rotated = [...state.players.slice(1), state.players[0]];
-    const next = createGame(rotated, state.publicBoard.pieceCount);
+    const next = createGame(rotated, state.publicBoard.pieceCount, state.publicBoard.map || null);
     return { ...next, stateVersion: state.stateVersion + 1, lastAction: { type: 'REMATCH' } };
   }
 
@@ -239,7 +253,8 @@
           state.stateVersion < 0 || !isPlainObject(b) || !Array.isArray(b.log) ||
           state.stateVersion < b.log.length) return false;
 
-      let replay = createGame(state.players, b.pieceCount);
+      if (b.map !== undefined && (!customMap() || !customMap().isValidMap(b.map))) return false;
+      let replay = createGame(state.players, b.pieceCount, b.map || null);
       if (!deepEqual(state.players, replay.players)) return false;
 
       for (const act of b.log) {

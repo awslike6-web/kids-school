@@ -179,3 +179,12 @@
 - 시험: 기존 `tests/family-yut.test.mjs`는 방 로드 순서와 600줄 한도로 계약을 갱신한다. 공용 `tests/family-browser.mjs`는 윷놀이에서도 방 모듈을 로드한다. 신규 `tests/family-yut-room.test.mjs`는 가락·결과 왕복, 응답 전 불변, 입력 권한, 거절, 복구, 자리 넘겨받기, 다시 하기, 소리, 로컬 저장 분리, 조작 거부와 3·4인을 다룬다. 규칙 엔진 시험·로비 해시는 수정하지 않는다.
 - 검토자 실행: `node --test tests/yut-engine.test.mjs tests/family-yut.test.mjs tests/family-yut-room.test.mjs tests/family-room.test.mjs tests/family-room-ui.test.mjs tests/family-yacht.test.mjs tests/family-omok.test.mjs`, 이후 `node --test "tests/**/*.test.mjs"`. 계약 검사는 이 PC의 상위 폴더에 있는 도구로, 저장소 루트에서 `python -X utf8 ../scripts/verify_contracts.py --mode git-diff --repo kids-school-main`을 실행한다. 도구 파일은 수정하지 않는다.
 - 운영 Worker에서 Node 네 기기로 말 2개 한 판 156수·오래된 rev 거절·다시 하기·재접속을, 쓰기 차단 서버의 화면 한 기기와 Node 한 기기로 방 생성부터 한 판 완주·다시 하기·새로고침 복귀·방 나가기까지 확인했다. 판 상태 거부는 없었고 새로고침으로 끊기면 방장이 온라인 상대에게 넘어간다. 실기기 두 대, 실제 음성, 폰 잠금 복귀는 미확인이다.
+
+## 9. 커스텀 맵·이벤트 칸 (2026-12-19)
+
+- **모듈**: 순수 엔진 `yut-custom-map.js`(`window.YutCustomMap`), 편집기 UI `yut-map-editor.js`(`window.YutMapEditor`), 스타일 `yut-custom.css`. 기존 `yut.css`는 수정하지 않는다.
+- **4종 이벤트**: `boost`(부스트 +2), `back`(뒤로 -2), `bonus`(한 번 더), `warp`(짝꿍 순간이동 2칸). 1이동당 최대 1회만 발동하며 연쇄 발동하지 않는다.
+- **프리셋 3종**: `classic`(기본 윷판, `publicBoard`에 `map` 키 없음), `adventure`(모험 윷판 8칸), `turbo`(스피드 윷판 9칸).
+- **제약**: `20`번 칸(참먹이) 이벤트 금지, 최대 12칸, `warp`는 0개 또는 2개만 허용. `localStorage('familyYutCustomMapV1')`에 사용자 커스텀 이벤트를 저장한다.
+- **엔진·검증**: `YutEngine.createGame(players, pieceCount, mapConfig)`가 `normalizeMap` 결과를 `publicBoard.map`에 보관하며, `rematch`에서 유지하고 `isValidSaved`에서 `isValidMap` 검증 후 리플레이한다.
+- **UI 연동**: `yut.html`의 `#mapPickerHost`에 4종 선택 버튼(기본판·모험판·스피드판·우리 가족 맵)과 29칸 미니 편집기를 마운트하고, 게임판 칸 배지(`.cell-event-badge`)와 `actionMessage` 이벤트 안내를 표시한다.

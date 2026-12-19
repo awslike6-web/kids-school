@@ -17,7 +17,7 @@
   let state = null, saved = null, setup = null, booted = false, muted = false, effectGeneration = 0;
   let selectedThrowIndex = null, selectedMove = null;
   let lastSticks = null, lastThrowResult = '', actionMessage = '', moveStatusText = '';
-  let room = null, roomUI = null, roomSnapshot = null, roomLocked = false, roomInvalid = false, roomPieceCount = 4;
+  let room = null, roomUI = null, roomSnapshot = null, roomLocked = false, roomInvalid = false, roomPieceCount = 4, mapPicker = null;
 
   // 가락 모양은 방에서만 함께 보내고, 규칙 엔진과 한 기기 저장에는 넣지 않습니다.
   function gameState(value) { const { lastSticks, ...game } = value; return game; }
@@ -174,11 +174,10 @@
     if (next === state) return;
     if (room) { submit(next); return; }
 
-    if (next.result) actionMessage = '';
-    else if (captures.length > 0) actionMessage = '잡았어요! 한 번 더 던져요!';
-    else if (joins.length > 0) actionMessage = '업었어요!';
-    else if (isFinish) actionMessage = '완주했어요!';
-    else actionMessage = '';
+    const ev = next.lastAction?.event, evMsg = ev && window.YutCustomMap ? window.YutCustomMap.eventMessage(ev) : '';
+    const cap = captures.length > 0 || (next.lastAction?.captured?.length || 0) > 0;
+    const baseMsg = next.result ? '' : cap ? '잡았어요! 한 번 더 던져요!' : joins.length > 0 ? '업었어요!' : isFinish ? '완주했어요!' : '';
+    actionMessage = evMsg && baseMsg ? `${evMsg} ${baseMsg}` : (evMsg || baseMsg);
 
     state = next;
     selectedMove = null;
@@ -274,6 +273,7 @@
         }
       }
 
+      if (window.YutMapEditor && b.map) label += window.YutMapEditor.decorateCell(cell, pos, b.map, piecesHere.length > 0);
       cell.disabled = b.phase !== 'move' || !canInput();
       cell.setAttribute('aria-label', label);
     });
@@ -430,8 +430,10 @@
         if (['yut', 'mo'].includes(action.result)) actionMessage = '한 번 더 던져요!';
         else if (state.players[state.turnPlayer].id !== action.by) actionMessage = '움직일 말이 없어 넘어가요.';
       } else if (!state.result && action?.type === 'MOVE') {
-        actionMessage = action.captured.length ? '잡았어요! 한 번 더 던져요!' : action.to === E.DONE ? '완주했어요!' :
+        const evMsg = action.event && window.YutCustomMap ? window.YutCustomMap.eventMessage(action.event) : '';
+        const baseMsg = action.captured.length ? '잡았어요! 한 번 더 던져요!' : action.to === E.DONE ? '완주했어요!' :
           state.publicBoard.pieces.filter(p => p.owner === action.by && p.pos === action.to).length > action.pieceIds.length ? '업었어요!' : '';
+        actionMessage = evMsg && baseMsg ? `${evMsg} ${baseMsg}` : (evMsg || baseMsg);
       }
       redraw();
       $('playAgain').disabled = roomLocked || !fx.seated;
@@ -449,7 +451,7 @@
 
   function showSaved() {
     setView(saved ? 'resumeView' : 'setupView');
-    if (saved) $('resumeSummary').textContent = `${saved.players.map(p => p.name).join(' · ')} · 말 ${saved.publicBoard.pieceCount}개`;
+    if (saved) $('resumeSummary').textContent = `${saved.players.map(p => p.name).join(' · ')} · 말 ${saved.publicBoard.pieceCount}개${saved.publicBoard.map ? ` · ${saved.publicBoard.map.name}` : ''}`;
   }
   function piecePicker() {
     const label = element('label', '말 개수', 'count-label'), select = element('select');
@@ -465,6 +467,7 @@
     booted = true;
 
     setup = F.createSetup({ host: $('playerSetup'), count: 2, min: 2, max: 4, modes: MODES });
+    if (window.YutMapEditor && $('mapPickerHost')) mapPicker = window.YutMapEditor.mount({ host: $('mapPickerHost') });
     $('playerCount').addEventListener('change', () => {
       setup.setCount(Number($('playerCount').value));
     });
@@ -475,7 +478,7 @@
     $('startGame').addEventListener('click', () => {
       $('setupError').textContent = '';
       try {
-        state = E.createGame(setup.getPlayers(), Number($('pieceCount').value));
+        state = E.createGame(setup.getPlayers(), Number($('pieceCount').value), mapPicker ? mapPicker.getSelectedMap() : null);
       } catch (e) {
         $('setupError').textContent = e.message;
         return;
@@ -541,7 +544,7 @@
     window.addEventListener('pagehide', () => { effectGeneration++; stopAudio(); });
     if (window.FamilyRoomUI) {
       roomUI = window.FamilyRoomUI.mount({ gameType: 'yut', maxSeats: 4, title: '가족 윷놀이', modes: MODES,
-        createGame: seats => ({ ...E.createGame(seats, roomPieceCount), lastSticks: null }),
+        createGame: seats => ({ ...E.createGame(seats, roomPieceCount, mapPicker ? mapPicker.getSelectedMap() : null), lastSticks: null }),
         hostOptions: piecePicker, validate: validSnapshot,
         onRoom: value => {
           room = value; roomSnapshot = null; roomInvalid = false; roomLocked = !!value;
