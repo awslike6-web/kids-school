@@ -27,8 +27,6 @@ body.mx-theme-fracdec3 {
 @media (prefers-reduced-motion: reduce) { .fd-piece.is-glow { animation: none; } }
 .fd-piece:focus-visible { outline: none; stroke: #0284c7; stroke-width: 5; }
 
-.fd-send { margin-top: 10px; }
-
 /* 그림 셋 가운데 누르기 */
 .fd-figs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 10px 0; }
 .fd-figs.is-bar { grid-template-columns: minmax(0, 1fr); }

@@ -1,7 +1,7 @@
 // 수학 탐험관 공용: 「연습 먼저, 활동은 접힌 살펴보기」 관 만들기 (MathPracticeTab)
-// 쓰는 곳: 5-2 소수의 곱셈·평균과 가능성·직육면체·합동과 대칭, 3-1 길이와 시간·나눗셈·분수와 소수, 4-1 큰 수. 명세 docs/math_5-2_move_spec.md §3·§11-8·§13-6
+// 쓰는 곳: 5-2 소수의 곱셈·평균과 가능성·직육면체·합동과 대칭, 3-1 길이와 시간·나눗셈·분수와 소수, 4-1 큰 수·각도. 명세 docs/math_5-2_move_spec.md §3·§11-8·§13-6
 // 싣는 순서: shell → ladder → practice-tab → 단원 문제 부품 → labs
-// 단원 문제 부품 P = { PREFIX, makeRound(관 번호), hintsOf(문제), makeAgain?(문제) → 새 문제|null }
+// 단원 문제 부품 P = { PREFIX, makeRound(관 번호), hintsOf(문제), makeAgain?(문제) → 새 문제|null, submitHint?(문제, 낸 크기) }
 (function (global) {
   'use strict';
 
@@ -41,6 +41,7 @@
         answer: p.answerText,
         wrongs: p.wrongs,
         order: p.order,
+        column: p.column,
         hints: P.hintsOf(p),
         explain: p.explain,
         prefix: P.PREFIX,
@@ -157,6 +158,67 @@
       paint();
     }
 
+    // ── 내고 확인하는 문제: 그림을 고치고 [다 했어요]를 눌러야 맞았는지 본다. 지금 몇인지는 글로 알려 주지 않는다 (docs/math_3-4_move_spec.md §8-6·§9-6) ──
+    // 문제 p.target = 맞는 크기, 첫 힌트는 P.submitHint(문제, 낸 크기)
+    // o: { start, size(값) → 조각·칸 수·각도(0이면 아직 아무것도 안 한 것), draw(상태 { value, glow, fixed }, 바꾸기 함수) → 그림, buttons?(바꾸기 함수, 상태) → 조작 버튼 줄,
+    //      goal(값) → 정답 자리, send: 내기 버튼 글, empty: 아무것도 안 했을 때 할 말, glowText: 정답 자리를 보일 때 할 말 }
+    function submitStep(ctx, box, p, o, next) {
+      var ui = ctx.ui;
+      var D = global.MathDrill;
+      var tracker = D.track(P.PREFIX, p.kind);
+      var state = { value: o.start, glow: null, fixed: false };
+      var last = null; // 마지막으로 낸 틀린 답. 고치지 않고 또 내면 다시 세지 않는다
+      box.appendChild(ui.fill(ui.el('p', 'mx-question'), p.question));
+      var holder = ui.el('div');
+      box.appendChild(holder);
+      if (o.buttons) box.appendChild(o.buttons(change, state));
+      var send = ui.button(o.send, 'mx-btn primary mx-send', submit);
+      box.appendChild(send);
+      var hintEl = ui.el('div', 'mx-hint');
+      hintEl.hidden = true;
+      var stage = D.hintStage(ui, {
+        hintEl: hintEl,
+        solution: function () { return p.explain + ' ' + o.glowText; },
+        onSolution: function () {
+          state.glow = o.goal(state.value); // 한 번 정한 자리는 고치는 동안 바뀌지 않는다
+          tracker.hint();
+          paint();
+        }
+      });
+      box.appendChild(hintEl);
+      box.appendChild(stage.btn);
+
+      function paint() { holder.replaceChildren(o.draw(state, change)); }
+      function change(value) {
+        if (state.fixed) return;
+        state.value = value;
+        paint();
+      }
+      function submit() {
+        if (state.fixed) return;
+        var got = o.size(state.value);
+        if (got === 0) { ui.hint(hintEl, '💡 ' + o.empty); return; }
+        if (got === p.target) {
+          state.fixed = true;
+          state.glow = null;
+          send.hidden = true;
+          ctx.praise();
+          stage.done();
+          ui.hint(hintEl, '✨ ' + p.explain);
+          tracker.done();
+          paint();
+          next();
+          return;
+        }
+        if (got === last) { stage.again(); return; }
+        last = got;
+        tracker.wrong(String(got));
+        ctx.encourage();
+        stage.wrong(P.submitHint(p, got));
+      }
+      paint();
+    }
+
     // 살펴보기 안의 3지선다: 연습과 같은 문제를 묻되 기록·다시 만나기와 상관없다
     function askPlain(stage, ctx, p, done) {
       var hints = P.hintsOf(p);
@@ -170,7 +232,7 @@
       }));
     }
 
-    return { practiceTab: practiceTab, tapStep: tapStep, askPlain: askPlain };
+    return { practiceTab: practiceTab, tapStep: tapStep, submitStep: submitStep, askPlain: askPlain };
   }
 
   global.MathPracticeTab = { create: create, explore: explore };
