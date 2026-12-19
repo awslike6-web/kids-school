@@ -1,5 +1,5 @@
 // 수학 탐험관 공용: 「연습 먼저, 활동은 접힌 살펴보기」 관 만들기 (MathPracticeTab)
-// 쓰는 곳: 5-2 소수의 곱셈·평균과 가능성·직육면체·합동과 대칭, 3-1 길이와 시간. 명세 docs/math_5-2_move_spec.md §3·§11-8·§13-6
+// 쓰는 곳: 5-2 소수의 곱셈·평균과 가능성·직육면체·합동과 대칭, 3-1 길이와 시간·나눗셈. 명세 docs/math_5-2_move_spec.md §3·§11-8·§13-6
 // 싣는 순서: shell → ladder → practice-tab → 단원 문제 부품 → labs
 // 단원 문제 부품 P = { PREFIX, makeRound(관 번호), hintsOf(문제), makeAgain?(문제) → 새 문제|null }
 (function (global) {
@@ -157,7 +157,20 @@
       paint();
     }
 
-    return { practiceTab: practiceTab, tapStep: tapStep };
+    // 살펴보기 안의 3지선다: 연습과 같은 문제를 묻되 기록·다시 만나기와 상관없다
+    function askPlain(stage, ctx, p, done) {
+      var hints = P.hintsOf(p);
+      stage.appendChild(ctx.ui.choiceQuestion({
+        question: p.question,
+        choices: [p.answerText, p.wrongs[0].token, p.wrongs[1].token],
+        answer: 0,
+        hint: function (i) { return i > 0 ? hints[p.wrongs[i - 1].mistake] : ''; },
+        explain: p.explain,
+        onSolved: done
+      }));
+    }
+
+    return { practiceTab: practiceTab, tapStep: tapStep, askPlain: askPlain };
   }
 
   global.MathPracticeTab = { create: create, explore: explore };
