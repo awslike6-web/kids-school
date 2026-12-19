@@ -162,6 +162,15 @@
     return wrap;
   }
 
+  function getMathStatusMap(units) {
+    const mod = root.QuestUnitMastery;
+    if (!mod || typeof mod.readSubject !== 'function' || typeof mod.buildStatusMap !== 'function') return null;
+    const keys = (Array.isArray(units) ? units : []).map(u => u && u.key).filter(Boolean);
+    const mastery = mod.readSubject('minsu', 'math');
+    const queue = typeof root.getAdaptiveQueue === 'function' ? root.getAdaptiveQueue('minsu', 'math') : [];
+    return mod.buildStatusMap(keys, mastery, { queue });
+  }
+
   function renderHeaderCards() {
     const pSub = root.document.getElementById('mathPickParentSub');
     if (pSub) pSub.textContent = describeParentUnit(state.parentUnit);
@@ -169,7 +178,14 @@
     const rSub = root.document.getElementById('mathPickReviewSub');
     if (rSub) {
       const sem = /^\d-\d$/.test(state.semester) ? state.semester : '';
-      rSub.textContent = sem ? `2-1~${sem} 골고루 5문제` : '전체 단원 골고루 5문제';
+      const scopedUnits = sem ? state.units.filter(u => u && u.grade <= sem) : state.units;
+      const statusMap = getMathStatusMap(scopedUnits);
+      const weakCount = statusMap ? scopedUnits.filter(u => statusMap[u.key] === 'weak').length : 0;
+      if (weakCount > 0) {
+        rSub.textContent = sem ? `💪 다시 볼 단원 ${weakCount}개 우선 · 2-1~${sem}` : `💪 다시 볼 단원 ${weakCount}개 우선 복습`;
+      } else {
+        rSub.textContent = sem ? `2-1~${sem} 골고루 5문제` : '전체 단원 골고루 5문제';
+      }
     }
   }
 
@@ -197,6 +213,7 @@
         activeGrade: state.activeGrade,
         max,
         status: state.status,
+        masteryStatusMap: getMathStatusMap(state.units),
         onGrade: (grade) => {
           playPop();
           state.activeGrade = grade;
@@ -265,6 +282,7 @@
       pruneSelectedKeys();
       if (!state.activeGrade) state.activeGrade = pickDefaultGrade(state.units);
       state.status = 'ready';
+      renderHeaderCards();
       renderPickerArea();
     } else {
       state.status = 'loading';
@@ -285,6 +303,7 @@
     } catch (e) {
       if (!state.units.length) state.status = 'error';
     }
+    renderHeaderCards();
     renderPickerArea();
   }
 
@@ -316,6 +335,9 @@
     overlayEl.classList.add('flex');
     playPop();
     loadUnitsAsync();
+    if (root.QuestUnitMastery && typeof root.QuestUnitMastery.pushChanges === 'function') {
+      root.QuestUnitMastery.pushChanges('minsu').catch(() => {});
+    }
   }
 
   function close() {

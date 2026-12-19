@@ -157,6 +157,11 @@
     return root.QuestMathGen || null;
   }
 
+  function resolveMasteryMod(o) {
+    if (o && o.masteryMod !== undefined) return o.masteryMod;
+    return root.QuestUnitMastery || null;
+  }
+
   function isMathUnitSource(src) {
     return src === 'notion_math_unit' || src === 'core_math_gen';
   }
@@ -541,7 +546,16 @@
     for (let i = 0; i < reviewKeys.length; i += 1) {
       pools.set(reviewKeys[i], shuffle(byKey.get(reviewKeys[i]) || [], rand));
     }
-    const order = shuffle(reviewKeys, rand);
+    const activeSet = new Set(reviewKeys);
+    const q4Candidate = queue.find(entry => entry && isMathUnitSource(entry.source) && activeSet.has(entry.unitKey) && isValid(entry)) || null;
+    const masteryMod = resolveMasteryMod(o);
+    const mastery = (o.mastery && typeof o.mastery === 'object') ? o.mastery : null;
+    const hasMastery = Boolean(mastery && Object.keys(mastery).length > 0);
+    const excludeFirstKey = (q4Candidate && reviewKeys.length > 3) ? q4Candidate.unitKey : null;
+    const orderedKeys = (masteryMod && typeof masteryMod.orderReviewKeys === 'function' && (hasMastery || q4Candidate))
+      ? masteryMod.orderReviewKeys(reviewKeys, { mastery, queue, today: o.today || kstToday(), rng: rand, excludeFirstKey })
+      : null;
+    const order = Array.isArray(orderedKeys) ? orderedKeys : shuffle(reviewKeys, rand);
     const usedIds = new Set();
     const usedQs = new Set();
     let turn = 0;
@@ -610,7 +624,6 @@
     }
 
     // 4번: 범위 내 오답 큐 우선 (없으면 안 나온 단원에서 1문항)
-    const activeSet = new Set(reviewKeys);
     let q4 = null;
     for (let i = 0; i < queue.length; i += 1) {
       const entry = queue[i];
@@ -683,7 +696,8 @@
     if (!items.length && !hasGenKeys) return null;
     return buildReviewQuest({
       items, maxGrade: o.maxGrade, queue: o.queue,
-      rng: o.rng, isValid: o.isValid, brand: o.brand, gen
+      rng: o.rng, isValid: o.isValid, brand: o.brand, gen,
+      mastery: o.mastery, today: o.today, masteryMod: o.masteryMod
     });
   }
 
@@ -701,7 +715,13 @@
         brand: String(c.quest.title || '').split(' · ')[0]
       };
       const mq = isReview
-        ? await loadReviewQuest({ ...commonOpts, maxGrade: c.maxGrade })
+        ? await loadReviewQuest({
+            ...commonOpts,
+            maxGrade: c.maxGrade,
+            mastery: (root.QuestUnitMastery && typeof root.QuestUnitMastery.readSubject === 'function')
+              ? root.QuestUnitMastery.readSubject('minsu', 'math') // 위 695줄에서 민수·수학만 통과
+              : undefined
+          })
         : await loadQuest(c.unit, commonOpts);
       if (!mq || !mq.questions.length) return c.quest;
       const shuffleFn = typeof root.withShuffledOptions === 'function' ? root.withShuffledOptions : q => q;

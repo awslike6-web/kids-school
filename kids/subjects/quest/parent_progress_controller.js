@@ -372,8 +372,17 @@
       const sem = (currentParentSettings.minsu || {}).semester;
       mathPicker.activeGrade = first || (grades.includes(sem) ? sem : grades[0]) || null;
     }
+    const QUM = window.QuestUnitMastery;
+    const masteryStatusMap = (QUM && typeof QUM.readSubject === 'function' && typeof QUM.buildStatusMap === 'function')
+      ? QUM.buildStatusMap(
+          units.map(u => u.key),
+          QUM.readSubject('minsu', 'math'),
+          { queue: typeof window.getAdaptiveQueue === 'function' ? window.getAdaptiveQueue('minsu', 'math') : [] }
+        )
+      : null;
     Chips.renderMathUnitPicker({
       container, units, selectedKeys, activeGrade: mathPicker.activeGrade, status: mathPicker.status, max: QMU.MAX_UNITS,
+      masteryStatusMap,
       onToggle: key => toggleParentUnit('minsu', 'math', key, true),
       onGrade: grade => { mathPicker.activeGrade = grade; playUiPop(); renderMinsuMathPicker(); }
     });

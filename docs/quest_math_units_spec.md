@@ -16,7 +16,7 @@
 | **1** | 단원 목록(노션에서 만듦) + 노션 탐구퀴즈로 4+1 출제 + 부모 진도판에서 여러 단원 담기 | 완료 (2026-12-10) |
 | **2** | 아이가 퀘스트 시작 전에 고르는 화면(📌 지금 진도 · 🧺 골라 담기 · 🎲 두루 복습) | **이 명세 (2026-12-19)** |
 | 3 | 단원별 무한 문제 생성기(`*-core.js`) 연결 | **완료 (2026-12-19)** |
-| 4 | 단원별 숙련도 → 두루 복습이 약한 단원 먼저 | 다음 |
+| 4 | 단원별 숙련도 → 두루 복습이 약한 단원 먼저 + 클라우드 동기화 | **완료 (2026-12-19)** |
 
 ## 2. 계약
 
@@ -131,3 +131,22 @@
   - 하이브리드 배분: 생성기 지원 단원이 포함되면 1·2번 생성기 우선(실패 시 노션 폴백), 3번 노션 우선(없으면 생성기 폴백). 생성기가 없거나 지원 단원이 없으면 기존 경로와 동일하게 동작해 `rng()`를 추가 소비하지 않는다.
   - 오프라인 출제: `loadItems`가 비어 있어도 지원 단원이 있으면 5문항 생성. 두루 복습(`buildReviewQuest`/`loadReviewQuest`)도 `maxGrade` 이하 지원 단원으로 출제 가능.
   - 오답 큐 왕복: `quest_engine.js`의 `isValidQuestionForChild`가 `core_math_gen`도 허용하고, 4번 슬롯에서 재출제된다.
+
+## 9. 4단계: 단원별 숙련도 기반 약한 단원 우선 복습 (QuestUnitMastery, 2026-12-19)
+
+- **신규 모듈**: `kids/subjects/quest/quest-unit-mastery.js` (`window.QuestUnitMastery`, 타 모듈 의존성 없음, node에서 `require` 가능).
+- **저장 구조 (`localStorage['MINMIN_UNIT_MASTERY_V1']`)**:
+  - `child(minsu|minseo) → subject(math|korean|...) → unitKey → { ok, ng, s, d, r }`
+  - `r`: 최근 5회 정오답 문자열(`/^[01]{0,5}$/`), `s`: 연속 정답 streak, `d`: 최근 풀이 KST 날짜(`YYYY-MM-DD`).
+  - `_dirty`: 미전송 변경 키, `_seen`: 당일 중복 기록 방지(`MAX_SEEN_IDS=200`).
+- **분류 우선순위 (`weak > stale > strong`)**:
+  - `weak`: 오답 큐 > 0, 또는 `r`에 오답이 있고 `s < 2`, 또는 최근 2회 이상이고 최근 정답률 < 70%.
+  - `stale`: 기록 없음, 날짜 없음/14일 이상 경과, `ok < 2`, 또는 `s < 2`.
+  - `strong`: 그 외(최근 14일 이내, 큐 0, `ok >= 2`, `s >= 2`, 최근 정답률 >= 70%).
+- **두루 복습 우선 배치 (`orderReviewKeys`)**:
+  - 기록과 유효 오답 큐가 모두 없으면 `null`을 반환해 기존 `shuffle(reviewKeys, rng)` 경로와 `rng()` 소비를 그대로 보존한다.
+  - 있으면 1~2번은 `weak` 가중 비복원 추출(당일 푼 단원 점수 절반) 우선, 3번은 `stale` → `strong` 우선, `excludeFirstKey`(4번 오답 단원)는 뒤로 미룬다.
+- **클라우드 동기화 (`INVENTORY_DB.학습설정.unitMastery`)**:
+  - `quest-runner-ui.js` 완주 시(`mountClearPartner`) 및 `quest-math-picker.js` 열림 시 `pushChanges`가 `saveLearningSettingsPatch({ ownKey: 'unitMastery', cacheTiming: 'after', merge })`로 병합 전송 후 성공 시 dirty 해제(`quest-runner.js`·`reward-grant.js`는 수정하지 않음).
+  - `MINMIN_CLOUD_SETTINGS_{민수|민서}` 캐시와 로컬 값을 `mergeRecord`로 병합한다. 당일 같은 문항은 첫 시도만 기록(리벤지 어뷰징 방지)하며, 멀티기기 동시 오프라인 풀이는 `max(ok/ng)` 기준으로 합친다.
+- **UI 연동**: `parent_unit_chips.js` 단원 칩에 `weak`→` 💪` / `strong`→` ⭐` 표시, `quest-math-picker.js` 두루 복습 카드 부제에 약한 단원 수 안내.

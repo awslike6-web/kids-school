@@ -458,13 +458,15 @@
     });
     container.appendChild(tabWrap);
 
+    const statusMap = (o && o.masteryStatusMap && typeof o.masteryStatusMap === 'object') ? o.masteryStatusMap : null;
     const unitWrap = el('div', 'grid grid-cols-1 gap-1.5');
     units.filter(u => u.grade === activeGrade).forEach(u => {
       const picked = selectedSet.has(u.key);
       const stateCls = picked
         ? 'bg-neon-green text-[#023300] border-neon-green shadow-sm'
         : 'bg-lab-card/80 text-gray-300 border-lab-card-border hover:border-neon-green/40';
-      const btn = el('button', `py-1.5 px-2 rounded-xl text-xs font-bold text-left border transition-all whitespace-normal break-keep ${stateCls}`, `${u.unit} · ${u.count}제${picked ? ' ✓' : ''}`);
+      const stBadge = statusMap ? (statusMap[u.key] === 'weak' ? ' 💪' : (statusMap[u.key] === 'strong' ? ' ⭐' : '')) : '';
+      const btn = el('button', `py-1.5 px-2 rounded-xl text-xs font-bold text-left border transition-all whitespace-normal break-keep ${stateCls}`, `${u.unit} · ${u.count}제${stBadge}${picked ? ' ✓' : ''}`);
       btn.type = 'button';
       btn.setAttribute('data-math-unit', u.key);
       btn.setAttribute('aria-pressed', picked ? 'true' : 'false');

@@ -111,6 +111,9 @@
       });
     }
     saveAdaptiveQueue(u, subj, qList);
+    if (questionObj.unitKey && typeof window !== 'undefined' && window.QuestUnitMastery && typeof window.QuestUnitMastery.recordOutcome === 'function') {
+      window.QuestUnitMastery.recordOutcome(u, subj, questionObj.unitKey, false, { isPreview: Boolean(questionObj.isPreview), itemId: questionObj.id || `${questionObj.unitKey}|${questionObj.q}` });
+    }
   }
 
   function recordCorrectItem(child, subj, questionObj) {
@@ -126,6 +129,9 @@
         qList.splice(idx, 1);
       }
       saveAdaptiveQueue(u, subj, qList);
+    }
+    if (questionObj.unitKey && typeof window !== 'undefined' && window.QuestUnitMastery && typeof window.QuestUnitMastery.recordOutcome === 'function') {
+      window.QuestUnitMastery.recordOutcome(u, subj, questionObj.unitKey, true, { isPreview: Boolean(questionObj.isPreview), itemId: questionObj.id || `${questionObj.unitKey}|${questionObj.q}` });
     }
   }
 
