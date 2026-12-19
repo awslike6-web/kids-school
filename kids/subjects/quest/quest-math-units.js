@@ -434,17 +434,152 @@
     });
   }
 
-  // 러너용(quest-runner.js bootQuest): 아이1 수학이고 설정값이 열쇠일 때만 노션 퀴즈 4+1 판으로 바꾼다.
+  // ---------- 두루 복습 출제 (2단계: 2-1 ~ 현재 학기 전체에서 골고루 5문제) ----------
+  function buildReviewQuest(opts) {
+    const o = opts || {};
+    const valid = (Array.isArray(o.items) ? o.items : []).filter(validItem);
+    if (!valid.length) return null;
+
+    const rawMax = typeof o.maxGrade === 'string' ? o.maxGrade.trim() : '';
+    const hasMax = GRADE_RE.test(rawMax);
+    const scoped = hasMax ? valid.filter(it => it.grade <= rawMax) : valid;
+    const appliedMax = hasMax ? rawMax : null;
+    if (!scoped.length) return null;
+
+    const byKey = new Map();
+    for (let i = 0; i < scoped.length; i += 1) {
+      const it = scoped[i];
+      const k = makeKey(it.grade, it.unit);
+      if (!byKey.has(k)) byKey.set(k, []);
+      byKey.get(k).push(it);
+    }
+    const reviewKeys = listUnits(scoped).map(u => u.key);
+    if (!reviewKeys.length) return null;
+
+    const rand = typeof o.rng === 'function' ? o.rng : Math.random;
+    const isValid = typeof o.isValid === 'function' ? o.isValid : () => true;
+    const brand = o.brand || '수학';
+    const queue = Array.isArray(o.queue) ? o.queue : [];
+
+    const pools = new Map();
+    for (let i = 0; i < reviewKeys.length; i += 1) {
+      pools.set(reviewKeys[i], shuffle(byKey.get(reviewKeys[i]), rand));
+    }
+    const order = shuffle(reviewKeys, rand);
+    const usedIds = new Set();
+    const usedQs = new Set();
+    let turn = 0;
+
+    function pickNext() {
+      for (let tries = 0; tries < order.length; tries += 1) {
+        const k = order[turn % order.length];
+        turn += 1;
+        const pool = pools.get(k);
+        while (pool.length) {
+          const it = pool.pop();
+          const qid = 'mu_' + it.id;
+          if (!usedIds.has(qid) && !usedQs.has(escapeHtml(it.q))) {
+            const qObj = toQuestion(it, false);
+            usedIds.add(qid);
+            usedQs.add(qObj.q);
+            return qObj;
+          }
+        }
+      }
+      return null;
+    }
+
+    const questions = [];
+    // 1~3번: 서로 다른 단원에서 골고루 1문항씩
+    for (let i = 0; i < 3; i += 1) {
+      const q = pickNext();
+      if (q) questions.push(q);
+    }
+
+    // 4번: 범위 내 오답 큐 우선 (없으면 안 나온 단원에서 1문항)
+    const activeSet = new Set(reviewKeys);
+    let q4 = null;
+    for (let i = 0; i < queue.length; i += 1) {
+      const entry = queue[i];
+      if (!entry || entry.source !== 'notion_math_unit') continue;
+      if (!activeSet.has(entry.unitKey) || !isValid(entry)) continue;
+      if (usedIds.has(entry.id) || usedQs.has(entry.q)) continue;
+      q4 = cloneQuestion(entry);
+      delete q4.isPreview;
+      usedIds.add(q4.id);
+      usedQs.add(q4.q);
+      break;
+    }
+    if (!q4) q4 = pickNext();
+    if (q4) questions.push(q4);
+
+    // 5번: maxGrade 초과 단원이 있으면 다음 학기 맛보기 1문항, 없으면 범위 내 안 낸 단원
+    let q5 = null;
+    if (appliedMax) {
+      const allUnits = listUnits(valid);
+      const nextUnit = allUnits.find(u => u.grade > appliedMax);
+      if (nextUnit) {
+        const nextItems = shuffle(valid.filter(it => makeKey(it.grade, it.unit) === nextUnit.key), rand);
+        for (let i = 0; i < nextItems.length; i += 1) {
+          const qid = 'mu_' + nextItems[i].id;
+          if (!usedIds.has(qid) && !usedQs.has(escapeHtml(nextItems[i].q))) {
+            q5 = toQuestion(nextItems[i], true);
+            usedIds.add(qid);
+            usedQs.add(q5.q);
+            break;
+          }
+        }
+      }
+    }
+    if (!q5) q5 = pickNext();
+    if (q5) questions.push(q5);
+
+    while (questions.length < 5) {
+      const extra = pickNext();
+      if (!extra) break;
+      questions.push(extra);
+    }
+    let dupIdx = 0;
+    while (questions.length < 5 && questions.length > 0) {
+      questions.push(cloneQuestion(questions[dupIdx % questions.length]));
+      dupIdx += 1;
+    }
+
+    const title = appliedMax
+      ? `${brand} · 수학 두루 복습 (~${appliedMax})`
+      : `${brand} · 수학 두루 복습`;
+    return { title, keys: reviewKeys, questions, mode: 'review', maxGrade: appliedMax };
+  }
+
+  async function loadReviewQuest(opts) {
+    const o = opts || {};
+    const loaded = await loadItems({
+      force: false, budgetMs: o.budgetMs,
+      fetchImpl: o.fetchImpl, storage: o.storage, today: o.today
+    });
+    if (!loaded || !loaded.items || !loaded.items.length) return null;
+    return buildReviewQuest({
+      items: loaded.items, maxGrade: o.maxGrade, queue: o.queue,
+      rng: o.rng, isValid: o.isValid, brand: o.brand
+    });
+  }
+
+  // 러너용(quest-runner.js bootQuest): 아이1 수학이고 두루 복습(mathMode=review) 또는 설정값이 열쇠일 때 노션 퀴즈 4+1 판으로 바꾼다.
   // 보관본이 있으면 바로, 없으면 최대 8초. 못 받으면 받은 quest(정적 출제)를 그대로 돌려준다
   async function swapRunnerQuest(ctx) {
     const c = ctx || {};
-    if (c.isMinseo || c.subj !== 'math' || !c.quest || !toKeys(c.unit).length) return c.quest;
+    const isReview = c.mathMode === 'review';
+    if (c.isMinseo || c.subj !== 'math' || !c.quest) return c.quest;
+    if (!isReview && !toKeys(c.unit).length) return c.quest;
     try {
-      const mq = await loadQuest(c.unit, {
+      const commonOpts = {
         queue: typeof root.getAdaptiveQueue === 'function' ? root.getAdaptiveQueue('minsu', 'math') : [],
         isValid: q => (typeof root.isValidQuestionForChild === 'function' ? root.isValidQuestionForChild('minsu', 'math', q) : true),
         brand: String(c.quest.title || '').split(' · ')[0]
-      });
+      };
+      const mq = isReview
+        ? await loadReviewQuest({ ...commonOpts, maxGrade: c.maxGrade })
+        : await loadQuest(c.unit, commonOpts);
       if (!mq || !mq.questions.length) return c.quest;
       const shuffleFn = typeof root.withShuffledOptions === 'function' ? root.withShuffledOptions : q => q;
       return { title: mq.title, icon: c.quest.icon, questions: mq.questions.map(shuffleFn) };
@@ -458,8 +593,8 @@
     CACHE_KEY, MAX_UNITS,
     makeKey, parseKey, isKey, toKeys, unitLabel,
     validItem, listUnits, nextUnitKey,
-    escapeHtml, toQuestion, buildQuest,
-    readCache, fetchAll, refresh, loadItems, loadQuest, swapRunnerQuest
+    escapeHtml, toQuestion, buildQuest, buildReviewQuest,
+    readCache, fetchAll, refresh, loadItems, loadQuest, loadReviewQuest, swapRunnerQuest
   };
   root.QuestMathUnits = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
