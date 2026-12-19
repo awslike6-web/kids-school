@@ -1,160 +1,103 @@
-// 초등 4학년 1학기 평면도형의 이동 탐험관 순수 계산 모듈 (MoveCore)
-// 도형은 모눈 칸 좌표 꼭짓점 목록. 대칭이 없는 F 모양이라 뒤집기·돌리기 8가지 결과가 모두 다르다.
+// 초등 4학년 1학기 평면도형의 이동 탐험관 순수 계산 모듈 (MoveCore): 도형과 칸, 뒤집기·돌리기, 무늬, 전자시계 숫자
+// 좌표는 모눈 칸, y는 아래로 커진다. 문제는 shape_movement-practice.js, 명세 docs/math_3-4_move_spec.md §11
 (function (global) {
   'use strict';
 
-  // F 모양 (가로 3칸, 세로 4칸). y는 아래로 커진다.
-  var SHAPE = [[0, 0], [3, 0], [3, 1], [1, 1], [1, 2], [2, 2], [2, 3], [1, 3], [1, 4], [0, 4]];
-
-  // 움직임 이름(화면 글자)
-  var OPS = {
-    flipLR: '오른쪽으로 뒤집기',
-    flipRL: '왼쪽으로 뒤집기',
-    flipTB: '위쪽으로 뒤집기',
-    flipBT: '아래쪽으로 뒤집기',
-    cw90: '시계 방향으로 90°만큼 돌리기',
-    cw180: '시계 방향으로 180°만큼 돌리기',
-    cw270: '시계 방향으로 270°만큼 돌리기',
-    ccw90: '시계 반대 방향으로 90°만큼 돌리기',
-    ccw180: '시계 반대 방향으로 180°만큼 돌리기',
-    cw360: '시계 방향으로 360°만큼 돌리기'
+  // 여덟 모습(돌린 넷, 뒤집어 돌린 넷)이 모두 다르고, 가장 닮은 둘도 넓이의 절반 넘게 다른 도형. 이름은 화면에 나오지 않는다
+  var SHAPES = {
+    F: [[0, 0], [3, 0], [3, 1], [1, 1], [1, 2], [2, 2], [2, 3], [1, 3], [1, 4], [0, 4]],
+    깃발: [[0, 0], [3, 1], [1, 2], [1, 4], [0, 4]],
+    직각삼각형: [[0, 0], [2, 4], [0, 4]],
+    납작삼각형: [[0, 0], [4, 0], [0, 2]],
+    기운사각형: [[0, 0], [1, 0], [3, 4], [0, 4]],
+    배: [[0, 3], [1, 3], [1, 0], [3, 3], [4, 3], [3, 4], [1, 4]],
+    번개: [[1, 0], [3, 0], [2, 2], [3, 2], [0, 4], [1, 2], [0, 2]],
+    ㄴ: [[0, 0], [1, 0], [1, 3], [3, 3], [3, 4], [0, 4]],
+    갈고리: [[0, 0], [3, 0], [3, 2], [2, 2], [2, 1], [1, 1], [1, 4], [0, 4]],
+    지느러미: [[1, 0], [3, 2], [2, 2], [2, 4], [0, 4], [1, 2]],
+    반쪽화살: [[0, 0], [3, 2], [1, 2], [1, 4], [0, 4]],
+    P: [[0, 0], [2, 0], [2, 2], [1, 2], [1, 4], [0, 4]],
+    열쇠: [[0, 0], [2, 0], [2, 1], [1, 1], [1, 2], [3, 2], [3, 3], [1, 3], [1, 4], [0, 4]]
   };
 
-  function rand(rng) {
-    return typeof rng === 'function' ? rng : Math.random;
-  }
+  // 칠하기 도형: 3×3 칸에서 세 줄과 세 칸을 모두 쓰는 것 (돌려도 모눈에 꼭 맞는다)
+  var CELLS = [
+    ['###', '#.#', '#..'],
+    ['.#.', '###', '#..'],
+    ['##.', '###', '#..'],
+    ['#.#', '###', '#..'],
+    ['.##', '###', '#..']
+  ].map(function (rows) {
+    var out = [];
+    rows.forEach(function (row, y) { row.split('').forEach(function (c, x) { if (c === '#') out.push(y * 3 + x); }); });
+    return out;
+  });
 
-  function randInt(lo, hi, rng) {
-    return lo + Math.floor(rand(rng)() * (hi - lo + 1));
-  }
+  // ───────── 움직이기 ─────────
+  // 움직임: 'id' 그대로 | 'lr' 좌우 | 'tb' 위아래 | 'r90'·'r180'·'r270' 시계 방향
 
-  function pick(list, rng) {
-    return list[Math.floor(rand(rng)() * list.length)];
+  function moved(p, op) { // 원점 둘레로 점 하나
+    if (op === 'lr') return [-p[0], p[1]];
+    if (op === 'tb') return [p[0], -p[1]];
+    if (op === 'r90') return [-p[1], p[0]];
+    if (op === 'r180') return [-p[0], -p[1]];
+    if (op === 'r270') return [p[1], -p[0]];
+    if (op === 'id') return [p[0], p[1]];
+    throw new Error('모르는 움직임: ' + op);
   }
+  function quarter(q) { return ['id', 'r90', 'r180', 'r270'][((q % 4) + 4) % 4]; }
 
   function bounds(pts) {
-    var minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
-    pts.forEach(function (p) {
-      if (p[0] < minX) minX = p[0];
-      if (p[1] < minY) minY = p[1];
-      if (p[0] > maxX) maxX = p[0];
-      if (p[1] > maxY) maxY = p[1];
-    });
-    return { minX: minX, minY: minY, w: maxX - minX, h: maxY - minY };
+    var xs = pts.map(function (p) { return p[0]; });
+    var ys = pts.map(function (p) { return p[1]; });
+    var x = Math.min.apply(null, xs);
+    var y = Math.min.apply(null, ys);
+    return { minX: x, minY: y, w: Math.max.apply(null, xs) - x, h: Math.max.apply(null, ys) - y };
   }
-
-  // 왼쪽 위를 (0,0)으로 맞춤
-  function normalize(pts) {
+  function normalize(pts) { // 왼쪽 위를 (0,0)으로
     var b = bounds(pts);
-    return pts.map(function (p) { return [p[0] - b.minX + 0, p[1] - b.minY + 0]; });
+    return pts.map(function (p) { return [p[0] - b.minX, p[1] - b.minY]; });
+  }
+  function apply(pts, op) { return normalize(pts.map(function (p) { return moved(p, op); })); }
+  // 꼭짓점 집합으로 견준다 (시작점·차례와 무관)
+  function key(pts) { return normalize(pts).map(function (p) { return p[0] + ',' + p[1]; }).sort().join(' '); }
+  function same(a, b) { return key(a) === key(b); }
+
+  // 여덟 모습 가운데 하나로 놓기
+  function facing(pts, k) { return apply(k >= 4 ? apply(pts, 'lr') : pts, quarter(k)); }
+
+  // 3×3 칸의 번호(0~8) 목록을 칸 안에서 움직인다
+  function moveCells(cells, op) {
+    return cells.map(function (i) {
+      var p = moved([i % 3 - 1, Math.floor(i / 3) - 1], op);
+      return (p[1] + 1) * 3 + p[0] + 1;
+    }).sort(function (a, b) { return a - b; });
   }
 
-  // 한 번 움직이기 (제자리에서 모양만 바꾸고 왼쪽 위로 맞춤)
-  function apply(pts, op) {
-    var out;
-    if (op === 'flipLR' || op === 'flipRL') out = pts.map(function (p) { return [-p[0], p[1]]; });
-    else if (op === 'flipTB' || op === 'flipBT') out = pts.map(function (p) { return [p[0], -p[1]]; });
-    else if (op === 'cw90' || op === 'ccw270') out = pts.map(function (p) { return [-p[1], p[0]]; });
-    else if (op === 'cw180' || op === 'ccw180') out = pts.map(function (p) { return [-p[0], -p[1]]; });
-    else if (op === 'cw270' || op === 'ccw90') out = pts.map(function (p) { return [p[1], -p[0]]; });
-    else if (op === 'cw360' || op === 'id') out = pts.map(function (p) { return [p[0], p[1]]; });
-    else throw new Error('모르는 움직임: ' + op);
-    return normalize(out);
+  // ───────── 무늬 ─────────
+  // 3×3 타일의 돌린 횟수(0~3, 시계 방향 90°씩) = 처음 + a × 줄 + b × 칸. 어느 둘도 타일이 셋 넘게 다르다
+
+  function pattern(s, a, b) {
+    var out = [];
+    for (var r = 0; r < 3; r += 1) for (var c = 0; c < 3; c += 1) out.push((s + a * r + b * c) % 4);
+    return out;
   }
+  var PATTERNS = [];
+  for (var s = 0; s < 4; s += 1) for (var a = 0; a < 4; a += 1) for (var b = 0; b < 4; b += 1) if (a || b) PATTERNS.push(pattern(s, a, b));
 
-  // 모양 비교용 열쇠: 꼭짓점 집합(시작점·순서와 무관)
-  function key(pts) {
-    return normalize(pts).map(function (p) { return p[0] + ',' + p[1]; }).sort().join(' ');
-  }
+  // ───────── 전자시계 숫자 ─────────
 
-  function same(a, b) {
-    return key(a) === key(b);
-  }
-
-  // 1관 밀기 미션: 지금 위치 pos {x,y}에서 한 방향으로 n칸(1~4). 판 cols×rows 안에 도형이 남게.
-  function makeSlide(rng, pos, cols, rows, shapeW, shapeH) {
-    var dirs = [];
-    var maxX = cols - shapeW;
-    var maxY = rows - shapeH;
-    if (pos.x < maxX) dirs.push({ dir: 'right', room: maxX - pos.x });
-    if (pos.x > 0) dirs.push({ dir: 'left', room: pos.x });
-    if (pos.y < maxY) dirs.push({ dir: 'down', room: maxY - pos.y });
-    if (pos.y > 0) dirs.push({ dir: 'up', room: pos.y });
-    var d = pick(dirs, rng);
-    var n = randInt(1, Math.min(4, d.room), rng);
-    var tx = pos.x + (d.dir === 'right' ? n : d.dir === 'left' ? -n : 0);
-    var ty = pos.y + (d.dir === 'down' ? n : d.dir === 'up' ? -n : 0);
-    return { dir: d.dir, n: n, target: { x: tx, y: ty } };
-  }
-
-  var DIR_NAMES = { right: '오른쪽', left: '왼쪽', up: '위쪽', down: '아래쪽' };
-
-  // 2관 뒤집기 문제: 처음 → 나중을 보고 움직임 고르기. 정답은 뒤집기, 오답에 같은 결과가 나오는 움직임은 넣지 않는다.
-  function makeFlipQuiz(rng) {
-    var lr = pick(['flipLR', 'flipRL'], rng);
-    var tb = pick(['flipTB', 'flipBT'], rng);
-    var answerOp = rand(rng)() < 0.5 ? lr : tb;
-    var ops = [answerOp, answerOp === lr ? tb : lr, 'cw180'];
-    return quiz(ops, answerOp);
-  }
-
-  // 3관 돌리기 문제: 정답은 돌리기. 시계 방향 270° = 시계 반대 방향 90°라서 둘 중 하나만 보기에 둔다.
-  function makeTurnQuiz(rng) {
-    var quarterBack = pick(['ccw90', 'cw270'], rng);
-    var ops = ['cw90', 'cw180', quarterBack];
-    var answerOp = pick(ops, rng);
-    return quiz(ops, answerOp);
-  }
-
-  function quiz(ops, answerOp) {
-    var after = apply(SHAPE, answerOp);
-    var keys = ops.map(function (op) { return key(apply(SHAPE, op)); });
-    return {
-      answerOp: answerOp,
-      ops: ops,
-      before: SHAPE,
-      after: after,
-      choices: ops.map(function (op) { return OPS[op]; }),
-      answerIndex: ops.indexOf(answerOp),
-      distinct: keys.filter(function (k, i) { return keys.indexOf(k) === i; }).length === ops.length
-    };
-  }
-
-  // 4관 무늬 미션: 3×3 타일의 돌린 횟수(0~3, 한 번에 시계 방향 90°) 목표. 규칙 무늬, 직전 규칙과 다름.
-  var PATTERN_RULES = {
-    checker: function (r, c) { return (r + c) % 2; },
-    columns: function (r, c) { return c % 4; },
-    rows: function (r) { return (r * 2) % 4; },
-    pinwheel: function (r, c) { return (r * 3 + c) % 4; },
-    diagonal: function (r, c) { return (r + c) % 4; }
-  };
-
-  function makePattern(rng, prevRule) {
-    var names = Object.keys(PATTERN_RULES);
-    var rule;
-    var guard = 0;
-    do {
-      rule = pick(names, rng);
-      guard += 1;
-    } while (rule === prevRule && guard < 20);
-    var turns = [];
-    for (var r = 0; r < 3; r += 1) for (var c = 0; c < 3; c += 1) turns.push(PATTERN_RULES[rule](r, c));
-    return { rule: rule, turns: turns };
+  var FLIP = { 0: '0', 1: '1', 2: '5', 5: '2', 8: '8' };
+  var TURN = { 0: '0', 1: '1', 2: '2', 5: '5', 6: '9', 8: '8', 9: '6' };
+  // swap: 숫자 모양을 바꿀 표(없으면 그대로), back: 차례를 거꾸로
+  function card(text, swap, back) {
+    var list = text.split('').map(function (d) { return swap ? swap[d] : d; });
+    return (back ? list.reverse() : list).join('');
   }
 
   global.MoveCore = {
-    SHAPE: SHAPE,
-    OPS: OPS,
-    DIR_NAMES: DIR_NAMES,
-    PATTERN_RULES: PATTERN_RULES,
-    bounds: bounds,
-    normalize: normalize,
-    apply: apply,
-    key: key,
-    same: same,
-    makeSlide: makeSlide,
-    makeFlipQuiz: makeFlipQuiz,
-    makeTurnQuiz: makeTurnQuiz,
-    makePattern: makePattern
+    SHAPES: SHAPES, CELLS: CELLS, PATTERNS: PATTERNS, FLIP: FLIP, TURN: TURN,
+    bounds: bounds, normalize: normalize, apply: apply, key: key, same: same, quarter: quarter, facing: facing,
+    moveCells: moveCells, pattern: pattern, card: card
   };
 })(typeof window !== 'undefined' ? window : globalThis);

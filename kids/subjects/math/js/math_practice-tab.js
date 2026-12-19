@@ -1,5 +1,5 @@
 // 수학 탐험관 공용: 「연습 먼저, 활동은 접힌 살펴보기」 관 만들기 (MathPracticeTab)
-// 쓰는 곳: 5-2 소수의 곱셈·평균과 가능성·직육면체·합동과 대칭, 3-1 평면도형·나눗셈·길이와 시간·분수와 소수, 4-1 큰 수·각도. 명세 docs/math_5-2_move_spec.md §3·§11-8·§13-6
+// 쓰는 곳: 5-2 소수의 곱셈·평균과 가능성·직육면체·합동과 대칭, 3-1 평면도형·나눗셈·길이와 시간·분수와 소수, 4-1 큰 수·각도·평면도형의 이동. 명세 docs/math_5-2_move_spec.md §3·§11-8·§13-6
 // 싣는 순서: shell → ladder → practice-tab → 단원 문제 부품 → labs
 // 단원 문제 부품 P = { PREFIX, makeRound(관 번호), hintsOf(문제), makeAgain?(문제) → 새 문제|null, submitHint?(문제, 낸 크기) }
 (function (global) {
