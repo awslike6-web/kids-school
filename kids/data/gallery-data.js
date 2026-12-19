@@ -29,6 +29,30 @@ const DEFAULT_GALLERY_DATA = [
     "videoBtnText": "🎄 눈 내리는 크리스마스 AI 영상 감상하기 ✨"
   },
   {
+    "id": "art_minsu_20261215_scroll",
+    "author": "민수",
+    "authorKey": "son",
+    "title": "꽃과 나비를 담은 민수의 전통 족자 (낙관 '김민수')",
+    "category": "그림/미술",
+    "categoryIcon": "🎨",
+    "date": "2026-12-15",
+    "grade": "5학년",
+    "imageUrl": "https://raw.githubusercontent.com/awslike6-web/kids-archive/main/assets/media/minsu/2026_elem_5/minsu_20261215_scroll.jpg",
+    "galleryImages": [
+      "https://raw.githubusercontent.com/awslike6-web/kids-archive/main/assets/media/minsu/2026_elem_5/minsu_20261215_scroll.jpg"
+    ],
+    "hasCutout": false,
+    "artistNote": "화요일 미술 시간에 완성해 온 전통 족자 작품입니다! 은은한 비단 무늬 족자 안에 꽃과 나비, 분홍빛 곡선을 정성껏 그리고, 오른쪽 아래에 빨간색 '김민수' 낙관까지 멋지게 찍었어요. 🎨🦋",
+    "likes": 0,
+    "stickers": {
+      "heart": 0,
+      "thumb": 0,
+      "star": 0,
+      "trophy": 0
+    },
+    "comments": []
+  },
+  {
     "id": "art_minseo_20261202_yellow_star_tree",
     "author": "민서",
     "authorKey": "daughter",
