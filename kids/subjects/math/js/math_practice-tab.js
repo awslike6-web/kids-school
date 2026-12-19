@@ -1,5 +1,5 @@
 // 수학 탐험관 공용: 「연습 먼저, 활동은 접힌 살펴보기」 관 만들기 (MathPracticeTab)
-// 쓰는 곳: 5-2 소수의 곱셈·평균과 가능성·직육면체·합동과 대칭, 3-1 길이와 시간·나눗셈·분수와 소수, 4-1 큰 수·각도. 명세 docs/math_5-2_move_spec.md §3·§11-8·§13-6
+// 쓰는 곳: 5-2 소수의 곱셈·평균과 가능성·직육면체·합동과 대칭, 3-1 평면도형·나눗셈·길이와 시간·분수와 소수, 4-1 큰 수·각도. 명세 docs/math_5-2_move_spec.md §3·§11-8·§13-6
 // 싣는 순서: shell → ladder → practice-tab → 단원 문제 부품 → labs
 // 단원 문제 부품 P = { PREFIX, makeRound(관 번호), hintsOf(문제), makeAgain?(문제) → 새 문제|null, submitHint?(문제, 낸 크기) }
 (function (global) {
@@ -159,7 +159,7 @@
     }
 
     // ── 내고 확인하는 문제: 그림을 고치고 [다 했어요]를 눌러야 맞았는지 본다. 지금 몇인지는 글로 알려 주지 않는다 (docs/math_3-4_move_spec.md §8-6·§9-6) ──
-    // 문제 p.target = 맞는 크기, 첫 힌트는 P.submitHint(문제, 낸 크기)
+    // 문제 p.target = 맞는 크기(또는 맞는 모양의 이름: 「반직선 ㄱㄴ」), 첫 힌트는 P.submitHint(문제, 낸 크기)
     // o: { start, size(값) → 조각·칸 수·각도(0이면 아직 아무것도 안 한 것), draw(상태 { value, glow, fixed }, 바꾸기 함수) → 그림, buttons?(바꾸기 함수, 상태) → 조작 버튼 줄,
     //      goal(값) → 정답 자리, send: 내기 버튼 글, empty: 아무것도 안 했을 때 할 말, glowText: 정답 자리를 보일 때 할 말 }
     function submitStep(ctx, box, p, o, next) {

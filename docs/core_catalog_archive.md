@@ -548,8 +548,11 @@ Stitch AI 신규 시안 3종(민서 구름섬 클레이 파스텔 · 민수 SECT
 ### 📐 3-1 평면도형 탐험관 (2026-11-28, 옛 화면을 공용 틀로)
 
 옛 `planar_shapes.html`(420줄, 인라인 177줄·박힌 번개 퀴즈)을 공용 틀로 옮김(묶음 F4). 계단: ⬆ 4-1 각도 · ⬆ 4-2 삼각형·사각형.
-- `kids/subjects/math/js/planar_shapes-core.js` (`window.PlanarCore`, 순수 모듈): `letters(n)`(이어진 자음)·`makeLine`(선분·반직선 두 방향·직선, 반직선은 시작점 먼저, 선분·직선은 순서만 바꾼 이름을 오답에 안 넣음)·`makeAngle`(`right` 직각과 비교 — 기호 순서 고정 / `vertex` 꼭짓점 = 가운데 글자, 꼭짓점 문제 연속 없음)·`makeShape`(모눈 칸 2~6, 정사각형 w=h·직사각형 w≠h·직각삼각형 직각 꼭짓점 4방향)·`triPoints`(직각 꼭짓점이 첫째).
-- `kids/subjects/math/js/planar_shapes-labs.js` (`window.PlanarLabs`): 1관 선분·반직선·직선(버튼 4개 그림 + 이름 맞히기)·2관 각과 직각(맞히면 직각 표시)·3관 도형 3총사(카드 + 모눈 도형 이름, 맞히면 직각 표시) + 퀴즈 배틀(`3-1`·`2. 평면도형`). 화살촉은 SVG 다각형(marker id 겹침 없음). `kids/css/math_planar_shapes.css`(`mx-theme-planar3`).
+2026-12-19에 「연습 먼저」 모양으로 다시 씀(`docs/math_3-4_move_spec.md` §10). 옛 문제 만들기(`makeLine`·`makeAngle`·`makeShape`)는 지웠다.
+- `kids/subjects/math/js/planar_shapes-core.js` (`window.PlanarCore`, 순수 모듈): `make(이름, rng, 돌릴 각)`(직각의 수를 정해 꼭짓점 놓기, 직각이 아닌 각은 15° 넘게 떨어짐)·`nameOf`·`rightsOf`·`sidesOf`(꼭짓점만 보고 가리기)·`dots(직사각형인지, rng)`(모눈점 넷 가운데 하나만 맞음). 각 재기는 4-1 각도의 `AngleCore`를 쓴다.
+- `kids/subjects/math/js/planar_shapes-practice.js` (`window.PlanarPractice`, 화면 코드 없음): `makeProblem(유형, rng, 쓸 선)`·`makeRound(관, rng)`·`hintsOf`·`tapHint`·`submitHint`·`builtName`·`cornerName`·`figNames`(낸 모양의 이름)·`KINDS`(18유형)·`PREFIX`(`pl3`).
+- `kids/subjects/math/js/planar_shapes-draw.js` (`window.PlanarDraw`): `line`(화살표와 빨간 시작점은 도움 그림에만)·`angle`(각이 아닌 것 포함)·`three`(점 셋)·`shape`(직각·같은 변 표시, 모퉁이 누르기)·`dots`(모눈점)·`paper`(접은 종이)·`gridBox`.
+- `kids/subjects/math/js/planar_shapes-labs.js` (`window.PlanarLabs`): 1관 선의 3총사·2관 각과 직각·3관 도형 3총사 + 퀴즈 배틀(`3-1`·`2. 평면도형`). `kids/css/math_planar_shapes.css`(`mx-theme-planar3`).
 - 퀴즈 자료 `scripts/data/curriculum/math_3-1_2.json`(12제). 시험 `tests/math-planar-shapes3.test.mjs`.
 
 ### 🔄 4-1 평면도형의 이동 탐험관 (2026-11-28, 옛 화면을 공용 틀로)

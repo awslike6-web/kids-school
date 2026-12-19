@@ -1,335 +1,311 @@
-// 초등 3학년 평면도형 탐험관: 1~3관 + 노션 퀴즈 배틀 (2026-11-28 옛 화면을 공용 틀로 옮김, 리팩토링 묶음 F4)
-// 관마다 미션 3개를 맞히면 관 완료(ctx.complete). 그 뒤에도 미션은 계속 나온다.
+// 초등 3학년 1학기 평면도형 탐험관: 1~3관 + 노션 퀴즈 배틀
+// 관마다 연습 문제가 먼저(MathPracticeTab), 활동은 접힌 [살펴보기] 안에 있다 (docs/math_3-4_move_spec.md §10)
+// 싣는 순서: shell → ladder → practice-tab → choice-slots → angles_concept-core → core → practice → draw → labs
 (function (global) {
   'use strict';
 
-  var CORE = global.PlanarCore;
-  var MISSIONS = 3;
-  var CELL = 30;
+  var P = global.PlanarPractice;
+  var D = global.PlanarDraw;
+  var T = global.MathPracticeTab.create(P);
+  var practiceTab = T.practiceTab;
+  var explore = global.MathPracticeTab.explore;
 
-  function josa(word, type) {
-    return global.MathExplorer && global.MathExplorer.josa ? global.MathExplorer.josa(word, type) : String(word);
+  // 자료와 도움 그림은 같은 꼴이라 한 함수로 그린다
+  function draw(ui, s) {
+    if (s.type === 'line') return D.line(ui, s);
+    if (s.type === 'angle') return D.angle(ui, s);
+    return D.shape(ui, s);
   }
+  function showData(ui, p) { return p.show ? draw(ui, p.show) : null; }
 
-  // 미션 진행 줄: 맞힐 때마다 hit(), MISSIONS번째에 관 완료
-  function missionTracker(ui, ctx, card) {
-    var count = 0;
-    var line = ui.el('p', 'ps-mission-count', '');
-    function paint() {
-      line.textContent = ctx.isDone()
-        ? '✅ 이 관을 마쳤어요! 더 해 봐도 좋아요.'
-        : '미션 ' + Math.min(count, MISSIONS) + ' / ' + MISSIONS;
-    }
-    paint();
-    card.appendChild(line);
-    return {
-      hit: function () {
-        count += 1;
-        if (count >= MISSIONS && !ctx.isDone()) {
-          ctx.complete();
-          card.appendChild(ui.doneBadge('관 완료! 보석을 받았어요.'));
-        }
-        paint();
-      }
+  function counted(next, extra, counter) {
+    return function () {
+      if (extra) counter.add();
+      next();
     };
   }
 
-  function buttonRow(ui, items, onPick) {
-    var row = ui.el('div', 'ps-btn-row');
-    var buttons = items.map(function (it) {
-      var b = ui.button(it.text, 'mx-btn ps-pick', function () { onPick(it.value); });
-      b.dataset.value = String(it.value);
-      row.appendChild(b);
-      return b;
+  // 그림을 눌러 고르는 문제. one(그림) → 버튼 안에 놓을 것, cls: 늘어놓는 모양
+  function figures(ui, p, state, pick, one, cls) {
+    var box = ui.el('div', 'ps-figs' + cls);
+    p.figs.forEach(function (f) {
+      var right = state.fixed && f.key === p.answerText;
+      var b = ui.el('button', 'ps-fig' + (state.off[f.key] ? ' is-off' : '') + (state.glow === f.key ? ' mx-glow' : '') + (right ? ' is-right' : ''));
+      b.type = 'button';
+      b.disabled = !!(state.fixed || state.off[f.key]);
+      b.dataset.key = f.key;
+      b.setAttribute('aria-label', '그림');
+      b.appendChild(one(f));
+      b.addEventListener('click', function () { pick(f.key); });
+      box.appendChild(b);
     });
+    return box;
+  }
+  function tap(ctx, box, p, wrongs, paint, next) {
+    T.tapStep(ctx, box, p, { wrongs: wrongs, hint: function (key) { return P.tapHint(p, key); }, paint: paint }, next);
+    return true;
+  }
+  function toggle(list, x) { return list.indexOf(x) >= 0 ? list.filter(function (k) { return k !== x; }) : list.concat([x]); }
+
+  // 살펴보기: 갖고 놀던 그림을 치우고 연습과 같은 문제 하나를 묻는다
+  function solveButton(stage, ctx, play, p, done) {
+    var btn = ctx.ui.button('✏️ 한 문제 풀기', 'mx-btn primary', function () {
+      btn.hidden = true;
+      play.replaceChildren();
+      stage.appendChild(showData(ctx.ui, p));
+      T.askPlain(stage, ctx, p, done);
+    });
+    stage.appendChild(btn);
+  }
+  function peek(label, kind, solve) {
     return {
-      el: row,
-      active: function (value) {
-        buttons.forEach(function (b) { b.classList.toggle('active', b.dataset.value === String(value)); });
+      label: label,
+      render: function (box, ctx) {
+        explore(box, ctx, { first: P.makeProblem(kind), makeNext: function () { return P.makeProblem(kind); }, solve: solve });
       }
     };
   }
 
-  function dot(ui, svg, x, y, cls) {
-    svg.appendChild(ui.svg('circle', { cx: x, cy: y, r: 7, class: 'ps-dot ' + (cls || '') }));
-  }
+  // ── 1관 선의 3총사 ──
 
-  // 화살촉(끝없이 늘어남 표시): dir 1 오른쪽, -1 왼쪽
-  function arrow(ui, svg, x, y, dir) {
-    var p = [[x, y], [x - 14 * dir, y - 9], [x - 14 * dir, y + 9]].map(function (q) { return q.join(','); }).join(' ');
-    svg.appendChild(ui.svg('polygon', { points: p, class: 'ps-arrow' }));
-  }
+  var SIDES = [['left', '⬅️ 왼쪽으로 늘이기'], ['right', '➡️ 오른쪽으로 늘이기']];
 
-  // ── 1관: 선분·반직선·직선 ──
-  var LX = 90;
-  var RX = 250;
-  var LY = 40;
-
-  function drawLine(ui, svg, kind, L, R) {
-    svg.replaceChildren();
-    var x1 = kind === 'ray-left' || kind === 'line' ? 22 : LX;
-    var x2 = kind === 'ray-right' || kind === 'line' ? 318 : RX;
-    svg.appendChild(ui.svg('line', { x1: x1, y1: LY, x2: x2, y2: LY, class: 'ps-stroke' }));
-    if (kind === 'ray-right' || kind === 'line') arrow(ui, svg, 330, LY, 1);
-    if (kind === 'ray-left' || kind === 'line') arrow(ui, svg, 10, LY, -1);
-    dot(ui, svg, LX, LY, kind === 'ray-right' ? 'start' : '');
-    dot(ui, svg, RX, LY, kind === 'ray-left' ? 'start' : '');
-    ui.text(svg, LX, 74, '점 ' + L, kind === 'ray-right' ? 'ps-label start' : 'ps-label');
-    ui.text(svg, RX, 74, '점 ' + R, kind === 'ray-left' ? 'ps-label start' : 'ps-label');
+  function renderLine(ctx, box, p, next, extra, counter) {
+    var ui = ctx.ui;
+    var done = counted(next, extra, counter);
+    if (p.kind === 'pick') {
+      return tap(ctx, box, p, 2, function (state, pick) {
+        return figures(ui, p, state, pick, function (f) {
+          return D.line(ui, { kind: f.line, left: f.left, right: f.right, marks: state.fixed && f.key === p.answerText });
+        }, ' is-rows');
+      }, done);
+    }
+    if (p.kind !== 'make') return false;
+    T.submitStep(ctx, box, p, {
+      start: { left: false, right: false },
+      size: function (ext) { return P.builtName(p, ext); },
+      goal: function () { return { left: p.line !== 'lr', right: p.line !== 'rl' }; },
+      send: '✅ 다 만들었어요',
+      empty: '버튼을 눌러 선을 늘여 봐요',
+      glowText: '아래 점선처럼 만들어 봐요.',
+      buttons: function (change, state) {
+        var row = ui.el('div', 'mx-btn-row');
+        SIDES.forEach(function (s) {
+          var b = ui.button(s[1], 'mx-btn ps-pick', function () {
+            var ext = { left: state.value.left, right: state.value.right };
+            if (state.fixed) return;
+            ext[s[0]] = !ext[s[0]];
+            b.classList.toggle('active', ext[s[0]]);
+            change(ext);
+          });
+          row.appendChild(b);
+        });
+        return row;
+      },
+      draw: function (state) {
+        return D.line(ui, { ext: state.value, left: p.left, right: p.right, marks: state.fixed, goal: state.glow });
+      }
+    }, done);
+    return true;
   }
 
   var LINE_INFO = {
-    segment: { title: '선분 ㄱㄴ (선분 ㄴㄱ)', body: '두 점을 곧게 이은 선이에요. 양쪽 끝이 있어서 길이를 잴 수 있어요.' },
-    'ray-right': { title: '반직선 ㄱㄴ', body: '점 ㄱ에서 시작해 점 ㄴ 쪽으로 끝없이 늘인 곧은 선이에요. 시작점을 먼저 읽어요.' },
-    'ray-left': { title: '반직선 ㄴㄱ', body: '점 ㄴ에서 시작해 점 ㄱ 쪽으로 끝없이 늘인 곧은 선이에요. 반직선 ㄱㄴ과 시작점과 방향이 달라요.' },
-    line: { title: '직선 ㄱㄴ (직선 ㄴㄱ)', body: '선분을 양쪽으로 끝없이 늘인 곧은 선이에요. 끝이 없어서 길이를 잴 수 없어요.' }
+    seg: ['선분 ㄱㄴ (선분 ㄴㄱ)', '두 점을 곧게 이은 선이에요. 양쪽에 끝이 있어서 길이를 잴 수 있어요.'],
+    lr: ['반직선 ㄱㄴ', '점 ㄱ에서 시작해 점 ㄴ 쪽으로 끝없이 늘인 곧은 선이에요. 시작점을 먼저 읽어요.'],
+    rl: ['반직선 ㄴㄱ', '점 ㄴ에서 시작해 점 ㄱ 쪽으로 끝없이 늘인 곧은 선이에요. 반직선 ㄱㄴ과 시작점이 달라요.'],
+    line: ['직선 ㄱㄴ (직선 ㄴㄱ)', '선분을 양쪽으로 끝없이 늘인 곧은 선이에요. 끝이 없어서 길이를 잴 수 없어요.']
   };
 
-  var LINE_HINTS = {
-    segment: '양쪽 끝이 점에서 멈췄는지 살펴봐요.',
-    'ray-right': '빨간 점이 시작점이에요. 반직선은 시작점을 먼저 읽어요.',
-    'ray-left': '빨간 점이 시작점이에요. 반직선은 시작점을 먼저 읽어요.',
-    line: '양쪽 끝이 모두 끝없이 늘어나는지 살펴봐요.'
-  };
+  // 버튼 넷으로 선이 어디까지 늘어나는지 본다
+  function lineSolve(stage, ctx, p, done) {
+    var ui = ctx.ui;
+    var play = ui.el('div');
+    stage.appendChild(play);
+    play.appendChild(ui.guide('이름을 눌러 선이 어디까지 늘어나는지 봐요.'));
+    var row = ui.el('div', 'mx-btn-row');
+    var buttons = Object.keys(LINE_INFO).map(function (k) {
+      var b = ui.button(LINE_INFO[k][0].replace(/ \(.*/, ''), 'mx-btn ps-pick', function () {
+        show(k);
+        ctx.say(LINE_INFO[k][0].replace(/ \(.*/, '') + '. ' + LINE_INFO[k][1]);
+      });
+      row.appendChild(b);
+      return { k: k, b: b };
+    });
+    play.appendChild(row);
+    var holder = ui.el('div');
+    play.appendChild(holder);
+    function show(k) {
+      buttons.forEach(function (x) { x.b.classList.toggle('active', x.k === k); });
+      holder.replaceChildren(D.line(ui, { kind: k, left: 'ㄱ', right: 'ㄴ', marks: true }), ui.el('p', 'ps-show', LINE_INFO[k][0]), ui.el('p', 'ps-sub', LINE_INFO[k][1]));
+    }
+    show('seg');
+    solveButton(stage, ctx, play, p, done);
+  }
 
-  var lab1 = {
+  var tab1 = practiceTab({
+    num: 1,
     title: '1관 선의 3총사',
     icon: '📏',
     sub: '선분·반직선·직선',
-    render: function (container, ctx) {
-      var ui = ctx.ui;
-      var card = ui.card('1관 📏 선분·반직선·직선');
-      card.appendChild(ui.guide('버튼을 눌러 선이 어디까지 뻗는지 살펴봐요.'));
-      var kinds = buttonRow(ui, [
-        { text: '선분 ㄱㄴ', value: 'segment' },
-        { text: '반직선 ㄱㄴ', value: 'ray-right' },
-        { text: '반직선 ㄴㄱ', value: 'ray-left' },
-        { text: '직선 ㄱㄴ', value: 'line' }
-      ], function (k) { show(k, true); });
-      card.appendChild(kinds.el);
-      var demo = ui.board('0 0 340 90', 'ps-line-board');
-      card.appendChild(demo.wrap);
-      var info = ui.el('div', 'ps-info');
-      card.appendChild(info);
+    say: '1관이에요. 선이 어느 쪽으로 늘어났는지 먼저 볼까요?',
+    steps: ['시작하는 점이 있는지 봐요', '끝없이 늘어난 쪽을 봐요', '반직선은 시작점을 먼저 읽어요'],
+    why: ['📏 선분, 반직선, 직선', '두 점을 곧게 이은 선이 선분이에요. 한 점에서 시작해 한쪽으로 끝없이 늘이면 반직선, 양쪽으로 끝없이 늘이면 직선이에요. 반직선은 시작점이 달라지면 다른 선이라서 시작점을 먼저 읽어요.'],
+    show: showData,
+    picture: draw,
+    render: renderLine,
+    peek: peek('🔍 선을 늘여 보기', 'name', lineSolve)
+  });
 
-      function show(k, speak) {
-        kinds.active(k);
-        drawLine(ui, demo.svg, k, 'ㄱ', 'ㄴ');
-        var it = LINE_INFO[k];
-        info.replaceChildren(ui.el('p', 'ps-info-title', it.title), ui.el('p', 'ps-info-body', it.body));
-        if (speak) ctx.say(it.title.replace(/ \(.*\)$/, '') + '. ' + it.body);
-      }
-      show('segment', false);
+  // ── 2관 각과 직각 ──
 
-      var area = ui.el('div', 'ps-area');
-      card.appendChild(area);
-      var tracker = missionTracker(ui, ctx, card);
-      container.appendChild(card);
-
-      var prevKind = null;
-      function ask() {
-        var p = CORE.makeLine(Math.random, prevKind);
-        prevKind = p.kind;
-        area.replaceChildren();
-        area.appendChild(ui.el('p', 'ps-mission-text', '🎯 미션: 이 선의 이름은?'));
-        var b = ui.board('0 0 340 90', 'ps-line-board');
-        drawLine(ui, b.svg, p.kind, p.left, p.right);
-        area.appendChild(b.wrap);
-        area.appendChild(ui.choiceQuestion({
-          question: '',
-          choices: p.choices,
-          answer: p.answerIndex,
-          hint: LINE_HINTS[p.kind],
-          explain: josa(p.choices[0], 'ieyo') + '.',
-          onSolved: function () {
-            tracker.hit();
-            area.appendChild(ui.button('다음 문제 ▶', 'mx-btn primary ps-next', ask));
-          }
-        }));
-      }
-      ask();
+  function renderAngle(ctx, box, p, next, extra, counter) {
+    var ui = ctx.ui;
+    var done = counted(next, extra, counter);
+    if (p.kind === 'angle' || p.kind === 'pickRight') {
+      return tap(ctx, box, p, 2, function (state, pick) {
+        return figures(ui, p, state, pick, function (f) { return D.angle(ui, f, true); }, '');
+      }, done);
     }
-  };
-
-  // ── 2관: 각과 직각 ──
-  function drawAngle(ui, svg, deg, names, showMark) {
-    svg.replaceChildren();
-    var vx = deg > 90 ? 165 : 75;
-    var vy = 150;
-    var len = 125;
-    var rad = deg * Math.PI / 180;
-    var ex = vx + len * Math.cos(rad);
-    var ey = vy - len * Math.sin(rad);
-    var hx = vx + len;
-    svg.appendChild(ui.svg('line', { x1: vx, y1: vy, x2: ex.toFixed(1), y2: ey.toFixed(1), class: 'ps-stroke' }));
-    svg.appendChild(ui.svg('line', { x1: vx, y1: vy, x2: hx, y2: vy, class: 'ps-stroke' }));
-    if (showMark) {
-      svg.appendChild(ui.svg('path', { d: 'M ' + (vx + 18) + ' ' + vy + ' L ' + (vx + 18) + ' ' + (vy - 18) + ' L ' + vx + ' ' + (vy - 18), class: 'ps-mark' }));
-    }
-    dot(ui, svg, vx, vy, 'start');
-    dot(ui, svg, ex, ey, '');
-    dot(ui, svg, hx, vy, '');
-    ui.text(svg, ex + (deg > 90 ? -16 : 16), ey - 4, names[0], 'ps-label');
-    ui.text(svg, vx - 6, vy + 20, names[1], 'ps-label start');
-    ui.text(svg, hx + 4, vy + 20, names[2], 'ps-label');
+    if (p.kind === 'vertex') return tap(ctx, box, p, 2, function (state, pick) { return D.three(ui, p, state, pick); }, done);
+    if (p.kind !== 'rights') return false;
+    T.submitStep(ctx, box, p, {
+      start: [],
+      size: P.cornerName,
+      goal: function () { return p.corners; },
+      send: '✅ 다 찾았어요',
+      empty: '모퉁이를 눌러 봐요',
+      glowText: '점선이 있는 곳만 눌러 봐요.',
+      draw: function (state, change) {
+        return D.shape(ui, {
+          pts: p.pts, rights: state.fixed ? p.corners : [], on: state.fixed ? null : state.value, glow: state.glow,
+          onTap: state.fixed ? null : function (i) { change(toggle(state.value, i)); }
+        });
+      }
+    }, done);
+    return true;
   }
 
-  var lab2 = {
+  var FOLDS = [
+    ['✋ 한 번 접기', '아무렇게나 생긴 종이예요. 접어 볼까요?'],
+    ['✋ 또 접기', '한 번 접었더니 곧은 선이 생겼어요.'],
+    ['📄 펼치기', '접은 선끼리 꼭 맞춰 또 접었더니 모서리가 직각이에요.'],
+    ['🔄 처음부터', '펼치면 접은 자국이 만나는 곳에 직각이 4개 있어요.']
+  ];
+
+  // 종이를 두 번 접어 직각을 만든다
+  function foldSolve(stage, ctx, p, done) {
+    var ui = ctx.ui;
+    var step = 0;
+    var play = ui.el('div');
+    stage.appendChild(play);
+    function paint() {
+      var row = ui.el('div', 'mx-btn-row ps-fold');
+      row.appendChild(ui.button(FOLDS[step][0], 'mx-btn', function () {
+        step = (step + 1) % FOLDS.length;
+        paint();
+        ctx.say(FOLDS[step][1]);
+      }));
+      play.replaceChildren(D.paper(ui, step), ui.el('p', 'ps-sub', FOLDS[step][1]), row);
+    }
+    paint();
+    solveButton(stage, ctx, play, p, done);
+  }
+
+  var tab2 = practiceTab({
+    num: 2,
     title: '2관 각과 직각',
     icon: '📐',
     sub: '꼭짓점·변·직각',
-    render: function (container, ctx) {
-      var ui = ctx.ui;
-      var card = ui.card('2관 📐 각과 직각');
-      card.appendChild(ui.concept('각과 직각', '한 점에서 그은 두 반직선으로 이루어진 도형을 각이라고 해요. 그 점이 꼭짓점, 두 반직선이 변이에요. 종이를 반듯하게 두 번 접었을 때 생기는 각이 직각이고, 직각은 ㄴ 모양 표시를 해요.'));
-      var sample = ui.board('0 0 320 180', 'ps-angle-board');
-      drawAngle(ui, sample.svg, 90, ['ㄱ', 'ㄴ', 'ㄷ'], true);
-      card.appendChild(sample.wrap);
-      card.appendChild(ui.el('p', 'ps-info-body center', '직각 ㄱㄴㄷ · 꼭짓점: 점 ㄴ · 변: 변 ㄴㄱ, 변 ㄴㄷ'));
-      var area = ui.el('div', 'ps-area');
-      card.appendChild(area);
-      var tracker = missionTracker(ui, ctx, card);
-      container.appendChild(card);
+    say: '2관이에요. 두 변이 만나는 꼭짓점을 먼저 찾아볼까요?',
+    steps: ['한 점에서 반직선 두 개가 나와요', '그 점이 꼭짓점, 이름의 가운데예요', '종이의 모서리를 대어 직각을 찾아요'],
+    why: ['📐 각과 직각', '한 점에서 그은 두 반직선으로 이루어진 도형이 각이에요. 그 점이 꼭짓점, 두 반직선이 변이에요. 종이를 반듯하게 두 번 접었을 때 생기는 각이 직각이에요. 각을 돌려 놓아도 직각은 그대로 직각이에요.'],
+    show: showData,
+    picture: draw,
+    render: renderAngle,
+    peek: peek('🔍 종이를 접어 직각 만들기', 'compare', foldSolve)
+  });
 
-      var prevKind = null;
-      function ask() {
-        var p = CORE.makeAngle(Math.random, prevKind);
-        prevKind = p.kind;
-        area.replaceChildren();
-        var b = ui.board('0 0 320 180', 'ps-angle-board');
-        drawAngle(ui, b.svg, p.deg, p.names, false);
-        area.appendChild(b.wrap);
-        var right = p.kind === 'right';
-        area.appendChild(ui.choiceQuestion({
-          question: right ? '🎯 ' + josa(p.angleName, 'eun') + ' 직각과 비교하면?' : '🎯 ' + p.angleName + '의 꼭짓점은?',
-          choices: p.choices,
-          answer: p.answerIndex,
-          fixed: p.fixed,
-          hint: right ? '삼각자의 직각(ㄴ 모양)을 꼭짓점에 대어 본다고 생각해 봐요.' : '각의 이름은 가운데 글자가 꼭짓점이에요.',
-          explain: right
-            ? (p.deg === 90 ? '두 변이 ㄴ 모양으로 반듯하게 만나서 직각이에요.' : '두 변이 벌어진 정도가 직각' + (p.deg < 90 ? '보다 좁아요.' : '보다 넓어요.'))
-            : p.angleName + '에서 가운데 글자 ' + josa(p.names[1], 'i') + ' 꼭짓점이에요.',
-          onSolved: function () {
-            if (right && p.deg === 90) drawAngle(ui, b.svg, p.deg, p.names, true);
-            tracker.hit();
-            area.appendChild(ui.button('다음 문제 ▶', 'mx-btn primary ps-next', ask));
-          }
-        }));
+  // ── 3관 도형 3총사 ──
+
+  function renderShape(ctx, box, p, next, extra, counter) {
+    var ui = ctx.ui;
+    var done = counted(next, extra, counter);
+    if (p.kind === 'dot') return tap(ctx, box, p, 3, function (state, pick) { return D.dots(ui, p, state, pick); }, done);
+    if (p.kind !== 'all') return false;
+    T.submitStep(ctx, box, p, {
+      start: [],
+      size: function (on) { return P.figNames(p, on); },
+      goal: function () { return p.target.split('·'); },
+      send: '✅ 다 찾았어요',
+      empty: '도형을 눌러 봐요',
+      glowText: '반짝이는 도형만 눌러 봐요.',
+      draw: function (state, change) {
+        var grid = ui.el('div', 'ps-figs');
+        p.figs.forEach(function (f) {
+          var on = state.value.indexOf(f.key) >= 0;
+          var b = ui.el('button', 'ps-fig' + (state.glow && state.glow.indexOf(f.key) >= 0 ? ' mx-glow' : '') + (on ? (state.fixed ? ' is-right' : ' is-on') : ''));
+          b.type = 'button';
+          b.disabled = state.fixed;
+          b.dataset.key = f.key;
+          b.setAttribute('aria-label', '도형');
+          b.setAttribute('aria-pressed', String(on));
+          b.appendChild(D.shape(ui, { pts: f.pts, size: f.size, rights: state.fixed && on ? global.PlanarCore.rightsOf(f.pts) : [] }));
+          b.addEventListener('click', function () { change(toggle(state.value, f.key)); });
+          grid.appendChild(b);
+        });
+        return grid;
       }
-      ask();
-    }
-  };
-
-  // ── 3관: 직각삼각형·직사각형·정사각형 ──
-  var SHAPE_INFO = [
-    { kind: 'rt_tri', icon: '📐', name: '직각삼각형', tag: '직각이 1개인 삼각형', body: '한 각이 직각인 삼각형이에요. 나머지 두 각은 직각보다 작아요.' },
-    { kind: 'rect', icon: '🚪', name: '직사각형', tag: '네 각이 모두 직각', body: '네 각이 모두 직각인 사각형이에요. 마주 보는 두 변의 길이가 같아요.' },
-    { kind: 'square', icon: '🔲', name: '정사각형', tag: '네 각 직각 + 네 변 같음', body: '네 각이 모두 직각이고 네 변의 길이가 모두 같은 사각형이에요. 정사각형은 직사각형이라고 할 수 있어요.' }
-  ];
-
-  var SHAPE_HINTS = {
-    rt_tri: '변이 몇 개인지 먼저 세어 봐요.',
-    rect: '네 각이 직각이에요. 가로와 세로 칸 수를 세어 비교해 봐요.',
-    square: '네 각이 직각이에요. 가로와 세로 칸 수를 세어 비교해 봐요.'
-  };
-
-  function cornerMark(ui, svg, x, y, dx, dy) {
-    var m = 12;
-    svg.appendChild(ui.svg('path', { d: 'M ' + (x + dx * m) + ' ' + y + ' L ' + (x + dx * m) + ' ' + (y + dy * m) + ' L ' + x + ' ' + (y + dy * m), class: 'ps-mark' }));
+    }, done);
+    return true;
   }
 
-  function drawShape(ui, svg, p, marks) {
-    svg.replaceChildren();
-    var n = 8;
-    var o = 10;
-    for (var i = 0; i <= n; i += 1) {
-      svg.appendChild(ui.svg('line', { x1: o + i * CELL, y1: o, x2: o + i * CELL, y2: o + n * CELL, class: 'ps-grid' }));
-      svg.appendChild(ui.svg('line', { x1: o, y1: o + i * CELL, x2: o + n * CELL, y2: o + i * CELL, class: 'ps-grid' }));
+  // 직사각형의 가로를 바꾸다가 세로와 같아지면 정사각형이 된다
+  function boxSolve(stage, ctx, p, done) {
+    var ui = ctx.ui;
+    var play = ui.el('div');
+    stage.appendChild(play);
+    play.appendChild(ui.guide('가로를 바꿔 봐요. 언제 정사각형이 될까요?'));
+    var holder = ui.el('div');
+    play.appendChild(holder);
+    var s = ui.el('input', 'ps-slider');
+    s.type = 'range';
+    s.min = '2';
+    s.max = '8';
+    s.step = '1';
+    s.value = '7';
+    s.setAttribute('aria-label', '가로 칸 수');
+    s.addEventListener('input', function () { paint(Number(s.value)); });
+    play.appendChild(s);
+    function paint(w) {
+      holder.replaceChildren(
+        D.gridBox(ui, w, 4),
+        ui.el('p', 'ps-show', '가로 ' + w + '칸, 세로 4칸'),
+        ui.el('p', 'ps-sub', w === 4 ? '네 변의 길이가 같아졌어요. 정사각형이에요. 직사각형이기도 해요.' : '네 각이 모두 직각이니 직사각형이에요.')
+      );
     }
-    var ox = o + CELL;
-    var oy = o + CELL;
-    function px(q) { return (ox + q[0] * CELL) + ',' + (oy + q[1] * CELL); }
-    var pts = p.kind === 'rt_tri'
-      ? CORE.triPoints(p.w, p.h, p.corner)
-      : [[0, 0], [p.w, 0], [p.w, p.h], [0, p.h]];
-    svg.appendChild(ui.svg('polygon', { points: pts.map(px).join(' '), class: 'ps-shape ' + p.kind }));
-    if (!marks) return;
-    var corners = p.kind === 'rt_tri' ? [pts[0]] : pts;
-    corners.forEach(function (c) {
-      var dx = c[0] === 0 ? 1 : -1;
-      var dy = c[1] === 0 ? 1 : -1;
-      cornerMark(ui, svg, ox + c[0] * CELL, oy + c[1] * CELL, dx, dy);
-    });
+    paint(7);
+    solveButton(stage, ctx, play, p, done);
   }
 
-  var lab3 = {
+  var tab3 = practiceTab({
+    num: 3,
     title: '3관 도형 3총사',
     icon: '🔺',
     sub: '직각삼각형·직사각형·정사각형',
-    render: function (container, ctx) {
-      var ui = ctx.ui;
-      var card = ui.card('3관 🔺 직각삼각형·직사각형·정사각형');
-      card.appendChild(ui.guide('카드를 눌러 직각과 변의 비밀을 들어 봐요.'));
-      var grid = ui.el('div', 'ps-card-grid');
-      var info = ui.el('div', 'ps-info');
-      var cards = SHAPE_INFO.map(function (s) {
-        var b = ui.el('button', 'ps-shape-card ' + s.kind);
-        b.type = 'button';
-        b.appendChild(ui.el('span', 'ps-shape-icon', s.icon));
-        b.appendChild(ui.el('span', 'ps-shape-name', s.name));
-        b.appendChild(ui.el('span', 'ps-shape-tag', s.tag));
-        b.addEventListener('click', function () {
-          cards.forEach(function (c) { c.classList.toggle('active', c === b); });
-          info.replaceChildren(ui.el('p', 'ps-info-title', s.icon + ' ' + s.name), ui.el('p', 'ps-info-body', s.body));
-          ctx.say(s.name + '. ' + s.body);
-        });
-        grid.appendChild(b);
-        return b;
-      });
-      card.appendChild(grid);
-      card.appendChild(info);
-      var area = ui.el('div', 'ps-area');
-      card.appendChild(area);
-      var tracker = missionTracker(ui, ctx, card);
-      container.appendChild(card);
-
-      var prevKind = null;
-      function ask() {
-        var p = CORE.makeShape(Math.random, prevKind);
-        prevKind = p.kind;
-        area.replaceChildren();
-        area.appendChild(ui.el('p', 'ps-mission-text', '🎯 미션: 모눈 위 도형의 이름은?'));
-        var b = ui.board('0 0 260 260', 'ps-grid-board');
-        drawShape(ui, b.svg, p, false);
-        area.appendChild(b.wrap);
-        var explain = p.kind === 'rt_tri'
-          ? '변이 3개이고 직각이 1개라서 직각삼각형이에요.'
-          : (p.kind === 'square'
-            ? '네 각이 직각이고 네 변이 모두 ' + p.w + '칸으로 같아서 정사각형이에요.'
-            : '네 각이 직각이고 가로 ' + p.w + '칸, 세로 ' + p.h + '칸으로 길이가 달라서 직사각형이에요.');
-        area.appendChild(ui.choiceQuestion({
-          question: '',
-          choices: p.choices,
-          answer: p.answerIndex,
-          fixed: true,
-          hint: SHAPE_HINTS[p.kind],
-          explain: explain,
-          onSolved: function () {
-            drawShape(ui, b.svg, p, true);
-            tracker.hit();
-            area.appendChild(ui.button('다음 문제 ▶', 'mx-btn primary ps-next', ask));
-          }
-        }));
-      }
-      ask();
-    }
-  };
+    say: '3관이에요. 직각이 몇 개인지 먼저 찾아볼까요?',
+    steps: ['변이 몇 개인지 세어요', '직각을 모두 찾아요', '변의 길이를 견줘요'],
+    why: ['🔺 세 도형의 약속', '한 각이 직각인 삼각형이 직각삼각형이에요. 네 각이 모두 직각인 사각형이 직사각형이고, 마주 보는 두 변의 길이가 같아요. 네 각이 모두 직각이고 네 변의 길이도 모두 같으면 정사각형이에요. 그래서 정사각형은 직사각형이라고 할 수 있어요.'],
+    show: showData,
+    picture: draw,
+    render: renderShape,
+    peek: peek('🔍 직사각형을 줄여 보기', 'rel', boxSolve)
+  });
 
   function mount() {
     global.MathExplorer.mount({
       key: 'planar3',
       rememberTab: true,
-      labs: [lab1, lab2, lab3],
+      labs: [tab1, tab2, tab3],
       quiz: global.MathExplorerQuiz.create({
         grade: '3-1',
         unit: '2. 평면도형',
