@@ -152,6 +152,15 @@
     return { ...q, options: Array.isArray(q.options) ? q.options.slice() : q.options };
   }
 
+  function resolveGen(o) {
+    if (o && o.gen !== undefined) return o.gen;
+    return root.QuestMathGen || null;
+  }
+
+  function isMathUnitSource(src) {
+    return src === 'notion_math_unit' || src === 'core_math_gen';
+  }
+
   function buildQuest(opts) {
     const o = opts || {};
     const valid = (Array.isArray(o.items) ? o.items : []).filter(validItem);
@@ -162,8 +171,11 @@
       if (!byKey.has(k)) byKey.set(k, []);
       byKey.get(k).push(it);
     }
-    const activeKeys = toKeys(o.keys).filter(k => byKey.has(k));
+    const gen = resolveGen(o);
+    const hasGenFn = Boolean(gen && typeof gen.hasGenerator === 'function');
+    const activeKeys = toKeys(o.keys).filter(k => byKey.has(k) || (hasGenFn && gen.hasGenerator(k)));
     if (!activeKeys.length) return null;
+    const usesGen = hasGenFn && activeKeys.some(k => gen.hasGenerator(k));
 
     const rand = typeof o.rng === 'function' ? o.rng : Math.random;
     const isValid = typeof o.isValid === 'function' ? o.isValid : () => true;
@@ -173,37 +185,74 @@
     const pools = new Map();
     for (let i = 0; i < activeKeys.length; i += 1) {
       const k = activeKeys[i];
-      pools.set(k, shuffle(byKey.get(k), rand));
+      pools.set(k, shuffle(byKey.get(k) || [], rand));
     }
     const order = shuffle(activeKeys, rand);
     const usedIds = new Set();
     const usedQs = new Set();
     let turn = 0;
 
+    function pickFromNotion(k) {
+      const pool = pools.get(k);
+      while (pool && pool.length) {
+        const it = pool.pop();
+        const qid = 'mu_' + it.id;
+        if (!usedIds.has(qid) && !usedQs.has(escapeHtml(it.q))) {
+          const qObj = toQuestion(it, false);
+          usedIds.add(qid);
+          usedQs.add(qObj.q);
+          return qObj;
+        }
+      }
+      return null;
+    }
+
+    function genDedupKey(q) {
+      return q && q.formula ? (q.q + '|' + q.formula) : (q ? q.q : '');
+    }
+
+    function pickFromGen(k, isPreview) {
+      if (!usesGen || !gen.hasGenerator(k)) return null;
+      const gq = gen.generateOne(k, { rng: rand, usedQs, isPreview: Boolean(isPreview) });
+      const dkey = genDedupKey(gq);
+      if (gq && !usedIds.has(gq.id) && !usedQs.has(dkey)) {
+        usedIds.add(gq.id);
+        usedQs.add(dkey);
+        return gq;
+      }
+      return null;
+    }
+
     function pickNext() {
       for (let tries = 0; tries < order.length; tries += 1) {
         const k = order[turn % order.length];
         turn += 1;
-        const pool = pools.get(k);
-        while (pool.length) {
-          const it = pool.pop();
-          const qid = 'mu_' + it.id;
-          if (!usedIds.has(qid) && !usedQs.has(escapeHtml(it.q))) {
-            const qObj = toQuestion(it, false);
-            usedIds.add(qid);
-            usedQs.add(qObj.q);
-            return qObj;
-          }
+        const fromNotion = pickFromNotion(k);
+        if (fromNotion) return fromNotion;
+        if (usesGen) {
+          const fromGen = pickFromGen(k, false);
+          if (fromGen) return fromGen;
         }
       }
       return null;
     }
 
     const questions = [];
-    // 1~3번: 담은 단원을 돌아가며 하나씩
-    for (let i = 0; i < 3; i += 1) {
-      const q = pickNext();
-      if (q) questions.push(q);
+    // 1~3번: 생성기가 없는 경우 기존 경로와 동일, 있는 경우 1·2번 생성기 우선 / 3번 노션 우선
+    if (!usesGen) {
+      for (let i = 0; i < 3; i += 1) {
+        const q = pickNext();
+        if (q) questions.push(q);
+      }
+    } else {
+      for (let i = 0; i < 3; i += 1) {
+        const k = order[turn % order.length];
+        turn += 1;
+        const q = i < 2
+          ? (pickFromGen(k, false) || pickFromNotion(k) || pickNext())
+          : (pickFromNotion(k) || pickFromGen(k, false) || pickNext());
+        if (q) questions.push(q);
+      }
     }
 
     // 4번: 오답 큐의 유효 문항(없으면 안 낸 문항)
@@ -211,13 +260,14 @@
     let q4 = null;
     for (let i = 0; i < queue.length; i += 1) {
       const entry = queue[i];
-      if (!entry || entry.source !== 'notion_math_unit') continue;
+      if (!entry || !isMathUnitSource(entry.source)) continue;
       if (!activeSet.has(entry.unitKey) || !isValid(entry)) continue;
-      if (usedIds.has(entry.id) || usedQs.has(entry.q)) continue;
+      const entryKey = entry.source === 'core_math_gen' ? genDedupKey(entry) : entry.q;
+      if (usedIds.has(entry.id) || usedQs.has(entryKey)) continue;
       q4 = cloneQuestion(entry);
       delete q4.isPreview; // 맛보기에서 틀려 큐에 들어온 문항도 4번에서는 보통 문항
       usedIds.add(q4.id);
-      usedQs.add(q4.q);
+      usedQs.add(entryKey);
       break;
     }
     if (!q4) q4 = pickNext();
@@ -248,6 +298,9 @@
           break;
         }
       }
+    }
+    if (!q5 && usesGen && nextKey && gen.hasGenerator(nextKey)) {
+      q5 = pickFromGen(nextKey, true);
     }
     if (!q5) q5 = pickNext();
     if (q5) questions.push(q5);
@@ -427,10 +480,13 @@
       });
       if (retried && retried.items) loaded = retried;
     }
-    if (!loaded || !loaded.items || !loaded.items.length) return null;
+    const gen = resolveGen(o);
+    const items = (loaded && Array.isArray(loaded.items)) ? loaded.items : [];
+    const hasGenMatch = Boolean(gen && typeof gen.hasGenerator === 'function' && keys.some(k => gen.hasGenerator(k)));
+    if (!items.length && !hasGenMatch) return null;
     return buildQuest({
-      items: loaded.items, keys, queue: o.queue,
-      rng: o.rng, isValid: o.isValid, brand: o.brand
+      items, keys, queue: o.queue,
+      rng: o.rng, isValid: o.isValid, brand: o.brand, gen
     });
   }
 
@@ -438,13 +494,23 @@
   function buildReviewQuest(opts) {
     const o = opts || {};
     const valid = (Array.isArray(o.items) ? o.items : []).filter(validItem);
-    if (!valid.length) return null;
+    const gen = resolveGen(o);
+    const hasGenFn = Boolean(gen && typeof gen.hasGenerator === 'function');
 
     const rawMax = typeof o.maxGrade === 'string' ? o.maxGrade.trim() : '';
     const hasMax = GRADE_RE.test(rawMax);
     const scoped = hasMax ? valid.filter(it => it.grade <= rawMax) : valid;
     const appliedMax = hasMax ? rawMax : null;
-    if (!scoped.length) return null;
+
+    const allGenKeys = (hasGenFn && Array.isArray(gen.SUPPORTED_KEYS))
+      ? gen.SUPPORTED_KEYS.filter(k => gen.hasGenerator(k))
+      : [];
+    const scopedGenKeys = allGenKeys.filter(k => {
+      const p = parseKey(k);
+      return p && (!hasMax || p.grade <= rawMax);
+    });
+    if (!scoped.length && !scopedGenKeys.length) return null;
+    const usesGen = scopedGenKeys.length > 0;
 
     const byKey = new Map();
     for (let i = 0; i < scoped.length; i += 1) {
@@ -453,7 +519,17 @@
       if (!byKey.has(k)) byKey.set(k, []);
       byKey.get(k).push(it);
     }
-    const reviewKeys = listUnits(scoped).map(u => u.key);
+    const notionKeys = listUnits(scoped).map(u => u.key);
+    const reviewKeys = usesGen
+      ? Array.from(new Set(notionKeys.concat(scopedGenKeys))).sort((a, b) => {
+          const pa = parseKey(a);
+          const pb = parseKey(b);
+          if (!pa || !pb) return a < b ? -1 : 1;
+          return pa.grade !== pb.grade
+            ? (pa.grade < pb.grade ? -1 : 1)
+            : pa.unit.localeCompare(pb.unit, 'ko', { numeric: true });
+        })
+      : notionKeys;
     if (!reviewKeys.length) return null;
 
     const rand = typeof o.rng === 'function' ? o.rng : Math.random;
@@ -463,37 +539,74 @@
 
     const pools = new Map();
     for (let i = 0; i < reviewKeys.length; i += 1) {
-      pools.set(reviewKeys[i], shuffle(byKey.get(reviewKeys[i]), rand));
+      pools.set(reviewKeys[i], shuffle(byKey.get(reviewKeys[i]) || [], rand));
     }
     const order = shuffle(reviewKeys, rand);
     const usedIds = new Set();
     const usedQs = new Set();
     let turn = 0;
 
+    function pickFromNotion(k) {
+      const pool = pools.get(k);
+      while (pool && pool.length) {
+        const it = pool.pop();
+        const qid = 'mu_' + it.id;
+        if (!usedIds.has(qid) && !usedQs.has(escapeHtml(it.q))) {
+          const qObj = toQuestion(it, false);
+          usedIds.add(qid);
+          usedQs.add(qObj.q);
+          return qObj;
+        }
+      }
+      return null;
+    }
+
+    function genDedupKey(q) {
+      return q && q.formula ? (q.q + '|' + q.formula) : (q ? q.q : '');
+    }
+
+    function pickFromGen(k, isPreview) {
+      if (!usesGen || !gen.hasGenerator(k)) return null;
+      const gq = gen.generateOne(k, { rng: rand, usedQs, isPreview: Boolean(isPreview) });
+      const dkey = genDedupKey(gq);
+      if (gq && !usedIds.has(gq.id) && !usedQs.has(dkey)) {
+        usedIds.add(gq.id);
+        usedQs.add(dkey);
+        return gq;
+      }
+      return null;
+    }
+
     function pickNext() {
       for (let tries = 0; tries < order.length; tries += 1) {
         const k = order[turn % order.length];
         turn += 1;
-        const pool = pools.get(k);
-        while (pool.length) {
-          const it = pool.pop();
-          const qid = 'mu_' + it.id;
-          if (!usedIds.has(qid) && !usedQs.has(escapeHtml(it.q))) {
-            const qObj = toQuestion(it, false);
-            usedIds.add(qid);
-            usedQs.add(qObj.q);
-            return qObj;
-          }
+        const fromNotion = pickFromNotion(k);
+        if (fromNotion) return fromNotion;
+        if (usesGen) {
+          const fromGen = pickFromGen(k, false);
+          if (fromGen) return fromGen;
         }
       }
       return null;
     }
 
     const questions = [];
-    // 1~3번: 서로 다른 단원에서 골고루 1문항씩
-    for (let i = 0; i < 3; i += 1) {
-      const q = pickNext();
-      if (q) questions.push(q);
+    // 1~3번: 생성기 없으면 기존 경로 그대로, 있으면 1·2번 생성기 우선 / 3번 노션 우선
+    if (!usesGen) {
+      for (let i = 0; i < 3; i += 1) {
+        const q = pickNext();
+        if (q) questions.push(q);
+      }
+    } else {
+      for (let i = 0; i < 3; i += 1) {
+        const k = order[turn % order.length];
+        turn += 1;
+        const q = i < 2
+          ? (pickFromGen(k, false) || pickFromNotion(k) || pickNext())
+          : (pickFromNotion(k) || pickFromGen(k, false) || pickNext());
+        if (q) questions.push(q);
+      }
     }
 
     // 4번: 범위 내 오답 큐 우선 (없으면 안 나온 단원에서 1문항)
@@ -501,13 +614,14 @@
     let q4 = null;
     for (let i = 0; i < queue.length; i += 1) {
       const entry = queue[i];
-      if (!entry || entry.source !== 'notion_math_unit') continue;
+      if (!entry || !isMathUnitSource(entry.source)) continue;
       if (!activeSet.has(entry.unitKey) || !isValid(entry)) continue;
-      if (usedIds.has(entry.id) || usedQs.has(entry.q)) continue;
+      const entryKey = entry.source === 'core_math_gen' ? genDedupKey(entry) : entry.q;
+      if (usedIds.has(entry.id) || usedQs.has(entryKey)) continue;
       q4 = cloneQuestion(entry);
       delete q4.isPreview;
       usedIds.add(q4.id);
-      usedQs.add(q4.q);
+      usedQs.add(entryKey);
       break;
     }
     if (!q4) q4 = pickNext();
@@ -529,6 +643,12 @@
             break;
           }
         }
+      } else if (usesGen) {
+        const nextGenKey = allGenKeys.find(k => {
+          const p = parseKey(k);
+          return p && p.grade > appliedMax;
+        });
+        if (nextGenKey) q5 = pickFromGen(nextGenKey, true);
       }
     }
     if (!q5) q5 = pickNext();
@@ -557,10 +677,13 @@
       force: false, budgetMs: o.budgetMs,
       fetchImpl: o.fetchImpl, storage: o.storage, today: o.today
     });
-    if (!loaded || !loaded.items || !loaded.items.length) return null;
+    const gen = resolveGen(o);
+    const items = (loaded && Array.isArray(loaded.items)) ? loaded.items : [];
+    const hasGenKeys = Boolean(gen && Array.isArray(gen.SUPPORTED_KEYS) && gen.SUPPORTED_KEYS.length > 0);
+    if (!items.length && !hasGenKeys) return null;
     return buildReviewQuest({
-      items: loaded.items, maxGrade: o.maxGrade, queue: o.queue,
-      rng: o.rng, isValid: o.isValid, brand: o.brand
+      items, maxGrade: o.maxGrade, queue: o.queue,
+      rng: o.rng, isValid: o.isValid, brand: o.brand, gen
     });
   }
 
