@@ -523,7 +523,7 @@ Stitch AI 신규 시안 3종(민서 구름섬 클레이 파스텔 · 민수 SECT
 - `kids/subjects/math/js/fractions_decimals-core.js` (`window.FracDec3Core`, 순수 모듈): 소수는 0.1 단위 정수만(부동소수 없음). `decimalText`(7→`0.7`, 10→`1`)·`tenthsToken`(14→`1과 4/10`).
 - `kids/subjects/math/js/fractions_decimals-practice.js` (`window.FracDec3Practice`, 화면 코드 없음): `makeProblem(유형, rng, 쓸 수)`·`makeRound(관, rng)`·`hintsOf(문제)`·`submitHint(문제, 낸 수)`·`tapHint(누른 그림)`·`KINDS`(18유형)·`PREFIX`(`fd3`).
 - `kids/subjects/math/js/fractions_decimals-draw.js` (`window.FracDec3Draw`): `shape`(나눈 피자·막대, 크기가 다른 조각·누르기 겸용)·`bars`(길이가 같은 막대 늘어놓기)·`line`(수직선과 자)·`tiles`(0.1 조각)·`stack`(소수점 맞춰 놓기)·`cmp`(□가 든 분수).
-- `kids/subjects/math/js/fractions_decimals-labs.js` (`window.FracDec3Labs`): 1관 피자 분수·2관 분수의 이름·3관 0.1 수직선·4관 소수 막대 재기 + 퀴즈 배틀(`3-1`·`6. 분수와 소수`). 안에 내고 확인하는 문제의 틀 `submitStep`이 있다(다른 단원에서도 쓰게 되면 공용으로 올린다). `kids/css/math_fractions_decimals.css`(`mx-theme-fracdec3`).
+- `kids/subjects/math/js/fractions_decimals-labs.js` (`window.FracDec3Labs`): 1관 피자 분수·2관 분수의 이름·3관 0.1 수직선·4관 소수 막대 재기 + 퀴즈 배틀(`3-1`·`6. 분수와 소수`). 내고 확인하는 문제의 틀은 공용 `MathPracticeTab`의 `submitStep`을 쓴다(2026-12-19 각도와 함께 올림). `kids/css/math_fractions_decimals.css`(`mx-theme-fracdec3`).
 - 퀴즈 자료 `scripts/data/curriculum/math_3-1_6.json`(12제, Q01~Q06은 옛 번개 퀴즈를 3지선다로). 시험 `tests/math-fractions-decimals3.test.mjs`.
 
 ### 🌌 4-1 큰 수 탐험관 (2026-11-28, 옛 화면을 공용 틀로)
@@ -562,8 +562,11 @@ Stitch AI 신규 시안 3종(민서 구름섬 클레이 파스텔 · 민수 SECT
 ### 📐 4-1 각도 탐험관 (2026-11-28, 옛 화면을 공용 틀로)
 
 옛 `angles_concept.html`(213줄) + `js/angles_concept.js`(532줄, 박힌 번개 퀴즈)을 공용 틀로 옮김(묶음 F6). 옛 `js/angles_concept.js`는 지움. 계단: ⬇ 3-1 평면도형(각·직각) · ⬆ 4-2 삼각형·사각형.
-- `kids/subjects/math/js/angles_concept-core.js` (`window.AngleCore`, 순수 모듈): 각은 수학 좌표(0°=오른쪽, 시계 반대 방향). `polar`(SVG 점, y 뒤집음)·`wedgePath`(부채꼴)·`kind`(예각·직각·둔각, 0°·180°는 null)·`makeRead`(각도기 읽기 20°~160°, 오답 = 반대 눈금 180−각·한 칸 ±10)·`makeBuild`(각 만들기 목표, 직전과 다른 종류)·`triPoints`/`quadPoints`(적힌 각대로 실제 꼭짓점 계산, 사각형은 두 변 길이를 풀어 닫음)·`cornerStart`/`measure`·`fit`(상자 맞춤)·`makeTriangle`(가장 작은 각 30° 이상)/`makeQuad`(60°~130°, 합 360°).
-- `kids/subjects/math/js/angles_concept-labs.js` (`window.AngleLabs`): 1관 각도기 읽기(안쪽·바깥쪽 눈금, 틀린 눈금 힌트)·2관 각 만들기(슬라이더·±5°, 다 만든 뒤 예각·직각·둔각 고르기)·3관 삼각형 세 각(세 모퉁이 모으기 → 일직선)·4관 사각형 네 각(네 모퉁이 모으기 → 한 바퀴, 대각선 긋기) + 퀴즈 배틀(`4-1`·`2. 각도`). `kids/css/math_angles_concept.css`(`mx-theme-angles4`, 같은 파일 이름에 새 내용).
+2026-12-19에 「연습 먼저」 모양으로 다시 씀(`docs/math_3-4_move_spec.md` §9). 옛 문제 만들기(`makeRead`·`makeBuild`·`makeTriangle`·`makeQuad`)는 지웠다.
+- `kids/subjects/math/js/angles_concept-core.js` (`window.AngleCore`, 순수 모듈): 각은 수학 좌표(0°=오른쪽, 시계 반대 방향). `polar`(SVG 점, y 뒤집음)·`wedgePath`(부채꼴)·`kind`(예각·직각·둔각, 0°·180°는 null)·`triPoints`/`quadPoints`(적힌 각대로 실제 꼭짓점 계산, 사각형은 두 변 길이를 풀어 닫음)·`cornerStart`/`measure`·`fit`(상자 맞춤).
+- `kids/subjects/math/js/angles_concept-practice.js` (`window.AnglePractice`, 화면 코드 없음): `makeProblem(유형, rng, 쓸 수)`·`makeRound(관, rng)`·`hintsOf(문제)`·`submitHint(문제, 만든 각)`·`tapHint(누른 그림)`·`KINDS`(21유형)·`PREFIX`(`ang4`).
+- `kids/subjects/math/js/angles_concept-draw.js` (`window.AngleDraw`): `protractor`(눈금 한 줄만·흐리게·정답 점선·누르기)·`angle`(돌린 각, 직각 점선 겹치기)·`placed`(작은 각도기)·`clock`(정각 시계)·`gather`(모퉁이 모으기)·`onLine`(직선 위의 각)·`joined`(이어 붙이기·덜어 내기)·`shape`(삼각형·사각형, 직각 표시·바깥쪽 각·대각선).
+- `kids/subjects/math/js/angles_concept-labs.js` (`window.AngleLabs`): 1관 각도기 읽기·2관 각 만들기·3관 삼각형 세 각·4관 사각형 네 각 + 퀴즈 배틀(`4-1`·`2. 각도`). `kids/css/math_angles_concept.css`(`mx-theme-angles4`).
 - 퀴즈 자료 `scripts/data/curriculum/math_4-1_2.json`(12제). 시험 `tests/math-angles-concept4.test.mjs`(옛 분리 시험 `math-pages-split2`에서는 각도 화면을 뺌). 「평각」은 중학교 말이라 쓰지 않음.
 
 ### 📏 3-1 길이와 시간 탐험관 (2026-11-28, 옛 화면을 공용 틀로)

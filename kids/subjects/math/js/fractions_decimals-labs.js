@@ -10,6 +10,7 @@
   var T = global.MathPracticeTab.create(P);
   var practiceTab = T.practiceTab;
   var askPlain = T.askPlain;
+  var submitStep = T.submitStep;
   var explore = global.MathPracticeTab.explore;
 
   function ri(min, max) { return min + Math.floor(Math.random() * (max - min + 1)); }
@@ -30,66 +31,6 @@
     if (pic.type === 'tiles') return D.tiles(ui, pic.count);
     if (pic.type === 'stack') return D.stack(ui, pic.list);
     return D.line(ui, pic);
-  }
-
-  // ── 내고 확인하는 문제: 그림을 고치고 [다 했어요]를 눌러야 맞았는지 본다. 지금 몇인지는 글로 알려 주지 않는다 ──
-  // o: { start, size(값) → 조각·칸 수, draw(상태 { value, glow, fixed }, 바꾸기 함수) → 그림, buttons?(바꾸기 함수, 상태) → 조작 버튼 줄,
-  //      goal(값) → 정답 자리, send: 내기 버튼 글, empty: 아무것도 안 했을 때 할 말, glowText: 정답 자리를 보일 때 할 말 }
-  function submitStep(ctx, box, p, o, next) {
-    var ui = ctx.ui;
-    var M = global.MathDrill;
-    var tracker = M.track(P.PREFIX, p.kind);
-    var state = { value: o.start, glow: null, fixed: false };
-    var last = null; // 마지막으로 낸 틀린 답. 고치지 않고 또 내면 다시 세지 않는다
-    box.appendChild(ui.fill(ui.el('p', 'mx-question'), p.question));
-    var holder = ui.el('div');
-    box.appendChild(holder);
-    if (o.buttons) box.appendChild(o.buttons(change, state));
-    var send = ui.button(o.send, 'mx-btn primary fd-send', submit);
-    box.appendChild(send);
-    var hintEl = ui.el('div', 'mx-hint');
-    hintEl.hidden = true;
-    var stage = M.hintStage(ui, {
-      hintEl: hintEl,
-      solution: function () { return p.explain + ' ' + o.glowText; },
-      onSolution: function () {
-        state.glow = o.goal(state.value); // 한 번 정한 자리는 고치는 동안 바뀌지 않는다
-        tracker.hint();
-        paint();
-      }
-    });
-    box.appendChild(hintEl);
-    box.appendChild(stage.btn);
-
-    function paint() { holder.replaceChildren(o.draw(state, change)); }
-    function change(value) {
-      if (state.fixed) return;
-      state.value = value;
-      paint();
-    }
-    function submit() {
-      if (state.fixed) return;
-      var got = o.size(state.value);
-      if (got === 0) { ui.hint(hintEl, '💡 ' + o.empty); return; }
-      if (got === p.target) {
-        state.fixed = true;
-        state.glow = null;
-        send.hidden = true;
-        ctx.praise();
-        stage.done();
-        ui.hint(hintEl, '✨ ' + p.explain);
-        tracker.done();
-        paint();
-        next();
-        return;
-      }
-      if (got === last) { stage.again(); return; }
-      last = got;
-      tracker.wrong(String(got));
-      ctx.encourage();
-      stage.wrong(P.submitHint(p, got));
-    }
-    paint();
   }
 
   function counted(next, extra, counter) {

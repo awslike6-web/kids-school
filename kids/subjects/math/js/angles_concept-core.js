@@ -1,33 +1,9 @@
-// 초등 4학년 1학기 각도 탐험관 순수 계산 모듈 (AngleCore)
+// 초등 4학년 1학기 각도 탐험관 순수 계산 모듈 (AngleCore): 각의 이름, 부채꼴, 적힌 각대로 꼭짓점 구하기. 문제는 angles_concept-practice.js
 // 각은 수학 좌표 기준(0°=오른쪽, 시계 반대 방향으로 커짐). SVG에 그릴 때만 y를 뒤집는다.
 (function (global) {
   'use strict';
 
   var KIND_NAMES = { acute: '예각', right: '직각', obtuse: '둔각' };
-  var KINDS = ['acute', 'right', 'obtuse'];
-
-  function rand(rng) {
-    return typeof rng === 'function' ? rng : Math.random;
-  }
-
-  function randInt(lo, hi, rng) {
-    return lo + Math.floor(rand(rng)() * (hi - lo + 1));
-  }
-
-  function pick(list, rng) {
-    return list[Math.floor(rand(rng)() * list.length)];
-  }
-
-  function shuffle(list, rng) {
-    var a = list.slice();
-    for (var i = a.length - 1; i > 0; i -= 1) {
-      var j = Math.floor(rand(rng)() * (i + 1));
-      var t = a[i];
-      a[i] = a[j];
-      a[j] = t;
-    }
-    return a;
-  }
 
   function rad(deg) {
     return deg * Math.PI / 180;
@@ -56,55 +32,6 @@
     if (deg === 90) return 'right';
     if (deg > 90 && deg < 180) return 'obtuse';
     return null;
-  }
-
-  // 정답 근처 오답 두 개 (lo~hi 안, 서로 다르게)
-  function nearMisses(answer, rng, lo, hi) {
-    var pool = [answer - 20, answer - 10, answer + 10, answer + 20].filter(function (v) {
-      return v >= lo && v <= hi;
-    });
-    return shuffle(pool, rng).slice(0, 2);
-  }
-
-  // 1관 각도기 읽기: 10° 단위 20°~160°(90° 제외, 너무 좁은 각은 변이 눈금을 가림). 밑금 쪽(side)에 따라 읽을 눈금이 다르다.
-  // 오답: 반대쪽 눈금으로 읽은 값(180-각), 한 칸 잘못 센 값(±10).
-  function makeRead(rng, prevDeg) {
-    var deg;
-    var guard = 0;
-    do {
-      deg = randInt(2, 16, rng) * 10;
-      guard += 1;
-    } while ((deg === 90 || deg === prevDeg) && guard < 50);
-    var side = rand(rng)() < 0.5 ? 'right' : 'left';
-    var off = pick([deg - 10, deg + 10].filter(function (v) { return v >= 10 && v <= 170; }), rng);
-    return {
-      deg: deg,
-      side: side,
-      // 밑금 위 변과 다른 변의 방향(수학 각)
-      baseAngle: side === 'right' ? 0 : 180,
-      rayAngle: side === 'right' ? deg : 180 - deg,
-      choices: [deg + '°', (180 - deg) + '°', off + '°'],
-      answer: 0,
-      wrongScale: 1
-    };
-  }
-
-  // 2관 각 만들기 목표: 종류를 번갈아(직전과 다른 종류), 5° 단위
-  function makeBuild(rng, prevKind) {
-    var k;
-    var guard = 0;
-    do {
-      k = rand(rng)() < 0.2 ? 'right' : pick(['acute', 'obtuse'], rng);
-      guard += 1;
-    } while (k === prevKind && guard < 50);
-    var target = k === 'right' ? 90 : k === 'acute' ? randInt(4, 16, rng) * 5 : randInt(20, 34, rng) * 5;
-    return { target: target, kind: k };
-  }
-
-  // 각도 맞추기 판정 문장 재료: 지금 각과 목표의 차이
-  function compareText(now, target) {
-    if (now === target) return 'same';
-    return now < target ? 'less' : 'more';
   }
 
   // 삼각형 꼭짓점 (수학 좌표): 밑변 (0,0)-(1,0), A=왼쪽 아래 각, B=오른쪽 아래 각
@@ -174,80 +101,15 @@
     });
   }
 
-  // 3관 삼각형 문제: 10° 단위, 가장 작은 각 30° 이상(너무 가늘면 각 표시가 겹침). 가려진 각 하나(직전과 다른 자리).
-  function makeTriangle(rng, prevHidden) {
-    var A, B, C;
-    do {
-      A = randInt(3, 10, rng) * 10;
-      B = randInt(3, 8, rng) * 10;
-      C = 180 - A - B;
-    } while (C < 30);
-    var angles = [A, B, C];
-    var hidden;
-    var guard = 0;
-    do {
-      hidden = randInt(0, 2, rng);
-      guard += 1;
-    } while (hidden === prevHidden && guard < 20);
-    return polyQuestion(angles, hidden, 180, triPoints(A, B), rng);
-  }
-
-  // 4관 사각형 문제: 5° 단위 각 60°~130°, 합 360°. 그릴 수 있는 모양이 나올 때까지 다시 뽑는다.
-  function makeQuad(rng, prevHidden) {
-    var angles, pts;
-    var guard = 0;
-    do {
-      angles = [randInt(12, 26, rng) * 5, randInt(12, 26, rng) * 5, randInt(12, 26, rng) * 5];
-      angles.push(360 - angles[0] - angles[1] - angles[2]);
-      pts = angles[3] >= 60 && angles[3] <= 130 ? quadPoints(angles, 0.6 + rand(rng)() * 0.4) : null;
-      guard += 1;
-    } while (!pts && guard < 500);
-    if (!pts) {
-      angles = [90, 90, 90, 90];
-      pts = [[0, 0], [1, 0], [1, 0.7], [0, 0.7]];
-    }
-    var hidden;
-    var g2 = 0;
-    do {
-      hidden = randInt(0, 3, rng);
-      g2 += 1;
-    } while (hidden === prevHidden && g2 < 20);
-    return polyQuestion(angles, hidden, 360, pts, rng);
-  }
-
-  function polyQuestion(angles, hidden, total, pts, rng) {
-    var answer = angles[hidden];
-    var shown = angles.filter(function (a, i) { return i !== hidden; });
-    var misses = nearMisses(answer, rng, 10, 170);
-    return {
-      angles: angles,
-      hidden: hidden,
-      total: total,
-      pts: pts,
-      shown: shown,
-      answerValue: answer,
-      choices: [answer + '°'].concat(misses.map(function (v) { return v + '°'; })),
-      answer: 0,
-      formula: total + '° − ' + shown.map(function (a) { return a + '°'; }).join(' − ') + ' = ' + answer + '°'
-    };
-  }
-
   global.AngleCore = {
     KIND_NAMES: KIND_NAMES,
-    KINDS: KINDS,
     polar: polar,
     wedgePath: wedgePath,
     kind: kind,
-    nearMisses: nearMisses,
-    makeRead: makeRead,
-    makeBuild: makeBuild,
-    compareText: compareText,
     triPoints: triPoints,
     quadPoints: quadPoints,
     cornerStart: cornerStart,
     measure: measure,
-    fit: fit,
-    makeTriangle: makeTriangle,
-    makeQuad: makeQuad
+    fit: fit
   };
 })(typeof window !== 'undefined' ? window : globalThis);

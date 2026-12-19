@@ -1,360 +1,265 @@
-// 초등 4학년 각도 탐험관: 1~4관 + 노션 퀴즈 배틀 (2026-11-28 옛 화면을 공용 틀로 옮김, 리팩토링 묶음 F6)
-// 관마다 미션 3개를 맞히면 관 완료(ctx.complete). 그 뒤에도 미션은 계속 나온다.
+// 초등 4학년 1학기 각도 탐험관: 1~4관 + 노션 퀴즈 배틀
+// 관마다 연습 문제가 먼저(MathPracticeTab), 활동은 접힌 [살펴보기] 안에 있다 (docs/math_3-4_move_spec.md §9)
+// 싣는 순서: shell → ladder → practice-tab → choice-slots → core → practice → draw → labs
 (function (global) {
   'use strict';
 
-  var CORE = global.AngleCore;
-  var MISSIONS = 3;
+  var C = global.AngleCore;
+  var P = global.AnglePractice;
+  var D = global.AngleDraw;
+  var T = global.MathPracticeTab.create(P);
+  var practiceTab = T.practiceTab;
+  var explore = global.MathPracticeTab.explore;
 
-  // 미션 진행 줄: 맞힐 때마다 hit(), MISSIONS번째에 관 완료
-  function missionTracker(ui, ctx, card) {
-    var count = 0;
-    var line = ui.el('p', 'ac-mission-count', '');
-    function paint() {
-      line.textContent = ctx.isDone()
-        ? '✅ 이 관을 마쳤어요! 더 해 봐도 좋아요.'
-        : '미션 ' + Math.min(count, MISSIONS) + ' / ' + MISSIONS;
-    }
-    paint();
-    card.appendChild(line);
+  // 자료와 도움 그림은 같은 꼴이라 한 함수로 그린다
+  function draw(ui, s) {
+    if (s.type === 'prot') return D.protractor(ui, s);
+    if (s.type === 'angle') return D.angle(ui, s);
+    if (s.type === 'clock') return D.clock(ui, s);
+    if (s.type === 'joined') return D.joined(ui, s);
+    if (s.type === 'line') return D.onLine(ui, s);
+    if (s.type === 'gather') return D.gather(ui, s);
+    return D.shape(ui, s);
+  }
+  function showData(ui, p) { return p.show ? draw(ui, p.show) : null; }
+
+  function counted(next, extra, counter) {
+    return function () {
+      if (extra) counter.add();
+      next();
+    };
+  }
+
+  // 살펴보기: 갖고 놀던 그림을 치우고 연습과 같은 문제 하나를 묻는다
+  function askAfter(stage, ctx, play, p, done) {
+    play.replaceChildren();
+    var shown = showData(ctx.ui, p);
+    if (shown) stage.appendChild(shown);
+    T.askPlain(stage, ctx, p, done);
+  }
+  function solveButton(stage, ctx, play, p, done) {
+    var btn = ctx.ui.button('✏️ 한 문제 풀기', 'mx-btn primary', function () {
+      btn.hidden = true;
+      askAfter(stage, ctx, play, p, done);
+    });
+    stage.appendChild(btn);
+  }
+  function slider(ui, value, onChange) {
+    var s = ui.el('input', 'ac-slider');
+    s.type = 'range';
+    s.min = '5';
+    s.max = '175';
+    s.step = '5';
+    s.value = String(value);
+    s.setAttribute('aria-label', '각의 크기');
+    s.addEventListener('input', function () { onChange(Number(s.value)); });
+    return s;
+  }
+  function peek(label, kind, solve) {
     return {
-      hit: function () {
-        count += 1;
-        if (count >= MISSIONS && !ctx.isDone()) {
-          ctx.complete();
-          card.appendChild(ui.doneBadge('관 완료! 보석을 받았어요.'));
-        }
-        paint();
+      label: label,
+      render: function (box, ctx) {
+        explore(box, ctx, { first: P.makeProblem(kind), makeNext: function () { return P.makeProblem(kind); }, solve: solve });
       }
     };
   }
 
-  // ── 각도기 그림 ──
-  var PX = 180;
-  var PY = 186;
-  var PR = 160;
+  // ── 1관 각도기 읽기 ──
 
-  function drawProtractor(ui, svg, base, ray) {
-    svg.replaceChildren();
-    var a = CORE.polar(PX, PY, PR, 0);
-    var b = CORE.polar(PX, PY, PR, 180);
-    svg.appendChild(ui.svg('path', { d: 'M ' + b[0] + ' ' + b[1] + ' A ' + PR + ' ' + PR + ' 0 0 1 ' + a[0] + ' ' + a[1] + ' Z', class: 'ac-prot' }));
-    var d;
-    for (d = 0; d <= 180; d += 5) {
-      var len = d % 10 === 0 ? (d % 30 === 0 ? 16 : 11) : 6;
-      var p1 = CORE.polar(PX, PY, PR, d);
-      var p2 = CORE.polar(PX, PY, PR - len, d);
-      svg.appendChild(ui.svg('line', { x1: p1[0], y1: p1[1], x2: p2[0], y2: p2[1], class: 'ac-tick' }));
-    }
-    svg.appendChild(ui.svg('path', { d: 'M ' + (PX - 26) + ' ' + PY + ' A 26 26 0 0 1 ' + (PX + 26) + ' ' + PY + ' Z', class: 'ac-prot-hole' }));
-    svg.appendChild(ui.svg('line', { x1: PX - PR, y1: PY, x2: PX + PR, y2: PY, class: 'ac-baseline' }));
-    if (typeof ray === 'number') {
-      var lo = Math.min(base, ray);
-      var hi = Math.max(base, ray);
-      if (hi > lo) svg.appendChild(ui.svg('path', { d: CORE.wedgePath(PX, PY, 34, lo, hi), class: 'ac-wedge' }));
-      [base, ray].forEach(function (ang) {
-        var e = CORE.polar(PX, PY, PR + 14, ang);
-        svg.appendChild(ui.svg('line', { x1: PX, y1: PY, x2: e[0], y2: e[1], class: 'ac-ray' }));
-      });
-    }
-    // 눈금 숫자는 변 위에 (가려지지 않게)
-    for (d = 0; d <= 180; d += 10) {
-      var o = CORE.polar(PX, PY, PR - 26, d);
-      var n = CORE.polar(PX, PY, PR - 47, d);
-      ui.text(svg, o[0], o[1], String(180 - d), 'ac-scale-out');
-      ui.text(svg, n[0], n[1], String(d), 'ac-scale-in');
-    }
-    svg.appendChild(ui.svg('circle', { cx: PX, cy: PY, r: 4, class: 'ac-vertex' }));
+  function drawFigs(ui, p, state, pick) {
+    var box = ui.el('div', 'ac-figs');
+    p.figs.forEach(function (f) {
+      var right = state.fixed && f.key === p.answerText;
+      var b = ui.el('button', 'ac-fig' + (state.off[f.key] ? ' is-off' : '') + (state.glow === f.key ? ' mx-glow' : '') + (right ? ' is-right' : ''));
+      b.type = 'button';
+      b.disabled = !!(state.fixed || state.off[f.key]);
+      b.dataset.key = f.key;
+      b.setAttribute('aria-label', '그림');
+      b.appendChild(p.kind === 'wide' ? D.angle(ui, f) : D.placed(ui, f));
+      b.addEventListener('click', function () { pick(f.key); });
+      box.appendChild(b);
+    });
+    return box;
   }
 
-  function protractorBoard(ui) {
-    return ui.board('0 -8 360 206', 'ac-prot-board');
+  function renderRead(ctx, box, p, next, extra, counter) {
+    if (p.kind !== 'wide' && p.kind !== 'place') return false;
+    T.tapStep(ctx, box, p, {
+      wrongs: 2,
+      hint: P.tapHint,
+      paint: function (state, pick) { return drawFigs(ctx.ui, p, state, pick); }
+    }, counted(next, extra, counter));
+    return true;
   }
 
-  // ── 1관: 각도기로 각 읽기 ──
-  var lab1 = {
+  // 밑금 쪽을 고르고 변을 벌리면 안쪽 수와 바깥쪽 수가 함께 바뀐다
+  function openSolve(stage, ctx, p, done) {
+    var ui = ctx.ui;
+    var value = 50;
+    var left = false;
+    var play = ui.el('div');
+    stage.appendChild(play);
+    play.appendChild(ui.guide('한 변을 놓을 쪽을 고르고, 다른 변을 벌려 봐요.'));
+    var row = ui.el('div', 'mx-btn-row');
+    var sides = [false, true].map(function (l) {
+      var b = ui.button(l ? '밑금 왼쪽' : '밑금 오른쪽', 'mx-btn ac-pick', function () { left = l; paint(); });
+      row.appendChild(b);
+      return { left: l, b: b };
+    });
+    play.appendChild(row);
+    var holder = ui.el('div');
+    play.appendChild(holder);
+    play.appendChild(slider(ui, value, function (v) { value = v; paint(); }));
+    function paint() {
+      sides.forEach(function (x) { x.b.classList.toggle('active', x.left === left); });
+      holder.replaceChildren(
+        D.protractor(ui, { base: left ? 180 : 0, ray: left ? 180 - value : value, strong: left ? 'out' : 'in' }),
+        ui.el('p', 'ac-show', (left ? '바깥쪽 ' : '안쪽 ') + value + '°'),
+        ui.el('p', 'ac-sub', '다른 줄의 ' + (180 - value) + '°는 반대쪽 0°에서 잰 각이에요.')
+      );
+    }
+    paint();
+    solveButton(stage, ctx, play, p, done);
+  }
+
+  var tab1 = practiceTab({
+    num: 1,
     title: '1관 각도기 읽기',
     icon: '📐',
     sub: '안쪽·바깥쪽 눈금',
-    render: function (container, ctx) {
-      var ui = ctx.ui;
-      var card = ui.card('1관 📐 각도기로 각 재기');
-      card.appendChild(ui.concept('각도기 읽는 법', '각도기의 중심을 각의 꼭짓점에, 밑금을 각의 한 변에 맞춰요. 그 변이 닿은 쪽의 0°에서 시작하는 눈금을 따라가며, 다른 변이 가리키는 수를 읽어요. 밑금 오른쪽 끝의 0°는 안쪽 눈금, 왼쪽 끝의 0°는 바깥쪽 눈금이에요.'));
-      var area = ui.el('div', 'ac-area');
-      card.appendChild(area);
-      var tracker = missionTracker(ui, ctx, card);
-      container.appendChild(card);
+    say: '1관이에요. 한 변이 어느 쪽 0도에 닿았는지 먼저 볼까요?',
+    steps: ['중심을 꼭짓점에 맞춰요', '한 변이 닿은 쪽의 0°를 찾아요', '0°부터 커지는 눈금을 읽어요'],
+    why: ['📐 눈금이 두 줄인 까닭', '각은 오른쪽에서도 왼쪽에서도 잴 수 있어요. 한 변이 밑금의 오른쪽에 있으면 안쪽 눈금이, 왼쪽에 있으면 바깥쪽 눈금이 0°에서 시작해요. 변의 길이는 각의 크기와 상관없어요.'],
+    show: showData,
+    picture: draw,
+    render: renderRead,
+    peek: peek('🔍 변을 벌려 보기', 'read', openSolve)
+  });
 
-      var prev = null;
-      function ask() {
-        var q = CORE.makeRead(Math.random, prev);
-        prev = q.deg;
-        area.replaceChildren();
-        area.appendChild(ui.el('p', 'ac-mission-text', '🎯 미션: 빨간 두 변이 만든 각은 몇 도일까요?'));
-        var b = protractorBoard(ui);
-        drawProtractor(ui, b.svg, q.baseAngle, q.rayAngle);
-        area.appendChild(b.wrap);
-        var scale = q.side === 'right' ? '안쪽' : '바깥쪽';
-        var end = q.side === 'right' ? '오른쪽' : '왼쪽';
-        area.appendChild(ui.choiceQuestion({
-          question: '',
-          choices: q.choices,
-          answer: q.answer,
-          hint: function (i) {
-            if (i === q.wrongScale) return '다른 줄 눈금을 읽었어요. 한 변이 밑금 ' + end + '에 있으니 ' + end + ' 끝 0°에서 시작하는 ' + scale + ' 눈금을 따라가요.';
-            return '눈금 한 칸은 10°예요. 0°부터 차근차근 세어 봐요.';
-          },
-          explain: '밑금 ' + end + ' 0°에서 시작하는 ' + scale + ' 눈금으로 읽으면 ' + q.deg + '°예요. ' + CORE.KIND_NAMES[CORE.kind(q.deg)] + '이에요.',
-          onSolved: function () {
-            tracker.hit();
-            area.appendChild(ui.button('다음 문제 ▶', 'mx-btn primary ac-next', ask));
-          }
-        }));
+  // ── 2관 각 만들기 ──
+
+  function renderMake(ctx, box, p, next, extra, counter) {
+    if (p.kind !== 'make') return false;
+    var ui = ctx.ui;
+    function dir(v) { return p.left ? 180 - v : v; } // 벌린 각 ↔ 변의 방향
+    function keep(v) { return Math.max(5, Math.min(175, v)); }
+    T.submitStep(ctx, box, p, {
+      start: p.start,
+      size: function (v) { return v === p.start ? 0 : v; },
+      goal: function () { return p.target; },
+      send: '✅ 다 만들었어요',
+      empty: '버튼이나 눈금을 눌러 변을 움직여 봐요',
+      glowText: '점선까지 움직여 봐요.',
+      buttons: function (change, state) {
+        var row = ui.el('div', 'mx-btn-row');
+        row.appendChild(ui.button('➖ 조금 좁히기', 'mx-btn', function () { change(keep(state.value - 5)); }));
+        row.appendChild(ui.button('➕ 조금 벌리기', 'mx-btn', function () { change(keep(state.value + 5)); }));
+        return row;
+      },
+      draw: function (state, change) {
+        return D.protractor(ui, {
+          base: dir(0), ray: dir(state.value),
+          goal: state.glow ? dir(state.glow) : undefined,
+          onTap: function (v) { change(keep(dir(v))); }
+        });
       }
-      ask();
-    }
-  };
+    }, counted(next, extra, counter));
+    return true;
+  }
 
-  // ── 2관: 각 만들기 + 예각·직각·둔각 ──
-  var lab2 = {
+  // 각도기 없이 벌리며 이름이 바뀌는 곳을 본다
+  function nameSolve(stage, ctx, p, done) {
+    var ui = ctx.ui;
+    var play = ui.el('div');
+    stage.appendChild(play);
+    play.appendChild(ui.guide('각을 천천히 벌려 봐요. 이름이 언제 바뀌는지 찾아봐요.'));
+    var holder = ui.el('div');
+    play.appendChild(holder);
+    function paint(v) {
+      holder.replaceChildren(D.angle(ui, { deg: v, turn: 0, guide: true, hold: true }), ui.el('p', 'ac-show', v + '° ' + C.KIND_NAMES[C.kind(v)]));
+    }
+    play.appendChild(slider(ui, 45, paint));
+    paint(45);
+    solveButton(stage, ctx, play, p, done);
+  }
+
+  var tab2 = practiceTab({
+    num: 2,
     title: '2관 각 만들기',
     icon: '✏️',
-    sub: '예각·직각·둔각',
-    render: function (container, ctx) {
+    sub: '예각·둔각·어림',
+    say: '2관이에요. 직각보다 큰지 작은지 먼저 견줘 볼까요?',
+    steps: ['직각과 먼저 견줘요', '직각보다 작으면 예각이에요', '직각보다 크면 둔각이에요'],
+    why: ['✏️ 예각과 둔각', '0°보다 크고 직각(90°)보다 작은 각이 예각, 직각보다 크고 180°보다 작은 각이 둔각이에요. 각도의 합과 차는 자연수처럼 계산하고 °를 붙여요.'],
+    show: showData,
+    picture: draw,
+    render: renderMake,
+    peek: peek('🔍 이름이 바뀌는 곳 찾기', 'name', nameSolve)
+  });
+
+  // ── 3·4관 도형의 각 ──
+
+  // 모퉁이를 모아 본 뒤 같은 도형으로 문제를 푼다. 사각형은 대각선도 그어 본다
+  function cornerSolve(name, note) {
+    return function (stage, ctx, p, done) {
       var ui = ctx.ui;
-      var card = ui.card('2관 ✏️ 각 만들고 이름 붙이기');
-      card.appendChild(ui.concept('예각과 둔각', '각도가 0°보다 크고 직각(90°)보다 작은 각을 예각이라고 해요. 직각보다 크고 180°보다 작은 각을 둔각이라고 해요.'));
-      var mission = ui.el('p', 'ac-mission-text', '');
-      card.appendChild(mission);
-      var b = protractorBoard(ui);
-      card.appendChild(b.wrap);
-
-      var value = 45;
-      var slider = ui.el('input', 'ac-slider');
-      slider.type = 'range';
-      slider.min = '0';
-      slider.max = '180';
-      slider.step = '5';
-      slider.setAttribute('aria-label', '각의 크기');
-      var row = ui.el('div', 'ac-btn-row');
-      var hint = ui.el('div', 'mx-hint');
-      hint.hidden = true;
-      var area = ui.el('div', 'ac-area');
-      var m = null;
-      var locked = false;
-
-      function paint() {
-        slider.value = String(value);
-        drawProtractor(ui, b.svg, 0, value);
-      }
-      function setValue(v) {
-        if (locked) return;
-        value = Math.max(0, Math.min(180, v));
-        ui.hint(hint, '');
-        paint();
-      }
-      slider.addEventListener('input', function () { setValue(Number(slider.value)); });
-      row.appendChild(ui.button('◀ 5° 작게', 'mx-btn', function () { setValue(value - 5); }));
-      row.appendChild(ui.button('5° 크게 ▶', 'mx-btn', function () { setValue(value + 5); }));
-      row.appendChild(ui.button('✅ 다 만들었어요', 'mx-btn primary', check));
-      card.appendChild(slider);
-      card.appendChild(row);
-      card.appendChild(hint);
-      card.appendChild(area);
-      var tracker = missionTracker(ui, ctx, card);
-      container.appendChild(card);
-
-      function check() {
-        if (locked) return;
-        var c = CORE.compareText(value, m.target);
-        if (c !== 'same') {
-          ctx.encourage();
-          ui.hint(hint, '💡 지금 각은 ' + value + '°예요. ' + m.target + '°보다 ' + (c === 'less' ? '작아요. 조금 더 벌려 봐요.' : '커요. 조금 좁혀 봐요.') + ' 안쪽 눈금을 읽어요.');
-          return;
-        }
-        locked = true;
-        ctx.praise();
-        ui.hint(hint, '✨ ' + m.target + '°를 딱 맞게 만들었어요!');
-        area.appendChild(ui.choiceQuestion({
-          question: m.target + '°인 각은 어떤 각일까요?',
-          choices: CORE.KINDS.map(function (k) { return CORE.KIND_NAMES[k]; }),
-          answer: CORE.KINDS.indexOf(m.kind),
-          fixed: true,
-          sayQuestion: true,
-          speak: m.target + '도인 각은 어떤 각일까요?',
-          hint: '직각(90°)과 견주어 봐요. 직각보다 작으면 예각, 크면 둔각이에요.',
-          explain: m.target + '°는 ' + (m.kind === 'right' ? '직각이에요.' : '직각보다 ' + (m.kind === 'acute' ? '작으니 예각이에요.' : '크니 둔각이에요.')),
-          onSolved: function () {
-            tracker.hit();
-            area.appendChild(ui.button('다음 미션 ▶', 'mx-btn primary ac-next', next));
-          }
+      var play = ui.el('div');
+      stage.appendChild(play);
+      var plain = { type: 'shape', angles: p.show.angles, pts: p.show.pts, labels: p.show.angles.map(function () { return ''; }), rights: p.show.rights, ext: -1 };
+      var board = ui.el('div');
+      var extra = ui.el('div');
+      board.appendChild(D.shape(ui, plain));
+      play.appendChild(board);
+      var row = ui.el('div', 'mx-btn-row');
+      row.appendChild(ui.button('✂️ ' + name + ' 모퉁이 모으기', 'mx-btn', function () {
+        board.replaceChildren(D.shape(ui, plain));
+        extra.replaceChildren(D.gather(ui, plain), ui.el('p', 'ac-sub', note));
+        ctx.say(note);
+      }));
+      if (plain.angles.length === 4) {
+        row.appendChild(ui.button('✏️ 대각선 긋기', 'mx-btn', function () {
+          board.replaceChildren(D.shape(ui, plain, true));
+          extra.replaceChildren(ui.el('p', 'ac-sub', '삼각형 2개가 생겨요. 180° + 180° = 360°예요.'));
+          ctx.say('삼각형 두 개가 생겨요. 180도 더하기 180도는 360도예요.');
         }));
       }
-
-      function setMission() {
-        mission.textContent = '🎯 미션: 빨간 변을 움직여 ' + m.target + '°인 각을 만들어 봐요';
-      }
-      function next() {
-        var prevKind = m ? m.kind : null;
-        do {
-          m = CORE.makeBuild(Math.random, prevKind);
-        } while (m.target === value);
-        locked = false;
-        area.replaceChildren();
-        ui.hint(hint, '');
-        setMission();
-        ctx.say(m.target + '도인 각을 만들어 봐요');
-      }
-      m = CORE.makeBuild(Math.random, null);
-      if (m.target === value) value = 0;
-      setMission();
-      paint();
-    }
-  };
-
-  // ── 3·4관 공용: 각의 합으로 가려진 각 찾기 ──
-  var BW = 300;
-  var BH = 200;
-
-  function dist(a, b) {
-    return Math.sqrt((a[0] - b[0]) * (a[0] - b[0]) + (a[1] - b[1]) * (a[1] - b[1]));
-  }
-
-  function drawShape(ui, svg, q, showDiagonal) {
-    svg.replaceChildren();
-    var pts = CORE.fit(q.pts, BW, BH, 34);
-    svg.appendChild(ui.svg('polygon', { points: pts.map(function (p) { return p.join(','); }).join(' '), class: 'ac-shape' }));
-    if (showDiagonal) {
-      svg.appendChild(ui.svg('line', { x1: pts[0][0], y1: pts[0][1], x2: pts[2][0], y2: pts[2][1], class: 'ac-diagonal' }));
-    }
-    q.angles.forEach(function (ang, i) {
-      // 화면 좌표는 y가 뒤집혀 있으니 수학 좌표의 시작 방향을 그대로 쓴다
-      var start = CORE.cornerStart(q.pts, i);
-      var v = pts[i];
-      // 부채꼴·숫자 거리는 짧은 이웃 변에 맞춰 줄인다 (숫자가 다른 꼭짓점 쪽으로 넘어가지 않게)
-      var side = Math.min(dist(v, pts[(i + 1) % pts.length]), dist(v, pts[(i + pts.length - 1) % pts.length]));
-      var wr = Math.min(28, side * 0.28);
-      var lr = Math.min(ang < 45 ? 56 : 46, side * 0.45);
-      svg.appendChild(ui.svg('path', { d: CORE.wedgePath(v[0], v[1], wr, start, start + ang), class: 'ac-corner ac-c' + i }));
-      var lp = CORE.polar(v[0], v[1], lr, start + ang / 2);
-      ui.text(svg, lp[0], lp[1], i === q.hidden ? '?' : ang + '°', i === q.hidden ? 'ac-label ac-label-q' : 'ac-label');
-    });
-  }
-
-  // 모퉁이 모으기: 삼각형은 일직선(180°), 사각형은 한 바퀴(360°)
-  function drawGather(ui, q) {
-    var full = q.total === 360;
-    var b = ui.board(full ? '0 0 300 170' : '0 0 300 130', 'ac-gather-board');
-    var cx = 150;
-    var cy = full ? 85 : 112;
-    var r = full ? 72 : 92;
-    if (!full) b.svg.appendChild(ui.svg('line', { x1: 20, y1: cy, x2: 280, y2: cy, class: 'ac-baseline' }));
-    var from = 0;
-    q.angles.forEach(function (ang, i) {
-      b.svg.appendChild(ui.svg('path', { d: CORE.wedgePath(cx, cy, r, from, from + ang), class: 'ac-corner ac-c' + i + ' ac-gathered' }));
-      var lp = CORE.polar(cx, cy, r * 0.64, from + ang / 2);
-      ui.text(b.svg, lp[0], lp[1], i === q.hidden ? '?' : ang + '°', 'ac-label ac-label-in');
-      from += ang;
-    });
-    b.svg.appendChild(ui.svg('circle', { cx: cx, cy: cy, r: 4, class: 'ac-vertex' }));
-    return b.wrap;
-  }
-
-  function makePolyLab(spec) {
-    return {
-      title: spec.title,
-      icon: spec.icon,
-      sub: spec.sub,
-      render: function (container, ctx) {
-        var ui = ctx.ui;
-        var card = ui.card(spec.cardTitle);
-        card.appendChild(ui.concept(spec.conceptTitle, spec.conceptBody));
-        var area = ui.el('div', 'ac-area');
-        card.appendChild(area);
-        var tracker = missionTracker(ui, ctx, card);
-        container.appendChild(card);
-
-        var prevHidden = null;
-        function ask() {
-          var q = spec.make(Math.random, prevHidden);
-          prevHidden = q.hidden;
-          var diag = false;
-          area.replaceChildren();
-          area.appendChild(ui.el('p', 'ac-mission-text', '🎯 미션: ?에 알맞은 각도를 찾아요'));
-          var board = ui.board('0 0 ' + BW + ' ' + BH, 'ac-shape-board');
-          drawShape(ui, board.svg, q, false);
-          area.appendChild(board.wrap);
-          var extra = ui.el('div', 'ac-extra');
-          var row = ui.el('div', 'ac-btn-row');
-          row.appendChild(ui.button(spec.gatherText, 'mx-btn', function () {
-            extra.replaceChildren(drawGather(ui, q), ui.el('p', 'ac-note', spec.gatherNote));
-            ctx.say(spec.gatherNote);
-          }));
-          if (spec.diagonal) {
-            row.appendChild(ui.button('✏️ 대각선 긋기', 'mx-btn', function () {
-              diag = !diag;
-              drawShape(ui, board.svg, q, diag);
-              extra.replaceChildren();
-              if (diag) {
-                extra.appendChild(ui.el('p', 'ac-note', '대각선 하나로 삼각형 2개가 생겨요. 180° + 180° = 360°예요.'));
-                ctx.say('대각선 하나로 삼각형 두 개가 생겨요. 180도 더하기 180도는 360도예요.');
-              }
-            }));
-          }
-          area.appendChild(row);
-          area.appendChild(extra);
-          area.appendChild(ui.choiceQuestion({
-            question: '?에 들어갈 각도는 몇 도일까요?',
-            choices: q.choices,
-            answer: q.answer,
-            hint: spec.hint,
-            explain: q.formula + '. ' + spec.sumText,
-            onSolved: function () {
-              tracker.hit();
-              area.appendChild(ui.button('다음 문제 ▶', 'mx-btn primary ac-next', ask));
-            }
-          }));
-        }
-        ask();
-      }
+      play.appendChild(row);
+      play.appendChild(extra);
+      solveButton(stage, ctx, play, p, done);
     };
   }
 
-  var lab3 = makePolyLab({
+  var tab3 = practiceTab({
+    num: 3,
     title: '3관 삼각형 세 각',
     icon: '🔺',
     sub: '합은 180°',
-    cardTitle: '3관 🔺 삼각형의 세 각의 합',
-    conceptTitle: '삼각형의 세 각의 합',
-    conceptBody: '삼각형의 세 모퉁이를 잘라 꼭짓점이 한 점에 모이게 붙이면 일직선이 돼요. 그래서 어떤 삼각형이든 세 각의 크기의 합은 180°예요.',
-    gatherText: '✂️ 세 모퉁이 모으기',
-    gatherNote: '세 모퉁이를 한 점에 모으면 일직선, 180°가 돼요.',
-    diagonal: false,
-    make: function (rng, prev) { return CORE.makeTriangle(rng, prev); },
-    hint: '세 각을 모두 더하면 180°예요. 180°에서 아는 두 각을 빼 봐요.',
-    sumText: '삼각형의 세 각의 합은 180°예요.'
+    say: '3관이에요. 삼각형의 세 각을 모두 더하면 180도예요.',
+    steps: ['세 각을 더하면 180°예요', '아는 각을 더해요', '180°에서 빼요'],
+    why: ['🔺 왜 180°일까', '삼각형의 세 모퉁이를 잘라 한 점에 모으면 일직선이 돼요. 직선이 이루는 각은 180°라서, 어떤 삼각형이든 세 각의 합은 180°예요.'],
+    show: showData,
+    picture: draw,
+    peek: peek('🔍 세 모퉁이 모으기', 'tri', cornerSolve('세', '세 모퉁이를 한 점에 모으면 일직선, 180°가 돼요.'))
   });
 
-  var lab4 = makePolyLab({
+  var tab4 = practiceTab({
+    num: 4,
     title: '4관 사각형 네 각',
     icon: '🔷',
     sub: '합은 360°',
-    cardTitle: '4관 🔷 사각형의 네 각의 합',
-    conceptTitle: '사각형의 네 각의 합',
-    conceptBody: '사각형의 네 모퉁이를 잘라 한 점에 모으면 빈틈없이 한 바퀴가 돼요. 대각선을 하나 그으면 삼각형 2개로 나뉘니 180° + 180°이기도 해요. 그래서 사각형의 네 각의 크기의 합은 360°예요.',
-    gatherText: '✂️ 네 모퉁이 모으기',
-    gatherNote: '네 모퉁이를 한 점에 모으면 한 바퀴, 360°가 돼요.',
-    diagonal: true,
-    make: function (rng, prev) { return CORE.makeQuad(rng, prev); },
-    hint: '네 각을 모두 더하면 360°예요. 360°에서 아는 세 각을 빼 봐요.',
-    sumText: '사각형의 네 각의 합은 360°예요.'
+    say: '4관이에요. 사각형의 네 각을 모두 더하면 360도예요.',
+    steps: ['네 각을 더하면 360°예요', '아는 각을 더해요', '360°에서 빼요'],
+    why: ['🔷 왜 360°일까', '대각선을 하나 그으면 삼각형 2개로 나뉘어요. 180° + 180° = 360°예요. 네 모퉁이를 한 점에 모으면 빈틈없이 한 바퀴가 돼요.'],
+    show: showData,
+    picture: draw,
+    peek: peek('🔍 네 모퉁이 모으기', 'quad', cornerSolve('네', '네 모퉁이를 한 점에 모으면 한 바퀴, 360°가 돼요.'))
   });
 
   function mount() {
     global.MathExplorer.mount({
       key: 'angles4',
       rememberTab: true,
-      labs: [lab1, lab2, lab3, lab4],
+      labs: [tab1, tab2, tab3, tab4],
       quiz: global.MathExplorerQuiz.create({
         grade: '4-1',
         unit: '2. 각도',
