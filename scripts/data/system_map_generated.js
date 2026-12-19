@@ -36,12 +36,37 @@ window.SYSTEM_MAP_GENERATED = {
   ],
   "tray": {
     "source": [
+      {"name": "add_child_sample.py", "path": "daycare-helper/scripts/add_child_sample.py", "domain": ["daycare"], "docs": ["daycare_spec.md"]},
       {"name": "audit_dom.py", "path": "daycare-helper/scripts/audit_dom.py", "domain": ["daycare"], "docs": ["flash_spec_20261108_daily_flow_ui.md", "implementation_plan_20261108_daily_flow.md"]},
+      {"name": "audit_dom_bindings.py", "path": "daycare-helper/scripts/audit_dom_bindings.py", "domain": ["daycare"], "docs": ["daycare_spec.md"]},
+      {"name": "audit_runtime_integrity.py", "path": "daycare-helper/scripts/audit_runtime_integrity.py", "domain": ["daycare"], "docs": ["daycare_spec.md"]},
+      {"name": "audit_scope_resolution.py", "path": "daycare-helper/scripts/audit_scope_resolution.py", "domain": ["daycare"], "docs": ["daycare_spec.md"]},
+      {"name": "check_actions.py", "path": "daycare-helper/scripts/check_actions.py", "domain": ["daycare"], "docs": ["daycare_spec.md"]},
       {"name": "check_ai_connection.mjs", "path": "daycare-helper/scripts/check_ai_connection.mjs", "domain": ["daycare"], "docs": ["CORE_CATALOG.md"]},
+      {"name": "check_app_listeners.py", "path": "daycare-helper/scripts/check_app_listeners.py", "domain": ["daycare"], "docs": ["daycare_spec.md"]},
+      {"name": "check_data.py", "path": "daycare-helper/scripts/check_data.py", "domain": ["daycare"], "docs": ["daycare_spec.md"]},
+      {"name": "check_js.py", "path": "daycare-helper/scripts/check_js.py", "domain": ["daycare"], "docs": ["daycare_spec.md"]},
+      {"name": "check_js_syntax.py", "path": "daycare-helper/scripts/check_js_syntax.py", "domain": ["daycare"], "docs": ["daycare_spec.md"]},
+      {"name": "check_log_db_schema.py", "path": "daycare-helper/scripts/check_log_db_schema.py", "domain": ["daycare"], "docs": ["daycare_spec.md"]},
+      {"name": "check_run_job.py", "path": "daycare-helper/scripts/check_run_job.py", "domain": ["daycare"], "docs": ["daycare_spec.md"]},
       {"name": "create_device_invite.mjs", "path": "daycare-helper/scripts/create_device_invite.mjs", "domain": ["daycare"], "docs": ["CORE_CATALOG.md"]},
+      {"name": "delete_sample_data.py", "path": "daycare-helper/scripts/delete_sample_data.py", "domain": ["daycare"], "docs": ["daycare_spec.md"]},
+      {"name": "fetch_action_log.py", "path": "daycare-helper/scripts/fetch_action_log.py", "domain": ["daycare"], "docs": ["daycare_spec.md"]},
       {"name": "generate_pwa_icons.py", "path": "daycare-helper/scripts/generate_pwa_icons.py", "domain": ["daycare"], "docs": ["homeschool_spec.md"]},
+      {"name": "inspect_action_steps.py", "path": "daycare-helper/scripts/inspect_action_steps.py", "domain": ["daycare"], "docs": ["daycare_spec.md"]},
+      {"name": "inspect_dbs.py", "path": "daycare-helper/scripts/inspect_dbs.py", "domain": ["daycare"], "docs": ["daycare_spec.md"]},
+      {"name": "register_real_daycare.py", "path": "daycare-helper/scripts/register_real_daycare.py", "domain": ["daycare"], "docs": ["daycare_spec.md"]},
+      {"name": "serve_local.py", "path": "daycare-helper/scripts/serve_local.py", "domain": ["daycare"], "docs": ["daycare_spec.md"]},
+      {"name": "setup_notion_dbs.py", "path": "daycare-helper/scripts/setup_notion_dbs.py", "domain": ["daycare"], "docs": ["daycare_spec.md"]},
+      {"name": "test_child_api.py", "path": "daycare-helper/scripts/test_child_api.py", "domain": ["daycare"], "docs": ["daycare_spec.md"]},
+      {"name": "test_history_pipeline.py", "path": "daycare-helper/scripts/test_history_pipeline.py", "domain": ["daycare"], "docs": ["daycare_spec.md"]},
+      {"name": "test_masking.mjs", "path": "daycare-helper/scripts/test_masking.mjs", "domain": ["daycare"], "docs": ["daycare_spec.md"]},
+      {"name": "update_sample_children.py", "path": "daycare-helper/scripts/update_sample_children.py", "domain": ["daycare"], "docs": ["daycare_spec.md"]},
+      {"name": "upgrade_daycare_schema.py", "path": "daycare-helper/scripts/upgrade_daycare_schema.py", "domain": ["daycare"], "docs": ["daycare_spec.md"]},
       {"name": "verify_js_modules.py", "path": "daycare-helper/scripts/verify_js_modules.py", "domain": ["daycare"], "docs": ["CORE_CATALOG.md", "flash_spec_20261108_daily_flow_ui.md", "implementation_plan_20261108_daily_flow.md"]},
       {"name": "verify_memo_workspace.mjs", "path": "daycare-helper/scripts/verify_memo_workspace.mjs", "domain": ["daycare"], "docs": ["CORE_CATALOG.md", "flash_spec_20261108_daily_flow_ui.md"]},
+      {"name": "verify_syntax.py", "path": "daycare-helper/scripts/verify_syntax.py", "domain": ["daycare"], "docs": ["daycare_spec.md"]},
+      {"name": "verify_system.py", "path": "daycare-helper/scripts/verify_system.py", "domain": ["daycare"], "docs": ["daycare_spec.md"]},
       {"name": "add_activity_photo.py", "path": "kids-school-main/scripts/add_activity_photo.py", "domain": ["gallery"], "docs": ["gallery_archive_spec.md", "haru_spec.md", "core_catalog_archive.md"]},
       {"name": "audit_monster_lab_bloat.py", "path": "kids-school-main/scripts/audit_monster_lab_bloat.py", "domain": ["quest"], "docs": ["homeschool_spec.md"]},
       {"name": "build_gallery.py", "path": "kids-school-main/scripts/build_gallery.py", "domain": ["gallery"], "docs": ["gallery_archive_spec.md", "gallery_character_runner_spec.md", "gallery_multi_character_spec.md"]},
@@ -562,5 +587,5 @@ window.SYSTEM_MAP_GENERATED = {
       {"name": "THEATER_DB", "path": "notion:THEATER_DB", "domain": [], "docs": []}
     ]
   },
-  "hidden": {"source": 37, "skill": 8, "module": 0, "pipe": 0, "db": 8}
+  "hidden": {"source": 60, "skill": 8, "module": 0, "pipe": 0, "db": 8}
 };
