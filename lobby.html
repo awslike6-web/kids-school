@@ -23,6 +23,7 @@
   <link rel="stylesheet" href="./kids/css/fairy-settings-modal.css?v=b7888943"/>
   <link rel="stylesheet" href="./kids/css/lobby-themes.css?v=57ddc85a"/>
   <link rel="stylesheet" href="./kids/css/family-quiz.css?v=ef4ca763"/>
+  <link rel="stylesheet" href="./kids/css/bgm-player.css?v=f97f6536"/>
 
   <script>
     (function() {
@@ -32,7 +33,7 @@
     })();
   </script>
 </head>
-<body class="bg-background text-on-surface font-body-md antialiased min-h-screen selection:bg-primary-container selection:text-on-primary-container relative overflow-x-hidden">
+<body data-bgm-channel="profile" class="bg-background text-on-surface font-body-md antialiased min-h-screen selection:bg-primary-container selection:text-on-primary-container relative overflow-x-hidden">
 
   <!-- 🛠️ 부모 관리자 시뮬레이터 플로팅 바 (아빠·엄마 로그인 시에만 자동 노출, 평소엔 접혀 있고 라벨을 누르면 펼침) -->
   <div id="adminQuickToolbar" class="hidden fixed bottom-20 left-1/2 -translate-x-1/2 z-50 justify-center max-w-[96vw]">
@@ -115,6 +116,10 @@
         </div>
         <!-- 📮 가족 우체통 칩: 이 폰 주인의 안 읽은 메시지 수 (family-mail.js가 연결, 명세: docs/family_mail_spec.md §6-3) -->
         <button id="btnMinseoFamilyMail" data-family-mail-chip aria-label="가족 우체통" class="relative flex-shrink-0 flex items-center gap-1 bg-primary-fixed/60 px-3 py-1 rounded-full shadow-inner border border-white/60 active:scale-95 transition-transform" type="button"><span class="text-base select-none">📮</span><span data-family-mail-count hidden class="min-w-[18px] h-[18px] px-1 rounded-full bg-error text-on-error text-[11px] font-bold leading-[18px] text-center"></span></button>
+        <div class="bgm-lobby-pill" role="group" aria-label="배경음악 제어">
+          <button id="btnMinseoBgmToggle" type="button" class="bgm-lobby-toggle" data-bgm-toggle aria-label="배경음악 끄기"><span data-bgm-icon>🎵</span><span data-bgm-label>BGM</span></button>
+          <button id="btnMinseoBgmSettings" type="button" class="bgm-lobby-gear" data-bgm-settings aria-label="배경음악 곡 설정">▾</button>
+        </div>
         <div id="minseoGuardianPill" onclick="handleGuardianClick('민서')" class="cursor-pointer flex items-center gap-2 bg-secondary-fixed/50 px-3 py-1 rounded-full shadow-inner border border-white/60 flex-1 max-w-[210px] justify-end">
           <span class="text-label-md font-label-md text-secondary font-bold flex items-center gap-0.5 whitespace-nowrap">
             <span class="material-symbols-outlined" style="font-size: 16px; font-variation-settings: 'FILL' 1;">bolt</span>
@@ -441,6 +446,10 @@
           <span id="minsuDiamondText" class="text-primary-container font-bold tracking-wide font-mono">2,253</span>
           <span class="text-[9px] text-on-surface-variant uppercase tracking-wider">DIAMONDS</span>
         </div>
+        <div class="bgm-lobby-pill bgm-pill-dark" role="group" aria-label="배경음악 제어">
+          <button id="btnMinsuBgmToggle" type="button" class="bgm-lobby-toggle" data-bgm-toggle aria-label="배경음악 끄기"><span data-bgm-icon>🎵</span><span data-bgm-label>BGM</span></button>
+          <button id="btnMinsuBgmSettings" type="button" class="bgm-lobby-gear" data-bgm-settings aria-label="배경음악 곡 설정">▾</button>
+        </div>
         <div id="minsuGuardianPill" onclick="handleGuardianClick('민수')" class="cursor-pointer flex items-center space-x-2 bg-surface-container-high/60 backdrop-blur-md px-2.5 py-1 rounded-full border border-secondary/30 shadow-[0_0_10px_rgba(16,185,129,0.15)]">
           <span class="text-secondary font-bold text-xs">⚡</span>
           <div class="flex items-center gap-1.5">
@@ -765,7 +774,7 @@
   <!-- 하위 호환성 보존용 숨김 컨테이너 -->
   <div id="inventoryDisplay" class="hidden"></div>
 
-  <script src="./kids/config.js?v=f9ef13ec"></script>
+  <script src="./kids/config.js?v=347ed26c"></script>
   <script src="./kids/core/study-log-store.js?v=80cfe205"></script>
   <script src="./kids/core/family-quiz-store.js?v=dac49fc9"></script>
   <script src="./kids/core/today-path.js?v=f2ad0eec"></script>
@@ -773,8 +782,9 @@
   <script src="./kids/js/lobby_guardian_bank.js?v=1b6120eb"></script>
   <script src="./kids/js/lobby_config.js?v=f15d6cfe"></script>
   <script src="./kids/js/lobby_subject_hud.js?v=b7323dde"></script>
-  <script src="./kids/js/lobby_controller.js?v=61311c7f"></script>
+  <script src="./kids/js/lobby_controller.js?v=91055388"></script>
   <script src="./kids/core/quick-uploader.js?v=fa12e57d"></script>
   <script src="./kids/core/family-mail.js?v=0aa9c49f" data-watch="popup"></script>
+  <script src="./kids/core/bgm-player.js?v=bb6c193b"></script>
 </body>
 </html>

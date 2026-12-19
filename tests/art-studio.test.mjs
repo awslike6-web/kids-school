@@ -563,7 +563,7 @@ test('공부 시간: 스튜디오는 미션 중일 때만, 주소의 아이로 �
 test('화면: 부품을 쓰는 순서대로 싣고 모든 파일이 있으며 800줄을 넘지 않는다', () => {
     const page = 'kids/subjects/art/art_studio.html', html = read(page);
     const scripts = [...html.matchAll(/<script src="([^"?]+)/g)].map(match => match[1]);
-    const core = ['config', 'core/reward-grant', 'core/notion-reward', 'core/study-activity', 'core/quick-uploader', 'core/family-mail'].map(name => `../../${name}.js`);
+    const core = ['config', 'core/reward-grant', 'core/notion-reward', 'core/study-activity', 'core/quick-uploader', 'core/family-mail', 'core/bgm-player'].map(name => `../../${name}.js`);
     assert.deepEqual(scripts, [...core, 'data/art-outlines.js', 'data/art-missions.js', ...['history', 'brush', 'fill', 'engine', 'color', 'store', 'outline', 'output', 'canvas-view', 'reward', 'mission', 'stamp', 'submit', 'studio-ui'].map(name => `js/art-${name}.js`)]);
     assert.ok(html.indexOf("__guardianStudyPhase = 'paused'") < html.indexOf('core/study-activity.js')); // 자유 그리기는 공부 시간이 아니다
     const files = [...scripts.filter(file => !core.includes(file)), '../../css/art_studio.css', '../../css/art_studio-panels.css'].map(file => path.posix.join('kids/subjects/art', file));

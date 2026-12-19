@@ -47,7 +47,12 @@
     const header = h('header', 'fq-header');
     const back = h('a', 'fq-back', '← 로비');
     back.href = lobbyHref;
-    header.append(back, h('h1', 'fq-title', '🧩 동생 문제 만들기'));
+    const bgmBtn = h('button', 'bgm-mini-btn', '🎵');
+    bgmBtn.type = 'button';
+    bgmBtn.setAttribute('data-bgm-toggle', '');
+    bgmBtn.setAttribute('aria-label', '배경음악 전환');
+    header.append(back, h('h1', 'fq-title', '🧩 동생 문제 만들기'), bgmBtn);
+    if (window.BgmPlayer && typeof window.BgmPlayer.syncUi === 'function') window.BgmPlayer.syncUi();
     root.appendChild(header);
 
     // ---------- 쓰기 칸 ----------

@@ -8,12 +8,13 @@
   <link rel="stylesheet" href="../../css/art_studio.css?v=0667d38d">
   <link rel="stylesheet" href="../../css/art_studio-panels.css?v=f79ad87f">
 </head>
-<body data-mode="simple">
+<body data-mode="simple" data-bgm-channel="common">
   <div class="art-app" id="artApp">
     <header class="art-top">
       <a class="art-btn" id="artExit" href="../../../lobby.html" aria-label="나가기">←<span class="art-wide"> 나가기</span></a>
       <h1 class="art-title"><span id="artChild"></span><span class="art-wide"> 드로잉 스튜디오</span></h1>
       <div class="art-top-actions">
+        <button type="button" class="art-btn" id="artBgmToggle" data-bgm-toggle aria-label="배경음악 전환" title="배경음악">🎵</button>
         <button type="button" class="art-btn" id="artUndo" aria-label="되돌리기" title="되돌리기 (Ctrl+Z)">↩️</button>
         <button type="button" class="art-btn" id="artRedo" aria-label="다시 하기" title="다시 하기 (Ctrl+Y)">↪️</button>
         <button type="button" class="art-btn" id="artOutlines" aria-label="밑그림">🖼️<span class="art-wide"> 밑그림</span></button>
@@ -218,7 +219,7 @@
   <div class="art-print" id="artPrintHolder" aria-hidden="true"></div>
 
   <!-- 보상 지급과 공부 시간. 미션을 그리는 동안만 세므로 멈춘 채로 시작한다 -->
-  <script src="../../config.js?v=f9ef13ec"></script>
+  <script src="../../config.js?v=347ed26c"></script>
   <script src="../../core/reward-grant.js?v=2d33a7a7"></script>
   <script src="../../core/notion-reward.js?v=77753995"></script>
   <script>window.__guardianStudyPhase = 'paused';</script>
@@ -226,6 +227,7 @@
   <!-- 작품 내기: 사진 전송 함수만 쓰고(창 없음), 우체통은 보내기만 쓴다(자동 감시 없음) -->
   <script src="../../core/quick-uploader.js?v=fa12e57d" data-send-only></script>
   <script src="../../core/family-mail.js?v=0aa9c49f"></script>
+  <script src="../../core/bgm-player.js?v=bb6c193b"></script>
   <script src="data/art-outlines.js?v=c7f5b7b0"></script>
   <script src="data/art-missions.js?v=552c9032"></script>
   <script src="js/art-history.js?v=51c06db5"></script>

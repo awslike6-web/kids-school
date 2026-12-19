@@ -144,6 +144,10 @@ body.theme--arcade .sr-icon-btn {
   opacity: 0.62;
 }
 
+.sr-icon-btn.is-bgm-off {
+  opacity: 0.45;
+}
+
 .sr-icon-btn svg {
   width: 21px;
   height: 21px;

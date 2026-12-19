@@ -12,6 +12,23 @@ let isPlayingTtsQueue = false;
 let currentTtsSessionId = 0;      // 새 발화·정지마다 올라간다. 옛 세션의 콜백은 무시
 let releaseActiveTtsQueue = null; // 정지할 때 미리 받아 둔 문장 음성을 해제하는 함수
 let fairyVoiceVolume = 1;         // 음성 소리 크기(0.1~1). 화면마다 새로 1에서 시작. 버튼 소리 화면이 낮춘다(setFairyVoiceVolume)
+let isFairyAudioActive = false;   // BGM 자동 덕킹용 발화 활성 상태
+
+function notifyFairyAudioStart() {
+    if (isFairyAudioActive) return;
+    isFairyAudioActive = true;
+    if (typeof window !== 'undefined' && typeof window.dispatchEvent === 'function') {
+        window.dispatchEvent(new Event('fairy-audio-start'));
+    }
+}
+
+function notifyFairyAudioEnd() {
+    if (!isFairyAudioActive) return;
+    isFairyAudioActive = false;
+    if (typeof window !== 'undefined' && typeof window.dispatchEvent === 'function') {
+        window.dispatchEvent(new Event('fairy-audio-end'));
+    }
+}
 
 /** 이 화면의 음성(실시간 음성·녹음 음성·브라우저 음성) 소리 크기를 정한다. 지금 나오는 음성에도 바로 적용 */
 function setFairyVoiceVolume(v) {
@@ -358,6 +375,7 @@ function playTtsSentenceQueue(sentences, fetchAudio, { playbackRate = 1, playbac
             if (!isLive()) return;
             if (i >= sentences.length) {
                 stopQueue();
+                if (started) notifyFairyAudioEnd();
                 resolveStart();
                 if (onEnd) onEnd();
                 return;
@@ -393,7 +411,10 @@ function playTtsSentenceQueue(sentences, fetchAudio, { playbackRate = 1, playbac
             try {
                 await audio.play();
                 if (!isLive()) return;
-                started = true;
+                if (!started) {
+                    started = true;
+                    notifyFairyAudioStart();
+                }
                 resolveStart();
             } catch (err) {
                 finishSentence(err);
@@ -588,6 +609,7 @@ function speakWebSpeechFallback(cleanText, isQuestion, onEndCallback, options = 
             utterance.onend = () => {
                 if (sessionId !== currentTtsSessionId) return;
                 currentUtterance = null;
+                notifyFairyAudioEnd();
                 if (onEndCallback) onEndCallback();
             };
 
@@ -595,13 +617,16 @@ function speakWebSpeechFallback(cleanText, isQuestion, onEndCallback, options = 
                 if (sessionId !== currentTtsSessionId) return;
                 if (e.error !== 'interrupted') console.error('WebSpeech TTS 에러:', e);
                 currentUtterance = null;
+                notifyFairyAudioEnd();
                 if (onEndCallback) onEndCallback();
             };
 
             currentUtterance = utterance;
+            notifyFairyAudioStart();
             window.speechSynthesis.speak(utterance);
         } catch (err) {
             if (sessionId !== currentTtsSessionId) return;
+            notifyFairyAudioEnd();
             console.error('🚀 [WebSpeech TTS 에러]:', err);
             if (onEndCallback) onEndCallback();
         }
@@ -648,18 +673,27 @@ async function speakFairyTTS(text, onEndCallback = null, options = {}) {
     // ① 센터 고정 콘텐츠는 실제 대본·설정 해시가 일치하는 Edge MP3를 먼저 재생한다.
     if (window.CenterReadingAudio && !options.skipStatic && !options.forceVoice?.startsWith('en-')) {
         const sessionId = currentTtsSessionId;
+        let centerEnded = false;
         try {
             const handled = await window.CenterReadingAudio.play(trimmed, {
-                onEnd: onEndCallback,
+                onEnd: () => {
+                    if (sessionId !== currentTtsSessionId) return;
+                    centerEnded = true;
+                    notifyFairyAudioEnd();
+                    if (onEndCallback) onEndCallback();
+                },
                 onError: () => {
-                    if (sessionId === currentTtsSessionId) {
-                        speakFairyTTS(trimmed, onEndCallback, { ...options, skipStatic: true });
-                    }
+                    if (sessionId !== currentTtsSessionId) return;
+                    centerEnded = true;
+                    // 즉시 실시간 음성으로 재시도하므로 여기서 end를 쏘지 않고 다음 경로가 종료를 보장
+                    speakFairyTTS(trimmed, onEndCallback, { ...options, skipStatic: true });
                 }
             });
+            if (handled && !centerEnded && sessionId === currentTtsSessionId) notifyFairyAudioStart();
             if (handled || sessionId !== currentTtsSessionId) return;
         } catch (error) {
             if (sessionId !== currentTtsSessionId) return;
+            notifyFairyAudioEnd();
             console.warn('[센터 MP3] 실시간 음성으로 전환:', error.message);
         }
     }
@@ -703,7 +737,10 @@ function stopFairyTTS(preserveStatus = false) {
         release();
     }
     if (window.CenterReadingAudio) window.CenterReadingAudio.stop();
-    if (!preserveStatus && typeof window.dispatchEvent === 'function') window.dispatchEvent(new Event('fairy-audio-stop'));
+    notifyFairyAudioEnd();
+    if (!preserveStatus && typeof window.dispatchEvent === 'function') {
+        window.dispatchEvent(new Event('fairy-audio-stop'));
+    }
 
     if (currentTtsAudio) {
         try {
@@ -741,23 +778,36 @@ function playFairyPresetAudio(src, onEndCallback = null) {
         if (!src.includes('/') && !src.includes('\\') && typeof getFairyAssetBaseUrl === 'function') {
             fullSrc = getFairyAssetBaseUrl() + src;
         }
-        fairyPresetAudio = new Audio(fullSrc);
-        fairyPresetAudio.volume = fairyVoiceVolume;
-        fairyPresetAudio.onended = () => {
+        const audio = new Audio(fullSrc);
+        audio.volume = fairyVoiceVolume;
+        fairyPresetAudio = audio;
+        let presetEnded = false;
+        const finishPreset = () => {
+            if (presetEnded) return;
+            presetEnded = true;
+            if (fairyPresetAudio !== audio) return;
             fairyPresetAudio = null;
+            notifyFairyAudioEnd();
             if (onEndCallback) onEndCallback();
         };
-        fairyPresetAudio.onerror = (e) => {
+        audio.onended = finishPreset;
+        audio.onerror = (e) => {
             console.warn(`프리셋 오디오(${fullSrc}) 로드 실패:`, e);
-            fairyPresetAudio = null;
-            if (onEndCallback) onEndCallback();
+            finishPreset();
         };
-        fairyPresetAudio.play().catch(err => {
-            if (err && err.name !== 'AbortError') {
-                console.warn('오디오 자동재생 제한:', err);
-            }
-            if (onEndCallback) onEndCallback();
-        });
+        const playPromise = audio.play();
+        if (playPromise && typeof playPromise.then === 'function') {
+            playPromise.then(() => {
+                if (!presetEnded && fairyPresetAudio === audio) notifyFairyAudioStart();
+            }).catch(err => {
+                if (err && err.name !== 'AbortError') {
+                    console.warn('오디오 자동재생 제한:', err);
+                }
+                finishPreset();
+            });
+        } else if (!presetEnded && fairyPresetAudio === audio) {
+            notifyFairyAudioStart();
+        }
     } catch (err) {
         if (onEndCallback) onEndCallback();
     }

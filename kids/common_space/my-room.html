@@ -7,12 +7,14 @@
     <link href="https://fonts.googleapis.com/css2?family=Nanum+Gothic:wght@400;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="./my-room.css?v=90544d5f">
     <link rel="stylesheet" href="./my-room-dolls.css?v=6f607fcd">
+    <link rel="stylesheet" href="../css/bgm-player.css?v=f97f6536">
 </head>
-<body>
+<body data-bgm-channel="profile">
 
     <div class="top-nav">
         <div class="nav-left" id="user-badge">👦 마이룸</div>
         <div class="nav-right">
+            <button type="button" class="bgm-mini-btn" id="myRoomBgmToggle" data-bgm-toggle aria-label="배경음악 전환" title="배경음악">🎵</button>
             <div class="wealth-badge" id="wealth-display">⏳ 지갑 확인 중...</div>
             <button onclick="if(typeof openScreenTimeReceiptModal === 'function') openScreenTimeReceiptModal();" class="home-btn" style="background: linear-gradient(135deg, #10b981, #059669); color: white; border: none; border-radius: 20px; box-shadow: 0 3px 8px rgba(16,185,129,0.3); cursor: pointer;">⏰ 오늘 폰시간 정산</button>
             
@@ -44,7 +46,7 @@
         </div>
     </div>
 
-    <script src="../config.js?v=f9ef13ec"></script>
+    <script src="../config.js?v=347ed26c"></script>
     <script src="./my-room-core.js?v=a862daf3"></script>
 <script src="./my-room-main.js?v=27adbc6c"></script>
     <!-- 내 친구 월드 인형 (docs/world_module_spec.md §15) -->
@@ -57,5 +59,6 @@
     <script src="../playground/world/hub-logic.js?v=1d72cd7a"></script>
     <script src="../playground/world/garden-logic.js?v=720fa771"></script>
     <script src="./my-room-dolls.js?v=f35d962c"></script>
+    <script src="../core/bgm-player.js?v=bb6c193b"></script>
 </body>
 </html>

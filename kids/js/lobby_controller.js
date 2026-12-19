@@ -134,6 +134,8 @@
     renderLobbyStreaks();
     // 🛤️ 오늘의 길 카드 (하루 한 번 편성·기기에 고정, docs/today_path_spec.md)
     if (window.LobbyTodayPath) window.LobbyTodayPath.mount(activeUserKey);
+    // 🎵 프로필 전환 시 공간별 BGM 트랙·설정 즉시 갱신 (docs/bgm_system_spec.md)
+    if (window.BgmPlayer && typeof window.BgmPlayer.refresh === 'function') window.BgmPlayer.refresh();
   }
 
   // 🔥 연속 학습 불꽃 스트릭(Streak) HUD 점등 (학습 기록이 없으면 배지 숨김)

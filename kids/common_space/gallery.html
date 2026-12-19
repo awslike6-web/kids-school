@@ -7,11 +7,12 @@
     <link href="https://fonts.googleapis.com/css2?family=Nanum+Gothic:wght@400;700&family=Jua&family=Gaegu:wght@400;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="../css/quick-uploader.css?v=262148c5">
     <link rel="stylesheet" href="./gallery-3d.css?v=aa038a8b">
+    <link rel="stylesheet" href="../css/bgm-player.css?v=f97f6536">
   <link rel="stylesheet" href="../css/design-system.css?v=5fe8b77a">
   <link rel="stylesheet" href="./gallery.css?v=e6d3e8d4">
   <link rel="stylesheet" href="./gallery-modal.css?v=b551a934">
 </head>
-<body class="theme--arcade">
+<body class="theme--arcade" data-bgm-channel="common">
 
     <!-- 🧭 상단 내비게이션 바 -->
     <nav class="nav-bar">
@@ -21,6 +22,7 @@
             </a>
         </div>
         <div class="nav-right">
+            <button type="button" class="bgm-mini-btn" id="galleryBgmToggle" data-bgm-toggle aria-label="배경음악 전환" title="배경음악">🎵</button>
             <a href="../../../kids-archive/index.html" class="home-btn" style="background: linear-gradient(135deg, #1f6feb, #388bfd); border: 1px solid #58a6ff;" title="초·중·고 평생 성장 아카이브 포털로 이동">🏛️ 평생 성장 아카이브</a>
             <div class="profile-pill" id="profileSwitchBtn" onclick="toggleProfileManually()" title="프로필 변경">
                 <span id="userAvatar">👦</span>
@@ -294,9 +296,9 @@
     </div>
 
     <!-- ⚙️ 환경 설정 및 요정 코코 음성 엔진 로드 -->
-    <script src="../config.js?v=f9ef13ec"></script>
+    <script src="../config.js?v=347ed26c"></script>
     <script src="../core/fairy-config.js?v=556cfe19"></script>
-    <script src="../core/fairy-tts.js?v=653e7029"></script>
+    <script src="../core/fairy-tts.js?v=d1e81be5"></script>
     <script src="../core/fairy-settings-catalog.js?v=f4d0bb98"></script>
     <script src="../core/fairy-engine.js?v=f5ff3e27"></script>
     <!-- 📚 갤러리 및 특별한 날 마스터 데이터 로드 -->
@@ -315,6 +317,7 @@
     <script src="./gallery-3d-season.js?v=70d179bb"></script>
     <script src="./gallery-3d-hall.js?v=8e89409a"></script>
     <script src="../core/quick-uploader.js?v=fa12e57d"></script>
+    <script src="../core/bgm-player.js?v=bb6c193b"></script>
     <script src="./gallery_controller.js?v=8faa14ff"></script>
 </body>
 </html>

@@ -1,0 +1,325 @@
+/* ==========================================================================
+ * 🎵 김s 공부방 공간별 BGM UI & 곡 설정 모달 (bgm-player.css)
+ * - 로비 컴팩트 캡슐, 공용 토글 버튼, 네이티브 <dialog> 곡 설정 창
+ * - 민서(파스텔 라이트) / 민수(다크 사이버) 자동 대응
+ * ========================================================================== */
+
+/* ── 로비 헤더 BGM 컴팩트 캡슐 (토글 + 곡 설정) ── */
+.bgm-lobby-pill {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 9999px;
+  overflow: hidden;
+  flex-shrink: 0;
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  background: rgba(255, 255, 255, 0.72);
+  box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.06);
+}
+
+.bgm-lobby-pill.bgm-pill-dark {
+  border-color: rgba(0, 245, 212, 0.3);
+  background: rgba(15, 23, 42, 0.65);
+  box-shadow: 0 0 10px rgba(0, 245, 212, 0.12);
+}
+
+.bgm-lobby-toggle,
+.bgm-lobby-gear {
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+  padding: 6px 8px;
+  color: #334155;
+  transition: background-color 0.15s ease, opacity 0.15s ease;
+}
+
+.bgm-pill-dark .bgm-lobby-toggle,
+.bgm-pill-dark .bgm-lobby-gear {
+  color: #5eead4;
+}
+
+.bgm-lobby-toggle.is-bgm-off {
+  opacity: 0.6;
+}
+
+.bgm-lobby-gear {
+  padding: 6px 8px 6px 6px;
+  border-left: 1px solid rgba(148, 163, 184, 0.35);
+}
+
+.bgm-pill-dark .bgm-lobby-gear {
+  border-left-color: rgba(0, 245, 212, 0.25);
+}
+
+@media (max-width: 420px) {
+  .bgm-lobby-toggle [data-bgm-label] {
+    display: none;
+  }
+  .bgm-lobby-toggle {
+    padding: 6px;
+  }
+  .bgm-lobby-gear {
+    padding: 6px 6px 6px 5px;
+  }
+}
+
+/* ── 공용 공간 헤더용 경량 토글 버튼 ── */
+.bgm-mini-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 34px;
+  height: 34px;
+  padding: 0 8px;
+  border-radius: 9999px;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  background: rgba(255, 255, 255, 0.85);
+  color: #1e293b;
+  font-size: 15px;
+  line-height: 1;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: transform 0.12s ease, opacity 0.15s ease;
+}
+
+.bgm-mini-btn:active {
+  transform: scale(0.94);
+}
+
+.bgm-mini-btn.is-bgm-off {
+  opacity: 0.58;
+}
+
+/* ── 네이티브 곡 설정 모달 (<dialog closedby="any">) ── */
+dialog.bgm-dialog {
+  width: min(92vw, 390px);
+  max-height: 84dvh;
+  margin: auto;
+  padding: 18px;
+  border-radius: 22px;
+  border: 2px solid #fbcfe8;
+  background: #ffffff;
+  color: #1e293b;
+  box-shadow: 0 20px 50px rgba(15, 23, 42, 0.22);
+  font-family: 'Nanum Gothic', 'Jua', sans-serif;
+}
+
+dialog.bgm-dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog.bgm-dialog::backdrop {
+  background: rgba(15, 23, 42, 0.52);
+  backdrop-filter: blur(3px);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+dialog.bgm-dialog.bgm-theme-minsu {
+  background: #0f172a;
+  color: #f1f5f9;
+  border-color: rgba(45, 212, 191, 0.45);
+}
+
+.bgm-dialog-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.bgm-dialog-title {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 800;
+}
+
+.bgm-dialog-sub {
+  margin: 4px 0 0;
+  font-size: 12px;
+  color: #64748b;
+}
+
+.bgm-theme-minsu .bgm-dialog-sub {
+  color: #94a3b8;
+}
+
+.bgm-dialog-close {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 0;
+  background: rgba(148, 163, 184, 0.16);
+  color: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.bgm-dialog-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.bgm-tab-btn {
+  padding: 9px 10px;
+  border-radius: 12px;
+  border: 1.5px solid rgba(148, 163, 184, 0.32);
+  background: rgba(148, 163, 184, 0.08);
+  color: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.bgm-tab-btn.is-active {
+  border-color: #ec4899;
+  background: #fdf2f8;
+  color: #be185d;
+}
+
+.bgm-theme-minsu .bgm-tab-btn.is-active {
+  border-color: #2dd4bf;
+  background: rgba(45, 212, 191, 0.16);
+  color: #5eead4;
+}
+
+.bgm-track-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 44dvh;
+  overflow-y: auto;
+  margin-bottom: 14px;
+}
+
+.bgm-track-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px;
+  border-radius: 14px;
+  border: 1.5px solid rgba(148, 163, 184, 0.25);
+  background: rgba(148, 163, 184, 0.06);
+}
+
+.bgm-track-item.is-selected {
+  border-color: #ec4899;
+  background: rgba(236, 72, 153, 0.08);
+}
+
+.bgm-theme-minsu .bgm-track-item.is-selected {
+  border-color: #2dd4bf;
+  background: rgba(45, 212, 191, 0.12);
+}
+
+.bgm-track-item.is-unavailable {
+  opacity: 0.6;
+}
+
+.bgm-track-pick {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  padding: 6px 8px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.bgm-track-pick:disabled {
+  cursor: not-allowed;
+}
+
+.bgm-track-title {
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.bgm-track-meta {
+  font-size: 11px;
+  color: #64748b;
+}
+
+.bgm-theme-minsu .bgm-track-meta {
+  color: #94a3b8;
+}
+
+.bgm-preview-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  background: rgba(255, 255, 255, 0.85);
+  color: #334155;
+  font-size: 13px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.bgm-theme-minsu .bgm-preview-btn {
+  background: rgba(30, 41, 59, 0.9);
+  color: #e2e8f0;
+}
+
+.bgm-preview-btn.is-playing {
+  border-color: #f59e0b;
+  background: #fef3c7;
+  color: #b45309;
+}
+
+.bgm-preview-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.bgm-dialog-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.bgm-reset-btn,
+.bgm-done-btn {
+  padding: 9px 12px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.bgm-reset-btn {
+  border: 1px solid rgba(148, 163, 184, 0.4);
+  background: transparent;
+  color: inherit;
+}
+
+.bgm-done-btn {
+  border: 0;
+  background: #ec4899;
+  color: #ffffff;
+  padding: 9px 18px;
+}
+
+.bgm-theme-minsu .bgm-done-btn {
+  background: #14b8a6;
+  color: #042f2e;
+}
