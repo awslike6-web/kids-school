@@ -240,6 +240,246 @@ function chunkLearningSettingsRichText(text) {
     return parts;
 }
 
+/**
+ * 6. ☁️ 노션 인벤토리 DB '학습설정'(rich_text JSON) 공용 안전 저장 함수
+ * - 아이별 직렬화 큐로 늦게 끝난 옛 저장이 새 값을 덮지 않게 한다 (큐가 비어 있으면 즉시 동기 시작).
+ * - PATCH 실패(cacheTiming !== 'after') 시 실패한 ownKey를 dirty 목록에 남겨 다음 호출에서 원격을 재조회하고 미전송 키를 보존한다.
+ * - 전체를 try/catch로 감싸 절대 reject하지 않고 { ok, skipped?, reason?, status?, data?, json? }를 반환한다.
+ */
+var _saveQueues = {};
+
+function _readDirtyKeys(dirtyKey) {
+    const raw = _safeStorageGet(dirtyKey);
+    if (!raw) return [];
+    if (raw === '1') return ['*'];
+    try {
+        const arr = JSON.parse(raw);
+        return Array.isArray(arr) ? arr.filter(k => typeof k === 'string' && k) : [];
+    } catch (_) {
+        return [];
+    }
+}
+
+function _markDirtyKey(dirtyKey, ownKey) {
+    const cur = _readDirtyKeys(dirtyKey).filter(k => k !== '*');
+    if (ownKey && !cur.includes(ownKey)) cur.push(ownKey);
+    _safeStorageSet(dirtyKey, cur.length ? JSON.stringify(cur) : '1');
+}
+
+function _safeStorageGet(key) {
+    try {
+        return typeof localStorage !== 'undefined' ? localStorage.getItem(key) : null;
+    } catch (_) {
+        return null;
+    }
+}
+
+function _safeStorageSet(key, val) {
+    try {
+        if (typeof localStorage !== 'undefined') localStorage.setItem(key, String(val));
+    } catch (_) {}
+}
+
+function _safeStorageRemove(key) {
+    try {
+        if (typeof localStorage !== 'undefined') localStorage.removeItem(key);
+    } catch (_) {}
+}
+
+function saveLearningSettingsPatch(opts = {}) {
+    const childName = opts.childName || '';
+    const keepalive = Boolean(opts.keepalive);
+
+    const execute = async () => {
+        const logTag = opts.logTag || '학습설정';
+        const pageId = opts.pageId || _safeStorageGet(`MINMIN_INVENTORY_PAGE_ID_${childName}`);
+        if (!pageId) {
+            console.warn(`⚠️ [${logTag} 저장 보류] ${childName} 인벤토리 페이지 ID가 없습니다.`);
+            return { ok: false, reason: 'no_page_id' };
+        }
+
+        const proxyUrl = opts.proxyUrl
+            || (typeof APP_CONFIG !== 'undefined' && APP_CONFIG.WORKER_PROXY_URL)
+            || 'https://minmin-notion.awslike6.workers.dev';
+        const ownKey = opts.ownKey;
+        const cacheTiming = opts.cacheTiming === 'after' ? 'after' : 'before';
+        const timeoutMs = (typeof opts.timeoutMs === 'number' && opts.timeoutMs > 0) ? opts.timeoutMs : 15000;
+        const cacheKey = `MINMIN_CLOUD_SETTINGS_${childName}`;
+        const dirtyKey = `MINMIN_CLOUD_SETTINGS_DIRTY_${childName}`;
+
+        const createTimeoutSignal = () => {
+            if (typeof AbortController !== 'function') return { signal: undefined, clear: () => {} };
+            const ctrl = new AbortController();
+            const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+            return { signal: ctrl.signal, clear: () => clearTimeout(timer) };
+        };
+
+        let inPatchStage = false;
+        try {
+            let base = {};
+            try {
+                const cachedRaw = _safeStorageGet(cacheKey) || '{}';
+                const parsed = JSON.parse(cachedRaw);
+                if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) base = parsed;
+            } catch (_) {
+                base = {};
+            }
+
+            const localSnapshot = base;
+            const dirtyKeys = _readDirtyKeys(dirtyKey);
+            const isDirty = dirtyKeys.length > 0;
+            const hasUsable = !opts.forceRemoteRead && !isDirty
+                && Object.keys(base).some(k => k !== 'updatedAt' && k !== ownKey);
+
+            let readFromRemote = false;
+            if (!hasUsable) {
+                const readTimeout = createTimeoutSignal();
+                let res;
+                try {
+                    const readOpts = { cache: 'no-store' };
+                    if (readTimeout.signal) readOpts.signal = readTimeout.signal;
+                    res = await fetch(`${proxyUrl}/v1/pages/${pageId}?force=true`, readOpts);
+                } finally {
+                    readTimeout.clear();
+                }
+
+                if (!res || !res.ok) {
+                    const status = res ? res.status : undefined;
+                    console.warn(`⚠️ [${logTag} 저장 보류] ${childName} 기존 학습설정을 읽지 못해 덮어쓰지 않습니다 (HTTP ${status}, 로컬만 저장됨).`);
+                    return { ok: false, reason: 'read_http', status };
+                }
+
+                const page = await res.json();
+                const prop = page && page.properties ? page.properties['학습설정'] : null;
+                if (opts.requirePropArray && (!prop || !Array.isArray(prop.rich_text))) {
+                    console.warn(`⚠️ [${logTag} 저장 보류] ${childName} 학습설정을 읽지 못해 덮어쓰지 않습니다 (로컬만 저장됨).`);
+                    return { ok: false, reason: 'read_no_prop' };
+                }
+
+                const text = (prop && Array.isArray(prop.rich_text) ? prop.rich_text : [])
+                    .map(t => t.plain_text || (t.text && t.text.content) || '')
+                    .join('');
+                base = {};
+                if (text) {
+                    try {
+                        const remoteParsed = JSON.parse(text);
+                        if (!remoteParsed || typeof remoteParsed !== 'object' || Array.isArray(remoteParsed)) {
+                            throw new Error('학습설정이 객체가 아님');
+                        }
+                        base = remoteParsed;
+                    } catch (_) {
+                        console.warn(`⚠️ [${logTag} 저장 보류] ${childName} 학습설정을 해석하지 못해 덮어쓰지 않습니다 (로컬만 저장됨).`);
+                        return { ok: false, reason: 'read_parse' };
+                    }
+                }
+                // 직전 PATCH 실패로 미전송된 로컬 키가 있으면 원격 base 위에 보존한다 (다른 키 저장 시 유실 방지)
+                if (isDirty) {
+                    dirtyKeys.forEach(dk => {
+                        if (dk !== '*' && dk !== ownKey && Object.prototype.hasOwnProperty.call(localSnapshot, dk)) {
+                            base[dk] = localSnapshot[dk];
+                        }
+                    });
+                }
+                readFromRemote = true;
+            }
+
+            let nextObj;
+            try {
+                nextObj = typeof opts.merge === 'function'
+                    ? opts.merge(base, { readFromRemote })
+                    : base;
+            } catch (mergeErr) {
+                console.warn(`⚠️ [${logTag} 저장 중단] 병합 콜백 오류:`, mergeErr);
+                return { ok: false, reason: 'merge_throw' };
+            }
+            if (!nextObj) {
+                return { ok: false, skipped: true, reason: 'merge_abort' };
+            }
+
+            nextObj.updatedAt = new Date().toISOString();
+            const jsonStr = JSON.stringify(nextObj);
+
+            const chunkFn = (typeof window !== 'undefined'
+                ? window.chunkLearningSettingsRichText
+                : (typeof chunkLearningSettingsRichText === 'function' ? chunkLearningSettingsRichText : null));
+            if (typeof chunkFn !== 'function') {
+                console.warn('⚠️ [학습설정 저장 중단] 나눔 함수(chunkLearningSettingsRichText)가 로드되지 않았습니다 (로컬만 저장됨).');
+                return { ok: false, reason: 'no_chunk_fn' };
+            }
+            const richTextChunks = chunkFn(jsonStr);
+            if (!richTextChunks) {
+                return { ok: false, reason: 'chunk_limit' };
+            }
+
+            if (cacheTiming !== 'after') {
+                _safeStorageSet(cacheKey, jsonStr);
+            }
+
+            const requestBody = JSON.stringify({
+                properties: {
+                    "학습설정": {
+                        rich_text: richTextChunks
+                    }
+                }
+            });
+
+            let useKeepalive = false;
+            if (keepalive) {
+                useKeepalive = (typeof TextEncoder !== 'undefined')
+                    ? (new TextEncoder().encode(requestBody).length < 60000)
+                    : (requestBody.length < 20000);
+            }
+
+            inPatchStage = true;
+            const patchTimeout = createTimeoutSignal();
+            let patchRes;
+            try {
+                const patchOpts = {
+                    method: 'PATCH',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: requestBody
+                };
+                if (keepalive) patchOpts.keepalive = useKeepalive;
+                if (patchTimeout.signal) patchOpts.signal = patchTimeout.signal;
+                patchRes = await fetch(`${proxyUrl}/v1/pages/${pageId}`, patchOpts);
+            } finally {
+                patchTimeout.clear();
+            }
+
+            if (patchRes && patchRes.ok) {
+                _safeStorageRemove(dirtyKey);
+                if (cacheTiming === 'after') {
+                    _safeStorageSet(cacheKey, jsonStr);
+                }
+                return { ok: true, data: nextObj, json: jsonStr };
+            }
+
+            const status = patchRes ? patchRes.status : undefined;
+            if (cacheTiming !== 'after') {
+                _markDirtyKey(dirtyKey, ownKey);
+            }
+            console.warn(`⚠️ [${logTag} 노션 저장 실패] HTTP ${status}`);
+            return { ok: false, reason: 'patch_http', status };
+        } catch (err) {
+            if (inPatchStage && cacheTiming !== 'after') {
+                _markDirtyKey(dirtyKey, ownKey);
+            }
+            console.warn(`⚠️ [${logTag} 노션 통신 에러]:`, err);
+            return { ok: false, reason: 'network' };
+        }
+    };
+
+    const queueKey = String(childName);
+    const prev = _saveQueues[queueKey];
+    const job = prev ? prev.then(execute, execute) : execute();
+    _saveQueues[queueKey] = job;
+    job.finally(() => {
+        if (_saveQueues[queueKey] === job) delete _saveQueues[queueKey];
+    });
+    return job;
+}
+
 if (typeof window !== 'undefined') {
     window.chunkLearningSettingsRichText = chunkLearningSettingsRichText;
+    window.saveLearningSettingsPatch = saveLearningSettingsPatch;
 }

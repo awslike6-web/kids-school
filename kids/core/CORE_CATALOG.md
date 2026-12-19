@@ -18,7 +18,7 @@
 | :--- | :--- | :--- | :--- |
 | `kids/core/fairy-config.js` | `FAIRY_CONFIG` | 요정 코코 오디오 프리셋·기본 음성 설정 (`FAIRY_CORE_CHAIN` 1번) | `docs/refactor_C_fairy_chain_spec.md` |
 | `kids/core/fairy-tts.js` | `speakFairyTTS`, `speakEnglish`, `stopFairyTTS`, `setFairyVoiceVolume` | Edge/OpenAI 실시간 문장 대기열·한영 분리 낭독·속도·녹음 재생 (`CHAIN` 2번) | `docs/core_catalog_archive.md` |
-| `kids/core/fairy-settings-catalog.js` | `VOICE_CATALOG`, `FAIRY_AUDIO_PRESETS`, `chunkLearningSettingsRichText` | 캐릭터 목소리·코코 녹음 도감·노션 `학습설정` 1,900자 분할 (`CHAIN` 3번) | `docs/core_catalog_archive.md` |
+| `kids/core/fairy-settings-catalog.js` | `VOICE_CATALOG`, `FAIRY_AUDIO_PRESETS`, `chunkLearningSettingsRichText`, `saveLearningSettingsPatch` | 캐릭터 목소리·코코 녹음 도감·노션 `학습설정` 1,900자 분할 및 4곳 공용 안전 쓰기 단일 원천 (`CHAIN` 3번) | `docs/learning_settings_chunk_spec.md` |
 | `kids/core/fairy-engine.js` | `fairyPraise`, `fairyEncourage`, `fairyHint`, `fairyReward`, `fairyGreet` | 요정·캐릭터 페르소나 상황별 음성 라우터·음성 ON/OFF (`CHAIN` 4번) | `docs/refactor_C_fairy_chain_spec.md` |
 | `kids/core/fairy-settings-engine.js` | `window.SettingsManager` | 공부방 통합 맞춤 설정 모달 (`fairy-settings-modal.css` 정적 로드 필수) | `docs/core_catalog_archive.md` |
 | `kids/core/fairy-chatbot.js` | `FairyChatbot` | 화면 플로팅 코코 AI 요정 질문 창·대화 기억 연동 | `docs/core_catalog_archive.md` |

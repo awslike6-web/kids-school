@@ -113,70 +113,28 @@ const SettingsManager = {
                 return;
             }
 
-            // 기존 노션 캐시된 설정 객체 가져오기 (screenTime, quizFlow 등 보존)
-            let currentCloud = {};
-            try {
-                const cachedRaw = localStorage.getItem(`MINMIN_CLOUD_SETTINGS_${childName}`) || "{}";
-                currentCloud = JSON.parse(cachedRaw);
-                if (typeof currentCloud !== 'object' || currentCloud === null) currentCloud = {};
-            } catch(e) {
-                currentCloud = {};
-            }
-            // 이 기기에 쓸 만한 캐시(비어 있지 않은 객체)가 없으면 노션의 학습설정을 먼저 읽어 바탕으로 삼는다
-            // (없이 보내면 진도 설정·저금통·퀴즈 흐름이 appSettings만 남고 지워짐, today_path_spec §15-3)
-            const usableCache = currentCloud && !Array.isArray(currentCloud)
-                && Object.keys(currentCloud).some(k => k !== 'updatedAt' && k !== 'appSettings');
-            if (!usableCache) {
-                const pageRes = await fetch(`${proxyUrl}/v1/pages/${pageId}?force=true`, { cache: 'no-store' });
-                if (!pageRes.ok) {
-                    console.warn(`⚠️ [설정 저장 보류] 기존 학습설정을 읽지 못해 덮어쓰지 않습니다 (HTTP ${pageRes.status}, 로컬만 저장됨).`);
-                    return;
-                }
-                const page = await pageRes.json();
-                const text = (page?.properties?.['학습설정']?.rich_text || []).map(t => t.plain_text || t.text?.content || '').join('');
-                if (text) {
-                    try {
-                        const base = JSON.parse(text);
-                        if (!base || typeof base !== 'object' || Array.isArray(base)) throw new Error('학습설정이 객체가 아님');
-                        currentCloud = base;
-                    } catch (e) {
-                        console.warn('⚠️ [설정 저장 보류] 기존 학습설정을 해석하지 못해 덮어쓰지 않습니다 (로컬만 저장됨).');
-                        return;
-                    }
-                }
-            }
-
-            // appSettings 업데이트 (저장을 부른 순간의 값)
-            currentCloud.appSettings = appSettings;
-            currentCloud.updatedAt = new Date().toISOString();
-
-            const jsonStr = JSON.stringify(currentCloud);
-            localStorage.setItem(`MINMIN_CLOUD_SETTINGS_${childName}`, jsonStr);
-
-            if (typeof chunkLearningSettingsRichText !== 'function') {
-                console.warn('⚠️ [학습설정 저장 중단] 나눔 함수(chunkLearningSettingsRichText)가 로드되지 않았습니다 (로컬만 저장됨).');
+            if (typeof saveLearningSettingsPatch !== 'function') {
+                console.warn('⚠️ [학습설정 저장 중단] 공용 함수(saveLearningSettingsPatch)가 로드되지 않았습니다 (로컬만 저장됨).');
                 return;
             }
-            const richTextChunks = chunkLearningSettingsRichText(jsonStr);
-            if (!richTextChunks) return;
 
-            // 노션 PATCH 요청
-            const patchRes = await fetch(`${proxyUrl}/v1/pages/${pageId}`, {
-                method: "PATCH",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({
-                    properties: {
-                        "학습설정": {
-                            rich_text: richTextChunks
-                        }
-                    }
-                })
+            const appSettingsSnap = JSON.parse(JSON.stringify(appSettings));
+            const result = await saveLearningSettingsPatch({
+                childName,
+                pageId,
+                proxyUrl,
+                ownKey: 'appSettings',
+                cacheTiming: 'before',
+                logTag: '설정',
+                merge: (currentCloud) => {
+                    // appSettings 업데이트 (저장을 부른 순간의 스냅샷)
+                    currentCloud.appSettings = appSettingsSnap;
+                    return currentCloud;
+                }
             });
 
-            if (patchRes.ok) {
-                console.log(`☁️ [노션 인벤토리 설정 저장 성공] ${childName}:`, currentCloud.appSettings);
-            } else {
-                console.warn(`⚠️ [노션 인벤토리 설정 저장 실패] HTTP ${patchRes.status}`);
+            if (result.ok) {
+                console.log(`☁️ [노션 인벤토리 설정 저장 성공] ${childName}:`, result.data.appSettings);
             }
         } catch (err) {
             console.warn("⚠️ [노션 인벤토리 설정 통신 에러]:", err);
