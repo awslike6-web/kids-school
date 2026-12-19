@@ -576,6 +576,7 @@ window.SYSTEM_MAP_GENERATED = {
       {"name": "monster_lab_controller.js", "path": "kids-school-main/kids/subjects/quest/monster_lab_controller.js", "domain": ["quest"], "docs": ["gallery_character_runner_spec.md", "monster_rotek_spec.md", "runner_friendship_spec.md"]},
       {"name": "monster_roster.js", "path": "kids-school-main/kids/subjects/quest/monster_roster.js", "domain": ["quest"], "docs": ["family_yacht_spec.md", "family_yut_ui_spec.md", "gallery_archive_spec.md"]},
       {"name": "parent_progress_controller.js", "path": "kids-school-main/kids/subjects/quest/parent_progress_controller.js", "domain": ["quest"], "docs": ["learning_settings_chunk_spec.md", "quest_math_units_spec.md", "quest_semester_tabs_spec.md"]},
+      {"name": "quest-math-gen.js", "path": "kids-school-main/kids/subjects/quest/quest-math-gen.js", "domain": ["math", "quest"], "docs": ["quest_math_units_spec.md", "CORE_CATALOG.md"]},
       {"name": "quest-math-picker.js", "path": "kids-school-main/kids/subjects/quest/quest-math-picker.js", "domain": ["math", "quest"], "docs": ["quest_math_units_spec.md", "CORE_CATALOG.md"]},
       {"name": "quest-math-units.js", "path": "kids-school-main/kids/subjects/quest/quest-math-units.js", "domain": ["math", "quest"], "docs": ["interactive_phase2_spec.md", "quest_math_units_spec.md", "CORE_CATALOG.md"]},
       {"name": "quest-questions.js", "path": "kids-school-main/kids/subjects/quest/quest-questions.js", "domain": ["quest"], "docs": ["refactor_batches.md"]},
