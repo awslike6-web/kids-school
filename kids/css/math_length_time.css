@@ -11,42 +11,10 @@ body.mx-theme-lentime3 {
   --mx-softer: #fffbeb;
 }
 
-.lt-area {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  width: 100%;
-  margin-top: 12px;
-}
-
-.lt-next { display: block; margin-top: 8px; }
-
-.lt-mission-text {
-  margin: 8px 0 0;
-  padding: 10px 12px;
-  border-radius: 14px;
-  border: 2px dashed var(--mx-line);
-  background: var(--mx-softer);
-  font-family: 'Jua', 'Noto Sans KR', sans-serif;
-  font-size: 1.15rem;
-  color: var(--mx-strong);
-}
-
-.lt-mission-count {
-  margin: 10px 0 0;
-  font-size: 0.95rem;
-  font-weight: 700;
-  text-align: center;
-  color: var(--mx-sub);
-}
-
-.lt-btn-row {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 8px;
-  margin-top: 8px;
-}
+/* 다 쓴 버튼은 정말로 사라지게 (.mx-btn의 display가 hidden을 덮는다) */
+.mx-theme-lentime3 .mx-btn[hidden] { display: none; }
+.mx-theme-lentime3 .mx-why { margin-top: 10px; }
+.mx-later-pic:not(:empty) { margin-top: 10px; }
 
 /* 자 */
 .lt-ruler-board { max-width: 420px; margin: 4px auto 0; }
@@ -58,9 +26,8 @@ body.mx-theme-lentime3 {
 .lt-bar { fill: #f43f5e; stroke: #be123c; stroke-width: 2; }
 .lt-edge { stroke: #e11d48; stroke-width: 1.5; stroke-dasharray: 4 3; }
 
-.lt-zoom-btn { align-self: center; }
-
 .lt-zoom {
+  margin-top: 10px;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 8px;
@@ -121,13 +88,22 @@ body.mx-theme-lentime3 {
 
 .lt-watch.is-running { box-shadow: 0 0 0 4px var(--mx-line); }
 
-.lt-peek {
-  display: block;
-  margin: 6px 0 0;
-  text-align: center;
-  font-size: 0.95rem;
-  font-weight: 700;
-  color: #475569;
+.lt-go { min-width: 160px; font-size: 1.15rem; }
+
+/* 초바늘 시계: 2-2 시계 그림(math_time_clock.css)의 긴바늘을 이 단원의 초바늘 색으로 */
+.lt-hand .tc-clock-wrap { max-width: 210px; }
+.lt-hand {
+  --tc-face-line: #d97706;
+  --tc-min-hand: #be123c;
+  --tc-num: #713f12;
+  --tc-pin: #713f12;
+  --tc-pin-dot: #ffffff;
 }
 
-.lt-go { min-width: 160px; font-size: 1.15rem; }
+/* 60초 묶음 칸 */
+.lt-pack-note { margin: 0 0 4px; font-weight: 700; text-align: center; color: var(--mx-strong); }
+.lt-pack-board { max-width: 420px; margin: 0 auto; }
+.lt-pack-full { fill: #fde68a; stroke: #b45309; stroke-width: 2; }
+.lt-pack-rest { fill: #fecdd3; stroke: #be123c; stroke-width: 2; }
+.lt-pack-label { font-family: 'Jua', 'Noto Sans KR', sans-serif; font-size: 15px; fill: #713f12; }
+.lt-pack-label.rest { fill: #9f1239; }

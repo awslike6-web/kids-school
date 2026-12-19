@@ -559,6 +559,7 @@ Stitch AI 신규 시안 3종(민서 구름섬 클레이 파스텔 · 민수 SECT
 - 퀴즈 자료 `scripts/data/curriculum/math_4-1_2.json`(12제). 시험 `tests/math-angles-concept4.test.mjs`(옛 분리 시험 `math-pages-split2`에서는 각도 화면을 뺌). 「평각」은 중학교 말이라 쓰지 않음.
 
 ### 📏 3-1 길이와 시간 탐험관 (2026-11-28, 옛 화면을 공용 틀로)
+- **2026-12-19 「연습 먼저」로 바뀜**(`math_3-4_move_spec.md` §5): `length_time-practice.js`(`LenTimePractice` `{ PREFIX:'lt3', KINDS, LENGTHS, TIMES, makeProblem(유형, rng), makeRound(관, rng), hintsOf(문제) }`)와 `length_time-draw.js`(`LenTimeDraw` `ruler(ui, {start,end})`·`zoom(ui, bar)`·`pack(ui, {sec, rest, note?}, 묶은 수?)`·`hand(ui, 초)`, 시계는 `ClockDraw`를 다시 씀)가 새로 생겼다. `length_time-core.js`는 글자 바꾸기(`fmtMm`·`fmtM`·`fmtSec`)와 초 멈추기 판정(`SENSE_TARGETS`·`judgeSense`)만 남았고, 아래 `makeMeasure`·`makeConvert`·`makeTime`·`makeSense`는 없다.
 
 옛 `length_time.html`(238줄) + `js/length_time.js`(532줄, 박힌 번개 퀴즈)을 공용 틀로 옮김(묶음 F7). 옛 `js/length_time.js`는 지움. 옛 「태양계 행성 거리」 부분은 축척이 서로 맞지 않아(달은 10만분의 1인데 1AU를 1km 500m로 적음) 빼고 단위 바꾸기 관으로 바꿈. 계단: ⬇ 2-2 길이 재기 · ⬇ 2-2 시각과 시간.
 - `kids/subjects/math/js/length_time-core.js` (`window.LenTimeCore`, 순수 모듈, 정수만): `fmtMm`·`fmtM`·`fmtSec`(cm mm / km m / 분 초 글)·`threeChoices`·`makeMeasure`(6cm 자, 시작 0·1cm·1.5cm·2cm, 오답 = 끝 눈금 그대로·1cm·1mm 차이)·`makeConvert`(cm↔mm·km↔m, 자리 실수 오답 305mm·230m·20030m 등)·`makeSense`/`judgeSense`(목표 5~15초, 0.1초 반올림 ±1초)·`makeTime`(분↔초·받아올림 덧셈·받아내림 뺄셈, 오답 = 「1분=100초」·받아올림 빠뜨림·거꾸로 빼기, 정답과 같은 값의 다른 꼴은 오답에 넣지 않음).
