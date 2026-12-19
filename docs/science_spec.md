@@ -208,3 +208,4 @@ graph TD
 * 가상 실험실 16개(`science_*_lab.html`, `science_virtual_lab.html`·`science_season_airmass_lab.html` 포함)는 활동 측정기 `study-activity.js`를 싣습니다. 2·3·4단원 15개는 `notion-helper.js`가 함께 부르므로 태그를 따로 두지 않고(2026-12-18~), `science_virtual_lab.html`만 직접 로드합니다. 터치·클릭·드래그로 실제 조작한 구간만 kind=study, 과목 '과학'으로 STUDY_LOG_DB에 기록되어 Guardian 학습시간(1분=1분)에 적립됩니다.
 * `science.html` 허브는 계속 측정에서 제외합니다. 영상만 틀어 놓은 시간 인정 여부는 2단계에서 결정합니다.
 * 새 실험실을 만들 때는 §5-7의 순서대로 `notion-helper.js`를 싣습니다(두 번 싣지 않게 `study-activity.js` 태그는 넣지 않음).
+* **날씨·기상 가상 실험실 분리 스크립트**: `kids/subjects/science/js/science_cloud_lab.js`(구름 생성 펌프 실험), `kids/subjects/science/js/science_wind_lab.js`(지면·해수면 온도 차 바람 실험).
