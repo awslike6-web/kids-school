@@ -137,8 +137,8 @@
     const u = getNormalizedChildId(child);
 
     // 💡 [노션 어휘 출제 문항 검증] 노션 어휘 문제는 학생 타겟 및 과목 일치 여부로 안전 검증
-    // 수학 단원 고르기(quest-math-units.js) 노션 탐구퀴즈: 정적 은행에 없으니 아이·과목만 본다
-    if (questionObj.source === 'notion_math_unit') {
+    // 수학 단원 고르기(quest-math-units.js / quest-math-gen.js) 노션 탐구퀴즈·무한 생성: 정적 은행에 없으니 아이·과목만 본다
+    if (questionObj.source === 'notion_math_unit' || questionObj.source === 'core_math_gen') {
       const opts = questionObj.options;
       return questionObj.targetChild === u && questionObj.subject === subj && Array.isArray(opts) && opts.length >= 2 &&
         Number.isInteger(questionObj.answer) && questionObj.answer >= 0 && questionObj.answer < opts.length;

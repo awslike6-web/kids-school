@@ -15,7 +15,7 @@
 | :--- | :--- | :--- |
 | **1** | 단원 목록(노션에서 만듦) + 노션 탐구퀴즈로 4+1 출제 + 부모 진도판에서 여러 단원 담기 | 완료 (2026-12-10) |
 | **2** | 아이가 퀘스트 시작 전에 고르는 화면(📌 지금 진도 · 🧺 골라 담기 · 🎲 두루 복습) | **이 명세 (2026-12-19)** |
-| 3 | 단원별 무한 문제 생성기(`*-core.js`) 연결 | 다음 |
+| 3 | 단원별 무한 문제 생성기(`*-core.js`) 연결 | **완료 (2026-12-19)** |
 | 4 | 단원별 숙련도 → 두루 복습이 약한 단원 먼저 | 다음 |
 
 ## 2. 계약
@@ -120,3 +120,14 @@
   2. `🎲 두루 복습`: `quest_runner.html?subject=math&user=minsu&mathMode=review`로 이동. `QuestMathUnits.buildReviewQuest`가 부모 `semester`(기본 `5-2`) 이하 단원 풀에서 1~3번 서로 다른 단원, 4번 범위 내 오답 큐 우선, 5번 상위 학기 맛보기(없으면 안 낸 단원)로 5문제를 출제한다.
   3. `🧺 골라 담기`: `ParentUnitChips.renderMathUnitPicker`를 그대로 재사용해 2-1~6-2 최대 6개 단원을 아이가 직접 선택한다. 선택값은 기기 임시 저장(`MINMIN_MATH_KID_PICK_V1`)에만 남기며 **부모 설정·노션 `학습설정`은 절대 덮어쓰지 않는다**.
 - **신규 파일**: `kids/subjects/quest/quest-math-picker.js` (`window.QuestMathPicker`).
+
+## 8. 3단계: 단원별 무한 문제 생성기 연결 (QuestMathGen, 2026-12-19)
+
+- **신규 모듈**: `kids/subjects/quest/quest-math-gen.js` (`window.QuestMathGen`, node에서 `require` 가능).
+- **지원 단원 11개**: `3-1::1. 덧셈과 뺄셈`(`ThreeDigitCore`), `3-2::1. 곱셈`(`MulBigCore`), `3-2::2. 나눗셈`(`DivOneCore`), `4-2::1. 분수의 덧셈과 뺄셈`(`FractionCore`), `5-1::1. 자연수의 혼합 계산`(`MixCalcCore`), `5-1::2. 약수와 배수`(`FactorMultCore`), `5-1::5. 분수의 덧셈과 뺄셈`(`FracUnlikeCore`), `6-1::1. 분수의 나눗셈`(`FracDivCore`), `6-1::3. 소수의 나눗셈`(`DecDivCore`), `6-2::1. 분수의 나눗셈`(`FracDiv2Core`), `6-2::2. 소수의 나눗셈`(`DecDiv2Core`).
+- **핵심 계약**:
+  - 값 기반 보기 중복 차단 `canonicalValue(str)`(분수/대분수 약분 유리수 키, 소수 수치 정규화, 기타 공백 정리).
+  - 내용 해시 ID `mg_` + FNV-1a 32비트(`unitKey|rawQ|rawAns`), HTML 이스케이프(`& < >`) 1회 적용, 조건 미충족 시 최대 8회 재시도 후 `null`.
+  - 하이브리드 배분: 생성기 지원 단원이 포함되면 1·2번 생성기 우선(실패 시 노션 폴백), 3번 노션 우선(없으면 생성기 폴백). 생성기가 없거나 지원 단원이 없으면 기존 경로와 동일하게 동작해 `rng()`를 추가 소비하지 않는다.
+  - 오프라인 출제: `loadItems`가 비어 있어도 지원 단원이 있으면 5문항 생성. 두루 복습(`buildReviewQuest`/`loadReviewQuest`)도 `maxGrade` 이하 지원 단원으로 출제 가능.
+  - 오답 큐 왕복: `quest_engine.js`의 `isValidQuestionForChild`가 `core_math_gen`도 허용하고, 4번 슬롯에서 재출제된다.
