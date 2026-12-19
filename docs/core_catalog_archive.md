@@ -519,8 +519,11 @@ Stitch AI 신규 시안 3종(민서 구름섬 클레이 파스텔 · 민수 SECT
 ### 🍰 3-1 분수와 소수 첫걸음 탐험관 (2026-11-28, 옛 화면을 공용 틀로)
 
 옛 `fractions_decimals.html`(770줄, 인라인 스크립트 412줄·박힌 번개 퀴즈)을 공용 탐험관 틀로 옮김(`docs/refactor_batches.md` 묶음 F). 4-2 분수·소수 사다리의 「⬇ 3학년」 칸.
-- `kids/subjects/math/js/fractions_decimals-core.js` (`window.FracDec3Core`, 순수 모듈): 소수는 0.1 단위 정수만(부동소수 없음). `decimalText`(7→`0.7`, 10→`1`)·`tenthsToken`(14→`1과 4/10`)·`barChoice`·`fractionType`(unit·proper·improper·mixed)·`pizzaTarget`·`typeQuestion(kind)`/`randomTypeQuestion`(진·가·대분수 이름, 단위분수 고르기)·`decimalTarget`·`wrongTenths`(시작 눈금이 0이 아니면 끝 눈금 오답 먼저)·`makeBar`.
-- `kids/subjects/math/js/fractions_decimals-labs.js` (`window.FracDec3Labs`): 1관 피자 분수·2관 분수의 이름·3관 0.1 수직선·4관 소수 막대 재기 + 퀴즈 배틀(`3-1`·`6. 분수와 소수`). 관마다 미션 3개를 맞히면 완료, 그 뒤에도 미션이 계속 나옴. `kids/css/math_fractions_decimals.css`(`mx-theme-fracdec3`).
+2026-12-19에 「연습 먼저」 모양으로 다시 씀(`docs/math_3-4_move_spec.md` §8). 옛 문제 만들기(`pizzaTarget`·`typeQuestion`·`decimalTarget`·`makeBar` 등)는 지웠다.
+- `kids/subjects/math/js/fractions_decimals-core.js` (`window.FracDec3Core`, 순수 모듈): 소수는 0.1 단위 정수만(부동소수 없음). `decimalText`(7→`0.7`, 10→`1`)·`tenthsToken`(14→`1과 4/10`).
+- `kids/subjects/math/js/fractions_decimals-practice.js` (`window.FracDec3Practice`, 화면 코드 없음): `makeProblem(유형, rng, 쓸 수)`·`makeRound(관, rng)`·`hintsOf(문제)`·`submitHint(문제, 낸 수)`·`tapHint(누른 그림)`·`KINDS`(18유형)·`PREFIX`(`fd3`).
+- `kids/subjects/math/js/fractions_decimals-draw.js` (`window.FracDec3Draw`): `shape`(나눈 피자·막대, 크기가 다른 조각·누르기 겸용)·`bars`(길이가 같은 막대 늘어놓기)·`line`(수직선과 자)·`tiles`(0.1 조각)·`stack`(소수점 맞춰 놓기)·`cmp`(□가 든 분수).
+- `kids/subjects/math/js/fractions_decimals-labs.js` (`window.FracDec3Labs`): 1관 피자 분수·2관 분수의 이름·3관 0.1 수직선·4관 소수 막대 재기 + 퀴즈 배틀(`3-1`·`6. 분수와 소수`). 안에 내고 확인하는 문제의 틀 `submitStep`이 있다(다른 단원에서도 쓰게 되면 공용으로 올린다). `kids/css/math_fractions_decimals.css`(`mx-theme-fracdec3`).
 - 퀴즈 자료 `scripts/data/curriculum/math_3-1_6.json`(12제, Q01~Q06은 옛 번개 퀴즈를 3지선다로). 시험 `tests/math-fractions-decimals3.test.mjs`.
 
 ### 🌌 4-1 큰 수 탐험관 (2026-11-28, 옛 화면을 공용 틀로)
