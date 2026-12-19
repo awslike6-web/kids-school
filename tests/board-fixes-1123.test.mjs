@@ -190,7 +190,7 @@ test('시간표 부스트: 과목방(자동 로더)·퀘스트 러너·용어사
 });
 
 test('부스트를 켜면서 드러난 것: 수학 탐험관은 과목을 수학으로, 국어·영어방 자체 한도는 부스트 한도, 완주 문구에 고정 +5 없음', () => {
-  for (const file of ['kids/subjects/math/js/math_explorer-shell.js', 'kids/subjects/math/js/congruence_symmetry-main.js']) {
+  for (const file of ['kids/subjects/math/js/math_explorer-shell.js']) {
     const st = storage();
     const sb = sandbox(st, [file]);
     assert.equal(sb.currentSubject, '수학', file);

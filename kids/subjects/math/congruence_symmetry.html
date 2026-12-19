@@ -8,43 +8,44 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../../css/design-system.css?v=5fe8b77a">
-  <link rel="stylesheet" href="../../css/math_congruence_symmetry.css?v=1bca2d27">
+  <link rel="stylesheet" href="../../css/math_explorer.css?v=aebb3656">
+  <link rel="stylesheet" href="../../css/math_congruence_symmetry.css?v=9f585836">
 </head>
-<body>
-  <div class="cs-page">
-    <header class="cs-header">
-      <a class="cs-back-link" href="math.html">🔙 수학 대문</a>
-      <div class="cs-header-titles">
-        <p class="cs-subtitle">초등 5-2 수학 3단원</p>
-        <h1 class="cs-main-title">🪞 합동과 대칭 탐험관</h1>
+<body class="mx-theme-symmetry">
+  <div class="mx-page">
+    <header class="mx-header">
+      <a class="mx-back-link" href="math.html">🔙 수학 대문</a>
+      <div class="mx-header-titles">
+        <p class="mx-subtitle">초등 5-2 수학 3단원</p>
+        <h1 class="mx-main-title">🪞 합동과 대칭 탐험관</h1>
       </div>
     </header>
 
-    <section class="cs-progress-card" aria-label="탐험 진도">
-      <div class="cs-progress-top">
-        <span class="cs-progress-label">민수의 합동·대칭 탐험 진도</span>
-        <span class="cs-progress-stat">
-          <span id="csDoneCount">0</span> / 6개 관 완료 (모두 마치면 +5💎)
+    <section class="mx-progress-card" aria-label="탐험 진도">
+      <div class="mx-progress-top">
+        <span class="mx-progress-label">민수의 합동·대칭 탐험 진도</span>
+        <span class="mx-progress-stat">
+          <span id="mxDoneCount">0</span> / <span id="mxTotal">6</span>개 관 완료 (모두 마치면 +5💎)
         </span>
       </div>
-      <div class="cs-progress-track">
-        <div id="csProgressFill" class="cs-progress-fill"></div>
+      <div class="mx-progress-track">
+        <div id="mxProgressFill" class="mx-progress-fill"></div>
       </div>
     </section>
 
-    <nav id="csTabs" class="cs-tabs" role="tablist" aria-label="합동과 대칭 탐험관 탭"></nav>
+    <nav id="mxTabs" class="mx-tabs" role="tablist" aria-label="합동과 대칭 탐험관 탭"></nav>
 
-    <main id="csContainer" class="cs-container"></main>
+    <main id="mxContainer" class="mx-container"></main>
   </div>
 
-  <div id="csCompleteModal" class="cs-modal" role="dialog" aria-modal="true" aria-labelledby="csCompleteTitle" hidden>
-    <div class="cs-modal-box">
-      <h2 id="csCompleteTitle" class="cs-modal-title">🎉 합동과 대칭 마스터!</h2>
-      <p class="cs-modal-desc">6개 관을 모두 마쳤어요!</p>
-      <p id="csCompleteReward" class="cs-modal-reward"></p>
-      <div class="cs-btn-row">
-        <button id="csCompleteClose" class="cs-btn" type="button">닫기</button>
-        <button id="csGoQuiz" class="cs-btn primary" type="button">🏆 퀴즈 배틀 하러 가기</button>
+  <div id="mxCompleteModal" class="mx-modal" role="dialog" aria-modal="true" aria-labelledby="mxCompleteTitle" hidden>
+    <div class="mx-modal-box">
+      <h2 id="mxCompleteTitle" class="mx-modal-title">🎉 합동과 대칭 마스터!</h2>
+      <p class="mx-modal-desc">6개 관을 모두 마쳤어요!</p>
+      <p id="mxCompleteReward" class="mx-modal-reward"></p>
+      <div class="mx-btn-row">
+        <button id="mxCompleteClose" class="mx-btn" type="button">닫기</button>
+        <button id="mxGoQuiz" class="mx-btn primary" type="button">🏆 퀴즈 배틀 하러 가기</button>
       </div>
     </div>
   </div>
@@ -56,13 +57,18 @@
   <script src="../../core/fairy-tts.js?v=653e7029"></script>
   <script src="../../core/fairy-settings-catalog.js?v=080e1dc2"></script>
   <script src="../../core/fairy-engine.js?v=f5ff3e27"></script>
-  <script src="./js/congruence_symmetry-geo.js?v=0ae7956b"></script>
-  <script src="./js/congruence_symmetry-views.js?v=5e4ff8fc"></script>
-  <script src="./js/congruence_symmetry-fold.js?v=87c582e6"></script>
-  <script src="./js/congruence_symmetry-grid.js?v=a4fd41d0"></script>
   <script src="./js/math_explorer-shell.js?v=3af91833"></script>
+  <script src="./js/math_squishy.js?v=7265f978"></script>
   <script src="./js/math_explorer-quiz.js?v=f245d24d"></script>
-  <script src="./js/congruence_symmetry-quiz.js?v=ab8eefbe"></script>
-  <script src="./js/congruence_symmetry-main.js?v=616a5008"></script>
+  <script src="./js/math_explorer-ladder.js?v=aa27a429"></script>
+  <script src="./js/math_choice-slots.js?v=dc757ae1"></script>
+  <script src="./js/math_practice-tab.js?v=3efd1367"></script>
+  <script src="./js/congruence_symmetry-geo.js?v=62a81a68"></script>
+  <script src="./js/congruence_symmetry-shapes.js?v=5ba99843"></script>
+  <script src="./js/congruence_symmetry-draw.js?v=1389708f"></script>
+  <script src="./js/congruence_symmetry-points.js?v=428581b1"></script>
+  <script src="./js/congruence_symmetry-practice.js?v=1a8378a8"></script>
+  <script src="./js/congruence_symmetry-labs-a.js?v=851ebf5a"></script>
+  <script src="./js/congruence_symmetry-labs-b.js?v=43b81068"></script>
 </body>
 </html>

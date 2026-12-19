@@ -7,7 +7,7 @@ export class El {
   get classList() { return { add: c => this.cls.add(c), remove: c => this.cls.delete(c), contains: c => this.cls.has(c), toggle: (c, on) => (on ? this.cls.add(c) : this.cls.delete(c)) }; }
   set textContent(v) { this._t = String(v); this.children = []; }
   get textContent() { return this._t + this.children.map(c => c.textContent).join(''); }
-  setAttribute(k, v) { if (k === 'class') this.className = v; }
+  setAttribute(k, v) { if (k === 'class') this.className = v; else (this.attrs ||= {})[k] = String(v); } // 적힌 자리는 attrs로 본다
   appendChild(c) { c.parent = this; this.children.push(c); return c; }
   replaceChildren(...nodes) { this.children.forEach(c => { c.parent = null; }); this.children = []; this._t = ''; nodes.forEach(n => this.appendChild(n)); }
   addEventListener(t, f) { this.on[t] = f; }

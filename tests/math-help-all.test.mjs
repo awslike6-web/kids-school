@@ -79,12 +79,11 @@ const MASKED = `circle_area est-dia/mul, circle_area est-dia/sub3, cylinder cyl-
   various_graph pie-ticks/pct-as-ticks`.split(/,\s+/);
 
 const units = helpUnits();
-test('켜지는 화면은 50곳이고, 옛 탐험관은 부품이 없어 1단계 그대로', () => {
-  assert.equal(units.length, 50);
-  for (const u of ['congruence_symmetry']) assert.ok(!read(`${MATH}${u}.html`).includes('src="./js/math_explorer-ladder'));
+test('켜지는 화면은 51곳이다 (옛 탐험관은 모두 옮김)', () => {
+  assert.equal(units.length, 51);
 });
 
-const NEAR = ['average_probability', 'cuboid_cube']; // 답이 굳은 유형은 옆 유형도 다시 낸다 (math-average·math-cuboid.test.mjs)
+const NEAR = ['average_probability', 'cuboid_cube', 'congruence_symmetry']; // 답이 굳은 유형은 옆 유형도 다시 낸다 (math-average·math-cuboid·math-congruence-symmetry.test.mjs)
 const seenMasked = new Set();
 for (const unit of units) {
   test(`${unit}: 관마다 문제와 다시 낼 문제가 오류 없이 그려지고, 첫 힌트에 답이 없다`, () => {
