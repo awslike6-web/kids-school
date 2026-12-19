@@ -1,281 +1,231 @@
-// 초등 4학년 1학기 큰 수 탐험관: 1~3관 + 노션 퀴즈 배틀 (2026-11-28 옛 화면을 공용 틀로 옮김, 리팩토링 묶음 F2)
-// 관마다 미션 3개를 맞히면 관 완료(ctx.complete). 그 뒤에도 미션은 계속 나온다.
+// 초등 4학년 1학기 큰 수 탐험관: 1~3관 + 노션 퀴즈 배틀
+// 관마다 연습 문제가 먼저(MathPracticeTab), 활동은 접힌 [살펴보기] 안에 있다 (docs/math_3-4_move_spec.md §7)
+// 싣는 순서: shell → ladder → practice-tab → choice-slots → core → practice → draw → labs
 (function (global) {
   'use strict';
 
-  var CORE = global.BigNumCore;
-  var MISSIONS = 3;
-  var GROUP_ICONS = ['👑', '🌟', '🚀', '🟢'];
+  var C = global.BigNumCore;
+  var P = global.BigNumPractice;
+  var D = global.BigNumDraw;
+  var T = global.MathPracticeTab.create(P);
+  var practiceTab = T.practiceTab;
+  var askPlain = T.askPlain;
+  var explore = global.MathPracticeTab.explore;
 
-  function josa(word, type) {
-    return global.MathExplorer && global.MathExplorer.josa ? global.MathExplorer.josa(word, type) : String(word);
+  // 문제 위에 놓는 자료
+  function showData(ui, p) {
+    var s = p.show;
+    if (!s) return null;
+    if (s.type === 'strip') return D.strip(ui, s.values, s.blank);
+    if (s.type === 'line') return ui.el('p', 'bn-line', s.text);
+    var duel = ui.el('div', 'bn-duel');
+    duel.appendChild(ui.el('span', 'bn-duel-num', s.a));
+    duel.appendChild(ui.el('span', 'bn-duel-sign', '○'));
+    duel.appendChild(ui.el('span', 'bn-duel-num', s.b));
+    return duel;
   }
 
-  // 미션 진행 줄: 맞힐 때마다 hit(), MISSIONS번째에 관 완료
-  function missionTracker(ui, ctx, card) {
-    var count = 0;
-    var line = ui.el('p', 'bn-mission-count', '');
-    function paint() {
-      line.textContent = ctx.isDone()
-        ? '✅ 이 관을 마쳤어요! 더 해 봐도 좋아요.'
-        : '미션 ' + Math.min(count, MISSIONS) + ' / ' + MISSIONS;
-    }
-    paint();
-    card.appendChild(line);
-    return {
-      hit: function () {
-        count += 1;
-        if (count >= MISSIONS && !ctx.isDone()) {
-          ctx.complete();
-          card.appendChild(ui.doneBadge('관 완료! 보석을 받았어요.'));
-        }
-        paint();
+  // 처음 틀리면 펴지는 그림
+  function helpPicture(ui, pic) {
+    if (pic.type === 'cells') return D.cells(ui, pic.n, { names: true, mark: pic.mark });
+    if (pic.type === 'slots') return D.slots(ui, pic.names, pic.lead);
+    return D.stack(ui, pic.list);
+  }
+
+  // 자리 누르기: 묶음 이름은 첫 오답 뒤에 보인다
+  function tapPlace(ctx, box, p, next, extra, counter) {
+    if (p.kind !== 'place') return false;
+    T.tapStep(ctx, box, p, {
+      wrongs: String(p.n).length - 1,
+      hint: function (key) { return P.tapHint(p, key); },
+      paint: function (state, pick) {
+        return D.cells(ctx.ui, p.n, { names: state.fixed || Object.keys(state.off).length > 0, state: state, right: p.answerText, onTap: pick });
       }
-    };
-  }
-
-  function buttonRow(ui, items, onPick) {
-    var row = ui.el('div', 'bn-btn-row');
-    var buttons = items.map(function (it) {
-      var b = ui.button(it.text, 'mx-btn bn-pick', function () { onPick(it.value); });
-      b.dataset.value = String(it.value);
-      row.appendChild(b);
-      return b;
+    }, function () {
+      if (extra) counter.add();
+      next();
     });
-    return {
-      el: row,
-      active: function (value) {
-        buttons.forEach(function (b) { b.classList.toggle('active', b.dataset.value === String(value)); });
-      }
-    };
+    return true;
   }
 
-  // ── 1관: 자릿값 계수기 (조·억·만·일 네 묶음) ──
-  var lab1 = {
+  // ── 1관 자릿값 계수기 ──
+
+  // 10개씩 네 번 모으면 묶음 이름이 바뀐다 (1만 → 1억, 1억 → 1조)
+  function gather(from) {
+    return { from: from, p: P.makeProblem('tens', Math.random, { exp: from + 3, count: 10 }) };
+  }
+
+  function gatherSolve(stage, ctx, it, done) {
+    var ui = ctx.ui;
+    var exp = it.from;
+    stage.appendChild(ui.guide(C.korean(C.pow10(it.from)) + '에서 시작해 10개씩 모아요. 0이 몇 개가 되는지 봐요.'));
+    var holder = ui.el('div');
+    stage.appendChild(holder);
+    function paint() {
+      var place = C.PLACES[15 - exp];
+      holder.replaceChildren(
+        ui.el('p', 'bn-line', C.korean(C.pow10(exp)) + ' (0이 ' + exp + '개)'),
+        D.cells(ui, C.pow10(exp), { names: true, mark: exp }),
+        ui.el('p', 'bn-desc', place.desc)
+      );
+    }
+    var btn = ui.button('🔟 10개 모으기', 'mx-btn primary', function () {
+      if (exp >= it.from + 4) return;
+      exp += 1;
+      paint();
+      if (exp < it.from + 4) return;
+      btn.hidden = true;
+      askPlain(stage, ctx, it.p, done);
+    });
+    stage.appendChild(btn);
+    paint();
+  }
+
+  var nextFrom = 8;
+
+  var tab1 = practiceTab({
+    num: 1,
     title: '1관 자릿값 계수기',
     icon: '🌌',
     sub: '만·억·조',
-    render: function (container, ctx) {
-      var ui = ctx.ui;
-      var P = CORE.PLACES;
-      var card = ui.card('1관 🌌 자릿값 계수기');
-      card.appendChild(ui.concept('4자리씩 끊어 읽기', '1000이 10개면 1만, 1000만이 10개면 1억, 1000억이 10개면 1조예요. 큰 수는 오른쪽부터 4자리씩 끊어 일, 만, 억, 조로 읽어요.'));
-
-      var show = ui.el('div', 'bn-scale');
-      var showSub = ui.el('p', 'bn-scale-sub');
-      var showNum = ui.el('p', 'bn-scale-num');
-      var showName = ui.el('p', 'bn-scale-name');
-      var showDesc = ui.el('p', 'bn-scale-desc');
-      show.appendChild(showSub);
-      show.appendChild(showNum);
-      show.appendChild(showName);
-      show.appendChild(showDesc);
-      card.appendChild(show);
-
-      card.appendChild(ui.guide('👇 자리 이름을 누르면 그 자리에 1이 놓여요.'));
-      var table = ui.el('div', 'bn-place-groups');
-      var cells = [];
-      CORE.GROUP_NAMES.forEach(function (g, gi) {
-        var group = ui.el('div', 'bn-group bn-group-' + gi);
-        group.appendChild(ui.el('p', 'bn-group-title', GROUP_ICONS[gi] + ' ' + g + ' 묶음'));
-        var row = ui.el('div', 'bn-group-row');
-        for (var k = 0; k < 4; k += 1) {
-          (function (idx) {
-            var cell = ui.el('button', 'bn-cell');
-            cell.type = 'button';
-            var nm = ui.el('span', 'bn-cell-name', P[idx].name);
-            var dg = ui.el('span', 'bn-cell-digit', '');
-            cell.appendChild(nm);
-            cell.appendChild(dg);
-            cell.addEventListener('click', function () { pickPlace(idx, true); });
-            row.appendChild(cell);
-            cells.push({ btn: cell, digit: dg });
-          })(gi * 4 + k);
-        }
-        group.appendChild(row);
-        table.appendChild(group);
-      });
-      card.appendChild(table);
-
-      var mission = ui.el('div', 'bn-mission');
-      var missionText = ui.el('p', 'bn-mission-text');
-      var missionHint = ui.el('div', 'mx-hint');
-      missionHint.hidden = true;
-      mission.appendChild(missionText);
-      mission.appendChild(missionHint);
-      card.appendChild(mission);
-      var tracker = missionTracker(ui, ctx, card);
-      container.appendChild(card);
-
-      var cur = CORE.placeIndex('man');
-      var target = null;
-      var solved = false;
-
-      function pickPlace(idx, speak) {
-        cur = idx;
-        var u = P[idx];
-        var value = CORE.pow10(u.exp);
-        var row = CORE.digitRow(idx);
-        cells.forEach(function (c, i) {
-          c.digit.textContent = row[i] || '·';
-          c.btn.classList.toggle('active', i === idx);
-          c.btn.classList.toggle('is-zero', row[i] === '0');
+    say: '1관이에요. 큰 수를 오른쪽부터 네 자리씩 끊어 볼까요?',
+    steps: ['오른쪽부터 네 자리씩 끊어요', '일, 만, 억, 조를 붙여요', '빈 자리는 0으로 채워 써요'],
+    why: ['🌌 네 자리씩 끊어 읽기', '1000이 10개면 1만, 1000만이 10개면 1억, 1000억이 10개면 1조예요. 큰 수는 오른쪽부터 네 자리씩 끊어 일, 만, 억, 조로 읽어요.'],
+    show: showData,
+    picture: helpPicture,
+    render: tapPlace,
+    peek: {
+      label: '🔍 10개씩 모아 보기',
+      render: function (box, ctx) {
+        explore(box, ctx, {
+          first: gather(4),
+          makeNext: function () {
+            var made = gather(nextFrom);
+            nextFrom = nextFrom === 8 ? 4 : 8;
+            return made;
+          },
+          solve: gatherSolve
         });
-        showSub.textContent = u.sub;
-        showNum.textContent = CORE.comma(value);
-        showName.textContent = u.name + ' (0이 ' + u.exp + '개)';
-        showDesc.textContent = u.desc;
-        if (speak) ctx.say(josa(u.name, 'eun') + ' 0이 ' + u.exp + '개예요. ' + josa(u.sub, 'ieyo') + '.');
-        if (!speak || target === null || solved) return;
-        if (idx === target) {
-          solved = true;
-          ctx.praise();
-          ui.hint(missionHint, '✨ 맞아요! ' + josa(u.name, 'eun') + ' ' + CORE.comma(value) + ', 0이 ' + u.exp + '개예요.');
-          tracker.hit();
-          missionHint.appendChild(ui.button('다음 미션 ▶', 'mx-btn primary bn-next', newMission));
-        } else {
-          ui.hint(missionHint, '💡 ' + josa(P[target].name, 'eun') + ' ' + CORE.GROUP_NAMES[Math.floor(target / 4)] + ' 묶음 안에 있어요.');
-        }
       }
-
-      function newMission() {
-        var guard = 0;
-        do {
-          target = CORE.placeTarget(Math.random, target);
-          guard += 1;
-        } while (target === cur && guard < 20);
-        solved = false;
-        missionText.textContent = '🎯 미션: ' + P[target].name + ' 자리를 찾아 눌러 봐요';
-        ui.hint(missionHint, '');
-      }
-
-      pickPlace(cur, false);
-      newMission();
     }
-  };
+  });
 
-  // ── 2관: 뛰어 세기 ──
-  var STEP_LABEL = { 1000: '1000씩', 10000: '1만씩', 1000000: '100만씩', 100000000: '1억씩' };
+  // ── 2관 뛰어 세기 ──
 
-  var lab2 = {
+  // 99에서 100으로 넘어가는 다섯 수
+  function crossing(exp) {
+    var one = C.pow10(exp);
+    var values = [97, 98, 99, 100, 101].map(function (k) { return k * one; });
+    return { one: one, values: values, p: P.makeProblem('next', Math.random, { values: values, blank: 3 }) };
+  }
+
+  function jumpSolve(stage, ctx, it, done) {
+    var ui = ctx.ui;
+    var at = 0;
+    var step = C.korean(it.one);
+    stage.appendChild(ui.guide(C.korean(it.values[0]) + '에서 ' + step + '씩 뛰어요. 바뀐 칸에 색이 들어요.'));
+    var holder = ui.el('div');
+    stage.appendChild(holder);
+    function paint() {
+      var now = String(it.values[at]);
+      var was = at ? String(it.values[at - 1]) : now;
+      var mark = [];
+      for (var e = 0; e < now.length; e += 1) if (now.charAt(now.length - 1 - e) !== was.charAt(was.length - 1 - e)) mark.push(e);
+      holder.replaceChildren(ui.el('p', 'bn-line', C.korean(it.values[at])), D.cells(ui, it.values[at], { names: true, mark: mark }));
+    }
+    var btn = ui.button('🦘 ' + step + ' 뛰기', 'mx-btn primary', function () {
+      if (at >= 4) return;
+      at += 1;
+      paint();
+      if (at < 4) return;
+      btn.hidden = true;
+      stage.appendChild(D.strip(ui, it.p.show.values, it.p.show.blank));
+      askPlain(stage, ctx, it.p, done);
+    });
+    stage.appendChild(btn);
+    paint();
+  }
+
+  var tab2 = practiceTab({
+    num: 2,
     title: '2관 뛰어 세기',
     icon: '📈',
     sub: '바뀌는 자리',
-    render: function (container, ctx) {
-      var ui = ctx.ui;
-      var card = ui.card('2관 📈 뛰어 세기');
-      card.appendChild(ui.concept('뛰어 세기의 비밀', '1000씩 뛰어 세면 천의 자리 숫자가 1씩 커져요. 1만씩 뛰어 세면 만의 자리, 1억씩 뛰어 세면 억의 자리 숫자가 1씩 커지고, 다른 자리는 그대로예요.'));
-      var step = 1000;
-      var steps = buttonRow(ui, CORE.STEPS.map(function (s) { return { text: STEP_LABEL[s] + ' 뛰기', value: s }; }), function (s) {
-        step = s;
-        ask();
-      });
-      card.appendChild(steps.el);
-      var title = ui.el('p', 'bn-skip-title');
-      card.appendChild(title);
-      var strip = ui.el('div', 'bn-skip-strip');
-      card.appendChild(strip);
-      var area = ui.el('div', 'bn-area');
-      card.appendChild(area);
-      var tracker = missionTracker(ui, ctx, card);
-      container.appendChild(card);
-
-      function ask() {
-        steps.active(step);
-        var p = CORE.makeSkip(Math.random, step);
-        title.textContent = CORE.comma(p.start) + '부터 ' + STEP_LABEL[p.step] + ' 뛰어 세기';
-        strip.replaceChildren();
-        var blankEl = null;
-        p.values.forEach(function (v, i) {
-          var c = ui.el('div', i === p.blank ? 'bn-skip-card blank' : 'bn-skip-card', i === p.blank ? '?' : CORE.comma(v));
-          if (i === p.blank) blankEl = c;
-          strip.appendChild(c);
+    say: '2관이에요. 어느 자리 숫자가 바뀌는지 먼저 볼까요?',
+    steps: ['어느 자리가 바뀌는지 봐요', '그 자리를 1씩 키워요', '99만 다음은 윗자리가 커져 100만'],
+    why: ['📈 뛰어 세기의 비밀', '1000씩 뛰어 세면 천의 자리 숫자가 1씩 커지고, 1만씩이면 만의 자리, 1억씩이면 억의 자리 숫자가 1씩 커져요. 그 숫자가 9이면 다음은 0이 되고 윗자리가 1 커져요.'],
+    show: showData,
+    picture: helpPicture,
+    peek: {
+      label: '🔍 넘어가는 자리 보기',
+      render: function (box, ctx) {
+        explore(box, ctx, {
+          first: crossing(4),
+          makeNext: function () { return crossing(3 + Math.floor(Math.random() * 7)); },
+          solve: jumpSolve
         });
-        area.replaceChildren();
-        area.appendChild(ui.choiceQuestion({
-          question: '🎯 ?에 알맞은 수는 얼마일까요?',
-          choices: p.choices,
-          answer: p.answerIndex,
-          hint: STEP_LABEL[p.step] + ' 뛰어 세면 ' + p.place + ' 숫자만 1씩 커져요.',
-          explain: STEP_LABEL[p.step] + ' 뛰어 세면 ' + p.place + ' 숫자가 1씩 커져요. ' + CORE.comma(p.values[p.blank - 1]) + ' 다음은 ' + josa(CORE.comma(p.answer), 'ieyo') + '.',
-          onSolved: function () {
-            blankEl.textContent = CORE.comma(p.answer);
-            blankEl.classList.remove('blank');
-            blankEl.classList.add('filled');
-            tracker.hit();
-            area.appendChild(ui.button('다음 문제 ▶', 'mx-btn primary bn-next', ask));
-          }
-        }));
       }
-      ask();
     }
-  };
+  });
 
-  // ── 3관: 크기 비교 ──
-  var lab3 = {
+  // ── 3관 크기 비교 ──
+
+  function contest(given) { return { p: P.makeProblem('most', Math.random, given) }; }
+
+  // 높은 자리부터 한 칸씩 견주다가 답이 정해지면 멈춘다
+  function matchSolve(stage, ctx, it, done) {
+    var ui = ctx.ui;
+    var list = it.p.list.map(String);
+    var len = Math.max.apply(null, list.map(function (s) { return s.length; }));
+    var padded = list.map(function (s) { return new Array(len - s.length + 1).join(' ') + s; });
+    var upto = 0;
+    stage.appendChild(ui.guide('세 수를 오른쪽 끝에 맞췄어요. 높은 자리부터 견줘요.'));
+    var holder = ui.el('div');
+    stage.appendChild(holder);
+    function paint() { holder.replaceChildren(D.stack(ui, list, upto)); }
+    function decided() {
+      var heads = padded.map(function (s) { return s.slice(0, upto); }).sort();
+      return it.p.big ? heads[2] !== heads[1] : heads[0] !== heads[1];
+    }
+    var btn = ui.button('👉 다음 자리 견주기', 'mx-btn primary', function () {
+      if (btn.hidden) return;
+      upto += 1;
+      paint();
+      if (!decided()) return;
+      btn.hidden = true;
+      askPlain(stage, ctx, it.p, done);
+    });
+    stage.appendChild(btn);
+    paint();
+  }
+
+  var tab3 = practiceTab({
+    num: 3,
     title: '3관 크기 비교',
     icon: '⚖️',
     sub: '자릿수 → 높은 자리',
-    render: function (container, ctx) {
-      var ui = ctx.ui;
-      var card = ui.card('3관 ⚖️ 큰 수의 크기 비교');
-      card.appendChild(ui.concept('비교하는 순서', '먼저 자릿수를 세요. 자릿수가 많은 수가 더 커요. 85,000(5자리)은 120,000(6자리)보다 작아요. 자릿수가 같으면 가장 높은 자리부터 차례로 비교해요. 5억 4000만은 5억 2000만보다 커요.'));
-      var duel = ui.el('div', 'bn-duel');
-      var boxA = ui.el('div', 'bn-duel-box a');
-      var boxB = ui.el('div', 'bn-duel-box b');
-      var sign = ui.el('div', 'bn-duel-sign', '?');
-      duel.appendChild(boxA);
-      duel.appendChild(sign);
-      duel.appendChild(boxB);
-      card.appendChild(duel);
-      var area = ui.el('div', 'bn-area');
-      card.appendChild(area);
-      var tracker = missionTracker(ui, ctx, card);
-      container.appendChild(card);
-
-      function fillBox(box, label, n) {
-        box.replaceChildren();
-        box.appendChild(ui.el('span', 'bn-duel-label', label));
-        box.appendChild(ui.el('span', 'bn-duel-num', CORE.comma(n)));
-        box.appendChild(ui.el('span', 'bn-duel-kor', CORE.korean(n) + ' · ' + String(n).length + '자리'));
+    say: '3관이에요. 몇 자리 수인지부터 세어 볼까요?',
+    steps: ['자릿수부터 세어요', '같으면 높은 자리부터 견줘요', '처음 다른 자리가 정해요'],
+    why: ['⚖️ 비교하는 순서', '자릿수가 많은 수가 더 커요. 85,000은 다섯 자리, 120,000은 여섯 자리라서 120,000이 더 커요. 자릿수가 같으면 가장 높은 자리부터 차례로 견줘요. 5억 4000만은 5억 2000만보다 커요.'],
+    show: showData,
+    picture: helpPicture,
+    peek: {
+      label: '🔍 자리 맞춰 견주기',
+      render: function (box, ctx) {
+        explore(box, ctx, {
+          first: contest({ list: [5240000, 5280000, 980000], big: true }),
+          makeNext: function () { return contest(); },
+          solve: matchSolve
+        });
       }
-
-      function ask() {
-        var p = CORE.makeCompare(Math.random);
-        fillBox(boxA, '가', p.a);
-        fillBox(boxB, '나', p.b);
-        sign.textContent = '?';
-        area.replaceChildren();
-        var a = CORE.comma(p.a);
-        var b = CORE.comma(p.b);
-        area.appendChild(ui.choiceQuestion({
-          question: '🎯 가 ○ 나, ○에 알맞은 기호는?',
-          choices: p.choices,
-          answer: p.answerIndex,
-          fixed: true,
-          hint: p.kind === 'digits'
-            ? '먼저 두 수의 자릿수를 세어 봐요.'
-            : '자릿수가 같아요. 가장 높은 자리부터 같은지 다른지 살펴봐요.',
-          explain: p.kind === 'digits'
-            ? '가는 ' + p.digitsA + '자리, 나는 ' + p.digitsB + '자리예요. 자릿수가 많은 수가 더 커요.'
-            : '둘 다 ' + p.digitsA + '자리이고 가장 높은 자리 숫자가 같아요. 그다음 ' + p.diffPlace + ' 숫자가 더 큰 ' + (p.a > p.b ? '가' : '나') + '가 더 커요.',
-          onSolved: function () {
-            sign.textContent = p.sign;
-            tracker.hit();
-            area.appendChild(ui.el('p', 'bn-duel-result', a + ' ' + p.sign + ' ' + b));
-            area.appendChild(ui.button('다음 문제 ▶', 'mx-btn primary bn-next', ask));
-          }
-        }));
-      }
-      ask();
     }
-  };
+  });
 
   function mount() {
     global.MathExplorer.mount({
       key: 'bignum4',
       rememberTab: true,
-      labs: [lab1, lab2, lab3],
+      labs: [tab1, tab2, tab3],
       quiz: global.MathExplorerQuiz.create({
         grade: '4-1',
         unit: '1. 큰 수',

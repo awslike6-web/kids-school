@@ -526,8 +526,11 @@ Stitch AI 신규 시안 3종(민서 구름섬 클레이 파스텔 · 민수 SECT
 ### 🌌 4-1 큰 수 탐험관 (2026-11-28, 옛 화면을 공용 틀로)
 
 옛 `big_numbers.html`(592줄, 인라인 254줄·박힌 번개 퀴즈)을 공용 틀로 옮김(묶음 F2). 계단: ⬇ 2-2 네 자리 수 · ➡ 4-1 곱셈과 나눗셈.
-- `kids/subjects/math/js/big_numbers-core.js` (`window.BigNumCore`, 순수 모듈): `PLACES`(천조~일 16자리, 사실과 맞는 비유만)·`comma`(toLocaleString 안 씀)·`korean`(교과서 표기 `5억 4000만`, 조까지)·`placeIndex`·`placeName`(지수 → `천만의 자리`)·`digitRow`·`placeTarget`·`makeSkip(rng, step)`(1000·1만·100만·1억씩, 받아올림 없이 그 자리만 1씩, 오답은 ×10·÷10 걸음)·`makeCompare(rng, kind)`(`digits` 자릿수 다름 / `top` 가장 높은 자리 같고 그다음 다름, `diffPlace`).
-- `kids/subjects/math/js/big_numbers-labs.js` (`window.BigNumLabs`): 1관 자릿값 계수기(조·억·만·일 네 묶음 2×2, 자리 찾기 미션)·2관 뛰어 세기(빈칸 3지선다)·3관 크기 비교(기호 고정 순서 `fixed`) + 퀴즈 배틀(`4-1`·`1. 큰 수`). `kids/css/math_big_numbers.css`(`mx-theme-bignum4`).
+2026-12-19에 「연습 먼저」 모양으로 다시 씀(`docs/math_3-4_move_spec.md` §7). 옛 문제 만들기(`makeSkip`·`makeCompare`·`placeTarget`)와 `digitRow`·`placeIndex`는 지웠다.
+- `kids/subjects/math/js/big_numbers-core.js` (`window.BigNumCore`, 순수 모듈): `PLACES`(천조~일 16자리, 사실과 맞는 비유만)·`pow10`·`comma`(toLocaleString 안 씀)·`korean`(교과서 표기 `5억 4000만`, 조까지)·`placeName`(지수 → `천만의 자리`).
+- `kids/subjects/math/js/big_numbers-practice.js` (`window.BigNumPractice`, 화면 코드 없음): `makeProblem(유형, rng, 쓸 수)`·`makeRound(관, rng)`·`hintsOf(문제)`·`tapHint(문제, 누른 자리)`·`KINDS`(13유형)·`PREFIX`(`big4`).
+- `kids/subjects/math/js/big_numbers-draw.js` (`window.BigNumDraw`): `cells`(네 자리 묶음 칸, 누르기 겸용)·`slots`(숫자 없는 빈칸)·`stack`(여러 수를 자리 맞춰 놓기)·`strip`(뛰어 세기 띠).
+- `kids/subjects/math/js/big_numbers-labs.js` (`window.BigNumLabs`): 1관 자릿값 계수기·2관 뛰어 세기·3관 크기 비교 + 퀴즈 배틀(`4-1`·`1. 큰 수`). `kids/css/math_big_numbers.css`(`mx-theme-bignum4`).
 - 퀴즈 자료 `scripts/data/curriculum/math_4-1_1.json`(12제). 시험 `tests/math-big-numbers4.test.mjs`.
 
 ### ➗ 3-1 나눗셈 탐험관 (2026-11-28, 옛 화면을 공용 틀로)

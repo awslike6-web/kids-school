@@ -1,4 +1,4 @@
-// 초등 4학년 1학기 큰 수 탐험관 순수 계산 모듈 (BigNumCore)
+// 초등 4학년 1학기 큰 수: 쉼표·한글 단위 읽기·자리 이름·크기 비유 (BigNumCore). 문제는 big_numbers-practice.js
 // 1조 대 수까지 다루므로 Number 안전 범위(2^53) 안. 쉼표·한글 단위 읽기는 직접 만든다(toLocaleString은 환경마다 다름).
 (function (global) {
   'use strict';
@@ -22,21 +22,6 @@
     { key: 'sip', name: '십', exp: 1, sub: '1이 10개 모인 수', desc: '양손 손가락 수예요.' },
     { key: 'il', name: '일', exp: 0, sub: '가장 작은 낱개 1', desc: '사과 한 개예요.' }
   ];
-  var GROUP_NAMES = ['조', '억', '만', '일'];
-  var STEPS = [1000, 10000, 1000000, 100000000];
-  var PLACE_OF_STEP = { 1000: '천의 자리', 10000: '만의 자리', 1000000: '백만의 자리', 100000000: '억의 자리' };
-
-  function rand(rng) {
-    return typeof rng === 'function' ? rng : Math.random;
-  }
-
-  function randInt(lo, hi, rng) {
-    return lo + Math.floor(rand(rng)() * (hi - lo + 1));
-  }
-
-  function pick(list, rng) {
-    return list[Math.floor(rand(rng)() * list.length)];
-  }
 
   function pow10(e) {
     var n = 1;
@@ -70,11 +55,6 @@
     return parts.join(' ');
   }
 
-  function placeIndex(key) {
-    for (var i = 0; i < PLACES.length; i += 1) if (PLACES[i].key === key) return i;
-    return -1;
-  }
-
   // 지수 → 자리 이름: 7 → '천만의 자리', 8 → '억의 자리', 0 → '일의 자리'
   function placeName(exp) {
     for (var i = 0; i < PLACES.length; i += 1) {
@@ -83,98 +63,11 @@
     throw new Error('없는 자리: ' + exp);
   }
 
-  // 자릿값 표 한 줄: 고른 자리에 1, 그 뒤는 0, 앞은 빈칸('')
-  function digitRow(index) {
-    var row = [];
-    for (var i = 0; i < PLACES.length; i += 1) row.push(i < index ? '' : (i === index ? '1' : '0'));
-    return row;
-  }
-
-  // 1관 미션: 찾을 자리(일은 빼고, 직전과 다름)
-  function placeTarget(rng, prev) {
-    var i;
-    var guard = 0;
-    do {
-      i = randInt(0, PLACES.length - 2, rng);
-      guard += 1;
-    } while (i === prev && guard < 20);
-    return i;
-  }
-
-  // 2관 문제: 뛰어 세기 5칸 중 한 칸이 빈칸. 받아올림 없이 그 자리 숫자만 1씩 커지게 시작 수를 고른다.
-  function makeSkip(rng, step) {
-    var s = step || pick(STEPS, rng);
-    var start;
-    if (s === 1000) start = randInt(1, 9, rng) * 10000 + randInt(0, 5, rng) * 1000 + randInt(0, 9, rng) * 100;
-    else if (s === 10000) start = randInt(1, 9, rng) * 100000 + randInt(0, 5, rng) * 10000 + randInt(0, 9, rng) * 1000;
-    else if (s === 1000000) start = randInt(1, 9, rng) * 10000000 + randInt(0, 5, rng) * 1000000 + randInt(0, 9, rng) * 100000;
-    else start = randInt(1, 9, rng) * 1000000000 + randInt(0, 5, rng) * 100000000 + randInt(0, 9, rng) * 10000000;
-    var values = [];
-    for (var i = 0; i < 5; i += 1) values.push(start + s * i);
-    var blank = randInt(1, 4, rng);
-    var answer = values[blank];
-    var before = values[blank - 1];
-    var wrongs = [before + s * 10, before + s / 10];
-    return {
-      step: s,
-      place: PLACE_OF_STEP[s],
-      start: start,
-      values: values,
-      blank: blank,
-      answer: answer,
-      choices: [comma(answer)].concat(wrongs.map(comma)),
-      answerIndex: 0
-    };
-  }
-
-  // 3관 문제: 두 수 크기 비교. kind 'digits'(자릿수가 다름) | 'top'(자릿수 같고 높은 자리부터)
-  function makeCompare(rng, kind) {
-    var k = kind || pick(['digits', 'top', 'top'], rng);
-    var a, b, len;
-    if (k === 'digits') {
-      len = randInt(5, 11, rng);
-      a = randInt(pow10(len - 1), pow10(len) - 1, rng);
-      b = randInt(pow10(len), pow10(len + 1) - 1, rng);
-      a = Math.floor(a / pow10(len - 3)) * pow10(len - 3); // 앞 세 자리만 남겨 읽기 쉽게
-      b = Math.floor(b / pow10(len - 2)) * pow10(len - 2);
-    } else {
-      len = randInt(6, 13, rng);
-      var head = randInt(1, 9, rng) * pow10(len - 1);
-      var d1 = randInt(0, 9, rng);
-      var d2;
-      do { d2 = randInt(0, 9, rng); } while (d2 === d1);
-      a = head + d1 * pow10(len - 2) + randInt(0, 9, rng) * pow10(len - 3);
-      b = head + d2 * pow10(len - 2) + randInt(0, 9, rng) * pow10(len - 3);
-    }
-    var diffExp = k === 'top' ? len - 2 : null;
-    if (rand(rng)() < 0.5) { var t = a; a = b; b = t; }
-    var sign = a > b ? '>' : (a < b ? '<' : '=');
-    return {
-      kind: k,
-      a: a,
-      b: b,
-      sign: sign,
-      digitsA: String(a).length,
-      digitsB: String(b).length,
-      diffPlace: diffExp === null ? '' : placeName(diffExp),
-      choices: ['>', '<', '='],
-      answerIndex: sign === '>' ? 0 : (sign === '<' ? 1 : 2)
-    };
-  }
-
   global.BigNumCore = {
     PLACES: PLACES,
-    GROUP_NAMES: GROUP_NAMES,
-    STEPS: STEPS,
-    PLACE_OF_STEP: PLACE_OF_STEP,
     pow10: pow10,
     comma: comma,
     korean: korean,
-    placeIndex: placeIndex,
-    placeName: placeName,
-    digitRow: digitRow,
-    placeTarget: placeTarget,
-    makeSkip: makeSkip,
-    makeCompare: makeCompare
+    placeName: placeName
   };
 })(typeof window !== 'undefined' ? window : globalThis);
