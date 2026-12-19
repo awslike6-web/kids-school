@@ -1,382 +1,405 @@
-// 초등 3학년 분수와 소수 첫걸음 탐험관: 1~4관 + 노션 퀴즈 배틀 (2026-11-28 옛 화면을 공용 틀로 옮김, 리팩토링 묶음 F)
-// 관마다 미션 3개를 맞히면 관 완료(ctx.complete). 그 뒤에도 미션은 계속 나온다.
+// 초등 3학년 1학기 분수와 소수 첫걸음 탐험관: 1~4관 + 노션 퀴즈 배틀
+// 관마다 연습 문제가 먼저(MathPracticeTab), 활동은 접힌 [살펴보기] 안에 있다 (docs/math_3-4_move_spec.md §8)
+// 싣는 순서: shell → ladder → practice-tab → choice-slots → core → practice → draw → labs
 (function (global) {
   'use strict';
 
-  var CORE = global.FracDec3Core;
-  var MISSIONS = 3;
-  var PX = 22;      // 수직선 0.1 한 칸 너비
-  var LINE_X = 30;  // 수직선 0의 x
-  var LINE_Y = 75;  // 수직선 y
+  var C = global.FracDec3Core;
+  var P = global.FracDec3Practice;
+  var D = global.FracDec3Draw;
+  var T = global.MathPracticeTab.create(P);
+  var practiceTab = T.practiceTab;
+  var askPlain = T.askPlain;
+  var explore = global.MathPracticeTab.explore;
 
-  function J(t, type) {
-    return global.MathExplorer && global.MathExplorer.josaFrac ? global.MathExplorer.josaFrac(t, type) : String(t);
+  function ri(min, max) { return min + Math.floor(Math.random() * (max - min + 1)); }
+
+  // 문제 위에 놓는 자료
+  function showData(ui, p) {
+    var s = p.show;
+    if (!s) return null;
+    if (s.type === 'shape') return D.shape(ui, s);
+    if (s.type === 'cmp') return D.cmp(ui, s);
+    return D.line(ui, { from: 0, to: 2, start: s.start, len: s.len });
   }
 
-  // 미션 진행 줄: 맞힐 때마다 hit(), MISSIONS번째에 관 완료
-  function missionTracker(ui, ctx, card) {
-    var count = 0;
-    var line = ui.el('p', 'fd-mission-count', '');
-    function paint() {
-      line.textContent = ctx.isDone()
-        ? '✅ 이 관을 마쳤어요! 더 해 봐도 좋아요.'
-        : '미션 ' + Math.min(count, MISSIONS) + ' / ' + MISSIONS;
-    }
-    paint();
-    card.appendChild(line);
-    return {
-      hit: function () {
-        count += 1;
-        if (count >= MISSIONS && !ctx.isDone()) {
-          ctx.complete();
-          card.appendChild(ui.doneBadge('관 완료! 보석을 받았어요.'));
-        }
+  // 처음 틀리면 펴지는 그림
+  function helpPicture(ui, pic) {
+    if (pic.type === 'shape') return D.shape(ui, pic);
+    if (pic.type === 'bars') return D.bars(ui, pic.list, pic.plain);
+    if (pic.type === 'tiles') return D.tiles(ui, pic.count);
+    if (pic.type === 'stack') return D.stack(ui, pic.list);
+    return D.line(ui, pic);
+  }
+
+  // ── 내고 확인하는 문제: 그림을 고치고 [다 했어요]를 눌러야 맞았는지 본다. 지금 몇인지는 글로 알려 주지 않는다 ──
+  // o: { start, size(값) → 조각·칸 수, draw(상태 { value, glow, fixed }, 바꾸기 함수) → 그림, buttons?(바꾸기 함수, 상태) → 조작 버튼 줄,
+  //      goal(값) → 정답 자리, send: 내기 버튼 글, empty: 아무것도 안 했을 때 할 말, glowText: 정답 자리를 보일 때 할 말 }
+  function submitStep(ctx, box, p, o, next) {
+    var ui = ctx.ui;
+    var M = global.MathDrill;
+    var tracker = M.track(P.PREFIX, p.kind);
+    var state = { value: o.start, glow: null, fixed: false };
+    var last = null; // 마지막으로 낸 틀린 답. 고치지 않고 또 내면 다시 세지 않는다
+    box.appendChild(ui.fill(ui.el('p', 'mx-question'), p.question));
+    var holder = ui.el('div');
+    box.appendChild(holder);
+    if (o.buttons) box.appendChild(o.buttons(change, state));
+    var send = ui.button(o.send, 'mx-btn primary fd-send', submit);
+    box.appendChild(send);
+    var hintEl = ui.el('div', 'mx-hint');
+    hintEl.hidden = true;
+    var stage = M.hintStage(ui, {
+      hintEl: hintEl,
+      solution: function () { return p.explain + ' ' + o.glowText; },
+      onSolution: function () {
+        state.glow = o.goal(state.value); // 한 번 정한 자리는 고치는 동안 바뀌지 않는다
+        tracker.hint();
         paint();
       }
-    };
-  }
-
-  // 버튼 묶음: items = [{ text, value }], 고르면 onPick(value). active(value)로 표시를 맞춘다.
-  function buttonRow(ui, items, onPick, cls) {
-    var row = ui.el('div', 'fd-btn-row' + (cls ? ' ' + cls : ''));
-    var buttons = items.map(function (it) {
-      var b = ui.button(it.text, 'mx-btn fd-pick', function () { onPick(it.value); });
-      b.dataset.value = String(it.value);
-      row.appendChild(b);
-      return b;
     });
-    return {
-      el: row,
-      active: function (value) {
-        buttons.forEach(function (b) { b.classList.toggle('active', b.dataset.value === String(value)); });
+    box.appendChild(hintEl);
+    box.appendChild(stage.btn);
+
+    function paint() { holder.replaceChildren(o.draw(state, change)); }
+    function change(value) {
+      if (state.fixed) return;
+      state.value = value;
+      paint();
+    }
+    function submit() {
+      if (state.fixed) return;
+      var got = o.size(state.value);
+      if (got === 0) { ui.hint(hintEl, '💡 ' + o.empty); return; }
+      if (got === p.target) {
+        state.fixed = true;
+        state.glow = null;
+        send.hidden = true;
+        ctx.praise();
+        stage.done();
+        ui.hint(hintEl, '✨ ' + p.explain);
+        tracker.done();
+        paint();
+        next();
+        return;
       }
+      if (got === last) { stage.again(); return; }
+      last = got;
+      tracker.wrong(String(got));
+      ctx.encourage();
+      stage.wrong(P.submitHint(p, got));
+    }
+    paint();
+  }
+
+  function counted(next, extra, counter) {
+    return function () {
+      if (extra) counter.add();
+      next();
     };
   }
 
-  // ── 1관: 피자 분수 ──
-  function drawPizza(ui, svg, n, d) {
-    svg.replaceChildren();
-    var cx = 130, cy = 130, r = 110;
-    svg.appendChild(ui.svg('circle', { cx: cx, cy: cy, r: r + 4, class: 'fd-pizza-crust' }));
-    for (var i = 0; i < d; i += 1) {
-      var a1 = (i * 360 / d) * Math.PI / 180;
-      var a2 = ((i + 1) * 360 / d) * Math.PI / 180;
-      var x1 = cx + r * Math.sin(a1), y1 = cy - r * Math.cos(a1);
-      var x2 = cx + r * Math.sin(a2), y2 = cy - r * Math.cos(a2);
-      var large = (360 / d) > 180 ? 1 : 0;
-      svg.appendChild(ui.svg('path', {
-        d: 'M ' + cx + ' ' + cy + ' L ' + x1.toFixed(2) + ' ' + y1.toFixed(2) + ' A ' + r + ' ' + r + ' 0 ' + large + ' 1 ' + x2.toFixed(2) + ' ' + y2.toFixed(2) + ' Z',
-        class: i < n ? 'fd-slice on' : 'fd-slice'
-      }));
-    }
-    svg.appendChild(ui.svg('circle', { cx: cx, cy: cy, r: 8, class: 'fd-pizza-center' }));
+  // ── 1관 피자 분수 ──
+
+  function drawFigs(ui, p, state, pick) {
+    var box = ui.el('div', 'fd-figs is-' + p.figs[0].form);
+    p.figs.forEach(function (f) {
+      var cls = 'fd-fig' + (state.off[f.key] ? ' is-off' : '') + (state.glow === f.key ? ' mx-glow' : '') + (state.fixed && f.key === p.answerText ? ' is-right' : '');
+      var b = ui.el('button', cls);
+      b.type = 'button';
+      b.disabled = !!(state.fixed || state.off[f.key]);
+      b.dataset.key = f.key;
+      b.setAttribute('aria-label', '그림');
+      b.appendChild(D.shape(ui, { form: f.form, sizes: f.sizes, on: f.on, height: 44 }));
+      b.addEventListener('click', function () { pick(f.key); });
+      box.appendChild(b);
+    });
+    return box;
   }
 
-  var lab1 = {
+  // 정답 자리: 이미 칠한 조각을 살리고 모자라면 앞에서부터 채운다
+  function glowOf(on, p) {
+    var out = on.slice(0, p.target);
+    for (var i = 0; i < p.d && out.length < p.target; i += 1) if (out.indexOf(i) < 0) out.push(i);
+    return out;
+  }
+
+  function toggle(list, i) { return list.indexOf(i) >= 0 ? list.filter(function (k) { return k !== i; }) : list.concat(i); }
+
+  function renderPizza(ctx, box, p, next, extra, counter) {
+    if (p.kind === 'equal') {
+      T.tapStep(ctx, box, p, {
+        wrongs: 2,
+        hint: P.tapHint,
+        paint: function (state, pick) { return drawFigs(ctx.ui, p, state, pick); }
+      }, counted(next, extra, counter));
+      ctx.ui.fill(box.querySelector('.mx-question'), p.question);
+      return true;
+    }
+    if (p.kind !== 'paint') return false;
+    submitStep(ctx, box, p, {
+      start: [],
+      size: function (on) { return on.length; },
+      goal: function (on) { return glowOf(on, p); },
+      send: '🎨 다 칠했어요',
+      empty: '조각을 눌러서 칠해 봐요',
+      glowText: '반짝이는 조각만 칠해 봐요.',
+      draw: function (state, change) {
+        return D.shape(ctx.ui, {
+          form: p.form, d: p.d, on: state.value,
+          glow: state.glow,
+          onTap: state.fixed ? null : function (i) { change(toggle(state.value, i)); }
+        });
+      }
+    }, counted(next, extra, counter));
+    return true;
+  }
+
+  // 몇 조각으로 나눌지 고르고 조각을 눌러 분수가 바뀌는 것을 본다
+  function pizzaSolve(stage, ctx, it, done) {
+    var ui = ctx.ui;
+    var d = it.d;
+    var on = [0];
+    var play = ui.el('div');
+    stage.appendChild(play);
+    play.appendChild(ui.guide('몇 조각으로 나눌지 고르고, 조각을 눌러 칠해 봐요.'));
+    var row = ui.el('div', 'mx-btn-row');
+    var picks = [2, 3, 4, 6, 8].map(function (k) {
+      var b = ui.button(k + '조각', 'mx-btn fd-pick', function () { d = k; on = on.filter(function (i) { return i < k; }); paint(); });
+      row.appendChild(b);
+      return { k: k, b: b };
+    });
+    play.appendChild(row);
+    var holder = ui.el('div');
+    play.appendChild(holder);
+    function paint() {
+      picks.forEach(function (x) { x.b.classList.toggle('active', x.k === d); });
+      var text = ui.el('p', 'fd-show');
+      ui.fill(text, '전체 ' + d + '조각 중 ' + on.length + '조각' + (on.length ? ' = ' + on.length + '/' + d : ''));
+      holder.replaceChildren(D.shape(ui, { form: 'pie', d: d, on: on, onTap: function (i) { on = toggle(on, i); paint(); } }), text);
+    }
+    var btn = ui.button('✏️ 한 문제 풀기', 'mx-btn primary', function () {
+      btn.hidden = true;
+      play.replaceChildren(); // 갖고 놀던 피자와 문제의 그림이 섞이지 않게
+      stage.appendChild(showData(ui, it.p));
+      askPlain(stage, ctx, it.p, done);
+    });
+    stage.appendChild(btn);
+    paint();
+  }
+
+  var tab1 = practiceTab({
+    num: 1,
     title: '1관 피자 분수',
     icon: '🍕',
     sub: '분모와 분자',
-    render: function (container, ctx) {
-      var ui = ctx.ui;
-      var card = ui.card('1관 🍕 피자 분수');
-      card.appendChild(ui.guide('몇 등분할지 고르고, 색칠할 조각 수를 바꿔 보세요.'));
-      card.appendChild(ui.concept('분모와 분자', '피자를 똑같이 나눈 전체 조각 수가 분모, 그중 색칠한 조각 수가 분자예요. 4조각 중 3조각은 3/4이에요.'));
-      var state = { n: 3, d: 4 };
-      var target = null;
-      var solved = false;
-      var tracker;
-
-      var denoms = buttonRow(ui, CORE.DENOMS.map(function (d) { return { text: d + '등분 (1/' + d + ')', value: d }; }), function (d) {
-        state.d = d;
-        if (state.n > d) state.n = d;
-        paint(true);
-      });
-      card.appendChild(denoms.el);
-      var board = ui.board('0 0 260 260', 'fd-pizza-board');
-      card.appendChild(board.wrap);
-      var steps = ui.el('div', 'fd-btn-row');
-      steps.appendChild(ui.button('➖ 1조각 빼기', 'mx-btn', function () { if (state.n > 0) { state.n -= 1; paint(true); } }));
-      steps.appendChild(ui.button('➕ 1조각 더하기', 'mx-btn primary', function () { if (state.n < state.d) { state.n += 1; paint(true); } }));
-      card.appendChild(steps);
-      var show = ui.el('p', 'fd-show');
-      card.appendChild(show);
-      var read = ui.el('p', 'fd-read');
-      card.appendChild(read);
-
-      var mission = ui.el('div', 'fd-mission');
-      var missionText = ui.el('p', 'fd-mission-text');
-      var missionHint = ui.el('div', 'mx-hint');
-      missionHint.hidden = true;
-      mission.appendChild(missionText);
-      mission.appendChild(missionHint);
-      card.appendChild(mission);
-      tracker = missionTracker(ui, ctx, card);
-      container.appendChild(card);
-
-      function newMission() {
-        var guard = 0;
-        do {
-          target = CORE.pizzaTarget(Math.random, target);
-          guard += 1;
-        } while (target.n === state.n && target.d === state.d && guard < 20); // 지금 피자와 같은 미션은 내지 않음
-        solved = false;
-        ui.fill(missionText, '🎯 미션: 피자를 ' + J(target.n + '/' + target.d, 'ro') + ' 만들어 봐요');
-        ui.hint(missionHint, '');
-        paint(false);
+    say: '1관이에요. 똑같이 나누었는지 먼저 볼까요?',
+    steps: ['똑같이 나누었는지 봐요', '전체 조각 수를 아래에 써요', '색칠한 조각 수를 위에 써요'],
+    why: ['🍕 분모와 분자', '피자를 똑같이 나눈 전체 조각 수가 분모, 그중 색칠한 조각 수가 분자예요. 4조각 중 3조각은 3/4이에요. 조각의 크기가 다르면 분수로 쓸 수 없어요.'],
+    show: showData,
+    picture: helpPicture,
+    render: renderPizza,
+    peek: {
+      label: '🔍 똑같이 나눠 보기',
+      render: function (box, ctx) {
+        explore(box, ctx, {
+          first: { d: 4, p: P.makeProblem('read', Math.random, { form: 'pie', d: 4, on: [0, 1, 2] }) },
+          makeNext: function () { return { d: 8, p: P.makeProblem('read') }; },
+          solve: pizzaSolve
+        });
       }
-
-      function paint(speak) {
-        denoms.active(state.d);
-        drawPizza(ui, board.svg, state.n, state.d);
-        var tok = state.n === 0 ? '0' : state.n + '/' + state.d;
-        ui.fill(show, '전체 ' + state.d + '조각 중 ' + state.n + '조각 = ' + tok);
-        ui.fill(read, '분모 ' + state.d + ': 똑같이 나눈 전체 조각 수 · 분자 ' + state.n + ': 색칠한 조각 수');
-        if (speak) ctx.say('전체 ' + state.d + '조각 중 ' + state.n + '조각은 ' + J(tok, 'ieyo') + '.');
-        if (!target || solved) return;
-        if (state.d === target.d && state.n === target.n) {
-          solved = true;
-          ctx.praise();
-          ui.hint(missionHint, '✨ 딱 맞아요! ' + target.d + '조각 중 ' + target.n + '조각이 ' + J(target.n + '/' + target.d, 'ieyo') + '.');
-          tracker.hit();
-          missionHint.appendChild(ui.button('다음 미션 ▶', 'mx-btn primary fd-next', newMission));
-        } else if (state.d !== target.d) {
-          ui.hint(missionHint, '💡 분모가 ' + target.d + '이니 ' + target.d + '등분을 골라요.');
-        } else {
-          ui.hint(missionHint, '');
-        }
-      }
-
-      newMission();
     }
-  };
+  });
 
-  // ── 2관: 분수의 이름 ──
-  var TYPES = [
-    { key: 'unit', icon: '1️⃣', name: '단위분수', tag: '분자가 1 (1/4)', title: '단위분수: 분자가 1인 분수',
-      lines: ['예시: 1/2, 1/3, 1/4, 1/8', '분모가 작을수록 한 조각이 더 커요. (1/2 > 1/4)'],
-      voice: '단위분수는 분자가 1인 분수예요. 분모가 작을수록 크기가 더 커요.' },
-    { key: 'proper', icon: '🍎', name: '진분수', tag: '분자 < 분모 (3/4)', title: '진분수: 분자가 분모보다 작은 분수',
-      lines: ['예시: 1/4, 2/5, 3/7, 5/8', '0보다 크고 1보다 작아요.'],
-      voice: '진분수는 분자가 분모보다 작은 분수로, 1보다 작아요.' },
-    { key: 'improper', icon: '🎩', name: '가분수', tag: '분자 ≥ 분모 (5/4)', title: '가분수: 분자가 분모와 같거나 큰 분수',
-      lines: ['예시: 4/4, 5/4, 7/3, 8/5', '크기가 1과 같거나 1보다 커요.'],
-      voice: '가분수는 분자가 분모와 같거나 큰 분수예요.' },
-    { key: 'mixed', icon: '👑', name: '대분수', tag: '자연수 + 진분수 (1과 1/4)', title: '대분수: 자연수와 진분수로 된 분수',
-      lines: ['예시: 1과 1/4 (= 5/4), 2와 1/3', '자연수 덩어리와 남은 진분수를 함께 써요.'],
-      voice: '대분수는 자연수와 진분수로 이루어진 분수예요.' }
-  ];
+  // ── 2관 분수의 이름: 단위분수와 크기 ──
 
-  var TYPE_HINTS = {
-    proper: '분자와 분모를 비교해 봐요. 분자가 더 작으면 1보다 작아요.',
-    improper: '분자가 분모와 같거나 크면 1과 같거나 1보다 커요.',
-    mixed: '앞에 자연수가 붙어 있어요.',
-    'unit-pick': '분자가 1인 분수를 찾아요.'
-  };
+  function thinSolve(stage, ctx, it, done) {
+    var ui = ctx.ui;
+    var d = 2;
+    stage.appendChild(ui.guide('똑같은 막대를 더 잘게 나눠요. 한 조각이 어떻게 되는지 봐요.'));
+    var holder = ui.el('div');
+    stage.appendChild(holder);
+    function paint() {
+      var list = [];
+      for (var k = 2; k <= d; k += 1) list.push({ n: 1, d: k });
+      holder.replaceChildren(D.bars(ui, list));
+    }
+    var btn = ui.button('🔪 더 잘게 나누기', 'mx-btn primary', function () {
+      if (d >= 8) return;
+      d += 1;
+      paint();
+      if (d < 8) return;
+      btn.hidden = true;
+      askPlain(stage, ctx, it, done);
+    });
+    stage.appendChild(btn);
+    paint();
+  }
 
-  var lab2 = {
+  // 3-2에서 배우지만 퀴즈에 나오는 이름 (퀴즈 자료 math_3-1_6.json Q04·Q05)
+  function laterNames(ui) {
+    var box = ui.el('div', 'fd-names');
+    box.appendChild(ui.el('p', 'fd-names-title', '🏷️ 3학년 2학기에 만날 이름'));
+    ['진분수: 분자가 분모보다 작아요. 3/4', '가분수: 분자가 분모와 같거나 커요. 5/4', '대분수: 자연수와 진분수가 함께 있어요. 1과 1/4'].forEach(function (t) {
+      box.appendChild(ui.fill(ui.el('p'), t));
+    });
+    return box;
+  }
+
+  var tab2 = practiceTab({
+    num: 2,
     title: '2관 분수의 이름',
     icon: '✨',
-    sub: '단위·진·가·대분수',
-    render: function (container, ctx) {
-      var ui = ctx.ui;
-      var card = ui.card('2관 ✨ 분수의 이름');
-      card.appendChild(ui.guide('카드를 눌러 분수 네 가지 이름을 살펴봐요.'));
-      var grid = ui.el('div', 'fd-type-grid');
-      var detail = ui.el('div', 'fd-type-detail');
-      var cards = TYPES.map(function (t) {
-        var b = ui.el('button', 'fd-type-card');
-        b.type = 'button';
-        b.appendChild(ui.el('span', 'fd-type-icon', t.icon));
-        b.appendChild(ui.el('span', 'fd-type-name', t.name));
-        b.appendChild(ui.fill(ui.el('span', 'fd-type-tag'), t.tag));
-        b.addEventListener('click', function () { show(t, true); });
-        grid.appendChild(b);
-        return b;
-      });
-      card.appendChild(grid);
-      card.appendChild(detail);
-
-      function show(t, speak) {
-        cards.forEach(function (b, i) { b.classList.toggle('active', TYPES[i] === t); });
-        detail.replaceChildren();
-        detail.appendChild(ui.el('p', 'fd-type-title', t.icon + ' ' + t.title));
-        t.lines.forEach(function (line) { detail.appendChild(ui.fill(ui.el('p', 'fd-type-line'), '• ' + line)); });
-        if (speak) ctx.say(t.voice);
+    sub: '단위분수와 크기',
+    say: '2관이에요. 분모가 같은지 먼저 볼까요?',
+    steps: ['분모가 같은지 봐요', '분모가 같으면 분자가 큰 쪽이 커요', '분자가 1이면 분모가 작은 쪽이 커요'],
+    why: ['✨ 단위분수', '1/2, 1/3, 1/4처럼 분자가 1인 분수를 단위분수라고 해요. 많이 나눌수록 한 조각이 작아지니 1/2은 1/4보다 커요. 분모가 같으면 조각의 크기가 같아서 개수만 견주면 돼요.'],
+    show: showData,
+    picture: helpPicture,
+    peek: {
+      label: '🔍 더 잘게 나눠 보기',
+      render: function (box, ctx) {
+        var play = ctx.ui.el('div');
+        box.appendChild(play);
+        box.appendChild(laterNames(ctx.ui));
+        explore(play, ctx, {
+          first: P.makeProblem('unit', Math.random, { list: [3, 5, 8], big: true }),
+          makeNext: function () { return P.makeProblem('unit'); },
+          solve: thinSolve
+        });
       }
-      show(TYPES[0], false);
+    }
+  });
 
-      var area = ui.el('div', 'fd-area');
-      card.appendChild(area);
-      var tracker = missionTracker(ui, ctx, card);
-      container.appendChild(card);
+  // ── 3관 0.1 수직선 ──
 
-      var prevKind = null;
-      function ask() {
-        var q = CORE.randomTypeQuestion(Math.random, prevKind);
-        prevKind = q.kind;
-        area.replaceChildren();
-        var text = q.kind === 'unit-pick'
-          ? '🎯 다음 중 단위분수는 어느 것일까요?'
-          : '🎯 ' + J(q.token, 'eun') + ' 어떤 분수일까요?';
-        area.appendChild(ui.choiceQuestion({
-          question: text,
-          choices: q.choices,
-          answer: q.answer,
-          hint: TYPE_HINTS[q.kind],
-          explain: q.kind === 'unit-pick'
-            ? J(q.token, 'eun') + ' 분자가 1이라서 단위분수예요.'
-            : J(q.token, 'eun') + ' ' + q.choices[q.answer] + '예요.',
-          onSolved: function () {
-            tracker.hit();
-            area.appendChild(ui.button('다음 문제 ▶', 'mx-btn primary fd-next', ask));
-          }
-        }));
+  function renderMark(ctx, box, p, next, extra, counter) {
+    if (p.kind !== 'mark') return false;
+    var ui = ctx.ui;
+    submitStep(ctx, box, p, {
+      start: 0,
+      size: Number,
+      goal: function () { return p.target; },
+      send: '📏 다 맞췄어요',
+      empty: '버튼을 눌러 막대를 늘려 봐요',
+      glowText: '점선까지 맞춰 봐요.',
+      buttons: function (change, state) {
+        var row = ui.el('div', 'mx-btn-row');
+        row.appendChild(ui.button('➖ 0.1', 'mx-btn', function () { if (state.value > 0) change(state.value - 1); }));
+        row.appendChild(ui.button('➕ 0.1', 'mx-btn', function () { if (state.value < 20) change(state.value + 1); }));
+        return row;
+      },
+      draw: function (state, change) {
+        return D.line(ui, { from: 0, to: 2, start: 0, len: state.value, goal: state.glow || undefined, onTap: change });
       }
-      ask();
-    }
-  };
-
-  // ── 3·4관 공용: 0~2 수직선 ──
-  function drawLine(ui, svg, marks) {
-    svg.appendChild(ui.svg('line', { x1: LINE_X, y1: LINE_Y, x2: LINE_X + 20 * PX, y2: LINE_Y, class: 'fd-axis' }));
-    for (var i = 0; i <= 20; i += 1) {
-      var x = LINE_X + i * PX;
-      var big = i % 10 === 0;
-      svg.appendChild(ui.svg('line', { x1: x, y1: LINE_Y, x2: x, y2: LINE_Y + (big ? 22 : 12), class: big ? 'fd-tick big' : 'fd-tick' }));
-      if (big) ui.text(svg, x, 108, String(i / 10), 'fd-tick-label');
-      else if (marks && marks.label === i) ui.text(svg, x, 106, CORE.decimalText(i), 'fd-tick-label small');
-    }
+    }, counted(next, extra, counter));
+    return true;
   }
 
-  function pointer(ui, svg, tenths, cls) {
-    var x = LINE_X + tenths * PX;
-    svg.appendChild(ui.svg('line', { x1: x, y1: 18, x2: x, y2: LINE_Y, class: 'fd-guide ' + cls }));
-    svg.appendChild(ui.svg('circle', { cx: x, cy: LINE_Y, r: 5, class: 'fd-dot ' + cls }));
+  function gatherSolve(stage, ctx, it, done) {
+    var ui = ctx.ui;
+    var t = 0;
+    stage.appendChild(ui.guide('0.1씩 더하며 소수와 분수가 함께 바뀌는 것을 봐요.'));
+    var holder = ui.el('div');
+    stage.appendChild(holder);
+    function paint() {
+      var text = ui.el('p', 'fd-show');
+      // 1보다 큰 분수의 꼴(1과 2/10)은 3-2에서 배우므로 1부터는 소수만
+      ui.fill(text, t === 0 ? '0' : t + '칸 = ' + C.decimalText(t) + (t < 10 ? ' = ' + C.tenthsToken(t) : ''));
+      holder.replaceChildren(D.line(ui, { from: 0, to: 2, start: 0, len: t }), text);
+    }
+    var btn = ui.button('➕ 0.1 더하기', 'mx-btn primary', function () {
+      if (t >= it.goal) return;
+      t += 1;
+      paint();
+      if (t < it.goal) return;
+      btn.hidden = true;
+      askPlain(stage, ctx, it.p, done);
+    });
+    stage.appendChild(btn);
+    paint();
   }
 
-  var lab3 = {
+  function gather(goal, t) { return { goal: goal, p: P.makeProblem('tenth', Math.random, { t: t }) }; }
+
+  var tab3 = practiceTab({
+    num: 3,
     title: '3관 0.1 수직선',
     icon: '📏',
     sub: '1/10 = 0.1',
-    render: function (container, ctx) {
-      var ui = ctx.ui;
-      var card = ui.card('3관 📏 0.1 수직선');
-      card.appendChild(ui.concept('0.1', '1을 똑같이 10칸으로 나눈 한 칸은 1/10이에요. 1/10을 0.1이라 쓰고 영 점 일이라고 읽어요.'));
-      var cur = 5;
-      var target = null;
-      var solved = false;
-
-      var presets = buttonRow(ui, [1, 3, 5, 8, 10, 14].map(function (t) {
-        return { text: t === 10 ? '1 (딱 1!)' : CORE.decimalText(t) + ' (' + CORE.tenthsToken(t) + ')', value: t };
-      }), function (t) { cur = t; paint(true); });
-      card.appendChild(presets.el);
-      var board = ui.board('0 0 520 120', 'fd-line-board');
-      card.appendChild(board.wrap);
-      var steps = ui.el('div', 'fd-btn-row');
-      steps.appendChild(ui.button('➖ 0.1', 'mx-btn', function () { if (cur > 1) { cur -= 1; paint(true); } }));
-      steps.appendChild(ui.button('➕ 0.1', 'mx-btn primary', function () { if (cur < 20) { cur += 1; paint(true); } }));
-      card.appendChild(steps);
-      var show = ui.el('p', 'fd-show');
-      card.appendChild(show);
-
-      var mission = ui.el('div', 'fd-mission');
-      var missionText = ui.el('p', 'fd-mission-text');
-      var missionHint = ui.el('div', 'mx-hint');
-      missionHint.hidden = true;
-      mission.appendChild(missionText);
-      mission.appendChild(missionHint);
-      card.appendChild(mission);
-      var tracker = missionTracker(ui, ctx, card);
-      container.appendChild(card);
-
-      function newMission() {
-        var guard = 0;
-        do {
-          target = CORE.decimalTarget(Math.random, target);
-          guard += 1;
-        } while (target === cur && guard < 20); // 지금 막대와 같은 미션은 내지 않음
-        solved = false;
-        missionText.textContent = '🎯 미션: 막대를 ' + J(CORE.decimalText(target), 'ro') + ' 맞춰 봐요';
-        ui.hint(missionHint, '');
-        paint(false);
+    say: '3관이에요. 한 칸이 0.1인 수직선이에요.',
+    steps: ['1을 똑같이 10칸으로 나눠요', '한 칸이 0.1이에요', '10칸이 모이면 1이에요'],
+    why: ['📏 0.1은 얼마일까', '1을 똑같이 10칸으로 나눈 한 칸은 1/10이에요. 1/10을 0.1이라 쓰고 영 점 일이라고 읽어요. 0.1이 10개 모이면 1이 되고, 13개 모이면 1.3이 돼요.'],
+    show: showData,
+    picture: helpPicture,
+    render: renderMark,
+    peek: {
+      label: '🔍 0.1씩 모아 보기',
+      render: function (box, ctx) {
+        explore(box, ctx, {
+          first: gather(12, 14),
+          makeNext: function () { return gather(ri(11, 14), ri(1, 3) * 10 + ri(2, 9)); },
+          solve: gatherSolve
+        });
       }
-
-      function paint(speak) {
-        presets.active(cur);
-        board.svg.replaceChildren();
-        board.svg.appendChild(ui.svg('rect', { x: LINE_X, y: 25, width: cur * PX, height: 35, rx: 6, class: 'fd-bar' }));
-        drawLine(ui, board.svg, { label: cur });
-        pointer(ui, board.svg, cur, 'blue');
-        var dec = CORE.decimalText(cur);
-        ui.fill(show, cur + '칸 = ' + dec + ' (분수로 ' + CORE.tenthsToken(cur) + ')');
-        if (speak) ctx.say(cur + '칸은 소수로 ' + dec + ', 분수로 ' + J(CORE.tenthsToken(cur), 'ieyo') + '.');
-        if (!target || solved) return;
-        if (cur === target) {
-          solved = true;
-          ctx.praise();
-          ui.hint(missionHint, '✨ 맞아요! 0.1이 ' + target + '개이면 ' + J(dec, 'ieyo') + '.');
-          tracker.hit();
-          missionHint.appendChild(ui.button('다음 미션 ▶', 'mx-btn primary fd-next', newMission));
-        }
-      }
-
-      newMission();
     }
-  };
+  });
 
-  // ── 4관: 소수 막대 재기 ──
-  var lab4 = {
+  // ── 4관 소수 막대 재기 ──
+
+  function growSolve(stage, ctx, it, done) {
+    var ui = ctx.ui;
+    var mm = 0;
+    stage.appendChild(ui.guide(it.cm + ' cm에서 시작해 1 mm씩 늘려요. 세 가지로 쓴 길이가 함께 바뀌어요.'));
+    var holder = ui.el('div');
+    stage.appendChild(holder);
+    function paint() {
+      var t = it.cm * 10 + mm;
+      var text = mm ? it.cm + ' cm ' + mm + ' mm = ' + t + ' mm = ' + C.decimalText(t) + ' cm' : it.cm + ' cm = ' + t + ' mm';
+      holder.replaceChildren(D.line(ui, { from: it.cm, to: it.cm + 1, unit: 'cm', start: it.cm * 10, len: mm, at: t }), ui.el('p', 'fd-show', text));
+    }
+    var btn = ui.button('➕ 1 mm 늘리기', 'mx-btn primary', function () {
+      if (mm >= it.goal) return;
+      mm += 1;
+      paint();
+      if (mm < it.goal) return;
+      btn.hidden = true;
+      askPlain(stage, ctx, it.p, done);
+    });
+    stage.appendChild(btn);
+    paint();
+  }
+
+  function grow(cm, goal, t) { return { cm: cm, goal: goal, p: P.makeProblem('cm', Math.random, { t: t }) }; }
+
+  var tab4 = practiceTab({
+    num: 4,
     title: '4관 소수 막대 재기',
     icon: '🎲',
     sub: '칸 수 세기',
-    render: function (container, ctx) {
-      var ui = ctx.ui;
-      var card = ui.card('4관 🎲 소수 막대 재기');
-      card.appendChild(ui.guide('수직선 위 막대가 몇 칸인지 세어 소수와 분수로 맞혀 보세요.'));
-      var board = ui.board('0 0 520 130', 'fd-line-board');
-      card.appendChild(board.wrap);
-      var area = ui.el('div', 'fd-area');
-      card.appendChild(area);
-      var tracker = missionTracker(ui, ctx, card);
-      container.appendChild(card);
-
-      function ask() {
-        var b = CORE.makeBar(Math.random);
-        board.svg.replaceChildren();
-        var x0 = LINE_X + b.start * PX;
-        var w = b.len * PX;
-        board.svg.appendChild(ui.svg('rect', { x: x0, y: 20, width: w, height: 32, rx: 6, class: 'fd-bar red' }));
-        ui.text(board.svg, x0 + w / 2, 36, '?', 'fd-bar-label');
-        drawLine(ui, board.svg, null);
-        pointer(ui, board.svg, b.start, 'blue');
-        pointer(ui, board.svg, b.end, 'red');
-        area.replaceChildren();
-        var from = CORE.decimalText(b.start);
-        var to = CORE.decimalText(b.end);
-        area.appendChild(ui.choiceQuestion({
-          question: '이 막대의 길이는 얼마일까요?',
-          choices: b.choices,
-          answer: b.answer,
-          hint: b.start > 0
-            ? '막대가 0이 아닌 ' + from + '에서 시작해요. 시작부터 끝까지 작은 칸을 세어 봐요.'
-            : '작은 눈금 한 칸이 0.1이에요. 칸 수를 세어 봐요.',
-          explain: (b.start > 0 ? from + '부터 ' + to + '까지 ' : '0부터 ') + b.len + '칸이라서 ' + CORE.decimalText(b.len) + ', 분수로 ' + J(CORE.tenthsToken(b.len), 'ieyo') + '.',
-          onSolved: function () {
-            tracker.hit();
-            area.appendChild(ui.button('🎲 새 막대', 'mx-btn primary fd-next', ask));
-          }
-        }));
+    say: '4관이에요. 막대가 어디에서 시작하는지 먼저 볼까요?',
+    steps: ['시작과 끝을 봐요', '사이의 칸을 세요', '1 mm는 0.1 cm예요'],
+    why: ['🎲 칸을 세는 까닭', '막대가 0에서 시작하지 않으면 끝의 숫자는 길이가 아니에요. 시작부터 끝까지 칸을 세어요. 자에서는 1 cm를 10칸으로 나눈 한 칸이 1 mm라서 1 mm는 0.1 cm예요.'],
+    show: showData,
+    picture: helpPicture,
+    peek: {
+      label: '🔍 1 mm씩 늘려 보기',
+      render: function (box, ctx) {
+        explore(box, ctx, {
+          first: grow(3, 5, 37),
+          makeNext: function () { return grow(ri(1, 8), ri(3, 8), ri(1, 9) * 10 + ri(1, 9)); },
+          solve: growSolve
+        });
       }
-      ask();
     }
-  };
+  });
 
   function mount() {
     global.MathExplorer.mount({
       key: 'fracdec3',
       fractions: true,
       rememberTab: true,
-      labs: [lab1, lab2, lab3, lab4],
+      labs: [tab1, tab2, tab3, tab4],
       quiz: global.MathExplorerQuiz.create({
         grade: '3-1',
         unit: '6. 분수와 소수',
