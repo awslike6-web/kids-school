@@ -256,7 +256,12 @@ test('④ 통합 시험: 쓰는 곳 4곳 모두 2,500자 이상 설정을 여러
     // 4) parent_progress_controller.js
     {
         const { sandbox, calls } = createChunkSandbox({
-            extraStore: { MINMIN_CLOUD_SETTINGS_민수: largeCloud }
+            extraStore: {
+                MINMIN_CLOUD_SETTINGS_민수: JSON.stringify({
+                    ...JSON.parse(largeCloud),
+                    piggyBank: { coins: 1 }
+                })
+            }
         });
         vm.runInContext(read('kids/subjects/quest/parent_unit_chips.js'), sandbox);
         vm.runInContext(read('kids/subjects/quest/parent_progress_controller.js'), sandbox);
@@ -269,6 +274,7 @@ test('④ 통합 시험: 쓰는 곳 4곳 모두 2,500자 이상 설정을 여러
         rt.forEach((p) => assert.ok(p.text.content.length <= 1900));
         const parsed = JSON.parse(rt.map((p) => p.text.content).join(''));
         assert.equal(typeof parsed.questSettings, 'object');
+        assert.equal(parsed.piggyBank.coins, 1);
     }
 });
 
@@ -346,19 +352,29 @@ test('⑥ 지키기 시험: kids/ 안에서 학습설정을 한 조각 고정 �
         );
     }
 
-    // 쓰는 곳 4개 함수 본문 안에서 rich_text 배열 리터럴 우회 생성이 없고 chunkLearningSettingsRichText 결과를 넘기는지 확인
+    // 쓰는 곳 4개 함수 본문 안에서 직접 PATCH 우회 생성이 없고 saveLearningSettingsPatch()를 호출하는지 확인
     const writerFnNames = ['saveToCloud', 'saveQuizFlowToCloud', 'syncPiggyCoinsToCloud', 'syncParentProgressToCloud'];
     for (let i = 0; i < WRITER_FILES.length; i++) {
         const writerRel = WRITER_FILES[i];
         const fnName = writerFnNames[i];
         const src = read(writerRel);
-        assert.ok(src.includes('chunkLearningSettingsRichText('), `${writerRel}: chunkLearningSettingsRichText 호출 없음`);
-        assert.match(src, /["']학습설정["']\s*:\s*\{\s*rich_text\s*:\s*richTextChunks\s*\}/, `${writerRel}: rich_text에 richTextChunks 변수를 넘겨야 합니다`);
+        assert.ok(src.includes('saveLearningSettingsPatch('), `${writerRel}: saveLearningSettingsPatch 호출 없음`);
+        assert.ok(!src.includes('chunkLearningSettingsRichText('), `${writerRel}: chunkLearningSettingsRichText를 직접 부르지 말고 saveLearningSettingsPatch를 쓰세요`);
         const fnStart = src.indexOf(fnName);
         assert.ok(fnStart >= 0, `${writerRel}: ${fnName} 함수를 찾을 수 없습니다`);
         const fnWindow = src.slice(fnStart, fnStart + 2500);
         assert.ok(!/rich_text\s*:\s*\[/.test(fnWindow), `${writerRel} (${fnName}): 함수 안에서 rich_text 배열 리터럴을 직접 만들면 안 됩니다`);
     }
+
+    // kids/ 전체에서 "학습설정": { rich_text: ... } 직접 쓰기는 fairy-settings-catalog.js 1곳뿐
+    const directRichTextRe = /(?:["']?학습설정["']?|\[["']학습설정["']\])\s*[:=]\s*\{\s*rich_text\s*:/;
+    const directWriters = [];
+    for (const file of walkFiles(path.join(ROOT, 'kids'))) {
+        const rel = path.relative(ROOT, file).replace(/\\/g, '/');
+        const src = fs.readFileSync(file, 'utf8');
+        if (directRichTextRe.test(src)) directWriters.push(rel);
+    }
+    assert.deepEqual(directWriters, [CATALOG_REL], `학습설정 rich_text 직접 쓰기는 ${CATALOG_REL} 1곳뿐이어야 합니다: ${directWriters.join(', ')}`);
 
     // 쓰는 4개 모듈을 로드하는 모든 HTML·로더에서 fairy-settings-catalog.js 선행 로드 확인
     const writerNames = WRITER_FILES.map((f) => path.basename(f));
@@ -404,4 +420,152 @@ test('⑥ 지키기 시험: kids/ 안에서 학습설정을 한 조각 고정 �
     assert.ok(checkedLoaders.includes('monster_lab.html'));
     assert.ok(checkedLoaders.includes('kids/common_space/family_quiz.html'));
     assert.ok(checkedLoaders.includes('kids/subjects/english/classcard.html'));
+});
+
+test('⑦ 단위 시험: saveLearningSettingsPatch 직렬화·dirty 재조회·오류 무거부·keepalive UTF-8 한도', async () => {
+    // 1) 동시 호출 직렬화 (같은 아이 기준 순차 실행)
+    {
+        const { sandbox, store } = createChunkSandbox({
+            extraStore: { MINMIN_CLOUD_SETTINGS_민수: JSON.stringify({ keep: 'ok' }) }
+        });
+        const order = [];
+        let releaseFirst;
+        let patchCount = 0;
+        sandbox.fetch = async (url, options = {}) => {
+            if (options.method === 'PATCH') {
+                patchCount += 1;
+                const myIdx = patchCount;
+                order.push(`start-${myIdx}`);
+                if (myIdx === 1) {
+                    await new Promise((r) => { releaseFirst = r; });
+                }
+                order.push(`end-${myIdx}`);
+            }
+            return { ok: true, status: 200, json: async () => ({ properties: { 학습설정: { rich_text: [] } } }) };
+        };
+
+        const p1 = sandbox.saveLearningSettingsPatch({
+            childName: '민수', ownKey: 'appSettings', cacheTiming: 'before',
+            merge: (b) => ({ ...b, appSettings: { step: 1 } })
+        });
+        const p2 = sandbox.saveLearningSettingsPatch({
+            childName: '민수', ownKey: 'piggyBank', cacheTiming: 'before',
+            merge: (b) => ({ ...b, piggyBank: { coins: 3 } })
+        });
+        await new Promise((r) => setTimeout(r, 10));
+        assert.deepEqual(order, ['start-1'], '첫 번째 저장이 끝나기 전에 두 번째 저장이 시작되면 안 됩니다');
+        releaseFirst();
+        const [r1, r2] = await Promise.all([p1, p2]);
+        assert.equal(r1.ok, true);
+        assert.equal(r2.ok, true);
+        assert.deepEqual(order, ['start-1', 'end-1', 'start-2', 'end-2']);
+        const saved = JSON.parse(store.get('MINMIN_CLOUD_SETTINGS_민수'));
+        assert.equal(saved.appSettings.step, 1);
+        assert.equal(saved.piggyBank.coins, 3);
+    }
+
+    // 2) cacheTiming='before' PATCH 실패 시 dirty 플래그 설정 → 다음 호출 원격 재조회 → 성공 시 dirty 해제
+    {
+        const { sandbox, store } = createChunkSandbox({
+            extraStore: { MINMIN_CLOUD_SETTINGS_민수: JSON.stringify({ keep: 'local', appSettings: { v: 1 } }) }
+        });
+        const reqs = [];
+        let failPatch = true;
+        sandbox.fetch = async (url, options = {}) => {
+            const method = options.method || 'GET';
+            reqs.push({ url, method, body: options.body ? JSON.parse(options.body) : null });
+            if (method === 'GET') {
+                return {
+                    ok: true, status: 200,
+                    json: async () => ({
+                        properties: { 학습설정: { rich_text: [{ plain_text: JSON.stringify({ keep: 'remote', fromServer: true }) }] } }
+                    })
+                };
+            }
+            return { ok: !failPatch, status: failPatch ? 500 : 200, json: async () => ({}) };
+        };
+
+        const failed = await sandbox.saveLearningSettingsPatch({
+            childName: '민수', ownKey: 'appSettings', cacheTiming: 'before',
+            merge: (b) => ({ ...b, appSettings: { v: 2 } })
+        });
+        assert.equal(failed.ok, false);
+        assert.equal(failed.reason, 'patch_http');
+        assert.equal(failed.status, 500);
+        assert.deepEqual(JSON.parse(store.get('MINMIN_CLOUD_SETTINGS_DIRTY_민수')), ['appSettings']);
+
+        // 다른 키(piggyBank)로 저장해도 원격 재조회 후 미전송된 appSettings가 보존된다
+        failPatch = false;
+        reqs.length = 0;
+        const recovered = await sandbox.saveLearningSettingsPatch({
+            childName: '민수', ownKey: 'piggyBank', cacheTiming: 'before',
+            merge: (b, { readFromRemote }) => {
+                assert.equal(readFromRemote, true);
+                return { ...b, piggyBank: { coins: 7 } };
+            }
+        });
+        assert.equal(recovered.ok, true);
+        assert.equal(store.get('MINMIN_CLOUD_SETTINGS_DIRTY_민수'), undefined);
+        assert.ok(reqs.some((r) => r.method === 'GET' && r.url.includes('force=true')));
+        assert.equal(recovered.data.keep, 'remote');
+        assert.equal(recovered.data.fromServer, true);
+        assert.deepEqual(recovered.data.appSettings, { v: 2 }, '미전송 appSettings가 원격 재조회 후에도 보존됨');
+        assert.deepEqual(recovered.data.piggyBank, { coins: 7 });
+    }
+
+    // 3) merge throw / merge abort / 네트워크 예외 시 reject 없이 ok:false 반환
+    {
+        const { sandbox, store } = createChunkSandbox({
+            extraStore: { MINMIN_CLOUD_SETTINGS_민수: JSON.stringify({ keep: 'ok' }) }
+        });
+        const thrown = await sandbox.saveLearningSettingsPatch({
+            childName: '민수', ownKey: 'appSettings',
+            merge: () => { throw new Error('boom'); }
+        });
+        assert.equal(thrown.ok, false);
+        assert.equal(thrown.reason, 'merge_throw');
+
+        const aborted = await sandbox.saveLearningSettingsPatch({
+            childName: '민수', ownKey: 'appSettings',
+            merge: () => null
+        });
+        assert.equal(aborted.ok, false);
+        assert.equal(aborted.skipped, true);
+        assert.equal(aborted.reason, 'merge_abort');
+
+        sandbox.fetch = async () => { throw new Error('offline'); };
+        const netErr = await sandbox.saveLearningSettingsPatch({
+            childName: '민수', ownKey: 'appSettings', cacheTiming: 'before',
+            merge: (b) => ({ ...b, appSettings: { v: 9 } })
+        });
+        assert.equal(netErr.ok, false);
+        assert.equal(netErr.reason, 'network');
+        assert.deepEqual(JSON.parse(store.get('MINMIN_CLOUD_SETTINGS_DIRTY_민수')), ['appSettings']);
+    }
+
+    // 4) keepalive UTF-8 바이트 한도 (TextEncoder 있을 때 60,000 바이트 기준, 큐 우회)
+    {
+        const { sandbox } = createChunkSandbox({
+            extraStore: { MINMIN_CLOUD_SETTINGS_민수: JSON.stringify({ keep: 'ok' }) }
+        });
+        sandbox.TextEncoder = TextEncoder;
+        const keepaliveFlags = [];
+        sandbox.fetch = async (_url, options = {}) => {
+            if (options.method === 'PATCH') keepaliveFlags.push(options.keepalive);
+            return { ok: true, status: 200, json: async () => ({}) };
+        };
+
+        // 짧은 본문 → keepalive: true
+        await sandbox.saveLearningSettingsPatch({
+            childName: '민수', ownKey: 'quizFlow', keepalive: true,
+            merge: (b) => ({ ...b, quizFlow: { 국어: 'speed' } })
+        });
+        // 한글 21,000자(UTF-8 약 63,000바이트 >= 60,000) → keepalive 미설정(undefined)
+        await sandbox.saveLearningSettingsPatch({
+            childName: '민수', ownKey: 'quizFlow', keepalive: true,
+            merge: (b) => ({ ...b, huge: '한'.repeat(21000) })
+        });
+        assert.equal(keepaliveFlags[0], true);
+        assert.equal(Boolean(keepaliveFlags[1]), false);
+    }
 });

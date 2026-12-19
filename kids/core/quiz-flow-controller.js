@@ -257,97 +257,60 @@
                 return;
             }
 
-            // 2. 기존 설정 객체(screenTime 등) 보존하며 deep merge — 그 아이 캐시만 (아이 구분 없는 옛 공용 키는 쓰지 않음)
-            let currentSettings = {};
-            try {
-                const cachedRaw = localStorage.getItem(`MINMIN_CLOUD_SETTINGS_${childName}`) || "{}";
-                currentSettings = JSON.parse(cachedRaw);
-                if (typeof currentSettings !== 'object' || currentSettings === null || Array.isArray(currentSettings)) currentSettings = {};
-            } catch (e) {
-                currentSettings = {};
-            }
-            // 쓸 만한 캐시가 없으면 노션의 학습설정을 먼저 읽어 바탕으로 (없이 보내면 진도 설정·저금통 등이 지워짐)
-            if (!Object.keys(currentSettings).some(k => k !== 'updatedAt' && k !== 'quizFlow')) {
-                const pageRes = await fetch(`${proxyUrl}/v1/pages/${pageId}?force=true`, { cache: 'no-store' });
-                if (!pageRes.ok) { console.warn('⚠️ [템포 저장 보류] 기존 학습설정을 읽지 못해 덮어쓰지 않습니다 (로컬만 저장됨).'); return; }
-                const page = await pageRes.json();
-                const text = (page?.properties?.['학습설정']?.rich_text || []).map(t => t.plain_text || t.text?.content || '').join('');
-                if (text) {
-                    try {
-                        const base = JSON.parse(text);
-                        if (!base || typeof base !== 'object' || Array.isArray(base)) throw new Error('학습설정이 객체가 아님');
-                        currentSettings = base;
-                    } catch (e) { console.warn('⚠️ [템포 저장 보류] 기존 학습설정을 해석하지 못해 덮어쓰지 않습니다.'); return; }
-                }
-            }
-
-            // 현재 과목별 전체 템포 맵 직렬화 — 이 기기에 그 아이 값이 없는 과목은 노션에 있던 값을 그대로 둔다
-            // (새 기기에서 노션 값을 받기 전에 한 과목만 바꿔도 나머지가 기본값으로 덮이지 않게)
-            const savedFlows = currentSettings.quizFlow && typeof currentSettings.quizFlow === 'object' ? currentSettings.quizFlow : {};
-            const currentFlows = {};
-            Object.entries(getAllQuizFlowModes(childName)).forEach(([subj, mode]) => {
-                const local = localStorage.getItem(flowKey(childName, subj));
-                const kept = savedFlows[subj];
-                currentFlows[subj] = (local === 'speed' || local === 'review') ? local : ((kept === 'speed' || kept === 'review') ? kept : mode);
-            });
-            currentSettings.quizFlow = currentFlows;
-            currentSettings.updatedAt = new Date().toISOString();
-
-            // screenTime 키가 누락되지 않도록 로컬 트래커 승인 상태 보존
-            if (!currentSettings.screenTime && typeof window.ScreenTimeTracker !== 'undefined') {
-                const summary = window.ScreenTimeTracker.getScreenTimeSummary(childName);
-                if (summary.approvedMinutes > 0) {
-                    const todayStr = window.ScreenTimeTracker.getTodayKey();
-                    const childKey = childName === "민수" ? "minsu" : "minseo";
-                    currentSettings.screenTime = currentSettings.screenTime || {};
-                    currentSettings.screenTime[childKey] = {
-                        date: todayStr,
-                        approved: summary.pendingMinutes === 0,
-                        approvedMinutes: summary.approvedMinutes,
-                        updatedAt: new Date().toISOString()
-                    };
-                    currentSettings.screentimeApproval = {
-                        date: todayStr,
-                        approved: summary.pendingMinutes === 0,
-                        approvedMinutes: summary.approvedMinutes,
-                        updatedAt: new Date().toISOString()
-                    };
-                }
-            }
-
-            const payloadContent = JSON.stringify(currentSettings);
-            localStorage.setItem(`MINMIN_CLOUD_SETTINGS_${childName}`, payloadContent);
-
-            if (typeof chunkLearningSettingsRichText !== 'function') {
-                console.warn('⚠️ [학습설정 저장 중단] 나눔 함수(chunkLearningSettingsRichText)가 로드되지 않았습니다 (로컬만 저장됨).');
+            if (typeof saveLearningSettingsPatch !== 'function') {
+                console.warn('⚠️ [학습설정 저장 중단] 공용 함수(saveLearningSettingsPatch)가 로드되지 않았습니다 (로컬만 저장됨).');
                 return;
             }
-            const richTextChunks = chunkLearningSettingsRichText(payloadContent);
-            if (!richTextChunks) return;
 
-            const requestBody = JSON.stringify({
-                properties: {
-                    "학습설정": {
-                        rich_text: richTextChunks
+            const result = await saveLearningSettingsPatch({
+                childName,
+                pageId,
+                proxyUrl,
+                ownKey: 'quizFlow',
+                cacheTiming: 'before',
+                keepalive: true,
+                logTag: '템포',
+                merge: (currentSettings) => {
+                    // 현재 과목별 전체 템포 맵 직렬화 — 이 기기에 그 아이 값이 없는 과목은 노션에 있던 값을 그대로 둔다
+                    // (새 기기에서 노션 값을 받기 전에 한 과목만 바꿔도 나머지가 기본값으로 덮이지 않게)
+                    const savedFlows = currentSettings.quizFlow && typeof currentSettings.quizFlow === 'object' ? currentSettings.quizFlow : {};
+                    const currentFlows = {};
+                    Object.entries(getAllQuizFlowModes(childName)).forEach(([subj, mode]) => {
+                        const local = localStorage.getItem(flowKey(childName, subj));
+                        const kept = savedFlows[subj];
+                        currentFlows[subj] = (local === 'speed' || local === 'review') ? local : ((kept === 'speed' || kept === 'review') ? kept : mode);
+                    });
+                    currentSettings.quizFlow = currentFlows;
+
+                    // screenTime 키가 누락되지 않도록 로컬 트래커 승인 상태 보존
+                    if (!currentSettings.screenTime && typeof window.ScreenTimeTracker !== 'undefined') {
+                        const summary = window.ScreenTimeTracker.getScreenTimeSummary(childName);
+                        if (summary.approvedMinutes > 0) {
+                            const todayStr = window.ScreenTimeTracker.getTodayKey();
+                            const childKey = childName === "민수" ? "minsu" : "minseo";
+                            currentSettings.screenTime = currentSettings.screenTime || {};
+                            currentSettings.screenTime[childKey] = {
+                                date: todayStr,
+                                approved: summary.pendingMinutes === 0,
+                                approvedMinutes: summary.approvedMinutes,
+                                updatedAt: new Date().toISOString()
+                            };
+                            currentSettings.screentimeApproval = {
+                                date: todayStr,
+                                approved: summary.pendingMinutes === 0,
+                                approvedMinutes: summary.approvedMinutes,
+                                updatedAt: new Date().toISOString()
+                            };
+                        }
                     }
+
+                    return currentSettings;
                 }
             });
 
-            // 비동기 PATCH 전송 (keepalive 64KiB 브라우저 한도 방어: 한글 3바이트 기준 20,000자 미만일 때만 keepalive)
-            fetch(`${proxyUrl}/v1/pages/${pageId}`, {
-                method: "PATCH",
-                headers: { "Content-Type": "application/json" },
-                body: requestBody,
-                keepalive: requestBody.length < 20000
-            }).then(res => {
-                if (res.ok) {
-                    console.log(`☁️ [학습설정 클라우드 동기화 성공] ${childName}:`, currentFlows);
-                } else {
-                    console.warn(`⚠️ [학습설정 클라우드 동기화 응답 오류 (${res.status})]`);
-                }
-            }).catch(e => {
-                console.warn('⚠️ [학습설정 클라우드 동기화 네트워크 오류 (로컬은 정상 유지)]:', e);
-            });
+            if (result.ok) {
+                console.log(`☁️ [학습설정 클라우드 동기화 성공] ${childName}:`, result.data.quizFlow);
+            }
         } catch (e) {
             console.warn('⚠️ [saveQuizFlowToCloud 실패]:', e);
         }

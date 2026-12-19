@@ -63,61 +63,31 @@
         else if (childName === '민수') pageId = '374a2711-5b68-8030-aede-d4c2493fe233';
       }
 
-      let currentSettings = {};
-      try {
-        const cachedRaw = localStorage.getItem(`MINMIN_CLOUD_SETTINGS_${childName}`) || "{}";
-        currentSettings = JSON.parse(cachedRaw);
-        if (typeof currentSettings !== 'object' || currentSettings === null) currentSettings = {};
-      } catch (_) {
-        currentSettings = {};
+      if (!pageId) return;
+
+      if (typeof saveLearningSettingsPatch !== 'function') {
+        console.warn('⚠️ [학습설정 저장 중단] 공용 함수(saveLearningSettingsPatch)가 로드되지 않았습니다 (로컬만 저장됨).');
+        return;
       }
 
-      if (Object.keys(currentSettings).length === 0 && pageId) {
-        try {
-          const pageRes = await fetch(`${proxyUrl}/v1/pages/${pageId}`, {
-            headers: { 'Content-Type': 'application/json', 'User-Agent': 'Mozilla/5.0' }
-          });
-          if (pageRes.ok) {
-            const pageData = await pageRes.json();
-            const rawText = (pageData.properties?.["학습설정"]?.rich_text || []).map(t => t.plain_text || '').join('');
-            if (rawText) currentSettings = JSON.parse(rawText) || {};
-          }
-        } catch (_) {}
-      }
-
-      currentSettings.piggyBank = {
-        coins: Number(coinsVal) || 0,
-        updatedAt: new Date().toISOString()
-      };
-      currentSettings.updatedAt = new Date().toISOString();
-
-      const payloadStr = JSON.stringify(currentSettings);
-      localStorage.setItem(`MINMIN_CLOUD_SETTINGS_${childName}`, payloadStr);
-
-      if (pageId) {
-        if (typeof chunkLearningSettingsRichText !== 'function') {
-          console.warn('⚠️ [학습설정 저장 중단] 나눔 함수(chunkLearningSettingsRichText)가 로드되지 않았습니다 (로컬만 저장됨).');
-          return;
+      const result = await saveLearningSettingsPatch({
+        childName,
+        pageId,
+        proxyUrl,
+        ownKey: 'piggyBank',
+        cacheTiming: 'before',
+        logTag: '저금통',
+        merge: (currentSettings) => {
+          currentSettings.piggyBank = {
+            coins: Number(coinsVal) || 0,
+            updatedAt: new Date().toISOString()
+          };
+          return currentSettings;
         }
-        const richTextChunks = chunkLearningSettingsRichText(payloadStr);
-        if (!richTextChunks) return;
+      });
 
-        const patchRes = await fetch(`${proxyUrl}/v1/pages/${pageId}`, {
-          method: "PATCH",
-          headers: { "Content-Type": "application/json", "User-Agent": "Mozilla/5.0" },
-          body: JSON.stringify({
-            properties: {
-              "학습설정": {
-                rich_text: richTextChunks
-              }
-            }
-          })
-        });
-        if (patchRes.ok) {
-          console.log(`☁️ [노션 저금통 코인 클라우드 저장 완료] ${childName}: ${coinsVal}코인`);
-        } else {
-          console.warn(`⚠️ [노션 저금통 코인 클라우드 저장 실패] HTTP ${patchRes.status}`);
-        }
+      if (result.ok) {
+        console.log(`☁️ [노션 저금통 코인 클라우드 저장 완료] ${childName}: ${coinsVal}코인`);
       }
     } catch (err) {
       console.warn("⚠️ [노션 저금통 코인 통신 예외]:", err);

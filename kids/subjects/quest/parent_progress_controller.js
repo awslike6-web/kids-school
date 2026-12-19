@@ -596,69 +596,37 @@
       }
       if (!pageId) return false;
 
-      let currentCloud = {};
-      try {
-        const cachedRaw = localStorage.getItem(`MINMIN_CLOUD_SETTINGS_${childName}`) || "{}";
-        currentCloud = JSON.parse(cachedRaw);
-        if (typeof currentCloud !== 'object' || currentCloud === null || Array.isArray(currentCloud)) currentCloud = {};
-      } catch (e) {
-        currentCloud = {};
+      if (typeof saveLearningSettingsPatch !== 'function') {
+        console.warn('⚠️ [학습설정 저장 중단] 공용 함수(saveLearningSettingsPatch)가 로드되지 않았습니다 (로컬만 저장됨).');
+        return false;
       }
+
       // 다른 아이 줄은 이 기기 캐시가 낡았을 수 있어 늘 노션을 새로 읽는다. 내 줄도 캐시가 비었으면 읽는다.
       let nextValue = value;
-      if (!isOwnProfile || !hasUsableSettings(currentCloud)) {
-        const pageRes = await fetch(`${proxyUrl}/v1/pages/${pageId}?force=true`, { cache: 'no-store' });
-        const page = pageRes.ok ? await pageRes.json() : null;
-        const prop = page && page.properties ? page.properties['학습설정'] : null;
-        if (!prop || !Array.isArray(prop.rich_text)) {
-          console.warn(`⚠️ [5분 퀘스트 진도 저장 보류] ${childName} 학습설정을 읽지 못해 덮어쓰지 않습니다 (로컬만 저장됨).`);
-          return false;
-        }
-        const text = prop.rich_text.map(t => t.plain_text || t.text?.content || '').join('');
-        currentCloud = {};
-        if (text) {
-          try {
-            const base = JSON.parse(text);
-            if (!base || typeof base !== 'object' || Array.isArray(base)) throw new Error('학습설정이 객체가 아님');
-            currentCloud = base;
-          } catch (e) {
-            console.warn(`⚠️ [5분 퀘스트 진도 저장 보류] ${childName} 학습설정을 해석하지 못해 덮어쓰지 않습니다.`);
-            return false;
+      const result = await saveLearningSettingsPatch({
+        childName,
+        pageId,
+        proxyUrl,
+        ownKey: 'questSettings',
+        forceRemoteRead: !isOwnProfile,
+        requirePropArray: true,
+        cacheTiming: 'after',
+        logTag: '5분 퀘스트 진도',
+        merge: (currentCloud, { readFromRemote }) => {
+          nextValue = value;
+          if (readFromRemote) {
+            // 노션에 그 아이 진도가 있으면 그 위에 이 기기에서 바꾼 과목만 얹는다 (안 고친 과목을 이 기기의 기본값·옛 값으로 되돌리지 않게)
+            const remote = currentCloud.questSettings && currentCloud.questSettings[childKey];
+            if (remote && typeof remote === 'object' && !Array.isArray(remote)) nextValue = { ...remote, ...changes };
           }
+          currentCloud.questSettings = { [childKey]: nextValue };
+          return currentCloud;
         }
-        // 노션에 그 아이 진도가 있으면 그 위에 이 기기에서 바꾼 과목만 얹는다 (안 고친 과목을 이 기기의 기본값·옛 값으로 되돌리지 않게)
-        const remote = currentCloud.questSettings && currentCloud.questSettings[childKey];
-        if (remote && typeof remote === 'object' && !Array.isArray(remote)) nextValue = { ...remote, ...changes };
-      }
-
-      currentCloud.questSettings = { [childKey]: nextValue };
-      currentCloud.updatedAt = new Date().toISOString();
-      const jsonStr = JSON.stringify(currentCloud);
-
-      if (typeof chunkLearningSettingsRichText !== 'function') {
-        console.warn('⚠️ [학습설정 저장 중단] 나눔 함수(chunkLearningSettingsRichText)가 로드되지 않았습니다 (로컬만 저장됨).');
-        return false;
-      }
-      const richTextChunks = chunkLearningSettingsRichText(jsonStr);
-      if (!richTextChunks) return false;
-
-      const patchRes = await fetch(`${proxyUrl}/v1/pages/${pageId}`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          properties: {
-            "학습설정": {
-              rich_text: richTextChunks
-            }
-          }
-        })
       });
-      if (!patchRes.ok) {
-        console.warn(`⚠️ [5분 퀘스트 진도 노션 저장 실패] HTTP ${patchRes.status}`);
-        return false;
-      }
-      // 노션에 들어간 뒤에만 캐시·화면 값을 맞춘다 (실패하면 다음 저장 때 다시 보낼 수 있게)
-      localStorage.setItem(`MINMIN_CLOUD_SETTINGS_${childName}`, jsonStr);
+
+      if (!result.ok) return false;
+
+      // 노션에 들어간 뒤에만 화면 값을 맞춘다 (실패하면 다음 저장 때 다시 보낼 수 있게)
       currentParentSettings[childKey] = cloneSettings(nextValue);
       lastSynced[childKey] = cloneSettings(nextValue);
       try { localStorage.setItem('MINMIN_QUEST_SETTINGS', JSON.stringify(currentParentSettings)); } catch (e) {}

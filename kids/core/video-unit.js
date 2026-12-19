@@ -242,7 +242,7 @@
     quizChoicesPromise = new Promise(function (resolve) {
       var src;
       try {
-        src = new URL('quiz-flow-controller.js?v=4788d61e', SELF_SRC).href;
+        src = new URL('quiz-flow-controller.js?v=d62cde44', SELF_SRC).href;
       } catch (e) {
         resolve(null);
         return;

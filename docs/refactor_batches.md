@@ -127,6 +127,7 @@
 | 2026-11-27 | D1 | 시간표 파서 두 벌(`notion-api-client.js` 안 사본 약 210줄 ↔ `notion-timetable.js`) → `notion-timetable.js` 한 벌(IIFE, 공개 9개 + `NotionTimetable`), 본문 읽기 4개는 api-client 한 벌. 사본에만 있던 정렬 수정을 옮겨 `timetable.html` 행 누락 위험도 고침. 시험 `notion-timetable.test.mjs` 5개. 카본 diff 검토 8개 중 3개 반영 |
 | 2026-11-27 | C | 요정 묶음 순서 한 벌 `config.js` `FAIRY_CORE_CHAIN`, 동적 목록 4곳이 펼쳐 씀(로비 engine↔catalog 순서 바로잡음·요정 파일 캐시됨), 태그 순서 12화면 바로잡음, 엔진 자가 삽입 경고, `tests/fairy-chain.test.mjs`(네온 medium 초안). 설계 검토 카본·네온 |
 | 2026-12-19 | 0 (2차 점검) | 12-21 월말 중간 점검 앞당겨 실시. 1차 A~G 유지 확인(`stamp_versions --check` 통과, 묶음 G 노션 인벤토리 재유입 0건). 2차 후보 H~N 정리 및 노션 현황판 15건 상태·메모 동기화 |
+| 2026-12-19 | I | `학습설정` 쓰기 4곳(`fairy-settings-engine`·`quiz-flow-controller`·`haru-checkin-engine`·`parent_progress_controller`)을 `fairy-settings-catalog.js`의 `saveLearningSettingsPatch` 단일 원천으로 통합(아이별 직렬화 큐·PATCH 실패 시 `dirty` 재조회·예외 전수 포획+타임아웃·`keepalive` UTF-8 바이트 측정). 하루방 `?force=true` 누락·조회 실패 시 빈 덮어쓰기 버그 제거. 오퍼스 5.5 `high` 설계 제안 + diff 검수, 헬륨 `medium` 구현 |
 
 ---
 
