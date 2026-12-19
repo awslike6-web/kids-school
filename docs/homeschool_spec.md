@@ -234,3 +234,18 @@ Worker/계측/부모 로컬49개 통과, 실제 모바일 보기/정답 버튼�
 - 받은 값과 실패 처리: 받은 값은 그때 쓴 가족 키와 함께 둔다. 키가 바뀌거나 지워지면 옛 값을 쓰지 않는다. 401·키 없음·주소 없음이면 옛 값을 지우고 안내로 바꾸며, 일시 오류(503·끊김)면 앞서 받은 값은 그대로 둔다. 실패하고 보여 줄 값도 없으면 알약은 `⏳ 저금통 연결 안 됨`(민서)·`GUARDIAN: --`(민수, 막대 모두 끔)으로 바꿔 「확인 중」에 멈추지 않는다. 실패 뒤 30초 안에는 알약 갱신으로 다시 부르지 않는다(정산 창을 열 때는 새로 부름). 헤더에 못 싣는 글자(한글 등)가 섞인 키는 보내지 않고 「키가 맞지 않음」으로 본다.
 - 교차 검토(2026-12-07, 카본): 지적 6개를 모두 반영했다(위 실패 처리 4개, 가디언 쪽 장부 호출 예외 때 허용 헤더 단 503, 비밀값 앞뒤 공백 무시).
 - 시험: `tests/lobby-guardian-bank.test.mjs`(실제 파일을 가짜 DOM과 VM에 실어 호출 주소·헤더, 알약 글자·막대, 정산 창 내용·위치, 키 없음·401·오류 문구, 로비 연결).
+
+## 놀이터 보조 모듈 및 공부방 검증·유틸 스크립트 (조감도 등재)
+- **놀이터 모듈 (`kids/playground/`)**:
+  - `kids/playground/minseo/coloring.js` — 민서 매직 컬러링 & 밑그림 공방 코어
+  - `kids/playground/minseo/origami.js` — 민서 3D 단계별 종이접기 연구소 코어
+  - `kids/playground/minsu/brawl_dps.js` — 민수 브롤스타즈 DPS & 밸런스 연구소 코어
+  - `kids/playground/starr_drop_engine.js` — 스타 드롭 & 트로피 로드 공통 보상 엔진
+- **공부방 검증·보조 스크립트 (`scripts/`)**:
+  - `scripts/audit_monster_lab_bloat.py` — `monster_lab.html` 비대화 점검
+  - `scripts/build_math_numbers_audio.py` — 초1 수학 숫자 음성 MP3 생성
+  - `scripts/generate_pwa_icons.py` — 공부방 PWA 아이콘(192×192, 512×512) 생성
+  - `scripts/verify_monster_lab_manual.py` — 퀘스트 대기실 수동 점검 자동화
+  - `scripts/verify_notion_quest_sync.py` — 노션 퀘스트 동기화 검증
+  - `scripts/verify_quest_isolation.py` — 민수·민서 퀘스트 학년 격리 검증
+  - `scripts/verify_semester_quest.py` — 학기별 퀘스트 필터 검증
