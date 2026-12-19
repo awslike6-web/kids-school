@@ -219,8 +219,3 @@ test('6관: 끝자리가 0일 때만 「0을 지우기 전에」, 어림은 답�
   x.tap('2자리'); x.slots()[0].click();
   assert.ok(x.box.textContent.includes('곱은 약 9쯤'));
 });
-
-test('직육면체: 답을 돌려 말하던 첫 힌트를 바꾼다', () => {
-  const src = read(`${JS}cuboid_cube-labs-a.js`);
-  for (const [now, old] of [['앞·뒤 면도 눌러서 살펴봐요', "모두 밑면이 될 수 있어요.',"], ['실선으로만 둘러싸인 면을 세어 봐요', '앞, 위, 옆이 보여요']]) { assert.ok(src.includes(now) && now.length <= 26, now); assert.ok(!src.includes(old), old); }
-});

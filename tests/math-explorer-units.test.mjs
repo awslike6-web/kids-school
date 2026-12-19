@@ -284,7 +284,7 @@ test('평균 자료: 평균이 자연수, 고르게 하기는 값 보존, 빠진
 
 const UNITS = [
   { n: 4, page: 'decimal_multiplication', unit: '4. 소수의 곱셈', css: 'math_decimal_multiplication', js: ['math_explorer-ladder', 'math_practice-tab', 'math_choice-slots', 'decimal_multiplication-core', 'decimal_multiplication-practice', 'decimal_multiplication-labs-a', 'decimal_multiplication-labs-b'] },
-  { n: 5, page: 'cuboid_cube', unit: '5. 직육면체와 정육면체', css: 'math_cuboid_cube', js: ['math_explorer-ladder', 'cuboid_cube-geo', 'cuboid_cube-labs-a', 'cuboid_cube-net'] },
+  { n: 5, page: 'cuboid_cube', unit: '5. 직육면체와 정육면체', css: 'math_cuboid_cube', js: ['math_explorer-ladder', 'math_choice-slots', 'math_practice-tab', 'cuboid_cube-geo', 'cuboid_cube-draw', 'cuboid_cube-nets', 'cuboid_cube-practice', 'cuboid_cube-labs-a', 'cuboid_cube-net'] },
   { n: 6, page: 'average_probability', unit: '6. 평균과 가능성', css: 'math_average_probability', js: ['math_explorer-ladder', 'math_practice-tab', 'math_choice-slots', 'average_probability-core', 'average_probability-chance', 'average_probability-practice', 'average_probability-labs-a', 'average_probability-labs-b'] }
 ];
 

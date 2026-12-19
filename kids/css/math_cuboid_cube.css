@@ -1,5 +1,8 @@
 /* 5-2 수학 5단원 직육면체와 정육면체 탐험관 전용 모양 (공용 틀은 math_explorer.css) */
 
+.mx-theme-cuboid .mx-btn[hidden] { display: none; }
+.cc-zone-row .mx-btn { word-break: keep-all; }
+
 /* 입체 그리기 */
 .cc-face { fill: rgba(251, 191, 36, 0.22); stroke: none; }
 .cc-face-top { fill: rgba(251, 191, 36, 0.35); stroke: #92400e; stroke-width: 2; }
@@ -21,20 +24,35 @@
   50% { stroke: #fde047; }
 }
 
-.cc-edge-glow { stroke-width: 5; animation: ccEdgeBlink 1s ease-in-out infinite; }
-.cc-hit-edge { stroke: transparent; stroke-width: 16; cursor: pointer; pointer-events: stroke; }
+.cc-edge-glow { stroke: #f59e0b; stroke-width: 7; animation: ccEdgeBlink 1s ease-in-out infinite; }
+.cc-hit-edge { stroke: transparent; stroke-width: 30; cursor: pointer; pointer-events: stroke; }
 .cc-hit-vertex { fill: transparent; cursor: pointer; pointer-events: all; }
 .cc-vertex { fill: #7c2d12; stroke: #ffffff; stroke-width: 1.5; }
 .cc-vertex-hidden { fill: #ffffff; stroke: #a8a29e; stroke-width: 2; }
 .cc-vertex-found { fill: #7c3aed; stroke: #ffffff; }
 .cc-vertex-found.cc-vertex-hidden { fill: #c4b5fd; stroke: #7c3aed; }
 .cc-tap { cursor: pointer; }
+.cc-face-behind { fill: rgba(96, 165, 250, 0.55); stroke-dasharray: 6 4; }
+.cc-edge-off { opacity: 0.3; }
+.cc-edge-bold { stroke: #ea580c; stroke-width: 4.5; }
+.cc-edge-faint { opacity: 0.35; }
+.cc-len-a { stroke: #2563eb; stroke-width: 4; }
+.cc-len-b { stroke: #ea580c; stroke-width: 4; }
+.cc-len-c { stroke: #059669; stroke-width: 4; }
+.cc-size { font-size: 14px; fill: #6d28d9; }
+
+/* 가·나·다 세 그림 */
+.cc-trio { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 8px 0; }
+.cc-trio-cell { text-align: center; }
+.cc-trio-solid .cc-trio-cell { flex: 0 1 calc(50% - 4px); max-width: 210px; }
+.cc-trio-net .cc-trio-cell { flex: 1 1 0; min-width: 0; max-width: 160px; }
+.cc-trio-name { font-family: 'Jua', sans-serif; font-size: 1.1rem; color: #7c2d12; }
+.cc-trio .mx-board { margin: 0; padding: 4px; }
 .cc-vlabel { font-size: 15px; fill: #7c2d12; }
 .cc-vlabel-hidden { fill: #a8a29e; }
 
 /* 1관 바구니 */
 .cc-sort-stage { min-height: 120px; }
-.mx-board.cc-thumb-big { max-width: 260px; }
 .mx-board.cc-thumb { max-width: 74px; padding: 2px; margin: 0; border-width: 1px; border-radius: 10px; }
 .cc-zone-row .mx-btn { flex: 1 1 140px; }
 .cc-venn { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; align-items: stretch; }
@@ -58,12 +76,17 @@
 .cc-net-blank { fill: #ffffff; }
 .cc-net-filled { fill: #fef3c7; }
 .cc-net-selected { fill: #dbeafe; stroke: #1d4ed8; stroke-width: 2.5; }
-.cc-net-mate { fill: #fef9c3; stroke: #ca8a04; stroke-width: 2.5; }
+.cc-net-ask { fill: #ede9fe; stroke: #6d28d9; stroke-width: 2.5; }
+.cc-net-off { opacity: 0.35; }
+.cc-net-thick { stroke-width: 3; }
+.cc-size-line { stroke: #8b5cf6; stroke-width: 3.5; }
+.cc-ask-line { stroke: #6d28d9; stroke-width: 6; stroke-linecap: round; }
+.cc-meet-line { stroke: #ea580c; stroke-width: 6; stroke-linecap: round; }
+.cc-net-mate { fill: #fde047; stroke: #ca8a04; stroke-width: 2.5; }
 .cc-net-point { fill: #6d28d9; }
 .cc-pair-a { fill: rgba(37, 99, 235, 0.3); }
 .cc-pair-b { fill: rgba(16, 185, 129, 0.32); }
 .cc-pair-c { fill: rgba(249, 115, 22, 0.3); }
-.cc-dim-line { stroke: #6d28d9; stroke-width: 2; }
 
 /* CSS 3D 접기 */
 .cc-fold-wrap {
@@ -103,6 +126,10 @@
 }
 
 .cc-fold-scene > .cc-fold-face { position: absolute; }
+
+/* 접히는 면에 단 표시 */
+.cc-fold-color { position: absolute; inset: 0; background: rgba(147, 197, 253, 0.92); }
+.cc-fold-ask { font-family: 'Jua', sans-serif; font-size: 1.6rem; color: #6d28d9; }
 
 /* 주사위 눈 */
 .cc-pips { display: grid; grid-template-columns: repeat(3, 10px); grid-template-rows: repeat(3, 10px); gap: 4px; }

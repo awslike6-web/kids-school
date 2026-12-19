@@ -7,9 +7,9 @@ export class El {
   get classList() { return { add: c => this.cls.add(c), remove: c => this.cls.delete(c), contains: c => this.cls.has(c), toggle: (c, on) => (on ? this.cls.add(c) : this.cls.delete(c)) }; }
   set textContent(v) { this._t = String(v); this.children = []; }
   get textContent() { return this._t + this.children.map(c => c.textContent).join(''); }
-  setAttribute() {}
+  setAttribute(k, v) { if (k === 'class') this.className = v; }
   appendChild(c) { c.parent = this; this.children.push(c); return c; }
-  replaceChildren() { this.children.forEach(c => { c.parent = null; }); this.children = []; this._t = ''; }
+  replaceChildren(...nodes) { this.children.forEach(c => { c.parent = null; }); this.children = []; this._t = ''; nodes.forEach(n => this.appendChild(n)); }
   addEventListener(t, f) { this.on[t] = f; }
   all(test, out = []) { for (const c of this.children) { if (test(c)) out.push(c); c.all(test, out); } return out; }
   querySelector(sel) { return this.all(c => c.cls.has(sel.slice(1)))[0] || null; }
