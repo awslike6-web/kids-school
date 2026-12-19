@@ -11,150 +11,86 @@ body.mx-theme-bignum4 {
   --mx-softer: #eef2ff;
 }
 
-.bn-area {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  width: 100%;
-}
+/* 다 쓴 버튼은 정말로 사라지게 (.mx-btn의 display가 hidden을 덮는다) */
+.mx-theme-bignum4 .mx-btn[hidden] { display: none; }
+.mx-theme-bignum4 .mx-why { margin-top: 10px; }
+.mx-later-pic:not(:empty) { margin-top: 10px; }
 
-.bn-btn-row {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 8px;
-  margin: 10px 0;
-}
-
-.bn-pick.active {
-  background: var(--mx-accent);
-  border-color: var(--mx-accent-dark);
-  color: #ffffff;
-}
-
-.bn-next { display: block; margin-top: 10px; }
-
-.bn-mission {
-  margin-top: 12px;
-  padding: 12px 14px;
-  border-radius: 14px;
-  border: 2px dashed var(--mx-line);
-  background: var(--mx-softer);
-}
-
-.bn-mission-text {
-  margin: 0;
+/* 문제의 수 한 줄 */
+.bn-line {
+  margin: 8px 0;
   font-family: 'Jua', 'Noto Sans KR', sans-serif;
-  font-size: 1.2rem;
-  line-height: 1.5;
-  color: var(--mx-strong);
+  font-size: 1.4rem;
+  text-align: center;
+  color: #1e293b;
+  overflow-wrap: anywhere;
 }
 
-.bn-mission .mx-hint { margin-top: 8px; }
+.bn-desc { margin: 4px 0 10px; font-size: 0.95rem; line-height: 1.5; text-align: center; word-break: keep-all; color: #475569; }
 
-.bn-mission-count {
-  margin: 10px 0 0;
-  font-size: 0.95rem;
-  font-weight: 700;
+/* 네 자리 묶음 칸·빈칸 */
+.bn-cells { display: flex; flex-direction: column; gap: 6px; margin: 8px 0; }
+.bn-group { display: grid; grid-template-columns: 28px repeat(4, minmax(0, 1fr)); align-items: center; gap: 5px; }
+
+.bn-group-name {
+  font-family: 'Jua', 'Noto Sans KR', sans-serif;
+  font-size: 1.1rem;
   text-align: center;
   color: var(--mx-sub);
 }
 
-/* 1관 우주 크기 상자 */
-.bn-scale {
-  margin: 12px 0;
-  padding: 16px 14px;
-  border-radius: 20px;
-  border: 3px solid #6366f1;
-  background: linear-gradient(135deg, #0b1020 0%, #1e1b4b 60%, #0f172a 100%);
-  color: #ffffff;
-  text-align: center;
-}
-
-.bn-scale p { margin: 4px 0; }
-.bn-scale-sub { font-family: 'Jua', 'Noto Sans KR', sans-serif; font-size: 1.1rem; color: #93c5fd; }
-.bn-scale-num {
-  font-family: 'Jua', 'Noto Sans KR', sans-serif;
-  font-size: 1.9rem;
-  color: #fde047;
-  letter-spacing: 1px;
-  overflow-wrap: anywhere;
-}
-.bn-scale-name { font-family: 'Jua', 'Noto Sans KR', sans-serif; font-size: 1.3rem; color: #fbcfe8; }
-.bn-scale-desc { font-size: 0.95rem; line-height: 1.55; color: #cbd5e1; }
-
-/* 1관 조·억·만·일 네 묶음 */
-.bn-place-groups {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
-  margin: 8px 0;
-}
-
-.bn-group {
-  padding: 8px 6px;
-  border-radius: 14px;
-  border: 2px solid #e2e8f0;
-}
-
-.bn-group-0 { background: #fdf2f8; border-color: #fbcfe8; }
-.bn-group-1 { background: #f5f3ff; border-color: #ddd6fe; }
-.bn-group-2 { background: #e0f2fe; border-color: #bae6fd; }
-.bn-group-3 { background: #fefce8; border-color: #fde68a; }
-
-.bn-group-title {
-  margin: 0 0 6px;
-  font-family: 'Jua', 'Noto Sans KR', sans-serif;
-  font-size: 1rem;
-  text-align: center;
-  color: #334155;
-}
-
-.bn-group-row {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 4px;
-}
-
 .bn-cell {
   display: flex;
-  flex-direction: column;
   align-items: center;
-  gap: 2px;
-  min-height: 52px;
-  padding: 4px 2px;
-  border: 1.5px solid #cbd5e1;
+  justify-content: center;
+  min-height: 46px;
+  padding: 0;
+  border: 2px solid var(--mx-line);
   border-radius: 10px;
   background: #ffffff;
-  font-family: inherit;
-  cursor: pointer;
+  font-family: 'Jua', 'Noto Sans KR', sans-serif;
+  font-size: 1.35rem;
+  color: #1e293b;
+  box-sizing: border-box;
 }
 
-.bn-cell-name { font-size: 0.78rem; font-weight: 700; color: #475569; white-space: nowrap; }
-.bn-cell-digit { font-family: 'Jua', 'Noto Sans KR', sans-serif; font-size: 1.25rem; color: #cbd5e1; }
-.bn-cell.is-zero .bn-cell-digit { color: #16a34a; }
-.bn-cell.active { background: #0284c7; border-color: #0369a1; }
-.bn-cell.active .bn-cell-name,
-.bn-cell.active .bn-cell-digit { color: #ffffff; }
+button.bn-cell { cursor: pointer; }
+.bn-cell.is-none { visibility: hidden; }
+.bn-cell.is-empty { border-style: dashed; background: var(--mx-softer); }
+.bn-cell.is-mark { border-color: #eab308; background: #fef9c3; }
+.bn-cell.mx-glow { border-color: #eab308; background: #fef9c3; }
+.bn-cell.is-off { border-color: #e2e8f0; background: #f1f5f9; color: #94a3b8; }
+.bn-cell.is-right { border-color: #059669; background: #10b981; color: #ffffff; }
 
-/* 2관 뛰어 세기 띠 */
-.bn-skip-title {
-  margin: 6px 0;
+.bn-slots { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; margin: 8px 0; }
+.bn-slot { display: flex; flex-direction: column; gap: 4px; }
+
+/* 자리 맞춰 놓기: 누르지 않으므로 칸이 작아도 된다 */
+.bn-stack { display: flex; flex-direction: column; gap: 4px; margin: 8px 0; }
+.bn-stack-row { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 24px); justify-content: center; }
+
+.bn-stack-cell {
+  min-height: 30px;
+  border-bottom: 2px solid #e2e8f0;
   font-family: 'Jua', 'Noto Sans KR', sans-serif;
   font-size: 1.15rem;
+  line-height: 30px;
   text-align: center;
-  color: var(--mx-strong);
+  color: #1e293b;
 }
 
-.bn-skip-strip {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(118px, 1fr));
-  gap: 6px;
-  margin: 8px 0;
-}
+.bn-stack-cell.is-cut { border-left: 2px solid var(--mx-accent); }
+.bn-stack-cell.is-mark { background: #fef9c3; }
 
-.bn-skip-card {
-  padding: 10px 4px;
+/* 뛰어 세기 띠 */
+.bn-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 6px; margin: 8px 0; }
+
+.bn-strip-card {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  word-break: keep-all;
+  padding: 8px 2px;
   border-radius: 12px;
   border: 2px solid #0284c7;
   background: #ffffff;
@@ -162,44 +98,11 @@ body.mx-theme-bignum4 {
   font-size: 1.1rem;
   text-align: center;
   color: #0369a1;
-  overflow-wrap: anywhere;
 }
 
-.bn-skip-card.blank { border-style: dashed; background: #fef9c3; color: #b45309; }
-.bn-skip-card.filled { background: #0284c7; color: #ffffff; }
+.bn-strip-card.is-blank { border-style: dashed; background: #fef9c3; color: #b45309; }
 
-/* 3관 두 수 대결 */
-.bn-duel {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-  align-items: center;
-  gap: 6px;
-  margin: 12px 0;
-}
-
-.bn-duel-box {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 2px;
-  padding: 10px 6px;
-  border-radius: 14px;
-  border: 2px solid #16a34a;
-  background: #f0fdf4;
-  text-align: center;
-}
-
-.bn-duel-box.b { border-color: #2563eb; background: #eff6ff; }
-.bn-duel-label { font-size: 0.85rem; font-weight: 700; color: #475569; }
-.bn-duel-num { font-family: 'Jua', 'Noto Sans KR', sans-serif; font-size: 1.15rem; color: #1e293b; overflow-wrap: anywhere; }
-.bn-duel-kor { font-size: 0.82rem; font-weight: 700; color: #64748b; overflow-wrap: anywhere; }
-.bn-duel-sign { font-family: 'Jua', 'Noto Sans KR', sans-serif; font-size: 2rem; color: #e11d48; }
-
-.bn-duel-result {
-  margin: 0;
-  font-family: 'Jua', 'Noto Sans KR', sans-serif;
-  font-size: 1.2rem;
-  text-align: center;
-  color: #e11d48;
-  overflow-wrap: anywhere;
-}
+/* 두 수 견주기: 조 단위도 360px에서 한 줄 */
+.bn-duel { display: flex; align-items: center; justify-content: center; gap: 4px; margin: 10px 0; white-space: nowrap; }
+.bn-duel-num { font-family: 'Jua', 'Noto Sans KR', sans-serif; font-size: 1.08rem; color: #1e293b; }
+.bn-duel-sign { font-size: 1.2rem; color: #e11d48; }
