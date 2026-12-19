@@ -148,6 +148,10 @@
     const partner = document.getElementById('cheerMonster');
     const icon = document.getElementById('clearModalIcon');
     if (global.MonsterRoster?.mountCheerPartner(icon, partner?.getAttribute('src'), partner?.alt)) icon.classList.remove('animate-bounce');
+    if (global.QuestUnitMastery && typeof global.QuestUnitMastery.pushChanges === 'function') {
+      const childKey = new URLSearchParams(global.location ? global.location.search : '').get('user') === 'minseo' ? 'minseo' : 'minsu';
+      global.QuestUnitMastery.pushChanges(childKey).catch(() => {});
+    }
   }
 
   function setClass(el, className, text) {

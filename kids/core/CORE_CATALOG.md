@@ -78,7 +78,7 @@
 | `kids/js/lobby_guardian_bank.js` | `GuardianBank` | 로비 가디언 칸·정산 창의 🏦 시간 저금통(가디언 `/api/kid/status`, 가족 키, 도장·쿠폰·교환, 읽기 전용) | `docs/homeschool_spec.md` 「로비 시간 저금통」 |
 | `kids/subjects/quest/quest-mastery.js` · `quest-lesson.js` · `quest-runner.js` · `quest_engine.js` | `QuestMastery`, `QuestLesson` | 5분 퀘스트 3·3·3 마스터리(은메달·금메달·녹슨 왕관)·에러리스 4대 UI·레슨 엔진 | `docs/quest_lesson_spec.md`, `.agent/skills/quest-engine-spec` |
 | `kids/subjects/quest/parent_unit_chips.js` | `ParentUnitChips` | 부모 진도판 단원 칩·학기 버튼(노션 `학년` 칸에서 생성, 직전 학기 복습 문구) | `docs/quest_semester_tabs_spec.md` |
-| `kids/subjects/quest/quest-math-units.js` · `quest-math-picker.js` · `quest-math-gen.js` | `QuestMathUnits`, `QuestMathPicker`, `QuestMathGen` | 5분 퀘스트 수학 단원 고르기: 노션 탐구퀴즈(2-1~6-2) 보관·목록·4+1/두루 복습 출제 + 민수 출격 전 아이 직접 선택 바텀시트 + 11개 핵심 연산 단원 `*-core.js` 무한 생성 어댑터 | `docs/quest_math_units_spec.md` |
+| `kids/subjects/quest/quest-math-units.js` · `quest-math-picker.js` · `quest-math-gen.js` · `quest-unit-mastery.js` | `QuestMathUnits`, `QuestMathPicker`, `QuestMathGen`, `QuestUnitMastery` | 5분 퀘스트 수학 단원 고르기: 노션 탐구퀴즈(2-1~6-2) 보관·목록·4+1/두루 복습 출제 + 민수 출격 전 아이 직접 선택 바텀시트 + 11개 핵심 연산 단원 `*-core.js` 무한 생성 어댑터 + 아이×과목×단원 숙련도 분류·우선 복습·클라우드 동기화 | `docs/quest_math_units_spec.md` |
 | `kids/subjects/quest/monster_lab_controller.js` · `parent_progress_controller.js` | `MonsterLab`, `ParentProgress` | 퀘스트 대기실·몬스터 도감·부모 진도 제어 패널 | `docs/monster_moreum_spec.md` |
 | `kids/core/family-mail.js` · `kids/common_space/family-mail-page.js` | `FamilyMail` | 가족 우체통 메시지 송수신·웹 푸시 구독 클라이언트, 한 기기에서 아이 이름으로 보내기(`sendAs`) | `docs/family_mail_spec.md` |
 | `kids/core/family-quiz-store.js` · `kids/common_space/family-quiz-*.js` | `FamilyQuizStore` | 가족 출제 퀴즈(오빠가 낸 문제) 작성·풀이·노션 저장 | `docs/family_quiz_spec.md` |
