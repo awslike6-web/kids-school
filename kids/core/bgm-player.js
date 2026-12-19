@@ -12,9 +12,10 @@
   //    - available: false → MP3 미배치(준비중) 항목. 파일 배치 후 true(또는 생략)
   // =========================================================================
   const TRACK_CATALOG = [
-    { id: 'minsu_default', title: '사이버 성계도 테마', tag: '민수 기본', src: 'minsu_default.mp3', defaultFor: 'minsu', available: false },
-    { id: 'minseo_default', title: '별빛 꿈나라 오르골', tag: '민서 기본', src: 'minseo_default.mp3', defaultFor: 'minseo', available: false },
-    { id: 'common_default', title: '햇살 아틀리에 선율', tag: '공용 기본', src: 'common_default.mp3', defaultFor: 'common', available: false }
+    { id: 'minsu_default', title: 'Gentle Horizons', tag: '민수 기본', src: 'minsu_default.mp3', defaultFor: 'minsu' },
+    { id: 'minsu_blocks', title: 'Peaceful Blocks', tag: '민수 추천', src: 'minsu_blocks.mp3' },
+    { id: 'minseo_default', title: 'Cozy Lobby', tag: '민서 기본', src: 'minseo_default.mp3', defaultFor: 'minseo' },
+    { id: 'common_default', title: 'Gentle Focus', tag: '공용 기본', src: 'common_default.mp3', defaultFor: 'common' }
   ];
 
   const PREFS_KEY_PREFIX = 'KIDS_BGM_PREFS_';

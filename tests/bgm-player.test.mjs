@@ -167,6 +167,12 @@ test('정적 거버넌스 계약: 800줄 상한, 동적 script/link 주입 금�
     const html = fs.readFileSync(path.join(ROOT, excluded), 'utf8');
     assert.ok(!html.includes('bgm-player.js'), `제외 구역(${excluded})에 bgm-player.js 로드 금지`);
   }
+
+  for (const track of bgmMod.TRACK_CATALOG) {
+    if (track.available === false || /^https?:\/\//i.test(track.src)) continue;
+    const mp3Path = path.join(ROOT, 'kids/assets/audio/bgm', track.src);
+    assert.ok(fs.existsSync(mp3Path), `카탈로그 음원 파일 누락: ${track.src}`);
+  }
 });
 
 test('fairy-tts.js 이벤트 계약: 프리셋 재생 성공/실패 및 stopFairyTTS에서 start/end/stop 대칭 발행', async () => {
