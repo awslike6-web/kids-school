@@ -11,123 +11,96 @@ body.mx-theme-move4 {
   --mx-softer: #eef2ff;
 }
 
-.sm-area {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  width: 100%;
-  margin-top: 12px;
-}
+.mx-theme-move4 .mx-btn[hidden] { display: none; }
+.mx-theme-move4 .mx-why { margin-top: 10px; }
+/* 공용 그림판의 테두리는 겹쳐 보여서 뺀다 */
+.mx-theme-move4 .mx-board { padding: 0; border: 0; background: none; }
 
-.sm-next { display: block; margin-top: 8px; }
+.sm-show, .sm-sub { margin: 6px 0; font-weight: 700; text-align: center; color: var(--mx-strong); }
+.sm-show { font-family: 'Jua', 'Noto Sans KR', sans-serif; font-size: 1.3rem; font-weight: 400; color: var(--mx-accent-dark); }
+.sm-pad { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; max-width: 360px; margin: 8px auto 12px; }
 
-.sm-mission-text {
-  margin: 8px 0 0;
-  padding: 10px 12px;
-  border-radius: 14px;
-  border: 2px dashed var(--mx-line);
-  background: var(--mx-softer);
+/* 모눈 판과 점의 이동 */
+.sm-scene, .sm-points { max-width: 380px; margin: 8px auto; }
+.sm-grid { stroke: #cbd5e1; stroke-width: 1; }
+.sm-shape { stroke-width: 3; stroke-linejoin: round; }
+.sm-shape.is-first { fill: #e0e7ff; stroke: #4f46e5; }
+.sm-scene .sm-shape.is-first { fill: rgba(224, 231, 255, 0.55); stroke-dasharray: 5 4; }
+.sm-shape.is-after { fill: #fbcfe8; stroke: #be185d; }
+.sm-shape.is-goal { fill: none; stroke: #b45309; stroke-dasharray: 7 5; stroke-width: 4; }
+.sm-edge { stroke: #b45309; stroke-width: 6; stroke-linecap: round; }
+.sm-arrow-line { stroke: #b45309; stroke-width: 4; }
+.sm-arrow-head { fill: #b45309; }
+.sm-arrow-line.is-second { stroke: #047857; }
+.sm-arrow-head.is-second { fill: #047857; }
+.sm-dot { fill: #1e293b; }
+.sm-dot.is-start { fill: #be185d; }
+.sm-label {
   font-family: 'Jua', 'Noto Sans KR', sans-serif;
-  font-size: 1.15rem;
-  color: var(--mx-strong);
+  font-size: 19px;
+  fill: #1e293b;
+  paint-order: stroke;
+  stroke: #ffffff;
+  stroke-width: 4px;
+  stroke-linejoin: round;
 }
+.sm-label.is-start { fill: #be185d; }
+.sm-hit { fill: transparent; cursor: pointer; }
+.sm-pin { fill: #ffffff; stroke: #4f46e5; stroke-width: 3; }
+.sm-pin.is-on { fill: #f59e0b; stroke: #92400e; }
+.sm-pin.is-off { opacity: 0.25; }
+.sm-ring { fill: none; stroke: #b45309; stroke-width: 3.5; stroke-dasharray: 6 5; }
 
-.sm-mission-count {
-  margin: 10px 0 0;
-  font-size: 0.95rem;
-  font-weight: 700;
-  text-align: center;
-  color: var(--mx-sub);
-}
+/* 도형 카드와 처음 → 나중 */
+.sm-base { display: flex; justify-content: center; gap: 12px; margin: 6px 0; }
+.sm-base > * { width: 132px; }
+.sm-card { margin: 0 auto; border-radius: 12px; overflow: hidden; }
+.sm-card .sm-grid { stroke: #e2e8f0; }
+.sm-bar { stroke: #f59e0b; stroke-width: 8; }
+.sm-cap-text { margin: 0 0 4px; font-family: 'Jua', 'Noto Sans KR', sans-serif; font-size: 1rem; text-align: center; color: #475569; }
+.sm-two { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 8px 0; }
+.sm-two .sm-cap { flex: 0 1 138px; min-width: 0; }
+.sm-two.is-tall { flex-direction: column; }
+.sm-two.is-tall .sm-cap { flex: none; display: flex; align-items: center; gap: 8px; }
+.sm-two.is-tall .sm-cap-text { width: 46px; margin: 0; }
+.sm-two.is-tall .sm-cap > :last-child { width: 132px; margin: 0 54px 0 0; }
+.sm-mirror { align-self: stretch; flex: none; width: 6px; border-radius: 3px; background: repeating-linear-gradient(180deg, #0891b2 0 10px, #a5f3fc 10px 16px); }
+.sm-two.is-tall .sm-mirror { align-self: center; width: 190px; height: 6px; background: repeating-linear-gradient(90deg, #0891b2 0 10px, #a5f3fc 10px 16px); }
+.sm-go { flex: none; white-space: pre-line; line-height: 1.3; font-weight: 700; text-align: center; color: var(--mx-strong); }
 
-.sm-note {
-  margin: 6px 0 0;
-  font-size: 1rem;
-  font-weight: 700;
-  text-align: center;
-  color: var(--mx-strong);
-}
+.sm-figs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 10px 0; }
+.sm-fig { padding: 2px; border: 2px solid #cbd5e1; border-radius: 14px; background: #ffffff; font-family: inherit; cursor: pointer; touch-action: manipulation; }
+.sm-fig .sm-tile-svg { max-width: 76px; padding: 6px 0; }
+.sm-fig.is-off, .sm-tile.is-off { opacity: 0.4; cursor: default; }
+.sm-fig.is-right, .sm-tile.is-right { border-color: #059669; background: #ecfdf5; }
 
-.sm-btn-row {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 8px;
-  margin-top: 8px;
-}
+/* 3×3 칠하기 */
+.sm-cells { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border: 1px solid #94a3b8; }
+.sm-cell { aspect-ratio: 1 / 1; padding: 0; border: 1px solid #94a3b8; border-radius: 0; background: #ffffff; }
+button.sm-cell { cursor: pointer; touch-action: manipulation; }
+.sm-cell.is-first { background: #818cf8; }
+.sm-cell.is-on { background: #f472b6; }
+.sm-cell.is-goal { outline: 3px dashed #b45309; outline-offset: -5px; }
 
-/* 그림판 */
-.sm-slide-board { max-width: 340px; margin: 8px auto; }
-.sm-play-board { max-width: 200px; margin: 8px auto; }
-.sm-small-board { max-width: 150px; margin: 0 auto; }
-.sm-grid { stroke: #e2e8f0; stroke-width: 1; }
-.sm-shape { fill: #f43f5e; stroke: #be123c; stroke-width: 2.5; stroke-linejoin: round; }
-.sm-shape.ghost { fill: none; stroke: #94a3b8; stroke-dasharray: 4 3; }
-.sm-shape.after { fill: #8b5cf6; stroke: #6d28d9; }
-
-/* 1관 방향 버튼 */
-.sm-pad {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 6px;
-  max-width: 320px;
-  margin: 6px auto 0;
-}
-
-.sm-arrow { width: 100%; }
-
-/* 2·3관 처음 → 나중 */
-.sm-pair {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
-}
-
-.sm-pair-box {
-  padding: 6px;
-  border-radius: 14px;
-  border: 2px solid #e2e8f0;
-  background: #ffffff;
-}
-
-.sm-pair-label {
-  margin: 0 0 4px;
-  font-family: 'Jua', 'Noto Sans KR', sans-serif;
-  font-size: 1rem;
-  text-align: center;
-  color: #475569;
-}
-
-/* 4관 타일 무늬 */
-.sm-pattern-pair {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
-}
-
-.sm-pattern {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 4px;
-  padding: 6px;
-  border-radius: 12px;
-  background: #e2e8f0;
-}
-
-.sm-tile {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  aspect-ratio: 1 / 1;
-  padding: 4px;
-  border: 2px solid #cbd5e1;
-  border-radius: 8px;
-  background: #ffffff;
-  cursor: pointer;
-}
-
-.sm-tile.goal { cursor: default; border-style: dashed; }
-.sm-tile.ok { border-color: #10b981; }
-.sm-tile-svg { width: 100%; height: 100%; }
+/* 타일과 무늬 */
+.sm-tile-svg { display: block; width: 100%; margin: 0 auto; }
 .sm-tile-tri { fill: #10b981; }
-.sm-tile-dot { fill: #fde047; }
+.sm-tile-dot { fill: #f59e0b; }
+.sm-tile { display: block; aspect-ratio: 1 / 1; min-width: 0; padding: 2px; border: 2px solid #cbd5e1; border-radius: 8px; background: #ffffff; font-family: inherit; }
+button.sm-tile { cursor: pointer; touch-action: manipulation; }
+.sm-tile.is-hole { border: 2px dashed #b45309; font-family: 'Jua', 'Noto Sans KR', sans-serif; font-size: 1.5rem; line-height: 1.6; text-align: center; color: #b45309; }
+.sm-tile.is-mine { border: 3px solid var(--mx-accent-dark); background: #fef3c7; }
+.sm-row { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 3px; max-width: 380px; margin: 10px auto; }
+.sm-row.is-big { grid-template-columns: repeat(2, 96px); justify-content: center; gap: 8px; }
+.sm-pattern { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; max-width: 250px; margin: 10px auto; }
+.sm-goal-tiles > * { width: 64px; }
+.sm-goal-tiles .sm-row { grid-template-columns: minmax(0, 1fr); margin: 0; }
+
+/* 전자시계 수 카드 */
+.sm-digits { max-width: 190px; margin: 8px auto; border-radius: 14px; overflow: hidden; }
+.mx-theme-move4 .sm-digits.mx-board, .sm-digits { background: #1e293b; }
+.sm-two .sm-digits { margin: 0; }
+.sm-led { stroke: #fde68a; stroke-width: 6; stroke-linecap: round; }
+.sm-digit.is-marked .sm-led { stroke: #f472b6; }
+.sm-slot { fill: none; stroke: #64748b; stroke-width: 2.5; stroke-dasharray: 5 4; }
+.sm-digit.is-marked .sm-slot { stroke: #f472b6; stroke-width: 4; }

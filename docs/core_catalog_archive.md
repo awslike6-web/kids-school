@@ -558,8 +558,11 @@ Stitch AI 신규 시안 3종(민서 구름섬 클레이 파스텔 · 민수 SECT
 ### 🔄 4-1 평면도형의 이동 탐험관 (2026-11-28, 옛 화면을 공용 틀로)
 
 옛 `shape_movement.html`(481줄, 인라인 172줄·박힌 번개 퀴즈)을 공용 틀로 옮김(묶음 F5). 계단: ⬇ 3-1 평면도형 · ⬆ 5-2 합동과 대칭.
-- `kids/subjects/math/js/shape_movement-core.js` (`window.MoveCore`, 순수 모듈): `SHAPE`(대칭 없는 F 모양 — 뒤집기·돌리기 8가지 결과가 모두 다름)·`OPS`(움직임 이름)·`apply(점들, 움직임)`(화면 좌표 y 아래, `cw90`은 위쪽 → 오른쪽)·`key`/`same`(꼭짓점 집합 비교)·`bounds`·`normalize`·`makeSlide`(판 안에 남는 방향·1~4칸)·`makeFlipQuiz`/`makeTurnQuiz`(처음 → 나중, 같은 결과가 나오는 움직임은 보기에 함께 두지 않음: 오른쪽·왼쪽 뒤집기, 시계 270°·반대 90°)·`PATTERN_RULES`/`makePattern`(3×3 무늬, 규칙마다 무늬가 다름).
-- `kids/subjects/math/js/shape_movement-labs.js` (`window.MoveLabs`): 1관 밀기(방향 버튼으로 n칸 밀기, 처음 자리 점선)·2관 뒤집기·3관 돌리기(둘러보기 버튼 + 처음 → 나중 고르기)·4관 무늬 꾸미기(보기 무늬대로 타일 돌리기) + 퀴즈 배틀(`4-1`·`4. 평면도형의 이동`). `kids/css/math_shape_movement.css`(`mx-theme-move4`).
+2026-12-19에 「연습 먼저」 모양으로 다시 씀(`docs/math_3-4_move_spec.md` §11). 옛 문제 만들기(`makeSlide`·`makeFlipQuiz`·`makeTurnQuiz`·`makePattern`)와 움직임 이름표(`OPS`)는 지웠다.
+- `kids/subjects/math/js/shape_movement-core.js` (`window.MoveCore`, 순수 모듈): `SHAPES`(여덟 모습이 모두 다른 도형 열셋)·`CELLS`(3×3 칠하기 도형 다섯)·`apply(점들, 움직임)`(움직임은 `id`·`lr`·`tb`·`r90`·`r180`·`r270`, y는 아래로)·`facing`(여덟 모습)·`moveCells`·`key`/`same`·`bounds`·`PATTERNS`(3×3 무늬 예순 가지)·`FLIP`/`TURN`/`card`(전자시계 숫자).
+- `kids/subjects/math/js/shape_movement-practice.js` (`window.MovePractice`, 화면 코드 없음): `makeProblem(유형, rng, { shape })`·`makeRound(관, rng)`·`hintsOf`·`tapHint`·`submitHint`·`moveName`·`cellName`·`fillName`(낸 모양의 이름)·`KINDS`(22유형)·`PREFIX`(`mv4`).
+- `kids/subjects/math/js/shape_movement-draw.js` (`window.MoveDraw`): `scene`(모눈 위에서 밀기)·`points`/`pointTap`(점의 이동)·`card`·`pair`(처음 → 나중, 거울 줄)·`paint`(3×3 칠하기)·`tile`/`row`/`pattern`·`digits`(수 카드).
+- `kids/subjects/math/js/shape_movement-labs.js` (`window.MoveLabs`): 1관 밀기·2관 뒤집기·3관 돌리기·4관 무늬 꾸미기 + 퀴즈 배틀(`4-1`·`4. 평면도형의 이동`). `kids/css/math_shape_movement.css`(`mx-theme-move4`).
 - 퀴즈 자료 `scripts/data/curriculum/math_4-1_4.json`(12제). 시험 `tests/math-shape-movement4.test.mjs`.
 
 ### 📐 4-1 각도 탐험관 (2026-11-28, 옛 화면을 공용 틀로)
