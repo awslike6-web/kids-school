@@ -128,6 +128,7 @@
 | 2026-11-27 | C | 요정 묶음 순서 한 벌 `config.js` `FAIRY_CORE_CHAIN`, 동적 목록 4곳이 펼쳐 씀(로비 engine↔catalog 순서 바로잡음·요정 파일 캐시됨), 태그 순서 12화면 바로잡음, 엔진 자가 삽입 경고, `tests/fairy-chain.test.mjs`(네온 medium 초안). 설계 검토 카본·네온 |
 | 2026-12-19 | 0 (2차 점검) | 12-21 월말 중간 점검 앞당겨 실시. 1차 A~G 유지 확인(`stamp_versions --check` 통과, 묶음 G 노션 인벤토리 재유입 0건). 2차 후보 H~N 정리 및 노션 현황판 15건 상태·메모 동기화 |
 | 2026-12-19 | I | `학습설정` 쓰기 4곳(`fairy-settings-engine`·`quiz-flow-controller`·`haru-checkin-engine`·`parent_progress_controller`)을 `fairy-settings-catalog.js`의 `saveLearningSettingsPatch` 단일 원천으로 통합(아이별 직렬화 큐·PATCH 실패 시 `dirty` 재조회·예외 전수 포획+타임아웃·`keepalive` UTF-8 바이트 측정). 하루방 `?force=true` 누락·조회 실패 시 빈 덮어쓰기 버그 제거. 오퍼스 5.5 `high` 설계 제안 + diff 검수, 헬륨 `medium` 구현 |
+| 2026-12-21 | 0 (월말 점검) | 사용자 결정: H는 12-20에 끝남. 다음은 **방학 동안 K(옛 수학 화면 7개)**, L·M·N은 그 뒤. 2차 후보 표의 H 줄 참고 |
 | 2026-12-19 | J | 공부방 조감도 미등재 파일 14개(`four_line_print.js`·과학 구름/바람 실험실 JS·놀이터 4종·공부방 검증/유틸 스크립트 7종)를 `english_spec.md`·`science_spec.md`·`homeschool_spec.md`에 등재하고 `build_system_map.py` 갱신 |
 
 ---
