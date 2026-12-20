@@ -3,7 +3,7 @@ name: quest-engine-spec
 description: 5분 퀘스트(quest_runner.html, 퀘스트 러너) 작업 시 사용. 3·3·3 마스터리 엔진(숙련도·은메달·금메달·녹슨 왕관), 동적 스테이지, 에러리스 4대 UI(choice_audio·match_3x3·fill_blank·scramble), 노션 VOCA_DB 숙련도/달성 동기화, 영어·국어·사회·과학 단원 연동, 퀘스트 보상·학습일지·가디언 계측 흐름을 수정·점검·확장하거나 검증할 때 호출.
 ---
 
-# 🎯 5분 퀘스트 작업·검증 절차 (quest-engine-spec)
+# 5분 퀘스트 작업·검증 절차 (quest-engine-spec)
 
 > **원본 위치**: `kids-school-main/.agent/skills/quest-engine-spec/SKILL.md` (수정 후 루트에서 `python -X utf8 scripts/sync_agent_skills.py`).
 > **원천 직접 조회**: 레벨·슬롯·레슨 수식과 API는 아래 원천 파일을 직접 읽는다. 이 스킬에는 불변 외부 계약, 검증 절차, 런타임 함정만 둔다.

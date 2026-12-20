@@ -1,4 +1,4 @@
-# 🕖 영어 「듣고 끌어다 놓기」 10단원 「하루 시간표 채우기」 제작 명세서
+# 영어 「듣고 끌어다 놓기」 10단원 「하루 시간표 채우기」 제작 명세서
 
 > **작업자**: 안티그래비티 · **검증·병합**: Claude Code
 > **작업 위치**: 별도 worktree, 새 브랜치 `antigravity/english-listen-place-L10` (시작점 `origin/main`). 공용 폴더 `kids-school-main`의 브랜치는 바꾸지 않는다. main 병합은 하지 않는다.

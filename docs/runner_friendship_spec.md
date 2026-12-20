@@ -1,4 +1,4 @@
-# 💖 미니 런 캐릭터 친밀도 명세서 (Runner Friendship Spec)
+# 미니 런 캐릭터 친밀도 명세서 (Runner Friendship Spec)
 
 > **문서 버전**: v1.0 (2026-10-31)
 > **상태**: 코드 구현 완료 · Python 실행·Git 인덱스 권한 제한으로 전체 검증·커밋 보류

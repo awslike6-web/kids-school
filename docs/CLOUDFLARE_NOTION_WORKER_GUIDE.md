@@ -1,10 +1,10 @@
-# ⚡ Cloudflare Worker: minmin-notion 엣지 캐시 & 프록시 배포 가이드
+# Cloudflare Worker: minmin-notion 엣지 캐시 & 프록시 배포 가이드
 
 이 문서는 **노션 REST API 초고속 엣지 캐싱(Cache API)**, **Microsoft Edge Neural AI TTS**, 그리고 **📸 스마트폰 퀵업로드 미디어 파이프라인 2.1(/api/upload-media)**을 통합 지원하는 **`minmin-notion`** 워커를 배포하고 갱신하는 매뉴얼입니다. 최신 경로·가족 인증(`X-Family-Key`) 계약의 원본은 관제탑 `workers/minmin-notion/README.md`입니다. `/api/bootstrap`은 2026-12-06부터 410입니다.
 
 ---
 
-## 🚀 1. 소스 위치와 배포 (2026-10-21 관제탑 저장소로 이전)
+## 1. 소스 위치와 배포 (2026-10-21 관제탑 저장소로 이전)
 
 - `minmin-notion`은 공부방·관제탑·보육비서가 함께 쓰는 전사 공용 서버라서, 소스는 이 저장소가 아니라 관제탑 저장소 [`master-tower/workers/minmin-notion/`](https://github.com/awslike6-web/master-tower/tree/main/workers/minmin-notion)에 한 벌만 둡니다.
 - 대시보드 편집기에 코드를 붙여 넣는 배포는 더 이상 하지 않습니다. 관제탑 루트에서 배포합니다:
@@ -16,7 +16,7 @@
 
 ---
 
-## ⚙️ 2. 환경변수(Secrets) 설정 (권장)
+## 2. 환경변수(Secrets) 설정 (권장)
 
 워커가 노션 및 깃허브 API 호출 시 사용할 토큰을 대시보드에 등록해두면 완벽한 원스톱 파이프라인이 가동됩니다:
 
@@ -29,7 +29,7 @@
 
 ---
 
-## 📸 3. 미디어 퀵업로드 파이프라인 2.1 연동 규격
+## 3. 미디어 퀵업로드 파이프라인 2.1 연동 규격
 
 ### 1) 미디어 업로드 API (`POST /api/upload-media`)
 스마트폰 퀵업로더에서 캔버스 압축 이미지(Base64)와 메타데이터를 전송합니다:
@@ -66,7 +66,7 @@ python scripts/sync_quick_upload.py
 
 ---
 
-## 🧪 4. 즉시 작동 검증 (터미널 또는 브라우저)
+## 4. 즉시 작동 검증 (터미널 또는 브라우저)
 
 ### 1) 헬스체크 및 기능 확인
 ```bash

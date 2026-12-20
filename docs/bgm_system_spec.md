@@ -1,4 +1,4 @@
-# 🎵 김s 공부방 공간별 BGM 시스템 명세서 (`bgm-player.js`)
+# 김s 공부방 공간별 BGM 시스템 명세서 (`bgm-player.js`)
 
 > **공용 모듈**: `kids/core/bgm-player.js` (`window.BgmPlayer`) · 스타일 `kids/css/bgm-player.css`  
 > **음원 폴더**: `kids/assets/audio/bgm/` (40초 내외 96~128kbps MP3, 향후 `kids-archive` CDN URL 지원)  

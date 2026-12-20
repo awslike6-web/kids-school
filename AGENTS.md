@@ -1,4 +1,4 @@
-# 🤖 AI 에이전트 진입 안내 (kids-school)
+# AI 에이전트 진입 안내 (kids-school)
 
 > 이 파일은 **연결 전용**입니다. 규칙 본문을 여기에 쓰지 마세요.
 > 규칙은 `GEMINI.md` 한 벌만 유지하고, 모듈·API 사실 정보는 `kids/core/CORE_CATALOG.md`가 유일한 원본입니다.

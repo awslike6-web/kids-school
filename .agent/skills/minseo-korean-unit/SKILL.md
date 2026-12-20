@@ -3,7 +3,7 @@ name: minseo-korean-unit
 description: 민서(초1) 국어 단원 추가·수정 시 사용. 학교 받아쓰기 회차 문장에서 겹받침·맞춤법 낱말을 뽑아 5분방(3·3·3)용 VOCA_DB 정제 어휘(원형 + 학교 문장 예문 + [활용형])로 등록하고, 국어방 '🌱 민서 미니 독해' 지문(3~4문장 + 낱말→인물→글쓴이 3단계 문제)과 Edge-TTS mp3를 만드는 표준 절차. "민서 국어 N단원 추가", "받아쓰기 N회 낱말", "미니 독해 지문 추가/교과서로 교체" 요청에서 호출.
 ---
 
-# 🌱 민서 국어 단원 추가 절차 (minseo-korean-unit)
+# 민서 국어 단원 추가 절차 (minseo-korean-unit)
 
 > **원본 위치**: 이 파일은 `.agent/skills/minseo-korean-unit/SKILL.md`가 원본입니다. `.claude/skills/`는 사본이므로 직접 고치지 마세요. 고친 뒤에는 `python scripts/sync_agent_skills.py`를 실행합니다.
 >

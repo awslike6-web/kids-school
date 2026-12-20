@@ -1,4 +1,4 @@
-# 🎭 갤러리 작품 1개에 캐릭터 여러 개 작업 지시서 (Gallery Multi-Character)
+# 갤러리 작품 1개에 캐릭터 여러 개 작업 지시서 (Gallery Multi-Character)
 
 > **문서 버전**: v2.0 (2026-10-30 구현)
 > **원 명세**: [`docs/gallery_character_runner_spec.md`](gallery_character_runner_spec.md) (단일 `character` 계약), 보완 [`docs/archive/gallery_character_runner_fix_spec.md`](archive/gallery_character_runner_fix_spec.md)
