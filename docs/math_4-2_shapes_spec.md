@@ -1,4 +1,4 @@
-# 🔺 4-2 삼각형·사각형·다각형 탐험관 설계 명세 (math_4-2_shapes_spec.md)
+# 4-2 삼각형·사각형·다각형 탐험관 설계 명세 (math_4-2_shapes_spec.md)
 
 > 상태: **구현 완료 (2026-11-25)** · 카본(high)·네온(high) 설계 검토 반영(§11). 계산 부품(하이드로젠 초안을 Claude가 둘로 나누고 손봄)·그림 확장(Claude)·화면·CSS(네온 초안)·퀴즈 틀 단원 배열·퀴즈 자료 12제 완료, 375px 7개 관 끝까지 확인. 노션 CURRICULUM_DB 퀴즈 12행 등록(2026-11-25, 사용자 승인, 세 단원 4행씩), 퀴즈 탭 375px에서 세 단원 12제 확인. 남은 것: 실제 폰 확인.
 > 상위 명세: [`math_spec.md`](math_spec.md) · 공통 설계: [`math_4-2_ladder_spec.md`](math_4-2_ladder_spec.md) §3 · 바로 앞 탐험관: [`math_5-1_polyarea_spec.md`](math_5-1_polyarea_spec.md)(같은 틀·같은 그림 계약, 이 문서는 다른 점만 적는다) · 공용 틀: [`CORE_CATALOG.md`](../kids/core/CORE_CATALOG.md) 「수학 단원 탐험관 공용 틀 `MathExplorer`」 · 학습자: [`minsu_learning_profile.md`](minsu_learning_profile.md)
@@ -71,7 +71,7 @@
 | 7관 ⚡ 섞어 풀기 | 섞어 풀기 | 한 번. `angle-class`는 세 각을 다 적고 이름만, `two-criteria`는 넣지 않음. 섞는 종류: `iso-side`·`iso-apex`·`angle-class`·`par-pairs`·`par-dist`·`quad-name`·`para-angle`·`para-side`·`rhom-angle`·`quad-rel`·`poly-name`·`diag-count`. 단원마다 2문제 이상(2단원 3종·4단원 7종·6단원 2종) | |
 | 퀴즈 배틀 | 단원 정리 | 노션 CURRICULUM_DB 탐구퀴즈 12제(4-2 "2. 삼각형" Q01~Q04·"4. 사각형" Q05~Q08·"6. 다각형" Q09~Q12) | |
 
-- 🪜 계단 카드:
+- 계단 카드:
   - 1관 「두 각이 같아요」: 이등변삼각형을 반으로 접으면 같은 두 변이 겹치고 두 밑각도 겹쳐요.
   - 2관 「180°」: 삼각형 세 각의 합은 180°(4-1에서 배움) → 나머지 각 = 180° − 두 각.
   - 3관 「평행선 사이의 거리」: 두 평행선을 잇는 선분 가운데 수직인 선분의 길이가 거리예요. 기울어진 선분은 더 길고, 한 줄에만 닿는 선분은 거리가 아니에요.

@@ -3,7 +3,7 @@ name: gallery-special-day-register
 description: 갤러리 작품(만들기·그림·상장 등)이나 특별한 날(소풍·현장학습·생일·가족 나들이·학교행사) 추억을 등록·수정할 때 사용. 공식 입구 sync_quick_upload.py 미리보기→실행, 작성자 저장값(온 가족="공동"), 구글 포토 영상 링크(--video / --videos-json), 등록 후 점검표 verify_gallery_entry.py, 사진 육안 확인, 결과 보고 형식을 정한 표준 절차. "갤러리에 올려줘", "특별한 날 등록", "퀵업로드 올린 거 등록해줘", "구글 포토 링크 넣어줘", "등록 잘 됐는지 확인해줘" 요청에서 호출.
 ---
 
-# 🖼️ 갤러리·특별한 날 등록 절차 (gallery-special-day-register)
+# 갤러리·특별한 날 등록 절차 (gallery-special-day-register)
 
 > **원본 위치**: 이 파일은 `.agent/skills/gallery-special-day-register/SKILL.md`가 원본입니다. `.claude/skills/`는 사본이므로 직접 고치지 마세요. 고친 뒤에는 `python scripts/sync_agent_skills.py`를 실행합니다.
 >

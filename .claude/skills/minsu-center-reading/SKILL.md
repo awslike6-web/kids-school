@@ -3,7 +3,7 @@ name: minsu-center-reading
 description: 민수(초5) 센터 독해 수업(교재 사진·손글씨 메모)을 노션 LIBRARY_DB·VOCA_DB에 등록하고 Edge-TTS 고정 음성을 생성·검증·배포하는 표준 절차. "민수 센터 공부 등록", "센터 독해 등록", "센터 보충수업 등록", "어제/오늘 센터에서 배운 내용 등록" 요청에서 호출.
 ---
 
-# 🏥 민수 센터 독해 등록 절차 (minsu-center-reading)
+# 민수 센터 독해 등록 절차 (minsu-center-reading)
 
 > **원본 위치**: 이 파일은 `kids-school-main/.agent/skills/minsu-center-reading/SKILL.md`가 원본입니다. `.claude/skills/`와 루트 사본은 직접 고치지 말고, 수정 후 루트에서 `python -X utf8 scripts/sync_agent_skills.py`를 실행합니다.
 >

@@ -3,7 +3,7 @@ name: english-unit-register
 description: 초등 영어 단원 어휘(VOCA_DB)와 클래스카드 DB를 함께 등록·갱신할 때 사용. 두 노션 DB 표기 차이(VOCA_DB 품사 분리·패턴 ...·뜻 병기 vs 클래스카드 DB 원문·구간·읽기 say), 공식 도구(register_voca.py·register_classcard.py) 미리보기→적용→재조회(page_id 보고), 한글 발음 사전(english_phonics.js)·버전 해시(stamp_versions.mjs)·회귀 시험·명세서 동기화 표준 절차. "영어 N단원 등록", "클래스카드 N단원 올라왔어", "클래스카드 DB에도 등록해줘", "하이클래스 영어 단어·문장 대조", "영어 단원 어휘 수정" 요청에서 호출.
 ---
 
-# 🔤 영어 단원 어휘 · 클래스카드 등록 절차 (english-unit-register)
+# 영어 단원 어휘 · 클래스카드 등록 절차 (english-unit-register)
 
 > **원본 위치**: 이 파일은 `.agent/skills/english-unit-register/SKILL.md`가 원본입니다. `.claude/skills/`는 사본이므로 직접 고치지 마세요. 고친 뒤에는 루트에서 `python scripts/sync_agent_skills.py`를 실행합니다.
 >

@@ -1,4 +1,4 @@
-# 🎧 영어 「듣고 끌어다 놓기」(Listen & Place) 제작 명세서
+# 영어 「듣고 끌어다 놓기」(Listen & Place) 제작 명세서
 
 > **작업자**: 안티그래비티 · **검증·병합**: Claude Code
 > **작업 브랜치**: `antigravity/english-listen-place` (main에 직접 커밋하지 않는다)

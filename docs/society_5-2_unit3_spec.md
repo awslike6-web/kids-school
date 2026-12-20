@@ -1,4 +1,4 @@
-# 🏛️ 민수 5-2 사회 3단원 등록 설계 (Antigravity 작업 지시)
+# 민수 5-2 사회 3단원 등록 설계 (Antigravity 작업 지시)
 
 > 단원: **3. 식민 통치와 저항, 전쟁이 바꾼 사회와 생활** (민수 5-2)
 > 자료 추출: NotebookLM(교과서 원본) → 작업: Antigravity `gemini-4-hydrogen`

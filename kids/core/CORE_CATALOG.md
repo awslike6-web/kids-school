@@ -1,4 +1,4 @@
-# 🧩 김s 공부방 공통 부품 인덱스 (CORE_CATALOG)
+# 김s 공부방 공통 부품 인덱스 (CORE_CATALOG)
 
 > **규칙 (2026-12-05 경량 인덱스 전환)**:
 > - 새 기능을 만들 때 아래 공통 부품을 먼저 재사용한다(복붙·재발명 금지).
@@ -7,13 +7,13 @@
 
 ---
 
-## 1. 🔐 설정·인증·코어 부팅
+## 1. 설정·인증·코어 부팅
 | 파일 경로 | 전역 / 핵심 API | 한 줄 역할 | 상세 문서 |
 | :--- | :--- | :--- | :--- |
 | `kids/config.js` | `APP_CONFIG`, `FAIRY_CORE_CHAIN`, `loadCoreScripts`, `window.FamilyAuth` | DB ID·보상 재화 설정, 요정 로드 순서 SSOT, `X-Family-Key` fetch 래퍼·인앱 비밀번호 모달·설정창 키 입력 | `docs/refactor_C_fairy_chain_spec.md` |
 | `kids/core/core.js` | `requiredCores` | 교과 화면 공통 부팅 파사드 (요정·노션·활동계측 일괄 로드) | `docs/homeschool_spec.md` |
 
-## 2. 🎙️ 오디오·요정·설정·AI 챗봇
+## 2. 오디오·요정·설정·AI 챗봇
 | 파일 경로 | 전역 / 핵심 API | 한 줄 역할 | 상세 문서 |
 | :--- | :--- | :--- | :--- |
 | `kids/core/fairy-config.js` | `FAIRY_CONFIG` | 요정 코코 오디오 프리셋·기본 음성 설정 (`FAIRY_CORE_CHAIN` 1번) | `docs/refactor_C_fairy_chain_spec.md` |
@@ -28,7 +28,7 @@
 | `kids/core/gemini-chat.js` | `fetchWithGeminiRetry`, `buildFullAISystemPrompt` | Worker `/v1/gemini` 재시도·아이별 말투 AI 대화 공용 IIFE | `docs/core_catalog_archive.md` |
 | `kids/core/chat-memory.js` | `saveChatMemoryFromConversation`, `registerChatMemorySource` | `NOTION_CHAT_MEMORY_DB` 대화 요약·전문 저장 및 `pagehide` keepalive | `docs/core_catalog_archive.md` |
 
-## 3. 🗄️ 노션 통신·캐시·보상·학습 기록·통계
+## 3. 노션 통신·캐시·보상·학습 기록·통계
 | 파일 경로 | 전역 / 핵심 API | 한 줄 역할 | 상세 문서 |
 | :--- | :--- | :--- | :--- |
 | `kids/core/notion-helper.js` | (파사드·자동 로더) | 노션 API·캐시·시간표·학습일지·보상 서브모듈 통합 로더 | `docs/core_catalog_archive.md` |
@@ -47,7 +47,7 @@
 | `kids/core/learning-stats.js` | `window.LearningStats` (`buildRadar`, `calcStreak`, `calcDailyStudySummary`, `buildTrafficLights`, `masterySummary`) | 부모 대시보드·관제탑 공용 능력치 레이더·오늘 공부시간(과목별)·3·3·3 단원 망각곡선·스트릭·숙련도 계산 단일 원천 | `docs/archive/parent_dashboard_split_spec.md` |
 | `kids/core/mission-reward-engine.js` | `claimMissionRewardOnce`, `openMissionRewardModal`, `grantVocaDwellReward` | 일일 1회 미션 보상 지급·축하 모달 렌더러 | `docs/core_catalog_archive.md` |
 
-## 4. 🏛️ 과목방 허브·퀴즈·독해·동화·루틴 UI
+## 4. 과목방 허브·퀴즈·독해·동화·루틴 UI
 | 파일 경로 | 전역 / 핵심 API | 한 줄 역할 | 상세 문서 |
 | :--- | :--- | :--- | :--- |
 | `kids/core/subject-room-hub.js` | `window.SubjectRoomHub` | 전 과목(6개 방) 공통 1줄 미니 헤더·2×2~2×3 가변 카드 그리드·설정 바텀시트 | `kids/css/subject-room-hub.css` |
@@ -73,7 +73,7 @@
 | `kids/subjects/math/js/math_choice-slots.js` | `MathSlots` | 수학 탐험관 오답 보기 둘을 「정답 자리 먼저 → 자연 오답 → 메움」으로 고르는 공용 부품(`pairs`·`bySlot`·`pickPair`·`pickNum`). 단원 계산 부품보다 먼저 싣는다 | `docs/math_spec.md` §18-7 |
 | `kids/subjects/art/art.html` · `art_studio.html` · `js/art-*.js` · `data/art-outlines.js` · `data/art-missions.js` | `ArtStudio`, `ArtMission`, `ArtReward`, `ArtSubmit`, `ArtStamp`, `ArtEngine`, `ArtFill`, `ArtHistory`, `ArtOutline`, `ArtStore` | 민수 미술방과 드로잉 스튜디오: 미션과 보상(하루 2개), 작품 내기와 부모님 도장(도장 화면 `kids/common_space/art_stamp.html`), 레이어·붓·페인트통·되돌리기, 사진→선 밑그림, PNG·A4 인쇄, 기기 저장(IndexedDB) | `docs/art_studio_spec.md` |
 
-## 5. 🏰 로비·5분 퀘스트·가족 공간·월드
+## 5. 로비·5분 퀘스트·가족 공간·월드
 | 파일 경로 | 전역 / 핵심 API | 한 줄 역할 | 상세 문서 |
 | :--- | :--- | :--- | :--- |
 | `kids/js/lobby_controller.js` · `lobby_config.js` · `lobby_subject_hud.js` · `lobby_today_path.js` | `LobbyController` | 민수(사이버)/민서(슬라임) 듀얼 테마 로비·2대 탭·오늘의 길 HUD | `docs/homeschool_spec.md` |
@@ -95,7 +95,7 @@
 | `kids/js/parent_dashboard.js` · `parent_dashboard_render.js` | `ParentDashboard` | 부모 대시보드(능력치 레이더·신호등·주간 리포트) | `docs/archive/parent_dashboard_split_spec.md` |
 | `kids/js/timetable_controller.js` · `timetable_grid.js` · `timetable_notices.js` | `TimetableController` | 주간 시간표 그리드·동적 알림장 오버레이 화면 | `docs/archive/timetable_controller_split_spec.md` |
 
-## 6. 🎨 공통 CSS & 🤖 자동화·검증 스크립트
+## 6. 공통 CSS & 🤖 자동화·검증 스크립트
 | 파일 경로 | 용도 / 명령 | 한 줄 역할 | 상세 문서 |
 | :--- | :--- | :--- | :--- |
 | `kids/css/design-system.css` | 공통 테마 CSS | 듀얼 테마 CSS 변수·버튼·카드 기본 디자인 토큰 | `docs/core_catalog_archive.md` |

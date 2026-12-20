@@ -1,10 +1,10 @@
-# ⚡ Cloudflare Worker: 실시간 Edge Neural AI TTS 배포 및 연동 가이드
+# Cloudflare Worker: 실시간 Edge Neural AI TTS 배포 및 연동 가이드
 
 이 문서는 Microsoft Edge Neural AI(선희 성우 음성)를 실시간으로 스트리밍하는 **Cloudflare Worker**를 1분 만에 무료로 배포하고 연동하는 방법입니다.
 
 ---
 
-## 🚀 1. Cloudflare Worker 배포 방법 (1분 소요)
+## 1. Cloudflare Worker 배포 방법 (1분 소요)
 
 ### 옵션 A: Cloudflare Dashboard에서 신규 Worker 생성 (가장 추천)
 1. **[Cloudflare 대시보드](https://dash.cloudflare.com/)** 로그인.
@@ -29,7 +29,7 @@ if (url.pathname === '/api/tts' || url.pathname.endsWith('/tts')) {
 
 ---
 
-## 🎙️ 1-1. Gemini TTS 대체 경로 (2026-12-10, 이전 OpenAI)
+## 1-1. Gemini TTS 대체 경로 (2026-12-10, 이전 OpenAI)
 - Edge 읽기 서비스가 거절하면 `/api/tts`가 **Gemini TTS**(`gemini-3.8-flash-tts`)로 대신 만든다. 가족 키(`X-Family-Key`) 요청만 쓸 수 있고, 키는 브라우저가 아니라 **Worker 비밀값**에만 둔다. 코드: 관제탑 `workers/minmin-notion/gemini-tts.js`
 - 바꾼 이유: OpenAI `tts-1`·`tts-1-hd`·`gpt-4o-mini-tts`가 2027-01-06에 종료된다. OpenAI가 권한 대체 모델 `gpt-realtime-2.1-mini`는 `/v1/audio/speech`에서 쓸 수 없고 Realtime API로 옮겨야 해서, 이미 Worker에 있는 Gemini 키를 쓰는 쪽을 골랐다.
 - 대체 음성은 **WAV**(`Content-Type: audio/wav`, 16비트 모노 24kHz)로 온다. Edge 음성은 그대로 mp3.
@@ -45,7 +45,7 @@ if (url.pathname === '/api/tts' || url.pathname.endsWith('/tts')) {
 - 같은 목소리·속도·문장은 Cloudflare 캐시(`/__tts_cache/<SHA-256>.mp3`, Edge 7일·대체 음성 1시간)에서 다시 내보내 과금을 줄인다. 응답 헤더 `X-TTS-Engine`(edge/gemini)·`X-TTS-Cache`(HIT/MISS)로 확인.
 - 미니 독해처럼 고정 문장은 `scripts/build_mini_reading_audio.py`로 Edge mp3를 미리 만들어 두는 쪽이 비용 0원이다.
 
-## ⚙️ 2. 프론트엔드 환경 설정 (`kids/config.js`)
+## 2. 프론트엔드 환경 설정 (`kids/config.js`)
 
 `kids/config.js`에 발급받은 Worker URL을 등록해두면 요정 엔진이 자동으로 연결합니다:
 
@@ -59,7 +59,7 @@ window.APP_CONFIG = {
 
 ---
 
-## 🧪 3. 작동 테스트 (브라우저 또는 터미널)
+## 3. 작동 테스트 (브라우저 또는 터미널)
 
 ### 브라우저 주소창 테스트:
 ```

@@ -1,4 +1,4 @@
-# 🏃 꿈나무 갤러리 「자작 캐릭터 파트너 장착 & 1분 미니 런」 기능 명세서 (Gallery Character & Mini Runner Spec)
+# 꿈나무 갤러리 「자작 캐릭터 파트너 장착 & 1분 미니 런」 기능 명세서 (Gallery Character & Mini Runner Spec)
 
 > **문서 버전**: v2.1 (2026-10-29 세로 화면 통과·조사 보완)
 > **별 저금통·꾸미기·별 자석 확장**: [gallery_runner_star_bank_spec.md](gallery_runner_star_bank_spec.md). 노션 연동은 확장 모듈의 「런너기록」 속성으로만 제한합니다.

@@ -3,7 +3,7 @@ name: school-notice-intake
 description: 하이클래스·클래스팅 알림장 자동 수신·노션 등록, '알림장 가져와 줘' 요청 시 사용.
 ---
 
-# 🎒 학교 앱 알림장 웹 자동 수신 절차 (school-notice-intake)
+# 학교 앱 알림장 웹 자동 수신 절차 (school-notice-intake)
 
 > **원본 위치**: 이 파일은 `.agent/skills/school-notice-intake/SKILL.md`가 원본입니다. `.claude/skills/`는 사본이므로 직접 고치지 마세요. 고친 뒤에는 `python scripts/sync_agent_skills.py`를 실행합니다.
 > **기준 문서**: `docs/notice_web_intake_spec.md` §2·§3, `docs/timetable_diary_spec.md` §4 (알림장 등록 4대 헌법·공식 도구).
