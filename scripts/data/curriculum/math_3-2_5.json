@@ -1,0 +1,164 @@
+{
+  "_설명": "초3-2 수학 5단원 들이와 무게 탐구퀴즈 12제. 화면: kids/subjects/math/capacity_weight.html 퀴즈 배틀(MathExplorerQuiz). 범위는 docs/math_3-2_capweight_spec.md §2. 작성: antigravity(하이드로젠), 검산: Claude.",
+  "subject": "수학",
+  "grade": "3-2",
+  "unit": "5. 들이와 무게",
+  "items": [
+    {
+      "title": "Q01 컵으로 들이 비교",
+      "zone": "탐구퀴즈",
+      "question": "주전자는 컵 7잔, 물병은 컵 4잔입니다. 어느 것이 몇 잔 더 많을까요?",
+      "choices": [
+        "주전자가 3잔 더",
+        "물병이 3잔 더",
+        "주전자가 11잔 더"
+      ],
+      "answer": 1,
+      "explanation": "주전자 7잔에서 물병 4잔을 빼면 3잔이에요.",
+      "usage": "3-2 5단원 · 들이 비교"
+    },
+    {
+      "title": "Q02 1L는 몇 mL",
+      "zone": "탐구퀴즈",
+      "question": "1L는 몇 mL와 같을까요?",
+      "choices": [
+        "100mL",
+        "1000mL",
+        "10000mL"
+      ],
+      "answer": 2,
+      "explanation": "1L를 작은 단위로 바꾸면 1000mL예요.",
+      "usage": "3-2 5단원 · L와 mL"
+    },
+    {
+      "title": "Q03 몇 L 몇 mL 바꾸기",
+      "zone": "탐구퀴즈",
+      "question": "3L 50mL는 몇 mL일까요?",
+      "choices": [
+        "350mL",
+        "3500mL",
+        "3050mL"
+      ],
+      "answer": 3,
+      "explanation": "3L는 3000mL이므로 50mL를 더하면 3050mL예요.",
+      "usage": "3-2 5단원 · L와 mL"
+    },
+    {
+      "title": "Q04 mL를 몇 L 몇 mL로",
+      "zone": "탐구퀴즈",
+      "question": "2700mL는 몇 L 몇 mL일까요?",
+      "choices": [
+        "2L 700mL",
+        "27L",
+        "1L 700mL"
+      ],
+      "answer": 1,
+      "explanation": "2000mL가 2L이므로 2700mL는 2L 700mL예요.",
+      "usage": "3-2 5단원 · L와 mL"
+    },
+    {
+      "title": "Q05 들이의 덧셈",
+      "zone": "탐구퀴즈",
+      "question": "1L 600mL + 2L 700mL는 얼마일까요?",
+      "choices": [
+        "3L 300mL",
+        "4L 300mL",
+        "5L 300mL"
+      ],
+      "answer": 2,
+      "explanation": "600mL와 700mL를 더하면 1300mL라 1L를 받아올려 4L 300mL예요.",
+      "usage": "3-2 5단원 · 들이 계산"
+    },
+    {
+      "title": "Q06 들이의 뺄셈",
+      "zone": "탐구퀴즈",
+      "question": "4L 200mL − 1L 500mL는 얼마일까요?",
+      "choices": [
+        "2L 300mL",
+        "3L 700mL",
+        "2L 700mL"
+      ],
+      "answer": 3,
+      "explanation": "4L에서 1L를 1000mL로 받아내려 빼면 2L 700mL예요.",
+      "usage": "3-2 5단원 · 들이 계산"
+    },
+    {
+      "title": "Q07 양팔저울 비교",
+      "zone": "탐구퀴즈",
+      "question": "양팔저울에서 아래로 내려간 쪽은 어느 쪽일까요?",
+      "choices": [
+        "더 무거운 쪽",
+        "더 가벼운 쪽",
+        "알 수 없어요"
+      ],
+      "answer": 1,
+      "explanation": "양팔저울에서 아래로 내려간 쪽이 더 무거운 쪽이에요.",
+      "usage": "3-2 5단원 · 무게 비교"
+    },
+    {
+      "title": "Q08 1kg은 몇 g",
+      "zone": "탐구퀴즈",
+      "question": "1kg은 몇 g과 같을까요?",
+      "choices": [
+        "100g",
+        "1000g",
+        "10000g"
+      ],
+      "answer": 2,
+      "explanation": "1kg을 작은 단위로 바꾸면 1000g이에요.",
+      "usage": "3-2 5단원 · kg과 g"
+    },
+    {
+      "title": "Q09 몇 kg 몇 g 바꾸기",
+      "zone": "탐구퀴즈",
+      "question": "2kg 80g은 몇 g일까요?",
+      "choices": [
+        "280g",
+        "2800g",
+        "2080g"
+      ],
+      "answer": 3,
+      "explanation": "2kg은 2000g이므로 80g을 더하면 2080g이에요.",
+      "usage": "3-2 5단원 · kg과 g"
+    },
+    {
+      "title": "Q10 1t은 몇 kg",
+      "zone": "탐구퀴즈",
+      "question": "1t은 몇 kg과 같을까요?",
+      "choices": [
+        "1000kg",
+        "100kg",
+        "10000kg"
+      ],
+      "answer": 1,
+      "explanation": "1000kg이 모이면 1t이므로 1t은 1000kg이에요.",
+      "usage": "3-2 5단원 · kg과 t"
+    },
+    {
+      "title": "Q11 무게의 뺄셈",
+      "zone": "탐구퀴즈",
+      "question": "5kg 300g − 2kg 600g은 얼마일까요?",
+      "choices": [
+        "2kg 300g",
+        "2kg 700g",
+        "3kg 700g"
+      ],
+      "answer": 2,
+      "explanation": "5kg에서 1kg을 1000g으로 받아내려 빼면 2kg 700g이에요.",
+      "usage": "3-2 5단원 · 무게 계산"
+    },
+    {
+      "title": "Q12 알맞은 단위 고르기",
+      "zone": "탐구퀴즈",
+      "question": "수박 한 통의 무게로 알맞은 것은 어느 것일까요?",
+      "choices": [
+        "약 5g",
+        "약 50kg",
+        "약 5kg"
+      ],
+      "answer": 3,
+      "explanation": "수박 한 통은 보통 5kg 안팎이라 약 5kg이에요.",
+      "usage": "3-2 5단원 · 무게 어림"
+    }
+  ]
+}

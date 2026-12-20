@@ -1,0 +1,179 @@
+/* 초등 3학년 2학기 '5. 들이와 무게' 탐험관 테마 및 그림 스타일 (docs/math_3-2_capweight_spec.md) */
+body.mx-theme-capwt32 {
+  --mx-head-a: #e0f2fe;
+  --mx-head-b: #dcfce7;
+  --mx-line: #7dd3fc;
+  --mx-strong: #0c4a6e;
+  --mx-sub: #0369a1;
+  --mx-accent: #0ea5e9;
+  --mx-accent-dark: #0369a1;
+  --mx-soft: #e0f2fe;
+  --mx-softer: #f0fdf4;
+}
+
+.cw-board {
+  width: 100%;
+  max-width: 300px;
+  margin: 8px auto;
+  box-sizing: border-box;
+}
+
+.cw-svg {
+  display: block;
+  width: 100%;
+  max-width: 300px;
+  height: auto;
+  margin: 0 auto;
+  overflow: visible;
+}
+
+.is-hidden { display: none; }
+
+/* 계량컵·그릇·물 */
+.cw-jar-bg { fill: #f8fafc; }
+.cw-jar { fill: none; stroke: #0c4a6e; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.cw-water { fill: #7dd3fc; opacity: 0.85; }
+.cw-water-top { stroke: #0284c7; stroke-width: 2.5; }
+
+/* 눈금·숫자·이름 */
+.cw-tick { stroke: #0c4a6e; stroke-linecap: round; }
+.cw-tick-major { stroke-width: 2.2; }
+.cw-tick-mid { stroke-width: 1.6; stroke: #0369a1; }
+.cw-tick-minor { stroke-width: 1.1; stroke: #64748b; }
+.cw-num { fill: #0c4a6e; font-size: 14px; font-weight: 700; }
+.cw-unit-top, .cw-dial-unit { fill: #0369a1; font-size: 12px; font-weight: 800; }
+.cw-label { fill: #0f172a; font-size: 13px; font-weight: 700; }
+.cw-caption { text-align: center; font-size: 14px; font-weight: 700; color: #0c4a6e; margin-top: 4px; }
+
+/* 원형 저울 눈금판 */
+.cw-dial { fill: #ffffff; stroke: #0c4a6e; stroke-width: 3; }
+.cw-needle { stroke: #ef4444; stroke-width: 3.5; stroke-linecap: round; }
+.cw-dial-pin { fill: #0c4a6e; }
+
+/* 양팔저울 */
+.cw-stand { fill: #0284c7; }
+.cw-stand-pole { stroke: #0c4a6e; stroke-width: 4; stroke-linecap: round; }
+.cw-beam {
+  transform-box: view-box;
+  transform-origin: 150px 60px;
+  transition: transform 0.3s ease;
+}
+.cw-balance-compact .cw-beam { transform-origin: 150px 24px; }
+.cw-beam.is-left { transform: rotate(-8deg); }
+.cw-beam.is-even { transform: rotate(0deg); }
+.cw-beam.is-right { transform: rotate(8deg); }
+.cw-beam-bar { stroke: #0c4a6e; stroke-width: 4.5; stroke-linecap: round; }
+.cw-rope { stroke: #475569; stroke-width: 1.5; }
+.cw-pan { fill: #a7f3d0; stroke: #047857; stroke-width: 2; }
+.cw-obj { font-size: 30px; }
+.cw-balance-compact .cw-obj { font-size: 22px; }
+.cw-balances { display: flex; flex-direction: column; gap: 6px; }
+
+/* 올린 추 칩 */
+.cw-chip-bg { fill: #fef08a; stroke: #ca8a04; stroke-width: 1.2; }
+.cw-chip-text { fill: #713f12; font-size: 12px; font-weight: 800; }
+
+/* 컵으로 몇 잔 (DOM) */
+.cw-cups { display: flex; flex-direction: column; gap: 8px; }
+.cw-cup-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 6px 8px;
+  background: var(--mx-softer, #f0fdf4);
+  border: 1.5px solid var(--mx-line, #bae6fd);
+  border-radius: 10px;
+}
+.cw-cup-name {
+  flex: 0 0 64px;
+  width: 64px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--mx-strong, #0c4a6e);
+  line-height: 1.5;
+}
+.cw-cup-icons { display: flex; flex-wrap: wrap; gap: 3px; flex: 1; min-width: 0; }
+.cw-cup-icon { font-size: 20px; line-height: 1.2; }
+
+/* 세로 계산 표 */
+.cw-table {
+  width: 100%;
+  max-width: 300px;
+  border-collapse: collapse;
+  background: #ffffff;
+  border: 2px solid var(--mx-line, #bae6fd);
+  border-radius: 10px;
+  overflow: hidden;
+  table-layout: fixed;
+}
+.cw-table th, .cw-table td {
+  padding: 8px 10px;
+  font-size: 17px;
+  font-weight: 700;
+  color: #0f172a;
+}
+.cw-table thead th {
+  background: var(--mx-soft, #e0f2fe);
+  color: var(--mx-strong, #0c4a6e);
+  text-align: right;
+  font-size: 15px;
+  border-bottom: 1.5px solid var(--mx-line, #bae6fd);
+}
+.cw-op-col { width: 42px; text-align: center; color: var(--mx-sub, #0369a1); }
+.cw-num-cell { text-align: right; font-variant-numeric: tabular-nums; }
+.cw-row-op td { border-bottom: 2.5px solid var(--mx-strong, #0c4a6e); }
+.cw-ans-cell { height: 34px; text-align: right; }
+.cw-ans-cell::after {
+  content: '';
+  display: inline-block;
+  width: 64%;
+  height: 18px;
+  border-bottom: 2px dashed var(--mx-accent, #0ea5e9);
+}
+
+/* 물 붓기·추 올리기 놀이 */
+.cw-play { width: 100%; max-width: 300px; margin: 0 auto; box-sizing: border-box; }
+.cw-now {
+  text-align: center;
+  font-size: 17px;
+  font-weight: 800;
+  color: var(--mx-strong, #0c4a6e);
+  background: var(--mx-soft, #e0f2fe);
+  border-radius: 10px;
+  padding: 8px 10px;
+  margin: 6px 0 10px;
+}
+.cw-btn-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 8px 0;
+}
+.cw-act-btn {
+  min-height: 56px;
+  min-width: 44px;
+  font-size: 16px;
+  font-weight: 800;
+  padding: 8px 6px;
+}
+.cw-undo-btn { background: #f1f5f9; color: #334155; border-color: #cbd5e1; }
+.cw-submit {
+  display: block;
+  width: 100%;
+  min-height: 56px;
+  margin-top: 8px;
+  font-size: 17px;
+  font-weight: 800;
+  background: var(--mx-accent, #0ea5e9);
+  color: #ffffff;
+  border-color: var(--mx-accent-dark, #0369a1);
+}
+.cw-play.is-locked .cw-act-btn,
+.cw-play.is-locked .cw-submit { opacity: 0.55; }
+
+@media (prefers-reduced-motion: reduce) {
+  .cw-beam { transition: none; }
+}
+
+/* 빙고 칸: 「8970mL」·「9kg 483g」처럼 글이 길어 칸을 넘지 않게 */
+body.mx-theme-capwt32 .mx-bingo-grid .mx-bingo-cell { font-size: 1.05rem; line-height: 1.15; word-break: keep-all; }

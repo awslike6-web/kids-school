@@ -1,0 +1,179 @@
+/* 가족 입문 바둑 전용 스타일 (omok.css·yacht.css 확장) */
+.baduk-shell .baduk-board {
+  --size: 9;
+  background: #e4b56d;
+  border: 2px solid #8a622e;
+}
+
+.baduk-shell .intersection.star-point::after {
+  content: '';
+  position: absolute;
+  width: 22%;
+  height: 22%;
+  max-width: 8px;
+  max-height: 8px;
+  border-radius: 50%;
+  background: #5c3d19;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.baduk-shell .intersection .stone {
+  z-index: 1;
+}
+
+/* 단수 경고(내 돌 활로 1개) */
+.baduk-shell .intersection.hint-atari .stone {
+  outline: 3px solid #dc2626;
+  outline-offset: -1px;
+  animation: badukAtariPulse 1.1s ease-in-out infinite;
+}
+
+@keyframes badukAtariPulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.55); }
+  50% { box-shadow: 0 0 0 5px rgba(220, 38, 38, 0.15); }
+}
+
+/* 도우미 표시: 따내기(초록) · 살리기(파랑) · 패 금지(×) */
+.baduk-shell .hint-capture {
+  position: absolute;
+  inset: 14%;
+  border-radius: 50%;
+  border: 3px solid #15803d;
+  background: rgba(134, 239, 172, 0.72);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.baduk-shell .hint-save {
+  position: absolute;
+  inset: 16%;
+  border-radius: 50%;
+  border: 3px dashed #1d4ed8;
+  background: rgba(191, 219, 254, 0.72);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.baduk-shell .intersection.ko-blocked::after {
+  content: '×';
+  position: absolute;
+  font-size: clamp(12px, 3vw, 22px);
+  font-weight: 800;
+  color: #b91c1c;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* 계가 결과 집 표시 */
+.baduk-shell .territory-mark {
+  position: absolute;
+  width: 34%;
+  height: 34%;
+  border-radius: 3px;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.baduk-shell .territory-black {
+  background: rgba(20, 20, 20, 0.58);
+  border: 1px solid rgba(255, 255, 255, 0.45);
+}
+
+.baduk-shell .territory-white {
+  background: rgba(255, 255, 255, 0.78);
+  border: 1px solid rgba(40, 40, 40, 0.5);
+}
+
+/* 조작 패널 */
+.baduk-shell .baduk-capture-count {
+  display: block;
+  margin-top: 4px;
+  font-size: 0.9rem;
+  color: #475569;
+}
+
+.baduk-shell .baduk-note {
+  margin: 8px 0 4px;
+  font-size: 0.85rem;
+  color: #64748b;
+}
+
+.baduk-shell .baduk-help {
+  margin: 4px 0;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.baduk-shell .baduk-actions {
+  display: grid;
+  gap: 8px;
+}
+
+.baduk-shell .baduk-sub-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.baduk-shell .baduk-sub-actions button {
+  padding: 10px 8px;
+  font-size: 0.95rem;
+  white-space: nowrap;
+}
+
+/* 패스·기권 확인 박스 */
+.baduk-shell .baduk-confirm {
+  margin-top: 12px;
+  padding: 12px;
+  border-radius: 14px;
+  border: 2px solid #0284c7;
+  background: #f0f9ff;
+}
+
+.baduk-shell .baduk-confirm-warn {
+  border-color: #dc2626;
+  background: #fef2f2;
+}
+
+.baduk-shell .baduk-confirm p {
+  margin: 0 0 10px;
+  font-size: 0.95rem;
+  line-height: 1.45;
+  color: #0f172a;
+  word-break: keep-all;
+}
+
+.baduk-shell .baduk-confirm-btns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.baduk-shell .danger-btn {
+  background: #dc2626;
+  color: #ffffff;
+  border-color: #b91c1c;
+}
+
+.baduk-shell .baduk-score-summary {
+  margin: 8px 0 0;
+  font-size: 1rem;
+  font-weight: 700;
+  color: #1e293b;
+  word-break: keep-all;
+}
+
+@media (max-width: 600px) {
+  .baduk-shell {
+    padding: 10px;
+  }
+  .baduk-shell .baduk-controls {
+    padding: 12px;
+  }
+  .baduk-shell .baduk-sub-actions button,
+  .baduk-shell .baduk-confirm-btns button {
+    font-size: 0.88rem;
+    padding-inline: 6px;
+  }
+}

@@ -1,0 +1,249 @@
+/* 초등 3학년 2학기 '6. 그림그래프' 테마·부품 스타일 (docs/math_3-2_picgraph_spec.md) */
+
+body.mx-theme-pgraph32 {
+  --mx-head-a: #ffe4ee;
+  --mx-head-b: #fff3c4;
+  --mx-line: #f2c4d6;
+  --mx-strong: #6b2145;
+  --mx-sub: #8a5670;
+  --mx-accent: #e05286;
+  --mx-accent-dark: #be3b6c;
+  --mx-soft: #fff5f8;
+  --mx-softer: #fffdf4;
+}
+
+body.mx-theme-pgraph32 [hidden] {
+  display: none !important;
+}
+
+/* 그림그래프 판 */
+.pg-graph {
+  width: 100%;
+  max-width: 300px;
+  margin: 0 auto;
+  box-sizing: border-box;
+  background: #ffffff;
+  border: 1.5px solid var(--mx-line, #f2c4d6);
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+.pg-title {
+  padding: 7px 8px;
+  text-align: center;
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--mx-strong, #6b2145);
+  background: var(--mx-soft, #fff5f8);
+  border-bottom: 1px solid var(--mx-line, #f2c4d6);
+}
+
+.pg-rows {
+  display: flex;
+  flex-direction: column;
+}
+
+.pg-row {
+  display: flex;
+  align-items: stretch;
+  min-height: 40px;
+  border-bottom: 1px solid #f7dee8;
+}
+
+.pg-row:last-child {
+  border-bottom: 0;
+}
+
+.pg-row.is-hl {
+  background: #fff8d6;
+  box-shadow: inset 0 0 0 2px #f2b705;
+}
+
+.pg-row.is-target {
+  background: var(--mx-softer, #fffdf4);
+  outline: 2px dashed var(--mx-accent, #e05286);
+  outline-offset: -2px;
+}
+
+.pg-name {
+  flex: 0 0 60px;
+  width: 60px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 4px;
+  border-right: 1px solid var(--mx-line, #f2c4d6);
+  background: var(--mx-soft, #fff5f8);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--mx-strong, #6b2145);
+  white-space: nowrap;
+}
+
+.pg-icons {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 2px;
+  padding: 6px 4px;
+  box-sizing: border-box;
+}
+
+.pg-row.is-target .pg-icons {
+  flex-wrap: wrap;
+  row-gap: 4px;
+  min-height: 44px;
+}
+
+.pg-big,
+.pg-small {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+/* 그림 글자는 실제 너비가 글자 크기보다 커서(24px → 33px) 칸 너비를 정해 둠 — 큰 4 + 작은 6이 그림 칸(238px) 안 한 줄 */
+.pg-big {
+  font-size: 20px;
+  width: 27px;
+}
+
+.pg-small {
+  font-size: 12px;
+  width: 16px;
+}
+
+.pg-q {
+  margin-left: 6px;
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--mx-accent, #e05286);
+}
+
+.pg-key {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 7px 8px;
+  border-top: 1px solid var(--mx-line, #f2c4d6);
+  background: var(--mx-softer, #fffdf4);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--mx-strong, #6b2145);
+}
+
+.pg-key-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* 그리기 놀이 */
+.pg-play {
+  width: 100%;
+  max-width: 300px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  box-sizing: border-box;
+}
+
+.pg-btn-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  width: 100%;
+}
+
+.pg-act-btn {
+  min-height: 56px;
+  padding: 8px 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  font-size: 14px;
+  font-weight: 800;
+  border-radius: 12px;
+  border: 1.5px solid var(--mx-line, #f2c4d6);
+  background: #ffffff;
+  color: var(--mx-strong, #6b2145);
+  cursor: pointer;
+}
+
+.pg-act-btn.pg-act-sub {
+  background: var(--mx-soft, #fff5f8);
+}
+
+.pg-btn-ico {
+  display: inline-flex;
+  align-items: center;
+  line-height: 1;
+}
+
+.pg-btn-ico-big {
+  font-size: 19px;
+}
+
+.pg-btn-ico-small {
+  font-size: 12px;
+}
+
+.pg-submit {
+  width: 100%;
+  min-height: 48px;
+  border-radius: 12px;
+  border: 0;
+  background: var(--mx-accent, #e05286);
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.pg-submit:active:not(:disabled) {
+  background: var(--mx-accent-dark, #be3b6c);
+}
+
+.pg-act-btn:disabled,
+.pg-submit:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+/* 2-2 표(.tg-table) 360px 좁은 칸 보정 */
+body.mx-theme-pgraph32 .tg-table {
+  width: 100%;
+  max-width: 300px;
+  margin: 0 auto;
+  border-collapse: collapse;
+  box-sizing: border-box;
+}
+
+body.mx-theme-pgraph32 .tg-table th,
+body.mx-theme-pgraph32 .tg-table td {
+  font-size: 13px;
+  padding: 4px;
+  text-align: center;
+  border: 1px solid var(--mx-line, #f2c4d6);
+  white-space: nowrap;
+}
+
+body.mx-theme-pgraph32 .tg-table th {
+  background: var(--mx-soft, #fff5f8);
+  color: var(--mx-strong, #6b2145);
+  font-weight: 700;
+}
+
+body.mx-theme-pgraph32 .tg-table .tg-blank {
+  color: var(--mx-accent, #e05286);
+  font-weight: 800;
+  background: var(--mx-softer, #fffdf4);
+}

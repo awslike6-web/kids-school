@@ -1,0 +1,404 @@
+/* 초등 2학년 1학기 '6. 곱셈' 탐험관 테마·그리기 스타일 (docs/math_2-1_mul_spec.md) */
+
+body.mx-theme-mul21 {
+  --mx-head-a: #fff2e2;
+  --mx-head-b: #e6f4ff;
+  --mx-line: #f0cfa8;
+  --mx-strong: #8a3b08;
+  --mx-sub: #6b5344;
+  --mx-accent: #e67e22;
+  --mx-accent-dark: #c05e0d;
+  --mx-soft: #fff5e8;
+  --mx-softer: #fffaf3;
+}
+
+.mg-group-badge[hidden],
+.mg-bag-seq[hidden],
+.mg-bag-empty[hidden],
+.mg-bag-grid[hidden] {
+  display: none;
+}
+
+/* 공통 판·SVG (300px 폭 안, 360px 가로 넘침 없음) */
+.mg-play {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 300px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.mg-svg {
+  display: block;
+  width: 100%;
+  max-width: 300px;
+  height: auto;
+  margin: 0 auto;
+  overflow: visible;
+}
+
+/* 1) 묶음 눌러 세기 놀이 (countPlay) */
+.mg-count-now {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 36px;
+  padding: 6px 12px;
+  border-radius: 12px;
+  background: var(--mx-soft, #fff5e8);
+  border: 1.5px solid var(--mx-line, #f0cfa8);
+  color: var(--mx-strong, #8a3b08);
+  font-size: 20px;
+  font-weight: 800;
+  text-align: center;
+  line-height: 1.3;
+  word-break: keep-all;
+}
+
+.mg-count-grid {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.mg-group-btn {
+  box-sizing: border-box;
+  position: relative;
+  min-width: 88px;
+  min-height: 88px;
+  padding: 16px 6px 8px;
+  border-radius: 14px;
+  border: 2px solid var(--mx-line, #f0cfa8);
+  background: #ffffff;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.14s ease, border-color 0.14s ease, background-color 0.14s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.mg-group-btn:active:not(:disabled) {
+  transform: scale(0.96);
+}
+
+.mg-group-btn:focus-visible {
+  outline: 3px solid #0284c7;
+  outline-offset: 2px;
+}
+
+.mg-group-btn.is-on {
+  background: var(--mx-soft, #fff5e8);
+  border-color: var(--mx-accent, #e67e22);
+}
+
+.mg-group-btn:disabled {
+  cursor: default;
+  /* 다 센 뒤 잠겨도 흐리게 하지 않음 — 공용 잠금 흐림이 덮어 물고기·배지가 안 보였음(화면 확인) */
+  opacity: 1;
+  color: inherit;
+}
+
+.mg-group-badge {
+  position: absolute;
+  top: -8px;
+  right: -4px;
+  min-width: 26px;
+  height: 24px;
+  padding: 0 7px;
+  border-radius: 999px;
+  background: var(--mx-accent, #e67e22);
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 24px;
+  text-align: center;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.12);
+}
+
+.mg-group-badge.is-mystery {
+  background: #0284c7;
+}
+
+.mg-group-badge.is-revealed {
+  background: #16a34a;
+}
+
+.mg-group-items {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  max-width: 74px;
+}
+
+.mg-item-icon {
+  font-size: 20px;
+  line-height: 1.1;
+}
+
+.mg-item-dot {
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: var(--mx-accent, #e67e22);
+  display: inline-block;
+}
+
+/* 2) 뛰어 세기 수직선 (hopLine) */
+.mg-axis {
+  stroke: #475569;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+}
+
+.mg-tick {
+  stroke: #94a3b8;
+  stroke-width: 1.5;
+}
+
+.mg-tick-major {
+  stroke: #475569;
+  stroke-width: 2;
+}
+
+.mg-hop-arc {
+  fill: none;
+  stroke: var(--mx-accent, #e67e22);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+}
+
+.mg-hop-arrow {
+  fill: none;
+  stroke: var(--mx-accent, #e67e22);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.mg-hop-dot {
+  fill: var(--mx-accent, #e67e22);
+}
+
+.mg-hop-dot-last {
+  fill: #0284c7;
+}
+
+.mg-hop-label {
+  font-size: 13px;
+  font-weight: 800;
+  fill: var(--mx-accent-dark, #c05e0d);
+}
+
+.mg-line-num {
+  font-size: 15px;
+  font-weight: 800;
+  fill: #1e293b;
+}
+
+.mg-line-mystery {
+  font-size: 17px;
+  font-weight: 900;
+  fill: #0284c7;
+}
+
+/* 3) 몇 배 막대 (timesBars) */
+.mg-bar-label {
+  font-size: 14px;
+  font-weight: 800;
+  fill: #334155;
+}
+
+.mg-dot-red {
+  fill: #ef4444;
+}
+
+.mg-dot-blue {
+  fill: #2563eb;
+}
+
+.mg-bar-red {
+  fill: #fca5a5;
+  stroke: #ef4444;
+  stroke-width: 1.2;
+}
+
+.mg-bar-blue {
+  fill: #93c5fd;
+  stroke: #3b82f6;
+  stroke-width: 1.2;
+}
+
+.mg-bar-frame {
+  fill: none;
+  stroke-width: 2.2;
+}
+
+.mg-bar-frame-red {
+  stroke: #dc2626;
+}
+
+.mg-bar-frame-blue {
+  stroke: #1d4ed8;
+}
+
+.mg-bar-group-sep {
+  stroke: #1e3a8a;
+  stroke-width: 3;
+}
+
+/* 4) 사탕 봉지 놀이 (bagPlay) */
+.mg-bag-title {
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--mx-strong, #8a3b08);
+  text-align: center;
+}
+
+.mg-bag-seq {
+  padding: 5px 14px;
+  border-radius: 999px;
+  background: #e6f4ff;
+  border: 1.5px solid #93c5fd;
+  color: #0369a1;
+  font-size: 16px;
+  font-weight: 800;
+  text-align: center;
+}
+
+.mg-bag-empty {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 84px;
+  border-radius: 14px;
+  border: 2px dashed var(--mx-line, #f0cfa8);
+  background: var(--mx-softer, #fffaf3);
+  color: var(--mx-sub, #6b5344);
+  font-size: 16px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.mg-bag-grid {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.mg-bag {
+  box-sizing: border-box;
+  min-height: 76px;
+  padding: 8px 6px;
+  border-radius: 14px;
+  border: 2px solid #7dd3fc;
+  background: #f0f9ff;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  align-content: center;
+  gap: 3px;
+}
+
+.mg-bag-item {
+  font-size: 20px;
+  line-height: 1.1;
+}
+
+/* 5) 놀이 버튼 줄 (5관 화면 공용, 56px) */
+.mg-play-row {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 300px;
+  margin: 10px auto 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.mg-play-btn {
+  box-sizing: border-box;
+  flex: 1 1 88px;
+  min-height: 56px;
+  padding: 10px 4px;
+  /* 「다 담았어요」가 두 줄로 쪼개졌음(화면 확인) */
+  white-space: nowrap;
+  border-radius: 14px;
+  border: 2px solid var(--mx-accent, #e67e22);
+  background: #ffffff;
+  color: var(--mx-strong, #8a3b08);
+  font-size: 15px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform 0.14s ease, background-color 0.14s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.mg-play-btn:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.mg-play-btn:focus-visible {
+  outline: 3px solid #0284c7;
+  outline-offset: 2px;
+}
+
+.mg-play-btn.is-primary {
+  background: var(--mx-accent, #e67e22);
+  border-color: var(--mx-accent-dark, #c05e0d);
+  color: #ffffff;
+}
+
+.mg-play-btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+/* 등장 움직임 */
+@keyframes mgPop {
+  0% {
+    opacity: 0;
+    transform: scale(0.76);
+  }
+  70% {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.mg-pop {
+  animation: mgPop 0.24s ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mg-pop {
+    animation: none;
+  }
+  .mg-group-btn,
+  .mg-play-btn {
+    transition: none;
+  }
+}
+
+.mg-candy-shelf {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  min-height: 28px;
+  font-size: 1.35rem;
+  margin: 4px 0 8px;
+}

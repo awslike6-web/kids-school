@@ -1,0 +1,215 @@
+/* 가족 체스 전용 스타일 (omok.css·yacht.css 확장) */
+.chess-shell { max-width: 1220px; }
+.chess-shell .ch-board-wrap {
+  display: grid;
+  gap: 6px;
+  width: 100%;
+  justify-items: center;
+}
+.chess-shell .ch-alert {
+  width: 100%;
+  min-height: 2rem;
+  line-height: 2rem;
+  margin: 0;
+  padding: 0 12px;
+  border-radius: 10px;
+  text-align: center;
+  font-weight: 800;
+  font-size: 0.96rem;
+  color: transparent;
+  background: transparent;
+  transition: background-color 0.15s ease;
+}
+.chess-shell .ch-alert.is-check {
+  color: #b91c1c;
+  background: #fee2e2;
+  border: 1px solid #fca5a5;
+}
+.chess-shell .ch-alert.is-info {
+  color: #1e40af;
+  background: #dbeafe;
+  border: 1px solid #93c5fd;
+}
+.chess-shell .ch-promo-bar {
+  width: 100%;
+  max-width: 600px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 10px;
+  border-radius: 12px;
+  border: 2px solid #0284c7;
+  background: #e0f2fe;
+}
+.chess-shell .ch-promo-bar[hidden] { display: none; }
+.chess-shell .ch-promo-label {
+  font-weight: 800;
+  font-size: 0.9rem;
+  color: #0c4a6e;
+  margin-right: 4px;
+}
+.chess-shell .ch-promo-btn {
+  padding: 6px 10px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  border-radius: 10px;
+  border: 1px solid #7dd3fc;
+  background: #ffffff;
+  color: #0f172a;
+  cursor: pointer;
+}
+.chess-shell .ch-promo-btn:hover { background: #f0f9ff; }
+.chess-shell .ch-promo-cancel {
+  border-color: #cbd5e1;
+  color: #475569;
+}
+.chess-shell .ch-board {
+  position: relative;
+  width: 100%;
+  max-width: 600px;
+  aspect-ratio: 1 / 1;
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  grid-template-rows: repeat(8, minmax(0, 1fr));
+  border: 3px solid #5c3d22;
+  border-radius: 8px;
+  box-shadow: 0 4px 14px rgba(40, 24, 6, 0.25);
+  overflow: hidden;
+  touch-action: manipulation;
+  user-select: none;
+}
+.chess-shell .ch-cell {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  display: grid;
+  place-items: center;
+  touch-action: manipulation;
+  cursor: pointer;
+}
+.chess-shell .ch-cell.is-light { background: #f0d9b5; }
+.chess-shell .ch-cell.is-dark { background: #b58863; }
+.chess-shell .ch-cell:disabled { cursor: default; opacity: 1; }
+.chess-shell .ch-cell:focus-visible { outline: 3px solid #0284c7; outline-offset: -3px; z-index: 4; }
+.chess-shell .ch-cell.last-move::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(250, 204, 21, 0.42);
+  pointer-events: none;
+}
+.chess-shell .ch-cell.selected::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 3px solid #0284c7;
+  background: rgba(2, 132, 199, 0.14);
+  pointer-events: none;
+  z-index: 3;
+}
+.chess-shell .ch-cell.legal-move::after {
+  content: '';
+  position: absolute;
+  width: 28%;
+  height: 28%;
+  border-radius: 50%;
+  background: rgba(16, 185, 129, 0.85);
+  border: 2px solid #047857;
+  pointer-events: none;
+  z-index: 2;
+}
+.chess-shell .ch-cell.legal-capture::after {
+  content: '';
+  position: absolute;
+  inset: 6%;
+  border-radius: 50%;
+  border: 3px solid #ef4444;
+  background: rgba(239, 68, 68, 0.16);
+  pointer-events: none;
+  z-index: 3;
+}
+.chess-shell .ch-cell.in-check::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle, rgba(239, 68, 68, 0.85) 0%, rgba(239, 68, 68, 0.25) 75%);
+  pointer-events: none;
+}
+.chess-shell .ch-piece {
+  position: relative;
+  z-index: 2;
+  font-size: clamp(26px, 8.6vw, 56px);
+  line-height: 1;
+  font-family: 'Segoe UI Symbol', 'Apple Symbols', 'Noto Sans Symbols 2', serif;
+  pointer-events: none;
+}
+.chess-shell .ch-piece.side-white {
+  color: #ffffff;
+  text-shadow:
+    -1.2px -1.2px 0 #1e293b,
+     1.2px -1.2px 0 #1e293b,
+    -1.2px  1.2px 0 #1e293b,
+     1.2px  1.2px 0 #1e293b,
+     0 2px 3px rgba(0, 0, 0, 0.35);
+}
+.chess-shell .ch-piece.side-black {
+  color: #111827;
+  text-shadow:
+    0 0 1.5px rgba(255, 255, 255, 0.72),
+    0 1.5px 2px rgba(0, 0, 0, 0.3);
+}
+.chess-shell .ch-coord {
+  position: absolute;
+  z-index: 1;
+  font-size: 9.5px;
+  font-weight: 800;
+  line-height: 1;
+  pointer-events: none;
+  opacity: 0.85;
+}
+.chess-shell .ch-cell.is-light .ch-coord { color: #7c5222; }
+.chess-shell .ch-cell.is-dark .ch-coord { color: #f7ead1; }
+.chess-shell .ch-coord-rank { top: 2px; left: 3px; }
+.chess-shell .ch-coord-file { bottom: 2px; right: 3px; }
+.chess-shell .ch-meta { margin: 2px 0 8px; font-size: 0.9rem; color: #475569; }
+.chess-shell .ch-score-line { display: block; margin-top: 4px; font-size: 0.9rem; color: #334155; font-weight: 700; }
+.chess-shell .ch-captured {
+  display: block;
+  margin-top: 3px;
+  font-size: 0.92rem;
+  color: #475569;
+  min-height: 1.25em;
+  word-break: break-word;
+}
+.chess-shell .ch-selection { margin: 10px 0 8px; font-size: 0.95rem; font-weight: 700; color: #0f172a; min-height: 1.5em; }
+.chess-shell .ch-actions { display: flex; gap: 8px; }
+.chess-shell .ch-actions button { flex: 1; padding: 10px 8px; font-size: 0.88rem; }
+.chess-shell .ch-confirm {
+  margin-top: 12px;
+  padding: 12px;
+  border-radius: 14px;
+  border: 2px solid #dc2626;
+  background: #fef2f2;
+}
+.chess-shell .ch-confirm p { margin: 0 0 10px; font-size: 0.92rem; color: #0f172a; word-break: keep-all; }
+.chess-shell .ch-confirm-btns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.chess-shell .ch-danger { background: #dc2626; color: #ffffff; border-color: #b91c1c; }
+.chess-shell .ch-score-summary { margin: 8px 0 0; font-size: 0.98rem; font-weight: 700; color: #1e293b; word-break: keep-all; }
+.chess-shell .side-dot-white { color: #475569; font-weight: 800; }
+.chess-shell .side-dot-black { color: #0f172a; font-weight: 800; }
+@media (orientation: landscape) and (min-width: 760px) {
+  .chess-shell .ch-layout { grid-template-columns: minmax(0, 1fr) minmax(270px, 0.58fr); align-items: start; }
+  .chess-shell .ch-board { max-width: min(100%, calc(100dvh - 150px)); }
+}
+@media (max-width: 600px) {
+  .chess-shell { padding: 10px; }
+  .chess-shell .ch-controls { padding: 12px; }
+  .chess-shell .ch-coord { font-size: 8.5px; }
+}

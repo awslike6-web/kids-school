@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>김s 공부방 - 국어 멀티버스</title>
+<link href="https://fonts.googleapis.com/css2?family=Nanum+Gothic:wght@400;700&family=Jua&family=Gaegu:wght@400;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../css/korean.css?v=2dd68101">
+<!-- 📖 모바일 핀포인트 독해 뷰어 공통 스타일 -->
+<link rel="stylesheet" href="../../css/reading_engine.css?v=040aeca1">
+<link rel="stylesheet" href="../../css/grouped_list.css?v=bc47d69f">
+<link rel="stylesheet" href="../../css/fairy-settings-modal.css?v=b7888943">
+<link rel="stylesheet" href="../../css/subject-room-hub.css?v=497888ce">
+</head>
+<body data-bgm-channel="profile">
+
+<div id="subjectRoomHub"></div>
+
+<div class="korean-container sr-legacy-hidden">
+  
+  <div class="top-action-bar">
+    <a href="../../../lobby.html" class="back-to-lobby-btn" id="exitLobbyBtn">🏡 대형 로비로 돌아가기</a>
+    <div style="display: flex; gap: 10px; align-items: center;">
+      <button class="back-to-lobby-btn" style="background: linear-gradient(135deg, #ec4899 0%, #db2777 100%); color: white; border: none; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; padding: 10px 16px; font-size: 0.95rem; font-family:'Jua', sans-serif;" onclick="openMissionView('storybook')">
+        📚 단원 동화 도서관
+      </button>
+      <button class="back-to-lobby-btn" id="ttsToggleBtn" style="cursor: pointer; padding: 10px 16px; font-size: 0.95rem; display: flex; align-items: center; gap: 6px; font-family:'Jua', sans-serif;" onclick="toggleFairyTtsSetting()">
+        🔊 요정 음성 ON
+      </button>
+      <button class="back-to-lobby-btn" style="background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%); color: white; border: none; cursor: pointer; padding: 10px 14px; font-size: 0.95rem; font-family:'Jua', sans-serif;" onclick="if(typeof SettingsManager !== 'undefined') SettingsManager.openModal();" title="공부방 맞춤 설정 & 노션 동기화">
+        ⚙️ 설정
+      </button>
+      <div class="admin-status-badge" id="adminBadgeTag">💻 [민수] 우주선 활성</div>
+    </div>
+  </div>
+
+  <div class="main-header-card">
+    <span class="banner-badge" id="goalWeekBadge">이번 주 학습 미션</span>
+    <h1 id="koreanTitle">민수의 국어 멀티버스 대기실</h1>
+    <p class="banner-goal-desc" id="koreanGoalText">국어의 달인이 되어보자!</p>
+  </div>
+
+  <div class="korean-grid">
+    
+    <!-- 1단계: 교과서 친숙해지기 (단원 동화) -->
+    <div class="korean-grid-btn" onclick="openMissionView('storybook')" style="border: 2.5px solid #ec4899; background: linear-gradient(180deg, #ffffff 0%, #fdf2f8 100%);">
+      <span class="korean-btn-icon">📚</span>
+      <div class="korean-btn-title" style="color: #be185d;">[1단계] 단원 동화 도서관</div>
+      <p class="korean-btn-desc"><strong>[교과서 미리보기]</strong> 감정 라디오·나-전달법·필통 소동·발표 응원! 고화질 삽화와 성우 구연동화로 교과서 완전 정복!</p>
+    </div>
+
+    <!-- 2단계: 낱말/문장 쓰기 기초 (받아쓰기) -->
+    <div class="korean-grid-btn" onclick="openMissionView('dictation')">
+      <span class="korean-btn-icon">✍️</span>
+      <div class="korean-btn-title">[2단계] 받아쓰기 훈련소</div>
+      <p class="korean-btn-desc">코코가 불러주는 문장을 잘 듣고 정확하게 받아쓰는 연습을 해요!</p>
+    </div>
+
+    <!-- 3단계: 핵심 어휘력 (국어 용어) -->
+    <div class="korean-grid-btn" onclick="openMissionView('voca')">
+      <span class="korean-btn-icon">💡</span>
+      <div class="korean-btn-title">[3단계] 국어 핵심 용어방</div>
+      <p class="korean-btn-desc">교과서 속 핵심 국어 용어들의 뜻을 정확하게 알아맞혀 보세요!</p>
+    </div>
+
+    <!-- 4단계: 문맥 문해력 (정밀 독해) -->
+    <div class="korean-grid-btn" onclick="openMissionView('reading')">
+      <span class="korean-btn-icon">📖</span>
+      <div class="korean-btn-title">[4단계] 정밀 독해 트레이닝</div>
+      <p class="korean-btn-desc">재미있는 글을 읽고 퀴즈를 풀며 문해력을 쑥쑥 키워보아요!</p>
+    </div>
+
+    <!-- 4단계(민서 전용): 초단편 지문 + 3단계 꼬리문제 미니 독해 (initializeKoreanRoom이 민서일 때만 표시) -->
+    <div class="korean-grid-btn" id="minseoMiniReadingCard" onclick="openMissionView('minireading')" style="display:none; border: 2.5px solid #22c55e; background: linear-gradient(180deg, #ffffff 0%, #f0fdf4 100%);">
+      <span class="korean-btn-icon">🌱</span>
+      <div class="korean-btn-title" style="color: #15803d;">[4단계] 민서 미니 독해</div>
+      <p class="korean-btn-desc">짧은 이야기를 귀로 듣고, 낱말 → 인물의 생각 → 글쓴이의 생각 3문제를 풀어요!</p>
+    </div>
+
+    <!-- 민서 전용 놀이: 받침 빙고 (initializeKoreanRoom이 민서일 때만 표시, docs/korean_spec.md §5-4-1) -->
+    <div class="korean-grid-btn" id="minseoBatchimBingoCard" onclick="location.href='batchim_bingo.html'" style="display:none; border: 2.5px solid #f59e0b; background: linear-gradient(180deg, #ffffff 0%, #fffbeb 100%);">
+      <span class="korean-btn-icon">🎯</span>
+      <div class="korean-btn-title" style="color: #b45309;">받침 빙고</div>
+      <p class="korean-btn-desc">요정이 읽어 주는 낱말을 듣고, 바른 글자 칸을 터뜨려요! 소리 나는 대로 쓴 함정 칸을 조심!</p>
+    </div>
+
+    <!-- 5단계: 심화 사고력 (AI 지문 토론) -->
+    <div class="korean-grid-btn" onclick="openMissionView('sentence')">
+      <span class="korean-btn-icon">🗣️</span>
+      <div class="korean-btn-title">[5단계] AI 지문 토론방</div>
+      <p class="korean-btn-desc">요정 코코와 함께 방금 읽은 지문에 대해 깊이 있는 토론을 나누어 보아요!</p>
+    </div>
+
+  </div>
+
+</div>
+
+<div class="korean-overlay" id="missionOverlay">
+  <div class="korean-overlay-box">
+    <button class="overlay-close-btn" onclick="closeMissionView()">✖</button>
+    
+    <div class="overlay-header">
+      <span id="overlayHeaderIcon" style="font-size: 1.8rem;">📖</span>
+      <h2 class="overlay-heading" id="overlayHeaderTitle">미션 타이틀</h2>
+    </div>
+
+    <div class="overlay-body" id="overlayInnerBody">
+      <!-- 동적 콘텐츠 렌더링 영역 -->
+    </div>
+  </div>
+</div>
+
+<script src="../../config.js?v=347ed26c"></script>
+<script src="../../core/core.js?v=e085de05"></script>
+<script src="../../core/notion-helper.js?v=d06843f8"></script>
+<script src="../../core/fairy-config.js?v=556cfe19"></script>
+<script src="../../core/fairy-tts.js?v=d1e81be5"></script>
+<script src="../../core/fairy-settings-catalog.js?v=f4d0bb98"></script>
+<script src="../../core/fairy-settings-engine.js?v=e666573e"></script>
+<script src="../../core/center-reading-audio.js?v=549aaef5"></script>
+<script src="../../core/fairy-engine.js?v=f5ff3e27"></script>
+<script src="../../core/fairy-chatbot.js?v=bb696a92"></script>
+<script src="../../core/subject_engine.js?v=df9e123c"></script>
+<script src="../../core/grouped_list.js?v=970256ba"></script>
+<script src="../../core/reading_engine.js?v=a67ae519"></script>
+<script src="../../core/daily-diary-base.js?v=ee986b3c"></script> <script src="../../core/daily-diary-forms.js?v=087c41a7"></script> <script src="../../core/daily-diary-sync.js?v=3a7c18b0"></script> <script src="../../core/daily-diary-submit.js?v=0bf77abb"></script>
+<script src="../../data/korean-reading-data.js?v=cac49424"></script>
+<script src="../../js/korean_storybook.js?v=5215a54d"></script>
+<script src="../quest/quest-questions.js?v=a1de2d46"></script>
+<script src="../quest/quest-mastery.js?v=f88cfcc7"></script> <script src="../../js/dictation_ladder.js?v=d51315f3"></script> <script src="../../js/korean_dictation.js?v=c42d54ab"></script>
+<script src="../../js/korean_voca.js?v=32c5485a"></script>
+<script src="../../js/korean_sentence.js?v=206f1eed"></script>
+<script src="../../js/korean_mini_reading.js?v=2b93c925"></script>
+<script src="../../js/korean_common.js?v=e8c46b0b"></script>
+<script src="../../core/bgm-player.js?v=882192e8"></script>
+<script src="../../core/subject-room-hub.js?v=df2b70b1"></script>
+
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    if (typeof initializeKoreanRoom === 'function') {
+        initializeKoreanRoom();
+    } else {
+        const localProfile = localStorage.getItem('currentUser') || 'son';
+        document.body.className = (localProfile === 'son') ? 'theme--minecraft' : 'theme--slime';
+    }
+
+    if (window.SubjectRoomHub) {
+        window.SubjectRoomHub.render({
+            title: '국어 방',
+            settingsItems: (child) => child === 'minsu'
+                ? [{ label: '받아쓰기 훈련소', onClick: () => openMissionView('dictation') }]
+                : [],
+            cards: (child) => child === 'minseo'
+                ? [
+                    { label: '단원 동화', icon: 'book', tone: 'pink', onClick: () => openMissionView('storybook') },
+                    { label: '받아쓰기', icon: 'pencil', tone: 'mint', onClick: () => openMissionView('dictation') },
+                    { label: '미니 독해', icon: 'search', tone: 'lavender', onClick: () => openMissionView('minireading') },
+                    { label: '받침 빙고', icon: 'grid', tone: 'lemon', href: 'batchim_bingo.html' }
+                ]
+                : [
+                    { label: '단원 동화', icon: 'book', tone: 'sky', onClick: () => openMissionView('storybook') },
+                    { label: '핵심 용어방', icon: 'bulb', tone: 'mint', onClick: () => openMissionView('voca') },
+                    { label: '정밀 독해', icon: 'search', tone: 'lavender', onClick: () => openMissionView('reading') },
+                    { label: 'AI 토론방', icon: 'chat', tone: 'lemon', onClick: () => openMissionView('sentence') }
+                ]
+        });
+    }
+
+    if (typeof initFairyChat === 'function') {
+        initFairyChat("KOREAN");
+    }
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,2195 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Tactile Slime Lab · WebGL</title>
+
+  <style>
+    /* =========================================================================
+       1. DESIGN TOKENS & BASE LAYOUT (Zero External CSS/JS Dependencies)
+       ========================================================================= */
+    :root {
+      --font-sans: "Pretendard Variable", "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Segoe UI", sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+      --glass-bg: rgba(250, 246, 240, 0.72);
+      --glass-bg-strong: rgba(252, 249, 244, 0.86);
+      --glass-border: rgba(255, 255, 255, 0.68);
+      --glass-edge: rgba(120, 96, 74, 0.14);
+      --glass-shadow: 0 12px 32px -10px rgba(64, 46, 30, 0.18), 0 2px 8px -2px rgba(64, 46, 30, 0.08);
+
+      --ink-primary: #2B231D;
+      --ink-secondary: #685B50;
+      --ink-muted: #8E7F72;
+
+      --accent-dark: #2F2620;
+      --accent-dark-text: #FAF7F2;
+      --accent-warm: #C96A4B;
+
+      --radius-pill: 999px;
+      --radius-card: 24px;
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #EFECE5;
+      font-family: var(--font-sans);
+      color: var(--ink-primary);
+      -webkit-font-smoothing: antialiased;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    button {
+      font-family: inherit;
+      color: inherit;
+      background: none;
+      border: none;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    button:focus-visible {
+      outline: 2px solid var(--accent-warm);
+      outline-offset: 2px;
+    }
+
+    /* Fullscreen Interactive WebGL Surface */
+    #slimeCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      touch-action: none;
+      cursor: grab;
+      z-index: 1;
+    }
+
+    #slimeCanvas:active {
+      cursor: grabbing;
+    }
+
+    /* =========================================================================
+       2. GLASSMORPHISM UI HUD (Gently dims while actively rubbing slime)
+       ========================================================================= */
+    .hud-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: max(14px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom));
+      transition: opacity 280ms var(--ease-out);
+    }
+
+    body.is-rubbing .hud-dimmable {
+      opacity: 0.36;
+    }
+
+    .hud-dimmable {
+      transition: opacity 320ms var(--ease-out), transform 320ms var(--ease-out);
+    }
+
+    .glass-pill {
+      pointer-events: auto;
+      background: var(--glass-bg);
+      backdrop-filter: blur(18px) saturate(1.35);
+      -webkit-backdrop-filter: blur(18px) saturate(1.35);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-shadow), inset 0 0 0 1px var(--glass-edge);
+      border-radius: var(--radius-pill);
+    }
+
+    /* Top Bar */
+    .top-bar {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .brand-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 14px;
+    }
+
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #FFE4C4, #E07A57 70%, #B44D31);
+      box-shadow: 0 0 10px rgba(224, 122, 87, 0.55);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--ink-primary);
+      white-space: nowrap;
+    }
+
+    .perf-divider {
+      width: 1px;
+      height: 14px;
+      background: rgba(104, 91, 80, 0.22);
+    }
+
+    .perf-metrics {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .fps-value {
+      color: #2D6A4F;
+    }
+
+    .res-badge {
+      color: var(--ink-muted);
+      font-weight: 500;
+    }
+
+    /* Top-Right Action Pills */
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .toggle-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 36px;
+      padding: 0 14px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink-primary);
+      transition: background 180ms ease, color 180ms ease, transform 140ms ease, box-shadow 180ms ease;
+      white-space: nowrap;
+    }
+
+    .toggle-pill:hover {
+      background: var(--glass-bg-strong);
+    }
+
+    .toggle-pill:active {
+      transform: scale(0.96);
+    }
+
+    .toggle-pill.is-active {
+      background: var(--accent-dark);
+      color: var(--accent-dark-text);
+      border-color: rgba(255, 255, 255, 0.2);
+    }
+
+    .toggle-state-tag {
+      font-size: 10.5px;
+      font-weight: 600;
+      opacity: 0.72;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: rgba(43, 35, 29, 0.08);
+    }
+
+    .toggle-pill.is-active .toggle-state-tag {
+      background: rgba(255, 255, 255, 0.16);
+      opacity: 0.92;
+    }
+
+    /* =========================================================================
+       3. OPTIONAL ENTRY WARM-UP OVERLAY (5-Minute Drill Intro Mode)
+       ========================================================================= */
+    .entry-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 8;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      pointer-events: none;
+      opacity: 1;
+      transform: scale(1);
+      transition: opacity 340ms var(--ease-out), transform 340ms var(--ease-out);
+    }
+
+    .entry-overlay.is-hidden {
+      opacity: 0;
+      transform: scale(0.96);
+      visibility: hidden;
+    }
+
+    .entry-card {
+      width: 100%;
+      max-width: 360px;
+      padding: 26px 24px 22px;
+      border-radius: var(--radius-card);
+      background: rgba(252, 248, 242, 0.66);
+      backdrop-filter: blur(14px) saturate(1.25);
+      -webkit-backdrop-filter: blur(14px) saturate(1.25);
+      border: 1px solid rgba(255, 255, 255, 0.72);
+      box-shadow: 0 22px 48px -18px rgba(64, 44, 28, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+      text-align: center;
+      pointer-events: none;
+      transition: opacity 280ms ease, transform 280ms var(--ease-out);
+    }
+
+    body.is-rubbing .entry-card:not(.is-ready) {
+      opacity: 0.62;
+      transform: scale(0.985);
+    }
+
+    .entry-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: var(--accent-warm);
+      margin-bottom: 10px;
+    }
+
+    .entry-title {
+      font-size: 19px;
+      font-weight: 700;
+      line-height: 1.42;
+      letter-spacing: -0.025em;
+      color: var(--ink-primary);
+      margin-bottom: 8px;
+      word-break: keep-all;
+    }
+
+    .entry-desc {
+      font-size: 12.5px;
+      line-height: 1.55;
+      color: var(--ink-secondary);
+      margin-bottom: 18px;
+      word-break: keep-all;
+    }
+
+    /* Warm-up Meter */
+    .warmup-meter {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .warmup-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+    }
+
+    .warmup-pct {
+      font-family: var(--font-mono);
+      color: var(--ink-primary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .warmup-track {
+      width: 100%;
+      height: 7px;
+      border-radius: 999px;
+      background: rgba(43, 35, 29, 0.1);
+      overflow: hidden;
+    }
+
+    .warmup-fill {
+      width: 0%;
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #E89670, #C95B3C, #E6B566);
+      transition: width 120ms linear;
+    }
+
+    /* Unlocked CTA Button */
+    .start-cta-wrap {
+      display: grid;
+      grid-template-rows: 0fr;
+      opacity: 0;
+      transition: grid-template-rows 340ms var(--ease-out), opacity 280ms ease, margin-top 300ms ease;
+      margin-top: 0;
+    }
+
+    .start-cta-wrap.is-unlocked {
+      grid-template-rows: 1fr;
+      opacity: 1;
+      margin-top: 16px;
+    }
+
+    .start-cta-inner {
+      overflow: hidden;
+      padding: 2px;
+    }
+
+    .start-cta-btn {
+      pointer-events: auto;
+      width: 100%;
+      height: 46px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #2F2620, #4A392F);
+      color: #FAF7F2;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 10px 24px -8px rgba(47, 38, 32, 0.45);
+      transition: transform 160ms ease, filter 160ms ease;
+    }
+
+    .start-cta-btn:hover {
+      filter: brightness(1.08);
+    }
+
+    .start-cta-btn:active {
+      transform: scale(0.98);
+    }
+
+    /* =========================================================================
+       4. BOTTOM FLOATING DOCK (Presets, Viscosity Modes, Reset)
+       ========================================================================= */
+    .bottom-dock-wrap {
+      display: flex;
+      justify-content: center;
+      width: 100%;
+    }
+
+    .bottom-dock {
+      pointer-events: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: 22px;
+      background: var(--glass-bg);
+      backdrop-filter: blur(20px) saturate(1.4);
+      -webkit-backdrop-filter: blur(20px) saturate(1.4);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-shadow), inset 0 0 0 1px var(--glass-edge);
+      max-width: 100%;
+    }
+
+    .dock-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .preset-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      height: 34px;
+      padding: 0 12px;
+      border-radius: var(--radius-pill);
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      background: rgba(255, 255, 255, 0.42);
+      border: 1px solid rgba(104, 91, 80, 0.12);
+      transition: background 180ms ease, color 180ms ease, transform 140ms ease, border-color 180ms ease, box-shadow 180ms ease;
+      white-space: nowrap;
+    }
+
+    .preset-btn:hover {
+      background: rgba(255, 255, 255, 0.78);
+      color: var(--ink-primary);
+    }
+
+    .preset-btn:active {
+      transform: scale(0.96);
+    }
+
+    .preset-btn.is-active {
+      background: var(--accent-dark);
+      color: var(--accent-dark-text);
+      border-color: transparent;
+      box-shadow: 0 4px 12px rgba(47, 38, 32, 0.22);
+    }
+
+    .swatch-orb {
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      box-shadow: inset 0 2px 3px rgba(255, 255, 255, 0.7), 0 1px 3px rgba(0, 0, 0, 0.16);
+    }
+
+    .dock-divider {
+      width: 100%;
+      height: 1px;
+      background: rgba(104, 91, 80, 0.12);
+    }
+
+    .viscosity-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px;
+      border-radius: var(--radius-pill);
+      background: rgba(43, 35, 29, 0.06);
+    }
+
+    .visc-btn {
+      height: 30px;
+      padding: 0 12px;
+      border-radius: var(--radius-pill);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      transition: background 180ms ease, color 180ms ease, box-shadow 180ms ease;
+      white-space: nowrap;
+    }
+
+    .visc-btn:hover:not(.is-active) {
+      color: var(--ink-primary);
+    }
+
+    .visc-btn.is-active {
+      background: #FAF7F2;
+      color: var(--ink-primary);
+      box-shadow: 0 2px 6px rgba(43, 35, 29, 0.12);
+    }
+
+    .reset-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      height: 34px;
+      padding: 0 13px;
+      border-radius: var(--radius-pill);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-primary);
+      background: rgba(255, 255, 255, 0.56);
+      border: 1px solid rgba(104, 91, 80, 0.16);
+      transition: background 160ms ease, transform 140ms ease;
+      white-space: nowrap;
+    }
+
+    .reset-btn:hover {
+      background: rgba(255, 255, 255, 0.9);
+    }
+
+    .reset-btn:active {
+      transform: scale(0.96);
+    }
+
+    /* =========================================================================
+       5. NON-BLOCKING TOAST & WEBGL FALLBACK BANNER
+       ========================================================================= */
+    .toast-host {
+      position: fixed;
+      top: 66px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 30;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      width: 90vw;
+      max-width: 420px;
+    }
+
+    .toast-msg {
+      padding: 10px 16px;
+      border-radius: var(--radius-pill);
+      background: rgba(43, 35, 29, 0.92);
+      color: #FAF7F2;
+      font-size: 12.5px;
+      font-weight: 500;
+      text-align: center;
+      box-shadow: 0 12px 28px -8px rgba(0, 0, 0, 0.3);
+      opacity: 0;
+      transform: translateY(-6px);
+      transition: opacity 220ms ease, transform 220ms var(--ease-out);
+    }
+
+    .toast-msg.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .fallback-notice {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background: #EFECE5;
+      color: var(--ink-primary);
+      text-align: center;
+    }
+
+    .fallback-notice.is-shown {
+      display: flex;
+    }
+
+    @media (max-width: 560px) {
+      .hud-layer {
+        padding: max(10px, env(safe-area-inset-top)) 10px max(12px, env(safe-area-inset-bottom));
+      }
+      .brand-badge {
+        padding: 7px 11px;
+        gap: 7px;
+      }
+      .res-badge {
+        display: none;
+      }
+      .toggle-pill {
+        height: 34px;
+        padding: 0 11px;
+        font-size: 12px;
+      }
+      .bottom-dock {
+        padding: 10px 10px;
+        gap: 8px;
+        border-radius: 18px;
+      }
+      .preset-btn {
+        height: 32px;
+        padding: 0 10px;
+        font-size: 11.5px;
+      }
+      .visc-btn {
+        height: 28px;
+        padding: 0 10px;
+        font-size: 11.5px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Fullscreen WebGL Canvas -->
+  <canvas id="slimeCanvas" aria-label="인터랙티브 리퀴드 슬라임 캔버스"></canvas>
+
+  <!-- Optional Center Entry Warm-Up Overlay -->
+  <section id="entryOverlay" class="entry-overlay is-hidden" aria-live="polite">
+    <div id="entryCard" class="entry-card">
+      <div class="entry-eyebrow">✨ 5분 드릴 워밍업</div>
+      <h2 id="entryTitle" class="entry-title">화면을 문질러<br />슬라임을 깨워보세요</h2>
+      <p id="entryDesc" class="entry-desc">손가락이나 마우스로 3초만 부드럽게 문지르면<br />오늘의 5분 학습이 열립니다.</p>
+
+      <div class="warmup-meter">
+        <div class="warmup-head">
+          <span id="warmupLabel">터치 워밍업</span>
+          <span id="warmupPct" class="warmup-pct">0%</span>
+        </div>
+        <div class="warmup-track">
+          <div id="warmupFill" class="warmup-fill"></div>
+        </div>
+      </div>
+
+      <div id="startCtaWrap" class="start-cta-wrap">
+        <div class="start-cta-inner">
+          <button id="startDrillBtn" type="button" class="start-cta-btn">
+            <span>오늘의 5분 시작하기</span>
+            <span aria-hidden="true">→</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Minimal Floating Glass HUD -->
+  <div class="hud-layer">
+    <!-- Top Row -->
+    <header class="top-bar hud-dimmable">
+      <div class="glass-pill brand-badge">
+        <span id="brandDot" class="brand-dot" aria-hidden="true"></span>
+        <span class="brand-title">Tactile Slime Lab · WebGL</span>
+        <span class="perf-divider" aria-hidden="true"></span>
+        <div class="perf-metrics">
+          <span id="fpsCounter" class="fps-value">60 FPS</span>
+          <span id="resBadge" class="res-badge">128² sim</span>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <button id="soundToggleBtn" type="button" class="glass-pill toggle-pill" aria-pressed="false">
+          <span aria-hidden="true">🔊</span>
+          <span>사운드</span>
+          <span id="soundStateTag" class="toggle-state-tag">꺼짐</span>
+        </button>
+
+        <button id="entryModeBtn" type="button" class="glass-pill toggle-pill" aria-pressed="false">
+          <span aria-hidden="true">✨</span>
+          <span>진입 화면 모드</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Bottom Floating Dock -->
+    <div class="bottom-dock-wrap hud-dimmable">
+      <nav class="bottom-dock" aria-label="슬라임 색상 및 질감 설정">
+        <!-- 4 Warm Translucent Presets -->
+        <div class="dock-row" role="group" aria-label="슬라임 컬러 프리셋">
+          <button type="button" class="preset-btn is-active" data-preset="honeyPeach">
+            <span class="swatch-orb" style="background: linear-gradient(135deg, #FFD3A8, #E67E58);"></span>
+            <span>허니 피치</span>
+          </button>
+          <button type="button" class="preset-btn" data-preset="roseQuartz">
+            <span class="swatch-orb" style="background: linear-gradient(135deg, #FFD6E0, #D96987);"></span>
+            <span>로즈 쿼츠</span>
+          </button>
+          <button type="button" class="preset-btn" data-preset="caramelPearl">
+            <span class="swatch-orb" style="background: linear-gradient(135deg, #FFE0A3, #C67328);"></span>
+            <span>캐러멜 펄</span>
+          </button>
+          <button type="button" class="preset-btn" data-preset="lavenderMilk">
+            <span class="swatch-orb" style="background: linear-gradient(135deg, #E8DCFF, #8B72CE);"></span>
+            <span>라벤더 밀크</span>
+          </button>
+        </div>
+
+        <div class="dock-divider" aria-hidden="true"></div>
+
+        <!-- 3 Texture/Viscosity Modes + Smooth Reset -->
+        <div class="dock-row">
+          <div class="viscosity-group" role="group" aria-label="슬라임 점도 선택">
+            <button type="button" class="visc-btn" data-visc="jelly">촉촉 젤리</button>
+            <button type="button" class="visc-btn is-active" data-visc="honey">찐득 꿀</button>
+            <button type="button" class="visc-btn" data-visc="mochi">탱글 말랑</button>
+          </div>
+
+          <button id="smoothResetBtn" type="button" class="reset-btn">
+            <span aria-hidden="true">↺</span>
+            <span>매끈하게 펴기</span>
+          </button>
+        </div>
+      </nav>
+    </div>
+  </div>
+
+  <!-- Toast Host -->
+  <div id="toastHost" class="toast-host" aria-live="polite"></div>
+
+  <!-- WebGL Unsupported Graceful Fallback -->
+  <div id="fallbackNotice" class="fallback-notice">
+    <div>
+      <h2 style="font-size: 18px; margin-bottom: 8px;">WebGL을 사용할 수 없는 환경입니다</h2>
+      <p style="font-size: 13.5px; color: #685B50;">하드웨어 가속이 켜진 최신 브라우저에서 열어주세요.</p>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      /* =======================================================================
+         1. PRESETS & PHYSICS PROFILES
+         ======================================================================= */
+      const COLOR_PRESETS = {
+        honeyPeach: {
+          name: '허니 피치',
+          // Beer-Lambert optical absorption (controls thin -> thick hue shift)
+          absorb: [0.34, 1.48, 2.38],
+          // Warm internal subsurface scatter glow
+          sss: [1.0, 0.74, 0.48],
+          // Rich glossy surface body tint
+          tint: [0.98, 0.69, 0.49],
+          // Glitter flake sparkle color
+          glitter: [1.0, 0.94, 0.72],
+          // Warm rim highlight color
+          rim: [1.0, 0.87, 0.72],
+          dotCss: 'radial-gradient(circle at 35% 30%, #FFE4C4, #E07A57 70%, #B44D31)',
+        },
+        roseQuartz: {
+          name: '로즈 쿼츠',
+          absorb: [0.38, 1.95, 1.38],
+          sss: [1.0, 0.76, 0.84],
+          tint: [0.96, 0.65, 0.75],
+          glitter: [1.0, 0.93, 0.96],
+          rim: [1.0, 0.88, 0.92],
+          dotCss: 'radial-gradient(circle at 35% 30%, #FFE0EA, #D96987 70%, #9E3A57)',
+        },
+        caramelPearl: {
+          name: '캐러멜 펄',
+          absorb: [0.42, 1.35, 3.05],
+          sss: [1.0, 0.78, 0.36],
+          tint: [0.93, 0.66, 0.30],
+          glitter: [1.0, 0.92, 0.60],
+          rim: [1.0, 0.89, 0.65],
+          dotCss: 'radial-gradient(circle at 35% 30%, #FFE7B3, #C67328 70%, #8A440E)',
+        },
+        lavenderMilk: {
+          name: '라벤더 밀크',
+          absorb: [1.18, 1.56, 0.42],
+          sss: [0.91, 0.84, 1.0],
+          tint: [0.77, 0.69, 0.95],
+          glitter: [0.95, 0.93, 1.0],
+          rim: [0.95, 0.92, 1.0],
+          dotCss: 'radial-gradient(circle at 35% 30%, #F0E6FF, #8B72CE 70%, #5B439E)',
+        },
+      };
+
+      const VISCOSITY_MODES = {
+        jelly: {
+          name: '촉촉 젤리',
+          velDiffuse: 0.24,      // Moderate shear coupling
+          velDamp: 0.91,         // Fluid glide
+          pressureForce: 3.1,    // Flows back smoothly
+          transport: 0.78,       // Responsive mound wave
+          surfTension: 0.20,     // Glossy curved ripples
+          elasticK: 16.0,        // Lively jelly jiggle
+          elasticDamp: 0.87,
+          relaxH: 0.24,          // Moderate return to flat
+          warpRelax: 0.28,       // Swirls relax moderately
+          dragForce: 1.55,
+          pokeDepth: 0.20,
+          glossPower: 1.15,
+        },
+        honey: {
+          name: '찐득 꿀',
+          velDiffuse: 0.46,      // Heavy viscous drag pulls neighbors along
+          velDamp: 0.82,         // Thick syrupy damping
+          pressureForce: 1.45,   // Mounds ooze back very slowly
+          transport: 0.95,       // Strong mound gathering (뭉쳐짐)
+          surfTension: 0.14,     // Holds sculptural folds longer
+          elasticK: 3.2,         // Low bounce, pure goo
+          elasticDamp: 0.72,
+          relaxH: 0.085,         // Very slow viscous leveling
+          warpRelax: 0.09,       // Swirls & glitter drag linger
+          dragForce: 1.75,
+          pokeDepth: 0.26,
+          glossPower: 1.0,
+        },
+        mochi: {
+          name: '탱글 말랑',
+          velDiffuse: 0.34,      // Cohesive rubbery pull
+          velDamp: 0.86,
+          pressureForce: 4.2,    // Firm pushback
+          transport: 0.72,
+          surfTension: 0.26,     // Smooth plump surface
+          elasticK: 34.0,        // Strong springy wobble
+          elasticDamp: 0.90,
+          relaxH: 0.38,          // Snappy recovery
+          warpRelax: 0.42,
+          dragForce: 1.45,
+          pokeDepth: 0.24,
+          glossPower: 0.95,
+        },
+      };
+
+      /* =======================================================================
+         2. MASS-CONSERVING VISCOUS SLIME SIMULATION (128x128 Float32Array)
+         ======================================================================= */
+      class SlimeSimulation {
+        constructor(size = 128) {
+          this.N = size;
+          const total = size * size;
+          this.H_REST = 0.54;
+
+          // Primary fluid state
+          this.H = new Float32Array(total);
+          this.H2 = new Float32Array(total);
+          this.HV = new Float32Array(total);
+          this.VX = new Float32Array(total);
+          this.VY = new Float32Array(total);
+          this.VX2 = new Float32Array(total);
+          this.VY2 = new Float32Array(total);
+
+          // Advected UV distortion & shear energy (smears glitter & gloss streaks)
+          this.WX = new Float32Array(total);
+          this.WY = new Float32Array(total);
+          this.WX2 = new Float32Array(total);
+          this.WY2 = new Float32Array(total);
+          this.STR = new Float32Array(total);
+          this.STR2 = new Float32Array(total);
+
+          // Pre-allocated RGBA UNSIGNED_BYTE upload buffers (100% WebGL 1 safe)
+          this.fieldBytes = new Uint8Array(total * 4);
+          this.warpBytes = new Uint8Array(total * 4);
+
+          this.profile = VISCOSITY_MODES.honey;
+          this.resetPulse = 0; // Smooth glide-to-flat timer
+
+          // 180 physically advected glitter flakes
+          this.particleCount = 180;
+          this.particles = [];
+          this.particleData = new Float32Array(this.particleCount * 5); // x, y, size, phase, depth
+
+          this.initState();
+        }
+
+        initState() {
+          this.H.fill(this.H_REST);
+          this.H2.fill(this.H_REST);
+          this.HV.fill(0);
+          this.VX.fill(0);
+          this.VY.fill(0);
+          this.WX.fill(0);
+          this.WY.fill(0);
+          this.STR.fill(0);
+
+          this.particles = [];
+          for (let i = 0; i < this.particleCount; i++) {
+            this.particles.push({
+              x: Math.random(),
+              y: Math.random(),
+              vx: 0,
+              vy: 0,
+              size: 4.5 + Math.random() * 8.5,
+              phase: Math.random() * Math.PI * 2,
+              depth: 0.25 + Math.random() * 0.75,
+            });
+          }
+        }
+
+        setProfile(key) {
+          if (VISCOSITY_MODES[key]) {
+            this.profile = VISCOSITY_MODES[key];
+          }
+        }
+
+        triggerSmoothReset() {
+          this.resetPulse = 1.4;
+        }
+
+        /**
+         * Injects a graceful initial organic S-swirl on startup so glossy mounds
+         * and refraction are immediately visible before the first touch.
+         */
+        seedInitialOrganicSwirl(aspect) {
+          const steps = 28;
+          let px = 0.24;
+          let py = 0.62;
+          for (let i = 1; i <= steps; i++) {
+            const t = i / steps;
+            const nx = 0.24 + t * 0.52;
+            const ny = 0.50 + Math.sin(t * Math.PI * 1.65) * 0.16;
+            this.applyStroke(px, py, nx, ny, aspect, 0.85, false);
+            px = nx;
+            py = ny;
+          }
+          // Gentle secondary poke dimple
+          this.applyPoke(0.68, 0.36, aspect, 0.75);
+        }
+
+        /**
+         * Applies a mass-conserving circular dimple + raised glossy rim on tap/poke.
+         */
+        applyPoke(nx, ny, aspect, strength = 1.0) {
+          const N = this.N;
+          const p = this.profile;
+          const baseRadius = 0.11;
+          const rx = baseRadius / Math.max(aspect, 0.65);
+          const ry = baseRadius * Math.min(aspect, 1.35) / Math.max(aspect, 0.65);
+          const radX = Math.max(4, Math.ceil(rx * N));
+          const radY = Math.max(4, Math.ceil(ry * N));
+
+          const cx = nx * (N - 1);
+          const cy = ny * (N - 1);
+          const x0 = Math.max(1, Math.floor(cx - radX));
+          const x1 = Math.min(N - 2, Math.ceil(cx + radX));
+          const y0 = Math.max(1, Math.floor(cy - radY));
+          const y1 = Math.min(N - 2, Math.ceil(cy + radY));
+
+          for (let y = y0; y <= y1; y++) {
+            const dyNorm = (y - cy) / radY;
+            const dy2 = dyNorm * dyNorm;
+            const row = y * N;
+            for (let x = x0; x <= x1; x++) {
+              const dxNorm = (x - cx) / radX;
+              const r2 = dxNorm * dxNorm + dy2;
+              if (r2 >= 1.0) continue;
+
+              const r = Math.sqrt(r2);
+              const idx = row + x;
+
+              // Zero-integral Mexican-hat displacement: depress center, raise outer rim
+              const inner = Math.exp(-r2 * 5.2);
+              const rim = Math.exp(-Math.pow((r - 0.66) * 3.8, 2));
+              const dH = (-inner * 0.85 + rim * 0.44) * p.pokeDepth * strength;
+
+              this.H[idx] = Math.max(0.05, Math.min(1.0, this.H[idx] + dH));
+              this.HV[idx] += dH * 2.2;
+
+              // Outward radial velocity splash
+              if (r > 0.001) {
+                const push = (1.0 - r) * (1.0 - r) * 0.55 * strength;
+                this.VX[idx] += (dxNorm / r) * push;
+                this.VY[idx] += (dyNorm / r) * push;
+              }
+              this.STR[idx] = Math.min(1.0, this.STR[idx] + (1.0 - r2) * 0.25 * strength);
+            }
+          }
+        }
+
+        /**
+         * Continuous sub-stepped viscous drag stroke: scoops groove behind finger,
+         * piles thick mound ahead of finger, smears UV warp & glitter.
+         */
+        applyStroke(x0, y0, x1, y1, aspect, intensity = 1.0, isUser = true) {
+          const dxTotal = x1 - x0;
+          const dyTotal = y1 - y0;
+          const dist = Math.hypot(dxTotal, dyTotal);
+          const subSteps = Math.max(1, Math.min(10, Math.ceil(dist * 58)));
+
+          const N = this.N;
+          const p = this.profile;
+          const brushR = 0.095;
+          const invAspect = 1.0 / Math.max(aspect, 0.55);
+          const radX = Math.max(4, Math.ceil(brushR * invAspect * N));
+          const radY = Math.max(4, Math.ceil(brushR * N));
+
+          // Normalized move direction for mound piling ahead of finger
+          const dirX = dist > 1e-5 ? dxTotal / dist : 0;
+          const dirY = dist > 1e-5 ? dyTotal / dist : 0;
+          const stepSpeed = Math.min(0.045, dist / subSteps);
+
+          for (let s = 1; s <= subSteps; s++) {
+            const t = s / subSteps;
+            const px = x0 + dxTotal * t;
+            const py = y0 + dyTotal * t;
+
+            const cx = px * (N - 1);
+            const cy = py * (N - 1);
+            const minX = Math.max(1, Math.floor(cx - radX));
+            const maxX = Math.min(N - 2, Math.ceil(cx + radX));
+            const minY = Math.max(1, Math.floor(cy - radY));
+            const maxY = Math.min(N - 2, Math.ceil(cy + radY));
+
+            const velImpulseX = Math.max(-1.4, Math.min(1.4, (dxTotal / subSteps) * 44.0 * p.dragForce * intensity));
+            const velImpulseY = Math.max(-1.4, Math.min(1.4, (dyTotal / subSteps) * 44.0 * p.dragForce * intensity));
+
+            for (let y = minY; y <= maxY; y++) {
+              const dyN = (y - cy) / radY;
+              const dy2 = dyN * dyN;
+              const row = y * N;
+
+              for (let x = minX; x <= maxX; x++) {
+                const dxN = (x - cx) / radX;
+                const r2 = dxN * dxN + dy2;
+                if (r2 >= 1.0) continue;
+
+                const w = (1.0 - r2) * (1.0 - r2);
+                const idx = row + x;
+
+                // Drag velocity transfer
+                this.VX[idx] = Math.max(-1.6, Math.min(1.6, this.VX[idx] + velImpulseX * w));
+                this.VY[idx] = Math.max(-1.6, Math.min(1.6, this.VY[idx] + velImpulseY * w));
+
+                // Push mound ahead (dot > 0) & carve thin luminous trail right under/behind finger
+                const align = dxN * dirX + dyN * dirY;
+                const pileDelta = (align * 0.28 - Math.exp(-r2 * 5.0) * 0.14) * (stepSpeed * 18.0 + 0.06) * intensity;
+                this.H[idx] = Math.max(0.05, Math.min(1.0, this.H[idx] + pileDelta));
+
+                // Pull UV warp coordinate to visibly smear shimmer & streaks along drag path
+                this.WX[idx] = Math.max(-0.42, Math.min(0.42, this.WX[idx] - (dxTotal / subSteps) * 1.15 * w * intensity));
+                this.WY[idx] = Math.max(-0.42, Math.min(0.42, this.WY[idx] - (dyTotal / subSteps) * 1.15 * w * intensity));
+
+                // Shear / stretch highlight & micro-bubble energy
+                if (isUser) {
+                  this.STR[idx] = Math.min(1.0, this.STR[idx] + w * Math.min(0.22, stepSpeed * 9.0));
+                }
+              }
+            }
+          }
+        }
+
+        /**
+         * Advances viscous fluid, mass-conserving flux transport, UV warp, and 180 glitter flakes.
+         */
+        step(rawDt) {
+          const dt = Math.min(rawDt, 0.022);
+          const N = this.N;
+          const p = this.profile;
+
+          let relaxBoost = 1.0;
+          let warpBoost = 1.0;
+          if (this.resetPulse > 0) {
+            this.resetPulse = Math.max(0, this.resetPulse - dt);
+            relaxBoost = 9.5;
+            warpBoost = 8.0;
+          }
+
+          const { H, H2, HV, VX, VY, VX2, VY2, WX, WY, WX2, WY2, STR, STR2 } = this;
+
+          // 1) Viscous velocity diffusion + hydrostatic pressure gradient (-grad H)
+          const vDiff = p.velDiffuse;
+          const vKeep = 1.0 - vDiff;
+          const vDamp = Math.pow(p.velDamp, dt * 60.0) * (this.resetPulse > 0 ? 0.88 : 1.0);
+          const pressScale = p.pressureForce * dt;
+
+          for (let y = 1; y < N - 1; y++) {
+            const row = y * N;
+            for (let x = 1; x < N - 1; x++) {
+              const i = row + x;
+              const avgVx = 0.25 * (VX[i - 1] + VX[i + 1] + VX[i - N] + VX[i + N]);
+              const avgVy = 0.25 * (VY[i - 1] + VY[i + 1] + VY[i - N] + VY[i + N]);
+
+              const gradX = (H[i + 1] - H[i - 1]) * 0.5;
+              const gradY = (H[i + N] - H[i - N]) * 0.5;
+
+              let nvx = (VX[i] * vKeep + avgVx * vDiff - gradX * pressScale) * vDamp;
+              let nvy = (VY[i] * vKeep + avgVy * vDiff - gradY * pressScale) * vDamp;
+
+              VX2[i] = Math.max(-1.45, Math.min(1.45, nvx));
+              VY2[i] = Math.max(-1.45, Math.min(1.45, nvy));
+            }
+          }
+
+          // Zero velocity on outer boundary walls (no leaking off-screen)
+          for (let k = 0; k < N; k++) {
+            VX2[k] = 0; VY2[k] = 0;
+            VX2[(N - 1) * N + k] = 0; VY2[(N - 1) * N + k] = 0;
+            VX2[k * N] = 0; VY2[k * N] = 0;
+            VX2[k * N + (N - 1)] = 0; VY2[k * N + (N - 1)] = 0;
+          }
+
+          // 2) Mass-conserving flux transport of H + surface tension + elastic rebound
+          const transportScale = p.transport * dt * 13.5;
+          const surfTension = p.surfTension;
+          const elasticK = p.elasticK;
+          const elasticDamp = Math.pow(p.elasticDamp, dt * 60.0);
+          const relaxRate = p.relaxH * relaxBoost * dt;
+          const restH = this.H_REST;
+
+          for (let y = 1; y < N - 1; y++) {
+            const row = y * N;
+            for (let x = 1; x < N - 1; x++) {
+              const i = row + x;
+              const hC = H[i];
+              const hL = H[i - 1];
+              const hR = H[i + 1];
+              const hU = H[i - N];
+              const hD = H[i + N];
+
+              // Conservative cell-face mass fluxes
+              const fR = 0.25 * (hC + hR) * (VX2[i] + VX2[i + 1]);
+              const fL = 0.25 * (hL + hC) * (VX2[i - 1] + VX2[i]);
+              const fD = 0.25 * (hC + hD) * (VY2[i] + VY2[i + N]);
+              const fU = 0.25 * (hU + hC) * (VY2[i - N] + VY2[i]);
+              const fluxDiv = (fR - fL) + (fD - fU);
+
+              // Laplacian curvature (smooths sharp spikes into wet rounded mounds)
+              const avgH = 0.25 * (hL + hR + hU + hD);
+              const lap = avgH - hC;
+
+              // Elastic spring velocity (bouncy for jelly/mochi, muted for thick honey)
+              let hv = HV[i] + (elasticK * lap + 2.4 * (restH - hC)) * dt;
+              hv *= elasticDamp;
+              if (this.resetPulse > 0) hv *= 0.78;
+              HV[i] = Math.max(-0.8, Math.min(0.8, hv));
+
+              let nh = hC - fluxDiv * transportScale + lap * surfTension + hv * dt + (restH - hC) * relaxRate;
+              H2[i] = Math.max(0.05, Math.min(1.0, nh));
+            }
+          }
+
+          // Mirror boundary heights softly
+          for (let k = 0; k < N; k++) {
+            H2[k] = H2[N + k];
+            H2[(N - 1) * N + k] = H2[(N - 2) * N + k];
+            H2[k * N] = H2[k * N + 1];
+            H2[k * N + (N - 1)] = H2[k * N + (N - 2)];
+          }
+
+          // 3) Semi-Lagrangian advection of UV Warp (WX, WY) & Shear Energy (STR)
+          const advect = dt * 10.5;
+          const warpKeep = Math.exp(-p.warpRelax * warpBoost * dt);
+          const strKeep = Math.exp(-0.75 * dt);
+
+          for (let y = 1; y < N - 1; y++) {
+            const row = y * N;
+            for (let x = 1; x < N - 1; x++) {
+              const i = row + x;
+              const sx = Math.max(0.5, Math.min(N - 1.5, x - VX2[i] * advect));
+              const sy = Math.max(0.5, Math.min(N - 1.5, y - VY2[i] * advect));
+
+              const x0 = sx | 0;
+              const y0 = sy | 0;
+              const fx = sx - x0;
+              const fy = sy - y0;
+
+              const i00 = y0 * N + x0;
+              const i10 = i00 + 1;
+              const i01 = i00 + N;
+              const i11 = i01 + 1;
+
+              const w00 = (1 - fx) * (1 - fy);
+              const w10 = fx * (1 - fy);
+              const w01 = (1 - fx) * fy;
+              const w11 = fx * fy;
+
+              const wx = WX[i00] * w00 + WX[i10] * w10 + WX[i01] * w01 + WX[i11] * w11;
+              const wy = WY[i00] * w00 + WY[i10] * w10 + WY[i01] * w01 + WY[i11] * w11;
+              const st = STR[i00] * w00 + STR[i10] * w10 + STR[i01] * w01 + STR[i11] * w11;
+
+              const speed = Math.hypot(VX2[i], VY2[i]);
+              WX2[i] = wx * warpKeep;
+              WY2[i] = wy * warpKeep;
+              STR2[i] = Math.min(1.0, st * strKeep + speed * dt * 0.32);
+            }
+          }
+
+          // Swap double buffers
+          this.H = H2; this.H2 = H;
+          this.VX = VX2; this.VX2 = VX;
+          this.VY = VY2; this.VY2 = VY;
+          this.WX = WX2; this.WX2 = WX;
+          this.WY = WY2; this.WY2 = WY;
+          this.STR = STR2; this.STR2 = STR;
+
+          // 4) Advect 180 physical suspended glitter flakes
+          this.stepParticles(dt);
+
+          // 5) Pack into RGBA UNSIGNED_BYTE textures
+          this.packTextures();
+        }
+
+        stepParticles(dt) {
+          const N = this.N;
+          const H = this.H;
+          const VX = this.VX;
+          const VY = this.VY;
+          const out = this.particleData;
+
+          for (let k = 0; k < this.particleCount; k++) {
+            const pt = this.particles[k];
+            const gx = Math.max(1, Math.min(N - 2, (pt.x * (N - 1)) | 0));
+            const gy = Math.max(1, Math.min(N - 2, (pt.y * (N - 1)) | 0));
+            const idx = gy * N + gx;
+
+            // Fluid velocity carries glitter; deeper flakes drag slightly slower for 3D parallax
+            const depthDrag = 0.55 + pt.depth * 0.55;
+            const targetVx = VX[idx] * 0.14 * depthDrag;
+            const targetVy = VY[idx] * 0.14 * depthDrag;
+
+            // Gentle clustering pull toward gathered mounds
+            const gradHx = (H[idx + 1] - H[idx - 1]) * 0.035;
+            const gradHy = (H[idx + N] - H[idx - N]) * 0.035;
+
+            pt.vx += (targetVx + gradHx - pt.vx) * Math.min(1, dt * 8.0);
+            pt.vy += (targetVy + gradHy - pt.vy) * Math.min(1, dt * 8.0);
+
+            pt.x += pt.vx * dt;
+            pt.y += pt.vy * dt;
+
+            // Soft wrap at boundaries so glitter count stays lush everywhere
+            if (pt.x < 0.01) pt.x += 0.98;
+            else if (pt.x > 0.99) pt.x -= 0.98;
+            if (pt.y < 0.01) pt.y += 0.98;
+            else if (pt.y > 0.99) pt.y -= 0.98;
+
+            const base = k * 5;
+            out[base] = pt.x;
+            out[base + 1] = pt.y;
+            out[base + 2] = pt.size;
+            out[base + 3] = pt.phase;
+            out[base + 4] = pt.depth;
+          }
+        }
+
+        packTextures() {
+          const total = this.N * this.N;
+          const H = this.H;
+          const HV = this.HV;
+          const VX = this.VX;
+          const VY = this.VY;
+          const WX = this.WX;
+          const WY = this.WY;
+          const STR = this.STR;
+          const fb = this.fieldBytes;
+          const wb = this.warpBytes;
+
+          for (let i = 0; i < total; i++) {
+            const o = i * 4;
+            // uFieldTex: R = thickness/height, G = vertical elastic impulse, B = vx, A = vy
+            fb[o] = (Math.max(0, Math.min(1, H[i])) * 255) | 0;
+            fb[o + 1] = (Math.max(0, Math.min(1, HV[i] * 0.5 + 0.5)) * 255) | 0;
+            fb[o + 2] = (Math.max(0, Math.min(1, VX[i] * 0.35 + 0.5)) * 255) | 0;
+            fb[o + 3] = (Math.max(0, Math.min(1, VY[i] * 0.35 + 0.5)) * 255) | 0;
+
+            // uWarpTex: R = warpX, G = warpY, B = stretch/foam, A = mound concentration
+            wb[o] = (Math.max(0, Math.min(1, WX[i] * 1.15 + 0.5)) * 255) | 0;
+            wb[o + 1] = (Math.max(0, Math.min(1, WY[i] * 1.15 + 0.5)) * 255) | 0;
+            wb[o + 2] = (Math.max(0, Math.min(1, STR[i])) * 255) | 0;
+            wb[o + 3] = (Math.max(0, Math.min(1, (H[i] - 0.35) * 1.7)) * 255) | 0;
+          }
+        }
+      }
+
+      /* =======================================================================
+         3. WEB AUDIO API TACTILE ASMR SYNTHESIZER
+         ======================================================================= */
+      class SlimeAudio {
+        constructor() {
+          this.ctx = null;
+          this.enabled = false;
+          this.rubGain = null;
+          this.rubFilter = null;
+          this.targetEnergy = 0;
+          this.bubbleCooldown = 0;
+        }
+
+        ensureContext() {
+          if (this.ctx) return true;
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return false;
+
+          try {
+            this.ctx = new AudioCtx();
+
+            // Create warm pink-ish noise buffer (2 seconds looped) for wet gel friction
+            const sampleRate = this.ctx.sampleRate;
+            const length = sampleRate * 2;
+            const buffer = this.ctx.createBuffer(1, length, sampleRate);
+            const data = buffer.getChannelData(0);
+            let b0 = 0, b1 = 0, b2 = 0;
+            for (let i = 0; i < length; i++) {
+              const white = Math.random() * 2 - 1;
+              b0 = 0.997 * b0 + white * 0.029;
+              b1 = 0.985 * b1 + white * 0.032;
+              b2 = 0.950 * b2 + white * 0.048;
+              data[i] = (b0 + b1 + b2 + white * 0.015) * 0.85;
+            }
+
+            const noise = this.ctx.createBufferSource();
+            noise.buffer = buffer;
+            noise.loop = true;
+
+            // Bandpass for gooey wet friction + gentle lowpass to remove harsh hiss
+            this.rubFilter = this.ctx.createBiquadFilter();
+            this.rubFilter.type = 'bandpass';
+            this.rubFilter.frequency.value = 460;
+            this.rubFilter.Q.value = 4.2;
+
+            const warmth = this.ctx.createBiquadFilter();
+            warmth.type = 'lowpass';
+            warmth.frequency.value = 1750;
+
+            this.rubGain = this.ctx.createGain();
+            this.rubGain.gain.value = 0.0001;
+
+            noise.connect(this.rubFilter);
+            this.rubFilter.connect(warmth);
+            warmth.connect(this.rubGain);
+            this.rubGain.connect(this.ctx.destination);
+            noise.start();
+
+            return true;
+          } catch {
+            return false;
+          }
+        }
+
+        toggle() {
+          if (!this.enabled) {
+            if (!this.ensureContext()) return false;
+            if (this.ctx.state === 'suspended') {
+              this.ctx.resume().catch(() => {});
+            }
+            this.enabled = true;
+            this.playBubble(0.55, 1.0);
+            return true;
+          }
+          this.enabled = false;
+          if (this.rubGain && this.ctx) {
+            this.rubGain.gain.setTargetAtTime(0.0001, this.ctx.currentTime, 0.04);
+          }
+          return false;
+        }
+
+        /**
+         * Modulates continuous wet squish bed and triggers micro-bubble pops on fast rub.
+         */
+        updateMotion(speed, dt) {
+          if (!this.enabled || !this.ctx || !this.rubGain) return;
+          const now = this.ctx.currentTime;
+          const clamped = Math.min(1.0, speed * 14.0);
+          this.targetEnergy += (clamped - this.targetEnergy) * Math.min(1, dt * 14.0);
+
+          const gainVal = Math.max(0.0001, this.targetEnergy * 0.14);
+          const freqVal = 310 + this.targetEnergy * 880;
+          this.rubGain.gain.setTargetAtTime(gainVal, now, 0.035);
+          this.rubFilter.frequency.setTargetAtTime(freqVal, now, 0.04);
+
+          this.bubbleCooldown = Math.max(0, this.bubbleCooldown - dt);
+          if (this.targetEnergy > 0.22 && this.bubbleCooldown <= 0 && Math.random() < dt * 7.5) {
+            this.playBubble(0.35 + Math.random() * 0.65, 0.22 + this.targetEnergy * 0.35);
+            this.bubbleCooldown = 0.07 + Math.random() * 0.11;
+          }
+        }
+
+        /**
+         * Soft pitch-swept sine/triangle plop for pokes and micro-bubbles.
+         */
+        playBubble(pitchBias = 0.5, volume = 0.6) {
+          if (!this.enabled || !this.ctx) return;
+          try {
+            const now = this.ctx.currentTime;
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+
+            osc.type = 'sine';
+            const fStart = 180 + pitchBias * 260;
+            const fEnd = fStart * (1.75 + Math.random() * 0.55);
+            const dur = 0.055 + Math.random() * 0.04;
+
+            osc.frequency.setValueAtTime(fStart, now);
+            osc.frequency.exponentialRampToValueAtTime(fEnd, now + dur);
+
+            gain.gain.setValueAtTime(0.0001, now);
+            gain.gain.exponentialRampToValueAtTime(0.055 * volume, now + 0.012);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(now);
+            osc.stop(now + dur + 0.01);
+          } catch {
+            // Ignore audio scheduling glitches
+          }
+        }
+      }
+
+      /* =======================================================================
+         4. WEBGL 2-PASS OPTICAL SHADER RENDERER
+            Pass 1: Full-Res Optical Liquid Slime + Background Paper Refraction
+            Pass 2: 180 Physics-Advected Volumetric Shimmering Glitter Flakes
+         ======================================================================= */
+      const QUAD_VERT = `
+        attribute vec2 aPos;
+        varying vec2 vUv;
+        void main() {
+          vUv = vec2(aPos.x * 0.5 + 0.5, 0.5 - aPos.y * 0.5);
+          gl_Position = vec4(aPos, 0.0, 1.0);
+        }
+      `;
+
+      const SLIME_FRAG = `
+        precision highp float;
+
+        varying vec2 vUv;
+
+        uniform sampler2D uFieldTex;
+        uniform sampler2D uWarpTex;
+        uniform vec2 uResolution;
+        uniform vec2 uTexel;
+        uniform float uTime;
+        uniform float uGlossPower;
+
+        // Smoothly interpolated slime preset colors
+        uniform vec3 uAbsorb;
+        uniform vec3 uSSS;
+        uniform vec3 uTint;
+        uniform vec3 uGlitterColor;
+        uniform vec3 uRimColor;
+
+        // Fast deterministic hash for grain & volumetric micro-glitter
+        float hash21(vec2 p) {
+          p = fract(p * vec2(123.34, 456.21));
+          p += dot(p, p + 45.32);
+          return fract(p.x * p.y);
+        }
+
+        vec2 hash22(vec2 p) {
+          vec3 p3 = fract(vec3(p.xyx) * vec3(0.1031, 0.1030, 0.0973));
+          p3 += dot(p3, p3.yzx + 33.33);
+          return fract((p3.xx + p3.yz) * p3.zy);
+        }
+
+        // Warm Paper editorial surface rendered procedurally so refraction stays razor-sharp
+        vec3 sampleEditorialPaper(vec2 uv, float aspect) {
+          vec2 p = vec2((uv.x - 0.5) * aspect, uv.y - 0.5);
+          float dist = length(p);
+
+          // Warm oatmeal paper base (#EFECE5) with subtle top-left studio glow
+          vec3 paperBase = vec3(0.941, 0.927, 0.896);
+          vec3 studioWarm = vec3(0.985, 0.962, 0.922);
+          vec3 paperEdge = vec3(0.878, 0.854, 0.812);
+
+          float lamp = smoothstep(1.15, 0.05, length(p - vec2(-0.34 * aspect, -0.34)));
+          vec3 col = mix(paperBase, studioWarm, lamp * 0.55);
+          col = mix(col, paperEdge, smoothstep(0.32, 1.05, dist) * 0.55);
+
+          // Delicate editorial micro-dot grid (clearly bends under thick slime mounds!)
+          vec2 gridCoord = p * 26.0;
+          vec2 cell = fract(gridCoord) - 0.5;
+          float dotMask = 1.0 - smoothstep(0.055, 0.105, length(cell));
+          col = mix(col, vec3(0.75, 0.71, 0.64), dotMask * 0.42);
+
+          // Fine concentric studio watermark rings for unmistakable optical magnification
+          float ring1 = 1.0 - smoothstep(0.0018, 0.0042, abs(dist - 0.24));
+          float ring2 = 1.0 - smoothstep(0.0016, 0.0038, abs(dist - 0.40));
+          float crossH = (1.0 - smoothstep(0.0012, 0.0030, abs(p.y))) * smoothstep(0.46, 0.42, abs(p.x));
+          float crossV = (1.0 - smoothstep(0.0012, 0.0030, abs(p.x))) * smoothstep(0.46, 0.42, abs(p.y));
+          float watermark = max(max(ring1, ring2 * 0.75), max(crossH, crossV) * 0.45);
+          col = mix(col, vec3(0.72, 0.67, 0.60), watermark * 0.34);
+
+          // Subtle paper fiber grain
+          float grain = (hash21(uv * uResolution * 0.5) - 0.5) * 0.022;
+          return col + grain;
+        }
+
+        // Single parallax layer of sparkling volumetric micro-glitter
+        float glitterLayer(vec2 coord, vec3 N, vec3 L1, vec3 L2, vec3 V, float scale, float density) {
+          vec2 g = coord * scale;
+          vec2 id = floor(g);
+          vec2 f = fract(g) - 0.5;
+
+          vec2 rnd = hash22(id);
+          // Offset flake inside cell
+          vec2 center = (rnd - 0.5) * 0.66;
+          float d = length(f - center);
+
+          // Only populate subset of cells so sparkle feels refined & airy
+          float exists = step(1.0 - density, hash21(id + 17.3));
+          float flakeRadius = mix(0.05, 0.145, rnd.y);
+          float shape = (1.0 - smoothstep(flakeRadius * 0.35, flakeRadius, d)) * exists;
+          if (shape <= 0.001) return 0.0;
+
+          // Random 3D tilt normal per glitter flake perturbed by slime surface normal
+          vec3 flakeN = normalize(vec3(
+            (rnd.x - 0.5) * 1.45 + N.x * 1.25,
+            (rnd.y - 0.5) * 1.45 + N.y * 1.25,
+            0.85
+          ));
+
+          vec3 H1 = normalize(L1 + V);
+          vec3 H2 = normalize(L2 + V);
+          float glint1 = pow(max(dot(flakeN, H1), 0.0), 34.0);
+          float glint2 = pow(max(dot(flakeN, H2), 0.0), 26.0);
+          float twinkle = 0.45 + 0.55 * sin(uTime * 2.1 + rnd.x * 24.0 + (N.x + N.y) * 9.0);
+
+          return shape * (0.14 + (glint1 * 1.85 + glint2 * 0.95) * twinkle);
+        }
+
+        void main() {
+          float aspect = uResolution.x / max(uResolution.y, 1.0);
+
+          // Sample simulation fields
+          vec4 field = texture2D(uFieldTex, vUv);
+          vec4 warpData = texture2D(uWarpTex, vUv);
+
+          float thickness = field.r; // 0.05..1.0
+          vec2 vel = (field.ba - 0.5) * 2.0;
+          vec2 warp = (warpData.rg - 0.5) * 0.85;
+          float stretch = warpData.b;
+          float moundConc = warpData.a;
+
+          // Multi-radius smooth central difference normals (prevents any grid stepping)
+          vec2 t1 = uTexel * 1.15;
+          vec2 t2 = uTexel * 2.45;
+
+          float hL1 = texture2D(uFieldTex, vUv - vec2(t1.x, 0.0)).r;
+          float hR1 = texture2D(uFieldTex, vUv + vec2(t1.x, 0.0)).r;
+          float hU1 = texture2D(uFieldTex, vUv - vec2(0.0, t1.y)).r;
+          float hD1 = texture2D(uFieldTex, vUv + vec2(0.0, t1.y)).r;
+
+          float hL2 = texture2D(uFieldTex, vUv - vec2(t2.x, 0.0)).r;
+          float hR2 = texture2D(uFieldTex, vUv + vec2(t2.x, 0.0)).r;
+          float hU2 = texture2D(uFieldTex, vUv - vec2(0.0, t2.y)).r;
+          float hD2 = texture2D(uFieldTex, vUv + vec2(0.0, t2.y)).r;
+
+          float dHx = (hR1 - hL1) * 0.62 + (hR2 - hL2) * 0.38;
+          float dHy = (hD1 - hU1) * 0.62 + (hD2 - hU2) * 0.38;
+
+          // Subtle organic micro-meniscus ripple advected by slime warp
+          vec2 organicUv = (vUv + warp * 0.6) * vec2(aspect, 1.0);
+          float microX = sin(organicUv.x * 19.0 + uTime * 0.45) * cos(organicUv.y * 15.0 - uTime * 0.35) * 0.006;
+          float microY = cos(organicUv.x * 16.0 - uTime * 0.38) * sin(organicUv.y * 18.0 + uTime * 0.42) * 0.006;
+
+          // Surface normal in view space (z pointing toward viewer)
+          float slopeGain = 5.4;
+          vec3 N = normalize(vec3(-(dHx * slopeGain + microX), -(dHy * slopeGain + microY), 1.0));
+          vec3 V = vec3(0.0, 0.0, 1.0);
+
+          // Studio lighting rig: curved overhead softbox + warm lower-right rim light
+          vec3 L1 = normalize(vec3(-0.46, -0.56, 0.78));
+          vec3 L2 = normalize(vec3(0.62, 0.48, 0.62));
+
+          // 1) Optical Refraction with subtle chromatic dispersion on thick slopes
+          float refractAmt = 0.022 + thickness * 0.072;
+          vec2 refractOffset = N.xy * refractAmt;
+          vec2 bgUvR = clamp(vUv + refractOffset * 1.05, 0.002, 0.998);
+          vec2 bgUvG = clamp(vUv + refractOffset,        0.002, 0.998);
+          vec2 bgUvB = clamp(vUv + refractOffset * 0.95, 0.002, 0.998);
+
+          vec3 bgColor = vec3(
+            sampleEditorialPaper(bgUvR, aspect).r,
+            sampleEditorialPaper(bgUvG, aspect).g,
+            sampleEditorialPaper(bgUvB, aspect).b
+          );
+
+          // Soft caustic brightening right beneath curved mound domes
+          float curvature = max(0.0, (hL1 + hR1 + hU1 + hD1) * 0.25 - thickness);
+          float caustic = smoothstep(0.0, 0.06, -curvature) * 0.13 * thickness;
+          bgColor *= (1.0 + caustic);
+
+          // 2) Beer-Lambert Translucency & Internal Subsurface Scattering (SSS)
+          // Thin stretched grooves stay bright & luminous; thick gathered mounds turn lush & rich
+          float opticalDepth = pow(max(thickness, 0.04), 1.32) * 1.18;
+          vec3 transmittance = exp(-uAbsorb * opticalDepth);
+
+          // Subtle silky swirl variation from advected warp
+          float swirlWave = 0.5 + 0.5 * sin((organicUv.x * 8.5 + organicUv.y * 7.0) + length(warp) * 14.0);
+          vec3 bodyColor = bgColor * transmittance;
+
+          // Warm glowing SSS inside thicker mounds & stretched ridges
+          float backLight = pow(clamp(dot(V, -L1) * 0.5 + 0.5 + thickness * 0.45, 0.0, 1.0), 2.0);
+          float sssFactor = smoothstep(0.18, 0.92, thickness) * (0.28 + 0.16 * swirlWave) + stretch * 0.14;
+          bodyColor = mix(bodyColor, uTint * (0.72 + 0.36 * backLight), smoothstep(0.15, 0.95, thickness) * 0.44);
+          bodyColor += uSSS * sssFactor * 0.26;
+
+          // Subtle internal soft shading so mound elevation reads unmistakably in 3D
+          float diffuse = 0.78 + 0.22 * max(dot(N, L1), 0.0);
+          bodyColor *= diffuse;
+
+          // 3) 3-Depth Volumetric Shimmering Micro-Glitter (advected + refracted parallax)
+          vec2 glitterBase = vec2(vUv.x * aspect, vUv.y);
+          vec2 gCoord1 = glitterBase + warp * vec2(aspect, 1.0) * 0.85 - N.xy * 0.014;
+          vec2 gCoord2 = glitterBase + warp * vec2(aspect, 1.0) * 0.55 - N.xy * 0.032;
+          vec2 gCoord3 = glitterBase + warp * vec2(aspect, 1.0) * 0.30 - N.xy * 0.052;
+
+          float g1 = glitterLayer(gCoord1, N, L1, L2, V, 38.0, 0.36);
+          float g2 = glitterLayer(gCoord2, N, L1, L2, V, 58.0, 0.44);
+          float g3 = glitterLayer(gCoord3, N, L1, L2, V, 86.0, 0.50);
+
+          float glitterWeight = 0.55 + 0.75 * moundConc + 0.25 * stretch;
+          float totalGlitter = (g1 * 0.95 + g2 * 0.72 + g3 * 0.48) * glitterWeight;
+          bodyColor += uGlitterColor * totalGlitter * 0.85;
+
+          // Subtle micro-bubbles when actively rubbed fast
+          float bubbleGrid = glitterLayer(gCoord1 * 1.15 + 3.1, N, L1, L2, V, 26.0, 0.28);
+          bodyColor += vec3(1.0, 0.98, 0.95) * bubbleGrid * stretch * 0.42;
+
+          // 4) Wet Studio Specular Highlights & Fresnel Sheen
+          vec3 H1 = normalize(L1 + V);
+          vec3 H2 = normalize(L2 + V);
+          float ndh1 = max(dot(N, H1), 0.0);
+          float ndh2 = max(dot(N, H2), 0.0);
+          float ndv  = max(dot(N, V),  0.0);
+
+          // Crisp softbox primary reflection + broad wet clear-coat
+          float specSharp = smoothstep(0.982, 0.9965, ndh1) * 0.92 * uGlossPower;
+          float specCore  = pow(ndh1, 130.0) * 0.85 * uGlossPower;
+          float specCoat  = pow(ndh1, 22.0) * 0.24;
+          float specRim   = pow(ndh2, 34.0) * 0.34;
+
+          // Fresnel wet edge + subtle warm pearlescent iridescence along stretched folds
+          float fresnel = pow(1.0 - ndv, 3.1);
+          vec3 pearl = 0.5 + 0.5 * cos(vec3(0.0, 1.9, 3.9) + fresnel * 4.5 + swirlWave * 2.2);
+          vec3 fresnelCol = mix(uRimColor, pearl, 0.22);
+
+          vec3 finalCol = bodyColor;
+          finalCol += vec3(1.0, 0.985, 0.96) * (specSharp + specCore);
+          finalCol += uRimColor * (specCoat + specRim);
+          finalCol += fresnelCol * fresnel * (0.34 + 0.24 * stretch + 0.16 * thickness);
+
+          // Gentle filmic tone curve to keep highlights silky, never clipped harsh white
+          finalCol = finalCol / (1.0 + finalCol * 0.16);
+          finalCol = pow(clamp(finalCol, 0.0, 1.0), vec3(0.97));
+
+          gl_FragColor = vec4(finalCol, 1.0);
+        }
+      `;
+
+      // Pass 2: 180 Physics-Advected Suspended Glitter Flakes
+      const PARTICLE_VERT = `
+        precision highp float;
+
+        attribute vec2 aPPos;
+        attribute float aPSize;
+        attribute float aPPhase;
+        attribute float aPDepth;
+
+        uniform sampler2D uFieldTex;
+        uniform vec2 uTexel;
+        uniform float uDpr;
+        uniform float uTime;
+
+        varying float vSparkle;
+        varying float vDepth;
+        varying float vAngle;
+
+        void main() {
+          vec2 uv = aPPos;
+          float h = texture2D(uFieldTex, uv).r;
+          float hR = texture2D(uFieldTex, uv + vec2(uTexel.x * 2.0, 0.0)).r;
+          float hL = texture2D(uFieldTex, uv - vec2(uTexel.x * 2.0, 0.0)).r;
+          float hD = texture2D(uFieldTex, uv + vec2(0.0, uTexel.y * 2.0)).r;
+          float hU = texture2D(uFieldTex, uv - vec2(0.0, uTexel.y * 2.0)).r;
+
+          vec3 N = normalize(vec3(-(hR - hL) * 6.5, -(hD - hU) * 6.5, 1.0));
+          vec3 L = normalize(vec3(-0.46, -0.56, 0.78));
+          vec3 H = normalize(L + vec3(0.0, 0.0, 1.0));
+
+          // Flake catches bright light when mound tilt aligns with softbox
+          float glint = pow(max(dot(N, H), 0.0), 14.0);
+          float pulse = 0.55 + 0.45 * sin(uTime * 2.6 + aPPhase + (N.x + N.y) * 10.0);
+
+          vSparkle = clamp((0.28 + glint * 1.45) * pulse * (0.55 + h * 0.75), 0.12, 1.4);
+          vDepth = aPDepth;
+          vAngle = aPPhase + (N.x - N.y) * 2.5;
+
+          vec2 clip = vec2(uv.x * 2.0 - 1.0, 1.0 - uv.y * 2.0);
+          gl_Position = vec4(clip, 0.0, 1.0);
+          gl_PointSize = aPSize * uDpr * (0.65 + aPDepth * 0.55) * (0.85 + h * 0.35);
+        }
+      `;
+
+      const PARTICLE_FRAG = `
+        precision highp float;
+
+        uniform vec3 uGlitterColor;
+        varying float vSparkle;
+        varying float vDepth;
+        varying float vAngle;
+
+        void main() {
+          vec2 p = gl_PointCoord - 0.5;
+          float c = cos(vAngle);
+          float s = sin(vAngle);
+          vec2 rp = vec2(p.x * c - p.y * s, p.x * s + p.y * c);
+
+          // Crisp diamond/star flake + soft luminous halo
+          float diamond = abs(rp.x) + abs(rp.y);
+          float star = min(abs(rp.x) * 3.4 + abs(rp.y), abs(rp.y) * 3.4 + abs(rp.x));
+          float core = 1.0 - smoothstep(0.08, 0.34, diamond);
+          float rays = (1.0 - smoothstep(0.04, 0.46, star)) * smoothstep(0.65, 1.25, vSparkle);
+          float halo = 1.0 - smoothstep(0.0, 0.48, length(p));
+
+          float alpha = (core * 0.85 + rays * 0.75 + halo * 0.22) * vSparkle * (0.35 + vDepth * 0.5);
+          if (alpha < 0.01) discard;
+
+          vec3 col = mix(uGlitterColor, vec3(1.0, 0.99, 0.96), clamp(core + rays * 0.6, 0.0, 1.0));
+          gl_FragColor = vec4(col, clamp(alpha, 0.0, 0.92));
+        }
+      `;
+
+      class SlimeWebGLRenderer {
+        constructor(canvas, sim) {
+          this.canvas = canvas;
+          this.sim = sim;
+          this.gl = null;
+          this.dpr = 1;
+
+          // Smooth color interpolation state
+          this.currentColor = this.clonePreset(COLOR_PRESETS.honeyPeach);
+          this.targetColor = COLOR_PRESETS.honeyPeach;
+          this.currentGloss = 1.0;
+          this.targetGloss = 1.0;
+        }
+
+        clonePreset(p) {
+          return {
+            absorb: [...p.absorb],
+            sss: [...p.sss],
+            tint: [...p.tint],
+            glitter: [...p.glitter],
+            rim: [...p.rim],
+          };
+        }
+
+        setPreset(key) {
+          if (COLOR_PRESETS[key]) {
+            this.targetColor = COLOR_PRESETS[key];
+          }
+        }
+
+        setGloss(glossPower) {
+          this.targetGloss = glossPower;
+        }
+
+        init() {
+          const gl = this.canvas.getContext('webgl', {
+            alpha: false,
+            antialias: false,
+            depth: false,
+            stencil: false,
+            preserveDrawingBuffer: false,
+            powerPreference: 'high-performance',
+          });
+          if (!gl) return false;
+          this.gl = gl;
+
+          // Compile Pass 1 (Optical Slime Quad)
+          this.slimeProg = this.createProgram(QUAD_VERT, SLIME_FRAG);
+          if (!this.slimeProg) return false;
+
+          this.quadBuf = gl.createBuffer();
+          gl.bindBuffer(gl.ARRAY_BUFFER, this.quadBuf);
+          gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([
+            -1, -1,  1, -1, -1,  1,
+            -1,  1,  1, -1,  1,  1,
+          ]), gl.STATIC_DRAW);
+
+          this.slimeLoc = {
+            aPos: gl.getAttribLocation(this.slimeProg, 'aPos'),
+            uFieldTex: gl.getUniformLocation(this.slimeProg, 'uFieldTex'),
+            uWarpTex: gl.getUniformLocation(this.slimeProg, 'uWarpTex'),
+            uResolution: gl.getUniformLocation(this.slimeProg, 'uResolution'),
+            uTexel: gl.getUniformLocation(this.slimeProg, 'uTexel'),
+            uTime: gl.getUniformLocation(this.slimeProg, 'uTime'),
+            uGlossPower: gl.getUniformLocation(this.slimeProg, 'uGlossPower'),
+            uAbsorb: gl.getUniformLocation(this.slimeProg, 'uAbsorb'),
+            uSSS: gl.getUniformLocation(this.slimeProg, 'uSSS'),
+            uTint: gl.getUniformLocation(this.slimeProg, 'uTint'),
+            uGlitterColor: gl.getUniformLocation(this.slimeProg, 'uGlitterColor'),
+            uRimColor: gl.getUniformLocation(this.slimeProg, 'uRimColor'),
+          };
+
+          // Compile Pass 2 (180 Advected Glitter Flakes)
+          this.particleProg = this.createProgram(PARTICLE_VERT, PARTICLE_FRAG);
+          if (!this.particleProg) return false;
+
+          this.particleBuf = gl.createBuffer();
+          this.particleLoc = {
+            aPPos: gl.getAttribLocation(this.particleProg, 'aPPos'),
+            aPSize: gl.getAttribLocation(this.particleProg, 'aPSize'),
+            aPPhase: gl.getAttribLocation(this.particleProg, 'aPPhase'),
+            aPDepth: gl.getAttribLocation(this.particleProg, 'aPDepth'),
+            uFieldTex: gl.getUniformLocation(this.particleProg, 'uFieldTex'),
+            uTexel: gl.getUniformLocation(this.particleProg, 'uTexel'),
+            uDpr: gl.getUniformLocation(this.particleProg, 'uDpr'),
+            uTime: gl.getUniformLocation(this.particleProg, 'uTime'),
+            uGlitterColor: gl.getUniformLocation(this.particleProg, 'uGlitterColor'),
+          };
+
+          // Create RGBA UNSIGNED_BYTE textures (128x128, power-of-two, universal compatibility)
+          gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+          this.fieldTex = this.createDataTexture(this.sim.N, this.sim.fieldBytes);
+          this.warpTex = this.createDataTexture(this.sim.N, this.sim.warpBytes);
+
+          this.resize();
+          return true;
+        }
+
+        createDataTexture(size, data) {
+          const gl = this.gl;
+          const tex = gl.createTexture();
+          gl.bindTexture(gl.TEXTURE_2D, tex);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, size, size, 0, gl.RGBA, gl.UNSIGNED_BYTE, data);
+          return tex;
+        }
+
+        compileShader(type, source) {
+          const gl = this.gl;
+          const shader = gl.createShader(type);
+          gl.shaderSource(shader, source);
+          gl.compileShader(shader);
+          if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
+            console.error('Shader error:', gl.getShaderInfoLog(shader));
+            gl.deleteShader(shader);
+            return null;
+          }
+          return shader;
+        }
+
+        createProgram(vSrc, fSrc) {
+          const gl = this.gl;
+          const vs = this.compileShader(gl.VERTEX_SHADER, vSrc);
+          const fs = this.compileShader(gl.FRAGMENT_SHADER, fSrc);
+          if (!vs || !fs) return null;
+          const prog = gl.createProgram();
+          gl.attachShader(prog, vs);
+          gl.attachShader(prog, fs);
+          gl.linkProgram(prog);
+          if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
+            console.error('Program link error:', gl.getProgramInfoLog(prog));
+            return null;
+          }
+          return prog;
+        }
+
+        resize() {
+          if (!this.gl) return { width: 0, height: 0 };
+          this.dpr = Math.min(window.devicePixelRatio || 1, 2);
+          const w = Math.max(1, Math.floor(window.innerWidth * this.dpr));
+          const h = Math.max(1, Math.floor(window.innerHeight * this.dpr));
+          if (this.canvas.width !== w || this.canvas.height !== h) {
+            this.canvas.width = w;
+            this.canvas.height = h;
+          }
+          this.gl.viewport(0, 0, w, h);
+          return { width: w, height: h };
+        }
+
+        lerpColors(dt) {
+          const t = 1.0 - Math.exp(-dt * 6.5);
+          const keys = ['absorb', 'sss', 'tint', 'glitter', 'rim'];
+          for (const k of keys) {
+            for (let i = 0; i < 3; i++) {
+              this.currentColor[k][i] += (this.targetColor[k][i] - this.currentColor[k][i]) * t;
+            }
+          }
+          this.currentGloss += (this.targetGloss - this.currentGloss) * t;
+        }
+
+        render(timeSec, dt) {
+          const gl = this.gl;
+          if (!gl) return;
+
+          this.lerpColors(dt);
+
+          // Upload updated fluid & warp RGBA textures
+          const N = this.sim.N;
+          gl.activeTexture(gl.TEXTURE0);
+          gl.bindTexture(gl.TEXTURE_2D, this.fieldTex);
+          gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, N, N, gl.RGBA, gl.UNSIGNED_BYTE, this.sim.fieldBytes);
+
+          gl.activeTexture(gl.TEXTURE1);
+          gl.bindTexture(gl.TEXTURE_2D, this.warpTex);
+          gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, N, N, gl.RGBA, gl.UNSIGNED_BYTE, this.sim.warpBytes);
+
+          // --- PASS 1: Full-Res Optical Liquid Slime ---
+          gl.disable(gl.BLEND);
+          gl.useProgram(this.slimeProg);
+
+          gl.bindBuffer(gl.ARRAY_BUFFER, this.quadBuf);
+          gl.enableVertexAttribArray(this.slimeLoc.aPos);
+          gl.vertexAttribPointer(this.slimeLoc.aPos, 2, gl.FLOAT, false, 0, 0);
+
+          gl.uniform1i(this.slimeLoc.uFieldTex, 0);
+          gl.uniform1i(this.slimeLoc.uWarpTex, 1);
+          gl.uniform2f(this.slimeLoc.uResolution, this.canvas.width, this.canvas.height);
+          gl.uniform2f(this.slimeLoc.uTexel, 1.0 / N, 1.0 / N);
+          gl.uniform1f(this.slimeLoc.uTime, timeSec);
+          gl.uniform1f(this.slimeLoc.uGlossPower, this.currentGloss);
+
+          gl.uniform3fv(this.slimeLoc.uAbsorb, this.currentColor.absorb);
+          gl.uniform3fv(this.slimeLoc.uSSS, this.currentColor.sss);
+          gl.uniform3fv(this.slimeLoc.uTint, this.currentColor.tint);
+          gl.uniform3fv(this.slimeLoc.uGlitterColor, this.currentColor.glitter);
+          gl.uniform3fv(this.slimeLoc.uRimColor, this.currentColor.rim);
+
+          gl.drawArrays(gl.TRIANGLES, 0, 6);
+
+          // --- PASS 2: 180 Physics-Advected Glitter Flakes ---
+          gl.enable(gl.BLEND);
+          gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
+          gl.useProgram(this.particleProg);
+
+          gl.bindBuffer(gl.ARRAY_BUFFER, this.particleBuf);
+          gl.bufferData(gl.ARRAY_BUFFER, this.sim.particleData, gl.DYNAMIC_DRAW);
+
+          const stride = 5 * 4;
+          gl.enableVertexAttribArray(this.particleLoc.aPPos);
+          gl.vertexAttribPointer(this.particleLoc.aPPos, 2, gl.FLOAT, false, stride, 0);
+
+          gl.enableVertexAttribArray(this.particleLoc.aPSize);
+          gl.vertexAttribPointer(this.particleLoc.aPSize, 1, gl.FLOAT, false, stride, 2 * 4);
+
+          gl.enableVertexAttribArray(this.particleLoc.aPPhase);
+          gl.vertexAttribPointer(this.particleLoc.aPPhase, 1, gl.FLOAT, false, stride, 3 * 4);
+
+          gl.enableVertexAttribArray(this.particleLoc.aPDepth);
+          gl.vertexAttribPointer(this.particleLoc.aPDepth, 1, gl.FLOAT, false, stride, 4 * 4);
+
+          gl.uniform1i(this.particleLoc.uFieldTex, 0);
+          gl.uniform2f(this.particleLoc.uTexel, 1.0 / N, 1.0 / N);
+          gl.uniform1f(this.particleLoc.uDpr, this.dpr);
+          gl.uniform1f(this.particleLoc.uTime, timeSec);
+          gl.uniform3fv(this.particleLoc.uGlitterColor, this.currentColor.glitter);
+
+          gl.drawArrays(gl.POINTS, 0, this.sim.particleCount);
+        }
+      }
+
+      /* =======================================================================
+         5. INTERACTION, ENTRY WARM-UP CONTROLLER & BOOTSTRAP
+         ======================================================================= */
+      const canvas = document.getElementById('slimeCanvas');
+      const sim = new SlimeSimulation(128);
+      const renderer = new SlimeWebGLRenderer(canvas, sim);
+      const audio = new SlimeAudio();
+
+      if (!renderer.init()) {
+        document.getElementById('fallbackNotice').classList.add('is-shown');
+        return;
+      }
+
+      // DOM References
+      const els = {
+        brandDot: document.getElementById('brandDot'),
+        fpsCounter: document.getElementById('fpsCounter'),
+        resBadge: document.getElementById('resBadge'),
+        soundToggleBtn: document.getElementById('soundToggleBtn'),
+        soundStateTag: document.getElementById('soundStateTag'),
+        entryModeBtn: document.getElementById('entryModeBtn'),
+        entryOverlay: document.getElementById('entryOverlay'),
+        entryCard: document.getElementById('entryCard'),
+        entryTitle: document.getElementById('entryTitle'),
+        entryDesc: document.getElementById('entryDesc'),
+        warmupLabel: document.getElementById('warmupLabel'),
+        warmupPct: document.getElementById('warmupPct'),
+        warmupFill: document.getElementById('warmupFill'),
+        startCtaWrap: document.getElementById('startCtaWrap'),
+        startDrillBtn: document.getElementById('startDrillBtn'),
+        smoothResetBtn: document.getElementById('smoothResetBtn'),
+        toastHost: document.getElementById('toastHost'),
+        presetBtns: Array.from(document.querySelectorAll('.preset-btn')),
+        viscBtns: Array.from(document.querySelectorAll('.visc-btn')),
+      };
+
+      // Non-blocking Toast helper
+      function showToast(text) {
+        const msg = document.createElement('div');
+        msg.className = 'toast-msg';
+        msg.textContent = text;
+        els.toastHost.appendChild(msg);
+        requestAnimationFrame(() => msg.classList.add('is-visible'));
+        setTimeout(() => {
+          msg.classList.remove('is-visible');
+          setTimeout(() => msg.remove(), 240);
+        }, 2300);
+      }
+
+      function updateResolutionBadge() {
+        const { width, height } = renderer.resize();
+        els.resBadge.textContent = `${width}×${height} · ${sim.N}²`;
+      }
+      updateResolutionBadge();
+      window.addEventListener('resize', updateResolutionBadge);
+
+      // Seed graceful organic swirl on first frame
+      sim.seedInitialOrganicSwirl(window.innerWidth / Math.max(window.innerHeight, 1));
+
+      // Entry Warm-Up Mode State
+      let entryModeActive = false;
+      let warmupProgress = 0; // 0..100
+      let warmupUnlocked = false;
+
+      function setEntryMode(active) {
+        entryModeActive = active;
+        els.entryModeBtn.classList.toggle('is-active', active);
+        els.entryModeBtn.setAttribute('aria-pressed', String(active));
+        els.entryOverlay.classList.toggle('is-hidden', !active);
+
+        if (active) {
+          resetWarmupMeter();
+          showToast('진입 화면 모드: 슬라임을 문질러 5분 드릴을 열어보세요.');
+        }
+      }
+
+      function resetWarmupMeter() {
+        warmupProgress = 0;
+        warmupUnlocked = false;
+        els.entryCard.classList.remove('is-ready');
+        els.startCtaWrap.classList.remove('is-unlocked');
+        els.entryTitle.innerHTML = '화면을 문질러<br />슬라임을 깨워보세요';
+        els.entryDesc.innerHTML = '손가락이나 마우스로 3초만 부드럽게 문지르면<br />오늘의 5분 학습이 열립니다.';
+        els.warmupLabel.textContent = '터치 워밍업';
+        renderWarmupMeter();
+      }
+
+      function addWarmupEnergy(amount) {
+        if (!entryModeActive || warmupUnlocked) return;
+        warmupProgress = Math.min(100, warmupProgress + amount);
+        renderWarmupMeter();
+
+        if (warmupProgress >= 100 && !warmupUnlocked) {
+          warmupUnlocked = true;
+          els.entryCard.classList.add('is-ready');
+          els.startCtaWrap.classList.add('is-unlocked');
+          els.entryTitle.innerHTML = '준비 완료!<br />오늘의 5분을 시작할까요?';
+          els.entryDesc.textContent = '마음이 풀렸다면 바로 첫 문제로 넘어가 보세요.';
+          els.warmupLabel.textContent = '워밍업 완료';
+          audio.playBubble(0.85, 0.9);
+        }
+      }
+
+      function renderWarmupMeter() {
+        const pct = Math.round(warmupProgress);
+        els.warmupPct.textContent = `${pct}%`;
+        els.warmupFill.style.width = `${pct}%`;
+      }
+
+      // UI Bindings
+      els.soundToggleBtn.addEventListener('click', () => {
+        const on = audio.toggle();
+        els.soundToggleBtn.classList.toggle('is-active', on);
+        els.soundToggleBtn.setAttribute('aria-pressed', String(on));
+        els.soundStateTag.textContent = on ? '켜짐' : '꺼짐';
+        showToast(on ? '🔊 촉각 슬라임 사운드를 켰습니다.' : '🔇 사운드를 껐습니다.');
+      });
+
+      els.entryModeBtn.addEventListener('click', () => {
+        setEntryMode(!entryModeActive);
+      });
+
+      els.startDrillBtn.addEventListener('click', () => {
+        audio.playBubble(0.92, 0.85);
+        setEntryMode(false);
+        showToast('✨ 학습 화면 전환 시뮬레이션 완료! 자유 플레이 모드로 돌아왔습니다.');
+      });
+
+      els.presetBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const key = btn.dataset.preset;
+          renderer.setPreset(key);
+          els.presetBtns.forEach((b) => b.classList.toggle('is-active', b === btn));
+          if (COLOR_PRESETS[key]) {
+            els.brandDot.style.background = COLOR_PRESETS[key].dotCss;
+          }
+          audio.playBubble(0.6, 0.55);
+        });
+      });
+
+      els.viscBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const key = btn.dataset.visc;
+          sim.setProfile(key);
+          if (VISCOSITY_MODES[key]) {
+            renderer.setGloss(VISCOSITY_MODES[key].glossPower);
+            showToast(`질감 변경: ${VISCOSITY_MODES[key].name}`);
+          }
+          els.viscBtns.forEach((b) => b.classList.toggle('is-active', b === btn));
+          audio.playBubble(0.45, 0.5);
+        });
+      });
+
+      els.smoothResetBtn.addEventListener('click', () => {
+        sim.triggerSmoothReset();
+        audio.playBubble(0.35, 0.5);
+        showToast('슬라임을 매끈하게 펴는 중입니다.');
+      });
+
+      // Multi-Touch & Mouse Pointer Interaction
+      const activePointers = new Map();
+      let rubDimTimer = null;
+      let frameMotionEnergy = 0;
+
+      function getNormPos(e) {
+        const rect = canvas.getBoundingClientRect();
+        return {
+          x: Math.max(0, Math.min(1, (e.clientX - rect.left) / Math.max(rect.width, 1))),
+          y: Math.max(0, Math.min(1, (e.clientY - rect.top) / Math.max(rect.height, 1))),
+        };
+      }
+
+      function markRubbingActive() {
+        document.body.classList.add('is-rubbing');
+        if (rubDimTimer) clearTimeout(rubDimTimer);
+        rubDimTimer = setTimeout(() => {
+          if (activePointers.size === 0) {
+            document.body.classList.remove('is-rubbing');
+          }
+        }, 420);
+      }
+
+      canvas.addEventListener('pointerdown', (e) => {
+        canvas.setPointerCapture?.(e.pointerId);
+        const pos = getNormPos(e);
+        activePointers.set(e.pointerId, { x: pos.x, y: pos.y });
+
+        const aspect = window.innerWidth / Math.max(window.innerHeight, 1);
+        sim.applyPoke(pos.x, pos.y, aspect, 1.0);
+        audio.playBubble(0.3 + Math.random() * 0.45, 0.85);
+        addWarmupEnergy(7);
+        markRubbingActive();
+      });
+
+      canvas.addEventListener('pointermove', (e) => {
+        const prev = activePointers.get(e.pointerId);
+        if (!prev) return;
+
+        const pos = getNormPos(e);
+        const dist = Math.hypot(pos.x - prev.x, pos.y - prev.y);
+        if (dist > 0.0005) {
+          const aspect = window.innerWidth / Math.max(window.innerHeight, 1);
+          sim.applyStroke(prev.x, prev.y, pos.x, pos.y, aspect, 1.0, true);
+          frameMotionEnergy += dist;
+          addWarmupEnergy(dist * 72);
+          markRubbingActive();
+        }
+        prev.x = pos.x;
+        prev.y = pos.y;
+      });
+
+      function releasePointer(e) {
+        activePointers.delete(e.pointerId);
+        if (activePointers.size === 0) {
+          markRubbingActive();
+        }
+      }
+
+      canvas.addEventListener('pointerup', releasePointer);
+      canvas.addEventListener('pointercancel', releasePointer);
+
+      // Main 60fps Animation Loop + Live FPS Monitor
+      let lastTime = performance.now();
+      let fpsFrames = 0;
+      let fpsAccum = 0;
+
+      function animate(now) {
+        const rawDt = (now - lastTime) * 0.001;
+        lastTime = now;
+        const dt = Math.min(Math.max(rawDt, 0.001), 0.05);
+
+        sim.step(dt);
+        renderer.render(now * 0.001, dt);
+
+        // Drive tactile Web Audio synthesizer from frame drag energy
+        audio.updateMotion(frameMotionEnergy / Math.max(dt, 0.016) * 0.06, dt);
+        frameMotionEnergy = 0;
+
+        // Update live FPS counter every 350ms
+        fpsFrames++;
+        fpsAccum += rawDt;
+        if (fpsAccum >= 0.35) {
+          const fps = Math.round(fpsFrames / fpsAccum);
+          els.fpsCounter.textContent = `${fps} FPS`;
+          fpsFrames = 0;
+          fpsAccum = 0;
+        }
+
+        requestAnimationFrame(animate);
+      }
+
+      requestAnimationFrame(animate);
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>단열 에코하우스 탐구실 🏡 | 김s 과학실험실</title>
+<link rel="stylesheet" href="../../css/science_lab_common.css?v=d5a74a9c">
+<style>
+    .eco-stage {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 16px;
+        width: 100%;
+        position: relative;
+    }
+    .temp-table-strip {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        width: 100%;
+        max-width: 680px;
+        background: #0d1b32;
+        border: 1.5px solid #224275;
+        border-radius: var(--radius-md);
+        padding: 14px 18px;
+    }
+    .table-title {
+        font-family: 'Jua', sans-serif;
+        font-size: 1.05rem;
+        color: #38bdf8;
+        display: flex;
+        justify-content: space-between;
+    }
+    .cooling-grid {
+        display: grid;
+        grid-template-columns: repeat(6, 1fr);
+        gap: 6px;
+        text-align: center;
+        font-family: 'Jua', sans-serif;
+    }
+    .cooling-header {
+        background: #1e293b;
+        color: #94a3b8;
+        padding: 6px 2px;
+        border-radius: 4px;
+        font-size: 0.8rem;
+    }
+    .cooling-val {
+        background: #142848;
+        color: #ffffff;
+        padding: 8px 2px;
+        border-radius: 4px;
+        font-size: 0.95rem;
+        border: 1px solid #224275;
+    }
+    .cooling-val.highlight-eco {
+        color: #34d399;
+        font-weight: bold;
+        border-color: #10b981;
+    }
+    .cooling-val.highlight-norm {
+        color: #f87171;
+    }
+    .table-note {
+        font-size: 0.78rem;
+        color: #94a3b8;
+        line-height: 1.4;
+    }
+</style>
+<link rel="stylesheet" href="../../css/video-unit.css?v=c2eb2810">
+</head>
+<body>
+
+<!-- 상단 네비게이션 -->
+<div class="top-bar">
+    <a href="science.html" class="btn-back">⬅ 과학 대기실</a>
+    <div class="page-title">
+        <span>🏡</span>
+        <span>단열 에코하우스 탐구실</span>
+    </div>
+</div>
+
+<div class="main-wrap">
+
+    <!-- 헤더 배너 -->
+    <div class="header-banner">
+        <span class="banner-sub">초등 5학년 2학기 과학 4단원 · 자원과 에너지</span>
+        <h1 class="banner-title">
+            <span>🏡</span>
+            <span>창문 뽁뽁이와 단열재가 지키는 따뜻한 에코하우스</span>
+        </h1>
+        <p class="banner-desc">
+            겨울철 창문에 에어캡(뽁뽁이)을 붙이면 왜 방이 훈훈할까요?
+            전등으로 5분간 달군 후 1분 간격으로 5회 온도를 측정하며,
+            일반 집과 단열 에코하우스의 극적인 <b>냉각 온도 곡선</b>을 직접 비교해보세요!
+        </p>
+    </div>
+
+    <!-- 1단계: 교과서 영상 및 3컷 만화 요약 -->
+    <div class="section-card">
+        <div class="section-header">
+            <div class="section-tag">
+                <span>📺</span>
+                <span>[1단계] 교과서 생생 실험 클립</span>
+            </div>
+            <span class="source-badge">실험관찰 4단원</span>
+        </div>
+
+        <div class="video-unit" data-video-unit="kids/subjects/science/science_eco_house_lab.html"></div>
+
+
+        <!-- 3컷 만화 요약 아코디언 -->
+        <div class="summary-accordion">
+            <button type="button" class="summary-toggle-btn" id="summaryToggleBtn">
+                <span>📖 영상이 안 보일 때 : 3컷 핵심 요약 카드 보기</span>
+                <span class="summary-arrow">▼ 펼치기</span>
+            </button>
+            <div class="summary-content" id="summaryContent">
+                <div class="summary-cards-grid">
+                    <div class="summary-card">
+                        <div class="summary-card-step">
+                            <span>1️⃣</span> <span>단열(열 차단)의 원리</span>
+                        </div>
+                        <h4 class="summary-card-title">열의 이동을 꽉 막아요</h4>
+                        <p class="summary-card-desc">
+                            벽체나 창문을 통해 열이 밖으로 달아나거나 안으로 들어오는 것을 막는 성질이에요.
+                        </p>
+                    </div>
+
+                    <div class="summary-card">
+                        <div class="summary-card-step">
+                            <span>2️⃣</span> <span>공기층의 마법 (뽁뽁이)</span>
+                        </div>
+                        <h4 class="summary-card-title">공기는 훌륭한 단열재</h4>
+                        <p class="summary-card-desc">
+                            에어캡 안의 갇힌 공기층은 열전도율이 매우 낮아 유리창의 열 손실을 30% 이상 줄여줘요.
+                        </p>
+                    </div>
+
+                    <div class="summary-card">
+                        <div class="summary-card-step">
+                            <span>3️⃣</span> <span>냉각 곡선의 차이</span>
+                        </div>
+                        <h4 class="summary-card-title">난방을 꺼도 온도가 유지!</h4>
+                        <p class="summary-card-desc">
+                            일반 집은 5분 만에 식어버리지만, 단열 집은 오랫동안 따스한 온도를 간직해요.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2단계: 인터랙티브 가상 물리 실험실 -->
+    <div class="section-card">
+        <div class="section-header">
+            <div class="section-tag">
+                <span>🧪</span>
+                <span>[2단계] 가열 후 1분 간격 5회 냉각 시뮬레이터</span>
+            </div>
+            <span class="source-badge">실험관찰 연계</span>
+        </div>
+
+        <div class="eco-stage">
+            <div class="sim-viewport">
+                <canvas id="ecoCanvas" class="sim-canvas"></canvas>
+            </div>
+
+            <!-- 냉각 실험 결과 데이터 테이블 -->
+            <div class="temp-table-strip">
+                <div class="table-title">
+                    <span>📊 1분 간격 실내 온도 측정 기록표 (소등 후)</span>
+                    <span id="currentStatusBadge" style="color: #38bdf8;">대기 상태</span>
+                </div>
+                <div class="cooling-grid">
+                    <div class="cooling-header">구분</div>
+                    <div class="cooling-header">1분 후</div>
+                    <div class="cooling-header">2분 후</div>
+                    <div class="cooling-header">3분 후</div>
+                    <div class="cooling-header">4분 후</div>
+                    <div class="cooling-header">5분 후</div>
+
+                    <div class="cooling-header">일반 집 🏠</div>
+                    <div class="cooling-val" id="norm1">—</div>
+                    <div class="cooling-val" id="norm2">—</div>
+                    <div class="cooling-val" id="norm3">—</div>
+                    <div class="cooling-val" id="norm4">—</div>
+                    <div class="cooling-val" id="norm5">—</div>
+
+                    <div class="cooling-header">에코하우스 🏡</div>
+                    <div class="cooling-val" id="eco1">—</div>
+                    <div class="cooling-val" id="eco2">—</div>
+                    <div class="cooling-val" id="eco3">—</div>
+                    <div class="cooling-val" id="eco4">—</div>
+                    <div class="cooling-val" id="eco5">—</div>
+                </div>
+                <div class="table-note">※ 실온 20℃에서 냉각 법칙으로 계산한 가상 실험 값이에요. 실제 실험에서는 재료와 교실 온도에 따라 달라져요.</div>
+            </div>
+        </div>
+
+        <div class="control-panel">
+            <div class="ctrl-group">
+                <span class="ctrl-label">🧪 실험 단계 실행:</span>
+                <button type="button" class="btn-ctrl btn-ctrl-primary" id="btnHeat" onclick="startHeating()">
+                    🔥 1단계: 백열등 5분 가열
+                </button>
+                <button type="button" class="btn-ctrl" id="btnCool" onclick="startCooling()" disabled>
+                    ❄️ 2단계: 소등 후 1분마다 5회 측정
+                </button>
+                <button type="button" class="btn-ctrl" onclick="resetExp()">
+                    🔄 처음으로
+                </button>
+            </div>
+        </div>
+
+        <div class="fairy-bubble-card">
+            <img src="../../assets/images/coco_fairy.webp" alt="요정 코코" class="fairy-img-icon">
+            <div class="fairy-bubble-text" id="fairyEcoText">
+                🧚 <b>요정 코코의 관찰 돋보기:</b><br>
+            </div>
+        </div>
+    </div>
+
+    <!-- 3단계: 탐구 퀴즈 & 보석 리워드 -->
+    <div class="quiz-box">
+        <div class="quiz-header">
+            <div class="quiz-badge">💡 [3단계] 탐구 마스터 퀴즈 (+5💎)</div>
+            <span style="font-size: 0.9rem; color: #94a3b8;">단열과 에코하우스 점검</span>
+        </div>
+
+        <div class="quiz-question">
+            Q. 겨울철 집 안을 따뜻하게 유지하기 위한 <b>'단열'</b>에 대한 설명으로 옳은 것은 무엇일까요?
+            <br>
+            "창문에 에어캡(뽁뽁이)을 붙이거나 단열재를 시공하면 <span class="quiz-blank-slot" id="blankSlot">[ ❓ 정답 선택 ]</span> 보온이 유지된다!"
+        </div>
+
+        <div class="quiz-choices-grid">
+            <button type="button" class="quiz-choice-btn" data-ans="1">
+                <span>①</span>
+                <span>공기층이 열의 이동(전도)을 막아 실내 온도가 천천히 식어</span>
+            </button>
+            <button type="button" class="quiz-choice-btn" data-ans="2">
+                <span>②</span>
+                <span>유리창을 통해 열이 더 빨리 바깥으로 빠져나가도록 도와주어</span>
+            </button>
+            <button type="button" class="quiz-choice-btn" data-ans="3">
+                <span>③</span>
+                <span>차가운 바깥공기를 방 안으로 빠르게 끌어들여</span>
+            </button>
+            <button type="button" class="quiz-choice-btn" data-ans="4">
+                <span>④</span>
+                <span>햇빛의 복사 에너지를 완전히 반사하여 실내를 얼어붙게 만들어</span>
+            </button>
+        </div>
+
+        <div class="quiz-feedback-box" id="quizFeedback"></div>
+    </div>
+
+</div>
+
+<!-- 스크립트 로드 -->
+<script src="../../config.js?v=347ed26c"></script>
+<script src="./js/science_lab_finish.js?v=6b8a4ad2"></script>
+<script src="../../core/notion-helper.js?v=d06843f8"></script>
+<script src="../../core/fairy-config.js?v=556cfe19"></script>
+<script src="../../core/fairy-tts.js?v=d1e81be5"></script>
+<script src="../../core/fairy-settings-catalog.js?v=f4d0bb98"></script>
+<script src="../../core/fairy-engine.js?v=f5ff3e27"></script>
+<script src="../../js/science_u3_engine.js?v=8493d512"></script>
+<script>
+    // 가상 시간: 실제 1초 = 실험 1분
+    const ROOM_TEMP = 20;
+    const HOT_TEMP = 38;
+    const HEAT_MINUTES = 5;
+    const COOL_MINUTES = 5;
+    // 냉각 상수 k (T = 실온 + (38 - 실온) × e^(-k·t)), 5분 뒤 일반 집 23.0℃ / 에코하우스 34.1℃
+    const K_NORMAL = Math.log((HOT_TEMP - ROOM_TEMP) / (23.0 - ROOM_TEMP)) / COOL_MINUTES;
+    const K_ECO = Math.log((HOT_TEMP - ROOM_TEMP) / (34.1 - ROOM_TEMP)) / COOL_MINUTES;
+    const START_FAIRY = '"먼저 <b>백열등으로 두 집을 5분 동안 데운 뒤</b>, 불을 끄고 1분마다 온도를 재 볼 거야. 어느 집이 더 오래 따뜻할지 예상해 보고 시작해!"';
+
+    let expState = 'idle'; // 'idle' | 'heating' | 'heated' | 'cooling' | 'done'
+    let simMinutes = 0;    // 현재 단계에서 흐른 가상 시간(분)
+    let recorded = 0;      // 기록표에 적은 측정 횟수
+    let lastTs = null;
+    let ecoLoop = null;
+
+    function coolTemp(k, t) {
+        return ROOM_TEMP + (HOT_TEMP - ROOM_TEMP) * Math.exp(-k * t);
+    }
+
+    function currentTemps() {
+        if (expState === 'heating') {
+            const t = ROOM_TEMP + (HOT_TEMP - ROOM_TEMP) * Math.min(1, simMinutes / HEAT_MINUTES);
+            return { norm: t, eco: t };
+        }
+        if (expState === 'heated') return { norm: HOT_TEMP, eco: HOT_TEMP };
+        if (expState === 'cooling' || expState === 'done') {
+            return { norm: coolTemp(K_NORMAL, simMinutes), eco: coolTemp(K_ECO, simMinutes) };
+        }
+        return { norm: ROOM_TEMP, eco: ROOM_TEMP };
+    }
+
+    function initEcoCanvas() {
+        const canvas = document.getElementById('ecoCanvas');
+        const dpi = ScienceLabEngine.setupCanvasDPI(canvas);
+        if (!dpi) return;
+
+        if (ecoLoop) ecoLoop.stop();
+        ecoLoop = ScienceLabEngine.createLoop((ts) => {
+            // 탭 전환으로 멈췄다 돌아와도 시간이 튀지 않게 한 프레임 최대 0.1초만 반영
+            const dt = lastTs === null ? 0 : Math.min(0.1, (ts - lastTs) / 1000);
+            lastTs = ts;
+            stepSimulation(dt);
+            renderEcoScene(dpi.ctx, dpi.width, dpi.height);
+        });
+        ecoLoop.start();
+    }
+
+    function stepSimulation(dt) {
+        if (expState === 'heating') {
+            simMinutes += dt;
+            if (simMinutes >= HEAT_MINUTES) {
+                simMinutes = HEAT_MINUTES;
+                expState = 'heated';
+                setStatus('✅ 5분 가열 끝! 두 집 모두 38℃', '#fbbf24');
+                document.getElementById('btnCool').disabled = false;
+                setFairy('"두 집 모두 <b>38℃</b>가 됐어! 이제 불을 끄고 1분마다 온도를 재 보자."');
+            }
+        } else if (expState === 'cooling') {
+            simMinutes = Math.min(COOL_MINUTES, simMinutes + dt);
+            while (recorded < COOL_MINUTES && simMinutes >= recorded + 1) {
+                recorded += 1;
+                recordMeasurement(recorded);
+            }
+            setStatus(`❄️ 소등 후 ${Math.floor(simMinutes)}분 경과 (측정 ${recorded}/5회)`, '#38bdf8');
+            if (recorded >= COOL_MINUTES) finishCooling();
+        }
+    }
+
+    function recordMeasurement(minute) {
+        const nEl = document.getElementById(`norm${minute}`);
+        const eEl = document.getElementById(`eco${minute}`);
+        nEl.textContent = `${coolTemp(K_NORMAL, minute).toFixed(1)}℃`;
+        eEl.textContent = `${coolTemp(K_ECO, minute).toFixed(1)}℃`;
+        nEl.classList.add('highlight-norm');
+        eEl.classList.add('highlight-eco');
+        ScienceLabEngine.playTone(520 + minute * 40, 'sine', 0.12);
+    }
+
+    function finishCooling() {
+        expState = 'done';
+        const dropNorm = HOT_TEMP - coolTemp(K_NORMAL, COOL_MINUTES);
+        const dropEco = HOT_TEMP - coolTemp(K_ECO, COOL_MINUTES);
+        setStatus('🏁 측정 완료! 기록표를 비교해 봐', '#34d399');
+        document.getElementById('btnHeat').disabled = false;
+        setFairy(`"5분 동안 일반 집은 <b>${dropNorm.toFixed(1)}℃</b>나 내려갔지만, 에코하우스는 <b>${dropEco.toFixed(1)}℃</b>만 내려갔어!
+            뽁뽁이 속 <b>공기층</b>과 단열재가 열이 빠져나가는 것을 막아 준 거야."`);
+    }
+
+    function renderEcoScene(ctx, w, h) {
+        ctx.clearRect(0, 0, w, h);
+
+        // 밤하늘 배경
+        const bgGrad = ctx.createLinearGradient(0, 0, 0, h);
+        bgGrad.addColorStop(0, '#091528');
+        bgGrad.addColorStop(1, '#1b2a47');
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, w, h);
+
+        const temps = currentTemps();
+        const lampOn = expState === 'heating';
+
+        // 두 집 모형 비교 (왼쪽: 일반 집, 오른쪽: 단열 에코하우스)
+        const houseW = w * 0.36;
+        const houseH = h * 0.5;
+        const houseY = h * 0.34;
+        drawHouseModel(ctx, w * 0.1, houseY, houseW, houseH, '일반 집 🏠', '#475569', false, lampOn, temps.norm);
+        drawHouseModel(ctx, w * 0.54, houseY, houseW, houseH, '단열 에코하우스 🏡', '#065f46', true, lampOn, temps.eco);
+
+        // 상단 가열 전등
+        if (lampOn) {
+            const r = Math.min(160, h * 0.5);
+            const lampGlow = ctx.createRadialGradient(w * 0.5, h * 0.12, 6, w * 0.5, h * 0.12, r);
+            lampGlow.addColorStop(0, 'rgba(251, 191, 36, 0.8)');
+            lampGlow.addColorStop(1, 'rgba(251, 191, 36, 0)');
+            ctx.fillStyle = lampGlow;
+            ctx.beginPath();
+            ctx.arc(w * 0.5, h * 0.12, r, 0, Math.PI * 2);
+            ctx.fill();
+        }
+
+        // 가상 시계
+        let clock = '실온 20℃ · 시작 전';
+        if (expState === 'heating' || expState === 'heated') clock = `🔥 가열 ${Math.floor(simMinutes)}분 / 5분`;
+        if (expState === 'cooling' || expState === 'done') clock = `❄️ 소등 후 ${Math.floor(simMinutes)}분 / 5분`;
+        ctx.fillStyle = '#e2e8f0';
+        ctx.font = 'bold 13px "Jua", sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText(clock, 10, 18);
+    }
+
+    // 온도가 높을수록 붉게, 실온에 가까울수록 푸르게
+    function tempColor(t) {
+        const r = Math.max(0, Math.min(1, (t - ROOM_TEMP) / (HOT_TEMP - ROOM_TEMP)));
+        return `rgb(${Math.round(56 + 192 * r)}, ${Math.round(189 - 76 * r)}, ${Math.round(248 - 135 * r)})`;
+    }
+
+    function drawHouseModel(ctx, x, y, w, h, label, wallColor, isEco, isLampOn, temp) {
+        // 벽체
+        ctx.fillStyle = wallColor;
+        ctx.fillRect(x, y, w, h);
+        ctx.strokeStyle = isEco ? '#34d399' : '#94a3b8';
+        ctx.lineWidth = isEco ? 4 : 1.5;
+        ctx.strokeRect(x, y, w, h);
+
+        // 지붕
+        ctx.fillStyle = isEco ? '#047857' : '#334155';
+        ctx.beginPath();
+        ctx.moveTo(x - 8, y);
+        ctx.lineTo(x + w * 0.5, y - h * 0.3);
+        ctx.lineTo(x + w + 8, y);
+        ctx.closePath();
+        ctx.fill();
+
+        // 창문: 실내 온도 색으로 표시
+        const winX = x + w * 0.2;
+        const winY = y + h * 0.18;
+        const winW = w * 0.6;
+        const winH = h * 0.45;
+        ctx.fillStyle = isLampOn ? '#fde047' : tempColor(temp);
+        ctx.globalAlpha = 0.85;
+        ctx.fillRect(winX, winY, winW, winH);
+        ctx.globalAlpha = 1;
+
+        if (isEco) {
+            // 뽁뽁이 버블
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.55)';
+            ctx.lineWidth = 1;
+            for (let bx = winX + 6; bx < winX + winW - 3; bx += 9) {
+                for (let by = winY + 6; by < winY + winH - 3; by += 9) {
+                    ctx.beginPath();
+                    ctx.arc(bx, by, 3, 0, Math.PI * 2);
+                    ctx.stroke();
+                }
+            }
+        }
+
+        // 실내 온도
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 15px "Jua", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(`${temp.toFixed(1)}℃`, x + w * 0.5, winY + winH + 16);
+
+        // 라벨
+        ctx.font = 'bold 13px "Jua", sans-serif';
+        ctx.fillStyle = isEco ? '#34d399' : '#cbd5e1';
+        ctx.fillText(label, x + w * 0.5, y + h + 16);
+    }
+
+    function setStatus(text, color) {
+        const el = document.getElementById('currentStatusBadge');
+        el.textContent = text;
+        el.style.color = color;
+    }
+
+    function setFairy(html) {
+        document.getElementById('fairyEcoText').innerHTML = `🧚 <b>요정 코코의 관찰 돋보기:</b><br>${html}`;
+    }
+
+    function clearTable() {
+        for (let i = 1; i <= COOL_MINUTES; i++) {
+            ['norm', 'eco'].forEach(pre => {
+                const el = document.getElementById(`${pre}${i}`);
+                el.textContent = '—';
+                el.classList.remove('highlight-norm', 'highlight-eco');
+            });
+        }
+    }
+
+    function startHeating() {
+        if (expState === 'heating' || expState === 'cooling') return;
+        clearTable();
+        expState = 'heating';
+        simMinutes = 0;
+        recorded = 0;
+        document.getElementById('btnHeat').disabled = true;
+        document.getElementById('btnCool').disabled = true;
+        setStatus('🔥 백열등으로 5분 가열 중', '#fbbf24');
+        setFairy('"백열등이 두 집을 똑같이 데우고 있어. 온도가 올라가는 걸 지켜봐!"');
+        ScienceLabEngine.playTone(440, 'triangle', 0.2);
+    }
+
+    function startCooling() {
+        if (expState !== 'heated') return;
+        expState = 'cooling';
+        simMinutes = 0;
+        recorded = 0;
+        document.getElementById('btnCool').disabled = true;
+        setStatus('❄️ 소등! 1분마다 온도를 기록해요', '#38bdf8');
+        setFairy('"불을 껐어! 1분마다 두 집의 온도가 기록표에 적혀. 어느 쪽이 빨리 식는지 봐!"');
+        ScienceLabEngine.playTone(330, 'sine', 0.25);
+    }
+
+    function resetExp() {
+        expState = 'idle';
+        simMinutes = 0;
+        recorded = 0;
+        clearTable();
+        document.getElementById('btnHeat').disabled = false;
+        document.getElementById('btnCool').disabled = true;
+        setStatus('대기 상태', '#38bdf8');
+        setFairy(START_FAIRY);
+        ScienceLabEngine.playClickSound();
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        ScienceLabEngine.initSummaryAccordion('#summaryToggleBtn', '#summaryContent');
+        initEcoCanvas();
+        setFairy(START_FAIRY);
+
+        ScienceLabEngine.setupQuiz({
+            labId: 'u4_lab5',
+            slotId: 'blankSlot',
+            feedbackId: 'quizFeedback',
+            answer: '1',
+            explanation: '뽁뽁이 안의 공기층은 열의 전도를 크게 줄여주는 훌륭한 단열재 역할을 하므로, 난방을 꺼도 실내 온도가 오랫동안 천천히 식어 보온이 유지됩니다!',
+            gemAmount: 5
+        });
+    });
+</script>
+<script src="../../core/video-unit.js?v=a6b11edf"></script>
+</body>
+</html>

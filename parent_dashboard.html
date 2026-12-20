@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>김s 성장 대시보드 📊 (5대 과목 & 동기부여 퀘스트)</title>
+<link href="https://fonts.googleapis.com/css2?family=Nanum+Gothic:wght@400;700&family=Jua&family=Gaegu:wght@400;700&display=swap" rel="stylesheet">
+<!-- Chart.js CDN for Radar Charts -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<link rel="stylesheet" href="kids/css/parent_dashboard.css?v=c4d49bbf">
+</head>
+<body>
+
+<div class="bg-floats" id="bgFloats"></div>
+
+<div class="wrapper">
+  <header>
+    <h1 id="pageTitle">김s 성장 대시보드 📊</h1>
+    <p id="pageSubtitle">우리 아이들의 5대 과목 성장과 실시간 퀘스트를 점검합니다.</p>
+    
+    <div class="nav-bar-zone">
+      <div class="view-tabs" id="viewTabs">
+        <button class="tab-btn active" id="tab-all" onclick="switchView('all')">👨‍👩‍👧‍👦 전체 보기</button>
+        <button class="tab-btn tab-minsu" id="tab-minsu" onclick="switchView('minsu')">👦 민수 대시보드</button>
+        <button class="tab-btn tab-minseo" id="tab-minseo" onclick="switchView('minseo')">👧 민서 대시보드</button>
+      </div>
+
+      <div class="header-actions">
+        <button type="button" class="lobby-link-btn" style="border-color:#10b981; color:#065f46; background:#ecfdf5; font-weight:bold; cursor:pointer;" onclick="loadDashboardData()">🔄 실시간 새로고침</button>
+        <button type="button" class="lobby-link-btn" style="border-color:#ffd93d; color:#b45309; background:#fffdf0; font-weight:bold; cursor:pointer;" onclick="openRewardSystemGuide()">💡 보상·일지 시스템 가이드</button>
+        <a href="monster_lab.html" class="lobby-link-btn" style="border-color:#a855f7; color:#6b21a8; background:#faf5ff; font-weight:bold;" title="5분 퀘스트 랩 및 부모 관리판으로 이동">👾 5분 퀘스트 관리판</a>
+        <a href="admin-image-changer.html" class="lobby-link-btn" style="border-color:#58a6ff; color:#0284c7; font-weight:bold;">🖼️ 교재 이미지 체인저</a>
+        <a href="lobby.html" class="lobby-link-btn" id="btnBackLobby">🏠 공부방 로비로</a>
+      </div>
+    </div>
+  </header>
+
+  <div class="grid-container" id="cardsGrid">
+    
+    <!-- 👦 민수 카드 -->
+    <div class="child-card minsu" id="card-minsu">
+      <div class="badge">첫째 · 5학년</div>
+      
+      <div class="profile-section">
+        <div class="avatar">👦</div>
+        <div class="profile-info">
+          <h2>
+            민수 (Minsu)
+            <span class="streak-badge" id="ms-streak-badge">🔥 <span id="ms-streak-val">--</span>일 연속 열공</span>
+          </h2>
+          <p>사이버 아케이드 퀘스트 & 코어 마스터 훈련 중</p>
+        </div>
+      </div>
+
+      <!-- ⏱️ 오늘 공부 시간 (총 시간 + 과목별 시간 + 골고루 보너스) -->
+      <div class="status-block today-study-block" id="ms-today-study-block">
+        <div class="status-title">
+          <span>⏱️ 오늘 공부 시간</span>
+          <span class="status-title-sub" id="ms-today-study-total">불러오는 중…</span>
+        </div>
+        <div class="today-study-chips" id="ms-today-study-chips"></div>
+        <div class="today-study-bonus" id="ms-today-study-bonus"></div>
+        <p class="today-study-note">공부방 활동측정 기준 · 가디언 공부 앱 시간은 가디언에서 합산</p>
+      </div>
+
+      <!-- 📊 과목별 성장 마스터 (6대 영역) -->
+      <div class="status-block">
+        <div class="status-title">
+          <span>📚 과목별 성장 마스터</span>
+          <span class="status-title-sub">5대 교과 + 용어</span>
+        </div>
+        <div class="subject-level-grid">
+          <div class="sub-level-item">
+            <span class="sub-name">🧮 수학</span>
+            <span id="ms-math" class="sub-val loading-shimmer">Lv.--</span>
+          </div>
+          <div class="sub-level-item">
+            <span class="sub-name">🔤 영어</span>
+            <span id="ms-eng" class="sub-val loading-shimmer">Lv.--</span>
+          </div>
+          <div class="sub-level-item">
+            <span class="sub-name">✍️ 국어</span>
+            <span id="ms-kor-real" class="sub-val loading-shimmer">Lv.--</span>
+          </div>
+          <div class="sub-level-item">
+            <span class="sub-name">🧪 과학</span>
+            <span id="ms-sci" class="sub-val loading-shimmer">Lv.--</span>
+          </div>
+          <div class="sub-level-item">
+            <span class="sub-name">🏛️ 사회</span>
+            <span id="ms-soc" class="sub-val loading-shimmer">Lv.--</span>
+          </div>
+          <div class="sub-level-item">
+            <span class="sub-name">🦖 용어사전</span>
+            <span id="ms-kor" class="sub-val loading-shimmer">Lv.--</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 🏆 나의 성장 기록 (관제탑 연동 완공률 & 스트릭) -->
+      <div class="status-block">
+        <div class="status-title">
+          <span>🏆 나의 성장 기록</span>
+          <span class="status-title-sub" id="ms-growth-sub">누적 달성률</span>
+        </div>
+        <div class="growth-meter-wrap">
+          <div class="growth-row">
+            <div class="growth-header">
+              <span>어휘·개념 완공률</span>
+              <span id="ms-completion-num">--%</span>
+            </div>
+            <div class="growth-track">
+              <div class="growth-fill completion" id="ms-completion-fill" style="width: 0%;"></div>
+            </div>
+          </div>
+          <div class="growth-row">
+            <div class="growth-header">
+              <span>연속 학습 Streak (목표: 7일)</span>
+              <span id="ms-streak-progress-num">-- / 7일</span>
+            </div>
+            <div class="growth-track">
+              <div class="growth-fill streak" id="ms-streak-fill" style="width: 0%;"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 📊 과목별 취약점 & 밸런스 레이더 차트 -->
+      <div class="status-block">
+        <div class="status-title">
+          <span>📊 5대 과목 성장 레이더</span>
+          <span class="status-title-sub">능력치 밸런스</span>
+        </div>
+        <div class="radar-wrap">
+          <canvas id="ms-radar-chart"></canvas>
+        </div>
+        <p class="mastery-line" id="ms-mastery-line">어휘 숙련도 불러오는 중…</p>
+      </div>
+
+      <!-- 🚦 망각곡선 복습 알림 신호등 -->
+      <div class="status-block">
+        <div class="status-title">
+          <span>🚦 망각곡선 복습 알림</span>
+          <span class="status-title-sub">오늘의 퀘스트</span>
+        </div>
+        <div class="traffic-list" id="ms-traffic-list">
+          <div class="traffic-item">
+            <div class="traffic-left">
+              <div class="traffic-dot yellow"></div>
+              <span class="traffic-name">데이터 로딩 중...</span>
+            </div>
+            <span class="traffic-badge yellow">확인 중</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 💎 보상 인벤토리 -->
+      <div class="inventory-grid">
+        <div class="inv-item">
+          <div class="inv-icon">💎</div>
+          <div class="inv-details">
+            <span class="inv-label">다이아몬드</span>
+            <span class="inv-val" id="ms-dia" class="loading-shimmer">--개</span>
+          </div>
+        </div>
+        <div class="inv-item">
+          <div class="inv-icon">💧</div>
+          <div class="inv-details">
+            <span class="inv-label">슬라임 파츠</span>
+            <span class="inv-val" id="ms-slime" class="loading-shimmer">--개</span>
+          </div>
+        </div>
+        <div class="inv-item" style="grid-column: span 2;">
+          <div class="inv-icon">🎫</div>
+          <div class="inv-details">
+            <span class="inv-label">보유 소원권</span>
+            <span class="inv-val" id="ms-ticket" style="color: var(--sky-dark);">--장</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 가디언 전용 부모 관리 화면 연결 -->
+      <div class="status-block screentime-widget" id="ms-screentime-box" style="border: 1px solid #cbd5e1; border-radius: 16px; padding: 16px; margin-top: 15px;">
+        <h3 style="margin: 0 0 10px;">민수 · 김s 가디언 (시간 저금통 · 교환소)</h3>
+        <p style="font-size: .9rem; line-height: 1.6;">공부한 만큼 자유시간이 은행에 쌓이고, 골고루 공부하면 보너스(+10~30분)가 붙습니다. 쌓인 시간은 부모 관리 화면에서 소원권·다이아몬드·가족 쿠폰으로 바꿀 수 있어요.</p>
+        <a id="ms-guardian-parent-link" href="https://kids-screen-guardian.awslike6.workers.dev/parent#minsu" target="_blank" rel="noopener noreferrer" style="display: inline-block; padding: 10px 14px; border-radius: 10px; background: #244c96; color: #fff; text-decoration: none;">부모 로그인 · 시간 저금통 & 교환소 열기</a>
+        <p style="font-size: .75rem; color: #64748b; margin-bottom: 0;">아빠는 시간 관리·교환 승인, 엄마는 조회 전용입니다.</p>
+      </div>
+
+      <!-- 🌱 [데일리 루틴 & 저금통] 민수의 생활 습관 & 부모 칭찬 코칭 카드 -->
+      <div class="status-block" id="ms-haru-coaching-box" style="background: linear-gradient(135deg, rgba(2, 132, 199, 0.08), rgba(59, 130, 246, 0.12)); border: 2px solid #0284c7; border-radius: 18px; padding: 16px; margin-top: 15px;">
+        <div class="status-title" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+          <span style="font-size: 1.05rem; font-weight: bold; color: #0284c7; display: flex; align-items: center; gap: 6px;">
+            <span>🌱</span> <span>민수의 데일리 습관 & 부모 칭찬 코칭</span>
+          </span>
+          <span class="status-title-sub" id="ms-haru-today-badge" style="font-size: 0.75rem; padding: 3px 8px; border-radius: 8px; background: #e0f2fe; color: #0369a1; font-weight: bold;">확인 중</span>
+        </div>
+
+        <!-- 오늘 실천 요약 3열 그리드 -->
+        <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 12px; font-size: 0.85rem; text-align: center;">
+          <div style="background: rgba(255,255,255,0.9); padding: 8px 6px; border-radius: 12px; border: 1px solid #e0e0e0;">
+            <div style="color: #64748b; font-size: 0.72rem;">🐷 오늘 착한 습관</div>
+            <div style="font-size: 0.95rem; font-weight: bold; color: #2f3542; margin-top: 2px;" id="ms-coach-habit-val">확인 중...</div>
+          </div>
+          <div style="background: rgba(255,255,255,0.9); padding: 8px 6px; border-radius: 12px; border: 1px solid #e0e0e0;">
+            <div style="color: #64748b; font-size: 0.72rem;">💪 오늘 건강 운동</div>
+            <div style="font-size: 0.95rem; font-weight: bold; color: #2f3542; margin-top: 2px;" id="ms-coach-workout-val">확인 중...</div>
+          </div>
+          <div style="background: rgba(255,255,255,0.9); padding: 8px 6px; border-radius: 12px; border: 1px solid #e0e0e0;">
+            <div style="color: #64748b; font-size: 0.72rem;">🌈 오늘 마음 날씨</div>
+            <div style="font-size: 0.95rem; font-weight: bold; color: #2f3542; margin-top: 2px;" id="ms-coach-mood-val">확인 중...</div>
+          </div>
+        </div>
+
+        <!-- 20칸 저금통 완주 진행률 프로그레스 바 -->
+        <div style="background: #ffffff; border-radius: 12px; padding: 10px 12px; margin-bottom: 12px; border: 1px solid #bfdbfe;">
+          <div style="display: flex; justify-content: space-between; font-size: 0.8rem; font-weight: bold; margin-bottom: 4px;">
+            <span style="color: #0284c7;">🐷 20칸 저금통 완주 트로피 도전</span>
+            <span style="color: #2563eb;" id="ms-coach-piggy-progress-text">0 / 20개 (0%)</span>
+          </div>
+          <div style="width: 100%; height: 10px; background: #eee; border-radius: 999px; overflow: hidden;">
+            <div id="ms-coach-piggy-progress-bar" style="width: 0%; height: 100%; background: linear-gradient(90deg, #0284c7, #3b82f6); transition: width 0.5s;"></div>
+          </div>
+          <div style="font-size: 0.72rem; color: #888; margin-top: 4px;">완주 시: 마이룸 [황금 돼지 트로피] + [주말 가족 소원권] 발급</div>
+        </div>
+
+        <!-- 💡 부모 전용 즉각 칭찬 큐시트 박스 -->
+        <div style="background: #ffffff; border-left: 4px solid #3b82f6; border-radius: 0 12px 12px 0; padding: 10px 12px; font-size: 0.88rem; line-height: 1.5; color: #2f3542; box-shadow: 0 2px 6px rgba(0,0,0,0.03);">
+          <div style="font-weight: bold; color: #1d4ed8; font-size: 0.85rem; margin-bottom: 4px; display: flex; align-items: center; gap: 4px;">
+            <span>💬</span> <span>오늘의 부모 칭찬 & 대화 큐시트</span>
+          </div>
+          <div id="ms-coach-praise-script" style="word-break: keep-all;">
+            확인 중입니다...
+          </div>
+        </div>
+      </div>
+
+      <!-- 🚨 [닥터 코코 실시간 안심 알림] 민수의 안전 & 응급처치 상담 위젯 -->
+      <div class="status-block safety-alert-widget" id="ms-safety-alert-box" style="display: none; background: linear-gradient(135deg, rgba(255, 71, 87, 0.08), rgba(255, 107, 129, 0.12)); border: 2px solid #ff4757; border-radius: 18px; padding: 14px 16px; margin-top: 15px;">
+        <div class="status-title" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+          <span style="font-size: 1.05rem; font-weight: bold; color: #ff4757; display: flex; align-items: center; gap: 6px;">
+            <span>🚨</span> <span>닥터 코코 실시간 안심 알림</span>
+          </span>
+          <span class="status-title-sub" id="ms-safety-time-badge" style="font-size: 0.75rem; padding: 3px 8px; border-radius: 8px; background: #ffeaa7; color: #d63031; font-weight: bold;">오늘 상담 발생</span>
+        </div>
+        <div id="ms-safety-alert-content" style="font-size: 0.9rem; color: #2f3542; line-height: 1.5; background: #fff; border-radius: 12px; padding: 10px 12px; border: 1px solid #ffccd2;">
+          확인 중...
+        </div>
+      </div>
+
+      <!-- ⚙️ 실시간 인프라 제어 (부모 승인 전용 / 아이 모드 안내) -->
+      <div class="action-zone" id="ms-action-zone">
+        <div id="ms-parent-actions" style="display: none;">
+          <div class="action-title">⚙️ 부모님 전용 제어</div>
+          <button class="btn-pay" id="btn-pay-minsu" onclick="consumeWishTicket('민수')">
+            <span>🎫 소원권 1장 사용 승인</span>
+          </button>
+        </div>
+        <div id="ms-child-actions" class="child-wish-info">
+          <span>🎁 소원권을 사용할 때는 부모님께 말씀드려 승인받으세요!</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 👧 민서 카드 -->
+    <div class="child-card minseo" id="card-minseo">
+      <div class="badge">둘째 · 1학년</div>
+      
+      <div class="profile-section">
+        <div class="avatar">👧</div>
+        <div class="profile-info">
+          <h2>
+            민서 (Minseo)
+            <span class="streak-badge" id="ds-streak-badge">🔥 <span id="ds-streak-val">--</span>일 연속 열공</span>
+          </h2>
+          <p>하리보 젤리 수집 & 핑꾸 하우스 꾸미기 모험 중</p>
+        </div>
+      </div>
+
+      <!-- ⏱️ 오늘 공부 시간 (총 시간 + 과목별 시간 + 골고루 보너스) -->
+      <div class="status-block today-study-block" id="ds-today-study-block">
+        <div class="status-title">
+          <span>⏱️ 오늘 공부 시간</span>
+          <span class="status-title-sub" id="ds-today-study-total">불러오는 중…</span>
+        </div>
+        <div class="today-study-chips" id="ds-today-study-chips"></div>
+        <div class="today-study-bonus" id="ds-today-study-bonus"></div>
+        <p class="today-study-note">공부방 활동측정 기준 · 가디언 공부 앱 시간은 가디언에서 합산</p>
+      </div>
+
+      <!-- 📊 초1 맞춤 성장 마스터 (3대 교과 + 3대 활동 루틴) -->
+      <div class="status-block">
+        <div class="status-title">
+          <span>📚 초1 맞춤 성장 마스터</span>
+          <span class="status-title-sub">3대 교과 + 3대 활동 루틴</span>
+        </div>
+        <div class="subject-level-grid">
+          <div class="sub-level-item">
+            <span class="sub-name">✍️ 국어</span>
+            <span id="ds-kor-real" class="sub-val loading-shimmer">Lv.--</span>
+          </div>
+          <div class="sub-level-item">
+            <span class="sub-name">🧮 수학</span>
+            <span id="ds-math" class="sub-val loading-shimmer">Lv.--</span>
+          </div>
+          <div class="sub-level-item">
+            <span class="sub-name">🌅 하루</span>
+            <span id="ds-haru" class="sub-val loading-shimmer">Lv.--</span>
+          </div>
+          <div class="sub-level-item">
+            <span class="sub-name">🎨 창의·예술</span>
+            <span id="ds-art" class="sub-val loading-shimmer">--작품</span>
+          </div>
+          <div class="sub-level-item">
+            <span class="sub-name">🐷 착한 습관</span>
+            <span id="ds-habit" class="sub-val loading-shimmer">--코인</span>
+          </div>
+          <div class="sub-level-item">
+            <span class="sub-name">🦖 초1 어휘</span>
+            <span id="ds-kor" class="sub-val loading-shimmer">Lv.--</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 🏆 나의 성장 기록 (관제탑 연동 완공률 & 스트릭) -->
+      <div class="status-block">
+        <div class="status-title">
+          <span>🏆 나의 성장 기록</span>
+          <span class="status-title-sub" id="ds-growth-sub">누적 달성률</span>
+        </div>
+        <div class="growth-meter-wrap">
+          <div class="growth-row">
+            <div class="growth-header">
+              <span>어휘·개념 완공률</span>
+              <span id="ds-completion-num">--%</span>
+            </div>
+            <div class="growth-track">
+              <div class="growth-fill completion" id="ds-completion-fill" style="width: 0%;"></div>
+            </div>
+          </div>
+          <div class="growth-row">
+            <div class="growth-header">
+              <span>연속 학습 Streak (목표: 7일)</span>
+              <span id="ds-streak-progress-num">-- / 7일</span>
+            </div>
+            <div class="growth-track">
+              <div class="growth-fill streak" id="ds-streak-fill" style="width: 0%;"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 📊 과목별 취약점 & 밸런스 레이더 차트 -->
+      <div class="status-block">
+        <div class="status-title">
+          <span>📊 초1 맞춤 성장 레이더</span>
+          <span class="status-title-sub">국어·수학·영어·하루·습관</span>
+        </div>
+        <div class="radar-wrap">
+          <canvas id="ds-radar-chart"></canvas>
+        </div>
+        <p class="mastery-line" id="ds-mastery-line">어휘 숙련도 불러오는 중…</p>
+      </div>
+
+      <!-- 🚦 망각곡선 복습 알림 신호등 -->
+      <div class="status-block">
+        <div class="status-title">
+          <span>🚦 망각곡선 복습 알림</span>
+          <span class="status-title-sub">오늘의 퀘스트</span>
+        </div>
+        <div class="traffic-list" id="ds-traffic-list">
+          <div class="traffic-item">
+            <div class="traffic-left">
+              <div class="traffic-dot yellow"></div>
+              <span class="traffic-name">데이터 로딩 중...</span>
+            </div>
+            <span class="traffic-badge yellow">확인 중</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 💎 보상 인벤토리 -->
+      <div class="inventory-grid">
+        <div class="inv-item">
+          <div class="inv-icon">💎</div>
+          <div class="inv-details">
+            <span class="inv-label">다이아몬드</span>
+            <span class="inv-val" id="ds-dia" class="loading-shimmer">--개</span>
+          </div>
+        </div>
+        <div class="inv-item">
+          <div class="inv-icon"><img src="assets/images/haribo-pink.jpeg" alt="하리보 젤리"></div>
+          <div class="inv-details">
+            <span class="inv-label">하리보 젤리</span>
+            <span class="inv-val" id="ds-slime" class="loading-shimmer">--개</span>
+          </div>
+        </div>
+        <div class="inv-item" style="grid-column: span 2;">
+          <div class="inv-icon">🎫</div>
+          <div class="inv-details">
+            <span class="inv-label">보유 소원권</span>
+            <span class="inv-val" id="ds-ticket" style="color: var(--pink-dark);">--장</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 가디언 전용 부모 관리 화면 연결 -->
+      <div class="status-block screentime-widget" id="ds-screentime-box" style="border: 1px solid #cbd5e1; border-radius: 16px; padding: 16px; margin-top: 15px;">
+        <h3 style="margin: 0 0 10px;">민서 · 김s 가디언 (시간 저금통 · 교환소)</h3>
+        <p style="font-size: .9rem; line-height: 1.6;">공부한 만큼 자유시간이 은행에 쌓이고, 골고루 공부하면 보너스(+10~20분)가 붙습니다. 쌓인 시간은 부모 관리 화면에서 소원권·하리보 젤리·가족 쿠폰으로 바꿀 수 있어요.</p>
+        <a id="ds-guardian-parent-link" href="https://kids-screen-guardian.awslike6.workers.dev/parent#minseo" target="_blank" rel="noopener noreferrer" style="display: inline-block; padding: 10px 14px; border-radius: 10px; background: #244c96; color: #fff; text-decoration: none;">부모 로그인 · 시간 저금통 & 교환소 열기</a>
+        <p style="font-size: .75rem; color: #64748b; margin-bottom: 0;">아빠는 시간 관리·교환 승인, 엄마는 조회 전용입니다.</p>
+      </div>
+
+      <!-- 🌱 [통합교과 하루] 민서의 생활 습관 & 부모 칭찬 코칭 카드 -->
+      <div class="status-block" id="ds-haru-coaching-box" style="background: linear-gradient(135deg, rgba(46, 213, 115, 0.08), rgba(254, 202, 87, 0.12)); border: 2px solid #2ed573; border-radius: 18px; padding: 16px; margin-top: 15px;">
+        <div class="status-title" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+          <span style="font-size: 1.05rem; font-weight: bold; color: #20bf6b; display: flex; align-items: center; gap: 6px;">
+            <span>🌱</span> <span>민서의 하루 습관 & 부모 칭찬 코칭</span>
+          </span>
+          <span class="status-title-sub" id="ds-haru-today-badge" style="font-size: 0.75rem; padding: 3px 8px; border-radius: 8px; background: #e0f2fe; color: #0369a1; font-weight: bold;">확인 중</span>
+        </div>
+
+        <!-- 오늘 실천 요약 3열 그리드 -->
+        <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 12px; font-size: 0.85rem; text-align: center;">
+          <div style="background: rgba(255,255,255,0.9); padding: 8px 6px; border-radius: 12px; border: 1px solid #e0e0e0;">
+            <div style="color: #64748b; font-size: 0.72rem;">🐷 오늘 착한 습관</div>
+            <div style="font-size: 0.95rem; font-weight: bold; color: #2f3542; margin-top: 2px;" id="coach-habit-val">확인 중...</div>
+          </div>
+          <div style="background: rgba(255,255,255,0.9); padding: 8px 6px; border-radius: 12px; border: 1px solid #e0e0e0;">
+            <div style="color: #64748b; font-size: 0.72rem;">💪 오늘 건강 운동</div>
+            <div style="font-size: 0.95rem; font-weight: bold; color: #2f3542; margin-top: 2px;" id="coach-workout-val">확인 중...</div>
+          </div>
+          <div style="background: rgba(255,255,255,0.9); padding: 8px 6px; border-radius: 12px; border: 1px solid #e0e0e0;">
+            <div style="color: #64748b; font-size: 0.72rem;">🌈 오늘 마음 날씨</div>
+            <div style="font-size: 0.95rem; font-weight: bold; color: #2f3542; margin-top: 2px;" id="coach-mood-val">확인 중...</div>
+          </div>
+        </div>
+
+        <!-- 20칸 저금통 완주 진행률 프로그레스 바 -->
+        <div style="background: #ffffff; border-radius: 12px; padding: 10px 12px; margin-bottom: 12px; border: 1px solid #c8e6c9;">
+          <div style="display: flex; justify-content: space-between; font-size: 0.8rem; font-weight: bold; margin-bottom: 4px;">
+            <span style="color: #27ae60;">🐷 20칸 저금통 완주 트로피 도전</span>
+            <span style="color: #e67e22;" id="coach-piggy-progress-text">0 / 20개 (0%)</span>
+          </div>
+          <div style="width: 100%; height: 10px; background: #eee; border-radius: 999px; overflow: hidden;">
+            <div id="coach-piggy-progress-bar" style="width: 0%; height: 100%; background: linear-gradient(90deg, #2ed573, #ffa502); transition: width 0.5s;"></div>
+          </div>
+          <div style="font-size: 0.72rem; color: #888; margin-top: 4px;">완주 시: 마이룸 [황금 돼지 트로피] + [주말 가족 소원권] 발급</div>
+        </div>
+
+        <!-- 💡 부모 전용 즉각 칭찬 큐시트 박스 -->
+        <div style="background: #ffffff; border-left: 4px solid #ffa502; border-radius: 0 12px 12px 0; padding: 10px 12px; font-size: 0.88rem; line-height: 1.5; color: #2f3542; box-shadow: 0 2px 6px rgba(0,0,0,0.03);">
+          <div style="font-weight: bold; color: #d35400; font-size: 0.85rem; margin-bottom: 4px; display: flex; align-items: center; gap: 4px;">
+            <span>💬</span> <span>오늘의 부모 칭찬 & 대화 큐시트</span>
+          </div>
+          <div id="coach-praise-script" style="word-break: keep-all;">
+            확인 중입니다...
+          </div>
+        </div>
+      </div>
+
+      <!-- 🚨 [닥터 코코 실시간 안심 알림] 민서의 안전 & 응급처치 상담 위젯 -->
+      <div class="status-block safety-alert-widget" id="ds-safety-alert-box" style="display: none; background: linear-gradient(135deg, rgba(255, 71, 87, 0.08), rgba(255, 107, 129, 0.12)); border: 2px solid #ff4757; border-radius: 18px; padding: 14px 16px; margin-top: 15px;">
+        <div class="status-title" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+          <span style="font-size: 1.05rem; font-weight: bold; color: #ff4757; display: flex; align-items: center; gap: 6px;">
+            <span>🚨</span> <span>닥터 코코 실시간 안심 알림</span>
+          </span>
+          <span class="status-title-sub" id="ds-safety-time-badge" style="font-size: 0.75rem; padding: 3px 8px; border-radius: 8px; background: #ffeaa7; color: #d63031; font-weight: bold;">오늘 상담 발생</span>
+        </div>
+        <div id="ds-safety-alert-content" style="font-size: 0.9rem; color: #2f3542; line-height: 1.5; background: #fff; border-radius: 12px; padding: 10px 12px; border: 1px solid #ffccd2;">
+          확인 중...
+        </div>
+      </div>
+
+      <!-- ⚙️ 실시간 인프라 제어 (부모 승인 전용 / 아이 모드 안내) -->
+      <div class="action-zone" id="ds-action-zone">
+        <div id="ds-parent-actions" style="display: none;">
+          <div class="action-title">⚙️ 부모님 전용 제어</div>
+          <button class="btn-pay" id="btn-pay-minseo" onclick="consumeWishTicket('민서')">
+            <span>🎫 소원권 1장 사용 승인</span>
+          </button>
+        </div>
+        <div id="ds-child-actions" class="child-wish-info">
+          <span>🎁 소원권을 사용할 때는 부모님께 말씀드려 승인받으세요!</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- 💡 [부모 모니터] 공부방 보상 & 학습일지 시스템 핵심 작동 원리 (상시 가이드 카드) -->
+  <section class="system-guide-section" style="margin-top: 35px; background: rgba(255,255,255,0.92); border: 2px solid #e2e8f0; border-radius: 24px; padding: 24px 28px; box-shadow: 0 10px 30px rgba(0,0,0,0.06);">
+    <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px dashed #cbd5e1; padding-bottom: 14px; margin-bottom: 20px;">
+      <div style="display: flex; align-items: center; gap: 10px;">
+        <span style="font-size: 1.6rem;">💡</span>
+        <div>
+          <h3 style="margin: 0; font-family: 'Jua', sans-serif; font-size: 1.35rem; color: #1e293b;">공부방 보상 · 학습일지 · 시간표 부스트 운영 가이드</h3>
+          <p style="margin: 3px 0 0; font-size: 0.9rem; color: #64748b;">아이들의 꾸준한 학습 동기부여와 공정한 성장을 위한 핵심 작동 원칙입니다.</p>
+        </div>
+      </div>
+      <button type="button" onclick="openRewardSystemGuide()" style="padding: 7px 16px; border-radius: 12px; background: #0284c7; color: #fff; border: none; font-family: 'Jua', sans-serif; font-size: 0.92rem; cursor: pointer; box-shadow: 0 2px 8px rgba(2,132,199,0.3);">
+        📖 전체 가이드 모달 열기
+      </button>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px;">
+      <!-- 1. 2문제당 1개 + 완주 보너스 -->
+      <div style="background: #f8fafc; border: 1.5px solid #e2e8f0; border-radius: 16px; padding: 16px 18px;">
+        <div style="font-weight: bold; color: #0284c7; font-size: 1.05rem; margin-bottom: 8px; display: flex; align-items: center; gap: 6px;">
+          <span>💎</span> <span>1. 2문제당 1개 + 10문제 완주 보너스</span>
+        </div>
+        <ul style="margin: 0; padding-left: 20px; font-size: 0.9rem; color: #475569; line-height: 1.6;">
+          <li><b>실시간 보상</b>: 정답 2문제마다 실시간 +1💎/🍬 즉시 지급 (조기 중단해도 노력 인정).</li>
+          <li><b>완주 보너스</b>: 10문제 전량 완수 시 <b>+5💎/🍬 보너스</b> 대량 지급 (10문제 만점 시 총 10개).</li>
+        </ul>
+      </div>
+
+      <!-- 2. 시간표 연동 예·복습 데일리 부스트 -->
+      <div style="background: #fff7ed; border: 1.5px solid #ffedd5; border-radius: 16px; padding: 16px 18px;">
+        <div style="font-weight: bold; color: #ea580c; font-size: 1.05rem; margin-bottom: 8px; display: flex; align-items: center; gap: 6px;">
+          <span>🚀</span> <span>2. 시간표 연동 예·복습 데일리 부스트</span>
+        </div>
+        <ul style="margin: 0; padding-left: 20px; font-size: 0.9rem; color: #475569; line-height: 1.6;">
+          <li><b>🔥 오늘 복습 과목</b>: 일일 상한선 100개 ➔ <b>150개 대폭 확장</b> & 문제당 EXP <b>1.2배</b> 가산.</li>
+          <li><b>✨ 내일 예습 과목</b>: 10문제 완주 보너스 +5개 ➔ <b>+7개 부스트</b> (+2개 추가 지급).</li>
+          <li><b>금/토/일 주말</b>: 다음 등교일인 <b>월요일 시간표</b>가 자동으로 예습 부스트 타겟 지정.</li>
+        </ul>
+      </div>
+
+      <!-- 3. 소원권 누적치 분리 -->
+      <div style="background: #fdf4ff; border: 1.5px solid #fae8ff; border-radius: 16px; padding: 16px 18px;">
+        <div style="font-weight: bold; color: #c026d3; font-size: 1.05rem; margin-bottom: 8px; display: flex; align-items: center; gap: 6px;">
+          <span>🎫</span> <span>3. 소원권 발급 & 마이룸 지갑 분리</span>
+        </div>
+        <ul style="margin: 0; padding-left: 20px; font-size: 0.9rem; color: #475569; line-height: 1.6;">
+          <li><b>150개 주기 자동 발급</b>: 누적 재화 150개마다 <b>소원권 1장</b>이 자동 발급됩니다.</li>
+          <li><b>지갑 분리 보존</b>: 마이룸에서 가구를 사서 지갑이 줄어도 <b>평생 누적치(`cumulativeWealth`)</b>는 보존되어 소원권 주기가 왜곡되지 않습니다.</li>
+        </ul>
+      </div>
+
+      <!-- 4. 템포 모드 & 체류형 어휘 정독 & 안심 일지 -->
+      <div style="background: #f0fdf4; border: 1.5px solid #dcfce7; border-radius: 16px; padding: 16px 18px;">
+        <div style="font-weight: bold; color: #16a34a; font-size: 1.05rem; margin-bottom: 8px; display: flex; align-items: center; gap: 6px;">
+          <span>⏱️</span> <span>4. 템포 모드 & 어휘 정독 & 안심 일지</span>
+        </div>
+        <ul style="margin: 0; padding-left: 20px; font-size: 0.9rem; color: #475569; line-height: 1.6;">
+          <li><b>학습 템포 모드</b>: <code>⚡ 빠른 진행</code> vs <code>🔍 꼼꼼 탐구</code> (0초 로딩 + 노션 SWR 자동 동기화).</li>
+          <li><b>체류형 어휘 정독</b>: 용어사전 카드 <b>20초 이상 정독</b> 시 용어 경험치(+3) 및 보상 1개 지급 (일 5회).</li>
+          <li><b>안심 학습일지</b>: 1세션 1회 전송 원칙, 이탈(`pagehide`) 시 자동 플러시로 1문제도 누락 방지.</li>
+        </ul>
+      </div>
+
+      <!-- 5. 스크린타임 스마트 정산소 & 10분 올림 30분 추가권 -->
+      <div style="background: #ecfdf5; border: 1.5px solid #a7f3d0; border-radius: 16px; padding: 16px 18px;">
+        <div style="font-weight: bold; color: #059669; font-size: 1.05rem; margin-bottom: 8px; display: flex; align-items: center; gap: 6px;">
+          <span>📱</span> <span>5. 스크린타임 스마트 정산소 & 10분 올림 30분 추가권</span>
+        </div>
+        <ul style="margin: 0; padding-left: 20px; font-size: 0.9rem; color: #475569; line-height: 1.6;">
+          <li><b>10분 단위 쿨한 올림</b>: 순수 공부 시간은 10분 단위로 무조건 올림 보정 (예: 29분 ➔ 30분, 36분 ➔ 40분).</li>
+          <li><b>30분권 분할</b>: 초1 민서 눈높이에 맞게 30분 단위(`⏰ 시계 반 바퀴`) 티켓과 10분 자투리 티켓으로 분할.</li>
+          <li><b>당일 50개 보너스</b>: 오늘 보상 50개 달성 시 <b>[🎫 30분 자유 시간 추가권]</b> 1장 자동 추가 발급!</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- 💡 보상·일지 시스템 가이드 모달 팝업 -->
+<div id="rewardSystemGuideModal" style="display:none; position:fixed; inset:0; background:rgba(15,23,42,0.7); backdrop-filter:blur(5px); z-index:99999; justify-content:center; align-items:center; padding:20px;">
+  <div style="background:#ffffff; border-radius:28px; max-width:680px; width:100%; max-height:88vh; overflow-y:auto; padding:32px 28px; box-shadow:0 20px 60px rgba(0,0,0,0.3); border:2px solid #cbd5e1; font-family:'Nanum Gothic', sans-serif; position:relative;">
+    <button type="button" onclick="closeRewardSystemGuide()" style="position:absolute; top:20px; right:22px; background:none; border:none; font-size:1.6rem; cursor:pointer; color:#94a3b8;">✕</button>
+
+    <div style="display:flex; align-items:center; gap:10px; margin-bottom:14px; border-bottom:2px dashed #e2e8f0; padding-bottom:14px;">
+      <span style="font-size:2rem;">🏰</span>
+      <div>
+        <h2 style="margin:0; font-family:'Jua', sans-serif; font-size:1.6rem; color:#0f172a;">공부방 보상 & 학습일지 시스템 종합 가이드</h2>
+        <span style="font-size:0.92rem; color:#64748b;">아빠와 엄마를 위한 관제탑 보상·일지·시간표 부스트 핵심 안내서</span>
+      </div>
+    </div>
+
+    <div style="display:flex; flex-direction:column; gap:16px; font-size:0.95rem; color:#334155; line-height:1.65;">
+      <div style="background:#f0f9ff; border-left:4px solid #0284c7; padding:12px 16px; border-radius:8px;">
+        <b style="color:#0284c7;">🎯 핵심 설계 철학:</b> "적게 해도 소량 보상으로 성취감을 주고, 끝까지 완주하면 대량 보너스를 주며, 시간표와 연계하여 스스로 예·복습을 찾아서 하도록 이끈다!"
+      </div>
+
+      <div>
+        <h4 style="margin:0 0 6px; color:#0f172a; font-family:'Jua', sans-serif; font-size:1.15rem;">1. 문제당 보상 및 완주 보너스 공식</h4>
+        <p style="margin:0;">• <b>실시간 보상</b>: 정답 2문제마다 1개씩 즉시 지급 (+1💎/🍬). 1~2문제만 풀고 나가더라도 아이의 노력이 100% 인정됩니다.<br>
+        • <b>완주 보너스</b>: 10문제를 끝까지 완주하면 <b>+5💎/🍬 보너스</b>가 추가로 쏟아집니다 (10문제 만점 시 총 10개 획득!).</p>
+      </div>
+
+      <div>
+        <h4 style="margin:0 0 6px; color:#ea580c; font-family:'Jua', sans-serif; font-size:1.15rem;">2. 시간표 연동 예·복습 데일리 부스트 (`timetable-boost.js`)</h4>
+        <p style="margin:0;">• <b>🔥 오늘 복습 과목</b> (오늘 학교 시간표 과목): 학교에서 배운 내용을 다지도록 <b>일일 상한선이 100개에서 150개로 대폭 확장</b>되며, 문제 풀이 시 과목 경험치(EXP)가 <b>1.2배</b> 가산됩니다.<br>
+        • <b>✨ 내일 예습 과목</b> (내일 등교일 시간표 과목): 내일 수업을 미리 맛보도록 10문제 완주 보너스가 +5개에서 <b>+7개(+2개 추가)</b>로 대량 지급됩니다.<br>
+        • <b>금/토/일 주말</b>: 주말 동안은 다음 등교일인 <b>월요일 시간표</b>가 자동으로 예습 부스트 타겟으로 지정됩니다.</p>
+      </div>
+
+      <div>
+        <h4 style="margin:0 0 6px; color:#c026d3; font-family:'Jua', sans-serif; font-size:1.15rem;">3. 소원권 150개 주기 & 마이룸 지갑 분리</h4>
+        <p style="margin:0;">• <b>150개 모으면 소원권 1장</b>: 아이가 다이아몬드/하리보 젤리를 150개 캘 때마다 소원권이 자동으로 발급됩니다.<br>
+        • <b>안심 지갑 분리</b>: 마이룸에서 가구를 사서 지갑 다이아몬드가 줄어들더라도, <b>평생 누적 획득치(`cumulativeWealth`)</b>를 별도로 추적하여 150개 주기 계산이 절대 꼬이지 않습니다.</p>
+      </div>
+
+      <div>
+        <h4 style="margin:0 0 6px; color:#16a34a; font-family:'Jua', sans-serif; font-size:1.15rem;">4. 학습 템포 모드 (Local-First SWR)</h4>
+        <p style="margin:0;">• <code>⚡ 빠른 진행</code> (민서 연산/받아쓰기 추천): 정답 후 1.2초 뒤 다음 문제로 자동 전진.<br>
+        • <code>🔍 꼼꼼 탐구</code> (민수 독해/원리 추천): 정답 후 핵심 원리와 해설 카드가 노출되며 [다음 문제로 전진! ➡️] 버튼을 직접 눌러 넘어감.<br>
+        • <b>클라우드 연동</b>: 로컬에서 0초 즉시 반영되며, 노션 인벤토리 DB의 <code>학습설정</code> 속성에 백그라운드로 자동 저장됩니다.</p>
+      </div>
+
+      <div>
+        <h4 style="margin:0 0 6px; color:#475569; font-family:'Jua', sans-serif; font-size:1.15rem;">5. 체류형 어휘 정독 탐구 & 안심 학습일지</h4>
+        <p style="margin:0;">• <b>체류형 정독 보상</b>: 문제를 풀지 않는 용어사전 카드에서도 <b>20초 이상 정독</b>하거나 요정 TTS를 들으면 해당 과목의 <b>용어 경험치(+3) 및 보상(+1💎/🍬)</b>이 지급됩니다 (하루 과목당 최대 5회).<br>
+        • <b>이탈 안전 학습일지</b>: 브라우저 뒤로가기, 탭 닫기, 새로고침 시 <code>pagehide</code> 이탈 감지기가 작동하여 1문제만 풀었더라도 노션 학습일지 DB에 정확히 기록됩니다.</p>
+      </div>
+
+      <div>
+        <h4 style="margin:0 0 6px; color:#059669; font-family:'Jua', sans-serif; font-size:1.15rem;">6. 스크린타임 스마트 정산소 & 차액 정산 (0분 초기화 시스템)</h4>
+        <p style="margin:0;">• <b>쿨한 10분 올림</b>: 공부방 이용으로 아이의 폰 스크린타임이 닳는 억울함을 해소하기 위해, 실제 순수 공부 시간을 10분 단위로 무조건 올려서 정산합니다 (예: 21분 ➔ 30분, 36분 ➔ 40분).<br>
+        • <b>30분권 단위 분할</b>: 시계 보기를 배우는 초1 민서의 눈높이에 맞춰 30분 단위(<code>⏰ 시계 반 바퀴</code>) 티켓과 10분 자투리 티켓으로 분할 발급합니다.<br>
+        • <b>오늘 보상 50개 달성 보너스</b>: 하루 보상 50개(오늘 복습 2회+예습 1회+스토리북 1권 수준)를 모으면 <b>[🎫 30분 자유 시간 추가권]</b> 1장이 자동으로 추가 보너스 지급됩니다.<br>
+        • <b>차액 정산 & 대기 시간 0분 초기화</b>: 부모님이 [✅ 지금 N분 연장 완료 승인] 버튼을 누르면 대기 시간이 <b>0분으로 즉시 초기화</b>되며, 노션 클라우드에 영구 저장되어 엄마/아빠 어느 기기에서 접속하든 지금 추가로 연장해 줄 시간만 깔끔하게 계산되어 보입니다.</p>
+      </div>
+    </div>
+
+    <div style="margin-top:24px; padding-top:16px; border-top:1px solid #e2e8f0; text-align:center;">
+      <button type="button" onclick="closeRewardSystemGuide()" style="padding:12px 32px; border-radius:14px; background:linear-gradient(135deg, #0284c7, #2563eb); color:#ffffff; border:none; font-family:'Jua', sans-serif; font-size:1.15rem; cursor:pointer; box-shadow:0 4px 14px rgba(2,132,199,0.35);">
+        가이드 확인 완료 👍
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+function openRewardSystemGuide() {
+  const modal = document.getElementById('rewardSystemGuideModal');
+  if (modal) modal.style.display = 'flex';
+}
+function closeRewardSystemGuide() {
+  const modal = document.getElementById('rewardSystemGuideModal');
+  if (modal) modal.style.display = 'none';
+}
+</script>
+
+<script src="kids/config.js?v=347ed26c"></script>
+<script src="kids/data/gallery-data.js?v=e0757c63"></script>
+<script src="kids/core/screentime-tracker.js?v=8ff321ea"></script>
+<script src="kids/core/learning-stats.js?v=7ba00c8f"></script>
+<script src="kids/js/parent_dashboard.js?v=398eadc5"></script>
+<script src="kids/js/parent_dashboard_render.js?v=bab41ff5"></script>
+</body>
+</html>
+

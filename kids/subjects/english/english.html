@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>김s 공부방 - 영어 멀티버스</title>
+<link href="https://fonts.googleapis.com/css2?family=Nanum+Gothic:wght@400;700&family=Jua&family=Gaegu:wght@400;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../css/english.css?v=6254de85">
+<link rel="stylesheet" href="../../css/english_qwerty.css?v=7d65a835">
+<link rel="stylesheet" href="../../css/english_spell_tiles.css?v=4dc61639">
+<link rel="stylesheet" href="../../css/unit_chip_bar.css?v=37a561a0">
+<!-- 📖 모바일 핀포인트 독해 뷰어 공통 스타일 -->
+<link rel="stylesheet" href="../../css/reading_engine.css?v=040aeca1">
+<link rel="stylesheet" href="../../css/grouped_list.css?v=bc47d69f">
+<!-- 📏 4선지 통합 규격 (용어사전 4선 공책 인쇄 모듈이 사용) -->
+<link rel="stylesheet" href="../../css/four_line_print.css?v=c7780589">
+<link rel="stylesheet" href="../../css/fairy-settings-modal.css?v=b7888943">
+<link rel="stylesheet" href="../../css/subject-room-hub.css?v=497888ce">
+</head>
+<body data-bgm-channel="profile">
+
+<div id="subjectRoomHub"></div>
+
+<div class="clouds sr-legacy-hidden"></div>
+
+<div class="english-container sr-legacy-hidden">
+  
+  <div class="top-action-bar">
+    <a href="../../../lobby.html" class="back-to-lobby-btn" id="exitLobbyBtn">🏡 대형 로비로 돌아가기</a>
+    <div style="display: flex; gap: 10px; align-items: center;">
+      <button class="back-to-lobby-btn" style="background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%); color: white; border: none; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; padding: 10px 16px; font-size: 0.95rem; font-family:'Jua', sans-serif;" onclick="openEnglishLibraryModal()">
+        📚 단원 동화 도서관
+      </button>
+      <button class="back-to-lobby-btn" id="ttsToggleBtn" style="cursor: pointer; padding: 10px 16px; font-size: 0.95rem; display: flex; align-items: center; gap: 6px; font-family:'Jua', sans-serif;" onclick="toggleFairyTtsSetting()">
+        🔊 요정 음성 ON
+      </button>
+      <div class="admin-status-badge" id="adminBadgeTag">💻 [민수] 우주선 활성</div>
+    </div>
+  </div>
+
+  <div class="main-header-card">
+    <span class="banner-badge" id="goalWeekBadge">이번 주 학습 미션</span>
+    <h1 id="englishTitle">민수의 영어 멀티버스 대기실</h1>
+    <p class="banner-goal-desc" id="englishGoalText">영어의 달인이 되어보자! 한 걸음씩 6단계 사다리 가동!</p>
+  </div>
+
+  <!-- 📚 단원 칩 바: 학기·단원을 먼저 고르면 2~4단계가 그 단원으로 바로 시작 (english_unit_bar.js) -->
+  <div class="unit-chip-bar" id="englishUnitBar"></div>
+
+  <div class="english-grid">
+
+    <!-- 📚 1단계: 단원 동화 도서관 (스토리북) -->
+    <div class="english-grid-btn" onclick="openEnglishLibraryModal()" style="border: 2.5px solid #3b82f6; background: linear-gradient(135deg, rgba(59, 130, 246, 0.15) 0%, rgba(30, 41, 59, 0.9) 100%); cursor: pointer;">
+      <span class="english-btn-icon">📚</span>
+      <div class="english-btn-title" style="color: #60a5fa;">[1단계] 단원 동화 도서관</div>
+      <p class="english-btn-desc"><strong>[L7 & L8 그림 동화]</strong> 민수의 지난 주말 이야기와 친구를 찾아라!(외모·옷차림 묘사)! 원어민 발음과 쉬운 우리말 해석으로 편안하게 만나요.</p>
+    </div>
+
+    <!-- 🔤 2단계: 단어 퐁당 (핵심 영단어) -->
+    <div class="english-grid-btn" onclick="openMissionView('voca_pool')" style="border: 2px solid #60a5fa;">
+      <span class="english-btn-icon">🔤</span>
+      <div class="english-btn-title">[2단계] 단어 퐁당 (핵심 영단어)</div>
+      <p class="english-btn-desc">단원별 핵심 단어들을 큼직한 소리와 그림으로 즐겁게 콕 찍어 맞혀요!</p>
+    </div>
+
+    <!-- 🎧 3단계: 소리 귀 뚫기 (리듬 쉐도잉) -->
+    <div class="english-grid-btn" onclick="openMissionView('stage2')">
+      <span class="english-btn-icon">🎧</span>
+      <div class="english-btn-title">[3단계] 소리 귀 뚫기 (파닉스/듣기)</div>
+      <p class="english-btn-desc">원어민 발음을 잘 듣고 리듬감 있게 단어를 콕 찍어 귀를 틔워요!</p>
+    </div>
+
+    <!-- 🧩 4단계: 문장 조각 맞추기 (블록 놀이) -->
+    <div class="english-grid-btn" onclick="openMissionView('stage4')">
+      <span class="english-btn-icon">🧩</span>
+      <div class="english-btn-title">[4단계] 문장 조각 맞추기 (블록 놀이)</div>
+      <p class="english-btn-desc">단어 블록 카드를 순서대로 터치해서 멋진 영어 문장을 완성해요!</p>
+    </div>
+
+    <!-- 📖 5단계: 동화 장면 퀴즈 (짧은 독해) -->
+    <div class="english-grid-btn" onclick="openMissionView('stage5')">
+      <span class="english-btn-icon">📖</span>
+      <div class="english-btn-title">[5단계] 동화 장면 퀴즈 (짧은 독해)</div>
+      <p class="english-btn-desc">재미있게 읽은 이야기 속 장면들을 떠올리며 가볍게 퀴즈를 풀어요!</p>
+    </div>
+
+    <!-- 🗣️ 6단계: 코코와 한 줄 인사 (AI 토론) -->
+    <div class="english-grid-btn" onclick="openMissionView('stage6')">
+      <span class="english-btn-icon">🧚‍♀️</span>
+      <div class="english-btn-title">[6단계] 코코와 한 줄 인사 (다정한 대화)</div>
+      <p class="english-btn-desc">오늘 배운 쉬운 영어 한마디로 요정 코코와 다정하게 이야기 나눠요!</p>
+    </div>
+
+    <div class="english-grid-btn" onclick="location.href='print_english.html'">
+      <span class="english-btn-icon">🖨️</span>
+      <div class="english-btn-title">특별: 영어 공책 인쇄방</div>
+      <p class="english-btn-desc">노션 영단어를 4선 공책에 맞춰 인쇄하고 직접 써봐요!</p>
+    </div>
+
+    <div class="english-grid-btn" onclick="location.href='print_cards.html'">
+      <span class="english-btn-icon">🎴</span>
+      <div class="english-btn-title">특별: 플래시카드 공작소</div>
+      <p class="english-btn-desc">반으로 접어 풀로 붙이는 양면 영단어/문장 카드를 인쇄해요!</p>
+    </div>
+
+  </div>
+
+</div>
+
+<div class="english-overlay" id="missionOverlay">
+  <div class="english-overlay-box">
+    <button class="overlay-close-btn" onclick="closeMissionView()">✖</button>
+    
+    <div class="overlay-header">
+      <span id="overlayHeaderIcon" style="font-size: 1.8rem;">📖</span>
+      <h2 class="overlay-heading" id="overlayHeaderTitle">미션 타이틀</h2>
+    </div>
+
+    <div class="overlay-body" id="overlayInnerBody">
+      <!-- 동적 콘텐츠 렌더링 영역 -->
+    </div>
+  </div>
+</div>
+
+<script src="../../config.js?v=347ed26c"></script>
+<script src="../../core/core.js?v=e085de05"></script>
+<script src="../../core/notion-helper.js?v=d06843f8"></script>
+<script src="../../core/fairy-config.js?v=556cfe19"></script>
+<script src="../../core/fairy-tts.js?v=d1e81be5"></script>
+<script src="../../core/fairy-settings-catalog.js?v=f4d0bb98"></script>
+<script src="../../core/fairy-settings-engine.js?v=e666573e"></script>
+<script src="../../core/fairy-engine.js?v=f5ff3e27"></script>
+<script src="../../core/fairy-chatbot.js?v=bb696a92"></script>
+<script src="../../core/subject_engine.js?v=df9e123c"></script>
+<script src="../../core/grouped_list.js?v=970256ba"></script>
+<script src="../../core/reading_engine.js?v=a67ae519"></script>
+<script src="../../data/english-reading-data.js?v=d870a8cb"></script>
+<script src="../../js/four_line_print.js?v=fdd75ec8"></script>
+<script src="../../core/quiz-flow-controller.js?v=d62cde44"></script>
+
+<!-- 🔤 영어 멀티버스 4대 서브모듈 & 대문 파사드 -->
+<script src="../../js/english_storybook.js?v=bc586a65"></script>
+<script src="../../js/english_phonics.js?v=ddd2c335"></script>
+<script src="../../js/english_qwerty.js?v=abe1f16f"></script>
+<script src="../../js/english_spell_tiles.js?v=eae7db4c"></script>
+<script src="../../js/english_voca.js?v=a037ef06"></script>
+<script src="../../js/english_chat.js?v=05866984"></script>
+<script src="data/english_unit_activities.js?v=70a95396"></script>
+<script src="../../core/unit_chip_bar.js?v=755926ea"></script>
+<script src="../../js/english_classcard_deck.js?v=bbd6b0e6"></script>
+<script src="../../js/english_unit_bar.js?v=11a14634"></script>
+<script src="../../js/english_common.js?v=1c1066a0"></script>
+<script src="../../core/bgm-player.js?v=882192e8"></script>
+<script src="../../core/subject-room-hub.js?v=df2b70b1"></script>
+
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    if (typeof initializeEnglishRoom === 'function') {
+        initializeEnglishRoom();
+    } else {
+        const localProfile = localStorage.getItem('currentUser') || 'son';
+        document.body.className = (localProfile === 'son') ? 'theme--minecraft' : 'theme--slime';
+    }
+
+    if (window.EnglishUnitBar) {
+        window.EnglishUnitBar.init();
+    }
+
+    if (window.SubjectRoomHub) {
+        const unitBarEl = document.getElementById('englishUnitBar');
+        const readActiveUnitLabel = () => {
+            const active = unitBarEl && unitBarEl.querySelector('.unit-chip.active, .ucb-chip.active, button[aria-pressed="true"]');
+            return active ? active.textContent.trim().replace(/\s+/g, ' ') : '단원 선택';
+        };
+        const hub = window.SubjectRoomHub.render({
+            title: '영어 방',
+            unitPill: {
+                label: readActiveUnitLabel(),
+                onClick: () => {
+                    window.SubjectRoomHub.openSheet('영어 단원 선택', (body, close) => {
+                        if (!unitBarEl) return;
+                        body.appendChild(unitBarEl);
+                        const syncLabel = () => {
+                            setTimeout(() => { hub && hub.setUnitLabel(readActiveUnitLabel()); }, 40);
+                        };
+                        unitBarEl.onclick = syncLabel;
+                    });
+                }
+            },
+            settingsItems: () => [
+                { label: '영어 공책 인쇄방', href: 'print_english.html' },
+                { label: '플래시카드 공작소', href: 'print_cards.html' }
+            ],
+            cards: (child) => child === 'minseo'
+                ? [
+                    { label: '단원 동화', icon: 'book', tone: 'pink', onClick: () => openEnglishLibraryModal() },
+                    { label: '단어 퐁당', icon: 'bulb', tone: 'mint', onClick: () => openMissionView('voca_pool') },
+                    { label: '소리 듣기', icon: 'headphones', tone: 'lavender', onClick: () => openMissionView('stage2') },
+                    { label: '코코 인사', icon: 'chat', tone: 'lemon', onClick: () => openMissionView('stage6') }
+                ]
+                : [
+                    { label: '단원 동화', icon: 'book', tone: 'sky', onClick: () => openEnglishLibraryModal() },
+                    { label: '단어 퐁당', icon: 'bulb', tone: 'mint', onClick: () => openMissionView('voca_pool') },
+                    { label: '소리 듣기', icon: 'headphones', tone: 'lavender', onClick: () => openMissionView('stage2') },
+                    { label: '문장 블록', icon: 'puzzle', tone: 'lemon', onClick: () => openMissionView('stage4') },
+                    { label: '동화 퀴즈', icon: 'search', tone: 'pink', onClick: () => openMissionView('stage5') },
+                    { label: '코코 대화', icon: 'chat', tone: 'peach', onClick: () => openMissionView('stage6') }
+                ]
+        });
+    }
+
+    if (typeof initFairyChat === 'function') {
+        initFairyChat("ENGLISH");
+    }
+  });
+</script>
+</body>
+</html>

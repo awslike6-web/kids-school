@@ -1,0 +1,87 @@
+/* 초등 3학년 분수와 소수 첫걸음 탐험관 전용 스타일 (공용 틀 math_explorer.css 위에 얹음) */
+body.mx-theme-fracdec3 {
+  --mx-head-a: #ffedd5;
+  --mx-head-b: #e0f2fe;
+  --mx-line: #fdba74;
+  --mx-strong: #9a3412;
+  --mx-sub: #0369a1;
+  --mx-accent: #ea580c;
+  --mx-accent-dark: #c2410c;
+  --mx-soft: #ffedd5;
+  --mx-softer: #fff7ed;
+}
+
+.mx-theme-fracdec3 .mx-btn[hidden] { display: none; }
+.mx-theme-fracdec3 .mx-why { margin-top: 10px; }
+
+/* 나눈 그림: 피자와 막대 (누르는 조각은 44px 넘게). 공용 그림판의 테두리는 겹쳐 보여서 뺀다 */
+.mx-theme-fracdec3 .mx-board { padding: 0; border: 0; background: none; }
+.fd-pie { max-width: 230px; margin: 8px auto; }
+.fd-bar-board { max-width: 340px; margin: 8px auto; }
+.fd-pie svg, .fd-bar-board svg, .fd-line svg { display: block; width: 100%; height: auto; }
+.fd-piece { fill: #f8fafc; stroke: #c2410c; stroke-width: 2.5; }
+.fd-piece.is-on { fill: #fb923c; }
+.fd-piece.is-tap { cursor: pointer; touch-action: manipulation; }
+.fd-piece.is-glow { stroke: #1d4ed8; stroke-width: 6; stroke-dasharray: 10 5; animation: fd-glow 1s ease-in-out infinite alternate; }
+@keyframes fd-glow { to { stroke: #93c5fd; } }
+@media (prefers-reduced-motion: reduce) { .fd-piece.is-glow { animation: none; } }
+.fd-piece:focus-visible { outline: none; stroke: #0284c7; stroke-width: 5; }
+
+/* 그림 셋 가운데 누르기 */
+.fd-figs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 10px 0; }
+.fd-figs.is-bar { grid-template-columns: minmax(0, 1fr); }
+.fd-fig {
+  padding: 6px;
+  border: 2px solid #cbd5e1;
+  border-radius: 14px;
+  background: #ffffff;
+  font-family: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.fd-fig .fd-pie, .fd-fig .fd-bar-board { margin: 0 auto; }
+.fd-fig.is-off { opacity: 0.4; cursor: default; }
+.fd-fig.is-right { border-color: #059669; background: #ecfdf5; }
+
+/* 길이가 같은 막대 늘어놓기 */
+.fd-bars { display: flex; flex-direction: column; gap: 6px; max-width: 360px; margin: 10px auto; }
+.fd-bars-row { display: grid; grid-template-columns: 38px minmax(0, 1fr); align-items: center; gap: 6px; font-weight: 700; color: var(--mx-strong); }
+.fd-bars.is-plain .fd-bars-row { grid-template-columns: minmax(0, 1fr); }
+.fd-bars .fd-bar-board { width: 100%; max-width: none; margin: 0; }
+
+/* 수직선과 자 */
+.fd-line { max-width: 460px; margin: 8px auto; }
+.fd-axis { stroke: #334155; stroke-width: 2.5; }
+.fd-tick { stroke: #64748b; stroke-width: 1.5; }
+.fd-tick.is-big { stroke: #e11d48; stroke-width: 2.5; }
+.fd-tick-label { font-family: 'Jua', 'Noto Sans KR', sans-serif; font-size: 18px; fill: #e11d48; }
+.fd-bar { fill: #38bdf8; stroke: #0284c7; stroke-width: 2; }
+.fd-goal { stroke: #f59e0b; stroke-width: 4; stroke-dasharray: 6 4; }
+.fd-point { fill: #e11d48; }
+
+/* 0.1 조각: 열 개씩 한 줄 */
+.fd-tiles { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 6px 3px; max-width: 320px; margin: 10px auto; }
+.fd-tile { aspect-ratio: 1; border-radius: 5px; border: 2px solid #0284c7; background: #bae6fd; }
+
+/* 소수점 맞춰 놓기 */
+.fd-stack { width: fit-content; margin: 10px auto; }
+.fd-stack-row { display: grid; grid-template-columns: 34px 14px 34px; border-bottom: 2px solid #e2e8f0; font-family: 'Jua', 'Noto Sans KR', sans-serif; font-size: 1.35rem; text-align: center; color: #1e293b; }
+
+/* □가 든 분수 견주기, 살펴보기의 큰 글 */
+.fd-cmp, .fd-show {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px 10px;
+  margin: 10px 0;
+  font-family: 'Jua', 'Noto Sans KR', sans-serif;
+  font-size: 1.4rem;
+  color: var(--mx-sub);
+}
+.fd-cmp { font-size: 1.7rem; color: #1e293b; }
+
+.fd-names { margin-top: 12px; padding: 10px 14px; border-radius: 14px; background: var(--mx-softer); }
+.fd-names p { margin: 4px 0; font-size: 1rem; line-height: 1.7; color: #1e293b; }
+.fd-names .fd-names-title { font-weight: 700; color: var(--mx-strong); }
+.fd-pick.active { background: var(--mx-accent); border-color: var(--mx-accent-dark); color: #ffffff; }

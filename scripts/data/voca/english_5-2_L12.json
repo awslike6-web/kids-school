@@ -1,0 +1,192 @@
+{
+  "_설명": "영어 5-2 12단원(미래엔 강정진 2022 개정) VOCA_DB 등록 자료. 2026-12-10 민수 클래스카드 1~3구간 26종(단어 10·숙어 11·문장 5)을 반영했다. 패턴 문항(I like ~., I can ~.)은 5분 퀘스트 패턴 인식 규격(...)에 맞춰 I like ..., I can ...로 적었다. scripts/register_voca.py로 반영한다.",
+  "subject": "영어",
+  "grade": "5-2",
+  "student": "민수",
+  "unit": "L12",
+  "test_scope": true,
+  "voca": [
+    {
+      "word": "season",
+      "meaning": "계절",
+      "detail": "봄, 여름, 가을, 겨울처럼 날씨와 자연이 바뀌는 일 년의 네 계절을 뜻해요. (예: What season do you like?)",
+      "pos": "명사",
+      "type": "단어"
+    },
+    {
+      "word": "spring",
+      "meaning": "봄",
+      "detail": "따뜻한 바람이 불고 예쁜 꽃이 피어나는 봄이에요. (예: I like spring.)",
+      "pos": "명사",
+      "type": "단어"
+    },
+    {
+      "word": "summer",
+      "meaning": "여름",
+      "detail": "햇볕이 뜨겁고 바다에서 수영하며 신나게 노는 여름이에요. (예: I like summer.)",
+      "pos": "명사",
+      "type": "단어"
+    },
+    {
+      "word": "fall",
+      "meaning": "가을",
+      "detail": "날씨가 선선해지고 나뭇잎이 알록달록 물드는 가을이에요. (예: I like fall.)",
+      "pos": "명사",
+      "type": "단어"
+    },
+    {
+      "word": "winter",
+      "meaning": "겨울",
+      "detail": "하얀 눈이 내리고 스키를 타거나 눈사람을 만드는 겨울이에요. (예: I like winter.)",
+      "pos": "명사",
+      "type": "단어"
+    },
+    {
+      "word": "snowman",
+      "meaning": "눈사람",
+      "detail": "겨울에 하얀 눈을 동그랗게 뭉쳐서 만드는 눈사람이에요. (예: I can make a snowman.)",
+      "pos": "명사",
+      "type": "단어"
+    },
+    {
+      "word": "colorful leaves",
+      "meaning": "다채로운 잎들, 단풍잎",
+      "detail": "가을에 빨갛고 노랗게 여러 가지 빛깔로 물든 알록달록한 나뭇잎들이에요. (예: I can see colorful leaves.)",
+      "pos": "명사",
+      "type": "단어"
+    },
+    {
+      "word": "because",
+      "meaning": "~때문에, 왜냐하면",
+      "detail": "어떤 일을 좋아하거나 하게 된 이유를 설명할 때 쓰는 접속사예요. (예: Because I can go skiing.)",
+      "pos": "접속사",
+      "type": "단어"
+    },
+    {
+      "word": "like",
+      "meaning": "좋아하다",
+      "detail": "어떤 계절이나 음식, 활동을 마음에 들어 하고 좋아한다는 동사예요. (예: I like summer.)",
+      "pos": "동사",
+      "type": "단어"
+    },
+    {
+      "word": "why",
+      "meaning": "왜",
+      "detail": "무언가를 좋아하거나 행동하는 까닭(이유)을 물어볼 때 쓰는 의문사예요. (예: Why do you like it?)",
+      "pos": "부사",
+      "type": "단어"
+    },
+    {
+      "word": "swim in the sea",
+      "meaning": "바다에서 수영, 바다에서 수영하다",
+      "detail": "여름에 시원한 바닷물 속에서 헤엄치며 노는 활동이에요. (예: I can swim in the sea.)",
+      "pos": "숙어",
+      "type": "숙어"
+    },
+    {
+      "word": "ride a bike",
+      "meaning": "자전거를 타다",
+      "detail": "페달을 밟으며 신나게 자전거를 타는 야외 활동이에요. (예: I can ride a bike.)",
+      "pos": "숙어",
+      "type": "숙어"
+    },
+    {
+      "word": "play with a beach ball",
+      "meaning": "비치볼로 놉니다, 비치볼을 가지고 놀다",
+      "detail": "바닷가나 물놀이장에서 가벼운 비치볼을 주고받으며 노는 활동이에요. (예: I can play with a beach ball.)",
+      "pos": "숙어",
+      "type": "숙어"
+    },
+    {
+      "word": "go skiing",
+      "meaning": "스키 타러 가다",
+      "detail": "겨울에 눈 덮인 스키장에서 스키를 타러 가는 활동이에요. (예: I can go skiing in winter.)",
+      "pos": "숙어",
+      "type": "숙어"
+    },
+    {
+      "word": "go camping",
+      "meaning": "캠핑 가다",
+      "detail": "자연 속에서 텐트를 치고 야영하며 즐기는 캠핑을 가는 거예요. (예: I can go camping in fall.)",
+      "pos": "숙어",
+      "type": "숙어"
+    },
+    {
+      "word": "see beautiful flowers",
+      "meaning": "아름다운 꽃을 보다",
+      "detail": "봄에 활짝 핀 예쁘고 아름다운 꽃들을 구경하는 거예요. (예: I can see beautiful flowers.)",
+      "pos": "숙어",
+      "type": "숙어"
+    },
+    {
+      "word": "go swimming",
+      "meaning": "수영하러 가다",
+      "detail": "수영장이나 바다에 시원하게 수영을 하러 가는 활동이에요. (예: I can go swimming.)",
+      "pos": "숙어",
+      "type": "숙어"
+    },
+    {
+      "word": "go hiking",
+      "meaning": "하이킹을 가다, 등산 가다",
+      "detail": "산이나 들길을 걸으며 자연을 즐기는 하이킹(등산)을 가는 거예요. (예: I can go hiking in fall.)",
+      "pos": "숙어",
+      "type": "숙어"
+    },
+    {
+      "word": "make a snowman",
+      "meaning": "눈사람 만들기, 눈사람을 만들다",
+      "detail": "눈이 오는 겨울날 눈을 굴려 멋진 눈사람을 만드는 놀이예요. (예: I can make a snowman.)",
+      "pos": "숙어",
+      "type": "숙어"
+    },
+    {
+      "word": "visit flower festivals",
+      "meaning": "꽃 축제에 가다",
+      "detail": "봄철에 예쁜 꽃이 가득한 꽃 축제에 놀러 가는 거예요. (예: I can visit flower festivals.)",
+      "pos": "숙어",
+      "type": "숙어"
+    },
+    {
+      "word": "don't like",
+      "meaning": "좋아하지 않다",
+      "detail": "어떤 계절이나 음식, 활동이 마음에 들지 않고 좋아하지 않을 때 쓰는 표현이에요. (예: I don't like winter.)",
+      "pos": "숙어",
+      "type": "숙어"
+    },
+    {
+      "word": "What season do you like?",
+      "meaning": "당신은 어떤 계절을 좋아하시나요?",
+      "detail": "상대방이 사계절 중 어떤 계절을 가장 좋아하는지 물어보는 핵심 문장이에요.",
+      "pos": "문장",
+      "type": "문장"
+    },
+    {
+      "word": "I like ...",
+      "meaning": "나는 ~을 좋아해요.",
+      "detail": "자신이 좋아하는 계절이나 음식, 물건을 말할 때 쓰는 기본 패턴이에요. (예: I like spring.)",
+      "pos": "표현",
+      "type": "문장"
+    },
+    {
+      "word": "I can ...",
+      "meaning": "나는 ~할 수 있어요.",
+      "detail": "특정 계절에 할 수 있는 활동이나 자신의 능력을 말할 때 쓰는 패턴이에요. (예: I can go skiing.)",
+      "pos": "표현",
+      "type": "문장"
+    },
+    {
+      "word": "What food do you like?",
+      "meaning": "당신은 어떤 음식을 좋아하시나요?",
+      "detail": "상대방이 어떤 음식을 좋아하는지 물어보는 문장이에요.",
+      "pos": "문장",
+      "type": "문장"
+    },
+    {
+      "word": "Why do you like it?",
+      "meaning": "왜 그것을 좋아하나요?",
+      "detail": "상대방이 특정 계절이나 음식을 좋아하는 이유를 물어볼 때 쓰는 문장이에요.",
+      "pos": "문장",
+      "type": "문장"
+    }
+  ]
+}

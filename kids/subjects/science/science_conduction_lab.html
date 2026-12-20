@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>고체에서의 열 이동 (전도) 🍳 | 김s 과학실험실</title>
+<link rel="stylesheet" href="../../css/science_lab_common.css?v=d5a74a9c">
+<link rel="stylesheet" href="../../css/video-unit.css?v=c2eb2810">
+</head>
+<body>
+
+<!-- 상단 네비게이션 -->
+<div class="top-bar">
+    <a href="science.html" class="btn-back">⬅ 과학 대기실</a>
+    <div class="page-title">
+        <span>🍳</span>
+        <span>고체에서의 열 이동 (전도)</span>
+    </div>
+</div>
+
+<div class="main-wrap">
+
+    <!-- 헤더 배너 -->
+    <div class="header-banner">
+        <span class="banner-sub">초등 5학년 2학기 과학 3단원 · 열과 우리 생활</span>
+        <h1 class="banner-title">
+            <span>🔥</span>
+            <span>고체 물질을 따라 번져가는 열의 비밀</span>
+        </h1>
+        <p class="banner-desc">
+            가열한 부분에서부터 이웃한 알갱이로 열이 차례대로 옮겨가는 <b>전도</b> 현상을 관찰해보세요.
+            열변색 붙임딱지의 색 변화와 금속 종류에 따른 전도 속도 차이를 직접 시뮬레이션할 수 있습니다!
+        </p>
+    </div>
+
+    <!-- 1단계: 교과서 영상 및 3컷 만화 요약 -->
+    <div class="section-card">
+        <div class="section-header">
+            <div class="section-tag">
+                <span>📺</span>
+                <span>[1단계] 교과서 생생 실험 클립</span>
+            </div>
+            <span class="source-badge">실험관찰 18~19쪽</span>
+        </div>
+
+        <div class="video-unit" data-video-unit="kids/subjects/science/science_conduction_lab.html"></div>
+
+
+        <!-- 3컷 만화 요약 아코디언 -->
+        <div class="summary-accordion">
+            <button type="button" class="summary-toggle-btn" id="summaryToggleBtn">
+                <span>📖 영상이 안 보일 때 : 3컷 핵심 요약 카드 보기</span>
+                <span class="summary-arrow">▼ 펼치기</span>
+            </button>
+            <div class="summary-content" id="summaryContent">
+                <div class="summary-cards-grid">
+                    <div class="summary-card">
+                        <div class="summary-card-step">
+                            <span>1️⃣</span> <span>고체에서의 열 이동</span>
+                        </div>
+                        <h4 class="summary-card-title">이웃한 물질로 전달</h4>
+                        <p class="summary-card-desc">
+                            고체 물질을 가열하면 열은 물질을 따라 온도가 <b>높은 곳에서 낮은 곳으로</b> 차례대로 전해져요. 이를 <b>'전도'</b>라고 불러요.
+                        </p>
+                    </div>
+
+                    <div class="summary-card">
+                        <div class="summary-card-step">
+                            <span>2️⃣</span> <span>가열 지점부터 차례로</span>
+                        </div>
+                        <h4 class="summary-card-title">동심원 형태로 퍼짐</h4>
+                        <p class="summary-card-desc">
+                            구리판의 모서리를 가열하든 가운데를 가열하든, 불꽃이 닿은 곳부터 <b>동심원 모양으로 열변색 딱지의 색이 변해</b>가요.
+                        </p>
+                    </div>
+
+                    <div class="summary-card">
+                        <div class="summary-card-step">
+                            <span>3️⃣</span> <span>물질마다 다른 빠르기</span>
+                        </div>
+                        <h4 class="summary-card-title">금속 전도 레이스</h4>
+                        <p class="summary-card-desc">
+                            모든 물질의 전도 속도가 같지 않아요. <b>구리 ➔ 알루미늄 ➔ 철 ➔ 유리</b> 순으로 열이 빠르게 이동한답니다.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2단계: 인터랙티브 가상 물리 실험실 -->
+    <div class="section-card">
+        <div class="section-header">
+            <div class="section-tag">
+                <span>🧪</span>
+                <span>[2단계] 가상 열전도 시뮬레이터</span>
+            </div>
+            <span class="source-badge">에러리스 터치 조작</span>
+        </div>
+
+        <!-- 모드 전환 서브 탭 -->
+        <div class="lab-mode-tabs">
+            <button type="button" class="mode-tab-btn active" data-tab="paneConductionA">
+                <span>🎨 [모드 A] 열변색 구리판 실험</span>
+            </button>
+            <button type="button" class="mode-tab-btn" data-tab="paneConductionB">
+                <span>🏁 [모드 B] 4종 금속 버터 레이스</span>
+            </button>
+        </div>
+
+        <!-- [모드 A] 열변색 구리판 실험 탭 -->
+        <div class="tab-pane active" id="paneConductionA" data-tab="paneConductionA">
+            <div class="sim-viewport">
+                <canvas id="plateCanvas" class="sim-canvas"></canvas>
+            </div>
+
+            <div class="control-panel">
+                <div class="ctrl-group">
+                    <span class="ctrl-label">🔥 가열 위치 선택:</span>
+                    <button type="button" class="btn-ctrl active" id="btnHeatCorner" onclick="setPlateHeatMode('corner')">📐 모서리 가열</button>
+                    <button type="button" class="btn-ctrl" id="btnHeatCenter" onclick="setPlateHeatMode('center')">🎯 한가운데 가열</button>
+                    <button type="button" class="btn-ctrl" id="btnHeatRod" onclick="setPlateHeatMode('rod')">🥢 길쭉한 막대 끝</button>
+                </div>
+                <div class="ctrl-group">
+                    <button type="button" class="btn-ctrl btn-ctrl-primary" id="btnResetPlate" onclick="resetPlateSim()">🔄 처음부터 다시 가열</button>
+                </div>
+            </div>
+
+            <div class="fairy-bubble-card">
+                <img src="../../assets/images/coco_fairy.webp" alt="요정 코코" class="fairy-img-icon">
+                <div class="fairy-bubble-text" id="fairyPlateText">
+                    🧚 <b>요정 코코의 관찰 돋보기:</b><br>
+                    "알코올램프 불꽃이 닿은 부분부터 <b>① ➔ ② ➔ ③ ➔ ④ 순서대로</b> 붉은색 딱지가 <b>노란색으로</b> 바뀌는 게 보이지?
+                    열은 물질을 건너뛰지 않고 <b>맞닿은 이웃 알갱이로 차례대로</b> 옮겨가기 때문이야!"
+                </div>
+            </div>
+        </div>
+
+        <!-- [모드 B] 4종 금속 레이스 탭 -->
+        <div class="tab-pane" id="paneConductionB" data-tab="paneConductionB">
+            <div class="sim-viewport">
+                <canvas id="raceCanvas" class="sim-canvas"></canvas>
+            </div>
+
+            <div class="control-panel">
+                <button type="button" class="btn-ctrl btn-ctrl-primary" id="btnStartRace" onclick="startMetalRace()">🚀 동시 가열 시작!</button>
+                <button type="button" class="btn-ctrl" id="btnResetRace" onclick="resetMetalRace()">🔄 버터 다시 올리기</button>
+            </div>
+
+            <div class="fairy-bubble-card">
+                <img src="../../assets/images/coco_fairy.webp" alt="요정 코코" class="fairy-img-icon">
+                <div class="fairy-bubble-text" id="fairyRaceText">
+                    🧚 <b>요정 코코의 레이스 중계:</b><br>
+                    "막대 끝에 똑같은 크기의 버터(🧈)를 붙이고 왼쪽을 동시에 가열했어!
+                    어느 막대의 버터가 가장 먼저 사르르 녹아 떨어질까? <b>물질의 열전도 속도</b>를 비교해 봐!"
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 3단계: 탐구 퀴즈 & 보석 리워드 -->
+    <div class="quiz-box">
+        <div class="quiz-header">
+            <div class="quiz-badge">💡 [3단계] 탐구 마스터 퀴즈 (+5💎)</div>
+            <span style="font-size: 0.9rem; color: #94a3b8;">열전도 원리 점검</span>
+        </div>
+
+        <div class="quiz-question">
+            Q. 구리판과 금속 막대의 열전도 실험 결과로 <b>올바른 설명</b>은 무엇일까요?
+            <br>
+            "고체에서는 열이 <span class="quiz-blank-slot" id="blankSlot">[ ❓ 정답 선택 ]</span> 이동한다!"
+        </div>
+
+        <div class="quiz-choices-grid">
+            <button type="button" class="quiz-choice-btn" data-ans="1">
+                <span>①</span>
+                <span>가열한 곳부터 차례대로 퍼지고, 구리가 유리보다 훨씬 빠르다</span>
+            </button>
+            <button type="button" class="quiz-choice-btn" data-ans="2">
+                <span>②</span>
+                <span>판 전체가 동시에 순식간에 데워지고, 유리가 가장 빠르다</span>
+            </button>
+            <button type="button" class="quiz-choice-btn" data-ans="3">
+                <span>③</span>
+                <span>가열하지 않은 차가운 반대쪽 모서리부터 거꾸로 번져온다</span>
+            </button>
+            <button type="button" class="quiz-choice-btn" data-ans="4">
+                <span>④</span>
+                <span>철이 구리나 알루미늄보다 열을 훨씬 더 빠르게 전달한다</span>
+            </button>
+        </div>
+
+        <div class="quiz-feedback-box" id="quizFeedback"></div>
+    </div>
+
+</div>
+
+<!-- 스크립트 로드 -->
+<script src="../../config.js?v=347ed26c"></script>
+<script src="./js/science_lab_finish.js?v=6b8a4ad2"></script>
+<script src="../../core/notion-helper.js?v=d06843f8"></script>
+<script src="../../core/fairy-config.js?v=556cfe19"></script>
+<script src="../../core/fairy-tts.js?v=d1e81be5"></script>
+<script src="../../core/fairy-settings-catalog.js?v=f4d0bb98"></script>
+<script src="../../core/fairy-engine.js?v=f5ff3e27"></script>
+<script src="../../js/science_u3_engine.js?v=8493d512"></script>
+<script>
+    // =========================================================================
+    // [모드 A] 열변색 구리판 시뮬레이터 로직
+    // =========================================================================
+    let plateHeatMode = 'corner'; // 'corner', 'center', 'rod'
+    let plateHeatProgress = 0; // 0 ~ 1.3
+    let plateLoop = null;
+
+    function initPlateCanvas() {
+        const canvas = document.getElementById('plateCanvas');
+        const dpi = ScienceU3Engine.setupCanvasDPI(canvas);
+        if (!dpi) return;
+
+        if (plateLoop) plateLoop.stop();
+        plateLoop = ScienceU3Engine.createLoop((timestamp) => {
+            renderPlateFrame(dpi.ctx, dpi.width, dpi.height);
+        });
+        plateLoop.start();
+    }
+
+    function setPlateHeatMode(mode) {
+        plateHeatMode = mode;
+        plateHeatProgress = 0;
+        document.querySelectorAll('#paneConductionA .btn-ctrl').forEach(b => b.classList.remove('active'));
+        if (mode === 'corner') document.getElementById('btnHeatCorner').classList.add('active');
+        if (mode === 'center') document.getElementById('btnHeatCenter').classList.add('active');
+        if (mode === 'rod') document.getElementById('btnHeatRod').classList.add('active');
+
+        const fairyEl = document.getElementById('fairyPlateText');
+        if (fairyEl) {
+            if (mode === 'corner') {
+                fairyEl.innerHTML = '🧚 <b>요정 코코의 관찰 돋보기 (모서리 가열):</b><br>"구리판 왼쪽 아래 모서리를 가열하니까 <b>부채꼴 동심원 모양</b>으로 ① ➔ ② ➔ ③ ➔ ④ 차례대로 노랗게 변색되고 있어!"';
+            } else if (mode === 'center') {
+                fairyEl.innerHTML = '🧚 <b>요정 코코의 관찰 돋보기 (한가운데 가열):</b><br>"구리판 한가운데를 가열하니까 중심에서 사방으로 <b>둥근 원 모양</b>을 그리며 ① ➔ ② ➔ ③ ➔ ④ 고르게 열이 퍼져 나가네!"';
+            } else {
+                fairyEl.innerHTML = '🧚 <b>요정 코코의 관찰 돋보기 (길쭉한 막대 끝):</b><br>"막대의 왼쪽 끝을 가열하니까 열이 막대를 따라 <b>오른쪽 끝까지 ① ➔ ② ➔ ③ ➔ ④ 일렬로</b> 차례차례 전달되고 있어!"';
+            }
+        }
+        ScienceU3Engine.playClickSound();
+    }
+
+    function resetPlateSim() {
+        plateHeatProgress = 0;
+        ScienceU3Engine.playClickSound();
+    }
+
+    function drawSensorBadge(ctx, x, y, label, isHeated) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(x, y, 12, 0, Math.PI * 2);
+        ctx.fillStyle = isHeated ? '#fef08a' : '#be123c';
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = isHeated ? '#ca8a04' : '#fda4af';
+        ctx.stroke();
+
+        ctx.font = 'bold 12px Jua, sans-serif';
+        ctx.fillStyle = isHeated ? '#713f12' : '#ffffff';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(label, x, y + 1);
+        ctx.restore();
+    }
+
+    function renderPlateFrame(ctx, width, height) {
+        ctx.clearRect(0, 0, width, height);
+
+        // 점진적 가열 진행 (천천히 퍼짐)
+        if (plateHeatProgress < 1.2) {
+            plateHeatProgress += 0.0035;
+        }
+
+        const cx = width / 2;
+        const cy = height / 2;
+        let heatedCount = 0;
+
+        if (plateHeatMode === 'rod') {
+            // [모드 A-3] 길쭉한 구리 막대 렌더링
+            const rodW = Math.min(width * 0.78, 440);
+            const rodH = 44;
+            const rx = (width - rodW) / 2;
+            const ry = cy - rodH / 2;
+
+            // 구리 막대 본체
+            ctx.fillStyle = '#9a3412';
+            ctx.beginPath();
+            ctx.roundRect(rx, ry, rodW, rodH, 8);
+            ctx.fill();
+
+            // 가열된 부분 (노란색)
+            const grad = ctx.createLinearGradient(rx, ry, rx + rodW, ry);
+            const stop = Math.min(Math.max(plateHeatProgress, 0), 1);
+            grad.addColorStop(0, '#ffffff');
+            grad.addColorStop(Math.min(stop * 0.85, 0.95), '#fef08a');
+            grad.addColorStop(Math.min(stop + 0.04, 1), '#e11d48');
+            grad.addColorStop(1, '#e11d48');
+
+            ctx.fillStyle = grad;
+            ctx.beginPath();
+            ctx.roundRect(rx + 4, ry + 4, rodW - 8, rodH - 8, 6);
+            ctx.fill();
+
+            // ①~④ 센서 지점 표시
+            const ratios = [0.18, 0.42, 0.66, 0.88];
+            const labels = ['①', '②', '③', '④'];
+            ratios.forEach((r, idx) => {
+                const sx = rx + rodW * r;
+                const sy = ry + rodH / 2;
+                const isHot = plateHeatProgress >= r;
+                if (isHot) heatedCount++;
+                drawSensorBadge(ctx, sx, sy, labels[idx], isHot);
+            });
+
+            // 알코올 램프 불꽃 (막대 왼쪽 끝)
+            drawFlame(ctx, rx + 16, ry + rodH + 22);
+
+            // 텍스트 라벨
+            ctx.font = 'bold 13px Jua, sans-serif';
+            ctx.fillStyle = '#fef08a';
+            ctx.textAlign = 'left';
+            ctx.fillText('🔥 가열점 (약 90℃)', rx, ry - 14);
+            ctx.fillStyle = '#93c5fd';
+            ctx.textAlign = 'right';
+            ctx.fillText('차가운 끝 (20℃) ❄️', rx + rodW, ry - 14);
+            ctx.fillStyle = '#f8fafc';
+            ctx.textAlign = 'center';
+            ctx.fillText('열의 이동 방향: ① ➔ ② ➔ ③ ➔ ④', cx, ry + rodH + 42);
+
+        } else {
+            // [모드 A-1, A-2] 사각 구리판 렌더링
+            const plateW = Math.min(width * 0.65, 340);
+            const plateH = Math.min(height * 0.65, 220);
+            const px = cx - plateW / 2;
+            const py = cy - plateH / 2 + 10;
+
+            // 구리판 베이스
+            ctx.fillStyle = '#9a3412';
+            ctx.beginPath();
+            ctx.roundRect(px, py, plateW, plateH, 10);
+            ctx.fill();
+
+            // 가열 지점 좌표 설정
+            const heatOriginX = (plateHeatMode === 'corner') ? px + 35 : cx;
+            const heatOriginY = (plateHeatMode === 'corner') ? py + plateH - 35 : cy + 10;
+
+            // 클리핑 영역 설정 (구리판 내부만 색상 변화)
+            ctx.save();
+            ctx.beginPath();
+            ctx.roundRect(px + 4, py + 4, plateW - 8, plateH - 8, 8);
+            ctx.clip();
+
+            // 열변색 딱지 기본 붉은색
+            ctx.fillStyle = '#e11d48';
+            ctx.fillRect(px + 4, py + 4, plateW - 8, plateH - 8);
+
+            // 동심원 형태 열 확산 (RadialGradient)
+            const maxRadius = Math.max(plateW, plateH) * 1.15;
+            const curRadius = maxRadius * Math.min(plateHeatProgress, 1.1);
+
+            if (curRadius > 2) {
+                const heatGrad = ctx.createRadialGradient(
+                    heatOriginX, heatOriginY, 0,
+                    heatOriginX, heatOriginY, curRadius
+                );
+                heatGrad.addColorStop(0, '#ffffff');
+                heatGrad.addColorStop(0.45, '#fef08a');
+                heatGrad.addColorStop(0.78, '#f97316');
+                heatGrad.addColorStop(1, 'rgba(225, 29, 72, 0)');
+
+                ctx.fillStyle = heatGrad;
+                ctx.beginPath();
+                ctx.arc(heatOriginX, heatOriginY, curRadius, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            // 동심원 안내 점선 링 (열의 전달 시각화)
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.45)';
+            ctx.lineWidth = 1.5;
+            ctx.setLineDash([4, 4]);
+            for (let r = 38; r < curRadius; r += 42) {
+                ctx.beginPath();
+                ctx.arc(heatOriginX, heatOriginY, r, 0, Math.PI * 2);
+                ctx.stroke();
+            }
+            ctx.restore();
+
+            // ①~④ 센서 배지 배치
+            const labels = ['①', '②', '③', '④'];
+            const sensorPoints = (plateHeatMode === 'corner')
+                ? [
+                    { x: px + plateW * 0.24, y: py + plateH * 0.74 },
+                    { x: px + plateW * 0.44, y: py + plateH * 0.56 },
+                    { x: px + plateW * 0.64, y: py + plateH * 0.38 },
+                    { x: px + plateW * 0.84, y: py + plateH * 0.20 }
+                ]
+                : [
+                    { x: cx + plateW * 0.10, y: cy + 10 - plateH * 0.08 },
+                    { x: cx + plateW * 0.21, y: cy + 10 - plateH * 0.17 },
+                    { x: cx + plateW * 0.32, y: cy + 10 - plateH * 0.26 },
+                    { x: cx + plateW * 0.43, y: cy + 10 - plateH * 0.35 }
+                ];
+
+            sensorPoints.forEach((pt, idx) => {
+                const dist = Math.hypot(pt.x - heatOriginX, pt.y - heatOriginY);
+                const isHot = curRadius * 0.78 >= dist;
+                if (isHot) heatedCount++;
+                drawSensorBadge(ctx, pt.x, pt.y, labels[idx], isHot);
+            });
+
+            // 알코올 램프 불꽃 그리기
+            drawFlame(ctx, heatOriginX, heatOriginY + 14);
+        }
+
+        // 상단 상태 요약 배지
+        ctx.save();
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
+        ctx.beginPath();
+        ctx.roundRect(14, 12, 235, 34, 8);
+        ctx.fill();
+        ctx.strokeStyle = heatedCount === 4 ? '#10b981' : '#f59e0b';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        ctx.font = 'bold 12px Jua, sans-serif';
+        ctx.fillStyle = heatedCount === 4 ? '#34d399' : '#fef08a';
+        ctx.textAlign = 'left';
+        ctx.fillText(
+            heatedCount === 4
+                ? '✅ ①➔②➔③➔④ 모든 지점 열전도 완료!'
+                : `🌡️ 열변색 딱지 변색 진행: ${heatedCount} / 4단계`,
+            24, 33
+        );
+        ctx.restore();
+    }
+
+    // 알코올 램프 불꽃 그리기 헬퍼
+    function drawFlame(ctx, x, y) {
+        const flicker = (Math.random() - 0.5) * 4;
+        ctx.save();
+        ctx.fillStyle = 'rgba(249, 115, 22, 0.88)';
+        ctx.beginPath();
+        ctx.moveTo(x - 10, y);
+        ctx.quadraticCurveTo(x - 12, y - 25, x + flicker, y - 35);
+        ctx.quadraticCurveTo(x + 12, y - 25, x + 10, y);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = '#fef08a';
+        ctx.beginPath();
+        ctx.moveTo(x - 5, y);
+        ctx.quadraticCurveTo(x - 6, y - 15, x, y - 22);
+        ctx.quadraticCurveTo(x + 6, y - 15, x + 5, y);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = '#475569';
+        ctx.fillRect(x - 15, y + 2, 30, 6);
+        ctx.restore();
+    }
+
+    // =========================================================================
+    // [모드 B] 4종 금속 레이스 시뮬레이터 로직
+    // =========================================================================
+    let raceLoop = null;
+    let isRaceRunning = false;
+    let raceProgress = 0;
+
+    const metals = [
+        { name: '구리 (Copper)', speed: 1.0, color: '#f97316', butterY: 0, dropped: false, rank: null },
+        { name: '알루미늄 (Al)', speed: 0.68, color: '#94a3b8', butterY: 0, dropped: false, rank: null },
+        { name: '철 (Iron)', speed: 0.38, color: '#64748b', butterY: 0, dropped: false, rank: null },
+        { name: '유리 (Glass)', speed: 0.18, color: '#38bdf8', butterY: 0, dropped: false, rank: null }
+    ];
+    let nextRank = 1;
+
+    function initRaceCanvas() {
+        const canvas = document.getElementById('raceCanvas');
+        const dpi = ScienceU3Engine.setupCanvasDPI(canvas);
+        if (!dpi) return;
+
+        if (raceLoop) raceLoop.stop();
+        raceLoop = ScienceU3Engine.createLoop((timestamp) => {
+            renderRaceFrame(dpi.ctx, dpi.width, dpi.height);
+        });
+    }
+
+    function startMetalRace() {
+        if (isRaceRunning) return;
+        isRaceRunning = true;
+        raceProgress = 0;
+        nextRank = 1;
+        metals.forEach(m => {
+            m.butterY = 0;
+            m.dropped = false;
+            m.rank = null;
+        });
+        const btn = document.getElementById('btnStartRace');
+        btn.disabled = true;
+        btn.textContent = '🔥 가열 레이스 진행 중...';
+        const fairyEl = document.getElementById('fairyRaceText');
+        if (fairyEl) {
+            fairyEl.innerHTML = '🧚 <b>요정 코코의 레이스 중계:</b><br>"가열 시작! 붉은 열기가 막대를 타고 버터(🧈)가 있는 75% 지점으로 달려가고 있어! 누가 1등으로 버터를 녹일까?"';
+        }
+        ScienceU3Engine.playClickSound();
+    }
+
+    function resetMetalRace() {
+        isRaceRunning = false;
+        raceProgress = 0;
+        nextRank = 1;
+        metals.forEach(m => {
+            m.butterY = 0;
+            m.dropped = false;
+            m.rank = null;
+        });
+        const btn = document.getElementById('btnStartRace');
+        btn.disabled = false;
+        btn.textContent = '🚀 동시 가열 시작!';
+        const fairyEl = document.getElementById('fairyRaceText');
+        if (fairyEl) {
+            fairyEl.innerHTML = '🧚 <b>요정 코코의 레이스 중계:</b><br>"막대 위에 새 버터(🧈)를 올렸어! <b>[동시 가열 시작!]</b> 버튼을 눌러 물질마다 열이 이동하는 빠르기를 비교해 봐!"';
+        }
+        ScienceU3Engine.playClickSound();
+    }
+
+    function renderRaceFrame(ctx, width, height) {
+        ctx.clearRect(0, 0, width, height);
+
+        const leftMargin = Math.min(125, width * 0.26);
+        const rightMargin = 78;
+        const startX = leftMargin;
+        const rodLength = Math.max(120, width - leftMargin - rightMargin);
+        const rowHeight = (height - 60) / 4;
+
+        if (isRaceRunning) {
+            raceProgress += 0.0045;
+        }
+
+        // 공통 가열기 (왼쪽 열원)
+        ctx.fillStyle = isRaceRunning ? '#dc2626' : '#475569';
+        ctx.beginPath();
+        ctx.roundRect(startX - 18, 34, 14, height - 74, 4);
+        ctx.fill();
+        ctx.fillStyle = isRaceRunning ? '#fef08a' : '#94a3b8';
+        ctx.font = 'bold 12px Jua, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(isRaceRunning ? '🔥 가열중' : '열원 대기', startX - 11, 24);
+
+        // 버터 목표선 (75% 지점 안내 점선)
+        const targetX = startX + rodLength * 0.75;
+        ctx.save();
+        ctx.strokeStyle = 'rgba(251, 191, 36, 0.35)';
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.moveTo(targetX, 34);
+        ctx.lineTo(targetX, height - 40);
+        ctx.stroke();
+        ctx.fillStyle = '#fbbf24';
+        ctx.font = '11px Jua, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('🧈 버터 위치', targetX, 24);
+        ctx.restore();
+
+        metals.forEach((m, idx) => {
+            const y = 50 + idx * rowHeight;
+
+            // 금속 이름 및 라벨
+            ctx.fillStyle = '#e2e8f0';
+            ctx.font = 'bold 13px Jua, sans-serif';
+            ctx.textAlign = 'right';
+            ctx.fillText(m.name, startX - 24, y + 11);
+
+            // 막대 베이스
+            ctx.fillStyle = '#1e293b';
+            ctx.beginPath();
+            ctx.roundRect(startX, y, rodLength, 16, 4);
+            ctx.fill();
+
+            // 열전도 파동 (가열 전진)
+            const ratio = Math.min(raceProgress * m.speed, 1.0);
+            const heatDist = rodLength * ratio;
+            if (heatDist > 0) {
+                const grad = ctx.createLinearGradient(startX, y, startX + heatDist, y);
+                grad.addColorStop(0, '#ef4444');
+                grad.addColorStop(0.65, '#f59e0b');
+                grad.addColorStop(1, '#fef08a');
+                ctx.fillStyle = grad;
+                ctx.beginPath();
+                ctx.roundRect(startX, y, heatDist, 16, 4);
+                ctx.fill();
+            }
+
+            // 열이 버터 위치(0.75)에 도달했는지 판정
+            const butterBaseY = y + 8;
+            if (ratio >= 0.75 && !m.dropped) {
+                m.dropped = true;
+                m.rank = nextRank++;
+                ScienceU3Engine.playTone(550 + m.rank * 110, 'sine', 0.12);
+
+                if (nextRank > 4) {
+                    isRaceRunning = false;
+                    const btn = document.getElementById('btnStartRace');
+                    if (btn) {
+                        btn.disabled = false;
+                        btn.textContent = '🚀 다시 가열 레이스!';
+                    }
+                    const fairyEl = document.getElementById('fairyRaceText');
+                    if (fairyEl) {
+                        fairyEl.innerHTML = '🧚 <b>요정 코코의 레이스 최종 결과:</b><br>"완주 완료! 🏆 <b>1위 구리 ➔ 2위 알루미늄 ➔ 3위 철 ➔ 4위 유리</b> 순서로 버터가 녹았어! 금속이 유리보다 열을 훨씬 빠르게 전달한다는 걸 확인했지?"';
+                    }
+                }
+            }
+
+            // 버터 낙하 물리
+            if (m.dropped && m.butterY < 36) {
+                m.butterY += 3.2;
+            }
+
+            // 버터 렌더링
+            ctx.save();
+            ctx.font = '19px sans-serif';
+            ctx.textAlign = 'center';
+            if (m.dropped && m.butterY >= 36) {
+                ctx.fillText('💧', targetX, butterBaseY + m.butterY);
+            } else {
+                ctx.fillText('🧈', targetX, butterBaseY - 10 + m.butterY);
+            }
+            ctx.restore();
+
+            // 순위 배지 또는 진행률 표시
+            ctx.save();
+            ctx.font = 'bold 13px Jua, sans-serif';
+            ctx.textAlign = 'left';
+            if (m.rank) {
+                ctx.fillStyle = m.rank === 1 ? '#fbbf24' : (m.rank === 2 ? '#e2e8f0' : (m.rank === 3 ? '#f97316' : '#38bdf8'));
+                ctx.fillText(`🏆 ${m.rank}위!`, startX + rodLength + 10, y + 13);
+            } else {
+                const pct = Math.min(100, Math.round((ratio / 0.75) * 100));
+                ctx.fillStyle = '#94a3b8';
+                ctx.fillText(`${pct}%`, startX + rodLength + 12, y + 13);
+            }
+            ctx.restore();
+        });
+    }
+
+    // =========================================================================
+    // 초기화 & 이벤트 바인딩
+    // =========================================================================
+    document.addEventListener('DOMContentLoaded', () => {
+        // 3컷 만화 요약 아코디언 바인딩
+        ScienceU3Engine.initSummaryAccordion('#summaryToggleBtn', '#summaryContent');
+
+        let currentTab = 'paneConductionA';
+        ScienceU3Engine.initTabs('.mode-tab-btn', '.tab-pane', (targetTab) => {
+            currentTab = targetTab;
+            if (targetTab === 'paneConductionA') {
+                if (raceLoop) raceLoop.stop();
+                initPlateCanvas();
+            } else {
+                if (plateLoop) plateLoop.stop();
+                initRaceCanvas();
+                if (raceLoop) raceLoop.start();
+            }
+        });
+
+        // 초기 모드 A 캔버스만 구동 (모드 B는 비활성)
+        initPlateCanvas();
+
+        let resizeTimer = null;
+        window.addEventListener('resize', () => {
+            clearTimeout(resizeTimer);
+            resizeTimer = setTimeout(() => {
+                if (currentTab === 'paneConductionA') {
+                    initPlateCanvas();
+                } else {
+                    initRaceCanvas();
+                    if (raceLoop) raceLoop.start();
+                }
+            }, 200);
+        });
+
+        // 퀴즈 엔진 바인딩 (보석은 ScienceLabFinish가 한 번만 지급)
+        ScienceU3Engine.setupQuiz({
+            labId: 'conduction',
+            slotId: 'blankSlot',
+            feedbackId: 'quizFeedback',
+            answer: '1',
+            explanation: '고체에서는 열이 물질을 따라 온도가 높은 곳에서 낮은 곳으로 차례대로 이동하며(전도), 물질에 따라 빠르기가 다릅니다(구리 > 알루미늄 > 철 > 유리).',
+            gemAmount: 5
+        });
+    });
+</script>
+
+<script src="../../core/video-unit.js?v=a6b11edf"></script>
+</body>
+</html>

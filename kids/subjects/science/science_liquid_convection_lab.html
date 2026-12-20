@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>액체에서의 열 이동 (대류) 💧 | 김s 과학실험실</title>
+<link rel="stylesheet" href="../../css/science_lab_common.css?v=d5a74a9c">
+<link rel="stylesheet" href="../../css/video-unit.css?v=c2eb2810">
+</head>
+<body>
+
+<!-- 상단 네비게이션 -->
+<div class="top-bar">
+    <a href="science.html" class="btn-back">⬅ 과학 대기실</a>
+    <div class="page-title">
+        <span>💧</span>
+        <span>액체에서의 열 이동 (대류)</span>
+    </div>
+</div>
+
+<div class="main-wrap">
+
+    <!-- 헤더 배너 -->
+    <div class="header-banner">
+        <span class="banner-sub">초등 5학년 2학기 과학 3단원 · 열과 우리 생활</span>
+        <h1 class="banner-title">
+            <span>🌊</span>
+            <span>따뜻해진 액체가 스스로 빙글빙글 도는 비밀</span>
+        </h1>
+        <p class="banner-desc">
+            물을 아래에서 끓이면 어떻게 냄비 전체가 골고루 데워질까요?
+            따뜻해진 물은 위로 올라가고, 차가운 물은 아래로 내려오는 <b>대류</b> 현상을 눈으로 직접 확인해보세요!
+        </p>
+    </div>
+
+    <!-- 1단계: 교과서 영상 및 3컷 만화 요약 -->
+    <div class="section-card">
+        <div class="section-header">
+            <div class="section-tag">
+                <span>📺</span>
+                <span>[1단계] 교과서 생생 실험 클립</span>
+            </div>
+            <span class="source-badge">실험관찰 20~21쪽</span>
+        </div>
+
+        <div class="video-unit" data-video-unit="kids/subjects/science/science_liquid_convection_lab.html"></div>
+
+
+        <!-- 3컷 만화 요약 아코디언 -->
+        <div class="summary-accordion">
+            <button type="button" class="summary-toggle-btn" id="summaryToggleBtn">
+                <span>📖 영상이 안 보일 때 : 3컷 핵심 요약 카드 보기</span>
+                <span class="summary-arrow">▼ 펼치기</span>
+            </button>
+            <div class="summary-content" id="summaryContent">
+                <div class="summary-cards-grid">
+                    <div class="summary-card">
+                        <div class="summary-card-step">
+                            <span>1️⃣</span> <span>따뜻해진 물은 위로</span>
+                        </div>
+                        <h4 class="summary-card-title">부피 팽창과 상승</h4>
+                        <p class="summary-card-desc">
+                            바닥에서 열을 받은 물은 부피가 늘어나면서 <b>주변보다 가벼워져 위로 솟구쳐</b> 올라가요.
+                        </p>
+                    </div>
+
+                    <div class="summary-card">
+                        <div class="summary-card-step">
+                            <span>2️⃣</span> <span>차가워진 물은 아래로</span>
+                        </div>
+                        <h4 class="summary-card-title">밀도 증가와 하강</h4>
+                        <p class="summary-card-desc">
+                            위쪽에 있던 차가운 물은 상대적으로 무거워져서 <b>바닥 쪽으로 밀려 내려오게</b> 돼요.
+                        </p>
+                    </div>
+
+                    <div class="summary-card">
+                        <div class="summary-card-step">
+                            <span>3️⃣</span> <span>물질 전체의 순환</span>
+                        </div>
+                        <h4 class="summary-card-title">골고루 데워지는 대류</h4>
+                        <p class="summary-card-desc">
+                            물질 자체가 돌고 돌며 열을 운반하는 방식을 <b>'대류'</b>라고 하며, 결국 물 전체의 온도가 올라가요.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2단계: 인터랙티브 가상 대류 시뮬레이터 -->
+    <div class="section-card">
+        <div class="section-header">
+            <div class="section-tag">
+                <span>🧪</span>
+                <span>[2단계] 가상 수조 대류 시뮬레이터</span>
+            </div>
+            <span class="source-badge">유체 입자 순환 엔진</span>
+        </div>
+
+        <div class="sim-viewport">
+            <canvas id="convectionCanvas" class="sim-canvas"></canvas>
+        </div>
+
+        <div class="control-panel">
+            <div class="ctrl-group">
+                <span class="ctrl-label">🔥 가열 위치:</span>
+                <button type="button" class="btn-ctrl active" id="btnHeatLeft" onclick="setConvectionMode('left')">📐 바닥 왼쪽 가열 (시계방향)</button>
+                <button type="button" class="btn-ctrl" id="btnHeatCenter" onclick="setConvectionMode('center')">🎯 바닥 가운데 가열 (양방향 분수)</button>
+            </div>
+            <div class="ctrl-group">
+                <button type="button" class="btn-ctrl btn-ctrl-primary" id="btnToggleHeat" onclick="toggleConvectionHeating()">🔥 가열 중 (ON)</button>
+                <button type="button" class="btn-ctrl" id="btnResetConvection" onclick="resetConvectionSim()">🔄 물 식히기 (초기화)</button>
+            </div>
+        </div>
+
+        <div class="fairy-bubble-card">
+            <img src="../../assets/images/coco_fairy.webp" alt="요정 코코" class="fairy-img-icon">
+            <div class="fairy-bubble-text" id="fairyConvectionText">
+                🧚 <b>요정 코코의 관찰 돋보기:</b><br>
+                "알갱이(시온 잉크 입자)의 색깔 변화를 잘 봐! 불꽃 위에서 <b>빨간색(뜨거움)</b>으로 변해 위로 솟구치고,
+                수면을 지나며 <b>주황색 ➔ 파란색(시원함)</b>으로 바뀌어 바닥으로 내려오지? 이게 바로 액체의 <b>대류</b>란다!"
+            </div>
+        </div>
+    </div>
+
+    <!-- 3단계: 탐구 퀴즈 & 보석 리워드 -->
+    <div class="quiz-box">
+        <div class="quiz-header">
+            <div class="quiz-badge">💡 [3단계] 탐구 마스터 퀴즈 (+5💎)</div>
+            <span style="font-size: 0.9rem; color: #94a3b8;">대류 원리 점검</span>
+        </div>
+
+        <div class="quiz-question">
+            Q. 냄비에 물을 넣고 바닥을 가열할 때, 물 전체가 따뜻해지는 <b>대류 현상</b>에 대한 설명으로 올바른 것은?
+            <br>
+            "따뜻해진 액체는 <span class="quiz-blank-slot" id="blankSlot">[ ❓ 정답 선택 ]</span> 이동한다!"
+        </div>
+
+        <div class="quiz-choices-grid">
+            <button type="button" class="quiz-choice-btn" data-ans="1">
+                <span>①</span>
+                <span>위로 올라가고, 차가운 액체는 아래로 내려오며 순환하여</span>
+            </button>
+            <button type="button" class="quiz-choice-btn" data-ans="2">
+                <span>②</span>
+                <span>바닥에만 가만히 있고, 차가운 액체만 위로 솟구쳐올라</span>
+            </button>
+            <button type="button" class="quiz-choice-btn" data-ans="3">
+                <span>③</span>
+                <span>액체는 이동하지 않고 그릇의 쇠 알갱이를 통해서만</span>
+            </button>
+            <button type="button" class="quiz-choice-btn" data-ans="4">
+                <span>④</span>
+                <span>주변 공기 중으로 모두 증발해 사라지면서</span>
+            </button>
+        </div>
+
+        <div class="quiz-feedback-box" id="quizFeedback"></div>
+    </div>
+
+</div>
+
+<!-- 스크립트 로드 -->
+<script src="../../config.js?v=347ed26c"></script>
+<script src="./js/science_lab_finish.js?v=6b8a4ad2"></script>
+<script src="../../core/notion-helper.js?v=d06843f8"></script>
+<script src="../../core/fairy-config.js?v=556cfe19"></script>
+<script src="../../core/fairy-tts.js?v=d1e81be5"></script>
+<script src="../../core/fairy-settings-catalog.js?v=f4d0bb98"></script>
+<script src="../../core/fairy-engine.js?v=f5ff3e27"></script>
+<script src="../../js/science_u3_engine.js?v=8493d512"></script>
+<script>
+    // =========================================================================
+    // 액체 대류 시뮬레이터 물리 엔진 (타원 와류 스트림라인 기반)
+    // =========================================================================
+    let convectionMode = 'left'; // 'left' | 'center'
+    let isHeating = true;
+    let waterAvgTemp = 20.0; // ℃
+    let convectionLoop = null;
+
+    const PARTICLE_COUNT = 44;
+    const particles = [];
+
+    function initParticles() {
+        particles.length = 0;
+        for (let i = 0; i < PARTICLE_COUNT; i++) {
+            particles.push({
+                angle: (i / PARTICLE_COUNT) * Math.PI * 2 + (Math.random() - 0.5) * 0.25,
+                radiusRatio: 0.45 + (i % 4) * 0.14 + (Math.random() - 0.5) * 0.06,
+                side: i % 2 === 0 ? -1 : 1, // -1: 좌측 셀, +1: 우측 셀
+                speed: 0.018 + (Math.random() * 0.006),
+                curOmega: 0.018,
+                temp: 20 + Math.random() * 6,
+                size: 4.2 + (i % 3) * 0.8,
+                wobblePhase: Math.random() * Math.PI * 2
+            });
+        }
+    }
+
+    function initConvectionCanvas() {
+        const canvas = document.getElementById('convectionCanvas');
+        const dpi = ScienceU3Engine.setupCanvasDPI(canvas);
+        if (!dpi) return;
+
+        if (particles.length === 0) {
+            initParticles();
+        }
+
+        if (convectionLoop) convectionLoop.stop();
+        convectionLoop = ScienceU3Engine.createLoop((timestamp) => {
+            renderConvectionFrame(dpi.ctx, dpi.width, dpi.height, timestamp);
+        });
+        convectionLoop.start();
+    }
+
+    function setConvectionMode(mode) {
+        convectionMode = mode;
+        document.getElementById('btnHeatLeft').classList.toggle('active', mode === 'left');
+        document.getElementById('btnHeatCenter').classList.toggle('active', mode === 'center');
+
+        const fairyEl = document.getElementById('fairyConvectionText');
+        if (fairyEl) {
+            if (mode === 'left') {
+                fairyEl.innerHTML = '🧚 <b>요정 코코의 관찰 돋보기 (바닥 왼쪽 가열):</b><br>"왼쪽 바닥에서 데워진 붉은 물이 <b>왼쪽 벽을 타고 위로 솟구친 뒤</b>, 수면을 지나 <b>오른쪽 벽으로 내려오는 큰 시계방향 대류</b>가 일어나고 있어!"';
+            } else {
+                fairyEl.innerHTML = '🧚 <b>요정 코코의 관찰 돋보기 (바닥 가운데 가열):</b><br>"한가운데에서 데워진 뜨거운 물이 <b>분수처럼 중앙으로 솟구쳐 오른 뒤</b>, 양쪽 벽면으로 갈라져 내려오는 <b>쌍둥이 대류 순환</b>이 만들어졌어!"';
+            }
+        }
+        ScienceU3Engine.playClickSound();
+    }
+
+    function toggleConvectionHeating() {
+        isHeating = !isHeating;
+        const btn = document.getElementById('btnToggleHeat');
+        if (isHeating) {
+            btn.textContent = '🔥 가열 중 (ON)';
+            btn.classList.add('btn-ctrl-primary');
+        } else {
+            btn.textContent = '❄️ 가열 멈춤 (OFF)';
+            btn.classList.remove('btn-ctrl-primary');
+        }
+        ScienceU3Engine.playClickSound();
+    }
+
+    function resetConvectionSim() {
+        waterAvgTemp = 20.0;
+        isHeating = true;
+        initParticles();
+        const btn = document.getElementById('btnToggleHeat');
+        btn.textContent = '🔥 가열 중 (ON)';
+        btn.classList.add('btn-ctrl-primary');
+        ScienceU3Engine.playClickSound();
+    }
+
+    function renderConvectionFrame(ctx, width, height, timestamp) {
+        ctx.clearRect(0, 0, width, height);
+
+        const tankW = Math.min(width * 0.74, 430);
+        const tankH = Math.min(height * 0.68, 250);
+        const tx = (width - tankW) / 2;
+        const ty = (height - tankH) / 2 - 14;
+
+        // 평균 수온 변화
+        if (isHeating) {
+            if (waterAvgTemp < 78) waterAvgTemp += 0.035;
+        } else {
+            if (waterAvgTemp > 20) waterAvgTemp -= 0.05;
+        }
+
+        // 1. 비커 유리 수조 본체
+        ctx.save();
+        const waterGrad = ctx.createLinearGradient(tx, ty, tx, ty + tankH);
+        waterGrad.addColorStop(0, 'rgba(56, 189, 248, 0.16)');
+        waterGrad.addColorStop(1, isHeating ? 'rgba(249, 115, 22, 0.18)' : 'rgba(14, 165, 233, 0.14)');
+        ctx.fillStyle = waterGrad;
+        ctx.fillRect(tx, ty, tankW, tankH);
+
+        // 유리 비커 외곽선
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(tx, ty);
+        ctx.lineTo(tx, ty + tankH);
+        ctx.lineTo(tx + tankW, ty + tankH);
+        ctx.lineTo(tx + tankW, ty);
+        ctx.stroke();
+
+        // 수면 물결선
+        ctx.strokeStyle = 'rgba(125, 211, 252, 0.7)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(tx + 2, ty + 4);
+        ctx.lineTo(tx + tankW - 2, ty + 4);
+        ctx.stroke();
+
+        // 눈금선
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.35)';
+        for (let y = ty + 32; y < ty + tankH; y += 36) {
+            ctx.fillRect(tx + 4, y, 12, 1.5);
+            ctx.fillRect(tx + tankW - 16, y, 12, 1.5);
+        }
+        ctx.restore();
+
+        // 2. 대류 순환 안내 궤도 및 방향 화살표
+        drawConvectionFlowArrows(ctx, tx, ty, tankW, tankH);
+
+        // 3. 가열원 위치 결정 및 불꽃 렌더링
+        const heatX = (convectionMode === 'left') ? tx + tankW * 0.25 : tx + tankW * 0.5;
+        const heatY = ty + tankH + 10;
+
+        if (isHeating) {
+            drawLampFlame(ctx, heatX, heatY);
+        }
+
+        // 4. 유체 입자 스트림라인 순환 계산 및 렌더링
+        particles.forEach((p, idx) => {
+            const targetOmega = isHeating ? p.speed : 0.002;
+            p.curOmega += (targetOmega - p.curOmega) * 0.05;
+
+            let px, py, risingFactor;
+            const wobble = Math.sin((timestamp || 0) * 0.004 + p.wobblePhase) * 3.5;
+
+            if (convectionMode === 'left') {
+                // 시계방향 단일 루프: angle 증가 시 좌측(π) ➔ 상단(3π/2) ➔ 우측(0) ➔ 하단(π/2)
+                p.angle = (p.angle + p.curOmega) % (Math.PI * 2);
+                const cx = tx + tankW * 0.5;
+                const cy = ty + tankH * 0.52;
+                const rx = tankW * 0.38 * p.radiusRatio;
+                const ry = tankH * 0.38 * p.radiusRatio;
+
+                px = cx + Math.cos(p.angle) * rx + wobble;
+                py = cy + Math.sin(p.angle) * ry;
+                // 좌측(cos < 0)에서 위로 올라갈 때 뜨거움, 우측(cos > 0)에서 내려올 때 차가움
+                risingFactor = -Math.cos(p.angle);
+            } else {
+                // 가운데 가열 양방향 분수 루프 (좌/우 대칭 셀)
+                // 좌측 셀(side = -1): 반시계 회전 (우측 중앙변에서 상승, 좌측 벽에서 하강)
+                // 우측 셀(side = +1): 시계 회전 (좌측 중앙변에서 상승, 우측 벽에서 하강)
+                p.angle = (p.angle + p.curOmega * p.side + Math.PI * 2) % (Math.PI * 2);
+                const cellCenterX = (p.side === -1) ? (tx + tankW * 0.27) : (tx + tankW * 0.73);
+                const cellCenterY = ty + tankH * 0.52;
+                const rx = tankW * 0.20 * p.radiusRatio;
+                const ry = tankH * 0.38 * p.radiusRatio;
+
+                px = cellCenterX + Math.cos(p.angle) * rx + wobble * 0.7;
+                py = cellCenterY + Math.sin(p.angle) * ry;
+                // 중앙(heatX)에 가까울수록 뜨거운 상승류
+                risingFactor = (p.side === -1) ? Math.cos(p.angle) : -Math.cos(p.angle);
+            }
+
+            // 경계 클램핑
+            px = Math.max(tx + 10, Math.min(tx + tankW - 10, px));
+            py = Math.max(ty + 10, Math.min(ty + tankH - 10, py));
+
+            // 위치 및 가열 여부에 따른 입자 온도 보간
+            const targetTemp = isHeating
+                ? (48 + risingFactor * 34 + (waterAvgTemp - 20) * 0.25)
+                : 22;
+            p.temp += (targetTemp - p.temp) * 0.08;
+
+            // 온도에 따른 입자 색상 및 꼬리 효과
+            let pColor = '#38bdf8'; // 차가운 하강류 (파랑)
+            if (p.temp >= 62) {
+                pColor = '#ef4444'; // 뜨거운 상승류 (빨강)
+            } else if (p.temp >= 42) {
+                pColor = '#f59e0b'; // 따뜻한 수평 이동류 (주황/노랑)
+            }
+
+            ctx.save();
+            ctx.beginPath();
+            ctx.arc(px, py, p.size, 0, Math.PI * 2);
+            ctx.fillStyle = pColor;
+            ctx.shadowColor = pColor;
+            ctx.shadowBlur = p.temp >= 62 ? 6 : 0;
+            ctx.fill();
+            ctx.restore();
+        });
+
+        // 5. 온도계 정보창 및 상승/하강 범례
+        ctx.save();
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
+        ctx.beginPath();
+        ctx.roundRect(tx + 12, ty + 12, 148, 50, 8);
+        ctx.fill();
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+
+        ctx.font = 'bold 13px Jua, sans-serif';
+        ctx.fillStyle = '#f8fafc';
+        ctx.textAlign = 'left';
+        ctx.fillText(`🌡️ 평균 수온: ${waterAvgTemp.toFixed(1)}℃`, tx + 22, ty + 32);
+        ctx.font = '11px sans-serif';
+        ctx.fillStyle = isHeating ? '#fbbf24' : '#38bdf8';
+        ctx.fillText(isHeating ? '🔥 대류 순환 활발' : '❄️ 가열 중지 (서서히 정지)', tx + 22, ty + 49);
+        ctx.restore();
+    }
+
+    function drawLampFlame(ctx, x, y) {
+        const flicker = (Math.random() - 0.5) * 5;
+        ctx.save();
+        ctx.fillStyle = 'rgba(239, 68, 68, 0.88)';
+        ctx.beginPath();
+        ctx.moveTo(x - 12, y);
+        ctx.quadraticCurveTo(x - 14, y - 28, x + flicker, y - 40);
+        ctx.quadraticCurveTo(x + 14, y - 28, x + 12, y);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = '#fef08a';
+        ctx.beginPath();
+        ctx.moveTo(x - 6, y);
+        ctx.quadraticCurveTo(x - 8, y - 16, x, y - 25);
+        ctx.quadraticCurveTo(x + 8, y - 16, x + 6, y);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = '#475569';
+        ctx.fillRect(x - 20, y + 2, 40, 8);
+        ctx.restore();
+    }
+
+    function drawConvectionFlowArrows(ctx, tx, ty, tw, th) {
+        ctx.save();
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.28)';
+        ctx.lineWidth = 2;
+        ctx.setLineDash([6, 6]);
+
+        if (convectionMode === 'left') {
+            ctx.beginPath();
+            ctx.ellipse(tx + tw * 0.5, ty + th * 0.52, tw * 0.34, th * 0.34, 0, 0, Math.PI * 2);
+            ctx.stroke();
+
+            ctx.setLineDash([]);
+            ctx.font = 'bold 12px Jua, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillStyle = '#fca5a5';
+            ctx.fillText('⬆️ 따뜻한 물 상승', tx + tw * 0.23, ty + th * 0.88);
+            ctx.fillStyle = '#93c5fd';
+            ctx.fillText('⬇️ 차가운 물 하강', tx + tw * 0.77, ty + th * 0.88);
+        } else {
+            ctx.beginPath();
+            ctx.ellipse(tx + tw * 0.27, ty + th * 0.52, tw * 0.17, th * 0.34, 0, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.ellipse(tx + tw * 0.73, ty + th * 0.52, tw * 0.17, th * 0.34, 0, 0, Math.PI * 2);
+            ctx.stroke();
+
+            ctx.setLineDash([]);
+            ctx.font = 'bold 12px Jua, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillStyle = '#fca5a5';
+            ctx.fillText('⬆️ 중앙 상승', tx + tw * 0.5, ty + th * 0.88);
+            ctx.fillStyle = '#93c5fd';
+            ctx.fillText('⬇️ 좌측 하강', tx + tw * 0.16, ty + th * 0.88);
+            ctx.fillText('⬇️ 우측 하강', tx + tw * 0.84, ty + th * 0.88);
+        }
+        ctx.restore();
+    }
+
+    // =========================================================================
+    // 초기화 & 이벤트 바인딩
+    // =========================================================================
+    document.addEventListener('DOMContentLoaded', () => {
+        ScienceU3Engine.initSummaryAccordion('#summaryToggleBtn', '#summaryContent');
+        initConvectionCanvas();
+
+        let resizeTimer = null;
+        window.addEventListener('resize', () => {
+            clearTimeout(resizeTimer);
+            resizeTimer = setTimeout(() => {
+                initConvectionCanvas();
+            }, 200);
+        });
+
+        ScienceU3Engine.setupQuiz({
+            labId: 'convection',
+            slotId: 'blankSlot',
+            feedbackId: 'quizFeedback',
+            answer: '1',
+            explanation: '액체나 기체에서는 온도가 높아진 부분이 위로 올라가고, 차가운 부분이 아래로 내려오면서 전체가 순환하여 골고루 데워지는 대류 현상이 일어납니다.',
+            gemAmount: 5
+        });
+    });
+</script>
+
+<script src="../../core/video-unit.js?v=a6b11edf"></script>
+</body>
+</html>

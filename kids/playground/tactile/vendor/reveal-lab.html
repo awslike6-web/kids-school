@@ -1,0 +1,2903 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Tactile Reveal Lab — 발굴 &amp; 유리 닦기</title>
+  <style>
+    /* =========================================================================
+       1. DESIGN TOKENS — ATMOSPHERIC MINIMALIST DARK STUDIO
+          Zero external dependencies, system editorial sans + serif stack
+       ========================================================================= */
+    :root {
+      --font-sans: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Malgun Gothic", "Segoe UI", sans-serif;
+      --font-serif: "Iowan Old Style", "AppleMyungjo", "Batang", Georgia, Cambria, "Times New Roman", serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+      --studio-bg: #121318;
+      --studio-vignette: radial-gradient(circle at 50% 42%, rgba(214, 178, 128, 0.08) 0%, rgba(18, 19, 24, 0) 62%),
+                         radial-gradient(circle at 18% 12%, rgba(102, 134, 196, 0.06) 0%, rgba(18, 19, 24, 0) 55%);
+
+      --glass-bg: rgba(25, 27, 35, 0.72);
+      --glass-bg-hover: rgba(36, 39, 50, 0.88);
+      --glass-border: rgba(255, 255, 255, 0.11);
+      --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      --glass-shadow: 0 16px 40px -12px rgba(0, 0, 0, 0.62), 0 2px 8px rgba(0, 0, 0, 0.35);
+
+      --text-primary: #F1EFEA;
+      --text-secondary: #A6A4A0;
+      --text-muted: #707076;
+
+      --pill-active-bg: #EFECE4;
+      --pill-active-text: #14151A;
+
+      --accent-gold: #E4B465;
+      --accent-aqua: #6BC6DF;
+      --accent-emerald: #5BD19F;
+
+      --radius-stage: 24px;
+      --radius-pill: 999px;
+      --radius-dock: 20px;
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
+      background-color: var(--studio-bg);
+      background-image: var(--studio-vignette);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    button {
+      font-family: inherit;
+      color: inherit;
+      background: none;
+      border: none;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    button:focus-visible {
+      outline: 2px solid var(--accent-gold);
+      outline-offset: 2px;
+    }
+
+    /* =========================================================================
+       2. FULL-VIEWPORT STUDIO SHELL (Zero scrollbars, balanced breathing room)
+       ========================================================================= */
+    .studio-shell {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      gap: 12px;
+      padding: max(12px, env(safe-area-inset-top)) 16px max(12px, env(safe-area-inset-bottom));
+      overflow: hidden;
+    }
+
+    /* =========================================================================
+       3. TOP FLOATING GLASSMORPHIC HEADER
+       ========================================================================= */
+    .top-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      width: 100%;
+      max-width: 1080px;
+      margin: 0 auto;
+      z-index: 20;
+    }
+
+    .header-left,
+    .header-center,
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .glass-pill {
+      background: var(--glass-bg);
+      backdrop-filter: blur(18px) saturate(1.35);
+      -webkit-backdrop-filter: blur(18px) saturate(1.35);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-shadow), var(--glass-highlight);
+      border-radius: var(--radius-pill);
+    }
+
+    /* Segmented Mode Switcher */
+    .mode-switcher {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px;
+      gap: 3px;
+    }
+
+    .mode-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 32px;
+      padding: 0 13px;
+      border-radius: var(--radius-pill);
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      transition: background 200ms var(--ease-out), color 200ms ease, transform 120ms ease;
+    }
+
+    .mode-btn:hover:not(.is-active) {
+      color: var(--text-primary);
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .mode-btn:active {
+      transform: scale(0.97);
+    }
+
+    .mode-btn.is-active {
+      background: var(--pill-active-bg);
+      color: var(--pill-active-text);
+      box-shadow: 0 3px 12px rgba(0, 0, 0, 0.32);
+    }
+
+    /* Progress & Live FPS Pill */
+    .telemetry-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      height: 38px;
+      padding: 0 14px;
+    }
+
+    .progress-cluster {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .progress-text {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-primary);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .progress-track {
+      width: 68px;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.11);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      width: 0%;
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #D99B4E, #F2D28B);
+      transition: width 160ms ease, background 260ms ease;
+    }
+
+    body[data-mode="glass"] .progress-fill {
+      background: linear-gradient(90deg, #5BB0D6, #9CE2F5);
+    }
+
+    .pill-divider {
+      width: 1px;
+      height: 14px;
+      background: rgba(255, 255, 255, 0.14);
+    }
+
+    .fps-badge {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--accent-emerald);
+      font-variant-numeric: tabular-nums;
+      min-width: 52px;
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    .fps-badge.is-idle {
+      color: var(--text-muted);
+    }
+
+    /* Action Pills */
+    .action-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 38px;
+      padding: 0 13px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+      white-space: nowrap;
+      transition: background 170ms ease, color 170ms ease, transform 120ms ease, border-color 170ms ease;
+    }
+
+    .action-btn:hover {
+      background: var(--glass-bg-hover);
+      border-color: rgba(255, 255, 255, 0.2);
+    }
+
+    .action-btn:active {
+      transform: scale(0.96);
+    }
+
+    .action-btn.is-active {
+      background: var(--pill-active-bg);
+      color: var(--pill-active-text);
+      border-color: transparent;
+    }
+
+    .state-tag {
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.11);
+      color: var(--text-secondary);
+    }
+
+    .action-btn.is-active .state-tag {
+      background: rgba(20, 21, 26, 0.14);
+      color: var(--pill-active-text);
+    }
+
+    /* =========================================================================
+       4. MAIN CENTERED INTERACTIVE STAGE CARD
+          Properly constrained within grid row 2, zero overflow, crisp framing
+       ========================================================================= */
+    .stage-wrapper {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2px 0;
+    }
+
+    .stage-card {
+      position: relative;
+      width: min(940px, 100%);
+      height: min(620px, 100%);
+      border-radius: var(--radius-stage);
+      overflow: hidden;
+      background: #1A1B22;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow:
+        0 32px 72px -20px rgba(0, 0, 0, 0.78),
+        0 8px 24px -8px rgba(0, 0, 0, 0.5),
+        inset 0 1px 0 rgba(255, 255, 255, 0.16);
+      transform: translate3d(0, 0, 0);
+      will-change: transform;
+    }
+
+    #stageCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      touch-action: none;
+      cursor: crosshair;
+    }
+
+    /* Subtle Specimen / Scene Label Tag inside top-left of stage */
+    .stage-caption {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      z-index: 5;
+      pointer-events: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 12px;
+      border-radius: var(--radius-pill);
+      background: rgba(16, 17, 22, 0.56);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      font-size: 12px;
+      font-weight: 600;
+      color: rgba(245, 243, 238, 0.92);
+      transition: opacity 240ms ease;
+    }
+
+    .caption-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent-gold);
+      box-shadow: 0 0 8px rgba(228, 180, 101, 0.7);
+    }
+
+    body[data-mode="glass"] .caption-dot {
+      background: var(--accent-aqua);
+      box-shadow: 0 0 8px rgba(107, 198, 223, 0.7);
+    }
+
+    body.is-interacting .stage-caption {
+      opacity: 0.42;
+    }
+
+    /* Understated Floating Discovery / Completion Toast inside stage */
+    .stage-toast {
+      position: absolute;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%) translateY(14px);
+      z-index: 8;
+      pointer-events: none;
+      padding: 10px 18px;
+      border-radius: var(--radius-pill);
+      background: rgba(22, 24, 32, 0.88);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(242, 210, 139, 0.42);
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.52);
+      font-size: 13px;
+      font-weight: 600;
+      color: #FAF6EC;
+      white-space: nowrap;
+      opacity: 0;
+      transition: opacity 280ms var(--ease-out), transform 280ms var(--ease-out);
+    }
+
+    body[data-mode="glass"] .stage-toast {
+      border-color: rgba(132, 214, 240, 0.42);
+    }
+
+    .stage-toast.is-visible {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* =========================================================================
+       5. BOTTOM FLOATING CONTEXTUAL TOOL DOCK
+       ========================================================================= */
+    .bottom-dock-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 7px;
+      z-index: 20;
+    }
+
+    .tool-dock {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding: 7px 10px;
+      border-radius: var(--radius-dock);
+      background: var(--glass-bg);
+      backdrop-filter: blur(20px) saturate(1.4);
+      -webkit-backdrop-filter: blur(20px) saturate(1.4);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-shadow), var(--glass-highlight);
+      max-width: 100%;
+    }
+
+    .dock-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .dock-group.is-hidden {
+      display: none;
+    }
+
+    .seg-tools {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 3px;
+      border-radius: var(--radius-pill);
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .tool-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 34px;
+      padding: 0 14px;
+      border-radius: var(--radius-pill);
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      transition: background 180ms ease, color 180ms ease, transform 120ms ease;
+    }
+
+    .tool-btn:hover:not(.is-active) {
+      color: var(--text-primary);
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .tool-btn:active {
+      transform: scale(0.96);
+    }
+
+    .tool-btn.is-active {
+      background: var(--pill-active-bg);
+      color: var(--pill-active-text);
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.3);
+    }
+
+    .dock-chip-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 34px;
+      padding: 0 13px;
+      border-radius: var(--radius-pill);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      white-space: nowrap;
+      transition: background 170ms ease, color 170ms ease, border-color 170ms ease, transform 120ms ease;
+    }
+
+    .dock-chip-btn:hover {
+      color: var(--text-primary);
+      background: rgba(255, 255, 255, 0.12);
+    }
+
+    .dock-chip-btn:active {
+      transform: scale(0.96);
+    }
+
+    .dock-chip-btn.is-active {
+      background: rgba(107, 198, 223, 0.22);
+      border-color: rgba(107, 198, 223, 0.55);
+      color: #DDF5FC;
+    }
+
+    .tool-hint {
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      padding: 0 6px;
+      white-space: nowrap;
+    }
+
+    .kbd-legend {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .kbd-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .kbd {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 19px;
+      height: 19px;
+      padding: 0 5px;
+      border-radius: 5px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: var(--text-secondary);
+    }
+
+    /* Responsive adjustments for mobile */
+    @media (max-width: 760px) {
+      .studio-shell {
+        padding: max(8px, env(safe-area-inset-top)) 10px max(10px, env(safe-area-inset-bottom));
+        gap: 8px;
+      }
+      .top-header {
+        justify-content: center;
+        gap: 6px;
+      }
+      .mode-btn,
+      .action-btn {
+        height: 32px;
+        padding: 0 10px;
+        font-size: 11.5px;
+      }
+      .telemetry-pill {
+        height: 32px;
+        padding: 0 10px;
+        gap: 7px;
+      }
+      .progress-track {
+        width: 48px;
+      }
+      .tool-dock {
+        padding: 6px 8px;
+        gap: 6px;
+      }
+      .tool-btn,
+      .dock-chip-btn {
+        height: 32px;
+        padding: 0 10px;
+        font-size: 11.5px;
+      }
+      .tool-hint,
+      .kbd-legend {
+        display: none;
+      }
+      .stage-card {
+        border-radius: 18px;
+      }
+      .stage-caption {
+        top: 10px;
+        left: 10px;
+        font-size: 11px;
+        padding: 5px 10px;
+      }
+    }
+  </style>
+</head>
+<body data-mode="excavation">
+  <div class="studio-shell">
+    <!-- 1. TOP FLOATING STUDIO HEADER -->
+    <header class="top-header">
+      <div class="header-left">
+        <div class="glass-pill mode-switcher" role="tablist" aria-label="촉각 실험 모드 전환">
+          <button id="modeExcavationBtn" type="button" role="tab" aria-selected="true" class="mode-btn is-active" data-mode="excavation">
+            <span aria-hidden="true">⛏️</span>
+            <span>화석·보석 발굴</span>
+          </button>
+          <button id="modeGlassBtn" type="button" role="tab" aria-selected="false" class="mode-btn" data-mode="glass">
+            <span aria-hidden="true">💧</span>
+            <span>김 서린 유리 닦기</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="header-center">
+        <div class="glass-pill telemetry-pill" aria-live="polite">
+          <div class="progress-cluster">
+            <span id="progressText" class="progress-text">발굴률 0%</span>
+            <div class="progress-track" aria-hidden="true">
+              <div id="progressFill" class="progress-fill"></div>
+            </div>
+          </div>
+          <span class="pill-divider" aria-hidden="true"></span>
+          <span id="fpsBadge" class="fps-badge">60 FPS</span>
+        </div>
+      </div>
+
+      <div class="header-right">
+        <button id="soundToggleBtn" type="button" class="glass-pill action-btn is-active" aria-pressed="true" title="사운드 켜기/끄기 (M)">
+          <span aria-hidden="true">🔊</span>
+          <span>사운드</span>
+          <span id="soundStateTag" class="state-tag">켜짐</span>
+        </button>
+        <button id="resetCoverBtn" type="button" class="glass-pill action-btn" title="현재 대상 다시 덮기 (R)">
+          <span aria-hidden="true">🔄</span>
+          <span>다시 덮기</span>
+        </button>
+        <button id="nextTargetBtn" type="button" class="glass-pill action-btn" title="다음 표본 또는 장면 보기 (N)">
+          <span aria-hidden="true">🎲</span>
+          <span>다음 대상</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- 2. CENTERED INTERACTIVE STAGE CARD -->
+    <main class="stage-wrapper">
+      <div id="stageCard" class="stage-card">
+        <canvas id="stageCanvas" aria-label="촉각 인터랙션 스테이지 캔버스"></canvas>
+
+        <div class="stage-caption">
+          <span class="caption-dot" aria-hidden="true"></span>
+          <span id="stageCaptionText">황금 암모나이트 화석</span>
+        </div>
+
+        <div id="stageToast" class="stage-toast" role="status" aria-live="polite"></div>
+      </div>
+    </main>
+
+    <!-- 3. BOTTOM CONTEXTUAL FLOATING TOOL DOCK -->
+    <footer class="bottom-dock-wrap">
+      <div class="tool-dock">
+        <!-- Excavation Tools -->
+        <div id="excavationDock" class="dock-group" role="group" aria-label="발굴 도구">
+          <div class="seg-tools">
+            <button id="toolChiselBtn" type="button" class="tool-btn is-active" data-tool="chisel">
+              <span aria-hidden="true">🔨</span>
+              <span>끌·채굴</span>
+            </button>
+            <button id="toolBrushBtn" type="button" class="tool-btn" data-tool="brush">
+              <span aria-hidden="true">🖌️</span>
+              <span>고운 붓</span>
+            </button>
+          </div>
+          <span id="excavationHint" class="tool-hint">암반을 깨뜨린 뒤 고운 붓으로 모래를 털고 표면을 닦아내세요</span>
+        </div>
+
+        <!-- Foggy Glass Tools -->
+        <div id="glassDock" class="dock-group is-hidden" role="group" aria-label="유리 닦기 도구">
+          <div class="seg-tools">
+            <button id="brushFingerBtn" type="button" class="tool-btn is-active" data-brush="finger">
+              <span>손가락</span>
+            </button>
+            <button id="brushPalmBtn" type="button" class="tool-btn" data-brush="palm">
+              <span>손바닥</span>
+            </button>
+          </div>
+          <button id="refogToggleBtn" type="button" class="dock-chip-btn" aria-pressed="false">
+            <span aria-hidden="true">🌬️</span>
+            <span>천천히 김 서림</span>
+          </button>
+          <button id="spawnRainBtn" type="button" class="dock-chip-btn">
+            <span aria-hidden="true">🌧️</span>
+            <span>빗방울 추가</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="kbd-legend" aria-label="키보드 단축키">
+        <span class="kbd-item"><kbd class="kbd">1</kbd><kbd class="kbd">2</kbd> 도구 전환</span>
+        <span class="kbd-item"><kbd class="kbd">Tab</kbd> 모드 전환</span>
+        <span class="kbd-item"><kbd class="kbd">R</kbd> 다시 덮기</span>
+        <span class="kbd-item"><kbd class="kbd">N</kbd> 다음 대상</span>
+        <span class="kbd-item"><kbd class="kbd">M</kbd> 사운드</span>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      /* =======================================================================
+         1. CATALOGS (Specimens & Cozy Glass Scenes)
+         ======================================================================= */
+      const SPECIMENS = [
+        { key: 'ammonite', title: '황금 암모나이트 화석' },
+        { key: 'diamond',  title: '프리즘 다이아몬드 원석' },
+        { key: 'jade',     title: '고대 비취 유물' },
+      ];
+
+      const GLASS_SCENES = [
+        { key: 'postcard', title: '💌 가족 우체통 편지' },
+        { key: 'hintCard', title: '💡 에러리스 힌트 카드' },
+        { key: 'rainCity', title: '🌃 비 오는 밤 창밖' },
+      ];
+
+      /* =======================================================================
+         2. DETERMINISTIC PSEUDO-RANDOM HELPER (Crisp repeatable rock/scene art)
+         ======================================================================= */
+      function mulberry32(seed) {
+        let a = seed >>> 0;
+        return () => {
+          a |= 0;
+          a = (a + 0x6D2B79F5) | 0;
+          let t = Math.imul(a ^ (a >>> 15), 1 | a);
+          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+
+      /* =======================================================================
+         3. PROCEDURAL WEB AUDIO ENGINE (Excavation + Foggy Glass + Chimes)
+            Auto-unlocks on first pointerdown, zero external sound URLs.
+         ======================================================================= */
+      class TactileRevealAudio {
+        constructor() {
+          this.ctx = null;
+          this.enabled = true;
+          this.noiseBuffer = null;
+
+          // Continuous brushed sand & damp glass channels
+          this.brushFilter = null;
+          this.brushGain = null;
+
+          this.wipeNoiseFilter = null;
+          this.wipeNoiseGain = null;
+          this.squeakOsc = null;
+          this.squeakGain = null;
+
+          this.lastChiselSoundAt = 0;
+          this.lastPlinkAt = 0;
+        }
+
+        ensureUnlocked() {
+          if (!this.enabled) return false;
+          if (!this.ctx) {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (!AC) return false;
+            try {
+              this.ctx = new AC();
+              this.buildGraph();
+            } catch {
+              return false;
+            }
+          }
+          if (this.ctx && this.ctx.state === 'suspended') {
+            this.ctx.resume().catch(() => {});
+          }
+          return Boolean(this.ctx);
+        }
+
+        buildGraph() {
+          const ctx = this.ctx;
+          const sr = ctx.sampleRate;
+          const len = sr * 2;
+          const buf = ctx.createBuffer(1, len, sr);
+          const data = buf.getChannelData(0);
+
+          // Pink-ish warm noise buffer for realistic granular friction
+          let b0 = 0, b1 = 0, b2 = 0;
+          for (let i = 0; i < len; i++) {
+            const w = Math.random() * 2 - 1;
+            b0 = 0.996 * b0 + w * 0.055;
+            b1 = 0.960 * b1 + w * 0.11;
+            b2 = 0.850 * b2 + w * 0.18;
+            data[i] = Math.max(-1, Math.min(1, (b0 + b1 + b2 + w * 0.25) * 0.52));
+          }
+          this.noiseBuffer = buf;
+
+          // 1) Sandy Soft Brush Loop
+          const brushSrc = ctx.createBufferSource();
+          brushSrc.buffer = buf;
+          brushSrc.loop = true;
+
+          this.brushFilter = ctx.createBiquadFilter();
+          this.brushFilter.type = 'bandpass';
+          this.brushFilter.frequency.value = 1850;
+          this.brushFilter.Q.value = 1.6;
+
+          this.brushGain = ctx.createGain();
+          this.brushGain.gain.value = 0.0001;
+
+          brushSrc.connect(this.brushFilter);
+          this.brushFilter.connect(this.brushGain);
+          this.brushGain.connect(ctx.destination);
+          brushSrc.start();
+
+          // 2) Damp Glass Wipe Friction Loop + Subtle Rubbery Squeak Harmonic
+          const wipeSrc = ctx.createBufferSource();
+          wipeSrc.buffer = buf;
+          wipeSrc.loop = true;
+
+          this.wipeNoiseFilter = ctx.createBiquadFilter();
+          this.wipeNoiseFilter.type = 'bandpass';
+          this.wipeNoiseFilter.frequency.value = 950;
+          this.wipeNoiseFilter.Q.value = 2.2;
+
+          this.wipeNoiseGain = ctx.createGain();
+          this.wipeNoiseGain.gain.value = 0.0001;
+
+          wipeSrc.connect(this.wipeNoiseFilter);
+          this.wipeNoiseFilter.connect(this.wipeNoiseGain);
+          this.wipeNoiseGain.connect(ctx.destination);
+          wipeSrc.start();
+
+          this.squeakOsc = ctx.createOscillator();
+          this.squeakOsc.type = 'sine';
+          this.squeakOsc.frequency.value = 1480;
+
+          const squeakFilter = ctx.createBiquadFilter();
+          squeakFilter.type = 'bandpass';
+          squeakFilter.frequency.value = 1600;
+          squeakFilter.Q.value = 6.0;
+
+          this.squeakGain = ctx.createGain();
+          this.squeakGain.gain.value = 0.0001;
+
+          this.squeakOsc.connect(squeakFilter);
+          squeakFilter.connect(this.squeakGain);
+          this.squeakGain.connect(ctx.destination);
+          this.squeakOsc.start();
+        }
+
+        setEnabled(on) {
+          this.enabled = on;
+          if (!on) {
+            this.silenceContinuous();
+          } else {
+            this.ensureUnlocked();
+            this.playDropletPlink(0.45);
+          }
+        }
+
+        silenceContinuous() {
+          if (!this.ctx) return;
+          const now = this.ctx.currentTime;
+          if (this.brushGain) this.brushGain.gain.setTargetAtTime(0.0001, now, 0.035);
+          if (this.wipeNoiseGain) this.wipeNoiseGain.gain.setTargetAtTime(0.0001, now, 0.035);
+          if (this.squeakGain) this.squeakGain.gain.setTargetAtTime(0.0001, now, 0.03);
+        }
+
+        /**
+         * Sharp gritty stone-crack & scrape impulse for Chisel/Pick.
+         */
+        playChiselStrike(intensity = 1.0, hitRock = true) {
+          if (!this.enabled || !this.ensureUnlocked() || !this.noiseBuffer) return;
+          const nowMs = performance.now();
+          if (nowMs - this.lastChiselSoundAt < 42) return;
+          this.lastChiselSoundAt = nowMs;
+
+          try {
+            const ctx = this.ctx;
+            const now = ctx.currentTime;
+            const amp = Math.max(0.25, Math.min(1.0, intensity));
+
+            // Gritty burst
+            const src = ctx.createBufferSource();
+            src.buffer = this.noiseBuffer;
+
+            const bp = ctx.createBiquadFilter();
+            bp.type = 'bandpass';
+            bp.frequency.setValueAtTime((hitRock ? 2100 : 1200) + Math.random() * 900, now);
+            bp.Q.value = hitRock ? 2.1 : 1.4;
+
+            const gain = ctx.createGain();
+            gain.gain.setValueAtTime(0.0001, now);
+            gain.gain.exponentialRampToValueAtTime((hitRock ? 0.16 : 0.09) * amp, now + 0.006);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + (hitRock ? 0.068 : 0.045));
+
+            src.connect(bp);
+            bp.connect(gain);
+            gain.connect(ctx.destination);
+            src.start(now, Math.random() * 1.2, 0.09);
+
+            // Low rocky thud transient
+            if (hitRock) {
+              const osc = ctx.createOscillator();
+              const og = ctx.createGain();
+              osc.type = 'triangle';
+              const f0 = 260 + Math.random() * 110;
+              osc.frequency.setValueAtTime(f0, now);
+              osc.frequency.exponentialRampToValueAtTime(75, now + 0.048);
+
+              og.gain.setValueAtTime(0.0001, now);
+              og.gain.exponentialRampToValueAtTime(0.09 * amp, now + 0.005);
+              og.gain.exponentialRampToValueAtTime(0.0001, now + 0.052);
+
+              osc.connect(og);
+              og.connect(ctx.destination);
+              osc.start(now);
+              osc.stop(now + 0.058);
+            }
+          } catch {
+            // Safe ignore
+          }
+        }
+
+        /**
+         * Speed-modulated sandy brushing noise for Soft Brush.
+         */
+        updateSandBrush(speedNorm, onSand) {
+          if (!this.enabled || !this.ctx || !this.brushGain) return;
+          const now = this.ctx.currentTime;
+          const clamped = Math.max(0, Math.min(1, speedNorm));
+          const targetVol = clamped > 0.02 ? (onSand ? 0.12 : 0.045) * (0.3 + clamped * 0.7) : 0.0001;
+          const targetFreq = (onSand ? 1450 : 2500) + clamped * 1650;
+
+          this.brushGain.gain.setTargetAtTime(Math.max(0.0001, targetVol), now, 0.03);
+          this.brushFilter.frequency.setTargetAtTime(targetFreq, now, 0.04);
+        }
+
+        /**
+         * Damp glass wiping friction + rubbery glass squeak on brisk swipes.
+         */
+        updateGlassWipe(speedNorm, pressureNorm) {
+          if (!this.enabled || !this.ctx || !this.wipeNoiseGain) return;
+          const now = this.ctx.currentTime;
+          const s = Math.max(0, Math.min(1, speedNorm));
+
+          const noiseVol = s > 0.015 ? 0.075 * (0.25 + s * 0.75) : 0.0001;
+          this.wipeNoiseGain.gain.setTargetAtTime(Math.max(0.0001, noiseVol), now, 0.035);
+          this.wipeNoiseFilter.frequency.setTargetAtTime(720 + s * 1100, now, 0.045);
+
+          // Subtle rubbery glass squeak harmonic when rubbing briskly/firmly
+          const squeakDrive = Math.max(0, (s - 0.32) * (0.6 + pressureNorm * 0.6));
+          const squeakVol = squeakDrive > 0.02 ? Math.min(0.022, squeakDrive * 0.032) : 0.0001;
+          const squeakPitch = 1320 + s * 620 + Math.sin(now * 26) * 45;
+
+          this.squeakGain.gain.setTargetAtTime(Math.max(0.0001, squeakVol), now, 0.03);
+          this.squeakOsc.frequency.setTargetAtTime(squeakPitch, now, 0.035);
+        }
+
+        /**
+         * Delicate water droplet plink.
+         */
+        playDropletPlink(volume = 0.55) {
+          if (!this.enabled || !this.ensureUnlocked()) return;
+          const nowMs = performance.now();
+          if (nowMs - this.lastPlinkAt < 75) return;
+          this.lastPlinkAt = nowMs;
+
+          try {
+            const ctx = this.ctx;
+            const now = ctx.currentTime;
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            const f0 = 760 + Math.random() * 440;
+
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(f0, now);
+            osc.frequency.exponentialRampToValueAtTime(f0 * 1.62, now + 0.065);
+
+            gain.gain.setValueAtTime(0.0001, now);
+            gain.gain.exponentialRampToValueAtTime(0.036 * volume, now + 0.008);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.085);
+
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now);
+            osc.stop(now + 0.092);
+          } catch {
+            // Safe ignore
+          }
+        }
+
+        /**
+         * Rewarding crystalline discovery chord (Excavation) or serene bell chime (Glass).
+         */
+        playCompletionChord(mode) {
+          if (!this.enabled || !this.ensureUnlocked()) return;
+          try {
+            const ctx = this.ctx;
+            const now = ctx.currentTime;
+            const notes = mode === 'excavation'
+              ? [523.25, 659.25, 783.99, 1046.5, 1318.5] // C major 9 crystalline arpeggio
+              : [440.0, 554.37, 659.25, 880.0];          // Warm A major chime
+
+            notes.forEach((freq, idx) => {
+              const t0 = now + idx * 0.065;
+              const osc = ctx.createOscillator();
+              const gain = ctx.createGain();
+              osc.type = mode === 'excavation' ? 'triangle' : 'sine';
+              osc.frequency.setValueAtTime(freq, t0);
+
+              gain.gain.setValueAtTime(0.0001, t0);
+              gain.gain.exponentialRampToValueAtTime(0.055, t0 + 0.018);
+              gain.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.78);
+
+              osc.connect(gain);
+              gain.connect(ctx.destination);
+              osc.start(t0);
+              osc.stop(t0 + 0.82);
+            });
+          } catch {
+            // Safe ignore
+          }
+        }
+      }
+
+      /* =======================================================================
+         4. PROCEDURAL HIGH-CRAFT SPECIMEN & SCENE ARTISTS
+            Draws rich lighting, depth, typography, and bokeh on offscreen canvas.
+         ======================================================================= */
+      function drawExcavationSpecimen(ctx, W, H, specimenKey) {
+        const rand = mulberry32(specimenKey === 'ammonite' ? 101 : specimenKey === 'diamond' ? 202 : 303);
+        const cx = W * 0.5;
+        const cy = H * 0.5;
+        const minDim = Math.min(W, H);
+
+        // 1) Deep mineral stone excavation bed
+        const bedGrad = ctx.createRadialGradient(cx, cy, minDim * 0.08, cx, cy, Math.max(W, H) * 0.72);
+        if (specimenKey === 'ammonite') {
+          bedGrad.addColorStop(0, '#3C322A');
+          bedGrad.addColorStop(0.6, '#26201C');
+          bedGrad.addColorStop(1, '#171412');
+        } else if (specimenKey === 'diamond') {
+          bedGrad.addColorStop(0, '#202636');
+          bedGrad.addColorStop(0.55, '#151822');
+          bedGrad.addColorStop(1, '#0E1016');
+        } else {
+          bedGrad.addColorStop(0, '#27312B');
+          bedGrad.addColorStop(0.58, '#19201C');
+          bedGrad.addColorStop(1, '#101412');
+        }
+        ctx.fillStyle = bedGrad;
+        ctx.fillRect(0, 0, W, H);
+
+        // Mineral rock speckles & subtle strata in fossil bed
+        for (let i = 0; i < 650; i++) {
+          const x = rand() * W;
+          const y = rand() * H;
+          const r = 0.6 + rand() * 2.2;
+          const bright = rand() > 0.5;
+          ctx.fillStyle = bright
+            ? `rgba(255, 244, 224, ${(0.03 + rand() * 0.06).toFixed(3)})`
+            : `rgba(0, 0, 0, ${(0.12 + rand() * 0.18).toFixed(3)})`;
+          ctx.beginPath();
+          ctx.arc(x, y, r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Recessed shadow pocket cradling the relic
+        const pocketGrad = ctx.createRadialGradient(cx, cy, minDim * 0.16, cx, cy, minDim * 0.44);
+        pocketGrad.addColorStop(0, 'rgba(0, 0, 0, 0.55)');
+        pocketGrad.addColorStop(0.7, 'rgba(0, 0, 0, 0.28)');
+        pocketGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        ctx.fillStyle = pocketGrad;
+        ctx.beginPath();
+        ctx.arc(cx, cy, minDim * 0.44, 0, Math.PI * 2);
+        ctx.fill();
+
+        if (specimenKey === 'ammonite') {
+          // === SPECIMEN 1: 황금 암모나이트 화석 (Golden Spiral Ammonite) ===
+          ctx.save();
+          ctx.translate(cx + minDim * 0.02, cy + minDim * 0.01);
+
+          // Warm mineral halo
+          const halo = ctx.createRadialGradient(0, 0, minDim * 0.05, 0, 0, minDim * 0.38);
+          halo.addColorStop(0, 'rgba(246, 198, 108, 0.25)');
+          halo.addColorStop(1, 'rgba(246, 198, 108, 0)');
+          ctx.fillStyle = halo;
+          ctx.beginPath();
+          ctx.arc(0, 0, minDim * 0.38, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Logarithmic spiral of overlapping ribbed golden chambers
+          const totalSteps = 84;
+          const maxTheta = Math.PI * 5.2;
+          const scaleA = minDim * 0.0125;
+          const growthB = 0.185;
+
+          for (let i = 0; i < totalSteps; i++) {
+            const t = i / (totalSteps - 1);
+            const theta = t * maxTheta + 0.45;
+            const rDist = scaleA * Math.exp(growthB * theta);
+            const x = Math.cos(theta) * rDist;
+            const y = Math.sin(theta) * rDist;
+            const tubeR = Math.max(2.5, rDist * 0.36);
+
+            // Drop shadow under chamber
+            ctx.fillStyle = 'rgba(18, 10, 4, 0.42)';
+            ctx.beginPath();
+            ctx.arc(x + tubeR * 0.16, y + tubeR * 0.18, tubeR * 1.04, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Golden metallic chamber gradient
+            const cg = ctx.createRadialGradient(
+              x - tubeR * 0.32, y - tubeR * 0.35, tubeR * 0.08,
+              x, y, tubeR * 1.05
+            );
+            const ribPulse = i % 2 === 0 ? 1.0 : 0.88;
+            cg.addColorStop(0, ribPulse > 0.95 ? '#FFF3C4' : '#F3D283');
+            cg.addColorStop(0.38, '#D89E43');
+            cg.addColorStop(0.76, '#8F5A1C');
+            cg.addColorStop(1, '#4C2D0D');
+
+            ctx.fillStyle = cg;
+            ctx.beginPath();
+            ctx.arc(x, y, tubeR, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Ribbed suture ridge line across each chamber
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.rotate(theta + Math.PI * 0.5);
+            ctx.strokeStyle = 'rgba(255, 245, 205, 0.42)';
+            ctx.lineWidth = Math.max(1, tubeR * 0.09);
+            ctx.beginPath();
+            ctx.arc(0, 0, tubeR * 0.78, -Math.PI * 0.38, Math.PI * 0.38);
+            ctx.stroke();
+
+            ctx.strokeStyle = 'rgba(54, 28, 6, 0.46)';
+            ctx.lineWidth = Math.max(1, tubeR * 0.07);
+            ctx.beginPath();
+            ctx.arc(tubeR * 0.12, 0, tubeR * 0.78, -Math.PI * 0.35, Math.PI * 0.35);
+            ctx.stroke();
+            ctx.restore();
+          }
+
+          // Center pearl nucleus
+          const coreG = ctx.createRadialGradient(-2, -2, 1, 0, 0, minDim * 0.032);
+          coreG.addColorStop(0, '#FFFDF0');
+          coreG.addColorStop(0.5, '#E4B152');
+          coreG.addColorStop(1, '#6C4012');
+          ctx.fillStyle = coreG;
+          ctx.beginPath();
+          ctx.arc(0, 0, minDim * 0.032, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+
+          // Subtle pyrite mineral sparkles around the fossil
+          for (let i = 0; i < 28; i++) {
+            const ang = rand() * Math.PI * 2;
+            const d = minDim * (0.12 + rand() * 0.28);
+            drawStarGlint(ctx, cx + Math.cos(ang) * d, cy + Math.sin(ang) * d, 3 + rand() * 5, 'rgba(255, 244, 204, 0.85)');
+          }
+
+        } else if (specimenKey === 'diamond') {
+          // === SPECIMEN 2: 프리즘 다이아몬드 원석 (Prismatic Crystal Cluster) ===
+          ctx.save();
+          ctx.translate(cx, cy + minDim * 0.03);
+
+          // Cool prismatic aura
+          const aura = ctx.createRadialGradient(0, -minDim * 0.05, minDim * 0.04, 0, 0, minDim * 0.42);
+          aura.addColorStop(0, 'rgba(130, 226, 255, 0.34)');
+          aura.addColorStop(0.5, 'rgba(116, 128, 250, 0.14)');
+          aura.addColorStop(1, 'rgba(20, 24, 38, 0)');
+          ctx.fillStyle = aura;
+          ctx.beginPath();
+          ctx.arc(0, 0, minDim * 0.42, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Dark basalt base rock shards cradling crystals
+          ctx.fillStyle = '#1E2330';
+          ctx.beginPath();
+          ctx.ellipse(0, minDim * 0.14, minDim * 0.26, minDim * 0.11, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          const shards = [
+            { angle: -0.62, len: 0.26, w: 0.082, ox: -0.10, oy: 0.08, hue: ['#D6F8FF', '#58BCEB', '#2F4696'] },
+            { angle:  0.58, len: 0.27, w: 0.085, ox:  0.10, oy: 0.07, hue: ['#E5E8FF', '#7A8BF4', '#312E82'] },
+            { angle: -0.28, len: 0.34, w: 0.095, ox: -0.05, oy: 0.06, hue: ['#F0FCFF', '#73D7F6', '#3A58B2'] },
+            { angle:  0.26, len: 0.32, w: 0.092, ox:  0.06, oy: 0.06, hue: ['#F4F6FF', '#99B8FF', '#4548A8'] },
+            { angle:  0.02, len: 0.41, w: 0.118, ox:  0.00, oy: 0.07, hue: ['#FFFFFF', '#A4ECFF', '#4E6EE0'] },
+          ];
+
+          shards.forEach((s) => {
+            ctx.save();
+            ctx.translate(s.ox * minDim, s.oy * minDim);
+            ctx.rotate(s.angle);
+
+            const L = s.len * minDim;
+            const Wd = s.w * minDim;
+            const tipY = -L;
+            const shoulderY = -L * 0.72;
+
+            // Crystal drop shadow
+            ctx.fillStyle = 'rgba(5, 8, 16, 0.45)';
+            ctx.beginPath();
+            ctx.moveTo(6, tipY + 8);
+            ctx.lineTo(Wd * 0.56 + 6, shoulderY + 8);
+            ctx.lineTo(Wd * 0.44 + 6, 8);
+            ctx.lineTo(-Wd * 0.44 + 6, 8);
+            ctx.lineTo(-Wd * 0.56 + 6, shoulderY + 8);
+            ctx.closePath();
+            ctx.fill();
+
+            // Left bright facet
+            const gL = ctx.createLinearGradient(-Wd * 0.55, tipY, 0, 0);
+            gL.addColorStop(0, s.hue[0]);
+            gL.addColorStop(0.55, s.hue[1]);
+            gL.addColorStop(1, s.hue[2]);
+            ctx.fillStyle = gL;
+            ctx.beginPath();
+            ctx.moveTo(0, tipY);
+            ctx.lineTo(-Wd * 0.55, shoulderY);
+            ctx.lineTo(-Wd * 0.42, 0);
+            ctx.lineTo(0, 0);
+            ctx.closePath();
+            ctx.fill();
+
+            // Right deep refractive facet
+            const gR = ctx.createLinearGradient(0, tipY, Wd * 0.55, 0);
+            gR.addColorStop(0, s.hue[1]);
+            gR.addColorStop(0.5, s.hue[2]);
+            gR.addColorStop(1, '#1B2350');
+            ctx.fillStyle = gR;
+            ctx.beginPath();
+            ctx.moveTo(0, tipY);
+            ctx.lineTo(Wd * 0.55, shoulderY);
+            ctx.lineTo(Wd * 0.42, 0);
+            ctx.lineTo(0, 0);
+            ctx.closePath();
+            ctx.fill();
+
+            // Center specular prism bevel
+            const gC = ctx.createLinearGradient(-Wd * 0.2, tipY, Wd * 0.2, 0);
+            gC.addColorStop(0, 'rgba(255, 255, 255, 0.92)');
+            gC.addColorStop(0.38, 'rgba(216, 250, 255, 0.52)');
+            gC.addColorStop(1, 'rgba(130, 178, 255, 0.16)');
+            ctx.fillStyle = gC;
+            ctx.beginPath();
+            ctx.moveTo(0, tipY);
+            ctx.lineTo(Wd * 0.22, shoulderY + L * 0.05);
+            ctx.lineTo(Wd * 0.14, 0);
+            ctx.lineTo(-Wd * 0.16, 0);
+            ctx.lineTo(-Wd * 0.22, shoulderY + L * 0.05);
+            ctx.closePath();
+            ctx.fill();
+
+            // Crisp white ridge edges
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.72)';
+            ctx.lineWidth = 1.25;
+            ctx.beginPath();
+            ctx.moveTo(0, tipY);
+            ctx.lineTo(0, 0);
+            ctx.moveTo(-Wd * 0.55, shoulderY);
+            ctx.lineTo(0, shoulderY + L * 0.08);
+            ctx.lineTo(Wd * 0.55, shoulderY);
+            ctx.stroke();
+
+            ctx.restore();
+          });
+
+          ctx.restore();
+
+          // Prismatic glints on tips
+          drawStarGlint(ctx, cx + minDim * 0.01, cy - minDim * 0.30, 18, 'rgba(255, 255, 255, 0.96)');
+          drawStarGlint(ctx, cx - minDim * 0.14, cy - minDim * 0.20, 12, 'rgba(182, 244, 255, 0.92)');
+          drawStarGlint(ctx, cx + minDim * 0.15, cy - minDim * 0.17, 11, 'rgba(208, 198, 255, 0.9)');
+
+        } else {
+          // === SPECIMEN 3: 고대 비취 유물 (Carved Emerald Jade Medallion) ===
+          ctx.save();
+          ctx.translate(cx, cy);
+          const R = minDim * 0.33;
+
+          // Emerald luminous glow
+          const glow = ctx.createRadialGradient(0, 0, R * 0.3, 0, 0, R * 1.28);
+          glow.addColorStop(0, 'rgba(66, 206, 148, 0.24)');
+          glow.addColorStop(1, 'rgba(66, 206, 148, 0)');
+          ctx.fillStyle = glow;
+          ctx.beginPath();
+          ctx.arc(0, 0, R * 1.28, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Medallion drop shadow
+          ctx.fillStyle = 'rgba(4, 10, 8, 0.58)';
+          ctx.beginPath();
+          ctx.arc(6, 9, R * 1.02, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Outer gold filigree rim
+          const rimG = ctx.createLinearGradient(-R, -R, R, R);
+          rimG.addColorStop(0, '#FFF1BD');
+          rimG.addColorStop(0.35, '#D7A348');
+          rimG.addColorStop(0.7, '#8E5E1D');
+          rimG.addColorStop(1, '#F2CE7E');
+          ctx.fillStyle = rimG;
+          ctx.beginPath();
+          ctx.arc(0, 0, R, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Carved translucent emerald jade body
+          const jadeG = ctx.createRadialGradient(-R * 0.28, -R * 0.32, R * 0.08, 0, 0, R * 0.95);
+          jadeG.addColorStop(0, '#A8F5CD');
+          jadeG.addColorStop(0.32, '#49BA87');
+          jadeG.addColorStop(0.68, '#1E7353');
+          jadeG.addColorStop(1, '#0F3D2D');
+          ctx.fillStyle = jadeG;
+          ctx.beginPath();
+          ctx.arc(0, 0, R * 0.93, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Subtle cloudy jade veins
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(0, 0, R * 0.92, 0, Math.PI * 2);
+          ctx.clip();
+          for (let i = 0; i < 16; i++) {
+            const vx = (rand() - 0.5) * R * 1.6;
+            const vy = (rand() - 0.5) * R * 1.6;
+            const vr = R * (0.14 + rand() * 0.25);
+            const vg = ctx.createRadialGradient(vx, vy, 1, vx, vy, vr);
+            vg.addColorStop(0, 'rgba(182, 255, 218, 0.16)');
+            vg.addColorStop(1, 'rgba(182, 255, 218, 0)');
+            ctx.fillStyle = vg;
+            ctx.beginPath();
+            ctx.arc(vx, vy, vr, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.restore();
+
+          // Ceremonial carved concentric rings & 12 lotus petals in gold filigree
+          ctx.strokeStyle = 'rgba(246, 214, 134, 0.82)';
+          ctx.lineWidth = Math.max(1.5, R * 0.018);
+          ctx.beginPath();
+          ctx.arc(0, 0, R * 0.78, 0, Math.PI * 2);
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.arc(0, 0, R * 0.44, 0, Math.PI * 2);
+          ctx.stroke();
+
+          for (let i = 0; i < 12; i++) {
+            const a = (i / 12) * Math.PI * 2;
+            ctx.save();
+            ctx.rotate(a);
+            ctx.strokeStyle = 'rgba(248, 220, 146, 0.76)';
+            ctx.lineWidth = Math.max(1.2, R * 0.015);
+            ctx.beginPath();
+            ctx.moveTo(R * 0.46, 0);
+            ctx.quadraticCurveTo(R * 0.62, -R * 0.11, R * 0.76, 0);
+            ctx.quadraticCurveTo(R * 0.62, R * 0.11, R * 0.46, 0);
+            ctx.stroke();
+
+            // Tiny gold stud
+            ctx.fillStyle = '#FFE9A8';
+            ctx.beginPath();
+            ctx.arc(R * 0.85, 0, R * 0.025, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          }
+
+          // Center ceremonial bi-disc aperture + inner gold bezel
+          ctx.fillStyle = rimG;
+          ctx.beginPath();
+          ctx.arc(0, 0, R * 0.28, 0, Math.PI * 2);
+          ctx.fill();
+
+          const holeG = ctx.createRadialGradient(-4, -4, 2, 0, 0, R * 0.22);
+          holeG.addColorStop(0, '#1B231F');
+          holeG.addColorStop(1, '#0B0F0D');
+          ctx.fillStyle = holeG;
+          ctx.beginPath();
+          ctx.arc(0, 0, R * 0.22, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Glossy curved top-left jade sheen
+          const sheen = ctx.createLinearGradient(-R * 0.8, -R * 0.8, R * 0.1, R * 0.1);
+          sheen.addColorStop(0, 'rgba(255, 255, 255, 0.34)');
+          sheen.addColorStop(0.55, 'rgba(255, 255, 255, 0.04)');
+          sheen.addColorStop(1, 'rgba(255, 255, 255, 0)');
+          ctx.fillStyle = sheen;
+          ctx.beginPath();
+          ctx.arc(0, 0, R * 0.9, Math.PI * 0.88, Math.PI * 1.72);
+          ctx.lineTo(0, 0);
+          ctx.closePath();
+          ctx.fill();
+
+          ctx.restore();
+
+          drawStarGlint(ctx, cx - R * 0.54, cy - R * 0.58, 14, 'rgba(255, 250, 224, 0.92)');
+          drawStarGlint(ctx, cx + R * 0.62, cy + R * 0.45, 9, 'rgba(180, 255, 222, 0.85)');
+        }
+      }
+
+      /**
+       * Draws 2-layer realistic overburden:
+       *  - sandCanvas (Middle): fine ochre warm sandstone dust
+       *  - rockCanvas (Top): thick stratified dark charcoal-brown sedimentary crust with cracks
+       */
+      function drawExcavationOverburden(sandCtx, rockCtx, W, H, seedVal) {
+        const rand = mulberry32(seedVal);
+
+        // --- LAYER 2 (MIDDLE): FINE WARM SANDSTONE DUST ---
+        const sg = sandCtx.createLinearGradient(0, 0, W, H);
+        sg.addColorStop(0, '#C7A678');
+        sg.addColorStop(0.5, '#B49164');
+        sg.addColorStop(1, '#9E7B50');
+        sandCtx.fillStyle = sg;
+        sandCtx.fillRect(0, 0, W, H);
+
+        // Soft sandy dunes / ripples
+        for (let i = 0; i < 18; i++) {
+          const y = (i / 18) * H;
+          sandCtx.strokeStyle = i % 2 === 0 ? 'rgba(246, 228, 194, 0.12)' : 'rgba(92, 66, 36, 0.11)';
+          sandCtx.lineWidth = 10 + rand() * 14;
+          sandCtx.beginPath();
+          sandCtx.moveTo(0, y);
+          sandCtx.bezierCurveTo(W * 0.33, y + (rand() - 0.5) * 40, W * 0.66, y + (rand() - 0.5) * 40, W, y);
+          sandCtx.stroke();
+        }
+
+        // Fine sand grains
+        for (let i = 0; i < 2400; i++) {
+          const x = rand() * W;
+          const y = rand() * H;
+          const r = 0.6 + rand() * 1.5;
+          sandCtx.fillStyle = rand() > 0.48
+            ? `rgba(250, 236, 206, ${(0.12 + rand() * 0.22).toFixed(3)})`
+            : `rgba(82, 58, 32, ${(0.12 + rand() * 0.22).toFixed(3)})`;
+          sandCtx.fillRect(x, y, r, r);
+        }
+
+        // --- LAYER 1 (TOP): THICK SEDIMENTARY ROCK CRUST ---
+        const rg = rockCtx.createLinearGradient(0, 0, W * 0.8, H);
+        rg.addColorStop(0, '#4E443B');
+        rg.addColorStop(0.45, '#3E3630');
+        rg.addColorStop(1, '#2D2723');
+        rockCtx.fillStyle = rg;
+        rockCtx.fillRect(0, 0, W, H);
+
+        // Stratified geological bands
+        for (let i = 0; i < 26; i++) {
+          const y = (i / 26) * H + (rand() - 0.5) * 16;
+          rockCtx.strokeStyle = i % 3 === 0
+            ? 'rgba(130, 114, 96, 0.16)'
+            : 'rgba(20, 16, 13, 0.22)';
+          rockCtx.lineWidth = 4 + rand() * 14;
+          rockCtx.beginPath();
+          rockCtx.moveTo(-10, y);
+          rockCtx.bezierCurveTo(W * 0.3, y + (rand() - 0.5) * 32, W * 0.7, y + (rand() - 0.5) * 32, W + 10, y);
+          rockCtx.stroke();
+        }
+
+        // Stone mineral speckles & rough pores
+        for (let i = 0; i < 2600; i++) {
+          const x = rand() * W;
+          const y = rand() * H;
+          const s = 0.8 + rand() * 2.4;
+          const t = rand();
+          if (t < 0.45) {
+            rockCtx.fillStyle = `rgba(18, 14, 11, ${(0.16 + rand() * 0.22).toFixed(3)})`;
+          } else if (t < 0.85) {
+            rockCtx.fillStyle = `rgba(146, 130, 112, ${(0.08 + rand() * 0.14).toFixed(3)})`;
+          } else {
+            rockCtx.fillStyle = `rgba(218, 198, 166, ${(0.08 + rand() * 0.12).toFixed(3)})`;
+          }
+          rockCtx.fillRect(x, y, s, s);
+        }
+
+        // Subtle natural fracture crack lines
+        for (let c = 0; c < 7; c++) {
+          let x = rand() * W;
+          let y = rand() * H;
+          let ang = rand() * Math.PI * 2;
+          const segs = 7 + Math.floor(rand() * 7);
+
+          rockCtx.beginPath();
+          rockCtx.moveTo(x, y);
+          for (let s = 0; s < segs; s++) {
+            ang += (rand() - 0.5) * 0.75;
+            x += Math.cos(ang) * (20 + rand() * 26);
+            y += Math.sin(ang) * (20 + rand() * 26);
+            rockCtx.lineTo(x, y);
+          }
+          rockCtx.strokeStyle = 'rgba(14, 11, 9, 0.52)';
+          rockCtx.lineWidth = 1.6;
+          rockCtx.stroke();
+
+          rockCtx.strokeStyle = 'rgba(182, 162, 138, 0.16)';
+          rockCtx.lineWidth = 0.8;
+          rockCtx.stroke();
+        }
+      }
+
+      /**
+       * Draws 3 cozy high-craft scenes behind the foggy glass.
+       */
+      function drawGlassScene(ctx, W, H, sceneKey) {
+        const rand = mulberry32(sceneKey === 'postcard' ? 701 : sceneKey === 'hintCard' ? 802 : 903);
+        const cx = W * 0.5;
+        const cy = H * 0.5;
+        const minDim = Math.min(W, H);
+
+        if (sceneKey === 'postcard') {
+          // === SCENE 1: 💌 가족 우체통 편지 (Editorial Postcard on Warm Wood Desk) ===
+          const woodG = ctx.createLinearGradient(0, 0, W, H);
+          woodG.addColorStop(0, '#3B281E');
+          woodG.addColorStop(0.5, '#2A1C15');
+          woodG.addColorStop(1, '#1A110D');
+          ctx.fillStyle = woodG;
+          ctx.fillRect(0, 0, W, H);
+
+          // Wood grain streaks
+          for (let i = 0; i < 48; i++) {
+            const y = (i / 48) * H;
+            ctx.strokeStyle = i % 2 === 0 ? 'rgba(255, 214, 170, 0.035)' : 'rgba(0, 0, 0, 0.14)';
+            ctx.lineWidth = 2 + rand() * 6;
+            ctx.beginPath();
+            ctx.moveTo(0, y);
+            ctx.bezierCurveTo(W * 0.35, y + (rand() - 0.5) * 14, W * 0.7, y + (rand() - 0.5) * 14, W, y);
+            ctx.stroke();
+          }
+
+          // Warm amber desk lamp pool
+          const lamp = ctx.createRadialGradient(W * 0.22, H * 0.16, 10, W * 0.36, H * 0.34, Math.max(W, H) * 0.72);
+          lamp.addColorStop(0, 'rgba(255, 206, 134, 0.38)');
+          lamp.addColorStop(0.45, 'rgba(235, 168, 92, 0.12)');
+          lamp.addColorStop(1, 'rgba(0, 0, 0, 0)');
+          ctx.fillStyle = lamp;
+          ctx.fillRect(0, 0, W, H);
+
+          // Editorial tilted cream postcard
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.rotate(-0.025);
+
+          const cardW = Math.min(W * 0.78, 560);
+          const cardH = Math.min(H * 0.66, 355);
+          const rx = -cardW * 0.5;
+          const ry = -cardH * 0.5;
+
+          // Card soft shadow
+          ctx.fillStyle = 'rgba(0, 0, 0, 0.44)';
+          roundRectPath(ctx, rx + 8, ry + 14, cardW, cardH, 16);
+          ctx.fill();
+
+          // Warm cotton paper card body
+          const cardG = ctx.createLinearGradient(rx, ry, rx + cardW, ry + cardH);
+          cardG.addColorStop(0, '#FBF7EE');
+          cardG.addColorStop(1, '#EFE6D5');
+          ctx.fillStyle = cardG;
+          roundRectPath(ctx, rx, ry, cardW, cardH, 16);
+          ctx.fill();
+
+          // Inner fine border frame
+          ctx.strokeStyle = 'rgba(164, 138, 104, 0.34)';
+          ctx.lineWidth = 1.2;
+          roundRectPath(ctx, rx + 14, ry + 14, cardW - 28, cardH - 28, 10);
+          ctx.stroke();
+
+          // Vintage postage stamp (top-right)
+          const stW = Math.min(54, cardW * 0.12);
+          const stH = stW * 1.18;
+          const stX = rx + cardW - 28 - stW;
+          const stY = ry + 26;
+          ctx.fillStyle = '#D97B59';
+          roundRectPath(ctx, stX, stY, stW, stH, 5);
+          ctx.fill();
+          ctx.strokeStyle = '#FBF7EE';
+          ctx.lineWidth = 2;
+          ctx.setLineDash([3, 3]);
+          ctx.strokeRect(stX - 1, stY - 1, stW + 2, stH + 2);
+          ctx.setLineDash([]);
+
+          ctx.fillStyle = '#FFF7EC';
+          ctx.font = `600 ${Math.round(stW * 0.42)}px sans-serif`;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('🌿', stX + stW * 0.5, stY + stH * 0.52);
+
+          // Postcard eyebrow
+          ctx.textAlign = 'left';
+          ctx.fillStyle = '#A87D52';
+          ctx.font = `600 ${Math.max(11, Math.round(cardW * 0.023))}px ui-monospace, monospace`;
+          ctx.fillText('FAMILY POSTCARD · 가족 우체통', rx + 32, ry + 42);
+
+          // Horizontal divider
+          ctx.strokeStyle = 'rgba(164, 138, 104, 0.25)';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(rx + 32, ry + 62);
+          ctx.lineTo(stX - 18, ry + 62);
+          ctx.stroke();
+
+          // Main warm Korean message (wrapped cleanly)
+          const bodySize = Math.max(17, Math.min(25, Math.round(cardW * 0.044)));
+          ctx.fillStyle = '#2A221B';
+          ctx.font = `600 ${bodySize}px -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif`;
+          const lines = [
+            '오늘 5분 퀘스트 완주 최고였어!',
+            '주말에 맛있는 거 먹자 🌿',
+          ];
+          lines.forEach((line, idx) => {
+            ctx.fillText(line, rx + 32, ry + cardH * 0.44 + idx * (bodySize * 1.62));
+          });
+
+          // Signature
+          ctx.textAlign = 'right';
+          ctx.fillStyle = '#7A644E';
+          ctx.font = `600 ${Math.max(13, Math.round(bodySize * 0.72))}px -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif`;
+          ctx.fillText('— 엄마 · 아빠', rx + cardW - 34, ry + cardH - 36);
+
+          ctx.restore();
+
+        } else if (sceneKey === 'hintCard') {
+          // === SCENE 2: 💡 에러리스 힌트 카드 (Warm Paper Study Card) ===
+          const bg = ctx.createLinearGradient(0, 0, W, H);
+          bg.addColorStop(0, '#E8E3D8');
+          bg.addColorStop(1, '#DDD6C8');
+          ctx.fillStyle = bg;
+          ctx.fillRect(0, 0, W, H);
+
+          // Subtle architectural study dot grid
+          ctx.fillStyle = 'rgba(116, 104, 88, 0.22)';
+          const step = 28;
+          for (let y = step * 0.5; y < H; y += step) {
+            for (let x = step * 0.5; x < W; x += step) {
+              ctx.beginPath();
+              ctx.arc(x, y, 1.1, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          }
+
+          const cardW = Math.min(W * 0.80, 580);
+          const cardH = Math.min(H * 0.68, 365);
+          const rx = cx - cardW * 0.5;
+          const ry = cy - cardH * 0.5;
+
+          // Card elevation shadow
+          ctx.fillStyle = 'rgba(42, 35, 26, 0.14)';
+          roundRectPath(ctx, rx + 4, ry + 14, cardW, cardH, 20);
+          ctx.fill();
+
+          // Warm vellum card
+          ctx.fillStyle = '#FAF7F1';
+          roundRectPath(ctx, rx, ry, cardW, cardH, 20);
+          ctx.fill();
+          ctx.strokeStyle = '#DFD6C7';
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+
+          // Top subtle gradient accent stripe
+          const topBarG = ctx.createLinearGradient(rx, ry, rx + cardW, ry);
+          topBarG.addColorStop(0, '#4B5B94');
+          topBarG.addColorStop(1, '#3E7B74');
+          ctx.fillStyle = topBarG;
+          roundRectPath(ctx, rx + 26, ry + 26, 44, 5, 3);
+          ctx.fill();
+
+          // Badge pill
+          ctx.fillStyle = 'rgba(75, 91, 148, 0.11)';
+          roundRectPath(ctx, rx + 26, ry + 44, 128, 28, 14);
+          ctx.fill();
+          ctx.fillStyle = '#3B4C7D';
+          ctx.font = '700 12px -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif';
+          ctx.textAlign = 'left';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('💡 에러리스 힌트 카드', rx + 39, ry + 58);
+
+          // Main Study Hint Copy
+          const titleSize = Math.max(17, Math.min(24, Math.round(cardW * 0.042)));
+          ctx.fillStyle = '#1F1D1A';
+          ctx.font = `700 ${titleSize}px -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif`;
+          ctx.fillText('문장의 뼈대를 찾으려면', rx + 28, ry + cardH * 0.36);
+
+          // Highlighted key phrase pill
+          const phraseY = ry + cardH * 0.50;
+          ctx.fillStyle = 'rgba(62, 123, 116, 0.14)';
+          roundRectPath(ctx, rx + 24, phraseY - titleSize * 0.78, Math.min(cardW - 48, titleSize * 9.5), titleSize * 1.55, 10);
+          ctx.fill();
+          ctx.fillStyle = '#275E58';
+          ctx.fillText("'누가 / 무엇을'부터 동그라미 쳐 봐!", rx + 34, phraseY);
+
+          // Visual mini example box at bottom
+          const exY = ry + cardH * 0.67;
+          const exH = cardH * 0.22;
+          ctx.fillStyle = '#F1ECE2';
+          roundRectPath(ctx, rx + 26, exY, cardW - 52, exH, 12);
+          ctx.fill();
+
+          ctx.fillStyle = '#615B52';
+          ctx.font = `500 ${Math.max(12, Math.round(titleSize * 0.62))}px -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif`;
+          ctx.fillText('예시: [작은 탐험가가]  [황금 화석을]  발견했다.', rx + 42, exY + exH * 0.52);
+
+        } else {
+          // === SCENE 3: 🌃 비 오는 밤 창밖 (Rainy Night City Bokeh) ===
+          const sky = ctx.createLinearGradient(0, 0, 0, H);
+          sky.addColorStop(0, '#090D18');
+          sky.addColorStop(0.52, '#131D33');
+          sky.addColorStop(0.76, '#1D2940');
+          sky.addColorStop(1, '#0F141F');
+          ctx.fillStyle = sky;
+          ctx.fillRect(0, 0, W, H);
+
+          // Ambient warm cafe & teal neon horizon glow
+          const glow1 = ctx.createRadialGradient(W * 0.28, H * 0.68, 10, W * 0.28, H * 0.68, minDim * 0.55);
+          glow1.addColorStop(0, 'rgba(255, 166, 76, 0.34)');
+          glow1.addColorStop(1, 'rgba(255, 166, 76, 0)');
+          ctx.fillStyle = glow1;
+          ctx.fillRect(0, 0, W, H);
+
+          const glow2 = ctx.createRadialGradient(W * 0.74, H * 0.58, 10, W * 0.74, H * 0.58, minDim * 0.52);
+          glow2.addColorStop(0, 'rgba(58, 212, 216, 0.28)');
+          glow2.addColorStop(1, 'rgba(58, 212, 216, 0)');
+          ctx.fillStyle = glow2;
+          ctx.fillRect(0, 0, W, H);
+
+          // Distant skyline silhouettes
+          const horizonY = H * 0.72;
+          ctx.fillStyle = '#0B101C';
+          const bCount = 12;
+          for (let i = 0; i < bCount; i++) {
+            const bw = (W / bCount) * (0.85 + rand() * 0.55);
+            const bx = (i / bCount) * W - 10;
+            const bh = H * (0.22 + rand() * 0.36);
+            ctx.fillRect(bx, horizonY - bh, bw, bh + H * 0.3);
+
+            // Warm lit apartment / cafe windows
+            const cols = Math.max(2, Math.floor(bw / 22));
+            const rows = Math.max(3, Math.floor(bh / 26));
+            for (let r = 0; r < rows; r++) {
+              for (let c = 0; c < cols; c++) {
+                if (rand() > 0.62) {
+                  const isTeal = rand() > 0.78;
+                  ctx.fillStyle = isTeal
+                    ? `rgba(104, 232, 236, ${(0.35 + rand() * 0.45).toFixed(2)})`
+                    : `rgba(255, 206, 122, ${(0.42 + rand() * 0.48).toFixed(2)})`;
+                  ctx.fillRect(bx + 8 + c * 18, horizonY - bh + 14 + r * 22, 9, 12);
+                }
+              }
+            }
+            ctx.fillStyle = '#0B101C';
+          }
+
+          // Cozy amber cafe storefront window glow (bottom-left)
+          const cafeG = ctx.createLinearGradient(W * 0.14, horizonY - 60, W * 0.34, horizonY);
+          cafeG.addColorStop(0, 'rgba(255, 198, 108, 0.85)');
+          cafeG.addColorStop(1, 'rgba(242, 134, 62, 0.65)');
+          ctx.fillStyle = cafeG;
+          roundRectPath(ctx, W * 0.14, horizonY - 56, W * 0.20, 56, 6);
+          ctx.fill();
+
+          // Wet street reflections below horizon
+          const roadG = ctx.createLinearGradient(0, horizonY, 0, H);
+          roadG.addColorStop(0, '#0E1320');
+          roadG.addColorStop(1, '#070910');
+          ctx.fillStyle = roadG;
+          ctx.fillRect(0, horizonY, W, H - horizonY);
+
+          for (let i = 0; i < 36; i++) {
+            const rx = rand() * W;
+            const ry = horizonY + 8 + rand() * (H - horizonY - 16);
+            const rw = 16 + rand() * 58;
+            const isWarm = rand() > 0.42;
+            ctx.fillStyle = isWarm
+              ? `rgba(255, 186, 98, ${(0.08 + rand() * 0.18).toFixed(3)})`
+              : `rgba(82, 224, 232, ${(0.07 + rand() * 0.16).toFixed(3)})`;
+            roundRectPath(ctx, rx - rw * 0.5, ry, rw, 3 + rand() * 3, 2);
+            ctx.fill();
+          }
+
+          // Lush circular city bokeh orbs
+          const bokehColors = [
+            'rgba(255, 196, 102, ',
+            'rgba(255, 138, 92, ',
+            'rgba(86, 226, 232, ',
+            'rgba(255, 240, 200, ',
+            'rgba(164, 148, 255, ',
+          ];
+          for (let i = 0; i < 42; i++) {
+            const bx = rand() * W;
+            const by = rand() * H * 0.86;
+            const br = 8 + rand() * 32;
+            const col = bokehColors[Math.floor(rand() * bokehColors.length)];
+            const alpha = (0.08 + rand() * 0.24).toFixed(3);
+            const bgOrb = ctx.createRadialGradient(bx, by, br * 0.1, bx, by, br);
+            bgOrb.addColorStop(0, `${col}${alpha})`);
+            bgOrb.addColorStop(0.75, `${col}${(alpha * 0.65).toFixed(3)})`);
+            bgOrb.addColorStop(1, `${col}0)`);
+            ctx.fillStyle = bgOrb;
+            ctx.beginPath();
+            ctx.arc(bx, by, br, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+      }
+
+      /**
+       * Builds authentic optical frosted condensation layer from the sharp scene.
+       * Uses canvas blur filter + fallback downscale blur + milky mist veil + micro-droplet grain.
+       */
+      function buildFrostedGlassLayer(fogCtx, sceneCanvas, W, H, seedVal) {
+        const rand = mulberry32(seedVal);
+        fogCtx.save();
+        fogCtx.clearRect(0, 0, W, H);
+
+        // 1) Genuine blurred copy of the underlying scene (downscale+upscale + CSS filter blur)
+        const blurSmall = document.createElement('canvas');
+        blurSmall.width = Math.max(32, Math.round(W * 0.12));
+        blurSmall.height = Math.max(32, Math.round(H * 0.12));
+        const bCtx = blurSmall.getContext('2d');
+        bCtx.imageSmoothingEnabled = true;
+        bCtx.drawImage(sceneCanvas, 0, 0, blurSmall.width, blurSmall.height);
+
+        try {
+          fogCtx.filter = 'blur(14px) saturate(0.82) brightness(1.06)';
+        } catch {
+          // Graceful fallback handled by downscale blur above
+        }
+        fogCtx.drawImage(blurSmall, -20, -20, W + 40, H + 40);
+        fogCtx.filter = 'none';
+
+        // 2) Milky cool-warm translucent condensation veil
+        const mistG = fogCtx.createRadialGradient(W * 0.35, H * 0.30, 10, W * 0.5, H * 0.5, Math.max(W, H) * 0.78);
+        mistG.addColorStop(0, 'rgba(232, 240, 246, 0.64)');
+        mistG.addColorStop(0.55, 'rgba(214, 224, 232, 0.70)');
+        mistG.addColorStop(1, 'rgba(186, 200, 212, 0.76)');
+        fogCtx.fillStyle = mistG;
+        fogCtx.fillRect(0, 0, W, H);
+
+        // 3) Subtle cloudy condensation density blotches
+        for (let i = 0; i < 24; i++) {
+          const x = rand() * W;
+          const y = rand() * H;
+          const r = 45 + rand() * 110;
+          const cg = fogCtx.createRadialGradient(x, y, 4, x, y, r);
+          cg.addColorStop(0, 'rgba(250, 253, 255, 0.13)');
+          cg.addColorStop(1, 'rgba(250, 253, 255, 0)');
+          fogCtx.fillStyle = cg;
+          fogCtx.beginPath();
+          fogCtx.arc(x, y, r, 0, Math.PI * 2);
+          fogCtx.fill();
+        }
+
+        // 4) Fine micro-droplet texture grain across frosted surface
+        for (let i = 0; i < 1600; i++) {
+          const x = rand() * W;
+          const y = rand() * H;
+          const r = 0.6 + rand() * 1.45;
+          fogCtx.fillStyle = rand() > 0.35
+            ? `rgba(255, 255, 255, ${(0.12 + rand() * 0.24).toFixed(3)})`
+            : `rgba(110, 132, 152, ${(0.08 + rand() * 0.14).toFixed(3)})`;
+          fogCtx.beginPath();
+          fogCtx.arc(x, y, r, 0, Math.PI * 2);
+          fogCtx.fill();
+        }
+
+        fogCtx.restore();
+      }
+
+      function roundRectPath(ctx, x, y, w, h, r) {
+        const rr = Math.min(r, w * 0.5, h * 0.5);
+        ctx.beginPath();
+        ctx.moveTo(x + rr, y);
+        ctx.arcTo(x + w, y, x + w, y + h, rr);
+        ctx.arcTo(x + w, y + h, x, y + h, rr);
+        ctx.arcTo(x, y + h, x, y, rr);
+        ctx.arcTo(x, y, x + w, y, rr);
+        ctx.closePath();
+      }
+
+      function drawStarGlint(ctx, x, y, radius, color) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        ctx.moveTo(0, -radius);
+        ctx.quadraticCurveTo(radius * 0.14, -radius * 0.14, radius, 0);
+        ctx.quadraticCurveTo(radius * 0.14, radius * 0.14, 0, radius);
+        ctx.quadraticCurveTo(-radius * 0.14, radius * 0.14, -radius, 0);
+        ctx.quadraticCurveTo(-radius * 0.14, -radius * 0.14, 0, -radius);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+
+      /* =======================================================================
+         5. MAIN INTERACTIVE TACTILE REVEAL ENGINE
+            Manages offscreen layers, smooth stroke interpolation, particles,
+            gravity droplets, refogging, progress sampling, and idle sleep.
+         ======================================================================= */
+      class TactileRevealLab {
+        constructor() {
+          this.stageCard = document.getElementById('stageCard');
+          this.canvas = document.getElementById('stageCanvas');
+          this.ctx = this.canvas.getContext('2d');
+
+          this.audio = new TactileRevealAudio();
+
+          // State
+          this.mode = 'excavation'; // 'excavation' | 'glass'
+          this.specimenIdx = 0;
+          this.sceneIdx = 0;
+
+          this.excavationTool = 'chisel'; // 'chisel' | 'brush'
+          this.glassBrush = 'finger';     // 'finger' | 'palm'
+          this.refogEnabled = false;
+
+          this.cssW = 1;
+          this.cssH = 1;
+          this.dpr = 1;
+
+          // Offscreen canvases (all kept at logical CSS px * dpr or logical CSS coords)
+          this.baseCanvas = document.createElement('canvas');
+          this.baseCtx = this.baseCanvas.getContext('2d');
+
+          this.sandCanvas = document.createElement('canvas');
+          this.sandCtx = this.sandCanvas.getContext('2d');
+
+          this.rockCanvas = document.createElement('canvas');
+          this.rockCtx = this.rockCanvas.getContext('2d');
+
+          this.fogCanvas = document.createElement('canvas');
+          this.fogCtx = this.fogCanvas.getContext('2d');
+
+          this.fogTemplateCanvas = document.createElement('canvas');
+          this.fogTemplateCtx = this.fogTemplateCanvas.getContext('2d');
+
+          // Tiny 32x32 sampling canvas for ultra-fast, accurate progress calculation
+          this.sampleSize = 32;
+          this.sampleCanvas = document.createElement('canvas');
+          this.sampleCanvas.width = this.sampleSize;
+          this.sampleCanvas.height = this.sampleSize;
+          this.sampleCtx = this.sampleCanvas.getContext('2d', { willReadFrequently: true });
+
+          // Particles & dynamic elements
+          this.rockChips = [];
+          this.dustMotes = [];
+          this.sparkles = [];
+          this.droplets = [];
+
+          // Micro-shake & auto-clear completion state
+          this.shakeMag = 0;
+          this.progressPct = 0;
+          this.isCompleted = false;
+          this.autoSweepAlpha = 0; // Animates stray dust sweep on >= 80% excavation
+          this.progressDirty = false;
+          this.lastProgressCheck = 0;
+
+          // Pointer tracking for smooth interpolated strokes
+          this.activePointers = new Map();
+          this.lastStrokeSpeed = 0;
+
+          // Loop & Idle Sleep
+          this.rafId = 0;
+          this.isRunning = false;
+          this.lastTime = 0;
+          this.fpsFrames = 0;
+          this.fpsAccum = 0;
+          this.idleTimer = 0;
+          this.toastTimer = 0;
+
+          this.cacheUI();
+          this.bindEvents();
+          this.initResizeObserver();
+          this.syncModeUI();
+        }
+
+        cacheUI() {
+          const $ = (id) => document.getElementById(id);
+          this.ui = {
+            modeExcavationBtn: $('modeExcavationBtn'),
+            modeGlassBtn: $('modeGlassBtn'),
+            progressText: $('progressText'),
+            progressFill: $('progressFill'),
+            fpsBadge: $('fpsBadge'),
+            soundToggleBtn: $('soundToggleBtn'),
+            soundStateTag: $('soundStateTag'),
+            resetCoverBtn: $('resetCoverBtn'),
+            nextTargetBtn: $('nextTargetBtn'),
+            stageCaptionText: $('stageCaptionText'),
+            stageToast: $('stageToast'),
+            excavationDock: $('excavationDock'),
+            glassDock: $('glassDock'),
+            toolChiselBtn: $('toolChiselBtn'),
+            toolBrushBtn: $('toolBrushBtn'),
+            excavationHint: $('excavationHint'),
+            brushFingerBtn: $('brushFingerBtn'),
+            brushPalmBtn: $('brushPalmBtn'),
+            refogToggleBtn: $('refogToggleBtn'),
+            spawnRainBtn: $('spawnRainBtn'),
+          };
+        }
+
+        /* --- HiDPI ResizeObserver (Never tiny or offset) --- */
+        initResizeObserver() {
+          const handleResize = () => {
+            const rect = this.stageCard.getBoundingClientRect();
+            const w = Math.max(240, Math.round(rect.width));
+            const h = Math.max(200, Math.round(rect.height));
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+            if (w === this.cssW && h === this.cssH && dpr === this.dpr) return;
+            this.cssW = w;
+            this.cssH = h;
+            this.dpr = dpr;
+
+            const pw = Math.round(w * dpr);
+            const ph = Math.round(h * dpr);
+
+            this.canvas.width = pw;
+            this.canvas.height = ph;
+            this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+            [
+              [this.baseCanvas, this.baseCtx],
+              [this.sandCanvas, this.sandCtx],
+              [this.rockCanvas, this.rockCtx],
+              [this.fogCanvas, this.fogCtx],
+              [this.fogTemplateCanvas, this.fogTemplateCtx],
+            ].forEach(([c, cx]) => {
+              c.width = pw;
+              c.height = ph;
+              cx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            });
+
+            this.rebuildSceneAndCover(false);
+          };
+
+          if (typeof ResizeObserver !== 'undefined') {
+            this.ro = new ResizeObserver(handleResize);
+            this.ro.observe(this.stageCard);
+          }
+          window.addEventListener('resize', handleResize);
+          handleResize();
+        }
+
+        /* --- Scene & Cover Construction --- */
+        rebuildSceneAndCover(showResetNotice = false) {
+          this.rockChips.length = 0;
+          this.dustMotes.length = 0;
+          this.sparkles.length = 0;
+          this.droplets.length = 0;
+          this.isCompleted = false;
+          this.autoSweepAlpha = 0;
+          this.shakeMag = 0;
+          this.progressPct = 0;
+
+          if (this.mode === 'excavation') {
+            const spec = SPECIMENS[this.specimenIdx];
+            this.ui.stageCaptionText.textContent = spec.title;
+            drawExcavationSpecimen(this.baseCtx, this.cssW, this.cssH, spec.key);
+            drawExcavationOverburden(
+              this.sandCtx,
+              this.rockCtx,
+              this.cssW,
+              this.cssH,
+              500 + this.specimenIdx * 77
+            );
+          } else {
+            const scene = GLASS_SCENES[this.sceneIdx];
+            this.ui.stageCaptionText.textContent = scene.title;
+            drawGlassScene(this.baseCtx, this.cssW, this.cssH, scene.key);
+            buildFrostedGlassLayer(
+              this.fogTemplateCtx,
+              this.baseCanvas,
+              this.cssW,
+              this.cssH,
+              900 + this.sceneIdx * 61
+            );
+            this.fogCtx.save();
+            this.fogCtx.setTransform(1, 0, 0, 1, 0, 0);
+            this.fogCtx.clearRect(0, 0, this.fogCanvas.width, this.fogCanvas.height);
+            this.fogCtx.drawImage(this.fogTemplateCanvas, 0, 0);
+            this.fogCtx.restore();
+
+            // Seed 3 natural gentle initial condensation droplets on the foggy glass
+            this.spawnRainStreaks(3, true);
+          }
+
+          this.updateProgressUI(0);
+          if (showResetNotice) {
+            this.showToast(this.mode === 'excavation' ? '암반과 모래층을 새로 덮었습니다' : '유리에 김을 다시 서리게 했습니다');
+          }
+          this.renderFrame();
+          this.wake();
+        }
+
+        /* --- UI Sync & Toasts --- */
+        syncModeUI() {
+          const isExc = this.mode === 'excavation';
+          document.body.setAttribute('data-mode', this.mode);
+
+          this.ui.modeExcavationBtn.classList.toggle('is-active', isExc);
+          this.ui.modeExcavationBtn.setAttribute('aria-selected', String(isExc));
+          this.ui.modeGlassBtn.classList.toggle('is-active', !isExc);
+          this.ui.modeGlassBtn.setAttribute('aria-selected', String(!isExc));
+
+          this.ui.excavationDock.classList.toggle('is-hidden', !isExc);
+          this.ui.glassDock.classList.toggle('is-hidden', isExc);
+
+          this.canvas.style.cursor = isExc
+            ? (this.excavationTool === 'chisel' ? 'crosshair' : 'cell')
+            : 'grab';
+        }
+
+        setMode(nextMode) {
+          if (this.mode === nextMode) return;
+          this.mode = nextMode;
+          this.audio.silenceContinuous();
+          this.syncModeUI();
+          this.rebuildSceneAndCover(false);
+        }
+
+        setExcavationTool(tool) {
+          this.excavationTool = tool;
+          this.ui.toolChiselBtn.classList.toggle('is-active', tool === 'chisel');
+          this.ui.toolBrushBtn.classList.toggle('is-active', tool === 'brush');
+          this.ui.excavationHint.textContent = tool === 'chisel'
+            ? '끌로 두꺼운 암반층을 깨뜨리고 파편을 튕겨내세요'
+            : '고운 붓으로 모래층을 쓸어내고 드러난 표면을 반짝이게 닦으세요';
+          this.syncModeUI();
+        }
+
+        setGlassBrush(brush) {
+          this.glassBrush = brush;
+          this.ui.brushFingerBtn.classList.toggle('is-active', brush === 'finger');
+          this.ui.brushPalmBtn.classList.toggle('is-active', brush === 'palm');
+        }
+
+        toggleRefog() {
+          this.refogEnabled = !this.refogEnabled;
+          this.ui.refogToggleBtn.classList.toggle('is-active', this.refogEnabled);
+          this.ui.refogToggleBtn.setAttribute('aria-pressed', String(this.refogEnabled));
+          this.showToast(this.refogEnabled ? '🌬️ 닦은 자리에 약 16초간 김이 다시 서립니다' : '김 재서림 꺼짐 · 선명하게 닦아내기 모드');
+          this.wake();
+        }
+
+        cycleTarget() {
+          if (this.mode === 'excavation') {
+            this.specimenIdx = (this.specimenIdx + 1) % SPECIMENS.length;
+          } else {
+            this.sceneIdx = (this.sceneIdx + 1) % GLASS_SCENES.length;
+          }
+          this.rebuildSceneAndCover(false);
+          const title = this.mode === 'excavation'
+            ? SPECIMENS[this.specimenIdx].title
+            : GLASS_SCENES[this.sceneIdx].title;
+          this.showToast(`대상 변경: ${title}`);
+        }
+
+        updateProgressUI(pct) {
+          const clamped = Math.max(0, Math.min(100, Math.round(pct)));
+          this.progressPct = clamped;
+          const label = this.mode === 'excavation' ? '발굴률' : '맑음';
+          this.ui.progressText.textContent = `${label} ${clamped}%`;
+          this.ui.progressFill.style.width = `${clamped}%`;
+        }
+
+        showToast(text, duration = 2400) {
+          this.ui.stageToast.textContent = text;
+          this.ui.stageToast.classList.add('is-visible');
+          clearTimeout(this.toastTimer);
+          this.toastTimer = setTimeout(() => {
+            this.ui.stageToast.classList.remove('is-visible');
+          }, duration);
+        }
+
+        /* =====================================================================
+           6. TACTILE BRUSH STROKES & INTERPOLATION
+           ===================================================================== */
+        getLocalPoint(e) {
+          const rect = this.canvas.getBoundingClientRect();
+          return {
+            x: Math.max(0, Math.min(this.cssW, e.clientX - rect.left)),
+            y: Math.max(0, Math.min(this.cssH, e.clientY - rect.top)),
+            pressure: typeof e.pressure === 'number' && e.pressure > 0 ? e.pressure : 0.5,
+          };
+        }
+
+        /**
+         * Reads alpha (0..255) of a specific offscreen mask at CSS coordinate (x, y).
+         */
+        peekAlpha(offCtx, x, y) {
+          const px = Math.max(0, Math.min(offCtx.canvas.width - 1, Math.round(x * this.dpr)));
+          const py = Math.max(0, Math.min(offCtx.canvas.height - 1, Math.round(y * this.dpr)));
+          try {
+            return offCtx.getImageData(px, py, 1, 1).data[3];
+          } catch {
+            return 0;
+          }
+        }
+
+        applyInterpolatedStroke(x0, y0, x1, y1, speedPxPerSec, pressure) {
+          const dx = x1 - x0;
+          const dy = y1 - y0;
+          const dist = Math.hypot(dx, dy);
+
+          const spacing = this.mode === 'excavation'
+            ? (this.excavationTool === 'chisel' ? 9 : 7)
+            : (this.glassBrush === 'finger' ? 6 : 11);
+
+          const steps = Math.max(1, Math.ceil(dist / spacing));
+          for (let i = 1; i <= steps; i++) {
+            const t = i / steps;
+            const x = x0 + dx * t;
+            const y = y0 + dy * t;
+            if (this.mode === 'excavation') {
+              this.applyExcavationStamp(x, y, dx, dy, speedPxPerSec, pressure, i === steps);
+            } else {
+              this.applyGlassWipeStamp(x, y, dx, dy, speedPxPerSec, pressure);
+            }
+          }
+          this.progressDirty = true;
+        }
+
+        /* --- MODE 1: EXCAVATION STAMPS (Chisel vs Soft Brush) --- */
+        applyExcavationStamp(x, y, dx, dy, speedPxPerSec, pressure, allowImpactFX) {
+          const rockAlpha = this.peekAlpha(this.rockCtx, x, y);
+          const sandAlpha = this.peekAlpha(this.sandCtx, x, y);
+          const speedNorm = Math.min(1, speedPxPerSec / 950);
+
+          if (this.excavationTool === 'chisel') {
+            const baseR = (15 + pressure * 10 + speedNorm * 4) * (Math.min(this.cssW, this.cssH) / 560 + 0.32);
+
+            // Jagged irregular chisel polygon carved out of BOTH rock crust and sand
+            const eraseChisel = (ctx, radius, alphaScale) => {
+              ctx.save();
+              ctx.globalCompositeOperation = 'destination-out';
+              ctx.globalAlpha = alphaScale;
+              ctx.beginPath();
+              const sides = 7;
+              const startAng = Math.random() * Math.PI * 2;
+              for (let s = 0; s < sides; s++) {
+                const a = startAng + (s / sides) * Math.PI * 2;
+                const jitter = 0.68 + Math.random() * 0.56;
+                const px = x + Math.cos(a) * radius * jitter;
+                const py = y + Math.sin(a) * radius * jitter;
+                if (s === 0) ctx.moveTo(px, py);
+                else ctx.lineTo(px, py);
+              }
+              ctx.closePath();
+              ctx.fill();
+              ctx.restore();
+            };
+
+            eraseChisel(this.rockCtx, baseR, 1.0);
+            eraseChisel(this.sandCtx, baseR * 0.84, 0.88);
+
+            if (allowImpactFX && (rockAlpha > 35 || sandAlpha > 35)) {
+              const hitRock = rockAlpha > 35;
+              this.spawnRockChips(x, y, hitRock ? 5 : 2, hitRock);
+              this.shakeMag = Math.max(this.shakeMag, hitRock ? 1.55 : 0.7);
+              this.audio.playChiselStrike(0.55 + speedNorm * 0.45, hitRock);
+
+              if (hitRock && navigator.vibrate) {
+                try { navigator.vibrate(10); } catch {}
+              }
+            }
+          } else {
+            // Soft Brush: cannot cleanly break thick rock, sweeps sand smoothly & polishes exposed relic
+            const brushR = (26 + pressure * 12) * (Math.min(this.cssW, this.cssH) / 580 + 0.35);
+
+            // Only very lightly dusts rock crust surface (leaves rock intact so chisel matters)
+            if (rockAlpha > 20) {
+              this.rockCtx.save();
+              this.rockCtx.globalCompositeOperation = 'destination-out';
+              const rg = this.rockCtx.createRadialGradient(x, y, 2, x, y, brushR * 0.55);
+              rg.addColorStop(0, 'rgba(0,0,0,0.035)');
+              rg.addColorStop(1, 'rgba(0,0,0,0)');
+              this.rockCtx.fillStyle = rg;
+              this.rockCtx.beginPath();
+              this.rockCtx.arc(x, y, brushR * 0.55, 0, Math.PI * 2);
+              this.rockCtx.fill();
+              this.rockCtx.restore();
+            }
+
+            // Sweeps fine sandstone dust layer cleanly with wide feathered stroke
+            if (rockAlpha < 190) {
+              this.sandCtx.save();
+              this.sandCtx.globalCompositeOperation = 'destination-out';
+              const sg = this.sandCtx.createRadialGradient(x, y, brushR * 0.12, x, y, brushR);
+              sg.addColorStop(0, 'rgba(0,0,0,0.92)');
+              sg.addColorStop(0.55, 'rgba(0,0,0,0.48)');
+              sg.addColorStop(1, 'rgba(0,0,0,0)');
+              this.sandCtx.fillStyle = sg;
+              this.sandCtx.beginPath();
+              this.sandCtx.arc(x, y, brushR, 0, Math.PI * 2);
+              this.sandCtx.fill();
+              this.sandCtx.restore();
+            }
+
+            // Gentle floating dust motes when sweeping sand/rock
+            if ((sandAlpha > 25 || rockAlpha > 30) && Math.random() < 0.65) {
+              this.spawnDustMotes(x, y, dx, dy, sandAlpha > 25 ? 2 : 1);
+            }
+
+            // Polish exposed specimen areas with crystalline sparkle glints!
+            if (rockAlpha < 25 && sandAlpha < 35 && Math.random() < 0.34) {
+              this.spawnSparkle(x + (Math.random() - 0.5) * brushR, y + (Math.random() - 0.5) * brushR);
+            }
+
+            this.audio.updateSandBrush(speedNorm, sandAlpha > 25 || rockAlpha > 30);
+          }
+        }
+
+        /* --- MODE 2: FOGGY GLASS WIPE STAMPS + EDGE MOISTURE DROPLETS --- */
+        applyGlassWipeStamp(x, y, dx, dy, speedPxPerSec, pressure) {
+          const fogAlpha = this.peekAlpha(this.fogCtx, x, y);
+          const speedNorm = Math.min(1, speedPxPerSec / 900);
+          const isPalm = this.glassBrush === 'palm';
+          const r = (isPalm ? 46 : 21) * (Math.min(this.cssW, this.cssH) / 620 + 0.42);
+
+          // Feathered destination-out erase revealing razor-sharp scene beneath
+          this.fogCtx.save();
+          this.fogCtx.globalCompositeOperation = 'destination-out';
+          const grad = this.fogCtx.createRadialGradient(x, y, r * 0.22, x, y, r);
+          grad.addColorStop(0, 'rgba(0,0,0,0.96)');
+          grad.addColorStop(0.62, 'rgba(0,0,0,0.58)');
+          grad.addColorStop(1, 'rgba(0,0,0,0)');
+          this.fogCtx.fillStyle = grad;
+          this.fogCtx.beginPath();
+          this.fogCtx.arc(x, y, r, 0, Math.PI * 2);
+          this.fogCtx.fill();
+          this.fogCtx.restore();
+
+          // Spawn dynamic moisture droplets along stroke edges when wiping foggy glass
+          if (fogAlpha > 45 && this.droplets.length < 48 && Math.random() < (isPalm ? 0.16 : 0.11)) {
+            const ang = Math.atan2(dy, dx) + (Math.random() > 0.5 ? Math.PI * 0.5 : -Math.PI * 0.5) + (Math.random() - 0.5) * 0.6;
+            const edgeX = x + Math.cos(ang) * r * (0.68 + Math.random() * 0.28);
+            const edgeY = y + Math.sin(ang) * r * (0.68 + Math.random() * 0.28);
+            this.spawnDroplet(edgeX, edgeY, 2.8 + Math.random() * 3.4);
+          }
+
+          this.audio.updateGlassWipe(speedNorm, pressure);
+        }
+
+        /* --- PARTICLE & DROPLET SPAWNERS --- */
+        spawnRockChips(x, y, count, isRock) {
+          for (let i = 0; i < count; i++) {
+            if (this.rockChips.length > 90) this.rockChips.shift();
+            const ang = Math.random() * Math.PI * 2;
+            const spd = 65 + Math.random() * 190;
+            this.rockChips.push({
+              x: x + (Math.random() - 0.5) * 10,
+              y: y + (Math.random() - 0.5) * 10,
+              vx: Math.cos(ang) * spd,
+              vy: Math.sin(ang) * spd - 65,
+              size: isRock ? (2.5 + Math.random() * 4.5) : (1.8 + Math.random() * 2.5),
+              rot: Math.random() * Math.PI * 2,
+              vrot: (Math.random() - 0.5) * 14,
+              life: 1.0,
+              decay: 1.4 + Math.random() * 0.9,
+              color: isRock
+                ? (Math.random() > 0.4 ? '#5D5247' : '#3A322B')
+                : '#C9A97C',
+            });
+          }
+        }
+
+        spawnDustMotes(x, y, dx, dy, count) {
+          const len = Math.hypot(dx, dy) || 1;
+          for (let i = 0; i < count; i++) {
+            if (this.dustMotes.length > 100) this.dustMotes.shift();
+            this.dustMotes.push({
+              x: x + (Math.random() - 0.5) * 20,
+              y: y + (Math.random() - 0.5) * 20,
+              vx: (dx / len) * (20 + Math.random() * 38) + (Math.random() - 0.5) * 28,
+              vy: (dy / len) * (15 + Math.random() * 30) - 10 - Math.random() * 18,
+              r: 2 + Math.random() * 4.5,
+              life: 1.0,
+              decay: 0.9 + Math.random() * 0.7,
+            });
+          }
+        }
+
+        spawnSparkle(x, y) {
+          if (this.sparkles.length > 40) this.sparkles.shift();
+          this.sparkles.push({
+            x,
+            y,
+            maxR: 6 + Math.random() * 10,
+            age: 0,
+            dur: 0.48 + Math.random() * 0.35,
+            hue: this.specimenIdx === 1 ? 'rgba(198, 245, 255,' : 'rgba(255, 246, 206,',
+          });
+        }
+
+        spawnDroplet(x, y, radius) {
+          if (x < 6 || x > this.cssW - 6 || y < 6 || y > this.cssH - 6) return;
+          this.droplets.push({
+            x,
+            y,
+            r: radius,
+            vy: 14 + radius * 7.5 + Math.random() * 18,
+            wobblePhase: Math.random() * Math.PI * 2,
+            wobbleFreq: 3.5 + Math.random() * 3.5,
+            alive: true,
+            trailBeadTimer: 0,
+          });
+          if (Math.random() < 0.35) {
+            this.audio.playDropletPlink(0.32 + radius * 0.08);
+          }
+        }
+
+        spawnRainStreaks(count = 7, silent = false) {
+          for (let i = 0; i < count; i++) {
+            if (this.droplets.length >= 52) break;
+            const x = 24 + Math.random() * (this.cssW - 48);
+            const y = 12 + Math.random() * (this.cssH * 0.35);
+            const r = 3.2 + Math.random() * 3.8;
+            this.droplets.push({
+              x,
+              y,
+              r,
+              vy: 22 + r * 9 + Math.random() * 24,
+              wobblePhase: Math.random() * Math.PI * 2,
+              wobbleFreq: 3.0 + Math.random() * 3.5,
+              alive: true,
+              trailBeadTimer: 0,
+            });
+          }
+          if (!silent) {
+            this.audio.playDropletPlink(0.75);
+          }
+          this.progressDirty = true;
+          this.wake();
+        }
+
+        /* =====================================================================
+           7. PROGRESS SAMPLING & COMPLETION REWARDS
+           ===================================================================== */
+        computeProgress() {
+          const s = this.sampleSize;
+          const sCtx = this.sampleCtx;
+
+          if (this.mode === 'excavation') {
+            // Sample rock (60% weight) + sand (40% weight)
+            sCtx.clearRect(0, 0, s, s);
+            sCtx.drawImage(this.rockCanvas, 0, 0, s, s);
+            const rockData = sCtx.getImageData(0, 0, s, s).data;
+
+            sCtx.clearRect(0, 0, s, s);
+            sCtx.drawImage(this.sandCanvas, 0, 0, s, s);
+            const sandData = sCtx.getImageData(0, 0, s, s).data;
+
+            let rockSum = 0;
+            let sandSum = 0;
+            const count = s * s;
+            for (let i = 3; i < rockData.length; i += 4) {
+              rockSum += rockData[i];
+              sandSum += sandData[i];
+            }
+            const rockCleared = 1 - rockSum / (count * 255);
+            const sandCleared = 1 - sandSum / (count * 255);
+            const pct = (rockCleared * 0.55 + sandCleared * 0.45) * 100;
+            this.updateProgressUI(pct);
+
+            if (!this.isCompleted && pct >= 80) {
+              this.isCompleted = true;
+              this.autoSweepAlpha = 1.0;
+              this.audio.playCompletionChord('excavation');
+              this.showToast('발굴 완료! +5💎 보상 해금', 3600);
+              for (let k = 0; k < 16; k++) {
+                this.spawnSparkle(
+                  this.cssW * (0.2 + Math.random() * 0.6),
+                  this.cssH * (0.2 + Math.random() * 0.6)
+                );
+              }
+              this.wake();
+            }
+          } else {
+            sCtx.clearRect(0, 0, s, s);
+            sCtx.drawImage(this.fogCanvas, 0, 0, s, s);
+            const fogData = sCtx.getImageData(0, 0, s, s).data;
+
+            let alphaSum = 0;
+            const count = s * s;
+            for (let i = 3; i < fogData.length; i += 4) {
+              alphaSum += fogData[i];
+            }
+            const pct = (1 - alphaSum / (count * 255)) * 100;
+            this.updateProgressUI(pct);
+
+            if (!this.refogEnabled && !this.isCompleted && pct >= 78) {
+              this.isCompleted = true;
+              this.audio.playCompletionChord('glass');
+              this.showToast('선명하게 열렸어요 ✨', 3200);
+              this.wake();
+            }
+          }
+        }
+
+        /* =====================================================================
+           8. SIMULATION STEP & RENDERING + IDLE SLEEP
+           ===================================================================== */
+        step(dt, nowMs) {
+          let activeWork = this.activePointers.size > 0;
+
+          // 1) Micro-shake decay
+          if (this.shakeMag > 0.04) {
+            this.shakeMag *= Math.exp(-dt * 26);
+            const sx = (Math.random() - 0.5) * 2 * this.shakeMag;
+            const sy = (Math.random() - 0.5) * 2 * this.shakeMag;
+            this.stageCard.style.transform = `translate3d(${sx.toFixed(2)}px, ${sy.toFixed(2)}px, 0)`;
+            activeWork = true;
+          } else if (this.shakeMag > 0) {
+            this.shakeMag = 0;
+            this.stageCard.style.transform = 'translate3d(0, 0, 0)';
+          }
+
+          // 2) Smooth auto-sweep of stray remaining rock/sand upon >= 80% excavation
+          if (this.mode === 'excavation' && this.autoSweepAlpha > 0) {
+            const fade = Math.min(1, dt * 3.6);
+            const eraseAll = (ctx) => {
+              ctx.save();
+              ctx.globalCompositeOperation = 'destination-out';
+              ctx.fillStyle = `rgba(0, 0, 0, ${fade.toFixed(3)})`;
+              ctx.fillRect(0, 0, this.cssW, this.cssH);
+              ctx.restore();
+            };
+            eraseAll(this.rockCtx);
+            eraseAll(this.sandCtx);
+            this.autoSweepAlpha -= dt * 1.4;
+            if (this.autoSweepAlpha <= 0) {
+              this.autoSweepAlpha = 0;
+              this.rockCtx.clearRect(0, 0, this.cssW, this.cssH);
+              this.sandCtx.clearRect(0, 0, this.cssW, this.cssH);
+              this.updateProgressUI(100);
+            }
+            activeWork = true;
+          }
+
+          // 3) Rock chip debris physics
+          for (let i = this.rockChips.length - 1; i >= 0; i--) {
+            const p = this.rockChips[i];
+            p.vy += 580 * dt;
+            p.x += p.vx * dt;
+            p.y += p.vy * dt;
+            p.rot += p.vrot * dt;
+            p.life -= p.decay * dt;
+            if (p.life <= 0) this.rockChips.splice(i, 1);
+            else activeWork = true;
+          }
+
+          // 4) Soft floating dust motes
+          for (let i = this.dustMotes.length - 1; i >= 0; i--) {
+            const m = this.dustMotes[i];
+            m.vx *= Math.exp(-dt * 2.5);
+            m.vy *= Math.exp(-dt * 2.5);
+            m.x += m.vx * dt;
+            m.y += m.vy * dt;
+            m.r += dt * 4.5;
+            m.life -= m.decay * dt;
+            if (m.life <= 0) this.dustMotes.splice(i, 1);
+            else activeWork = true;
+          }
+
+          // 5) Polishing sparkles
+          for (let i = this.sparkles.length - 1; i >= 0; i--) {
+            const sp = this.sparkles[i];
+            sp.age += dt;
+            if (sp.age >= sp.dur) this.sparkles.splice(i, 1);
+            else activeWork = true;
+          }
+
+          // 6) Gravity water droplets carving crystal-clear trickle lines through fog
+          if (this.mode === 'glass') {
+            for (let i = this.droplets.length - 1; i >= 0; i--) {
+              const d = this.droplets[i];
+              const prevX = d.x;
+              const prevY = d.y;
+
+              d.vy = Math.min(260, d.vy + (72 + d.r * 16) * dt);
+              const wobble = Math.sin(nowMs * 0.001 * d.wobbleFreq + d.wobblePhase) * (10 + d.r * 1.4);
+              d.x += wobble * dt;
+              d.y += d.vy * dt;
+
+              // Carve crystal-clear trickle trail into fogCanvas
+              this.fogCtx.save();
+              this.fogCtx.globalCompositeOperation = 'destination-out';
+              this.fogCtx.lineCap = 'round';
+              this.fogCtx.strokeStyle = 'rgba(0, 0, 0, 0.92)';
+              this.fogCtx.lineWidth = Math.max(2.2, d.r * 1.55);
+              this.fogCtx.beginPath();
+              this.fogCtx.moveTo(prevX, prevY);
+              this.fogCtx.lineTo(d.x, d.y);
+              this.fogCtx.stroke();
+              this.fogCtx.restore();
+
+              // Droplet gently loses volume as it rolls down
+              d.r -= dt * 0.16;
+              this.progressDirty = true;
+
+              if (d.y > this.cssH + 12 || d.r < 1.35) {
+                this.droplets.splice(i, 1);
+              } else {
+                activeWork = true;
+              }
+            }
+
+            // 7) Gentle Re-condensation over ~16 seconds when toggle is ON
+            if (this.refogEnabled && this.progressPct > 0) {
+              // Exponentially stamp the true optical frosted template back over ~16s
+              const refogAlpha = Math.min(0.08, dt * 0.16);
+              this.fogCtx.save();
+              this.fogCtx.setTransform(1, 0, 0, 1, 0, 0);
+              this.fogCtx.globalAlpha = refogAlpha;
+              this.fogCtx.drawImage(this.fogTemplateCanvas, 0, 0);
+              this.fogCtx.restore();
+              this.progressDirty = true;
+              activeWork = true;
+            }
+          }
+
+          // Throttled progress sampling (~8x per second while active)
+          if (this.progressDirty && nowMs - this.lastProgressCheck >= 120) {
+            this.progressDirty = false;
+            this.lastProgressCheck = nowMs;
+            this.computeProgress();
+          }
+
+          // Fade continuous rubbing audio gently if pointer stopped moving
+          if (this.activePointers.size === 0) {
+            this.audio.silenceContinuous();
+          } else {
+            this.lastStrokeSpeed *= Math.exp(-dt * 12);
+            if (this.lastStrokeSpeed < 15) {
+              if (this.mode === 'excavation' && this.excavationTool === 'brush') {
+                this.audio.updateSandBrush(0, false);
+              } else if (this.mode === 'glass') {
+                this.audio.updateGlassWipe(0, 0.5);
+              }
+            }
+          }
+
+          return activeWork;
+        }
+
+        renderFrame() {
+          const ctx = this.ctx;
+          ctx.save();
+          ctx.setTransform(1, 0, 0, 1, 0, 0);
+          ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+
+          // 1) Sharp base specimen or cozy scene
+          ctx.drawImage(this.baseCanvas, 0, 0);
+
+          // 2) Active cover mask(s)
+          if (this.mode === 'excavation') {
+            ctx.drawImage(this.sandCanvas, 0, 0);
+            ctx.drawImage(this.rockCanvas, 0, 0);
+          } else {
+            ctx.drawImage(this.fogCanvas, 0, 0);
+          }
+
+          // 3) Dynamic foreground effects in CSS coordinate space
+          ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+
+          if (this.mode === 'excavation') {
+            // Dust motes
+            for (let i = 0; i < this.dustMotes.length; i++) {
+              const m = this.dustMotes[i];
+              ctx.fillStyle = `rgba(222, 194, 152, ${(m.life * 0.44).toFixed(3)})`;
+              ctx.beginPath();
+              ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2);
+              ctx.fill();
+            }
+
+            // Flying rock chips
+            for (let i = 0; i < this.rockChips.length; i++) {
+              const p = this.rockChips[i];
+              ctx.save();
+              ctx.translate(p.x, p.y);
+              ctx.rotate(p.rot);
+              ctx.globalAlpha = Math.max(0, p.life);
+              ctx.fillStyle = p.color;
+              ctx.beginPath();
+              ctx.moveTo(-p.size, -p.size * 0.5);
+              ctx.lineTo(p.size * 0.7, -p.size * 0.8);
+              ctx.lineTo(p.size, p.size * 0.6);
+              ctx.lineTo(-p.size * 0.6, p.size * 0.9);
+              ctx.closePath();
+              ctx.fill();
+              ctx.restore();
+            }
+
+            // Polishing sparkles
+            for (let i = 0; i < this.sparkles.length; i++) {
+              const sp = this.sparkles[i];
+              const t = sp.age / sp.dur;
+              const env = Math.sin(t * Math.PI);
+              drawStarGlint(ctx, sp.x, sp.y, sp.maxR * env, `${sp.hue}${(env * 0.95).toFixed(3)})`);
+            }
+          } else {
+            // Translucent gravity water droplets (specular highlight + dark bottom crescent shadow)
+            for (let i = 0; i < this.droplets.length; i++) {
+              const d = this.droplets[i];
+              const rx = d.r;
+              const ry = d.r * 1.18;
+
+              ctx.save();
+              ctx.translate(d.x, d.y);
+
+              // Subtle dark crescent cast shadow beneath droplet
+              ctx.fillStyle = 'rgba(10, 16, 26, 0.34)';
+              ctx.beginPath();
+              ctx.ellipse(0.6, 1.5, rx * 0.96, ry * 0.96, 0, 0, Math.PI * 2);
+              ctx.fill();
+
+              // Clear refractive bead body
+              const dg = ctx.createRadialGradient(-rx * 0.25, -ry * 0.3, rx * 0.1, 0, 0, ry);
+              dg.addColorStop(0, 'rgba(255, 255, 255, 0.42)');
+              dg.addColorStop(0.55, 'rgba(218, 240, 252, 0.16)');
+              dg.addColorStop(0.88, 'rgba(255, 255, 255, 0.32)');
+              dg.addColorStop(1, 'rgba(24, 38, 56, 0.28)');
+              ctx.fillStyle = dg;
+              ctx.beginPath();
+              ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+              ctx.fill();
+
+              // Crisp top-left pinpoint specular dot
+              ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
+              ctx.beginPath();
+              ctx.arc(-rx * 0.3, -ry * 0.32, Math.max(0.8, rx * 0.26), 0, Math.PI * 2);
+              ctx.fill();
+
+              // Bottom rim light bounce
+              ctx.strokeStyle = 'rgba(230, 246, 255, 0.42)';
+              ctx.lineWidth = 0.8;
+              ctx.beginPath();
+              ctx.arc(0, 0, rx * 0.82, Math.PI * 0.2, Math.PI * 0.8);
+              ctx.stroke();
+
+              ctx.restore();
+            }
+          }
+
+          ctx.restore();
+        }
+
+        wake() {
+          this.idleTimer = 0;
+          if (!this.isRunning) {
+            this.isRunning = true;
+            this.lastTime = performance.now();
+            this.fpsFrames = 0;
+            this.fpsAccum = 0;
+            this.ui.fpsBadge.classList.remove('is-idle');
+            this.rafId = requestAnimationFrame((t) => this.loop(t));
+          }
+        }
+
+        sleep() {
+          this.isRunning = false;
+          if (this.rafId) cancelAnimationFrame(this.rafId);
+          this.rafId = 0;
+          this.audio.silenceContinuous();
+          this.ui.fpsBadge.textContent = '절전 대기';
+          this.ui.fpsBadge.classList.add('is-idle');
+        }
+
+        loop(now) {
+          if (!this.isRunning) return;
+          const rawDt = Math.max(0.001, (now - this.lastTime) * 0.001);
+          this.lastTime = now;
+          const dt = Math.min(rawDt, 0.05);
+
+          const hasWork = this.step(dt, now);
+          this.renderFrame();
+
+          // Live FPS telemetry
+          this.fpsFrames++;
+          this.fpsAccum += rawDt;
+          if (this.fpsAccum >= 0.35) {
+            const fps = Math.round(this.fpsFrames / this.fpsAccum);
+            this.ui.fpsBadge.textContent = `${fps} FPS`;
+            this.fpsFrames = 0;
+            this.fpsAccum = 0;
+          }
+
+          if (hasWork) {
+            this.idleTimer = 0;
+          } else {
+            this.idleTimer += rawDt;
+            if (this.idleTimer >= 0.85) {
+              if (this.progressDirty) {
+                this.progressDirty = false;
+                this.computeProgress();
+              }
+              this.sleep();
+              return;
+            }
+          }
+
+          this.rafId = requestAnimationFrame((t) => this.loop(t));
+        }
+
+        /* =====================================================================
+           9. POINTER, BUTTON & KEYBOARD EVENT BINDINGS
+           ===================================================================== */
+        bindEvents() {
+          // Mode switcher
+          this.ui.modeExcavationBtn.addEventListener('click', () => this.setMode('excavation'));
+          this.ui.modeGlassBtn.addEventListener('click', () => this.setMode('glass'));
+
+          // Top actions
+          this.ui.soundToggleBtn.addEventListener('click', () => {
+            const next = !this.audio.enabled;
+            this.audio.setEnabled(next);
+            this.ui.soundToggleBtn.classList.toggle('is-active', next);
+            this.ui.soundToggleBtn.setAttribute('aria-pressed', String(next));
+            this.ui.soundStateTag.textContent = next ? '켜짐' : '꺼짐';
+          });
+
+          this.ui.resetCoverBtn.addEventListener('click', () => this.rebuildSceneAndCover(true));
+          this.ui.nextTargetBtn.addEventListener('click', () => this.cycleTarget());
+
+          // Excavation tools
+          this.ui.toolChiselBtn.addEventListener('click', () => this.setExcavationTool('chisel'));
+          this.ui.toolBrushBtn.addEventListener('click', () => this.setExcavationTool('brush'));
+
+          // Foggy Glass tools
+          this.ui.brushFingerBtn.addEventListener('click', () => this.setGlassBrush('finger'));
+          this.ui.brushPalmBtn.addEventListener('click', () => this.setGlassBrush('palm'));
+          this.ui.refogToggleBtn.addEventListener('click', () => this.toggleRefog());
+          this.ui.spawnRainBtn.addEventListener('click', () => this.spawnRainStreaks(7, false));
+
+          // Pointer Events on stage canvas (mouse + multi-touch + pen)
+          this.canvas.addEventListener('pointerdown', (e) => {
+            this.audio.ensureUnlocked();
+            this.canvas.setPointerCapture?.(e.pointerId);
+            const pt = this.getLocalPoint(e);
+            this.activePointers.set(e.pointerId, { x: pt.x, y: pt.y, t: performance.now() });
+            document.body.classList.add('is-interacting');
+
+            // Immediate tactile impact on tap
+            this.applyInterpolatedStroke(pt.x, pt.y, pt.x + 0.1, pt.y + 0.1, 320, pt.pressure);
+            this.wake();
+          });
+
+          this.canvas.addEventListener('pointermove', (e) => {
+            const prev = this.activePointers.get(e.pointerId);
+            if (!prev) return;
+            const now = performance.now();
+            const pt = this.getLocalPoint(e);
+            const dtSec = Math.max(0.004, (now - prev.t) * 0.001);
+            const dist = Math.hypot(pt.x - prev.x, pt.y - prev.y);
+            const speed = dist / dtSec;
+            this.lastStrokeSpeed = speed;
+
+            if (dist >= 1.2) {
+              this.applyInterpolatedStroke(prev.x, prev.y, pt.x, pt.y, speed, pt.pressure);
+              prev.x = pt.x;
+              prev.y = pt.y;
+              prev.t = now;
+              this.wake();
+            }
+          });
+
+          const endPointer = (e) => {
+            this.activePointers.delete(e.pointerId);
+            if (this.activePointers.size === 0) {
+              document.body.classList.remove('is-interacting');
+              this.audio.silenceContinuous();
+            }
+          };
+          this.canvas.addEventListener('pointerup', endPointer);
+          this.canvas.addEventListener('pointercancel', endPointer);
+
+          // Keyboard Shortcuts
+          window.addEventListener('keydown', (e) => {
+            if (e.metaKey || e.ctrlKey || e.altKey) return;
+            const tag = e.target?.tagName;
+            if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+
+            if (e.key === '1') {
+              if (this.mode === 'excavation') this.setExcavationTool('chisel');
+              else this.setGlassBrush('finger');
+            } else if (e.key === '2') {
+              if (this.mode === 'excavation') this.setExcavationTool('brush');
+              else this.setGlassBrush('palm');
+            } else if (e.key === 'Tab') {
+              e.preventDefault();
+              this.setMode(this.mode === 'excavation' ? 'glass' : 'excavation');
+            } else if (e.key === 'r' || e.key === 'R' || e.key === 'ㄱ') {
+              this.rebuildSceneAndCover(true);
+            } else if (e.key === 'n' || e.key === 'N' || e.key === 'ㅜ') {
+              this.cycleTarget();
+            } else if (e.key === 'm' || e.key === 'M' || e.key === 'ㅡ') {
+              this.ui.soundToggleBtn.click();
+            }
+          });
+        }
+      }
+
+      // Bootstrap on DOMContentLoaded
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', () => new TactileRevealLab());
+      } else {
+        new TactileRevealLab();
+      }
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🎬 미니 극장 - 김s 놀이터</title>
+  <link href="https://fonts.googleapis.com/css2?family=Jua&family=Nanum+Gothic:wght@400;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./theater.css?v=f1e62f94">
+</head>
+<body class="theme--arcade">
+  <main class="th-page">
+    <header class="th-top">
+      <a class="th-back" id="thBack" href="../../../lobby.html">← 로비로</a>
+      <h1 class="th-name">🎬 미니 극장</h1>
+      <button type="button" class="th-view" id="thView" hidden></button>
+    </header>
+    <div class="th-preview" id="thPreview" hidden></div>
+    <nav class="th-tabs" id="thTabs" aria-label="영상 종류" hidden></nav>
+    <section class="th-list" id="thList" aria-live="polite"></section>
+  </main>
+
+  <div class="th-stage" id="thStage" role="dialog" aria-modal="true" aria-labelledby="thNow" hidden>
+    <div class="th-bar">
+      <button type="button" class="th-btn" id="thClose">🏠 목록으로</button>
+      <button type="button" class="th-btn" id="thFull">⛶ 크게 보기</button>
+    </div>
+    <div class="th-screen" id="thScreen">
+      <div class="th-frame" id="thFrame"></div>
+      <button type="button" class="th-shield" id="thShield" aria-label="잠깐 멈추기" hidden></button>
+      <div class="th-cover" id="thCover" hidden></div>
+    </div>
+    <div class="th-controls" id="thControls">
+      <button type="button" class="th-btn" id="thBack10">⏪ 10초</button>
+      <input type="range" id="thSeek" min="0" max="0" value="0" step="1" aria-label="영상 위치">
+      <button type="button" class="th-btn" id="thSkip10">10초 ⏩</button>
+    </div>
+    <div class="th-now">
+      <h2 id="thNow"></h2>
+      <p id="thInfo"></p>
+    </div>
+    <div class="th-episodes" id="thEpisodes" role="group" aria-label="재생목록" hidden></div>
+  </div>
+  <div class="th-toast" id="thToast" role="status" hidden></div>
+
+  <!-- 학습 시간·자유 시간·보상·문항기록 부품은 싣지 않는다 (시간·보상 중립, docs/mini_theater_spec.md §2) -->
+  <script src="../../config.js?v=347ed26c"></script>
+  <script src="../../core/video-unit.js?v=a6b11edf"></script>
+  <script src="./theater-core.js?v=9f95c772"></script>
+  <script src="./theater-player.js?v=6e6fdcdc"></script>
+  <script src="./theater-ui.js?v=79c3551c"></script>
+</body>
+</html>

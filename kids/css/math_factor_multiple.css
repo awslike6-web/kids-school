@@ -1,0 +1,352 @@
+/* 초등 5학년 1학기 '2. 약수와 배수' 탐험관 테마 및 그리기 스타일 (docs/math_5-1_factor_spec.md) */
+
+body.mx-theme-fm51 {
+  --mx-head-a: #e0f7f6;
+  --mx-head-b: #fef9c3;
+  --mx-line: #99d8d4;
+  --mx-strong: #0f5c5c;
+  --mx-sub: #2d7a78;
+  --mx-accent: #0d9488;
+  --mx-accent-dark: #0f766e;
+  --mx-soft: #f0fdfa;
+  --mx-softer: #f8fffe;
+}
+
+.fm-play [hidden],
+.fm-num-rows [hidden],
+.fm-confirm[hidden],
+.fm-fact[hidden] {
+  display: none;
+}
+
+/* 1관 똑같이 나누기 놀이 */
+.fm-play {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+  max-width: 300px;
+  margin: 0 auto;
+  box-sizing: border-box;
+}
+
+.fm-beads {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 70px;
+  padding: 8px;
+  border-radius: 14px;
+  background: #ffffff;
+  border: 1.5px solid var(--mx-line);
+  box-sizing: border-box;
+}
+
+.fm-beads.is-loose {
+  gap: 4px;
+}
+
+.fm-bead {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--mx-accent);
+  border: 1.5px solid var(--mx-accent-dark);
+  box-sizing: border-box;
+  flex: 0 0 auto;
+}
+
+.fm-bead.is-left {
+  background: #fca5a5;
+  border-color: #dc2626;
+}
+
+.fm-group {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 3px;
+  max-width: 100%;
+  padding: 5px 6px;
+  border-radius: 10px;
+  background: var(--mx-soft);
+  border: 1.5px solid var(--mx-accent);
+  box-sizing: border-box;
+}
+
+.fm-left {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 3px;
+  max-width: 100%;
+  padding: 5px 6px;
+  border-radius: 10px;
+  background: #fef2f2;
+  border: 2px dashed #dc2626;
+  box-sizing: border-box;
+}
+
+.fm-status {
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--mx-soft);
+  color: var(--mx-strong);
+  font-size: 14px;
+  font-weight: 800;
+  text-align: center;
+  line-height: 1.35;
+  box-sizing: border-box;
+}
+
+.fm-status.is-yes {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.fm-status.is-no {
+  background: #fef2f2;
+  color: #b91c1c;
+}
+
+.fm-k-row {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.fm-k-btn {
+  min-height: 56px;
+  padding: 4px 2px;
+  border-radius: 12px;
+  border: 2px solid var(--mx-line);
+  background: #ffffff;
+  color: var(--mx-strong);
+  font-size: 14px;
+  font-weight: 800;
+  white-space: nowrap;
+  cursor: pointer;
+  box-sizing: border-box;
+  transition: transform 0.12s ease, background-color 0.15s ease;
+}
+
+.fm-k-btn:active:not(:disabled) {
+  transform: scale(0.96);
+}
+
+.fm-k-btn.is-yes {
+  background: #dcfce7;
+  border-color: #16a34a;
+  color: #166534;
+}
+
+.fm-k-btn.is-no {
+  background: #f1f5f9;
+  border-color: #cbd5e1;
+  color: #64748b;
+}
+
+.fm-k-btn:disabled {
+  cursor: default;
+  opacity: 0.92;
+}
+
+.fm-pairs-box {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px;
+  border-radius: 12px;
+  background: var(--mx-softer);
+  border: 1px solid var(--mx-line);
+  box-sizing: border-box;
+}
+
+.fm-pairs-label {
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--mx-sub);
+}
+
+.fm-pairs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.fm-pair-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: #fef9c3;
+  border: 1.5px solid #eab308;
+  color: #713f12;
+  font-size: 13px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.fm-done-btn {
+  width: 100%;
+  min-height: 56px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  border: 2px solid var(--mx-accent-dark);
+  background: var(--mx-accent);
+  color: #ffffff;
+  font-size: 16px;
+  font-weight: 800;
+  cursor: pointer;
+  box-sizing: border-box;
+  transition: transform 0.12s ease, background-color 0.15s ease;
+}
+
+.fm-done-btn:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.fm-done-btn:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+/* 수 줄 (약수 줄·배수 줄) */
+.fm-num-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+  max-width: 300px;
+  margin: 0 auto;
+  box-sizing: border-box;
+}
+
+.fm-row {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  width: 100%;
+}
+
+.fm-row-title {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--mx-sub);
+}
+
+.fm-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.fm-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 34px;
+  min-height: 34px;
+  padding: 0 3px;
+  border-radius: 10px;
+  background: #ffffff;
+  border: 1.5px solid var(--mx-line);
+  color: var(--mx-strong);
+  font-size: 14px;
+  font-weight: 800;
+  box-sizing: border-box;
+}
+
+.fm-chip.is-hl {
+  background: #fef08a;
+  border-color: #eab308;
+  color: #713f12;
+}
+
+.fm-chip.is-mark {
+  border: 3px solid var(--mx-accent-dark);
+  box-shadow: 0 0 0 2px #fde047;
+  font-weight: 900;
+}
+
+.fm-chip.is-more {
+  background: var(--mx-soft);
+  border-style: dashed;
+  color: var(--mx-sub);
+}
+
+/* 화면 관(labs) 보조 상자 */
+.fm-confirm {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  max-width: 300px;
+  margin: 8px auto 0;
+  padding: 10px;
+  border-radius: 12px;
+  background: var(--mx-softer);
+  border: 1.5px solid var(--mx-line);
+  box-sizing: border-box;
+}
+
+.fm-fact {
+  width: 100%;
+  max-width: 300px;
+  margin: 0 auto 8px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #fef9c3;
+  border: 1.5px solid #eab308;
+  color: #713f12;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.45;
+  box-sizing: border-box;
+}
+
+@keyframes fm-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.fm-pop {
+  animation: fm-pop 0.3s ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fm-pop {
+    animation: none;
+  }
+  .fm-k-btn,
+  .fm-done-btn {
+    transition: none;
+  }
+}
+
+
+/* 확인 상자 안은 테두리·여백만큼 좁아 칩 8개가 한 줄에 안 들어갔음(화면 확인) — 칩을 조금 줄임 */
+.fm-confirm .fm-chips {
+  gap: 3px;
+}
+
+.fm-confirm .fm-chip {
+  min-width: 29px;
+  padding: 0 2px;
+}

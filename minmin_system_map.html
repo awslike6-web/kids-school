@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🏰 김s 시스템 조감도</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" />
+  <link rel="stylesheet" href="kids/css/system_map.css?v=d1e16180" />
+</head>
+<body>
+  <!-- 화면 코드·스타일·데이터 파일 위치와 역할은 kids/core/CORE_CATALOG.md의 시스템 조감도 절에 있습니다. -->
+  <header class="sm-header">
+    <div class="sm-brand">
+      <span aria-hidden="true">🏰</span>
+      <h1 data-act="home" title="첫 화면으로">김s 시스템 조감도</h1>
+      <span id="sync-badge" class="sm-badge">기준 -</span>
+    </div>
+    <label class="sm-search">
+      <input id="search-input" type="search" placeholder="파일 이름, 기능, 노션 DB 검색 (Ctrl+K)" autocomplete="off" />
+    </label>
+    <nav class="sm-nav" aria-label="화면 전환">
+      <button data-act="home" data-arg="home">처음</button>
+      <button data-act="view" data-arg="map">흐름 지도</button>
+      <button data-act="view" data-arg="schema">DB·캐시 규칙</button>
+    </nav>
+    <a class="sm-lobby" href="lobby.html">🏠 공부방 로비</a>
+  </header>
+
+  <!-- ===== 첫 화면: 입구 3개 ===== -->
+  <main id="view-home" class="sm-page">
+    <section class="sm-section sm-hero">
+      <h2>무엇을 찾으세요?</h2>
+      <p>AI에게 일을 시키기 전에 볼 파일과 건드리면 안 되는 규칙을 찾는 지도입니다. 고장 증상, 기능, 파일 이름 중 하나로 시작하세요.</p>
+      <label class="sm-search sm-hero-search">
+        <input id="hero-search" type="search" placeholder="파일 이름, 함수, 노션 DB 이름 (예: dictation, VOCA_DB, ladder)" autocomplete="off" />
+      </label>
+    </section>
+
+    <section class="sm-section">
+      <div class="sm-section-head"><h2>🧭 어떤 기능을 볼까요?</h2></div>
+      <p class="sm-hint">숫자는 그 기능에 걸린 카드 수입니다.</p>
+      <div id="home-chips" class="sm-chip-row"></div>
+    </section>
+
+    <section class="sm-section">
+      <div class="sm-section-head"><h2>🚨 무엇이 고장 났나요?</h2></div>
+      <p class="sm-hint">증상을 누르면 관련 흐름이 열리고, 먼저 볼 원인과 점검 지시문이 보입니다.</p>
+      <div id="trouble-grid" class="sm-trouble-grid"></div>
+    </section>
+  </main>
+
+  <!-- ===== 5단계 흐름 지도 + 상세 패널 ===== -->
+  <main id="view-map" class="sm-page hidden">
+    <div id="domain-tabs" class="sm-chip-row sm-flow-chips"></div>
+    <div class="sm-flow-layout">
+      <div>
+        <div class="sm-toolbar">
+          <div><button class="sm-back" data-act="home">← 처음</button> <h2 id="flow-title" style="display:inline"></h2></div>
+          <div class="sm-legend"><span><i></i>사람이 확인한 연결</span><span><i class="auto"></i>자동으로 찾은 연결</span><span>🆕 카드 없는 파일 서랍</span></div>
+        </div>
+        <div id="canvas-wrapper" class="sm-board-wrap">
+          <svg id="svg-canvas" aria-hidden="true"></svg>
+          <div id="pipeline-grid" class="sm-board">
+            <section class="sm-stage" style="--stage:var(--c-source)">
+              <div class="sm-stage-head"><div class="no">1단계</div><div class="name">입력 스크립트</div><div class="sub">CLI · 등록 도구</div></div>
+              <div id="col-source" class="sm-cards"></div>
+            </section>
+            <section class="sm-stage" style="--stage:var(--c-skill)">
+              <div class="sm-stage-arrow" aria-hidden="true">↓</div>
+              <div class="sm-stage-head"><div class="no">2단계</div><div class="name">스킬 · 명세</div><div class="sub">.agent/skills · docs</div></div>
+              <div id="col-skill" class="sm-cards"></div>
+            </section>
+            <section class="sm-stage" style="--stage:var(--c-module)">
+              <div class="sm-stage-arrow" aria-hidden="true">↓</div>
+              <div class="sm-stage-head"><div class="no">3단계</div><div class="name">프론트 모듈</div><div class="sub">JS · CSS · HTML</div></div>
+              <div id="col-module" class="sm-cards"></div>
+            </section>
+            <section class="sm-stage" style="--stage:var(--c-pipe)">
+              <div class="sm-stage-arrow" aria-hidden="true">↓</div>
+              <div class="sm-stage-head"><div class="no">4단계</div><div class="name">파이프라인 · 캐시</div><div class="sub">Worker · 캐시 · 음성</div></div>
+              <div id="col-pipe" class="sm-cards"></div>
+            </section>
+            <section class="sm-stage" style="--stage:var(--c-db)">
+              <div class="sm-stage-arrow" aria-hidden="true">↓</div>
+              <div class="sm-stage-head"><div class="no">5단계</div><div class="name">노션 DB</div><div class="sub">Notion SSOT</div></div>
+              <div id="col-db" class="sm-cards"></div>
+            </section>
+          </div>
+        </div>
+      </div>
+
+      <aside id="inspector" class="sm-inspector" aria-label="상세 정보">
+        <div class="sm-sheet-bar"><button class="sm-sheet-close" data-act="close" aria-label="닫기">✕</button></div>
+        <div id="inspector-content"></div>
+      </aside>
+    </div>
+  </main>
+
+  <!-- ===== 노션 DB·로컬 캐시 규칙 사전 ===== -->
+  <main id="view-schema" class="sm-page hidden">
+    <div class="sm-card">
+      <h2>🗄️ 노션 DB 핵심 속성과 분리 규칙</h2>
+      <p class="sm-hint">헷갈리기 쉬운 노션 태그 분리 원칙과 화면 모듈 매핑표입니다. 속성 이름의 원본은 docs/notion_schemas_school.md입니다.</p>
+      <div class="sm-table-wrap">
+        <table class="sm-table">
+          <thead>
+            <tr><th>노션 DB</th><th>데이터 구분 / 트랙</th><th>필수 속성</th><th>사용하는 곳 (모듈)</th><th>⚠️ 주의 규칙</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>VOCA_DB</td><td>학교 받아쓰기 문장 (회차)</td>
+              <td><code>과목=받아쓰기</code>, <code>단원=N회 (단원명)</code></td>
+              <td>국어방 받아쓰기 훈련소, 민서 3·3·3</td>
+              <td>절대 <code>국어</code> 태그를 함께 붙이지 않음 (붙이면 5분방에 통문장이 출제됨)</td>
+            </tr>
+            <tr>
+              <td>VOCA_DB</td><td>민서 국어 정제 어휘</td>
+              <td><code>과목=국어</code>, <code>학년=1-2</code>, <code>학생=민서</code>, <code>어휘유형=단어</code></td>
+              <td>5분방 3·3·3 (<code>quest-mastery.js</code>), 국어 용어방</td>
+              <td>상세설명 예문에 <code>[활용형]</code> 표제어 첫 글자 일치 필수 (Lv.2 빈칸용)</td>
+            </tr>
+            <tr>
+              <td>VOCA_DB</td><td>전 과목 3·3·3 마스터리</td>
+              <td><code>숙련도</code> (JSON/텍스트), <code>달성</code> (체크박스), <code>시험범위</code> (체크박스)</td>
+              <td><code>quest-mastery.js</code>, <code>quest-runner.js</code></td>
+              <td>count 6 도달 시 당일 은메달 상한, 다음날부터 Lv.3(6~8) ➔ 9 도달 시 <code>달성=true</code></td>
+            </tr>
+            <tr>
+              <td>LIBRARY_DB</td><td>🌱 민서 미니 독해</td>
+              <td><code>트랙=🌱 민서 미니 독해</code>, <code>문제데이터</code> (Step 1·2·3 JSON), <code>출처구분</code></td>
+              <td><code>korean_mini_reading.js</code>, <code>build_mini_reading_audio.py</code></td>
+              <td>문장 줄바꿈 = 화면 한 줄 = SHA-1 mp3 1개. 노션에서 지문 수정 시 오디오 스크립트 재실행 필수</td>
+            </tr>
+            <tr>
+              <td>CURRICULUM_DB</td><td>🔬 과학 실험실 & 보고서</td>
+              <td><code>3e8a2711...</code> 단원 레코드 및 탐구 퀴즈</td>
+              <td><code>science_report.js</code>, <code>science_lab_data.js</code></td>
+              <td>단순 단어 빈칸 금지. 서술형 문장 조립 빌더(<code>rubric</code> + <code>templateHtml</code>) 강제</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="sm-card">
+      <h2>⚡ 로컬 저장소(localStorage)와 캐시 동작</h2>
+      <p class="sm-hint">동기화가 안 되는 것처럼 보일 때 먼저 확인할 브라우저 안의 상태값입니다.</p>
+      <div class="sm-rule-grid">
+        <div class="sm-rule">
+          <b>1. 노션 Worker 5분 캐시와 10분 로컬 보호</b>
+          Cloudflare Worker는 같은 조회 본문을 최대 5분간 엣지 캐시합니다. 이를 보완하려고 <code>quest-mastery.js</code>는 아직 안 보낸 로컬 진도와 10분 안에 보낸 로컬 진도를 노션 값보다 우선 보호합니다.
+        </div>
+        <div class="sm-rule">
+          <b>2. 관리자(아빠/엄마) 모드 쓰기 차단</b>
+          <code>localStorage.currentUserName</code>이 <code>아빠</code>, <code>엄마</code>, <code>어른</code>일 때는 노션 DB를 오염시키지 않도록 <code>updateVocaMasteryProgress</code>가 실제 PATCH를 건너뛰고 성공(true)으로 처리합니다.
+        </div>
+        <div class="sm-rule">
+          <b>3. 과학 실험실 1회성 보석 잠금 키</b>
+          <code>localStorage</code>의 <code>minmin_sci_u{N}_{labId}_cleared</code> 키로 실험실 보석 중복 적립을 막고 <code>science.html</code> 대기실 칩에 ✅ 배지를 표시합니다.
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer id="sm-stats" class="sm-footer"></footer>
+
+  <!-- 데이터(합치는 순서 고정: 증상 → 생활 카드 → 자동 생성 → 본 데이터) → 화면 코드 -->
+  <script src="scripts/data/system_map_troubles.js?v=41f51945"></script>
+  <script src="scripts/data/system_map_nodes_life.js?v=3ffb61fc"></script>
+  <script src="scripts/data/system_map_generated.js?v=8df8b5d2"></script>
+  <script src="scripts/data/system_map_data.js?v=2198703d"></script>
+  <script src="kids/js/system_map_view.js?v=18f674d7"></script>
+</body>
+</html>

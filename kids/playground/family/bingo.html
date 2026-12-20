@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>🔤 낱말 빙고 · 가족 보드게임</title>
+  <link rel="stylesheet" href="../../css/design-system.css?v=5fe8b77a">
+  <link rel="stylesheet" href="yacht.css?v=cebddd32">
+  <link rel="stylesheet" href="family-room.css?v=19da17df">
+  <link rel="stylesheet" href="bingo.css?v=090aedfc">
+  <link rel="stylesheet" href="family-guide.css?v=e1d947fe">
+</head>
+<body>
+  <main class="bingo-shell">
+    <header class="page-header">
+      <a href="../index.html">← 놀이터</a>
+      <h1>🔤 낱말 빙고</h1>
+      <button id="soundToggle" type="button" aria-pressed="false">🔊 안내 음성</button>
+    </header>
+    <div id="roomStatus" class="family-room-status" role="status" hidden></div>
+    <section id="roomView" class="family-room-view" aria-label="가족 방" hidden></section>
+    <section id="setupView" aria-labelledby="setupTitle">
+      <div class="family-room-modes"><button id="singleDevice" type="button">🧚 요정이랑</button>
+        <button id="multipleDevices" type="button">📱📱 여러 기기로</button></div>
+      <h2 id="setupTitle">요정이랑 빙고해요!</h2>
+      <p>내 판을 낱말로 채우고, 요정과 번갈아 낱말을 불러요. 가족과 하려면 「여러 기기로」를 눌러요.</p>
+      <div id="playerSetup" class="player-setup"></div>
+      <div id="gameOptions"></div>
+      <p id="setupError" class="status-message" role="status"></p>
+      <button id="startGame" type="button" class="primary">🔤 판 채우러 가기</button>
+      <details class="rules"><summary>어떻게 놀아요?</summary>
+        <p>아래 낱말 칩을 누르면 판의 빈 칸에 들어가요. 판에 넣은 낱말을 다시 누르면 빠져요. 모두 채우면 「준비 완료」!</p>
+        <p>내 차례에 내 판의 낱말을 골라 한 번 더 누르면 불러요. 불린 낱말은 모두의 판에서 도장이 찍혀요.
+          가로·세로·대각선 줄을 목표만큼 먼저 만들면 이겨요. 함께 만들면 함께 우승이에요.</p>
+      </details>
+    </section>
+    <section id="resumeView" hidden aria-labelledby="resumeTitle">
+      <h2 id="resumeTitle">놀던 빙고가 있어요</h2>
+      <p id="resumeSummary"></p>
+      <div class="actions"><button id="resumeGame" type="button" class="primary">이어서 하기</button>
+        <button id="newGame" type="button">새 게임</button>
+        <button id="resumeMultipleDevices" type="button">📱📱 여러 기기로</button></div>
+    </section>
+    <section id="gameView" hidden aria-label="빙고 게임">
+      <p id="callBanner" class="bingo-banner" role="status" aria-live="polite" hidden></p>
+      <div id="turnHeading" class="turn-heading"><span id="turnAvatar" class="turn-avatar"></span>
+        <h2 id="turnBanner" tabindex="-1"></h2></div>
+      <p id="progressText" class="bingo-progress"></p>
+      <div id="board" class="bingo-board" role="group" aria-label="내 빙고판"></div>
+      <p id="helpText" class="bingo-help" role="status"></p>
+      <div id="buildTools" class="bingo-tools">
+        <button id="autoFill" type="button">🎲 자동 채우기</button>
+        <button id="clearBoard" type="button">🧹 모두 비우기</button>
+        <button id="customToggle" type="button" aria-expanded="false">✏️ 직접 쓰기</button>
+      </div>
+      <div id="customRow" class="bingo-custom" hidden>
+        <input id="customInput" type="text" maxlength="16" autocomplete="off" aria-label="직접 쓸 낱말">
+        <button id="customAdd" type="button">넣기</button>
+      </div>
+      <div id="tray" class="bingo-tray" role="group" aria-label="낱말 칩"></div>
+      <button id="readyButton" type="button" class="primary bingo-wide">✅ 준비 완료</button>
+      <button id="unreadyButton" type="button" class="bingo-wide" hidden>✏️ 다시 고치기</button>
+      <p id="calledList" class="bingo-called"></p>
+      <div id="playersStatus" class="bingo-players"></div>
+      <section id="endView" hidden aria-labelledby="endTitle">
+        <h2 id="endTitle" tabindex="-1"></h2>
+        <div id="winners" class="winners"></div>
+        <div id="allBoards" class="bingo-all"></div>
+        <div class="actions"><button id="playAgain" type="button" class="primary">🔁 한 판 더</button>
+          <button id="backToSetup" type="button">처음으로</button></div>
+      </section>
+    </section>
+    <div id="roomActions" class="family-room-actions" hidden></div>
+    <p id="saveStatus" class="status-message" role="status"></p>
+  </main>
+  <script src="../../core/fairy-config.js?v=556cfe19"></script>
+  <script src="../../core/fairy-tts.js?v=d1e81be5"></script>
+  <script src="../../core/fairy-settings-catalog.js?v=f4d0bb98"></script>
+  <script src="../../core/fairy-engine.js?v=f5ff3e27"></script>
+  <script src="../../data/gallery-data.js"></script>
+  <script src="../../subjects/quest/monster_roster.js?v=0c234517"></script>
+  <script src="family-players.js?v=36f77a9d"></script>
+  <script src="family-sound.js?v=11ca3695"></script>
+  <script src="bingo-themes.js?v=9d63ea27"></script>
+  <script src="bingo-engine.js?v=89620b3a"></script>
+  <script src="family-room.js?v=ce577f02"></script>
+  <script src="family-room-ui.js?v=84b32fc7"></script>
+  <script src="bingo-ui.js?v=0a666ed2"></script>
+  <script src="family-guide.js?v=a6c50223" data-game="bingo"></script>
+</body>
+</html>

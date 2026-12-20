@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>김s 공부방 - 🌱 슬기로운 하루 탐험관 (1학년 2학기)</title>
+  <link href="https://fonts.googleapis.com/css2?family=Nanum+Gothic:wght@400;700&family=Jua&family=Gaegu:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../css/haru-base.css?v=29fae330">
+  <link rel="stylesheet" href="../../css/haru-special-days.css?v=6400d07b">
+  <link rel="stylesheet" href="../../css/haru-checkin.css?v=4beb1830">
+  <link rel="stylesheet" href="../../css/haru-safety.css?v=d8ad908a">
+  <link rel="stylesheet" href="../../css/haru-timeline-clock.css?v=ace76bcb">
+  <link rel="stylesheet" href="../../css/haru-timeline-list.css?v=801fc73d">
+</head>
+<body data-bgm-channel="profile">
+<link rel="stylesheet" href="../../css/fairy-settings-modal.css?v=b7888943">
+<link rel="stylesheet" href="../../css/subject-room-hub.css?v=497888ce">
+<div id="subjectRoomHub"></div>
+<div class="haru-container sr-legacy-hidden" id="haruLegacyContainer">
+  <div id="haruBackToHubBar" style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+    <button type="button" class="back-btn" onclick="window.returnToHaruHub && window.returnToHaruHub()">← 하루 방</button>
+  </div>
+  <!-- 🛠️ 상단 액션바 -->
+  <div class="haru-top-bar sr-legacy-hidden">
+    <a href="../../../lobby.html?user=minseo" class="back-btn" id="haruExitBtn">
+      🏡 대형 로비로 돌아가기
+    </a>
+    <div class="top-right-group">
+      <div class="currency-badge" title="민서의 지갑 잔액">
+        <span>🍬</span>
+        <span id="walletCurrencyVal">0 🍬</span>
+      </div>
+      <button class="audio-quick-stop-btn" id="haruQuickStopBtn" onclick="stopAllSpeech(true)" style="display:none;" title="지금 나오는 음성 즉시 멈추기">
+        ⏹️ 음성 멈춤
+      </button>
+      <button class="tts-toggle-btn active" id="haruTtsBtn" onclick="toggleHaruTts()">
+        🔊 요정 음성 ON
+      </button>
+    </div>
+  </div>
+  <!-- 🌅 메인 헤더 배너 -->
+  <div class="haru-header-card">
+    <span class="haru-header-badge">초등 1학년 2학기 통합교과 (바른·슬기로운·즐거운 생활)</span>
+    <h1>🌱 슬기로운 <span class="accent">하루 라이프 허브</span></h1>
+    <p class="haru-header-desc">
+      매일의 좋은 습관과 건강한 운동, 신기한 하늘과 자연 관찰, 잊지 못할 특별한 날의 추억이 모두 모여있는 민서의 하루 공간이에요 ✨
+    </p>
+  </div>
+  <!-- ✨ 30초 원스톱 하루 체크인 히어로 배너 -->
+  <div class="quick-checkin-banner" id="quickCheckInBanner" onclick="openQuickCheckInModal()">
+    <div class="checkin-banner-left">
+      <div class="checkin-banner-icon">⚡</div>
+      <div>
+        <div class="checkin-banner-title">
+          <span>오늘의 30초 하루 체크인</span>
+          <span id="checkInStatusBadge" style="font-size:0.8rem; background:rgba(255,255,255,0.3); padding:2px 8px; border-radius:10px;">미완료 ⏳</span>
+        </div>
+        <div class="checkin-banner-desc">착한 일 1개 + 운동 1개 + 마음 날씨 1개 톡! 땡그랑 황금 코인 & 젤리 받기 🍬</div>
+      </div>
+    </div>
+    <button class="checkin-action-btn" type="button" id="checkInActionBtn" onclick="openQuickCheckInModal()">체크인 시작! ➔</button>
+  </div>
+  <!-- 🧭 3대 라이프 영역 메인 네비게이션 탭 -->
+  <div class="haru-nav-tabs">
+    <button class="nav-tab-btn active" data-tab="habits" onclick="switchHaruTab('habits')">
+      <span class="nav-tab-icon">🌿</span>
+      <span class="nav-tab-title">매일의 습관 & 루틴</span>
+      <span class="nav-tab-subtitle">저금통 · 운동 · 마음날씨</span>
+    </button>
+    <button class="nav-tab-btn" data-tab="art" onclick="switchHaruTab('art')">
+      <span class="nav-tab-icon">🎨</span>
+      <span class="nav-tab-title">자연 & 예술 감상</span>
+      <span class="nav-tab-subtitle">모네/고흐 명화 · 달팽이</span>
+    </button>
+    <button class="nav-tab-btn" data-tab="special" onclick="switchHaruTab('special')">
+      <span class="nav-tab-icon">🏆</span>
+      <span class="nav-tab-title">특별한 날 추억 게시판</span>
+      <span class="nav-tab-subtitle">생일 · 소풍 · 축제 이야기</span>
+    </button>
+    <button class="nav-tab-btn" data-tab="timeline" onclick="switchHaruTab('timeline')">
+      <span class="nav-tab-icon">🕰️</span>
+      <span class="nav-tab-title">24시간 매직 시계판</span>
+      <span class="nav-tab-subtitle">하루 일과 · 시간 표현</span>
+    </button>
+    <button class="nav-tab-btn" data-tab="safety" onclick="switchHaruTab('safety')">
+      <span class="nav-tab-icon">🚨</span>
+      <span class="nav-tab-title">119 안전 & 닥터 코코</span>
+      <span class="nav-tab-subtitle">위기탈출 OX · 응급 상담</span>
+    </button>
+  </div>
+  <!-- =========================================================
+       탭 1: 매일의 습관 & 루틴 (저금통, 건강 운동, 마음 날씨)
+       ========================================================= -->
+  <div class="tab-content-panel active" id="tab_habits">
+    <!-- 🐷 위젯 1: 하루 저금통 (30~31쪽) -->
+    <div class="haru-widget-card">
+      <div class="widget-title-row">
+        <div class="widget-title">
+          <span>🐷</span> 하루 저금통 (착한 습관 황금 코인)
+        </div>
+        <div class="widget-badge" id="piggyCountDisplay">0 / 20개</div>
+      </div>
+      <p style="font-size:0.95rem; color:#57606f; margin-bottom:12px;">
+        착한 일을 1가지 실천할 때마다 아래 버튼을 톡 눌러주세요! 땡그랑 황금 코인이 저금통 속으로 들어갑니다.
+      </p>
+      <!-- 20칸 돼지저금통 스티커 보드 -->
+      <div class="piggy-board-grid" id="piggyBoardGrid"></div>
+      <!-- 실천 행동 버튼들 -->
+      <div style="font-family:'Jua'; font-size:1.05rem; margin-top:16px; margin-bottom:8px;" id="habitsSectionPrompt">
+        ✨ 오늘 민서가 실천한 착한 행동을 골라보세요!
+      </div>
+      <div class="habits-grid" id="habitsActionList"></div>
+    </div>
+    <!-- 💪 위젯 2: 건강한 하루 (26~27쪽) -->
+    <div class="haru-widget-card">
+      <div class="widget-title-row">
+        <div class="widget-title">
+          <span>💪</span> 건강한 하루 (매일 운동 습관)
+        </div>
+        <div class="widget-badge">일주일 튼튼 스탬프</div>
+      </div>
+      <p style="font-size:0.95rem; color:#57606f; margin-bottom:12px;" id="workoutSectionDesc">
+        스트레칭, 줄넘기, 걷기와 달리기! 오늘 실천한 운동을 눌러 건강 스탬프를 찍고 젤리를 받아요.
+      </p>
+      <!-- 일주일 요일별 스탬프 달력 -->
+      <div class="workout-days-row" id="workoutCalendarRow"></div>
+      <!-- 운동 종류 선택 버튼 -->
+      <div style="font-family:'Jua'; font-size:1.05rem; margin-top:16px; margin-bottom:8px;">
+        🏃 오늘 실천한 운동을 골라보세요!
+      </div>
+      <div class="habits-grid" id="exerciseButtonsRow"></div>
+    </div>
+    <!-- 🌈 위젯 3: 마음의 하루 (28~29쪽) -->
+    <div class="haru-widget-card">
+      <div class="widget-title-row">
+        <div class="widget-title">
+          <span>🌈</span> 마음의 하루 (감정 무지개)
+        </div>
+        <button class="back-btn" style="padding:6px 14px; font-size:0.85rem;" onclick="goToDailyDiary()">
+          📝 마음 일기장 바로가기 ➔
+        </button>
+      </div>
+      <p style="font-size:0.95rem; color:#57606f; margin-bottom:10px;" id="moodSectionDesc">
+        내 마음속에는 알록달록 무지개가 살아요! 오늘 민서의 마음 색깔은 어떤 빛깔인가요?
+      </p>
+      <!-- 감정 칩 -->
+      <div class="mood-chips-row" id="moodChipsRow"></div>
+    </div>
+  </div>
+  <!-- =========================================================
+       탭 2: 자연 & 예술 감상실 (하늘의 하루, 달팽이의 하루)
+       ========================================================= -->
+  <div class="tab-content-panel" id="tab_art">
+    <!-- 🎨 그림 그리기: 미술 스튜디오로 가는 문 (그리기 코드는 kids/subjects/art/, 명세 docs/art_studio_spec.md) -->
+    <a class="haru-art-door" id="haruArtDoor" href="../art/art_studio.html?user=minseo">
+      <span class="haru-art-door-icon" aria-hidden="true">🎨</span>
+      <span class="haru-art-door-text"><b>그림 그리기</b>그리고, 색칠하고, 인쇄해요</span>
+      <span aria-hidden="true">➔</span>
+    </a>
+    <!-- 🌤️ 위젯: 하늘의 하루 (22~23쪽 모네 & 고흐) -->
+    <div class="haru-widget-card">
+      <div class="widget-title-row">
+        <div class="widget-title">
+          <span>🌤️</span> 하늘의 하루 (화가 할아버지들의 낮과 밤)
+        </div>
+        <div class="widget-badge">명화 감상</div>
+      </div>
+      <p style="font-size:0.95rem; color:#57606f; margin-bottom:14px;">
+        맑은 햇살이 비추는 모네의 낮 하늘과, 소용돌이치는 고흐의 밤하늘을 비교하며 감상해 보아요.
+      </p>
+      <!-- 모네 vs 고흐 2열 비교 카드 -->
+      <div class="sky-art-container">
+        <!-- 모네 (낮) -->
+        <div class="sky-art-card">
+          <div class="sky-art-img-wrap">
+            <img src="images/minseo/1-2/1/page_22_sky_monet.jpg" alt="모네의 낮 하늘" class="sky-art-img" />
+          </div>
+          <div class="sky-art-body" id="monetCardBody"></div>
+        </div>
+        <!-- 고흐 (밤) -->
+        <div class="sky-art-card">
+          <div class="sky-art-img-wrap">
+            <img src="images/minseo/1-2/1/page_23_sky_gogh.jpg" alt="고흐의 별밤" class="sky-art-img" />
+          </div>
+          <div class="sky-art-body" id="goghCardBody"></div>
+        </div>
+      </div>
+      <!-- 오늘 우리 동네 하늘 관찰 메모 -->
+      <div class="sky-review-box">
+        <div style="font-family:'Jua'; font-size:1.1rem; margin-bottom:8px;">
+          🔭 오늘 창밖으로 바라본 우리 동네 하늘은 어떤가요?
+        </div>
+        <textarea id="todaySkyNoteInput" class="review-input" rows="2" placeholder="예: 오늘은 하얀 뭉게구름이 둥실둥실 떠있는 파란 하늘이었어요!"></textarea>
+        <button class="back-btn" style="background:var(--haru-green); color:#fff; border:none; cursor:pointer;" onclick="saveTodaySkyNote()">
+          ✨ 하늘 관찰 메모 저장하고 젤리 받기 🍬
+        </button>
+      </div>
+    </div>
+    <!-- 🐌 위젯: 달팽이의 하루 (24~25쪽) -->
+    <div class="haru-widget-card">
+      <div class="widget-title-row">
+        <div class="widget-title">
+          <span>🐌</span> 달팽이의 하루 (비 오는 날과 동요)
+        </div>
+        <button class="back-btn" style="padding:6px 14px; font-size:0.85rem;" onclick="playRainSound()">
+          🌧️ 빗소리 ASMR 듣기
+        </button>
+      </div>
+      <p style="font-size:0.95rem; color:#57606f; margin-bottom:12px;">
+        비가 촉촉하게 내리면 풀잎 위로 조심조심 고개를 내미는 달팽이 동요를 부르고 자연을 느껴보아요.
+      </p>
+      <div style="background:#fdf2f8; border-radius:16px; padding:18px; text-align:center; font-family:'Gaegu', cursive; font-size:1.35rem; line-height:1.7; color:#be185d;" id="snailLyricsBox"></div>
+    </div>
+  </div>
+  <!-- =========================================================
+       탭 3: 특별한 날 추억 게시판 (가장 좋아하는 하루)
+       ========================================================= -->
+  <div class="tab-content-panel" id="tab_special">
+    <div class="haru-widget-card">
+      <div class="widget-title-row">
+        <div class="widget-title">
+          <span>🏆</span> 가장 좋아하는 하루 & 특별한 날 이야기 (20~21쪽)
+        </div>
+        <div class="widget-badge">추억 피드</div>
+      </div>
+      <p style="font-size:0.95rem; color:#57606f; margin-bottom:16px;">
+        생일 파티, 신나는 어린이날, 알록달록 소풍, 눈 내리는 크리스마스! 내가 가장 사랑하는 특별한 날의 추억들을 나누어 보아요.
+      </p>
+      <!-- 특별한 날 이야기 피드 그리드 -->
+      <div class="special-feed-grid" id="specialFeedGrid"></div>
+      <!-- 나만의 특별한 하루 이야기 남기기 폼 -->
+      <div class="story-write-card">
+        <div class="story-write-title" id="storyWriteCardTitle">
+          <span>✏️</span> <span id="storyAuthorNameTag">민서</span>의 특별한 하루 이야기 남기기
+        </div>
+        <div style="display:flex; gap:10px; margin-bottom:10px; flex-wrap:wrap;">
+          <select id="newStoryCategory" class="review-input" style="flex:1; margin-bottom:0; min-width:130px; font-family:'Jua', sans-serif;">
+            <option value="생태/텃밭">🌱 생태/텃밭체험</option>
+            <option value="학교활동">🎒 학교활동/수업</option>
+            <option value="가을소풍">🍁 소풍/현장학습</option>
+            <option value="가족기념일">🎂 가족/생일파티</option>
+            <option value="자연관찰">🌿 사계절 자연관찰</option>
+            <option value="특별한날">⭐ 소중한 하루</option>
+          </select>
+          <input type="text" id="newStoryTitle" class="review-input" style="flex:2; margin-bottom:0; min-width:180px;" placeholder="특별한 날의 제목 (예: 가을 텃밭 땅콩 수확하기)" />
+          <input type="text" id="newStoryDate" class="review-input" style="flex:1; margin-bottom:0; min-width:120px;" placeholder="날짜나 계절 (예: 2026-09-10, 가을)" />
+        </div>
+        <textarea id="newStoryDesc" class="review-input" rows="3" placeholder="그날 어떤 재미있는 일이 있었는지, 흙을 만지거나 모종을 심을 때 어떤 기분이었는지 적어보세요!"></textarea>
+        <!-- 💮 내 감정 도장 선택 & 직접 입력 -->
+        <div style="background: rgba(255,255,255,0.7); border-radius:14px; padding:10px 12px; margin-bottom:12px; border:1px solid #ffd1dc;">
+          <div style="font-family:'Jua', sans-serif; font-size:0.95rem; color:#be185d; margin-bottom:6px; display:flex; align-items:center; gap:6px;">
+            <span>💮</span> <span>내 감정 도장 함께 찍기 (선택)</span>
+          </div>
+          <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+            <select id="newStoryStampPreset" class="review-input" style="flex:1; min-width:130px; margin-bottom:0; padding:8px 10px; font-family:'Jua', sans-serif;" onchange="handleNewStoryStampPreset(this.value)">
+              <option value="😆 꿀잼">😆 꿀잼</option>
+              <option value="😲 신기해">😲 신기해</option>
+              <option value="🧺 뿌듯해">🧺 뿌듯해</option>
+              <option value="😋 고소해">😋 고소해</option>
+              <option value="custom">✏️ 직접 쓰기...</option>
+            </select>
+            <input type="text" id="newStoryCustomStamp" class="review-input" style="flex:1.5; min-width:150px; margin-bottom:0; padding:8px 10px; font-size:0.9rem; display:none;" placeholder="직접 쓸 느낌 (예: 너무 재밌었어!)" maxlength="15" />
+          </div>
+        </div>
+        <!-- 📷 사진 첨부 섹션 -->
+        <div style="background: rgba(255,255,255,0.7); border-radius:14px; padding:12px; margin-bottom:12px; border:1px solid #ffd1dc;">
+          <div style="font-family:'Jua', sans-serif; font-size:0.95rem; color:#be185d; margin-bottom:6px; display:flex; align-items:center; gap:6px;">
+            <span>📷</span> <span>특별한 날 사진 함께 담기 (선택)</span>
+          </div>
+          <div class="story-photo-upload-zone">
+            <input type="file" id="newStoryFileInput" class="review-input" style="flex:1; margin-bottom:0; padding:8px 10px; font-size:0.9rem;" accept="image/*" onchange="handleStoryPhotoSelect(event)" />
+            <input type="text" id="newStoryUrlInput" class="review-input" style="flex:1.5; margin-bottom:0; padding:8px 10px; font-size:0.9rem;" placeholder="또는 웹 이미지 주소 (kids-archive CDN 등)" oninput="handleStoryUrlInput(this.value)" />
+          </div>
+          <div class="story-img-preview-box" id="storyImgPreviewBox">
+            <img id="storyImgPreview" src="" alt="사진 미리보기" />
+          </div>
+          <div style="font-size:0.75rem; color:#888; margin-top:4px;">
+            💡 <b>영구 보존 안내:</b> 사진 파일은 12년 성장 아카이브(<code>kids-archive</code>) 레포지토리와 연동되어 안전하게 보존됩니다.
+          </div>
+        </div>
+        <!-- 🎬 동영상 링크 첨부 섹션 (구글 포토, 유튜브, 드라이브 등) -->
+        <div style="background: rgba(255,255,255,0.7); border-radius:14px; padding:12px; margin-bottom:12px; border:1px solid #ffd1dc;">
+          <div style="font-family:'Jua', sans-serif; font-size:0.95rem; color:#be185d; margin-bottom:6px; display:flex; align-items:center; gap:6px;">
+            <span>🎬</span> <span>특별한 날 동영상 링크 함께 담기 (선택)</span>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <input type="url" id="newStoryVideoInput" class="review-input" style="flex:1; margin-bottom:0; padding:8px 10px; font-size:0.9rem;" placeholder="구글 포토, 드라이브, 유튜브 등 영상 공유 링크 (예: https://photos.app.goo.gl/...)" />
+          </div>
+          <div style="font-size:0.75rem; color:#888; margin-top:4px;">
+            💡 <b>대용량 영상 안내:</b> 15분 이상의 고화질 영상은 구글 포토 공유 링크를 연결하면 최고화질로 끊김 없이 감상할 수 있어요!
+          </div>
+        </div>
+        <button class="back-btn" id="storySubmitBtn" style="background:var(--haru-coral); color:#fff; border:none; cursor:pointer; font-size:1.05rem;" onclick="addNewSpecialStory()">
+          💖 추억 게시판에 등록하고 젤리 2개 받기 🍬🍬
+        </button>
+      </div>
+    </div>
+  </div>
+  <!-- =========================================================
+       탭 4: 🕰️ 24시간 매직 타임머신 시계판 (32~57쪽 하루 일과 & 시간 표현)
+       ========================================================= -->
+  <div class="tab-content-panel" id="tab_timeline">
+    <!-- 🕰️ 타임머신 헤더 & 날짜 네비게이터 -->
+    <div class="timeline-hero-card">
+      <div class="timeline-hero-top">
+        <div class="timeline-hero-title-group">
+          <span class="timeline-hero-icon">🕰️</span>
+          <div>
+            <h2 class="timeline-hero-title">24시간 매직 타임머신 시계판</h2>
+            <p class="timeline-hero-desc">언제 무엇을 했는지 알록달록 스티커를 붙이고, 시간 여행을 떠나요 ✨</p>
+          </div>
+        </div>
+        <div class="timeline-action-group">
+          <button type="button" class="timeline-complete-btn" id="timelineCompleteBtn" onclick="completeTodayTimeline()">
+            ✨ 오늘 하루 완성하기 (+2🍬)
+          </button>
+        </div>
+      </div>
+      <!-- 📅 날짜 네비게이터 바 -->
+      <div class="timeline-date-bar">
+        <button type="button" class="date-nav-btn" onclick="changeTimelineDate(-1)">◀ 어제</button>
+        <div class="current-date-display" id="timelineCurrentDateDisplay">
+          <span id="timelineDateText">2026-09-13 (일)</span>
+          <span class="timeline-star-badge" id="timelineStarBadge" style="display:none;">⭐ 기록 완료</span>
+        </div>
+        <button type="button" class="date-nav-btn" onclick="changeTimelineDate(1)">내일 ▶</button>
+        <button type="button" class="date-today-btn" onclick="goToTodayTimeline()">오늘로 이동</button>
+      </div>
+    </div>
+    <!-- 🧭 2단 메인 레이아웃 (시계판 + 타임라인 리스트) -->
+    <div class="timeline-main-grid">
+      <!-- 1. 좌측: 24시간 원형 매직 시계판 -->
+      <div class="timeline-clock-section">
+        <div class="section-badge-row">
+          <div class="clock-mode-toggle-group">
+            <button type="button" class="clock-mode-btn active" id="clockMode24Btn" onclick="setClockHourFormat('24')">
+              🕰️ 24시간
+            </button>
+            <button type="button" class="clock-mode-btn" id="clockMode12Btn" onclick="setClockHourFormat('12')">
+              ⏰ 12시간
+            </button>
+          </div>
+          <div class="clock-live-time" id="clockLiveTimeTag">오후 01:40</div>
+        </div>
+        <!-- 24시간 원형 시계 비주얼 -->
+        <div class="magic-clock-container">
+          <div class="magic-clock-dial" id="magicClockDial">
+            <!-- 4대 시간대 배경 사분면 (원형 클리핑) -->
+            <div class="clock-quads-layer">
+              <div class="clock-period-quad morning" title="상쾌한 아침 (06~12시)"></div>
+              <div class="clock-period-quad lunch" title="활기찬 점심 (12~17시)"></div>
+              <div class="clock-period-quad evening" title="노을빛 저녁 (17~21시)"></div>
+              <div class="clock-period-quad night" title="포근한 밤 (21~06시)"></div>
+            </div>
+            <!-- 시계 중심 바늘 및 허브 -->
+            <div class="clock-hand-hour" id="clockHandHour"></div>
+            <div class="clock-hand-minute" id="clockHandMinute"></div>
+            <div class="clock-center-hub">
+              <span class="hub-icon">✨</span>
+              <span class="hub-time" id="clockHubTime">12시</span>
+            </div>
+            <!-- 24시간 시간 눈금 및 스티커 핀 컨테이너 -->
+            <div class="clock-ticks-layer" id="clockTicksLayer"></div>
+            <div class="clock-pins-layer" id="clockPinsLayer"></div>
+          </div>
+        </div>
+        <!-- 시간대 필터 버튼 바 -->
+        <div class="period-filter-row">
+          <button type="button" class="period-filter-btn active" data-period="all" onclick="filterTimelinePeriod('all')">
+            ✨ 전체 24시
+          </button>
+          <button type="button" class="period-filter-btn" data-period="morning" onclick="filterTimelinePeriod('morning')">
+            🌅 아침 (06~12)
+          </button>
+          <button type="button" class="period-filter-btn" data-period="lunch" onclick="filterTimelinePeriod('lunch')">
+            ☀️ 낮·점심 (12~17)
+          </button>
+          <button type="button" class="period-filter-btn" data-period="evening" onclick="filterTimelinePeriod('evening')">
+            🌇 저녁 (17~21)
+          </button>
+          <button type="button" class="period-filter-btn" data-period="night" onclick="filterTimelinePeriod('night')">
+            🌙 밤 (21~06)
+          </button>
+        </div>
+        <div class="clock-guide-tip">
+          💡 <b>시계 보는 팁:</b> 시계판의 스티커를 콕 누르면 요정 코코가 시계 시간과 다정한 하루 이야기를 들려줘요!
+        </div>
+      </div>
+      <!-- 2. 우측: 타임라인 일과 목록 & 스티커 보관함 -->
+      <div class="timeline-list-section">
+        <!-- 상단 헤더 & 직접 추가 버튼 -->
+        <div class="timeline-section-header">
+          <div class="section-title">
+            <span>📋</span> <span id="timelineListSectionTitle">오늘의 하루 일과 스티커</span>
+            <span class="item-count-chip" id="timelineCountChip">0개</span>
+          </div>
+          <button type="button" class="custom-add-btn" onclick="openCustomTimelineModal()">
+            ✏️ 나만의 일과 직접 쓰기
+          </button>
+        </div>
+        <!-- 등록된 일과 카드 리스트 -->
+        <div class="timeline-cards-scroll" id="timelineCardsScroll">
+          <!-- 동적 렌더링 -->
+        </div>
+        <!-- 🎨 하루 일과 스티커 보관함 (트레이) -->
+        <div class="sticker-tray-card">
+          <div class="tray-title-row">
+            <span class="tray-title">🎨 추천 일과 스티커 보관함 (터치해서 쏙 붙이기!)</span>
+            <span class="tray-tip">터치하면 시계판에 즉시 붙어요</span>
+          </div>
+          <div class="sticker-tray-grid" id="stickerTrayGrid">
+            <!-- 동적 렌더링 -->
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <!-- =========================================================
+       탭 5: 🚨 119 안전 수호대 & 닥터 코코 (74~83쪽 위험/안전 & 응급처치)
+       ========================================================= -->
+  <div class="tab-content-panel" id="tab_safety">
+    <!-- 🚨 헤더 배너 -->
+    <div class="safety-hero-card">
+      <div class="safety-hero-icon">🚨</div>
+      <div>
+        <div class="safety-hero-title">출동! 119 안전 수호대 & 닥터 코코 응급처치 상담소</div>
+        <div class="safety-hero-desc">
+          학교와 집에서 다치지 않고 안전하게 생활하는 방법을 배우고, 혹시 긁히거나 부딪혔을 때는 닥터 코코에게 침착하게 물어보아요!
+        </div>
+      </div>
+    </div>
+    <!-- 🚒 위젯 1: 위기탈출 OX 안전 퀴즈 -->
+    <div class="safety-quiz-box">
+      <div class="safety-quiz-header">
+        <div class="safety-quiz-badge">
+          <span>🚒</span> <span id="safetyQuizPlaceTag">학교 복도와 계단</span>
+        </div>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <button type="button" class="quiz-listen-btn" onclick="playSafetyQuizAudio()" title="문제 음성 듣기">
+            🔊 문제 듣기
+          </button>
+          <div class="safety-quiz-progress" id="safetyQuizProgressTag">문제 1 / 6</div>
+        </div>
+      </div>
+      <div class="safety-question-text" id="safetyQuestionText">
+        복도나 계단에서는 앞을 잘 보고 천천히 오른쪽으로 사뿐사뿐 걸어가요.
+      </div>
+      <div class="ox-btn-group" id="oxBtnGroup">
+        <button type="button" class="ox-btn ox-btn-o" onclick="handleSafetyQuizAnswer(true)">
+          <span class="ox-symbol">⭕</span>
+          <span class="ox-label">맞아요 (안전해요!)</span>
+        </button>
+        <button type="button" class="ox-btn ox-btn-x" onclick="handleSafetyQuizAnswer(false)">
+          <span class="ox-symbol">❌</span>
+          <span class="ox-label">아니에요 (위험해요!)</span>
+        </button>
+      </div>
+      <!-- 피드백 박스 -->
+      <div class="quiz-feedback-box" id="safetyQuizFeedbackBox">
+        <div class="feedback-title" id="safetyFeedbackTitle">
+          <span>✨</span> <span>정답이에요!</span>
+        </div>
+        <div class="feedback-desc" id="safetyFeedbackDesc">
+          맞아요! 계단이나 복도에서 뛰어가면 친구와 세게 부딪혀 크게 다칠 수 있어요.
+        </div>
+        <button type="button" class="quiz-next-btn" id="safetyQuizNextBtn" onclick="nextSafetyQuizQuestion()">
+          다음 안전 수칙으로 ➔
+        </button>
+        <div style="clear:both;"></div>
+      </div>
+      <!-- 🏆 황금 안전 지킴이 면허증 카드 (6문제 완주 시 노출) -->
+      <div class="safety-license-card" id="safetyLicenseCard">
+        <div class="license-watermark">🛡️</div>
+        <div class="license-title">🏆 119 황금 안전 지킴이 면허증 🏆</div>
+        <div class="license-subtitle">위기탈출 안전 수칙을 모두 완벽하게 익혔음을 인정합니다!</div>
+        <div class="license-body">
+          <div class="license-photo-frame" id="licensePhotoFrame">👧</div>
+          <div class="license-info">
+            <div><b>지킴이 성명:</b> <span id="licenseChildName">민서</span> 어린이</div>
+            <div><b>소속 학급:</b> <span id="licenseChildGrade">초등학교 1학년</span></div>
+            <div><b>인증 항목:</b> 학교 복도, 횡단보도, 날카로운 도구, 놀이터 안전 마스터</div>
+            <div><b>발급 일자:</b> <span id="licenseIssueDate">2026-09-11</span></div>
+          </div>
+        </div>
+        <div class="license-reward-badge" id="licenseRewardBadge">
+          <span>🍬 완주 축하 보너스 젤리 +5개 획득!</span>
+        </div>
+        <div style="margin-top:14px;">
+          <button type="button" class="checkin-action-btn" onclick="restartSafetyQuiz()" style="padding:8px 20px; font-size:0.95rem;">
+            🔄 다시 도전해보기
+          </button>
+        </div>
+      </div>
+    </div>
+    <!-- 🩺 위젯 2: 닥터 코코 365 응급처치 상담소 -->
+    <div class="doctor-coco-box">
+      <div class="doctor-coco-header">
+        <div class="doctor-coco-avatar">🩺</div>
+        <div>
+          <div class="doctor-coco-title">닥터 코코의 365 안심 응급처치 상담소</div>
+          <div class="doctor-coco-sub">
+            다치거나 아플 때는 당황하지 마세요! 어디가 아픈지 누르면 코코가 단계별로 침착하게 알려주고, 부모님께 안심 알림을 보내드려요.
+          </div>
+        </div>
+      </div>
+      <!-- 6대 다침 증상 버튼 -->
+      <div class="symptom-chips-grid" id="symptomChipsGrid">
+        <div class="symptom-chip" data-symptom="scrape" onclick="selectFirstAidSymptom('scrape')">
+          <span class="symptom-icon">🩹</span>
+          <span class="symptom-label">무릎/손 까짐</span>
+        </div>
+        <div class="symptom-chip" data-symptom="bump" onclick="selectFirstAidSymptom('bump')">
+          <span class="symptom-icon">🤕</span>
+          <span class="symptom-label">쿵 부딪힘 (혹/멍)</span>
+        </div>
+        <div class="symptom-chip" data-symptom="burn" onclick="selectFirstAidSymptom('burn')">
+          <span class="symptom-icon">🔥</span>
+          <span class="symptom-label">뜨거운 곳 데임</span>
+        </div>
+        <div class="symptom-chip" data-symptom="nosebleed" onclick="selectFirstAidSymptom('nosebleed')">
+          <span class="symptom-icon">🩸</span>
+          <span class="symptom-label">코피가 주르륵</span>
+        </div>
+        <div class="symptom-chip" data-symptom="bugbite" onclick="selectFirstAidSymptom('bugbite')">
+          <span class="symptom-icon">🐝</span>
+          <span class="symptom-label">벌레/모기 물림</span>
+        </div>
+        <div class="symptom-chip" data-symptom="eye" onclick="selectFirstAidSymptom('eye')">
+          <span class="symptom-icon">👀</span>
+          <span class="symptom-label">눈에 모래/먼지</span>
+        </div>
+      </div>
+      <!-- 직접 증상 입력바 -->
+      <div class="custom-symptom-bar">
+        <input type="text" id="customSymptomInput" class="custom-symptom-input" placeholder="또는 어디가 어떻게 아픈지 직접 적어보세요 (예: 넘어졌어, 손가락 베였어)" onkeydown="if(event.key==='Enter') consultDoctorCocoCustom();">
+        <button type="button" class="custom-symptom-btn" onclick="consultDoctorCocoCustom()">닥터 코코에게 물어보기 🩺</button>
+      </div>
+      <!-- 처치 가이드 결과 카드 -->
+      <div class="firstaid-result-card" id="firstAidResultCard">
+        <div class="firstaid-title-row">
+          <div class="firstaid-title">
+            <span id="firstAidIcon">🩹</span>
+            <span id="firstAidTitle">무릎이나 손이 까졌을 때 (찰과상)</span>
+          </div>
+          <span class="firstaid-badge" id="firstAidBadge">피가 나거나 껍질이 벗겨짐</span>
+        </div>
+        <div class="coco-speech-bubble">
+          <div style="flex:1;" id="cocoVoiceSpeechText">
+            "아팠겠다! 괜찮아, 많이 놀랐지? 먼저 흐르는 물에 깨끗이 씻고 밴드를 톡 붙이자. 그리고 선생님이나 부모님께 꼭 보여드려야 해!"
+          </div>
+          <button type="button" class="coco-listen-btn" id="cocoListenBtn" onclick="playCurrentFirstAidVoice()">
+            🔊 코코 목소리 듣기
+          </button>
+        </div>
+        <div class="firstaid-steps-list" id="firstAidStepsList">
+          <!-- 단계별 동적 렌더링 -->
+        </div>
+        <div class="parent-notified-banner">
+          <span>💌 <b>부모님 안심 알림:</b> 노션 학습일지 DB 및 부모 대시보드에 실시간 안심 기록이 등록되었습니다.</span>
+          <span style="font-size:0.78rem; color:#15803d; font-weight:bold;" id="parentNotifiedTimeTag">방금 전</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- ✨ 30초 하루 체크인 전용 모달 오버레이 -->
+<div class="haru-modal-overlay" id="quickCheckInModalOverlay" onclick="if(event.target===this) closeQuickCheckInModal();">
+  <div class="haru-modal-box">
+    <div class="modal-header" style="background: linear-gradient(135deg, #10ac84, #2ed573);">
+      <div class="modal-header-title">
+        <span>⚡</span> 30초 하루 체크인 익스프레스
+      </div>
+      <button class="modal-close-btn" onclick="closeQuickCheckInModal()" title="닫기">✖</button>
+    </div>
+    <div class="modal-body" id="checkInModalInnerBody">
+      <!-- 동적 스텝별 렌더링 -->
+    </div>
+  </div>
+</div>
+<!-- ✏️ 나만의 일과 직접 쓰기 전용 모달 오버레이 -->
+<div class="haru-modal-overlay" id="customTimelineModalOverlay" onclick="if(event.target===this) closeCustomTimelineModal();">
+  <div class="haru-modal-box" style="max-width:460px;">
+    <div class="modal-header" style="background: linear-gradient(135deg, #0984e3, #74b9ff);">
+      <div class="modal-header-title">
+        <span>✏️</span> 나만의 일과 스티커 만들기
+      </div>
+      <button class="modal-close-btn" onclick="closeCustomTimelineModal()" title="닫기">✖</button>
+    </div>
+    <div class="modal-body" style="padding:20px 22px;">
+      <!-- 일정 종류 선택: 당일 특별 일정 vs 매일 반복 vs 특정 요일 반복 -->
+      <div style="margin-bottom:16px;">
+        <label style="display:block; font-family:'Jua', sans-serif; font-size:1.05rem; margin-bottom:8px; color:var(--dark);">
+          📌 일정 종류를 골라주세요
+        </label>
+        <div class="schedule-type-toggle-row">
+          <button type="button" class="schedule-type-btn active" id="schedTypeDailyBtn" onclick="selectScheduleType('daily')">
+            📅 이 날만
+          </button>
+          <button type="button" class="schedule-type-btn" id="schedTypeRecurringBtn" onclick="selectScheduleType('recurring')">
+            🔄 매일 반복
+          </button>
+          <button type="button" class="schedule-type-btn" id="schedTypeDaysBtn" onclick="selectScheduleType('days')">
+            🏫 특정 요일
+          </button>
+        </div>
+        <input type="hidden" id="customItemScheduleType" value="daily">
+        <!-- 특정 요일 선택 박스 (월~일 및 프리셋) -->
+        <div id="customDaysSelectorBox" class="days-selector-box" style="display:none;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+            <span style="font-family:'Jua', sans-serif; font-size:0.88rem; color:#475569;">반복할 요일 선택:</span>
+            <div style="display:flex; gap:4px;">
+              <button type="button" class="days-preset-btn" onclick="setDaysPreset('weekdays')">평일</button>
+              <button type="button" class="days-preset-btn" onclick="setDaysPreset('mwf')">월수금</button>
+              <button type="button" class="days-preset-btn" onclick="setDaysPreset('tt')">화목</button>
+              <button type="button" class="days-preset-btn" onclick="setDaysPreset('weekend')">주말</button>
+            </div>
+          </div>
+          <div class="weekday-chips-row" id="customWeekdayChipsRow">
+            <button type="button" class="weekday-chip" data-day="1" onclick="toggleWeekdayChip(this)">월</button>
+            <button type="button" class="weekday-chip" data-day="2" onclick="toggleWeekdayChip(this)">화</button>
+            <button type="button" class="weekday-chip" data-day="3" onclick="toggleWeekdayChip(this)">수</button>
+            <button type="button" class="weekday-chip" data-day="4" onclick="toggleWeekdayChip(this)">목</button>
+            <button type="button" class="weekday-chip" data-day="5" onclick="toggleWeekdayChip(this)">금</button>
+            <button type="button" class="weekday-chip weekend" data-day="6" onclick="toggleWeekdayChip(this)">토</button>
+            <button type="button" class="weekday-chip weekend" data-day="0" onclick="toggleWeekdayChip(this)">일</button>
+          </div>
+        </div>
+      </div>
+      <!-- 시간 선택 -->
+      <div style="margin-bottom:16px;">
+        <label style="display:block; font-family:'Jua', sans-serif; font-size:1.05rem; margin-bottom:8px; color:var(--dark);">
+          ⏰ 언제 한 일인가요?
+        </label>
+        <div style="display:flex; gap:8px;">
+          <select id="customItemPeriodSelect" class="timeline-form-input" style="flex:1;">
+            <option value="morning">🌅 아침 (06~12)</option>
+            <option value="lunch" selected>☀️ 낮·점심 (12~17)</option>
+            <option value="evening">🌇 저녁 (17~21)</option>
+            <option value="night">🌙 밤 (21~06)</option>
+          </select>
+          <input type="time" id="customItemTimeInput" class="timeline-form-input" value="14:00" style="flex:1;">
+        </div>
+      </div>
+      <!-- 이모지 선택 -->
+      <div style="margin-bottom:16px;">
+        <label style="display:block; font-family:'Jua', sans-serif; font-size:1.05rem; margin-bottom:8px; color:var(--dark);">
+          🎨 어울리는 스티커 아이콘
+        </label>
+        <div class="emoji-selector-row" id="customEmojiRow">
+          <span class="emoji-opt active" onclick="selectCustomEmoji(this, '⭐')">⭐</span>
+          <span class="emoji-opt" onclick="selectCustomEmoji(this, '🚲')">🚲</span>
+          <span class="emoji-opt" onclick="selectCustomEmoji(this, '🎨')">🎨</span>
+          <span class="emoji-opt" onclick="selectCustomEmoji(this, '🍦')">🍦</span>
+          <span class="emoji-opt" onclick="selectCustomEmoji(this, '🛒')">🛒</span>
+          <span class="emoji-opt" onclick="selectCustomEmoji(this, '🐾')">🐾</span>
+          <span class="emoji-opt" onclick="selectCustomEmoji(this, '🎮')">🎮</span>
+          <span class="emoji-opt" onclick="selectCustomEmoji(this, '🍰')">🍰</span>
+          <span class="emoji-opt" onclick="selectCustomEmoji(this, '🏊')">🏊</span>
+          <span class="emoji-opt" onclick="selectCustomEmoji(this, '🪴')">🪴</span>
+          <span class="emoji-opt" onclick="selectCustomEmoji(this, '🥜')">🥜</span>
+          <span class="emoji-opt" onclick="selectCustomEmoji(this, '💖')">💖</span>
+        </div>
+      </div>
+      <!-- 일과 제목 입력 -->
+      <div style="margin-bottom:16px;">
+        <label style="display:block; font-family:'Jua', sans-serif; font-size:1.05rem; margin-bottom:8px; color:var(--dark);">
+          📝 어떤 일을 했나요? (최대 18자)
+        </label>
+        <input type="text" id="customItemTitleInput" class="timeline-form-input" placeholder="예: 엄마랑 마트 장보기, 땅콩 수확하기" maxlength="18">
+      </div>
+      <!-- 간단 메모 입력 -->
+      <div style="margin-bottom:20px;">
+        <label style="display:block; font-family:'Jua', sans-serif; font-size:1.05rem; margin-bottom:8px; color:var(--dark);">
+          💭 기억에 남는 한 줄 생각 (선택)
+        </label>
+        <input type="text" id="customItemMemoInput" class="timeline-form-input" placeholder="예: 수박이 정말 달콤하고 맛있었다!" maxlength="35">
+      </div>
+      <button type="button" class="card-footer-btn" style="width:100%; padding:12px; font-size:1.1rem; border-radius:14px;" onclick="saveCustomTimelineItem()">
+        시계판에 스티커 찰칵 붙이기! 📌
+      </button>
+    </div>
+  </div>
+</div>
+<!-- 🖼️ 특별한 날 사진 팝업 모달 오버레이 -->
+<div class="haru-modal-overlay" id="specialPhotoModalOverlay" onclick="if(event.target===this) closeSpecialPhotoModal();">
+  <div class="haru-modal-box photo-modal-box">
+    <div class="modal-header" style="background: linear-gradient(135deg, #ff7675, #fab1a0);">
+      <div class="modal-header-title" id="photoModalTitle">
+        <span>📸</span> 사진 전체보기
+      </div>
+      <button class="modal-close-btn" onclick="closeSpecialPhotoModal()" title="닫기">✖</button>
+    </div>
+    <div class="modal-body" style="padding:16px 20px; display:flex; flex-direction:column; align-items:center;">
+      <div class="photo-modal-view-wrap">
+        <img id="photoModalImg" src="" alt="사진 전체보기" class="photo-modal-view-img" />
+      </div>
+      <div id="photoModalThumbs" class="photo-modal-thumbs-row">
+        <!-- 여러 장인 경우 동적 썸네일 버튼 -->
+      </div>
+      <div id="photoModalCaption" class="photo-modal-caption">
+        <!-- 사진 설명 및 안내 -->
+      </div>
+    </div>
+  </div>
+</div>
+<!-- ⏹️ 실시간 음성 중단 플로팅 컨트롤러 -->
+<div id="haruAudioFloatingBar" class="haru-audio-floating-bar" style="display:none;" onclick="stopAllSpeech(true)" title="터치하면 음성을 즉시 멈춰요">
+  <span class="pulse-speaker">🔊</span>
+  <span class="floating-audio-text" id="floatingAudioText">요정 코코 낭독 중...</span>
+  <span class="floating-stop-chip">⏹️ 멈추기</span>
+</div>
+<!-- 스크립트 모듈 로드 -->
+<script src="../../config.js?v=347ed26c"></script>
+<script src="../../core/core.js?v=e085de05"></script>
+<script src="../../core/notion-helper.js?v=d06843f8"></script>
+<script src="../../core/fairy-config.js?v=556cfe19"></script>
+<script src="../../core/fairy-tts.js?v=d1e81be5"></script>
+<script src="../../core/fairy-settings-catalog.js?v=f4d0bb98"></script>
+<script src="../../core/fairy-settings-engine.js?v=e666573e"></script>
+<script src="../../core/fairy-engine.js?v=f5ff3e27"></script>
+<script src="../../core/daily-diary-base.js?v=ee986b3c"></script> <script src="../../core/daily-diary-forms.js?v=087c41a7"></script> <script src="../../core/daily-diary-sync.js?v=3a7c18b0"></script> <script src="../../core/daily-diary-submit.js?v=0bf77abb"></script>
+<script src="data/haru_data.js?v=736a8905"></script>
+<script src="../../core/family-media.js?v=a7e2beab"></script>
+<script src="js/haru-checkin-engine.js?v=45efccfe"></script>
+<script src="js/haru-timeline-engine.js?v=8cedc834"></script>
+<script src="js/haru-safety-quiz.js?v=3dc46753"></script>
+<script src="js/haru-special-days.js?v=38577031"></script>
+<script src="js/haru_common.js?v=ad7415b5"></script>
+<script src="../../core/bgm-player.js?v=882192e8"></script>
+<script src="../../core/subject-room-hub.js?v=df2b70b1"></script>
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    const hubMount = document.getElementById('subjectRoomHub');
+    const container = document.getElementById('haruLegacyContainer');
+    ['.haru-header-card', '.quick-checkin-banner', '.haru-nav-tabs'].forEach((sel) => {
+      const el = document.querySelector(sel);
+      if (el) el.classList.add('sr-legacy-hidden');
+    });
+
+    const openHaruTabView = (tabName) => {
+      if (hubMount) hubMount.style.display = 'none';
+      if (container) container.classList.remove('sr-legacy-hidden');
+      document.body.classList.remove('sr-hub-active');
+      if (typeof switchHaruTab === 'function') switchHaruTab(tabName);
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    };
+
+    window.returnToHaruHub = () => {
+      if (hubMount) hubMount.style.display = '';
+      if (container) container.classList.add('sr-legacy-hidden');
+      document.body.classList.add('sr-hub-active');
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    };
+
+    if (window.SubjectRoomHub) {
+      window.SubjectRoomHub.render({
+        title: '하루 방',
+        onToggleTts: () => {
+          if (typeof stopAllSpeech === 'function') stopAllSpeech(true);
+          if (typeof toggleHaruTts === 'function') toggleHaruTts();
+        },
+        cards: () => [
+          { label: '30초 체크인', icon: 'check', tone: 'pink', onClick: () => { if (typeof openQuickCheckInModal === 'function') openQuickCheckInModal(); } },
+          { label: '습관 루틴', icon: 'heart', tone: 'mint', onClick: () => openHaruTabView('habits') },
+          { label: '자연·예술', icon: 'palette', tone: 'lavender', onClick: () => openHaruTabView('art') },
+          { label: '특별한 날', icon: 'star', tone: 'lemon', onClick: () => openHaruTabView('special') },
+          { label: '매직 시계', icon: 'clock', tone: 'sky', onClick: () => openHaruTabView('timeline') },
+          { label: '119 안전', icon: 'shield', tone: 'peach', onClick: () => openHaruTabView('safety') }
+        ]
+      });
+    }
+  });
+</script>
+</body>
+</html>

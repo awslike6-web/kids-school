@@ -1,0 +1,299 @@
+/* 초등 3학년 2학기 '4. 분수' 탐험관 테마 및 그림·놀이 스타일 (docs/math_3-2_fraction_spec.md) */
+body.mx-theme-frac32 {
+  --mx-head-a: #ffedd5;
+  --mx-head-b: #dcfce7;
+  --mx-line: #fdba74;
+  --mx-strong: #9a3412;
+  --mx-sub: #15803d;
+  --mx-accent: #ea580c;
+  --mx-accent-dark: #c2410c;
+  --mx-soft: #fed7aa;
+  --mx-softer: #fff7ed;
+  --mx-accent-soft: #ffedd5;
+  --mx-border: #f2d5bd;
+  --mx-text: #2e261f;
+  --mx-muted: #6e5b4b;
+  --fg-green: #2d8a5e;
+  --fg-green-soft: #e4f4ec;
+  --fg-empty: #fff4ea;
+  --fg-line: #d4b094;
+  --fg-mark-a: #d95d2b;
+  --fg-mark-b: #2d8a5e;
+  --fg-mark-c: #3b6fd4;
+}
+
+body.mx-theme-frac32 .mx-btn {
+  min-height: 56px;
+}
+
+.fg-play,
+.fg-board {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 300px;
+  margin: 8px auto;
+}
+
+.fg-play [hidden],
+.fg-board [hidden],
+.fg-svg .is-hidden {
+  display: none;
+}
+
+.fg-svg {
+  display: block;
+  width: 100%;
+  max-width: 300px;
+  height: auto;
+  overflow: visible;
+}
+
+.fg-objects {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+}
+
+.fg-loose {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  padding: 6px 4px;
+  box-sizing: border-box;
+}
+
+.fg-group {
+  box-sizing: border-box;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 4px;
+  min-width: 44px;
+  min-height: 44px;
+  max-width: 100%;
+  padding: 6px;
+  border: 2px solid var(--fg-line);
+  border-radius: 12px;
+  background: var(--fg-empty);
+}
+
+.fg-group.is-on {
+  border-color: var(--mx-accent);
+  background: var(--mx-accent-soft);
+}
+
+.fg-group-btn {
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: transform 0.12s ease, background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.fg-group-btn:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.fg-group-btn:disabled {
+  cursor: default;
+}
+
+.fg-item {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 1.5px solid var(--mx-accent);
+  background: #ffffff;
+  font-size: 13px;
+  line-height: 1;
+}
+
+.fg-item.is-on {
+  background: var(--mx-accent);
+  border-color: var(--mx-accent-dark);
+}
+
+.fg-item-icon {
+  font-size: 18px;
+  border-color: transparent;
+  background: transparent;
+  opacity: 0.45;
+}
+
+.fg-item-icon.is-on {
+  background: var(--mx-accent-soft);
+  border-color: var(--mx-accent);
+  opacity: 1;
+}
+
+.fg-btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.fg-choice-btn,
+.fg-submit-btn {
+  min-height: 56px;
+  min-width: 64px;
+}
+
+.fg-choice-btn.is-selected {
+  border-color: var(--mx-accent-dark);
+  background: var(--mx-accent-soft);
+}
+
+.fg-submit-btn {
+  display: block;
+  width: 100%;
+  margin-top: 10px;
+}
+
+.fg-count {
+  text-align: center;
+  font-weight: 700;
+  font-size: 15px;
+  color: var(--fg-green);
+  margin-bottom: 6px;
+}
+
+.fg-status {
+  text-align: center;
+  margin-top: 8px;
+}
+
+.fg-build-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.fg-bar-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+}
+
+.fg-bar-row .fg-bar-grid {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+/* 「1」 배지는 막대 오른쪽 칸 밖 — 숨겨도 자리는 남겨 칸 너비가 흔들리지 않게 */
+.fg-bar-row .fg-one-badge {
+  position: static;
+  transform: none;
+  flex: 0 0 22px;
+}
+
+.fg-bar-row .fg-one-badge[hidden] {
+  display: inline-flex;
+  visibility: hidden;
+}
+
+.fg-bar-grid {
+  display: grid;
+  gap: 2px;
+  width: 100%;
+  height: 44px;
+  box-sizing: border-box;
+}
+
+.fg-cols-2 { grid-template-columns: repeat(2, 1fr); }
+.fg-cols-3 { grid-template-columns: repeat(3, 1fr); }
+.fg-cols-4 { grid-template-columns: repeat(4, 1fr); }
+.fg-cols-5 { grid-template-columns: repeat(5, 1fr); }
+.fg-cols-6 { grid-template-columns: repeat(6, 1fr); }
+
+.fg-bar-cell {
+  box-sizing: border-box;
+  height: 44px;
+  min-width: 0;
+  padding: 0;
+  border: 2px solid var(--fg-line);
+  border-radius: 6px;
+  background: var(--fg-empty);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.fg-bar-cell.is-on {
+  background: var(--mx-accent);
+  border-color: var(--mx-accent-dark);
+}
+
+.fg-bar-cell:disabled {
+  cursor: default;
+}
+
+.fg-one-badge {
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--fg-green);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 22px;
+  text-align: center;
+  pointer-events: none;
+}
+
+.fg-bar-bg { fill: var(--fg-empty); }
+.fg-cell { fill: var(--fg-empty); }
+.fg-cell.is-on { fill: var(--mx-accent); }
+.fg-bar-frame { fill: none; stroke: var(--mx-accent-dark); stroke-width: 2; }
+.fg-cut { stroke: var(--mx-accent-dark); stroke-width: 1.5; }
+.fg-one-bg { fill: var(--fg-green); }
+.fg-one-text { fill: #ffffff; font-size: 12px; font-weight: 800; }
+.fg-num { fill: #ffffff; font-size: 11px; font-weight: 700; }
+
+.fg-ruler-line,
+.fg-ruler-tick-major,
+.fg-nl-axis,
+.fg-nl-major { stroke: var(--mx-text); stroke-width: 2; }
+.fg-ruler-tick,
+.fg-nl-minor { stroke: var(--mx-muted); stroke-width: 1.2; }
+.fg-ruler-num,
+.fg-nl-whole { fill: var(--mx-text); font-size: 14px; font-weight: 700; }
+
+.fg-mark-a { color: var(--fg-mark-a); }
+.fg-mark-b { color: var(--fg-mark-b); }
+.fg-mark-c { color: var(--fg-mark-c); }
+.fg-mark-arrow,
+.fg-mark-text,
+.fg-mark-whole { fill: currentColor; }
+.fg-mark-text { font-size: 13px; font-weight: 800; }
+.fg-mark-whole { font-size: 16px; font-weight: 800; }
+.fg-mark-bar { stroke: currentColor; stroke-width: 1.5; }
+.fg-mark-stem { stroke: currentColor; stroke-width: 1; stroke-dasharray: 2 2; opacity: 0.55; }
+
+@keyframes fgFadeIn {
+  from { opacity: 0; transform: scale(0.97); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+.fg-fade-in {
+  animation: fgFadeIn 0.4s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fg-fade-in { animation: none; }
+  .fg-group-btn { transition: none; }
+}

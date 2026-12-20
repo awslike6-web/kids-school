@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>기체 대류와 복사열 💨 | 김s 과학실험실</title>
+<link rel="stylesheet" href="../../css/science_lab_common.css?v=d5a74a9c">
+<link rel="stylesheet" href="../../css/video-unit.css?v=c2eb2810">
+</head>
+<body>
+
+<!-- 상단 네비게이션 -->
+<div class="top-bar">
+    <a href="science.html" class="btn-back">⬅ 과학 대기실</a>
+    <div class="page-title">
+        <span>💨</span>
+        <span>기체 대류와 복사열</span>
+    </div>
+</div>
+
+<div class="main-wrap">
+
+    <!-- 헤더 배너 -->
+    <div class="header-banner">
+        <span class="banner-sub">초등 5학년 2학기 과학 3단원 · 열과 우리 생활</span>
+        <h1 class="banner-title">
+            <span>🏠</span>
+            <span>공기의 순환(대류)과 직접 와닿는 빛(복사)의 비밀</span>
+        </h1>
+        <p class="banner-desc">
+            왜 에어컨은 천장 높은 곳에, 난로는 바닥 낮은 곳에 설치할까요?
+            공기의 순환을 통한 <b>기체 대류</b>와, 물질을 거치지 않고 빛처럼 직접 전달되는 <b>복사열</b>을 탐구해보세요!
+        </p>
+    </div>
+
+    <!-- 1단계: 교과서 영상 및 3컷 만화 요약 -->
+    <div class="section-card">
+        <div class="section-header">
+            <div class="section-tag">
+                <span>📺</span>
+                <span>[1단계] 교과서 생생 실험 클립</span>
+            </div>
+            <span class="source-badge">실험관찰 22~23쪽</span>
+        </div>
+
+        <div class="video-unit" data-video-unit="kids/subjects/science/science_gas_convection_lab.html"></div>
+
+
+        <!-- 3컷 만화 요약 아코디언 -->
+        <div class="summary-accordion">
+            <button type="button" class="summary-toggle-btn" id="summaryToggleBtn">
+                <span>📖 영상이 안 보일 때 : 3컷 핵심 요약 카드 보기</span>
+                <span class="summary-arrow">▼ 펼치기</span>
+            </button>
+            <div class="summary-content" id="summaryContent">
+                <div class="summary-cards-grid">
+                    <div class="summary-card">
+                        <div class="summary-card-step">
+                            <span>1️⃣</span> <span>따뜻한 공기는 위로</span>
+                        </div>
+                        <h4 class="summary-card-title">기체의 대류 현상</h4>
+                        <p class="summary-card-desc">
+                            난로 주변의 데워진 공기는 가벼워져 <b>천장 쪽으로 올라가고</b>, 식은 공기는 바닥으로 내려와요.
+                        </p>
+                    </div>
+
+                    <div class="summary-card">
+                        <div class="summary-card-step">
+                            <span>2️⃣</span> <span>냉난방기 설치의 지혜</span>
+                        </div>
+                        <h4 class="summary-card-title">에어컨은 위, 난로는 아래</h4>
+                        <p class="summary-card-desc">
+                            찬 공기는 아래로 가라앉으므로 <b>에어컨은 위쪽</b>에, 따뜻한 공기는 뜨므로 <b>난로는 아래쪽</b>에 두어야 방 전체가 쾌적해요.
+                        </p>
+                    </div>
+
+                    <div class="summary-card">
+                        <div class="summary-card-step">
+                            <span>3️⃣</span> <span>물질 없이 직진하는 열</span>
+                        </div>
+                        <h4 class="summary-card-title">빛처럼 전달되는 복사</h4>
+                        <p class="summary-card-desc">
+                            햇빛이나 난로의 열이 공기를 데우지 않고도 내 피부로 <b>직접 전달되는 방식</b>을 <b>'복사'</b>라고 해요.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2단계: 인터랙티브 가상 시뮬레이터 -->
+    <div class="section-card">
+        <div class="section-header">
+            <div class="section-tag">
+                <span>🧪</span>
+                <span>[2단계] 기체 대류 & 복사열 시뮬레이터</span>
+            </div>
+            <span class="source-badge">에러리스 모드 전환</span>
+        </div>
+
+        <!-- 서브 탭 전환 -->
+        <div class="lab-mode-tabs">
+            <button type="button" class="mode-tab-btn active" data-tab="paneGasA">
+                <span>🏠 [모드 A] 냉난방기 배치와 방 안 대류 히트맵</span>
+            </button>
+            <button type="button" class="mode-tab-btn" data-tab="paneGasB">
+                <span>☀️ [모드 B] 난로 복사열과 차광판 실험</span>
+            </button>
+        </div>
+
+        <!-- [모드 A] 방 안 대류 히트맵 탭 -->
+        <div class="tab-pane active" id="paneGasA" data-tab="paneGasA">
+            <div class="sim-viewport">
+                <canvas id="roomCanvas" class="sim-canvas"></canvas>
+            </div>
+
+            <div class="control-panel">
+                <div class="ctrl-group">
+                    <span class="ctrl-label">❄️ 에어컨 위치:</span>
+                    <button type="button" class="btn-ctrl active" id="btnAcTop" onclick="setAcPos('top')">천장 위쪽 (추천 ✅)</button>
+                    <button type="button" class="btn-ctrl" id="btnAcBottom" onclick="setAcPos('bottom')">바닥 아래쪽</button>
+                </div>
+                <div class="ctrl-group">
+                    <span class="ctrl-label">🔥 난방기 위치:</span>
+                    <button type="button" class="btn-ctrl active" id="btnHeaterBottom" onclick="setHeaterPos('bottom')">바닥 아래쪽 (추천 ✅)</button>
+                    <button type="button" class="btn-ctrl" id="btnHeaterTop" onclick="setHeaterPos('top')">천장 위쪽</button>
+                </div>
+            </div>
+
+            <div class="fairy-bubble-card">
+                <img src="../../assets/images/coco_fairy.webp" alt="요정 코코" class="fairy-img-icon">
+                <div class="fairy-bubble-text" id="fairyRoomText">
+                    🧚 <b>요정 코코의 관찰 돋보기:</b><br>
+                    "에어컨을 천장에, 난로를 바닥에 두면 <b>공기가 방 전체를 골고루 순환</b>해서 아주 쾌적해져!
+                    반대로 에어컨을 바닥에 두면 발만 시렵고 천장은 더운 채로 머물게 된단다!"
+                </div>
+            </div>
+        </div>
+
+        <!-- [모드 B] 복사열과 차광판 탭 -->
+        <div class="tab-pane" id="paneGasB" data-tab="paneGasB">
+            <div class="sim-viewport">
+                <canvas id="radiationCanvas" class="sim-canvas"></canvas>
+            </div>
+
+            <div class="control-panel">
+                <button type="button" class="btn-ctrl" id="btnToggleShield" onclick="toggleRadiationShield()">
+                    🛡️ 차광판(가림판) 끼우기
+                </button>
+                <button type="button" class="btn-ctrl btn-ctrl-primary active" id="btnToggleHeater" onclick="toggleRadiationHeater()">
+                    🔥 난로 전원 ON (가동 중)
+                </button>
+            </div>
+
+            <div class="fairy-bubble-card">
+                <img src="../../assets/images/coco_fairy.webp" alt="요정 코코" class="fairy-img-icon">
+                <div class="fairy-bubble-text" id="fairyRadText">
+                    🧚 <b>요정 코코의 관찰 돋보기:</b><br>
+                    "난로에서 나오는 붉은 파동(적외선)이 보이지? 중간 공기가 데워지지 않아도 빛처럼 <b>직접 전달되는 열(복사)</b>이야!
+                    차광판으로 빛을 막으면 온도계의 온도가 순식간에 뚝 떨어지는 것을 확인해 봐!"
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- 3단계: 탐구 퀴즈 & 보석 리워드 -->
+    <div class="quiz-box">
+        <div class="quiz-header">
+            <div class="quiz-badge">💡 [3단계] 탐구 마스터 퀴즈 (+5💎)</div>
+            <span style="font-size: 0.9rem; color: #94a3b8;">기체 대류와 복사 점검</span>
+        </div>
+
+        <div class="quiz-question">
+            Q. 에어컨을 방 높은 곳에 설치하고, 난로를 낮은 곳에 설치하는 과학적인 이유로 <b>올바른 것</b>은?
+            <br>
+            "차가운 공기는 <span class="quiz-blank-slot" id="blankSlot">[ ❓ 정답 선택 ]</span> 방 전체가 골고루 순환하기 때문이다!"
+        </div>
+
+        <div class="quiz-choices-grid">
+            <button type="button" class="quiz-choice-btn" data-ans="1">
+                <span>①</span>
+                <span>아래로 내려오고, 따뜻한 공기는 위로 올라가</span>
+            </button>
+            <button type="button" class="quiz-choice-btn" data-ans="2">
+                <span>②</span>
+                <span>위로 솟구치고, 따뜻한 공기는 바닥에만 가라앉아</span>
+            </button>
+            <button type="button" class="quiz-choice-btn" data-ans="3">
+                <span>③</span>
+                <span>움직이지 않고 벽면을 통해서만 열이 전도되어</span>
+            </button>
+            <button type="button" class="quiz-choice-btn" data-ans="4">
+                <span>④</span>
+                <span>벽지 색깔을 알록달록하게 보호하기 위해</span>
+            </button>
+        </div>
+
+        <div class="quiz-feedback-box" id="quizFeedback"></div>
+    </div>
+
+</div>
+
+<!-- 스크립트 로드 -->
+<script src="../../config.js?v=347ed26c"></script>
+<script src="./js/science_lab_finish.js?v=6b8a4ad2"></script>
+<script src="../../core/notion-helper.js?v=d06843f8"></script>
+<script src="../../core/fairy-config.js?v=556cfe19"></script>
+<script src="../../core/fairy-tts.js?v=d1e81be5"></script>
+<script src="../../core/fairy-settings-catalog.js?v=f4d0bb98"></script>
+<script src="../../core/fairy-engine.js?v=f5ff3e27"></script>
+<script src="../../js/science_u3_engine.js?v=8493d512"></script>
+<script>
+    // =========================================================================
+    // [모드 A] 방 안 대류 시뮬레이터
+    // =========================================================================
+    let acPos = 'top'; // 'top' | 'bottom'
+    let heaterPos = 'bottom'; // 'top' | 'bottom'
+    let roomLoop = null;
+
+    const AIR_PARTICLES = 42;
+    const airParticles = [];
+
+    function initAirParticles() {
+        airParticles.length = 0;
+        for (let i = 0; i < AIR_PARTICLES; i++) {
+            airParticles.push({
+                angle: (i / AIR_PARTICLES) * Math.PI * 2,
+                radiusRatio: 0.42 + (i % 4) * 0.14,
+                layer: i % 2 === 0 ? 'upper' : 'lower',
+                phase: Math.random() * Math.PI * 2,
+                size: 4 + (i % 2) * 1.2
+            });
+        }
+    }
+
+    function initRoomCanvas() {
+        const canvas = document.getElementById('roomCanvas');
+        const dpi = ScienceU3Engine.setupCanvasDPI(canvas);
+        if (!dpi) return;
+
+        if (airParticles.length === 0) initAirParticles();
+        if (roomLoop) roomLoop.stop();
+        roomLoop = ScienceU3Engine.createLoop((timestamp) => {
+            renderRoomFrame(dpi.ctx, dpi.width, dpi.height, timestamp);
+        });
+        roomLoop.start();
+    }
+
+    function updateRoomFairyComment() {
+        const el = document.getElementById('fairyRoomText');
+        if (!el) return;
+        if (acPos === 'top' && heaterPos === 'bottom') {
+            el.innerHTML = '🧚 <b>요정 코코의 관찰 돋보기 (최적 배치 ✅):</b><br>"에어컨(천장)의 찬 공기는 아래로 내려오고, 난방기(바닥)의 따뜻한 공기는 위로 올라가서 <b>방 전체가 22℃로 골고루 순환</b>하고 있어!"';
+        } else if (acPos === 'bottom' && heaterPos === 'top') {
+            el.innerHTML = '🧚 <b>요정 코코의 관찰 돋보기 (정반대 배치 ⚠️):</b><br>"에어컨을 바닥에, 난방기를 천장에 두니까 찬 공기는 바닥에만 고이고(15℃) 더운 공기는 천장에만 갇혀서(31℃) <b>대류가 완전히 멈춰버렸어!</b>"';
+        } else if (acPos === 'bottom' && heaterPos === 'bottom') {
+            el.innerHTML = '🧚 <b>요정 코코의 관찰 돋보기 (에어컨 바닥 배치 ⚠️):</b><br>"난방기 공기는 위로 올라가지만, 바닥에 둔 에어컨의 찬 공기는 위로 올라가지 못하고 <b>바닥 쪽에만 차갑게 고여 있어!</b>"';
+        } else {
+            el.innerHTML = '🧚 <b>요정 코코의 관찰 돋보기 (난방기 천장 배치 ⚠️):</b><br>"에어컨 찬 공기는 아래로 내려오지만, 천장에 둔 난방기의 따뜻한 공기는 가벼워서 <b>천장 위쪽에만 둥둥 떠 있어!</b>"';
+        }
+    }
+
+    function setAcPos(pos) {
+        acPos = pos;
+        document.getElementById('btnAcTop').classList.toggle('active', pos === 'top');
+        document.getElementById('btnAcBottom').classList.toggle('active', pos === 'bottom');
+        updateRoomFairyComment();
+        ScienceU3Engine.playClickSound();
+    }
+
+    function setHeaterPos(pos) {
+        heaterPos = pos;
+        document.getElementById('btnHeaterBottom').classList.toggle('active', pos === 'bottom');
+        document.getElementById('btnHeaterTop').classList.toggle('active', pos === 'top');
+        updateRoomFairyComment();
+        ScienceU3Engine.playClickSound();
+    }
+
+    function renderRoomFrame(ctx, width, height, timestamp) {
+        ctx.clearRect(0, 0, width, height);
+
+        const rw = Math.min(width * 0.78, 450);
+        const rh = Math.min(height * 0.74, 260);
+        const rx = (width - rw) / 2;
+        const ry = (height - rh) / 2;
+        const isIdeal = (acPos === 'top' && heaterPos === 'bottom');
+
+        // 1. 방 배경 히트맵 그라데이션
+        ctx.save();
+        const bgGrad = ctx.createLinearGradient(rx, ry, rx, ry + rh);
+        if (isIdeal) {
+            bgGrad.addColorStop(0, 'rgba(16, 185, 129, 0.14)');
+            bgGrad.addColorStop(1, 'rgba(56, 189, 248, 0.14)');
+        } else if (acPos === 'bottom' && heaterPos === 'top') {
+            bgGrad.addColorStop(0, 'rgba(239, 68, 68, 0.25)');
+            bgGrad.addColorStop(0.5, 'rgba(15, 23, 42, 0.9)');
+            bgGrad.addColorStop(1, 'rgba(14, 165, 233, 0.28)');
+        } else {
+            bgGrad.addColorStop(0, 'rgba(245, 158, 11, 0.18)');
+            bgGrad.addColorStop(1, 'rgba(56, 189, 248, 0.20)');
+        }
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(rx, ry, rw, rh);
+        ctx.strokeStyle = '#475569';
+        ctx.lineWidth = 4;
+        ctx.strokeRect(rx, ry, rw, rh);
+        ctx.restore();
+
+        // 2. 에어컨 위치 렌더링 (좌측 파란색 박스)
+        const acY = (acPos === 'top') ? ry + 14 : ry + rh - 44;
+        ctx.fillStyle = '#0284c7';
+        ctx.beginPath();
+        ctx.roundRect(rx + 14, acY, 76, 30, 6);
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 11px Jua, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('❄️ 에어컨', rx + 52, acY + 19);
+
+        // 3. 난방기 위치 렌더링 (우측 빨간색 박스)
+        const heaterY = (heaterPos === 'bottom') ? ry + rh - 44 : ry + 14;
+        ctx.fillStyle = '#dc2626';
+        ctx.beginPath();
+        ctx.roundRect(rx + rw - 90, heaterY, 76, 30, 6);
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.fillText('🔥 난방기', rx + rw - 52, heaterY + 19);
+
+        // 4. 공기 입자 물리 이동 (4대 조합별 궤도)
+        const t = (timestamp || 0) * 0.0025;
+        airParticles.forEach((p, idx) => {
+            let px, py, pColor;
+            if (isIdeal) {
+                // 반시계 전체 순환: 좌측 하강(찬 공기) ➔ 바닥 우측 이동 ➔ 우측 상승(더운 공기) ➔ 천장 좌측 이동
+                p.angle = (p.angle - 0.018 + Math.PI * 2) % (Math.PI * 2);
+                px = rx + rw * 0.5 + Math.cos(p.angle) * (rw * 0.38 * p.radiusRatio);
+                py = ry + rh * 0.5 + Math.sin(p.angle) * (rh * 0.36 * p.radiusRatio);
+                pColor = (Math.cos(p.angle) < 0) ? '#38bdf8' : '#f97316';
+            } else if (acPos === 'bottom' && heaterPos === 'top') {
+                // 상하 완전 분리 정체: 위쪽은 더운 공기 갇힘, 아래쪽은 찬 공기 갇힘
+                const drift = Math.sin(t + p.phase) * (rw * 0.34);
+                px = rx + rw * 0.5 + drift;
+                if (p.layer === 'upper') {
+                    py = ry + 26 + (idx % 5) * 9 + Math.cos(t * 1.3 + p.phase) * 4;
+                    pColor = '#ef4444';
+                } else {
+                    py = ry + rh - 26 - (idx % 5) * 9 + Math.sin(t * 1.3 + p.phase) * 4;
+                    pColor = '#38bdf8';
+                }
+            } else if (acPos === 'bottom' && heaterPos === 'bottom') {
+                // 에어컨 바닥 정체 + 난방기 우측 반쪽 순환
+                if (p.layer === 'lower') {
+                    px = rx + rw * 0.28 + Math.sin(t + p.phase) * (rw * 0.18);
+                    py = ry + rh - 24 - (idx % 4) * 8;
+                    pColor = '#38bdf8';
+                } else {
+                    p.angle = (p.angle - 0.016 + Math.PI * 2) % (Math.PI * 2);
+                    px = rx + rw * 0.68 + Math.cos(p.angle) * (rw * 0.22 * p.radiusRatio);
+                    py = ry + rh * 0.5 + Math.sin(p.angle) * (rh * 0.34 * p.radiusRatio);
+                    pColor = '#f97316';
+                }
+            } else {
+                // 에어컨 좌측 반쪽 순환 + 난방기 천장 정체
+                if (p.layer === 'upper') {
+                    px = rx + rw * 0.72 + Math.sin(t + p.phase) * (rw * 0.18);
+                    py = ry + 24 + (idx % 4) * 8;
+                    pColor = '#ef4444';
+                } else {
+                    p.angle = (p.angle - 0.016 + Math.PI * 2) % (Math.PI * 2);
+                    px = rx + rw * 0.32 + Math.cos(p.angle) * (rw * 0.22 * p.radiusRatio);
+                    py = ry + rh * 0.5 + Math.sin(p.angle) * (rh * 0.34 * p.radiusRatio);
+                    pColor = '#38bdf8';
+                }
+            }
+
+            ctx.beginPath();
+            ctx.arc(px, py, p.size, 0, Math.PI * 2);
+            ctx.fillStyle = pColor;
+            ctx.fill();
+        });
+
+        // 5. 천장 / 바닥 온도 비교 배지 및 중앙 판정 패널
+        const topTemp = isIdeal ? '22℃' : (heaterPos === 'top' ? '31℃ 🥵' : '25℃');
+        const btmTemp = isIdeal ? '22℃' : (acPos === 'bottom' ? '15℃ 🥶' : '20℃');
+
+        ctx.save();
+        ctx.font = 'bold 11px Jua, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#fca5a5';
+        ctx.fillText(`🌡️ 천장 공기: ${topTemp}`, rx + rw / 2, ry + 22);
+        ctx.fillStyle = '#93c5fd';
+        ctx.fillText(`🌡️ 바닥 공기: ${btmTemp}`, rx + rw / 2, ry + rh - 12);
+
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
+        ctx.beginPath();
+        ctx.roundRect(rx + rw / 2 - 110, ry + rh / 2 - 26, 220, 52, 10);
+        ctx.fill();
+        ctx.strokeStyle = isIdeal ? '#10b981' : '#f59e0b';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        ctx.font = 'bold 13px Jua, sans-serif';
+        if (isIdeal) {
+            ctx.fillStyle = '#34d399';
+            ctx.fillText('✨ 완벽한 대류 순환 중! (22℃ 쾌적)', rx + rw / 2, ry + rh / 2 - 4);
+            ctx.font = '11px sans-serif';
+            ctx.fillStyle = '#cbd5e1';
+            ctx.fillText('찬 공기는 아래로, 더운 공기는 위로 순환', rx + rw / 2, ry + rh / 2 + 14);
+        } else {
+            ctx.fillStyle = '#fde68a';
+            ctx.fillText('⚠️ 대류 불균형 · 공기 정체 발생!', rx + rw / 2, ry + rh / 2 - 4);
+            ctx.font = '11px sans-serif';
+            ctx.fillStyle = '#fdba74';
+            const subMsg = (acPos === 'bottom' && heaterPos === 'top')
+                ? '천장만 덥고 바닥만 얼음장처럼 차가움'
+                : (acPos === 'bottom' ? '에어컨 냉기가 바닥에만 고여 있음' : '난방기 온기가 천장에만 머물러 있음');
+            ctx.fillText(subMsg, rx + rw / 2, ry + rh / 2 + 14);
+        }
+        ctx.restore();
+    }
+
+    // =========================================================================
+    // [모드 B] 복사열과 차광판 시뮬레이터
+    // =========================================================================
+    let radLoop = null;
+    let hasShield = false;
+    let isHeaterOn = true;
+    let sensorTemp = 24.0; // ℃
+
+    function initRadiationCanvas() {
+        const canvas = document.getElementById('radiationCanvas');
+        const dpi = ScienceU3Engine.setupCanvasDPI(canvas);
+        if (!dpi) return;
+
+        if (radLoop) radLoop.stop();
+        radLoop = ScienceU3Engine.createLoop((timestamp) => {
+            renderRadiationFrame(dpi.ctx, dpi.width, dpi.height, timestamp);
+        });
+        radLoop.start();
+    }
+
+    function updateRadUI() {
+        const shieldBtn = document.getElementById('btnToggleShield');
+        const heaterBtn = document.getElementById('btnToggleHeater');
+        const fairyEl = document.getElementById('fairyRadText');
+
+        if (shieldBtn) {
+            shieldBtn.classList.toggle('active', hasShield);
+            shieldBtn.textContent = hasShield ? '🛡️ 차광판 치우기 (열 통과)' : '🛡️ 차광판(가림판) 끼우기';
+        }
+        if (heaterBtn) {
+            heaterBtn.classList.toggle('active', isHeaterOn);
+            heaterBtn.classList.toggle('btn-ctrl-primary', isHeaterOn);
+            heaterBtn.textContent = isHeaterOn ? '🔥 난로 전원 ON (가동 중)' : '❄️ 난로 전원 OFF (꺼짐)';
+        }
+        if (fairyEl) {
+            if (!isHeaterOn) {
+                fairyEl.innerHTML = '🧚 <b>요정 코코의 관찰 돋보기 (난로 OFF):</b><br>"난로 전원을 껐더니 적외선 복사 파동이 사라지고 센서 온도가 24.0℃ 실온으로 내려가고 있어!"';
+            } else if (hasShield) {
+                fairyEl.innerHTML = '🧚 <b>요정 코코의 관찰 돋보기 (차광판 장착 🛡️):</b><br>"차광판이 빛처럼 직진하는 <b>복사열을 한가운데서 가로막았어!</b> 난로가 켜져 있는데도 그늘에 있는 센서 온도가 뚝 떨어지지?"';
+            } else {
+                fairyEl.innerHTML = '🧚 <b>요정 코코의 관찰 돋보기 (복사열 직진 ☀️):</b><br>"난로에서 나온 붉은 적외선 파동이 공기를 데우지 않고도 센서까지 곧장 날아가 온도를 <b>58℃까지</b> 올리고 있어!"';
+            }
+        }
+    }
+
+    function toggleRadiationShield() {
+        hasShield = !hasShield;
+        updateRadUI();
+        ScienceU3Engine.playClickSound();
+    }
+
+    function toggleRadiationHeater() {
+        isHeaterOn = !isHeaterOn;
+        updateRadUI();
+        ScienceU3Engine.playClickSound();
+    }
+
+    function renderRadiationFrame(ctx, width, height, timestamp) {
+        ctx.clearRect(0, 0, width, height);
+
+        const cy = height / 2 + 6;
+        const heaterX = width * 0.2;
+        const sensorX = width * 0.8;
+        const shieldX = width * 0.5;
+
+        // 온도 계산
+        if (isHeaterOn && !hasShield) {
+            if (sensorTemp < 58.0) sensorTemp += 0.18;
+        } else {
+            if (sensorTemp > 24.0) sensorTemp -= 0.15;
+        }
+
+        // 상단 중간 공기 안내 배지 (물질을 거치지 않는 복사 강조)
+        ctx.save();
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+        ctx.beginPath();
+        ctx.roundRect(width / 2 - 115, 14, 230, 32, 8);
+        ctx.fill();
+        ctx.strokeStyle = '#475569';
+        ctx.stroke();
+        ctx.font = 'bold 12px Jua, sans-serif';
+        ctx.fillStyle = '#cbd5e1';
+        ctx.textAlign = 'center';
+        ctx.fillText('💨 매질(공기) 없이 빛처럼 직접 이동하는 복사열', width / 2, 34);
+        ctx.restore();
+
+        // 1. 전기난로 렌더링
+        ctx.save();
+        ctx.fillStyle = isHeaterOn ? '#b91c1c' : '#334155';
+        ctx.beginPath();
+        ctx.roundRect(heaterX - 35, cy - 60, 70, 120, 12);
+        ctx.fill();
+
+        // 발열 코일
+        ctx.strokeStyle = isHeaterOn ? '#fef08a' : '#64748b';
+        ctx.lineWidth = 4;
+        for (let y = cy - 40; y <= cy + 40; y += 20) {
+            ctx.beginPath();
+            ctx.moveTo(heaterX - 25, y);
+            ctx.lineTo(heaterX + 25, y);
+            ctx.stroke();
+        }
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 12px Jua, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(isHeaterOn ? '🔥 복사 열원' : '난로 OFF', heaterX, cy + 80);
+        ctx.restore();
+
+        // 2. 복사열 파동 (적외선 물결선)
+        if (isHeaterOn) {
+            const waveLimit = hasShield ? shieldX - 10 : sensorX - 38;
+            ctx.save();
+            ctx.strokeStyle = 'rgba(239, 68, 68, 0.8)';
+            ctx.lineWidth = 2.5;
+
+            for (let offset = -40; offset <= 40; offset += 20) {
+                ctx.beginPath();
+                for (let x = heaterX + 40; x <= waveLimit; x += 6) {
+                    const waveY = cy + offset + Math.sin(x * 0.08 - (timestamp || 0) * 0.008) * 6;
+                    if (x === heaterX + 40) ctx.moveTo(x, waveY);
+                    else ctx.lineTo(x, waveY);
+                }
+                ctx.stroke();
+            }
+            ctx.restore();
+        }
+
+        // 3. 차광판 렌더링
+        if (hasShield) {
+            ctx.save();
+            ctx.fillStyle = '#475569';
+            ctx.strokeStyle = '#38bdf8';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.roundRect(shieldX - 9, cy - 72, 18, 144, 4);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = '#38bdf8';
+            ctx.font = 'bold 12px Jua, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('🛡️ 차광판 (복사열 반사/차단)', shieldX, cy - 82);
+            ctx.restore();
+        }
+
+        // 4. 온도 센서 렌더링
+        ctx.save();
+        ctx.fillStyle = '#1e293b';
+        ctx.strokeStyle = sensorTemp > 35 ? '#ef4444' : '#38bdf8';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.roundRect(sensorX - 38, cy - 48, 76, 96, 10);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#f8fafc';
+        ctx.font = 'bold 14px Jua, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('🌡️ 온도 센서', sensorX, cy - 18);
+        ctx.fillStyle = sensorTemp > 35 ? '#ef4444' : '#38bdf8';
+        ctx.font = 'bold 19px Jua, sans-serif';
+        ctx.fillText(`${sensorTemp.toFixed(1)}℃`, sensorX, cy + 14);
+
+        ctx.font = '11px sans-serif';
+        ctx.fillStyle = '#cbd5e1';
+        ctx.fillText((isHeaterOn && !hasShield) ? '☀️ 복사열 흡수중' : '❄️ 열 차단됨', sensorX, cy + 34);
+        ctx.restore();
+    }
+
+    // =========================================================================
+    // 초기화 & 이벤트 바인딩
+    // =========================================================================
+    document.addEventListener('DOMContentLoaded', () => {
+        ScienceU3Engine.initSummaryAccordion('#summaryToggleBtn', '#summaryContent');
+
+        let currentTab = 'paneGasA';
+        ScienceU3Engine.initTabs('.mode-tab-btn', '.tab-pane', (targetTab) => {
+            currentTab = targetTab;
+            if (targetTab === 'paneGasA') {
+                if (radLoop) radLoop.stop();
+                initRoomCanvas();
+            } else {
+                if (roomLoop) roomLoop.stop();
+                initRadiationCanvas();
+            }
+        });
+
+        // 초기 모드 A 캔버스만 구동 (모드 B는 비활성)
+        initRoomCanvas();
+
+        let resizeTimer = null;
+        window.addEventListener('resize', () => {
+            clearTimeout(resizeTimer);
+            resizeTimer = setTimeout(() => {
+                if (currentTab === 'paneGasA') {
+                    initRoomCanvas();
+                } else {
+                    initRadiationCanvas();
+                }
+            }, 200);
+        });
+
+        ScienceU3Engine.setupQuiz({
+            labId: 'gas_convection',
+            slotId: 'blankSlot',
+            feedbackId: 'quizFeedback',
+            answer: '1',
+            explanation: '차가운 공기는 무거워져 아래로 내려오고, 따뜻한 공기는 가벼워져 위로 올라가므로 에어컨은 높은 곳에, 난로는 낮은 곳에 설치해야 방 전체가 순환하여 골고루 데워집니다.',
+            gemAmount: 5
+        });
+    });
+</script>
+
+<script src="../../core/video-unit.js?v=a6b11edf"></script>
+</body>
+</html>

@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <!-- 🎨 민수 미술방 — 카드 네 장만. 그리기와 미션은 art_studio.html. 명세: docs/art_studio_spec.md §1 -->
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>김s 공부방 - 미술 방</title>
+  <link rel="stylesheet" href="../../css/fairy-settings-modal.css?v=b7888943">
+  <link rel="stylesheet" href="../../css/subject-room-hub.css?v=497888ce">
+</head>
+<body data-bgm-channel="profile">
+  <div id="subjectRoomHub"></div>
+  <script src="../../core/bgm-player.js?v=882192e8"></script>
+  <script src="../../core/subject-room-hub.js?v=df2b70b1"></script>
+  <!-- 부모님 도장 확인과 보너스 -->
+  <script src="../../config.js?v=347ed26c"></script>
+  <script src="../../core/reward-grant.js?v=2d33a7a7"></script>
+  <script src="../../core/notion-reward.js?v=c209e660"></script>
+  <script src="js/art-reward.js?v=d6402c92"></script>
+  <script src="js/art-stamp.js?v=256e2910"></script>
+  <script>
+    (function () {
+      'use strict';
+      // 민서는 아직 미술 과목이 없다. 그림 그리기는 하루방 「자연·예술」에 있다
+      if (window.SubjectRoomHub.getActiveChild() === 'minseo') {
+        window.location.replace('../haru/haru.html?user=minseo');
+        return;
+      }
+      window.SubjectRoomHub.render({
+        title: '미술 방',
+        cards: [
+          { label: '자유 그리기', icon: 'palette', tone: 'pink', href: 'art_studio.html?user=minsu' },
+          { label: '오늘의 미션', icon: 'star', tone: 'lemon', href: 'art_studio.html?user=minsu&mission=today' },
+          { label: '미션 고르기', icon: 'grid', tone: 'mint', href: 'art_studio.html?user=minsu&mission=pick' },
+          { label: '미술 용어', icon: 'search', tone: 'sky', href: '../../common_space/voca.html?subject=미술&user=minsu' }
+        ]
+      });
+      window.ArtStamp.connect('minsu').check();
+    })();
+  </script>
+</body>
+</html>

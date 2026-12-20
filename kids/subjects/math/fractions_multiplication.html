@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>🍰 5학년 분수의 곱셈 마법 개념 탐험관 🚀 | 김s 공부방</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@700&family=Jua&family=Nanum+Gothic:wght@400;700;800&family=Noto+Sans+KR:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../css/design-system.css?v=5fe8b77a">
+  <link rel="stylesheet" href="../../css/math_factors.css?v=c3e882b1">
+  <link rel="stylesheet" href="../../css/math_fractions_multiplication.css?v=28f925f9">
+</head>
+<body>
+
+<!-- 상단 탑바 -->
+<header class="top-header">
+  <div class="header-left">
+    <a href="math.html" class="btn-nav-back" onclick="playSfx('click')">🔙 수학 대문</a>
+    <div class="header-title-box">
+      <span class="header-sub">초등 5-2 수학 2단원</span>
+      <h1 class="header-title">🍰 분수의 곱셈 마법 개념 탐험관</h1>
+    </div>
+  </div>
+  <div class="header-right">
+    <a href="math_minsu_bakery_storybook.html" class="btn-link-story" onclick="playSfx('click')">📖 분수 베이커리 동화</a>
+    <div class="gem-pill">💎 <span id="gemCount">0</span></div>
+  </div>
+</header>
+
+<div class="main-wrap">
+
+  <!-- 탐험 진행도 바 -->
+  <div class="progress-card">
+    <div class="progress-info">
+      <div class="progress-icon">🌟</div>
+      <div class="progress-text-box">
+        <h4>민수의 분수 마법 탐험 진도</h4>
+        <p><span id="exploredCount">1</span> / 6개 관 탐험 완료 (+5💎 보너스!)</p>
+      </div>
+    </div>
+    <div class="progress-bar-wrap">
+      <div class="progress-bar-fill" id="progressBarFill"></div>
+    </div>
+  </div>
+
+  <!-- 6대 관 탭 내비게이션 -->
+  <nav class="tabs-nav-bar">
+    <button class="nav-tab-btn active" onclick="switchTab(0)">
+      <span class="nav-tab-icon">🍕</span>
+      <span class="nav-tab-label">1관 피자 복제</span>
+      <span class="nav-tab-sub">진분수×자연수</span>
+    </button>
+    <button class="nav-tab-btn" onclick="switchTab(1)">
+      <span class="nav-tab-icon">🐸</span>
+      <span class="nav-tab-label">2관 징검다리</span>
+      <span class="nav-tab-sub">가분수 탈출</span>
+    </button>
+    <button class="nav-tab-btn" onclick="switchTab(2)">
+      <span class="nav-tab-icon">🧪</span>
+      <span class="nav-tab-label">3관 투구 변신</span>
+      <span class="nav-tab-sub">대분수×자연수</span>
+    </button>
+    <button class="nav-tab-btn" onclick="switchTab(3)">
+      <span class="nav-tab-icon">🧶</span>
+      <span class="nav-tab-label">4관 무지개 털실</span>
+      <span class="nav-tab-sub">자연수×진분수</span>
+    </button>
+    <button class="nav-tab-btn" onclick="switchTab(4)">
+      <span class="nav-tab-icon">💎</span>
+      <span class="nav-tab-label">5관 크리스털 창</span>
+      <span class="nav-tab-sub">단위분수 곱</span>
+    </button>
+    <button class="nav-tab-btn" onclick="switchTab(5)">
+      <span class="nav-tab-icon">✂️</span>
+      <span class="nav-tab-label">6관 번개 약분</span>
+      <span class="nav-tab-sub">분수끼리의 곱</span>
+    </button>
+  </nav>
+
+  <!-- 메인 개념 카드 컨테이너 -->
+  <main id="conceptContainer">
+    <!-- 동적으로 탭 콘텐츠 렌더링 -->
+  </main>
+
+</div>
+
+<!-- 6대 관 완료 축하 모달 -->
+<div class="modal-overlay" id="completionModal">
+  <div class="modal-content">
+    <div style="font-size: 3.5rem; margin-bottom: 12px;">🎉 🏆 🎉</div>
+    <h2 style="font-family:'Jua',sans-serif; color:#065f46; font-size:1.8rem; margin:0 0 10px;">분수 곱셈 마스터 완주!</h2>
+    <p style="font-size:1.05rem; color:#4b5563; line-height:1.6; margin-bottom:20px;">
+      6가지 핵심 분수 곱셈 마법을 모두 완벽하게 정복했습니다!<br>
+      <b>보석 +5 💎 & 수학 경험치 +15 EXP</b>가 지급되었습니다!
+    </p>
+    <div style="display:flex; gap:10px; justify-content:center;">
+      <button class="ctrl-btn primary" onclick="closeCompletionModal()">계속 탐험하기</button>
+      <a href="math_minsu_bakery_storybook.html" class="ctrl-btn" style="text-decoration:none;">📖 동화 다시보기</a>
+    </div>
+  </div>
+</div>
+
+<script src="../../core/fairy-config.js?v=556cfe19"></script>
+<script src="../../core/fairy-tts.js?v=d1e81be5"></script>
+<script src="../../core/fairy-settings-catalog.js?v=f4d0bb98"></script>
+<script src="../../core/fairy-engine.js?v=f5ff3e27"></script>
+<script src="./js/fractions_multiplication-core.js?v=a437c144"></script>
+<script src="./js/fractions_multiplication-main.js?v=e0cc45c3"></script>
+</body>
+</html>

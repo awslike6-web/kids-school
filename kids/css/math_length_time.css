@@ -1,0 +1,109 @@
+/* 초등 3학년 길이와 시간 탐험관 전용 스타일 (공용 틀 math_explorer.css 위에 얹음, 2026-11-28 묶음 F7) */
+body.mx-theme-lentime3 {
+  --mx-head-a: #fefce8;
+  --mx-head-b: #ffe4e6;
+  --mx-line: #fcd34d;
+  --mx-strong: #854d0e;
+  --mx-sub: #be123c;
+  --mx-accent: #d97706;
+  --mx-accent-dark: #b45309;
+  --mx-soft: #fef3c7;
+  --mx-softer: #fffbeb;
+}
+
+/* 다 쓴 버튼은 정말로 사라지게 (.mx-btn의 display가 hidden을 덮는다) */
+.mx-theme-lentime3 .mx-btn[hidden] { display: none; }
+.mx-theme-lentime3 .mx-why { margin-top: 10px; }
+.mx-later-pic:not(:empty) { margin-top: 10px; }
+
+/* 자 */
+.lt-ruler-board { max-width: 420px; margin: 4px auto 0; }
+.lt-ruler { fill: #fef08a; stroke: #ca8a04; stroke-width: 2; }
+.lt-tick { stroke: #a16207; stroke-width: 1.2; }
+.lt-tick-cm { stroke: #713f12; stroke-width: 2; }
+.lt-cm-label { font-family: 'Jua', 'Noto Sans KR', sans-serif; font-size: 13px; fill: #713f12; }
+.lt-cm-big { font-size: 17px; }
+.lt-bar { fill: #f43f5e; stroke: #be123c; stroke-width: 2; }
+.lt-edge { stroke: #e11d48; stroke-width: 1.5; stroke-dasharray: 4 3; }
+
+.lt-zoom {
+  margin-top: 10px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+
+.lt-zoom-box {
+  padding: 6px;
+  border-radius: 14px;
+  border: 2px solid #e2e8f0;
+  background: #ffffff;
+}
+
+.lt-zoom-label {
+  margin: 0 0 2px;
+  font-family: 'Jua', 'Noto Sans KR', sans-serif;
+  font-size: 0.95rem;
+  text-align: center;
+  color: #475569;
+}
+
+.lt-zoom-board { width: 100%; max-width: 380px; margin: 0 auto; }
+
+/* 단위 표 */
+.lt-unit-table {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.lt-unit-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 8px 4px;
+  border-radius: 12px;
+  background: var(--mx-soft);
+  font-family: 'Jua', 'Noto Sans KR', sans-serif;
+  color: var(--mx-strong);
+}
+
+.lt-unit-big { font-size: 1.25rem; }
+.lt-unit-eq { font-size: 0.9rem; color: #64748b; }
+.lt-unit-small { font-size: 1.1rem; }
+
+/* 초시계 */
+.lt-watch {
+  margin: 12px auto 4px;
+  padding: 14px 10px;
+  max-width: 280px;
+  border-radius: 18px;
+  background: #1e293b;
+  color: #fef3c7;
+  font-family: 'Jua', 'Noto Sans KR', sans-serif;
+  font-size: 1.6rem;
+  text-align: center;
+}
+
+.lt-watch.is-running { box-shadow: 0 0 0 4px var(--mx-line); }
+
+.lt-go { min-width: 160px; font-size: 1.15rem; }
+
+/* 초바늘 시계: 2-2 시계 그림(math_time_clock.css)의 긴바늘을 이 단원의 초바늘 색으로 */
+.lt-hand .tc-clock-wrap { max-width: 210px; }
+.lt-hand {
+  --tc-face-line: #d97706;
+  --tc-min-hand: #be123c;
+  --tc-num: #713f12;
+  --tc-pin: #713f12;
+  --tc-pin-dot: #ffffff;
+}
+
+/* 60초 묶음 칸 */
+.lt-pack-note { margin: 0 0 4px; font-weight: 700; text-align: center; color: var(--mx-strong); }
+.lt-pack-board { max-width: 420px; margin: 0 auto; }
+.lt-pack-full { fill: #fde68a; stroke: #b45309; stroke-width: 2; }
+.lt-pack-rest { fill: #fecdd3; stroke: #be123c; stroke-width: 2; }
+.lt-pack-label { font-family: 'Jua', 'Noto Sans KR', sans-serif; font-size: 15px; fill: #713f12; }
+.lt-pack-label.rest { fill: #9f1239; }

@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>바람이 부는 까닭 실험 💨 | 김s 과학실험실</title>
+<link rel="stylesheet" href="../../css/design-system.css?v=5fe8b77a">
+<link rel="stylesheet" href="../../css/science_wind_lab.css?v=d581ee81">
+<link rel="stylesheet" href="../../css/video-unit.css?v=c2eb2810">
+</head>
+<body>
+
+<!-- 상단 네비게이션 -->
+<div class="top-bar">
+    <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+        <a href="science.html" class="btn-back">⬅️ 대기실</a>
+        <a href="science_hygrometer_lab.html" class="btn-back">🌡️ [1] 습도계</a>
+        <a href="science_dew_fog_lab.html" class="btn-back">🧊 [2] 이슬·안개</a>
+        <a href="science_cloud_lab.html" class="btn-back">☁️ [3] 구름</a>
+        <a href="science_season_airmass_lab.html" class="btn-back" style="background:#7c3aed; border-color:#c4b5fd; color:white;">🌏 [5] 계절·기단</a>
+    </div>
+    <div class="page-title">💨 [실험 4] 바람이 부는 까닭 가상실험실</div>
+</div>
+
+<div class="main-wrap">
+
+    <!-- 배너 -->
+    <div class="header-banner">
+        <span class="banner-sub">[5학년 2학기 2단원 4차시] 날씨와 우리 생활 🌤️</span>
+        <h1 class="banner-title">💨 바람은 왜, 어디에서 어디로 불어갈까?</h1>
+        <p class="banner-desc">
+            햇빛을 받으면 <b>모래(육지)</b>는 물(바다)보다 훨씬 빨리 뜨거워지고, 밤에는 훨씬 빨리 식어요!<br>
+            온도 차이로 생기는 <b>고기압과 저기압</b>, 그리고 공기가 이동하는 <b>바람(해풍과 육풍)</b>의 비밀을 밝혀보세요!
+        </p>
+    </div>
+
+    <!-- 🎬 1단계: 교과서 공식 실험 영상관 -->
+    <div class="section-card">
+        <div class="section-header">
+            <div class="section-tag">🎬 [1단계] 3분 생생 교과서 실험 영상</div>
+            <div style="display: flex; gap: 8px; align-items: center;">
+                <span class="source-badge">스마트올TV 초등 실험실</span>
+            </div>
+        </div>
+        
+        <div class="video-unit" data-video-unit="kids/subjects/science/science_wind_lab.html"></div>
+
+        <div class="observation-tips">
+            💡 <b>민수의 관찰 핵심 포인트</b>:<br>
+            • <b>전등을 켤 때 (낮)</b>: 모래가 물보다 훨씬 빨리 뜨거워져요! (모래 온도 급상승 ➔ 저기압)<br>
+            • <b>전등을 끌 때 (밤)</b>: 모래가 물보다 훨씬 빨리 식어요! (모래 온도 급하강 ➔ 고기압)<br>
+            • <b>바람의 대법칙</b>: 공기는 항상 <b>차가운 고기압 ➔ 따뜻한 저기압</b>으로 불어갑니다!
+        </div>
+    </div>
+
+    <!-- 🧪 2단계: 인터랙티브 듀얼 실험실 -->
+    <div class="section-card">
+        <div class="section-header">
+            <div class="section-tag">🧪 [2단계] 내 손으로 직접 조작하는 바람 실험실</div>
+            <span class="source-badge" id="subLabBadge">실험 A : 전등 가열 모래 vs 물</span>
+        </div>
+
+        <!-- 탭 전환 -->
+        <div class="lab-mode-tabs">
+            <button type="button" class="mode-tab-btn active" id="tabHeat" onclick="switchLabMode('heat')">
+                ☀️ [실험 A] 모래 vs 물 전등 가열 (낮과 밤)
+            </button>
+            <button type="button" class="mode-tab-btn" id="tabWind" onclick="switchLabMode('wind')">
+                💨 [실험 B] 향 연기로 바람의 방향 관찰
+            </button>
+        </div>
+
+        <div class="sim-viewport">
+            
+            <!-- [실험 A] 전등 가열 스테이지 -->
+            <div class="heat-stage" id="heatStage">
+                <!-- 전등 -->
+                <div class="heat-lamp" onclick="toggleLamp()">
+                    <div class="lamp-cone"></div>
+                    <div class="lamp-light-beam" id="lampBeam"></div>
+                </div>
+
+                <div class="troughs-row">
+                    <!-- 모래 수조 -->
+                    <div class="trough-box" style="border-color: #f59e0b;">
+                        <span class="trough-temp-badge" id="sandTemp" style="border-color:#f59e0b;">20.0 °C</span>
+                        <span class="pressure-tag" id="sandPressure" style="background:#1e3a66; color:#94a3b8;">기압: 보통</span>
+                        <div class="trough-content-sand">
+                            <span style="position:absolute; bottom:8px; left:50%; transform:translateX(-50%); font-family:'Jua'; color:#fef3c7; font-size:1.1rem;">🏖️ 모래 (육지)</span>
+                        </div>
+                    </div>
+
+                    <!-- 물 수조 -->
+                    <div class="trough-box" style="border-color: #38bdf8;">
+                        <span class="trough-temp-badge" id="waterTemp" style="border-color:#38bdf8;">20.0 °C</span>
+                        <span class="pressure-tag" id="waterPressure" style="background:#1e3a66; color:#94a3b8;">기압: 보통</span>
+                        <div class="trough-content-water">
+                            <span style="position:absolute; bottom:8px; left:50%; transform:translateX(-50%); font-family:'Jua'; color:#e0f2fe; font-size:1.1rem;">🌊 물 (바다)</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- [실험 B] 향 연기 대류(바람) 챔버 스테이지 -->
+            <div class="convection-stage" id="convectionStage">
+                <div class="chamber-box">
+                    <canvas id="windCanvas" width="600" height="260"></canvas>
+                    
+                    <!-- 모래 쪽 -->
+                    <div class="chamber-half-sand">
+                        <span id="chamberSandTag" style="position:absolute; top:12px; font-family:'Jua'; color:#f59e0b; font-size:1.1rem;">🏖️ 따뜻한 모래 (저기압 L)</span>
+                        <div style="width:100%; height:45px; background:linear-gradient(180deg, #f59e0b, #b45309);"></div>
+                    </div>
+
+                    <!-- 가운데 향 -->
+                    <div class="incense-stick">
+                        <div class="incense-tip"></div>
+                    </div>
+
+                    <!-- 물 쪽 -->
+                    <div class="chamber-half-water">
+                        <span id="chamberWaterTag" style="position:absolute; top:12px; font-family:'Jua'; color:#38bdf8; font-size:1.1rem;">🌊 시원한 물 (고기압 H)</span>
+                        <div style="width:100%; height:45px; background:linear-gradient(180deg, #38bdf8, #0369a1);"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="fairy-guide-bubble" id="fairyBubble">
+                <span>🧚 코코: "아래 [💡 전등 켜기 (낮)] 버튼을 눌러 모래와 물의 온도를 비교해봐!"</span>
+            </div>
+
+        </div>
+
+        <!-- 컨트롤 버튼 -->
+        <div class="control-actions-bar" id="heatControls">
+            <button class="btn-action" id="btnLamp" onclick="toggleLamp()" style="background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); color:white; border:2px solid #fbbf24;">
+                💡 전등 켜기 (낮의 햇빛)
+            </button>
+            <button class="btn-action" onclick="resetHeat()" style="background:#1e3a66; color:#cbd5e1; border:1.5px solid #2d5088;">
+                🔄 처음 온도로 초기화
+            </button>
+        </div>
+
+        <div class="control-actions-bar" id="windControls" style="display: none;">
+            <button class="btn-action" id="btnDayWind" onclick="setWindTime('day')" style="background:#0284c7; color:white; border:2px solid #38bdf8;">
+                ☀️ 낮의 바람 : 해풍 (바다 ➔ 육지)
+            </button>
+            <button class="btn-action" id="btnNightWind" onclick="setWindTime('night')" style="background:#1e3a66; color:#cbd5e1; border:1.5px solid #2d5088;">
+                🌙 밤의 바람 : 육풍 (육지 ➔ 바다)
+            </button>
+        </div>
+
+    </div>
+
+    <!-- 📊 핵심 대법칙 요약 카드 -->
+    <div class="rule-card">
+        <div style="font-family:'Jua'; color:#fbbf24; font-size:1.2rem; border-bottom:1px solid #1e3a66; padding-bottom:8px;">
+            📜 민수가 꼭 기억할 바람의 2대 황금 공식!
+        </div>
+        <div class="rule-item">
+            <span>1️⃣</span>
+            <span>바람의 출발과 도착 : <b>[차가운 곳(고기압 H)] ➔ [따뜻한 곳(저기압 L)]</b>으로 분다!</span>
+        </div>
+        <div class="rule-item">
+            <span>2️⃣</span>
+            <span>낮과 밤의 바닷가 : <b>낮에는 해풍(바다➔육지)</b>, <b>밤에는 육풍(육지➔바다)</b>!</span>
+        </div>
+    </div>
+
+    <!-- 📝 3단계: 민수 맞춤형 1문장 원리 퀴즈 -->
+    <div class="quiz-card">
+        <div class="quiz-title">
+            <span>📝 [3단계] 꼬마 과학자의 1문장 원리 정리 퀴즈</span>
+            <span style="font-size: 0.9rem; color: #38bdf8;">(성공 시 +1💎)</span>
+        </div>
+
+        <div class="quiz-sentence-box">
+            바람이 부는 까닭은 공기가 차가워 누르는 힘이 큰 
+            <span class="quiz-blank-slot" id="blank1" onclick="clearBlank()">[ ❓ 선택 ]</span>
+            공기가 데워져 가벼워진 저기압 쪽으로 공기가 이동하기 때문입니다!
+        </div>
+
+        <div class="quiz-options-row">
+            <span style="color: #94a3b8; font-family:'Jua'; align-self:center;">알맞은 낱말 선택:</span>
+            <div class="option-chip" onclick="selectAnswer('고기압에서')">❄️ 고기압에서 (차가운 곳)</div>
+            <div class="option-chip" onclick="selectAnswer('저기압에서')">🔥 저기압에서 (뜨거운 곳)</div>
+        </div>
+
+        <div class="quiz-result-msg" id="quizMsg"></div>
+    </div>
+
+    <!-- 네비게이션 푸터 -->
+    <div class="lab-nav-footer">
+        <a href="science_cloud_lab.html" class="lab-nav-btn">
+            <div>
+                <div style="font-family:'Jua'; color:#94a3b8; font-size:0.85rem;">⬅️ 이전 차시 실험</div>
+                <div style="font-family:'Jua'; color:#38bdf8; font-size:1.05rem;">☁️ [실험 3] 간이 구름 발생</div>
+            </div>
+            <span>➔</span>
+        </a>
+        <a href="science.html" class="lab-nav-btn">
+            <div>
+                <div style="font-family:'Jua'; color:#94a3b8; font-size:0.85rem;">실험 완주 완료! 🎓</div>
+                <div style="font-family:'Jua'; color:#34d399; font-size:1.05rem;">과학 탐구 대기실 가기</div>
+            </div>
+            <span>🏰</span>
+        </a>
+    </div>
+
+</div>
+
+<script src="../../config.js?v=347ed26c"></script>
+<script src="./js/science_lab_finish.js?v=6b8a4ad2"></script>
+<script src="../../core/notion-helper.js?v=d06843f8"></script>
+<script src="../../core/fairy-config.js?v=556cfe19"></script>
+<script src="../../core/fairy-tts.js?v=d1e81be5"></script>
+<script src="../../core/fairy-settings-catalog.js?v=f4d0bb98"></script>
+<script src="../../core/fairy-engine.js?v=f5ff3e27"></script>
+<script src="./js/science_wind_lab.js?v=a4569fef"></script>
+
+<script src="../../core/video-unit.js?v=a6b11edf"></script>
+</body>
+</html>

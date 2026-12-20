@@ -1,0 +1,2609 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>꾸덕 유화 · 나이프 페인팅 공방 (Impasto Oil Studio)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  <style>
+    /* =========================================================================
+       1. WARM ATELIER DESIGN TOKENS & BASE LAYOUT
+          Minimalist linen frosted glass + walnut accents (Galaxy S22/S23 & PC)
+       ========================================================================= */
+    :root {
+      --font-sans: "Noto Sans KR", "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+      --wall-bg: #E7DFD3;
+      --wall-gallery: #26211D;
+
+      --glass-bg: rgba(252, 249, 243, 0.84);
+      --glass-bg-hover: rgba(255, 253, 249, 0.96);
+      --glass-border: rgba(255, 255, 255, 0.90);
+      --glass-ring: rgba(96, 76, 56, 0.14);
+      --glass-shadow: 0 10px 26px -10px rgba(52, 38, 24, 0.18), 0 2px 6px rgba(52, 38, 24, 0.06);
+
+      --ink-main: #2A211B;
+      --ink-sub: #66584C;
+      --ink-muted: #938477;
+
+      --walnut-active: #35271E;
+      --walnut-ink: #FCF8F2;
+      --accent: #C95B3C;
+      --accent-soft: rgba(201, 91, 60, 0.15);
+      --chip-bg: rgba(53, 39, 30, 0.068);
+      --divider: rgba(96, 76, 56, 0.16);
+
+      --toast-bg: rgba(42, 33, 27, 0.93);
+      --toast-ink: #FCF8F2;
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: var(--wall-bg);
+      font-family: var(--font-sans);
+      color: var(--ink-main);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      user-select: none;
+      -webkit-user-select: none;
+      overscroll-behavior: none;
+      transition: background-color 420ms var(--ease-out);
+    }
+
+    body.is-gallery {
+      background-color: var(--wall-gallery);
+    }
+
+    button {
+      font-family: inherit;
+      color: inherit;
+      background: none;
+      border: none;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+
+    button:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    /* =========================================================================
+       2. STUDIO STAGE & 3D BEVELED WALNUT GALLERY FRAME
+       ========================================================================= */
+    .atelier-stage {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1;
+      padding: 0;
+      transition: padding 460ms var(--ease-out);
+    }
+
+    body.is-gallery .atelier-stage {
+      padding: max(64px, calc(env(safe-area-inset-top) + 52px)) 20px max(78px, calc(env(safe-area-inset-bottom) + 64px));
+    }
+
+    /* Outer Walnut Wood Frame Shell (seamless fullscreen in Studio, 3D frame in Gallery) */
+    .frame-outer {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      border-radius: 0;
+      background: transparent;
+      box-shadow: none;
+      transition:
+        width 460ms var(--ease-out),
+        height 460ms var(--ease-out),
+        padding 460ms var(--ease-out),
+        border-radius 460ms var(--ease-out),
+        box-shadow 460ms var(--ease-out);
+    }
+
+    body.is-gallery .frame-outer {
+      width: min(88vw, 660px);
+      height: min(72vh, 660px);
+      aspect-ratio: 1 / 1;
+      max-width: 100%;
+      max-height: 100%;
+      padding: clamp(14px, 3vw, 24px);
+      border-radius: 10px;
+      /* Realistic beveled warm walnut wood grain frame */
+      background:
+        repeating-linear-gradient(
+          92deg,
+          rgba(255, 224, 190, 0.04) 0px,
+          rgba(255, 224, 190, 0.04) 2px,
+          rgba(24, 12, 6, 0.09) 2px,
+          rgba(24, 12, 6, 0.09) 6px
+        ),
+        linear-gradient(142deg, #6E4931 0%, #4E311E 48%, #341E11 100%);
+      box-shadow:
+        0 34px 70px -12px rgba(0, 0, 0, 0.78),
+        0 12px 26px -6px rgba(0, 0, 0, 0.56),
+        inset 0 2px 2px rgba(255, 225, 188, 0.32),
+        inset 0 -3px 5px rgba(15, 7, 3, 0.72),
+        inset 3px 0 4px rgba(255, 214, 174, 0.16),
+        inset -3px 0 5px rgba(15, 7, 3, 0.55);
+    }
+
+    /* Inner Museum Mat Board */
+    .frame-mat {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      padding: 0;
+      border-radius: 0;
+      background: transparent;
+      box-shadow: none;
+      overflow: hidden;
+      transition: padding 460ms var(--ease-out), box-shadow 460ms var(--ease-out), background 300ms ease;
+    }
+
+    body.is-gallery .frame-mat {
+      padding: clamp(12px, 2.8vw, 24px);
+      border-radius: 3px;
+      background: linear-gradient(160deg, #F6F1E7 0%, #EAE2D3 100%);
+      box-shadow:
+        inset 0 3px 9px rgba(34, 20, 10, 0.44),
+        inset 0 -1px 2px rgba(255, 255, 255, 0.55);
+    }
+
+    .canvas-aperture {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      transition: box-shadow 420ms ease;
+    }
+
+    body.is-gallery .canvas-aperture {
+      box-shadow:
+        inset 0 0 0 1px rgba(96, 76, 56, 0.25),
+        0 1px 2px rgba(255, 255, 255, 0.75);
+    }
+
+    #paintCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      cursor: crosshair;
+    }
+
+    body.is-gallery #paintCanvas {
+      cursor: grab;
+    }
+
+    body.is-gallery #paintCanvas:active {
+      cursor: grabbing;
+    }
+
+    /* Gallery Mode Nameplate */
+    .gallery-plaque {
+      position: fixed;
+      bottom: max(22px, calc(env(safe-area-inset-bottom) + 16px));
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 16px;
+      border-radius: 999px;
+      background: rgba(30, 25, 22, 0.88);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 224, 186, 0.22);
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.55);
+      color: #F6EFE4;
+      font-size: 12px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 280ms ease, transform 320ms var(--ease-out);
+      white-space: nowrap;
+      max-width: 94vw;
+    }
+
+    body.is-gallery .gallery-plaque {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .plaque-btn {
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: #E8C08B;
+      color: #241911;
+      font-size: 11.5px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .plaque-btn.is-secondary {
+      background: rgba(255, 255, 255, 0.14);
+      color: #F6EFE4;
+    }
+
+    /* =========================================================================
+       3. FLOATING ATELIER HUD (Top Toolbar + Bottom Paint Dock)
+       ========================================================================= */
+    .hud-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: max(10px, env(safe-area-inset-top)) 10px max(18px, env(safe-area-inset-bottom));
+      transition: opacity 260ms var(--ease-out);
+    }
+
+    body.is-painting .hud-fade {
+      opacity: 0.45;
+    }
+
+    body.is-gallery .hud-layer {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    body.is-gallery .hud-layer * {
+      pointer-events: none !important;
+    }
+
+    .hud-fade {
+      transition: opacity 200ms var(--ease-out);
+    }
+
+    .glass-bar {
+      pointer-events: auto;
+      background: var(--glass-bg);
+      backdrop-filter: blur(18px) saturate(1.3);
+      -webkit-backdrop-filter: blur(18px) saturate(1.3);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-shadow), inset 0 0 0 1px var(--glass-ring);
+      border-radius: 18px;
+    }
+
+    /* Top Bar — Clean 1-2 compact rows, zero horizontal scroll */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+      padding: 6px 9px;
+      width: 100%;
+      max-width: 920px;
+      margin: 0 auto;
+    }
+
+    .brand-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding-left: 3px;
+    }
+
+    .brand-mark {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 28%, #FFD6A0, #D95B38 68%, #8F3219);
+      box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.7), 0 1px 4px rgba(143, 50, 25, 0.35);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      white-space: nowrap;
+    }
+
+    .top-controls {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .top-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      height: 30px;
+      padding: 0 9px;
+      border-radius: 999px;
+      background: var(--chip-bg);
+      border: 1px solid var(--glass-ring);
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--ink-main);
+      white-space: nowrap;
+      transition: background 140ms ease, transform 100ms ease, color 140ms ease, border-color 140ms ease;
+    }
+
+    .top-btn:hover {
+      background: var(--glass-bg-hover);
+    }
+
+    .top-btn:active {
+      transform: scale(0.94);
+    }
+
+    .top-btn.is-active {
+      background: var(--walnut-active);
+      color: var(--walnut-ink);
+      border-color: transparent;
+    }
+
+    .top-btn.is-accent {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: rgba(201, 91, 60, 0.35);
+    }
+
+    .top-btn.is-icon {
+      width: 30px;
+      padding: 0;
+      justify-content: center;
+      font-size: 13px;
+    }
+
+    .top-btn.is-muted {
+      color: var(--ink-muted);
+    }
+
+    /* Subtle First-Launch Hint & Toast Host */
+    .float-mid {
+      position: fixed;
+      top: max(62px, calc(env(safe-area-inset-top) + 54px));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 15;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      width: 92vw;
+      max-width: 440px;
+    }
+
+    .hint-banner {
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: var(--glass-bg-hover);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-shadow);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink-main);
+      text-align: center;
+      line-height: 1.38;
+      word-break: keep-all;
+      opacity: 1;
+      transform: translateY(0);
+      transition: opacity 500ms var(--ease-out), transform 500ms var(--ease-out);
+    }
+
+    .hint-banner.is-faded {
+      opacity: 0;
+      transform: translateY(-6px);
+      visibility: hidden;
+    }
+
+    .toast-item {
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: var(--toast-bg);
+      color: var(--toast-ink);
+      font-size: 11.5px;
+      font-weight: 700;
+      box-shadow: 0 10px 24px -8px rgba(0, 0, 0, 0.34);
+      opacity: 0;
+      transform: translateY(-6px);
+      transition: opacity 180ms ease, transform 200ms var(--ease-out);
+      white-space: nowrap;
+    }
+
+    .toast-item.is-shown {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* =========================================================================
+       4. BOTTOM PAINTING DOCK (4 Tools + Size + 8 Raised Oil Paint Swatches)
+       ========================================================================= */
+    .bottom-dock {
+      width: 100%;
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .dock-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      flex-wrap: wrap;
+      width: 100%;
+    }
+
+    .dock-divider {
+      width: 100%;
+      height: 1px;
+      background: var(--divider);
+      opacity: 0.72;
+    }
+
+    .tool-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 3px;
+      border-radius: 999px;
+      background: var(--chip-bg);
+    }
+
+    .tool-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      height: 30px;
+      padding: 0 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--ink-sub);
+      white-space: nowrap;
+      transition: background 150ms ease, color 150ms ease, transform 100ms ease, box-shadow 150ms ease;
+    }
+
+    .tool-btn:hover:not(.is-active) {
+      color: var(--ink-main);
+    }
+
+    .tool-btn:active {
+      transform: scale(0.94);
+    }
+
+    .tool-btn.is-active {
+      background: var(--walnut-active);
+      color: var(--walnut-ink);
+      box-shadow: 0 3px 10px rgba(42, 31, 22, 0.25);
+    }
+
+    .size-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      height: 32px;
+      padding: 0 11px;
+      border-radius: 999px;
+      background: var(--chip-bg);
+      border: 1px solid var(--glass-ring);
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--ink-main);
+      white-space: nowrap;
+    }
+
+    .size-btn:active {
+      transform: scale(0.94);
+    }
+
+    /* 8 Curated Oil Paint Tube Swatches — Tactile Raised Paint-Blob Styling */
+    .palette-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .paint-blob {
+      position: relative;
+      width: 30px;
+      height: 30px;
+      border-radius: 52% 48% 54% 46% / 48% 54% 46% 52%;
+      border: 2px solid rgba(255, 255, 255, 0.88);
+      box-shadow:
+        0 4px 8px -2px rgba(42, 28, 16, 0.34),
+        inset 0 3px 5px rgba(255, 255, 255, 0.56),
+        inset 0 -3px 5px rgba(0, 0, 0, 0.24);
+      transition: transform 160ms var(--ease-out), box-shadow 160ms ease;
+    }
+
+    .paint-blob::after {
+      content: "";
+      position: absolute;
+      top: 4px;
+      left: 5px;
+      width: 8px;
+      height: 4.5px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.68);
+      transform: rotate(-28deg);
+      pointer-events: none;
+    }
+
+    .paint-blob:hover {
+      transform: translateY(-2px) scale(1.06);
+    }
+
+    .paint-blob:active {
+      transform: scale(0.93);
+    }
+
+    .paint-blob.is-active {
+      transform: translateY(-3px) scale(1.14);
+      box-shadow:
+        0 0 0 2.5px var(--walnut-active),
+        0 7px 14px -3px rgba(42, 28, 16, 0.42),
+        inset 0 3px 5px rgba(255, 255, 255, 0.62),
+        inset 0 -3px 5px rgba(0, 0, 0, 0.24);
+    }
+
+    .color-name-chip {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--ink-sub);
+      padding: 0 5px;
+      min-width: 78px;
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    /* Fallback Box if WebGL1 is Unavailable */
+    .fallback-box {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background: var(--wall-bg);
+    }
+
+    .fallback-box.is-shown {
+      display: flex;
+    }
+
+    .fallback-card {
+      max-width: 360px;
+      padding: 24px;
+      border-radius: 20px;
+      background: var(--glass-bg-hover);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-shadow);
+      text-align: center;
+      line-height: 1.6;
+    }
+
+    /* Mobile Portrait Tuning (Galaxy S22 / S23) */
+    @media (max-width: 680px) {
+      .hud-layer {
+        padding: max(8px, env(safe-area-inset-top)) 7px max(18px, env(safe-area-inset-bottom));
+      }
+      .top-bar {
+        padding: 5px 7px;
+        gap: 5px;
+        border-radius: 15px;
+      }
+      .brand-title {
+        font-size: 12px;
+      }
+      .top-btn {
+        height: 27px;
+        padding: 0 7.5px;
+        font-size: 10.5px;
+      }
+      .top-btn.is-icon {
+        width: 27px;
+        font-size: 12px;
+      }
+      .float-mid {
+        top: max(76px, calc(env(safe-area-inset-top) + 68px));
+      }
+      .hint-banner {
+        font-size: 11px;
+        padding: 5px 12px;
+      }
+      .bottom-dock {
+        padding: 7px 8px;
+        gap: 6px;
+        border-radius: 16px;
+      }
+      .tool-btn {
+        height: 28px;
+        padding: 0 8.5px;
+        font-size: 11px;
+      }
+      .size-btn {
+        height: 29px;
+        padding: 0 9px;
+        font-size: 11px;
+      }
+      .paint-blob {
+        width: 28px;
+        height: 28px;
+      }
+      .color-name-chip {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Main Canvas Wrapped in Seamless 3D Gallery Frame Shell -->
+  <main class="atelier-stage">
+    <div class="frame-outer">
+      <div class="frame-mat">
+        <div class="canvas-aperture">
+          <canvas id="paintCanvas" aria-label="꾸덕 유화 나이프 페인팅 캔버스"></canvas>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Gallery Frame Mode Plaque (visible only in Gallery Mode) -->
+  <div class="gallery-plaque" role="region" aria-label="액자 감상 컨트롤">
+    <span id="galleryHint">✨ 그림 위를 드래그해 조명 각도를 기울여 보세요</span>
+    <button id="gallerySaveBtn" type="button" class="plaque-btn is-secondary">📸 저장</button>
+    <button id="exitGalleryBtn" type="button" class="plaque-btn">← 다시 그리기</button>
+  </div>
+
+  <!-- First-Launch Hint & Non-Blocking Toast Host -->
+  <div class="float-mid" aria-live="polite">
+    <div id="hintBanner" class="hint-banner">
+      팔레트 나이프로 물감 덩어리를 쓱 밀어 섞어보세요!
+    </div>
+    <div id="toastHost"></div>
+  </div>
+
+  <!-- Minimalist Atelier HUD -->
+  <div class="hud-layer">
+    <!-- Top Compact Toolbar -->
+    <header class="glass-bar top-bar hud-fade">
+      <div class="brand-group">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <h1 class="brand-title">꾸덕 유화 공방</h1>
+      </div>
+
+      <div class="top-controls">
+        <button id="lightBtn" type="button" class="top-btn" title="스튜디오 조명 전환">☀️ 자연광</button>
+        <button id="guideBtn" type="button" class="top-btn" title="연필 밑그림 가이드 전환">✏️ 밑그림</button>
+        <button id="presetBtn" type="button" class="top-btn is-accent" title="빠른 유화 프리셋 불러오기">✨ 프리셋</button>
+        <button id="soundBtn" type="button" class="top-btn is-icon" aria-label="소리 끄기" aria-pressed="true" title="ASMR 소리 켜기/끄기">🔊</button>
+        <button id="undoBtn" type="button" class="top-btn is-icon" aria-label="되돌리기" title="이전 단계로 되돌리기">↩</button>
+        <button id="clearBtn" type="button" class="top-btn is-icon" aria-label="캔버스 비우기" title="새 리넨 캔버스로 비우기">🗑️</button>
+        <button id="galleryBtn" type="button" class="top-btn is-icon" aria-label="액자 감상 모드" title="월넛 액자 감상 모드">🖼️</button>
+        <button id="saveBtn" type="button" class="top-btn is-icon" aria-label="작품 PNG 저장" title="작품 PNG 다운로드">📸</button>
+      </div>
+    </header>
+
+    <!-- Bottom Tactile Tool & Oil Paint Tube Dock -->
+    <footer class="glass-bar bottom-dock hud-fade">
+      <!-- Row 1: 4 Tactile Tools + Size Selector -->
+      <div class="dock-row">
+        <div class="tool-group" role="group" aria-label="페인팅 도구 선택">
+          <button type="button" class="tool-btn is-active" data-tool="knife">🔪 나이프</button>
+          <button type="button" class="tool-btn" data-tool="brush">🖌️ 붓</button>
+          <button type="button" class="tool-btn" data-tool="tube">🧁 튜브</button>
+          <button type="button" class="tool-btn" data-tool="scraper">🧹 섞기</button>
+        </div>
+
+        <button id="sizeBtn" type="button" class="size-btn" title="도구 크기 변경 (소 / 중 / 대)">
+          <span>크기:</span>
+          <span id="sizeLabel">중</span>
+        </button>
+      </div>
+
+      <div class="dock-divider" aria-hidden="true"></div>
+
+      <!-- Row 2: 8 Curated Oil Paint Tube Swatches -->
+      <div class="dock-row">
+        <div class="palette-row" role="group" aria-label="8종 유화 물감 색상">
+          <button type="button" class="paint-blob" data-color="white" title="티타늄 화이트" aria-label="티타늄 화이트" style="background: radial-gradient(circle at 35% 30%, #FFFFFF, #EFECE4 72%, #D5CFC2);"></button>
+          <button type="button" class="paint-blob" data-color="yellow" title="카드뮴 옐로우" aria-label="카드뮴 옐로우" style="background: radial-gradient(circle at 35% 30%, #FFF08A, #F4C424 72%, #C48E0A);"></button>
+          <button type="button" class="paint-blob is-active" data-color="coral" title="코랄 핑크" aria-label="코랄 핑크" style="background: radial-gradient(circle at 35% 30%, #FFC2C6, #F07382 72%, #BD4254);"></button>
+          <button type="button" class="paint-blob" data-color="vermilion" title="버밀리온 레드" aria-label="버밀리온 레드" style="background: radial-gradient(circle at 35% 30%, #FF8E74, #D93824 72%, #941A0E);"></button>
+          <button type="button" class="paint-blob" data-color="mint" title="세룰리안 민트" aria-label="세룰리안 민트" style="background: radial-gradient(circle at 35% 30%, #BDF7EB, #3EBBA8 72%, #1C7C72);"></button>
+          <button type="button" class="paint-blob" data-color="ultramarine" title="울트라마린" aria-label="울트라마린" style="background: radial-gradient(circle at 35% 30%, #7BA2FF, #2244B8 72%, #11226E);"></button>
+          <button type="button" class="paint-blob" data-color="viridian" title="비리디안 그린" aria-label="비리디안 그린" style="background: radial-gradient(circle at 35% 30%, #7BE0AA, #1D7E52 72%, #0C4B2F);"></button>
+          <button type="button" class="paint-blob" data-color="brown" title="반다이크 브라운" aria-label="반다이크 브라운" style="background: radial-gradient(circle at 35% 30%, #9E7358, #583524 72%, #2E1910);"></button>
+        </div>
+        <span id="colorNameChip" class="color-name-chip">코랄 핑크</span>
+      </div>
+    </footer>
+  </div>
+
+  <!-- WebGL1 Unavailable Safe Fallback Notice -->
+  <div id="fallbackBox" class="fallback-box" role="alert">
+    <div class="fallback-card">
+      <h2 style="font-size:17px;margin-bottom:8px;">WebGL 3D 캔버스를 열 수 없습니다</h2>
+      <p style="font-size:13px;color:var(--ink-sub);">현재 브라우저에서 WebGL1 하드웨어 가속이 비활성화되어 있습니다. 최신 크롬·사파리·삼성 인터넷에서 다시 열어주세요.</p>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      /* =======================================================================
+         1. CONSTANTS, CURATED OIL PIGMENTS, LIGHTING, GUIDES & PRESETS
+         ======================================================================= */
+      const SIM_N = 512;                    // 512x512 POT simulation & texture resolution
+      const CELL_COUNT = SIM_N * SIM_N;
+      const MAX_DPR = 1.75;                 // Galaxy S22/S23 thermal cap
+      const PICKUP_SLOTS = 15;              // Multi-sample blade width pickup buffer
+      const MAX_UNDO = 10;
+
+      // 8 Curated Oil Paint Tube Pigments (sRGB 0..1 calibrated for rich subtractive mixing)
+      const OIL_COLORS = {
+        white:       { name: '티타늄 화이트',   rgb: [0.97, 0.96, 0.93] },
+        yellow:      { name: '카드뮴 옐로우',   rgb: [0.97, 0.80, 0.14] },
+        coral:       { name: '코랄 핑크',       rgb: [0.94, 0.45, 0.51] },
+        vermilion:   { name: '버밀리온 레드',   rgb: [0.86, 0.22, 0.14] },
+        mint:        { name: '세룰리안 민트',   rgb: [0.24, 0.74, 0.67] },
+        ultramarine: { name: '울트라마린',      rgb: [0.13, 0.26, 0.74] },
+        viridian:    { name: '비리디안 그린',   rgb: [0.12, 0.50, 0.33] },
+        brown:       { name: '반다이크 브라운', rgb: [0.35, 0.21, 0.14] },
+      };
+
+      // 3 Switchable Studio Lighting Presets (azimuth rad, elevation rad, keyCol, ambCol, specBoost)
+      const LIGHT_PRESETS = [
+        {
+          key: 'window',
+          label: '☀️ 자연광',
+          toast: '☀️ 창가 자연광',
+          dir: [-0.54, 0.58, 0.61],
+          keyCol: [1.00, 0.97, 0.92],
+          ambCol: [0.50, 0.52, 0.56],
+          shadowStr: 0.48,
+          specMul: 1.0,
+        },
+        {
+          key: 'sunset',
+          label: '🌅 노을 측광',
+          toast: '🌅 노을 측광 (긴 입체 그림자)',
+          dir: [-0.84, 0.34, 0.34],
+          keyCol: [1.00, 0.74, 0.48],
+          ambCol: [0.38, 0.36, 0.48],
+          shadowStr: 0.72,
+          specMul: 1.24,
+        },
+        {
+          key: 'atelier',
+          label: '💡 핀조명',
+          toast: '💡 아틀리에 핀조명',
+          dir: [0.48, 0.60, 0.64],
+          keyCol: [1.00, 0.93, 0.80],
+          ambCol: [0.34, 0.33, 0.36],
+          shadowStr: 0.60,
+          specMul: 1.35,
+        },
+      ];
+
+      // 3 Tool Sizes (simulation-grid radius in texels out of 512)
+      const TOOL_SIZES = [
+        { key: 'sm', label: '소', knife: 16, brush: 14, tube: 11, scraper: 18 },
+        { key: 'md', label: '중', knife: 26, brush: 22, tube: 17, scraper: 28 },
+        { key: 'lg', label: '대', knife: 38, brush: 34, tube: 25, scraper: 42 },
+      ];
+
+      // 4 Pencil Underdrawing Guides
+      const GUIDES = [
+        { key: 'none',    label: '✏️ 밑그림',      toast: '밑그림 가이드 끄기' },
+        { key: 'tulip',   label: '🌷 튤립',        toast: '🌷 튤립 밑그림 가이드' },
+        { key: 'lake',    label: '🏔️ 산과 호수',   toast: '🏔️ 산과 호수 밑그림 가이드' },
+        { key: 'cupcake', label: '🧁 컵케이크',    toast: '🧁 컵케이크 밑그림 가이드' },
+      ];
+
+      // 4 Ready-to-Smear Theme Presets
+      const PRESETS = [
+        { key: 'dollops',   name: '🎨 물감 덩어리' },
+        { key: 'sunsetSea', name: '🌅 노을 바다' },
+        { key: 'sunflower', name: '🌻 해바라기' },
+        { key: 'cake',      name: '🧁 생크림 케이크' },
+      ];
+
+      /* =======================================================================
+         2. MATH & TRUE SUBTRACTIVE PIGMENT MIXING (Kubelka-Munk Approximation)
+            Blue + Yellow -> vibrant rich Green (NEVER muddy gray!)
+            Red + Yellow  -> warm Orange, White -> creamy pastel tints
+         ======================================================================= */
+      const clamp = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v);
+      const lerp = (a, b, t) => a + (b - a) * t;
+
+      // Scratch output array to avoid GC pressure inside hot brush loops
+      const _mixOut = [0, 0, 0];
+
+      function mixPigmentsSubtractive(r1, g1, b1, r2, g2, b2, t) {
+        if (t <= 0.0001) { _mixOut[0] = r1; _mixOut[1] = g1; _mixOut[2] = b1; return _mixOut; }
+        if (t >= 0.9999) { _mixOut[0] = r2; _mixOut[1] = g2; _mixOut[2] = b2; return _mixOut; }
+        const omt = 1.0 - t;
+
+        // Convert sRGB to optical reflectance (gamma ~2.0 fast square)
+        const lr1 = clamp(r1 * r1, 0.014, 0.992);
+        const lg1 = clamp(g1 * g1, 0.014, 0.992);
+        const lb1 = clamp(b1 * b1, 0.014, 0.992);
+
+        const lr2 = clamp(r2 * r2, 0.014, 0.992);
+        const lg2 = clamp(g2 * g2, 0.014, 0.992);
+        const lb2 = clamp(b2 * b2, 0.014, 0.992);
+
+        // Kubelka-Munk K/S = (1 - R)^2 / (2 * R)
+        const ksR = omt * ((1 - lr1) * (1 - lr1)) / (2 * lr1) + t * ((1 - lr2) * (1 - lr2)) / (2 * lr2);
+        const ksG = omt * ((1 - lg1) * (1 - lg1)) / (2 * lg1) + t * ((1 - lg2) * (1 - lg2)) / (2 * lg2);
+        const ksB = omt * ((1 - lb1) * (1 - lb1)) / (2 * lb1) + t * ((1 - lb2) * (1 - lb2)) / (2 * lb2);
+
+        // Inverse K/S -> reflectance R = 1 + KS - sqrt(KS^2 + 2*KS)
+        let outR = 1 + ksR - Math.sqrt(ksR * ksR + 2 * ksR);
+        let outG = 1 + ksG - Math.sqrt(ksG * ksG + 2 * ksG);
+        let outB = 1 + ksB - Math.sqrt(ksB * ksB + 2 * ksB);
+
+        // Subtle spectral green-band preservation when Blue & Yellow meet
+        // (simulates real pigment green reflectance overlap between ultramarine & cadmium yellow)
+        const blue1 = Math.max(0, b1 - Math.max(r1, g1 * 0.85));
+        const yel2  = Math.max(0, Math.min(r2, g2) - b2);
+        const blue2 = Math.max(0, b2 - Math.max(r2, g2 * 0.85));
+        const yel1  = Math.max(0, Math.min(r1, g1) - b1);
+        const byFactor = (blue1 * yel2 + blue2 * yel1) * (4.0 * t * omt);
+        if (byFactor > 0.001) {
+          outG = clamp(outG + byFactor * 0.24, 0, 0.99);
+          outR = clamp(outR * (1.0 - byFactor * 0.16), 0, 0.99);
+          outB = clamp(outB * (1.0 - byFactor * 0.10), 0, 0.99);
+        }
+
+        // Convert back to sRGB (sqrt)
+        _mixOut[0] = clamp(Math.sqrt(Math.max(0, outR)), 0, 1);
+        _mixOut[1] = clamp(Math.sqrt(Math.max(0, outG)), 0, 1);
+        _mixOut[2] = clamp(Math.sqrt(Math.max(0, outB)), 0, 1);
+        return _mixOut;
+      }
+
+      /* =======================================================================
+         3. PROCEDURAL WEB AUDIO ASMR ENGINE (Zero External Audio Files)
+            - Palette Knife: metallic scrape + buttery viscous squelch
+            - Bristle Brush: warm linen-friction noise ("스윽-")
+            - Tube Squeeze: thick creamy low-mid squish ("꾸덕-")
+            - Clean Scraper: dry metallic canvas scrape ("사각-")
+         ======================================================================= */
+      class ImpastoAudioEngine {
+        constructor() {
+          this.ctx = null;
+          this.enabled = true;
+          this.noiseBuf = null;
+          this.pinkBuf = null;
+
+          // Continuous tool friction nodes
+          this.bp1 = null;
+          this.g1 = null;
+          this.bp2 = null;
+          this.g2 = null;
+        }
+
+        ensureUnlocked() {
+          if (!this.enabled) return false;
+          if (!this.ctx) {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (!AC) return false;
+            try {
+              this.ctx = new AC({ latencyHint: 'interactive' });
+              this.buildGraph();
+            } catch {
+              try {
+                this.ctx = new AC();
+                this.buildGraph();
+              } catch {
+                return false;
+              }
+            }
+          }
+          if (this.ctx && this.ctx.state === 'suspended') {
+            this.ctx.resume().catch(() => {});
+          }
+          return Boolean(this.ctx);
+        }
+
+        buildGraph() {
+          const ctx = this.ctx;
+          const sr = ctx.sampleRate;
+          const len = sr * 2;
+
+          this.noiseBuf = ctx.createBuffer(1, len, sr);
+          this.pinkBuf = ctx.createBuffer(1, len, sr);
+          const wd = this.noiseBuf.getChannelData(0);
+          const pd = this.pinkBuf.getChannelData(0);
+
+          let b0 = 0, b1 = 0, b2 = 0;
+          for (let i = 0; i < len; i++) {
+            const w = Math.random() * 2 - 1;
+            wd[i] = w;
+            b0 = 0.994 * b0 + w * 0.048;
+            b1 = 0.960 * b1 + w * 0.095;
+            b2 = 0.855 * b2 + w * 0.165;
+            pd[i] = clamp((b0 + b1 + b2 + w * 0.18) * 0.56, -1, 1);
+          }
+
+          // Channel 1: Warm viscous butter/squelch & linen body
+          const src1 = ctx.createBufferSource();
+          src1.buffer = this.pinkBuf;
+          src1.loop = true;
+          this.bp1 = ctx.createBiquadFilter();
+          this.bp1.type = 'bandpass';
+          this.bp1.frequency.value = 420;
+          this.bp1.Q.value = 2.2;
+          this.g1 = ctx.createGain();
+          this.g1.gain.value = 0.0001;
+          src1.connect(this.bp1);
+          this.bp1.connect(this.g1);
+          this.g1.connect(ctx.destination);
+          src1.start();
+
+          // Channel 2: Crisp metallic palette-knife scrape / canvas weave teeth
+          const src2 = ctx.createBufferSource();
+          src2.buffer = this.noiseBuf;
+          src2.loop = true;
+          this.bp2 = ctx.createBiquadFilter();
+          this.bp2.type = 'bandpass';
+          this.bp2.frequency.value = 2600;
+          this.bp2.Q.value = 3.6;
+          this.g2 = ctx.createGain();
+          this.g2.gain.value = 0.0001;
+          src2.connect(this.bp2);
+          this.bp2.connect(this.g2);
+          this.g2.connect(ctx.destination);
+          src2.start();
+        }
+
+        silence() {
+          if (!this.ctx) return;
+          const now = this.ctx.currentTime;
+          this.g1?.gain.setTargetAtTime(0.0001, now, 0.035);
+          this.g2?.gain.setTargetAtTime(0.0001, now, 0.035);
+        }
+
+        /**
+         * Updates continuous tactile painting sound based on tool, speed & paint thickness!
+         */
+        updateStroke(tool, speedNorm, paintThick) {
+          if (!this.enabled || !this.ctx || !this.g1) return;
+          const now = this.ctx.currentTime;
+          const s = clamp(speedNorm, 0, 1);
+          const th = clamp(paintThick, 0, 1);
+
+          if (s < 0.025) {
+            this.g1.gain.setTargetAtTime(0.0001, now, 0.035);
+            this.g2.gain.setTargetAtTime(0.0001, now, 0.035);
+            return;
+          }
+
+          if (tool === 'knife') {
+            // Buttery squelch (Ch1) + crisp stainless-steel blade scrape (Ch2)
+            this.bp1.frequency.setTargetAtTime(280 + s * 320 + th * 180, now, 0.035);
+            this.bp1.Q.setTargetAtTime(2.6, now, 0.04);
+            this.g1.gain.setTargetAtTime((0.06 + th * 0.09) * s, now, 0.03);
+
+            this.bp2.frequency.setTargetAtTime(2400 + s * 1300 - th * 600, now, 0.035);
+            this.bp2.Q.setTargetAtTime(3.8, now, 0.04);
+            this.g2.gain.setTargetAtTime((0.032 + (1.0 - th) * 0.028) * s, now, 0.03);
+          } else if (tool === 'brush') {
+            // Soft warm bristle linen-friction ("스윽-")
+            this.bp1.frequency.setTargetAtTime(640 + s * 480, now, 0.04);
+            this.bp1.Q.setTargetAtTime(1.1, now, 0.04);
+            this.g1.gain.setTargetAtTime(0.095 * s, now, 0.035);
+
+            this.bp2.frequency.setTargetAtTime(1650 + s * 750, now, 0.04);
+            this.bp2.Q.setTargetAtTime(1.6, now, 0.04);
+            this.g2.gain.setTargetAtTime(0.024 * s, now, 0.035);
+          } else if (tool === 'tube') {
+            // Thick creamy low-mid oil tube squeeze ("꾸덕-")
+            this.bp1.frequency.setTargetAtTime(210 + s * 220, now, 0.035);
+            this.bp1.Q.setTargetAtTime(3.2, now, 0.04);
+            this.g1.gain.setTargetAtTime(0.14 * s, now, 0.03);
+            this.g2.gain.setTargetAtTime(0.0001, now, 0.03);
+          } else {
+            // Clean Scraper: dry metallic canvas scrape ("사각-")
+            this.bp1.frequency.setTargetAtTime(380 + s * 280, now, 0.035);
+            this.bp1.Q.setTargetAtTime(1.8, now, 0.04);
+            this.g1.gain.setTargetAtTime(0.045 * s, now, 0.03);
+
+            this.bp2.frequency.setTargetAtTime(3100 + s * 1400, now, 0.03);
+            this.bp2.Q.setTargetAtTime(4.6, now, 0.03);
+            this.g2.gain.setTargetAtTime(0.052 * s, now, 0.025);
+          }
+        }
+
+        /**
+         * Short creamy dollop pop when pressing down with Tube Squeeze or Palette Knife
+         */
+        playDollopPop() {
+          try { navigator.vibrate?.(7); } catch {}
+          if (!this.enabled || !this.ensureUnlocked()) return;
+          const ctx = this.ctx;
+          const now = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          const g = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(160, now);
+          osc.frequency.exponentialRampToValueAtTime(310, now + 0.045);
+          osc.frequency.exponentialRampToValueAtTime(125, now + 0.095);
+          g.gain.setValueAtTime(0.0001, now);
+          g.gain.linearRampToValueAtTime(0.075, now + 0.01);
+          g.gain.exponentialRampToValueAtTime(0.0003, now + 0.105);
+          osc.connect(g);
+          g.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.115);
+        }
+      }
+
+      /* =======================================================================
+         4. FAINT PENCIL UNDERDRAWING GENERATOR (512x512 POT Canvas)
+            Drawn softly onto the linen weave so kids can paint over them easily
+         ======================================================================= */
+      function drawGuideCanvas(ctx, guideKey) {
+        ctx.clearRect(0, 0, SIM_N, SIM_N);
+        if (guideKey === 'none') return;
+
+        ctx.save();
+        ctx.strokeStyle = 'rgba(78, 66, 56, 0.42)';
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+
+        const sketchStroke = (pathFn, width = 2.2) => {
+          // Subtle double-pass graphite pencil feel
+          for (let pass = 0; pass < 2; pass++) {
+            ctx.save();
+            ctx.translate((pass - 0.5) * 1.4, (pass - 0.5) * 1.1);
+            ctx.lineWidth = width - pass * 0.6;
+            ctx.globalAlpha = pass === 0 ? 0.85 : 0.45;
+            ctx.beginPath();
+            pathFn();
+            ctx.stroke();
+            ctx.restore();
+          }
+        };
+
+        if (guideKey === 'tulip') {
+          // Graceful Tulip Stem & Leaves
+          sketchStroke(() => {
+            ctx.moveTo(256, 445);
+            ctx.quadraticCurveTo(250, 355, 256, 268);
+          }, 2.8);
+          // Left leaf
+          sketchStroke(() => {
+            ctx.moveTo(254, 428);
+            ctx.quadraticCurveTo(154, 376, 152, 266);
+            ctx.quadraticCurveTo(212, 316, 254, 386);
+          }, 2.4);
+          // Right leaf
+          sketchStroke(() => {
+            ctx.moveTo(258, 422);
+            ctx.quadraticCurveTo(364, 368, 362, 256);
+            ctx.quadraticCurveTo(304, 310, 258, 378);
+          }, 2.4);
+          // Tulip Cup Petals
+          sketchStroke(() => {
+            ctx.moveTo(256, 272);
+            ctx.bezierCurveTo(176, 266, 162, 166, 198, 108);
+            ctx.quadraticCurveTo(234, 154, 256, 186);
+            ctx.quadraticCurveTo(278, 154, 314, 108);
+            ctx.bezierCurveTo(350, 166, 336, 266, 256, 272);
+          }, 2.6);
+          // Center back petal
+          sketchStroke(() => {
+            ctx.moveTo(218, 134);
+            ctx.quadraticCurveTo(256, 74, 294, 134);
+          }, 2.2);
+        } else if (guideKey === 'lake') {
+          // Horizon Line
+          sketchStroke(() => { ctx.moveTo(36, 312); ctx.lineTo(476, 312); }, 2.2);
+          // Sun / Moon above peaks
+          sketchStroke(() => { ctx.arc(348, 146, 44, 0, Math.PI * 2); }, 2.2);
+          // Back Mountain Range
+          sketchStroke(() => {
+            ctx.moveTo(36, 312);
+            ctx.lineTo(148, 172);
+            ctx.lineTo(246, 264);
+            ctx.lineTo(358, 188);
+            ctx.lineTo(476, 312);
+          }, 2.6);
+          // Snow cap ridges
+          sketchStroke(() => {
+            ctx.moveTo(116, 212);
+            ctx.lineTo(146, 224);
+            ctx.lineTo(176, 206);
+          }, 1.8);
+          // Lake Reflection Ripples
+          [344, 378, 412, 444].forEach((y, i) => {
+            sketchStroke(() => {
+              ctx.moveTo(110 + i * 24, y);
+              ctx.quadraticCurveTo(256, y + (i % 2 === 0 ? 7 : -6), 402 - i * 22, y);
+            }, 1.8);
+          });
+        } else if (guideKey === 'cupcake') {
+          // Cupcake Wrapper Trapezoid
+          sketchStroke(() => {
+            ctx.moveTo(148, 290);
+            ctx.lineTo(178, 426);
+            ctx.quadraticCurveTo(256, 446, 334, 426);
+            ctx.lineTo(364, 290);
+            ctx.quadraticCurveTo(256, 310, 148, 290);
+          }, 2.6);
+          // Wrapper pleats
+          [194, 234, 278, 318].forEach((x) => {
+            sketchStroke(() => { ctx.moveTo(x, 298); ctx.lineTo(lerp(x, 256, 0.14), 430); }, 1.6);
+          });
+          // Swirling Cream Frosting Tiers
+          sketchStroke(() => {
+            ctx.moveTo(136, 286);
+            ctx.bezierCurveTo(122, 230, 184, 214, 256, 216);
+            ctx.bezierCurveTo(328, 214, 390, 230, 376, 286);
+          }, 2.6);
+          sketchStroke(() => {
+            ctx.moveTo(164, 226);
+            ctx.bezierCurveTo(164, 174, 212, 162, 256, 164);
+            ctx.bezierCurveTo(300, 162, 348, 174, 348, 226);
+          }, 2.4);
+          sketchStroke(() => {
+            ctx.moveTo(202, 168);
+            ctx.bezierCurveTo(206, 128, 248, 114, 260, 88);
+            ctx.bezierCurveTo(276, 118, 308, 134, 310, 168);
+          }, 2.4);
+          // Little cherry on top
+          sketchStroke(() => { ctx.arc(258, 102, 22, 0, Math.PI * 2); }, 2.2);
+        }
+
+        ctx.restore();
+      }
+
+      /* =======================================================================
+         5. BULLETPROOF WEBGL1 SHADERS (Single Static Fullscreen Quad)
+            - IDENTICAL precision headers in both VS and FS
+            - Zero pow(0.0, y) calls anywhere
+            - Exact 16-bit Heightmap Decoding (R*256 + G) with manual bilinear
+            - Woven Linen Canvas + Faint Pencil Guide + 6-Step Micro-Shadow Raymarch
+            - Glossy Wet Oil Specular Highlights & Warm Groove AO
+         ======================================================================= */
+      const PRECISION_HEADER = `#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
+precision mediump float;
+#endif`;
+
+      const QUAD_VERT = `${PRECISION_HEADER}
+        attribute vec2 aPos;
+        varying vec2 vUV;
+        void main() {
+          vUV = aPos * 0.5 + 0.5;
+          gl_Position = vec4(aPos, 0.0, 1.0);
+        }
+      `;
+
+      const IMPASTO_FRAG = `${PRECISION_HEADER}
+        varying vec2 vUV;
+
+        uniform sampler2D uColorTex;   // RGBA: pigment RGB + A wetness/gloss (LINEAR)
+        uniform sampler2D uHeightTex;  // RGBA: R=hHi, G=hLo (16-bit), B=microGroove, A=coverage (NEAREST)
+        uniform sampler2D uGuideTex;   // RGBA: faint graphite pencil underdrawing (LINEAR)
+
+        uniform vec2 uCanvasRes;       // Viewport pixel size (for aspect-correct linen weave)
+        uniform vec3 uLightDir;        // Normalized directional studio light (x, y, z>0 up)
+        uniform vec3 uKeyColor;        // Studio key light warmth
+        uniform vec3 uAmbColor;        // Studio fill/ambient color
+        uniform float uShadowStr;      // Micro-shadow strength (stronger in Sunset raking light)
+        uniform float uSpecMul;        // Wet oil specular intensity multiplier
+        uniform float uGalleryMode;    // 0.0 Studio, 1.0 Gallery warm vignette spotlight
+
+        const float TEX_RES = 512.0;
+        const float INV_TEX = 1.0 / 512.0;
+
+        float hash21(vec2 p) {
+          p = fract(p * vec2(127.1, 311.7));
+          p += dot(p, p + 34.12);
+          return fract(p.x * p.y);
+        }
+
+        vec3 toLinear(vec3 c) {
+          return pow(max(c, vec3(0.0001)), vec3(2.2));
+        }
+
+        vec3 toSRGB(vec3 c) {
+          return pow(max(clamp(c, 0.0, 1.0), vec3(0.0001)), vec3(0.45454545));
+        }
+
+        vec3 aces(vec3 x) {
+          vec3 cx = max(x, vec3(0.0));
+          return clamp((cx * (2.51 * cx + 0.03)) / (cx * (2.43 * cx + 0.59) + 0.14), 0.0, 1.0);
+        }
+
+        // Exact 16-bit height decode from single NEAREST texel (zero wrap seam!)
+        float decodeHeight16(vec4 s) {
+          return (s.r * 65280.0 + s.g * 255.0) / 65535.0;
+        }
+
+        // Smooth 4-tap manual bilinear interpolation of 16-bit height + detail + coverage
+        // Returns vec3(height16, microDetail, coverage)
+        vec3 sampleHeightBilinear(vec2 uv) {
+          vec2 p = uv * TEX_RES - 0.5;
+          vec2 i = floor(p);
+          vec2 f = fract(p);
+
+          vec2 uv00 = clamp((i + vec2(0.5, 0.5)) * INV_TEX, vec2(0.001), vec2(0.999));
+          vec2 uv10 = clamp((i + vec2(1.5, 0.5)) * INV_TEX, vec2(0.001), vec2(0.999));
+          vec2 uv01 = clamp((i + vec2(0.5, 1.5)) * INV_TEX, vec2(0.001), vec2(0.999));
+          vec2 uv11 = clamp((i + vec2(1.5, 1.5)) * INV_TEX, vec2(0.001), vec2(0.999));
+
+          vec4 s00 = texture2D(uHeightTex, uv00);
+          vec4 s10 = texture2D(uHeightTex, uv10);
+          vec4 s01 = texture2D(uHeightTex, uv01);
+          vec4 s11 = texture2D(uHeightTex, uv11);
+
+          float h00 = decodeHeight16(s00);
+          float h10 = decodeHeight16(s10);
+          float h01 = decodeHeight16(s01);
+          float h11 = decodeHeight16(s11);
+
+          float h = mix(mix(h00, h10, f.x), mix(h01, h11, f.x), f.y);
+          float d = mix(mix(s00.b, s10.b, f.x), mix(s01.b, s11.b, f.x), f.y);
+          float c = mix(mix(s00.a, s10.a, f.x), mix(s01.a, s11.a, f.x), f.y);
+          return vec3(h, d, c);
+        }
+
+        // Fast single-tap raw 16-bit height for micro-shadow raymarch
+        float sampleHeightFast(vec2 uv) {
+          return decodeHeight16(texture2D(uHeightTex, clamp(uv, vec2(0.001), vec2(0.999))));
+        }
+
+        // Procedural Woven Raw Linen Canvas Height & Albedo
+        float linenWeave(vec2 uv, vec2 aspectScale) {
+          vec2 w = uv * aspectScale * 155.0;
+          float warp = sin(w.x * 6.283185) * 0.5 + 0.5;
+          float weft = sin(w.y * 6.283185) * 0.5 + 0.5;
+          // Alternating over-under basket weave modulation
+          float checker = sin(w.x * 3.141592) * sin(w.y * 3.141592);
+          float threads = mix(warp, weft, 0.5 + 0.45 * checker);
+          float fiberNoise = (hash21(floor(w * 2.5)) - 0.5) * 0.16;
+          return clamp(threads * 0.85 + 0.1 + fiberNoise, 0.0, 1.0);
+        }
+
+        void main() {
+          // Flip Y so canvas top-left matches simulation row 0
+          vec2 simUV = vec2(vUV.x, 1.0 - vUV.y);
+
+          float minDim = max(min(uCanvasRes.x, uCanvasRes.y), 1.0);
+          vec2 aspectScale = uCanvasRes / minDim;
+
+          // 1) Sample Paint Color/Wetness + 16-bit Height/Groove/Coverage
+          vec4 colSample = texture2D(uColorTex, simUV);
+          vec3 hdc = sampleHeightBilinear(simUV);
+          float hC = hdc.x;
+          float microDetail = (hdc.y - 0.5) * 2.0; // -1..+1 bristle/knife micro ridges
+          float coverage = hdc.z;
+
+          // 2) Procedural Woven Linen Canvas Base + Faint Pencil Underdrawing
+          float weaveC = linenWeave(simUV, aspectScale);
+          float weaveR = linenWeave(simUV + vec2(0.0012, 0.0), aspectScale);
+          float weaveD = linenWeave(simUV + vec2(0.0, 0.0012), aspectScale);
+
+          float flaxFleck = smoothstep(0.96, 0.995, hash21(floor(simUV * aspectScale * 220.0)));
+          vec3 linenBase = mix(vec3(0.905, 0.875, 0.822), vec3(0.955, 0.934, 0.896), weaveC);
+          linenBase = mix(linenBase, vec3(0.76, 0.69, 0.59), flaxFleck * 0.45);
+
+          // Blend faint graphite pencil underdrawing onto the linen canvas
+          vec4 guide = texture2D(uGuideTex, simUV);
+          linenBase = mix(linenBase, vec3(0.32, 0.28, 0.25), guide.a * 0.55);
+
+          // 3) High-Precision Sobel Normal from 16-bit Heightmap + Bristle Micro-Grooves + Linen Weave
+          vec2 offX = vec2(INV_TEX * 1.15, 0.0);
+          vec2 offY = vec2(0.0, INV_TEX * 1.15);
+
+          vec3 hdcL = sampleHeightBilinear(simUV - offX);
+          vec3 hdcR = sampleHeightBilinear(simUV + offX);
+          vec3 hdcU = sampleHeightBilinear(simUV - offY);
+          vec3 hdcD = sampleHeightBilinear(simUV + offY);
+
+          // Combine macro 16-bit impasto slope with fine bristle/knife micro-groove slope
+          float hL = hdcL.x + (hdcL.y - 0.5) * 0.055;
+          float hR = hdcR.x + (hdcR.y - 0.5) * 0.055;
+          float hU = hdcU.x + (hdcU.y - 0.5) * 0.055;
+          float hD = hdcD.x + (hdcD.y - 0.5) * 0.055;
+
+          float slopeScale = 24.0;
+          float dHx = (hR - hL) * slopeScale;
+          // Note: simUV.y increases downward, while screen/light +Y is upward!
+          float dHy = (hU - hD) * slopeScale;
+
+          // Linen weave embosses through bare/thin paint and disappears under thick impasto!
+          float weaveVis = clamp(1.0 - smoothstep(0.04, 0.34, hC), 0.0, 1.0);
+          float wScale = 0.82 * weaveVis;
+          vec3 N = normalize(vec3(
+            -dHx - (weaveR - weaveC) * wScale,
+            -dHy + (weaveD - weaveC) * wScale,
+            1.0
+          ));
+
+          // 4) 6-Step Heightfield Micro-Shadow Raymarch toward Directional Studio Light!
+          vec3 L = normalize(uLightDir);
+          // Convert light XY into simUV direction (simUV.y points down -> negate L.y)
+          vec2 rayStepUV = vec2(L.x, -L.y) * (INV_TEX * 3.2);
+          float rayHeightStep = max(L.z, 0.18) * 0.085;
+
+          float shadowOcc = 0.0;
+          for (int stepIdx = 1; stepIdx <= 6; stepIdx++) {
+            float fi = float(stepIdx);
+            vec2 sampleUV = simUV + rayStepUV * fi;
+            float sampleH = sampleHeightFast(sampleUV);
+            float rayH = hC + rayHeightStep * fi;
+            float diff = sampleH - rayH;
+            if (diff > 0.0) {
+              // Soft penumbra falloff further from caster
+              float penumbra = clamp(diff * 8.5, 0.0, 1.0) * (1.0 - fi * 0.11);
+              shadowOcc = max(shadowOcc, penumbra);
+            }
+          }
+          float shadowFactor = 1.0 - shadowOcc * uShadowStr;
+
+          // 5) Cavity Ambient Occlusion inside recessed grooves & around tall ridge bases
+          float avgNeighborH = 0.25 * (hdcL.x + hdcR.x + hdcU.x + hdcD.x);
+          float cavity = clamp((avgNeighborH - hC) * 7.5 + max(0.0, -microDetail) * 0.22, 0.0, 0.55);
+          float ao = 1.0 - cavity * 0.62;
+
+          // 6) Compose Surface Albedo (Linen -> Thin Glaze -> Thick Opaque Oil Paint)
+          // Thin paint allows subtle linen weave texture to show through naturally
+          float effectiveCov = clamp(coverage * (0.88 + 0.16 * weaveC), 0.0, 1.0);
+          vec3 paintAlbedo = colSample.rgb;
+          // Deepen pigment saturation very slightly inside thicker valleys for rich oil depth
+          vec3 paintLin = toLinear(paintAlbedo) * (1.0 - cavity * 0.14);
+          vec3 linenLin = toLinear(linenBase);
+          vec3 baseLin = mix(linenLin, paintLin, effectiveCov);
+
+          // 7) Studio Oil Lighting: Diffuse + Blinn-Phong Wet Gloss Specular + Grazing Sheen
+          vec3 V = vec3(0.0, 0.0, 1.0);
+          vec3 H = normalize(L + V);
+
+          float ndl = clamp((dot(N, L) + 0.18) / 1.18, 0.0, 1.0);
+          float ndh = max(dot(N, H), 0.0001);
+          float ndv = clamp(dot(N, V), 0.0001, 1.0);
+          float fres = pow(max(1.0 - ndv, 0.0001), 3.0);
+
+          float wetness = colSample.a * effectiveCov;
+          // Raised paint ridges catch crisp glossy wet linseed-oil highlights!
+          float glossExp = mix(22.0, 92.0, wetness);
+          float specCore = pow(ndh, glossExp) * (0.36 + wetness * 0.62);
+          float specBroad = pow(ndh, 14.0) * (0.07 + wetness * 0.12);
+          float ridgeSheen = fres * (0.08 + wetness * 0.28) * smoothstep(0.02, 0.45, hC);
+
+          vec3 diffLight = uAmbColor * 0.58 * ao + uKeyColor * ndl * 0.86 * shadowFactor * ao;
+          vec3 specLight = uKeyColor * (specCore + specBroad + ridgeSheen) * uSpecMul * (0.28 + 0.72 * shadowFactor) * effectiveCov;
+
+          vec3 finalLin = baseLin * diffLight + specLight;
+
+          // Subtle warm studio vignette (stronger in Gallery Frame Mode)
+          vec2 vc = vUV - 0.5;
+          float vig = 1.0 - dot(vc, vc) * mix(0.14, 0.44, uGalleryMode);
+          finalLin *= clamp(vig, 0.65, 1.05);
+
+          gl_FragColor = vec4(toSRGB(aces(finalLin * 1.04)), 1.0);
+        }
+      `;
+
+      /* =======================================================================
+         6. IMPASTO OIL SIMULATION & BULLETPROOF WEBGL1 ENGINE
+         ======================================================================= */
+      class ImpastoOilStudio {
+        constructor() {
+          this.canvas = document.getElementById('paintCanvas');
+          this.audio = new ImpastoAudioEngine();
+
+          // Simulation TypedArrays (512 x 512)
+          this.rBuf = new Float32Array(CELL_COUNT);
+          this.gBuf = new Float32Array(CELL_COUNT);
+          this.bBuf = new Float32Array(CELL_COUNT);
+          this.hBuf = new Float32Array(CELL_COUNT); // 0..1 height (encoded 16-bit!)
+          this.wBuf = new Float32Array(CELL_COUNT); // 0..1 wetness/gloss
+          this.dBuf = new Float32Array(CELL_COUNT); // 0..1 micro-grooves (0.5 neutral)
+          this.cBuf = new Float32Array(CELL_COUNT); // 0..1 paint coverage
+
+          // Packed RGBA8 upload buffers
+          this.colorRGBA = new Uint8Array(CELL_COUNT * 4);
+          this.heightRGBA = new Uint8Array(CELL_COUNT * 4);
+
+          // Dirty bounding box for ultra-fast partial gl.texSubImage2D uploads
+          this.dirty = true;
+          this.dirtyMinX = 0;
+          this.dirtyMinY = 0;
+          this.dirtyMaxX = SIM_N - 1;
+          this.dirtyMaxY = SIM_N - 1;
+
+          // Offscreen Pencil Underdrawing Canvas (512x512 POT)
+          this.guideCanvas = document.createElement('canvas');
+          this.guideCanvas.width = SIM_N;
+          this.guideCanvas.height = SIM_N;
+          this.guideCtx = this.guideCanvas.getContext('2d');
+          this.guideDirty = false;
+
+          // Multi-sample Blade/Brush Pickup Buffer across width
+          this.pickup = [];
+          for (let i = 0; i < PICKUP_SLOTS; i++) {
+            this.pickup.push({ r: 0.94, g: 0.45, b: 0.51, load: 1.0 });
+          }
+
+          // Undo Stack (compact Uint8 snapshots)
+          this.undoStack = [];
+
+          // Active Atelier State
+          this.tool = 'knife';          // 'knife' | 'brush' | 'tube' | 'scraper'
+          this.colorKey = 'coral';
+          this.sizeIdx = 1;             // 0: 소, 1: 중, 2: 대
+          this.lightIdx = 0;
+          this.guideIdx = 0;
+          this.presetIdx = 0;
+          this.isGallery = false;
+          this.hasPainted = false;
+
+          // Smooth Animated Studio Light State
+          this.lightDir = [...LIGHT_PRESETS[0].dir];
+          this.targetLightDir = [...LIGHT_PRESETS[0].dir];
+          this.keyCol = [...LIGHT_PRESETS[0].keyCol];
+          this.ambCol = [...LIGHT_PRESETS[0].ambCol];
+          this.shadowStr = LIGHT_PRESETS[0].shadowStr;
+          this.specMul = LIGHT_PRESETS[0].specMul;
+          this.galleryMix = 0.0;
+
+          // Pointer & Stroke Kinematics
+          this.activePointer = null;
+          this.strokeAudioSpeed = 0;
+          this.strokeAudioThick = 0;
+
+          // Viewport
+          this.cssW = Math.max(1, window.innerWidth || 360);
+          this.cssH = Math.max(1, window.innerHeight || 640);
+          this.dpr = Math.min(window.devicePixelRatio || 1, MAX_DPR);
+
+          this.cacheUI();
+
+          if (!this.initWebGL()) {
+            document.getElementById('fallbackBox').classList.add('is-shown');
+            return;
+          }
+
+          this.clearBuffers();
+          this.applyPreset('dollops', false); // Ready-to-smear initial dollops!
+          this.bindEvents();
+          this.syncCanvasSize();
+          this.startLoop();
+        }
+
+        cacheUI() {
+          const $ = (id) => document.getElementById(id);
+          this.ui = {
+            hintBanner: $('hintBanner'),
+            toastHost: $('toastHost'),
+            lightBtn: $('lightBtn'),
+            guideBtn: $('guideBtn'),
+            presetBtn: $('presetBtn'),
+            soundBtn: $('soundBtn'),
+            undoBtn: $('undoBtn'),
+            clearBtn: $('clearBtn'),
+            galleryBtn: $('galleryBtn'),
+            saveBtn: $('saveBtn'),
+            exitGalleryBtn: $('exitGalleryBtn'),
+            gallerySaveBtn: $('gallerySaveBtn'),
+            sizeBtn: $('sizeBtn'),
+            sizeLabel: $('sizeLabel'),
+            colorNameChip: $('colorNameChip'),
+            toolBtns: Array.from(document.querySelectorAll('.tool-btn')),
+            colorBlobs: Array.from(document.querySelectorAll('.paint-blob')),
+          };
+        }
+
+        /* =====================================================================
+           7. BULLETPROOF WEBGL1 INITIALIZATION (6-Vertex Fullscreen Quad)
+           ===================================================================== */
+        initWebGL() {
+          const opts = {
+            alpha: false,
+            antialias: false,
+            depth: false,
+            stencil: false,
+            preserveDrawingBuffer: false,
+          };
+
+          let gl = null;
+          try {
+            gl = this.canvas.getContext('webgl', opts) || this.canvas.getContext('experimental-webgl', opts);
+          } catch {
+            return false;
+          }
+          if (!gl) return false;
+          this.gl = gl;
+
+          // Compile & Link with EXPLICIT gl.bindAttribLocation(prog, 0, 'aPos')
+          const vs = gl.createShader(gl.VERTEX_SHADER);
+          gl.shaderSource(vs, QUAD_VERT);
+          gl.compileShader(vs);
+          if (!gl.getShaderParameter(vs, gl.COMPILE_STATUS)) {
+            console.error('VS Error:', gl.getShaderInfoLog(vs));
+            return false;
+          }
+
+          const fs = gl.createShader(gl.FRAGMENT_SHADER);
+          gl.shaderSource(fs, IMPASTO_FRAG);
+          gl.compileShader(fs);
+          if (!gl.getShaderParameter(fs, gl.COMPILE_STATUS)) {
+            console.error('FS Error:', gl.getShaderInfoLog(fs));
+            return false;
+          }
+
+          const prog = gl.createProgram();
+          gl.attachShader(prog, vs);
+          gl.attachShader(prog, fs);
+          gl.bindAttribLocation(prog, 0, 'aPos');
+          gl.linkProgram(prog);
+          if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
+            console.error('Link Error:', gl.getProgramInfoLog(prog));
+            return false;
+          }
+          this.prog = prog;
+
+          this.loc = {
+            uColorTex: gl.getUniformLocation(prog, 'uColorTex'),
+            uHeightTex: gl.getUniformLocation(prog, 'uHeightTex'),
+            uGuideTex: gl.getUniformLocation(prog, 'uGuideTex'),
+            uCanvasRes: gl.getUniformLocation(prog, 'uCanvasRes'),
+            uLightDir: gl.getUniformLocation(prog, 'uLightDir'),
+            uKeyColor: gl.getUniformLocation(prog, 'uKeyColor'),
+            uAmbColor: gl.getUniformLocation(prog, 'uAmbColor'),
+            uShadowStr: gl.getUniformLocation(prog, 'uShadowStr'),
+            uSpecMul: gl.getUniformLocation(prog, 'uSpecMul'),
+            uGalleryMode: gl.getUniformLocation(prog, 'uGalleryMode'),
+          };
+
+          // Single static fullscreen quad (2 triangles, 6 vertices)
+          this.quadVbo = gl.createBuffer();
+          gl.bindBuffer(gl.ARRAY_BUFFER, this.quadVbo);
+          gl.bufferData(
+            gl.ARRAY_BUFFER,
+            new Float32Array([-1, -1,  1, -1,  -1, 1,  -1, 1,  1, -1,  1, 1]),
+            gl.STATIC_DRAW
+          );
+
+          // Texture 0: Color + Wetness (512x512 POT RGBA, LINEAR)
+          this.colorTex = gl.createTexture();
+          gl.activeTexture(gl.TEXTURE0);
+          gl.bindTexture(gl.TEXTURE_2D, this.colorTex);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, SIM_N, SIM_N, 0, gl.RGBA, gl.UNSIGNED_BYTE, this.colorRGBA);
+
+          // Texture 1: 16-bit Height + MicroGroove + Coverage (512x512 POT RGBA, NEAREST for exact 16-bit decode!)
+          this.heightTex = gl.createTexture();
+          gl.activeTexture(gl.TEXTURE1);
+          gl.bindTexture(gl.TEXTURE_2D, this.heightTex);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, SIM_N, SIM_N, 0, gl.RGBA, gl.UNSIGNED_BYTE, this.heightRGBA);
+
+          // Texture 2: Faint Pencil Underdrawing Guide (512x512 POT RGBA, LINEAR)
+          this.guideTex = gl.createTexture();
+          gl.activeTexture(gl.TEXTURE2);
+          gl.bindTexture(gl.TEXTURE_2D, this.guideTex);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, this.guideCanvas);
+
+          gl.disable(gl.DEPTH_TEST);
+          gl.disable(gl.CULL_FACE);
+          gl.disable(gl.BLEND);
+          return true;
+        }
+
+        syncCanvasSize() {
+          const gl = this.gl;
+          if (!gl || gl.isContextLost()) return false;
+
+          const rect = this.canvas.getBoundingClientRect();
+          const w = Math.max(1, Math.round(rect.width || window.innerWidth || 360));
+          const h = Math.max(1, Math.round(rect.height || window.innerHeight || 640));
+          const dpr = Math.min(window.devicePixelRatio || 1, MAX_DPR);
+
+          this.cssW = w;
+          this.cssH = h;
+          this.dpr = dpr;
+
+          const pw = Math.max(1, Math.round(w * dpr));
+          const ph = Math.max(1, Math.round(h * dpr));
+          if (this.canvas.width !== pw || this.canvas.height !== ph) {
+            this.canvas.width = pw;
+            this.canvas.height = ph;
+          }
+          gl.viewport(0, 0, gl.drawingBufferWidth, gl.drawingBufferHeight);
+          return true;
+        }
+
+        /* =====================================================================
+           8. BUFFER PACKING, DIRTY REGION UPLOAD & COMPACT UNDO STACK
+           ===================================================================== */
+        markDirtyRect(x0, y0, x1, y1) {
+          const minX = clamp(Math.floor(x0), 0, SIM_N - 1);
+          const minY = clamp(Math.floor(y0), 0, SIM_N - 1);
+          const maxX = clamp(Math.ceil(x1), 0, SIM_N - 1);
+          const maxY = clamp(Math.ceil(y1), 0, SIM_N - 1);
+
+          if (!this.dirty) {
+            this.dirty = true;
+            this.dirtyMinX = minX;
+            this.dirtyMinY = minY;
+            this.dirtyMaxX = maxX;
+            this.dirtyMaxY = maxY;
+          } else {
+            if (minX < this.dirtyMinX) this.dirtyMinX = minX;
+            if (minY < this.dirtyMinY) this.dirtyMinY = minY;
+            if (maxX > this.dirtyMaxX) this.dirtyMaxX = maxX;
+            if (maxY > this.dirtyMaxY) this.dirtyMaxY = maxY;
+          }
+        }
+
+        clearBuffers() {
+          this.rBuf.fill(0.94);
+          this.gBuf.fill(0.92);
+          this.bBuf.fill(0.88);
+          this.hBuf.fill(0.0);
+          this.wBuf.fill(0.0);
+          this.dBuf.fill(0.5);
+          this.cBuf.fill(0.0);
+          this.markDirtyRect(0, 0, SIM_N - 1, SIM_N - 1);
+        }
+
+        packAndUploadDirty() {
+          if (!this.dirty || !this.gl || this.gl.isContextLost()) return;
+          const gl = this.gl;
+
+          const x0 = this.dirtyMinX;
+          const y0 = this.dirtyMinY;
+          const w = this.dirtyMaxX - x0 + 1;
+          const h = this.dirtyMaxY - y0 + 1;
+          this.dirty = false;
+
+          const rBuf = this.rBuf, gBuf = this.gBuf, bBuf = this.bBuf;
+          const hBuf = this.hBuf, wBuf = this.wBuf, dBuf = this.dBuf, cBuf = this.cBuf;
+
+          // If almost full canvas, pack directly into main buffers & upload cleanly
+          if (w === SIM_N && h === SIM_N) {
+            const cOut = this.colorRGBA;
+            const hOut = this.heightRGBA;
+            for (let i = 0; i < CELL_COUNT; i++) {
+              const o = i * 4;
+              cOut[o]     = (clamp(rBuf[i], 0, 1) * 255 + 0.5) | 0;
+              cOut[o + 1] = (clamp(gBuf[i], 0, 1) * 255 + 0.5) | 0;
+              cOut[o + 2] = (clamp(bBuf[i], 0, 1) * 255 + 0.5) | 0;
+              cOut[o + 3] = (clamp(wBuf[i], 0, 1) * 255 + 0.5) | 0;
+
+              const h16 = (clamp(hBuf[i], 0, 1) * 65535 + 0.5) | 0;
+              hOut[o]     = (h16 >> 8) & 255;
+              hOut[o + 1] = h16 & 255;
+              hOut[o + 2] = (clamp(dBuf[i], 0, 1) * 255 + 0.5) | 0;
+              hOut[o + 3] = (clamp(cBuf[i], 0, 1) * 255 + 0.5) | 0;
+            }
+            gl.activeTexture(gl.TEXTURE0);
+            gl.bindTexture(gl.TEXTURE_2D, this.colorTex);
+            gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, SIM_N, SIM_N, gl.RGBA, gl.UNSIGNED_BYTE, cOut);
+
+            gl.activeTexture(gl.TEXTURE1);
+            gl.bindTexture(gl.TEXTURE_2D, this.heightTex);
+            gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, SIM_N, SIM_N, gl.RGBA, gl.UNSIGNED_BYTE, hOut);
+            return;
+          }
+
+          // Fast partial sub-rectangle upload
+          const subColor = new Uint8Array(w * h * 4);
+          const subHeight = new Uint8Array(w * h * 4);
+          let dst = 0;
+          for (let y = y0; y < y0 + h; y++) {
+            const rowBase = y * SIM_N + x0;
+            for (let x = 0; x < w; x++) {
+              const i = rowBase + x;
+              subColor[dst]     = (clamp(rBuf[i], 0, 1) * 255 + 0.5) | 0;
+              subColor[dst + 1] = (clamp(gBuf[i], 0, 1) * 255 + 0.5) | 0;
+              subColor[dst + 2] = (clamp(bBuf[i], 0, 1) * 255 + 0.5) | 0;
+              subColor[dst + 3] = (clamp(wBuf[i], 0, 1) * 255 + 0.5) | 0;
+
+              const h16 = (clamp(hBuf[i], 0, 1) * 65535 + 0.5) | 0;
+              subHeight[dst]     = (h16 >> 8) & 255;
+              subHeight[dst + 1] = h16 & 255;
+              subHeight[dst + 2] = (clamp(dBuf[i], 0, 1) * 255 + 0.5) | 0;
+              subHeight[dst + 3] = (clamp(cBuf[i], 0, 1) * 255 + 0.5) | 0;
+              dst += 4;
+            }
+          }
+
+          gl.activeTexture(gl.TEXTURE0);
+          gl.bindTexture(gl.TEXTURE_2D, this.colorTex);
+          gl.texSubImage2D(gl.TEXTURE_2D, 0, x0, y0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, subColor);
+
+          gl.activeTexture(gl.TEXTURE1);
+          gl.bindTexture(gl.TEXTURE_2D, this.heightTex);
+          gl.texSubImage2D(gl.TEXTURE_2D, 0, x0, y0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, subHeight);
+        }
+
+        pushUndoSnapshot() {
+          // Ensure full RGBA buffers reflect current Float32 state before cloning
+          const cSnap = new Uint8Array(CELL_COUNT * 4);
+          const hSnap = new Uint8Array(CELL_COUNT * 4);
+          for (let i = 0; i < CELL_COUNT; i++) {
+            const o = i * 4;
+            cSnap[o]     = (clamp(this.rBuf[i], 0, 1) * 255 + 0.5) | 0;
+            cSnap[o + 1] = (clamp(this.gBuf[i], 0, 1) * 255 + 0.5) | 0;
+            cSnap[o + 2] = (clamp(this.bBuf[i], 0, 1) * 255 + 0.5) | 0;
+            cSnap[o + 3] = (clamp(this.wBuf[i], 0, 1) * 255 + 0.5) | 0;
+            const h16 = (clamp(this.hBuf[i], 0, 1) * 65535 + 0.5) | 0;
+            hSnap[o]     = (h16 >> 8) & 255;
+            hSnap[o + 1] = h16 & 255;
+            hSnap[o + 2] = (clamp(this.dBuf[i], 0, 1) * 255 + 0.5) | 0;
+            hSnap[o + 3] = (clamp(this.cBuf[i], 0, 1) * 255 + 0.5) | 0;
+          }
+          if (this.undoStack.length >= MAX_UNDO) this.undoStack.shift();
+          this.undoStack.push({ cSnap, hSnap });
+        }
+
+        restoreUndo() {
+          const snap = this.undoStack.pop();
+          if (!snap) {
+            this.showToast('되돌릴 작업 기록이 없습니다');
+            return;
+          }
+          const c = snap.cSnap;
+          const h = snap.hSnap;
+          for (let i = 0; i < CELL_COUNT; i++) {
+            const o = i * 4;
+            this.rBuf[i] = c[o] / 255;
+            this.gBuf[i] = c[o + 1] / 255;
+            this.bBuf[i] = c[o + 2] / 255;
+            this.wBuf[i] = c[o + 3] / 255;
+            this.hBuf[i] = ((h[o] << 8) | h[o + 1]) / 65535;
+            this.dBuf[i] = h[o + 2] / 255;
+            this.cBuf[i] = h[o + 3] / 255;
+          }
+          this.markDirtyRect(0, 0, SIM_N - 1, SIM_N - 1);
+          this.showToast('↩ 이전 단계로 되돌렸습니다');
+        }
+
+        /* =====================================================================
+           9. PHYSICAL OIL PAINT STROKES (Pickup, Subtractive Mixing, 3D Ridges)
+           ===================================================================== */
+        loadPickupBuffer(tool, rgb) {
+          const isClean = tool === 'scraper';
+          for (let i = 0; i < PICKUP_SLOTS; i++) {
+            const sl = this.pickup[i];
+            if (isClean) {
+              sl.load = 0.0;
+              sl.r = 0.94; sl.g = 0.92; sl.b = 0.88;
+            } else {
+              // Subtle natural pigment warmth variation across blade width
+              const v = (Math.random() - 0.5) * 0.02;
+              sl.r = clamp(rgb[0] + v, 0, 1);
+              sl.g = clamp(rgb[1] + v, 0, 1);
+              sl.b = clamp(rgb[2] + v, 0, 1);
+              sl.load = tool === 'knife' ? 0.82 : 0.92;
+            }
+          }
+        }
+
+        /**
+         * Extrudes a lush, glossy, plump 3D oil paint dollop (used by Tube & Presets!)
+         */
+        stampTubeDollop(cx, cy, radius, rgb, peakHeight = 0.92) {
+          const rCeil = Math.ceil(radius + 2);
+          const minX = clamp(Math.floor(cx - rCeil), 0, SIM_N - 1);
+          const maxX = clamp(Math.ceil(cx + rCeil), 0, SIM_N - 1);
+          const minY = clamp(Math.floor(cy - rCeil), 0, SIM_N - 1);
+          const maxY = clamp(Math.ceil(cy + rCeil), 0, SIM_N - 1);
+
+          const invR = 1.0 / Math.max(radius, 1);
+
+          for (let y = minY; y <= maxY; y++) {
+            const dy = (y - cy) * invR;
+            const row = y * SIM_N;
+            for (let x = minX; x <= maxX; x++) {
+              const dx = (x - cx) * invR;
+              const d2 = dx * dx + dy * dy;
+              if (d2 >= 1.0) continue;
+
+              const i = row + x;
+              // Plump glossy butter-tube dome profile with crisp rounded edge
+              const dome = Math.pow(1.0 - d2, 0.56);
+              const targetH = peakHeight * dome;
+              const swirl = Math.sin(Math.atan2(dy, dx) * 3.0 + d2 * 5.0) * 0.035 * (1.0 - d2);
+
+              if (targetH > this.hBuf[i] * 0.85) {
+                const blend = clamp(dome * 1.45, 0, 1);
+                if (this.cBuf[i] > 0.05 && blend < 0.98) {
+                  const m = mixPigmentsSubtractive(this.rBuf[i], this.gBuf[i], this.bBuf[i], rgb[0], rgb[1], rgb[2], blend);
+                  this.rBuf[i] = m[0]; this.gBuf[i] = m[1]; this.bBuf[i] = m[2];
+                } else {
+                  this.rBuf[i] = rgb[0]; this.gBuf[i] = rgb[1]; this.bBuf[i] = rgb[2];
+                }
+                this.hBuf[i] = clamp(Math.max(this.hBuf[i], targetH) + swirl, 0, 1);
+                this.wBuf[i] = Math.max(this.wBuf[i], 0.94 * clamp(dome * 1.6, 0, 1));
+                this.cBuf[i] = Math.max(this.cBuf[i], clamp(dome * 2.4, 0, 1));
+                this.dBuf[i] = clamp(0.52 + swirl * 3.5, 0.1, 0.9);
+              }
+            }
+          }
+          this.markDirtyRect(minX, minY, maxX, maxY);
+        }
+
+        /**
+         * Core Impasto Physics Stamp along an oriented stroke step:
+         *  - cx, cy: simulation coordinates (0..512)
+         *  - tx, ty: unit stroke travel direction
+         *  - nx, ny: unit blade width vector (perpendicular to stroke)
+         */
+        stampImpastoTool(cx, cy, tx, ty, nx, ny, tool, radius, speedNorm) {
+          if (tool === 'tube') {
+            const rgb = OIL_COLORS[this.colorKey].rgb;
+            // Slightly narrower ribbon when dragging fast, fatter dollop when slow!
+            const rDyn = radius * (1.08 - speedNorm * 0.24);
+            this.stampTubeDollop(cx, cy, rDyn, rgb, 0.90);
+            return 0.9;
+          }
+
+          const halfW = radius;
+          const halfL = tool === 'brush' ? radius * 0.65 : Math.max(4.5, radius * 0.26);
+          const bound = Math.ceil(Math.hypot(halfW, halfL) + 3);
+
+          const minX = clamp(Math.floor(cx - bound), 0, SIM_N - 1);
+          const maxX = clamp(Math.ceil(cx + bound), 0, SIM_N - 1);
+          const minY = clamp(Math.floor(cy - bound), 0, SIM_N - 1);
+          const maxY = clamp(Math.ceil(cy + bound), 0, SIM_N - 1);
+
+          const isKnife = (tool === 'knife');
+          const isScraper = (tool === 'scraper');
+          const isBrush = (tool === 'brush');
+
+          let thicknessSum = 0;
+          let sampleCount = 0;
+          let displacedAccum = 0;
+
+          // Step 1: Sample canvas paint under blade into the 15-slot Pickup Buffer
+          for (let s = 0; s < PICKUP_SLOTS; s++) {
+            const u = (s / (PICKUP_SLOTS - 1)) * 2.0 - 1.0; // -1..+1 across blade width
+            const sx = clamp(Math.round(cx + nx * (u * halfW * 0.9)), 0, SIM_N - 1);
+            const sy = clamp(Math.round(cy + ny * (u * halfW * 0.9)), 0, SIM_N - 1);
+            const idx = sy * SIM_N + sx;
+            const ch = this.hBuf[idx];
+            const cc = this.cBuf[idx];
+            thicknessSum += ch;
+            sampleCount++;
+
+            const slot = this.pickup[s];
+            if (cc > 0.08 && ch > 0.025) {
+              // Pick up underlying wet pigment into this slot along the blade!
+              const pickRate = isScraper ? 0.56 : isKnife ? 0.26 : 0.22;
+              if (slot.load < 0.05) {
+                slot.r = this.rBuf[idx];
+                slot.g = this.gBuf[idx];
+                slot.b = this.bBuf[idx];
+              } else {
+                const m = mixPigmentsSubtractive(slot.r, slot.g, slot.b, this.rBuf[idx], this.gBuf[idx], this.bBuf[idx], pickRate);
+                slot.r = m[0]; slot.g = m[1]; slot.b = m[2];
+              }
+              slot.load = clamp(slot.load + ch * (isScraper ? 0.42 : 0.24), 0, 1.0);
+            } else if (isScraper) {
+              slot.load *= 0.965;
+            }
+          }
+
+          // Gently diffuse neighboring pickup slots slightly so marbled bands stay organic
+          for (let s = 1; s < PICKUP_SLOTS - 1; s++) {
+            const sl = this.pickup[s];
+            const prev = this.pickup[s - 1];
+            const next = this.pickup[s + 1];
+            if (prev.load > 0.05 && next.load > 0.05 && sl.load > 0.05) {
+              sl.r = lerp(sl.r, (prev.r + next.r) * 0.5, 0.05);
+              sl.g = lerp(sl.g, (prev.g + next.g) * 0.5, 0.05);
+              sl.b = lerp(sl.b, (prev.b + next.b) * 0.5, 0.05);
+            }
+          }
+
+          const avgThick = sampleCount > 0 ? thicknessSum / sampleCount : 0;
+
+          // Step 2: Deposit pigment, carve bristle/knife tracks & push displaced volume into 3D Edge Ridges!
+          const rBuf = this.rBuf, gBuf = this.gBuf, bBuf = this.bBuf;
+          const hBuf = this.hBuf, wBuf = this.wBuf, dBuf = this.dBuf, cBuf = this.cBuf;
+
+          for (let y = minY; y <= maxY; y++) {
+            const dy = y - cy;
+            const row = y * SIM_N;
+            for (let x = minX; x <= maxX; x++) {
+              const dx = x - cx;
+              // Project into blade local frame: u across width [-1..1], v along travel [-1..1]
+              const u = (dx * nx + dy * ny) / halfW;
+              const v = (dx * tx + dy * ty) / halfL;
+              const absU = Math.abs(u);
+              const absV = Math.abs(v);
+              if (absU > 1.08 || absV > 1.15) continue;
+
+              const i = row + x;
+              // Map u in [-1..1] to multi-sample pickup buffer slot (with linear interpolation)
+              const fSlot = clamp((u * 0.5 + 0.5) * (PICKUP_SLOTS - 1), 0, PICKUP_SLOTS - 1);
+              const s0 = Math.floor(fSlot);
+              const s1 = Math.min(PICKUP_SLOTS - 1, s0 + 1);
+              const sf = fSlot - s0;
+              const p0 = this.pickup[s0];
+              const p1 = this.pickup[s1];
+              const pLoad = lerp(p0.load, p1.load, sf);
+              const pR = lerp(p0.r, p1.r, sf);
+              const pG = lerp(p0.g, p1.g, sf);
+              const pB = lerp(p0.b, p1.b, sf);
+
+              const vEnv = Math.max(0, 1.0 - absV * absV);
+
+              if (isKnife || isScraper) {
+                // === PALETTE KNIFE & CLEAN SCRAPER PHYSICS ===
+                if (absU <= 0.80) {
+                  // Center flat of steel blade: levels thick dollops smoothly & deposits marbled streaks!
+                  const flatWeight = vEnv * (1.0 - Math.pow(absU / 0.84, 4.0) * 0.15);
+                  const curH = hBuf[i];
+                  const targetH = isScraper
+                    ? Math.max(0.0, lerp(curH * 0.22, pLoad * 0.28, pLoad))
+                    : lerp(0.18, 0.44, pLoad);
+
+                  if (curH > targetH) {
+                    const pushed = (curH - targetH) * flatWeight * (isScraper ? 0.55 : 0.44);
+                    hBuf[i] = Math.max(0, curH - pushed);
+                    displacedAccum += pushed;
+                  } else if (pLoad > 0.06) {
+                    hBuf[i] = lerp(curH, targetH, flatWeight * 0.42 * pLoad);
+                  }
+
+                  // Subtle metallic micro-scrape lines along blade travel
+                  const microLine = 0.5 + Math.sin(u * 29.0) * 0.16 * flatWeight;
+                  dBuf[i] = lerp(dBuf[i], microLine, flatWeight * 0.45);
+
+                  if (pLoad > 0.04) {
+                    const depAlpha = flatWeight * (isScraper ? 0.52 : 0.62) * clamp(pLoad * 1.2, 0, 1);
+                    if (cBuf[i] > 0.04) {
+                      const m = mixPigmentsSubtractive(rBuf[i], gBuf[i], bBuf[i], pR, pG, pB, depAlpha);
+                      rBuf[i] = m[0]; gBuf[i] = m[1]; bBuf[i] = m[2];
+                    } else {
+                      rBuf[i] = pR; gBuf[i] = pG; bBuf[i] = pB;
+                    }
+                    cBuf[i] = clamp(cBuf[i] + depAlpha * (isScraper ? 0.55 : 0.92), 0, 1);
+                    wBuf[i] = Math.max(wBuf[i], 0.84 * flatWeight);
+                  } else if (isScraper) {
+                    // Clean dry scrape reveals raw woven linen underneath!
+                    cBuf[i] = Math.max(0, cBuf[i] - flatWeight * 0.28);
+                  }
+                } else if (absU <= 1.06) {
+                  // Outer Edge Ridges (0.80..1.06): Crisp raised 3D paint ridges pushed aside by knife!
+                  const ridgeU = (absU - 0.80) / 0.26; // 0..1
+                  const ridgeBell = Math.sin(clamp(ridgeU, 0, 1) * Math.PI);
+                  const ridgeWeight = ridgeBell * vEnv;
+                  if (ridgeWeight > 0.02 && (pLoad > 0.05 || avgThick > 0.08)) {
+                    const ridgeAdd = ridgeWeight * (0.14 + avgThick * 0.24 + pLoad * 0.16);
+                    hBuf[i] = clamp(hBuf[i] + ridgeAdd, 0, 1.0);
+                    dBuf[i] = clamp(dBuf[i] + ridgeWeight * 0.24, 0.1, 0.96);
+                    if (pLoad > 0.04) {
+                      if (cBuf[i] > 0.05) {
+                        const m = mixPigmentsSubtractive(rBuf[i], gBuf[i], bBuf[i], pR, pG, pB, ridgeWeight * 0.58);
+                        rBuf[i] = m[0]; gBuf[i] = m[1]; bBuf[i] = m[2];
+                      } else {
+                        rBuf[i] = pR; gBuf[i] = pG; bBuf[i] = pB;
+                      }
+                      cBuf[i] = clamp(cBuf[i] + ridgeWeight * 0.72, 0, 1);
+                      wBuf[i] = Math.max(wBuf[i], 0.92 * ridgeWeight);
+                    }
+                  }
+                }
+              } else if (isBrush) {
+                // === MULTI-BRISTLE OIL BRUSH PHYSICS ===
+                const rad2 = u * u + v * v;
+                if (rad2 >= 1.0) continue;
+                const falloff = Math.pow(1.0 - rad2, 0.75);
+
+                // 9 parallel directional bristle tracks carving 3D grooves into thick oil paint!
+                const bristleWave = Math.sin(u * Math.PI * 8.5 + 0.4) * 0.65 + Math.sin(u * Math.PI * 17.0 - 1.2) * 0.35;
+                const bristlePeak = 0.5 + 0.5 * bristleWave;
+
+                const targetH = (0.20 + 0.30 * bristlePeak) * falloff * (0.55 + pLoad * 0.55);
+                const curH = hBuf[i];
+                // Carve directional grooves into existing thick paint while building ridges along bristles
+                if (curH > targetH) {
+                  hBuf[i] = lerp(curH, targetH + 0.16 * bristlePeak, falloff * 0.26);
+                } else {
+                  hBuf[i] = clamp(curH + (targetH - curH) * falloff * 0.48, 0, 1);
+                }
+
+                // Store crisp directional bristle furrow in micro-detail channel
+                dBuf[i] = clamp(lerp(dBuf[i], 0.5 + bristleWave * 0.42, falloff * 0.62), 0.06, 0.94);
+
+                if (pLoad > 0.03) {
+                  const mixAmt = falloff * (0.36 + 0.28 * bristlePeak) * pLoad;
+                  if (cBuf[i] > 0.04) {
+                    const m = mixPigmentsSubtractive(rBuf[i], gBuf[i], bBuf[i], pR, pG, pB, mixAmt);
+                    rBuf[i] = m[0]; gBuf[i] = m[1]; bBuf[i] = m[2];
+                  } else {
+                    rBuf[i] = pR; gBuf[i] = pG; bBuf[i] = pB;
+                  }
+                  cBuf[i] = clamp(cBuf[i] + falloff * (0.48 + 0.32 * bristlePeak) * pLoad, 0, 1);
+                  wBuf[i] = Math.max(wBuf[i], 0.78 * falloff);
+                }
+              }
+            }
+          }
+
+          // Slowly deplete brush/knife load over very long empty drags (keeps painting juicy!)
+          if (isKnife || isBrush) {
+            for (let s = 0; s < PICKUP_SLOTS; s++) {
+              this.pickup[s].load = Math.max(0.18, this.pickup[s].load - 0.0022);
+            }
+          }
+
+          this.markDirtyRect(minX, minY, maxX, maxY);
+          return clamp(avgThick + displacedAccum * 0.004, 0, 1);
+        }
+
+        /**
+         * Deposits a tiny lifted impasto peak lip when lifting the palette knife off canvas!
+         */
+        stampKnifeLiftPeak(cx, cy, tx, ty, nx, ny, radius) {
+          const halfW = radius * 0.85;
+          const bound = Math.ceil(halfW + 6);
+          const minX = clamp(Math.floor(cx - bound), 0, SIM_N - 1);
+          const maxX = clamp(Math.ceil(cx + bound), 0, SIM_N - 1);
+          const minY = clamp(Math.floor(cy - bound), 0, SIM_N - 1);
+          const maxY = clamp(Math.ceil(cy + bound), 0, SIM_N - 1);
+
+          for (let y = minY; y <= maxY; y++) {
+            const dy = y - cy;
+            const row = y * SIM_N;
+            for (let x = minX; x <= maxX; x++) {
+              const dx = x - cx;
+              const u = (dx * nx + dy * ny) / halfW;
+              const v = (dx * tx + dy * ty) / 5.5;
+              if (Math.abs(u) > 1.0 || Math.abs(v) > 1.0) continue;
+              const w = (1.0 - u * u) * (1.0 - v * v);
+              const i = row + x;
+              if (this.cBuf[i] > 0.25) {
+                this.hBuf[i] = clamp(this.hBuf[i] + w * 0.14, 0, 1);
+                this.dBuf[i] = clamp(this.dBuf[i] + w * 0.22, 0.1, 0.96);
+              }
+            }
+          }
+          this.markDirtyRect(minX, minY, maxX, maxY);
+        }
+
+        /* =====================================================================
+           10. READY-TO-SMEAR THEME PRESETS (Instant Anti-Blank-Canvas Joy!)
+           ===================================================================== */
+        applyPreset(key, saveUndo = true) {
+          if (saveUndo) this.pushUndoSnapshot();
+          this.clearBuffers();
+
+          const strokeRibbon = (x0, y0, x1, y1, rStart, rEnd, rgb, peakH = 0.92) => {
+            const dist = Math.hypot(x1 - x0, y1 - y0);
+            const steps = Math.max(1, Math.ceil(dist / 3.5));
+            for (let s = 0; s <= steps; s++) {
+              const t = s / steps;
+              this.stampTubeDollop(lerp(x0, x1, t), lerp(y0, y1, t), lerp(rStart, rEnd, t), rgb, peakH);
+            }
+          };
+
+          const strokeKnifeSweep = (x0, y0, x1, y1, radius, rgb, tool = 'knife') => {
+            this.loadPickupBuffer(tool, rgb);
+            const dx = x1 - x0, dy = y1 - y0;
+            const dist = Math.hypot(dx, dy) || 1;
+            const tx = dx / dist, ty = dy / dist;
+            const nx = -ty, ny = tx;
+            const steps = Math.max(1, Math.ceil(dist / 3.0));
+            for (let s = 0; s <= steps; s++) {
+              const t = s / steps;
+              this.stampImpastoTool(lerp(x0, x1, t), lerp(y0, y1, t), tx, ty, nx, ny, tool, radius, 0.45);
+            }
+          };
+
+          if (key === 'dollops') {
+            // 5 lush glossy 3D oil paint dollops arranged in an inviting diagonal arc!
+            const spots = [
+              { x: 118, y: 344, r: 32, col: OIL_COLORS.white.rgb },
+              { x: 184, y: 288, r: 34, col: OIL_COLORS.yellow.rgb },
+              { x: 256, y: 248, r: 35, col: OIL_COLORS.coral.rgb },
+              { x: 328, y: 214, r: 33, col: OIL_COLORS.mint.rgb },
+              { x: 394, y: 174, r: 34, col: OIL_COLORS.ultramarine.rgb },
+            ];
+            spots.forEach((sp) => {
+              // Fat curved butter squeeze
+              strokeRibbon(sp.x - 12, sp.y + 16, sp.x + 12, sp.y - 14, sp.r * 0.92, sp.r * 0.72, sp.col, 0.94);
+            });
+          } else if (key === 'sunsetSea') {
+            // Thick impasto sunset horizon bands ready to knife-blend!
+            strokeKnifeSweep(32, 118, 480, 118, 52, OIL_COLORS.ultramarine.rgb, 'knife');
+            strokeKnifeSweep(32, 182, 480, 182, 48, OIL_COLORS.coral.rgb, 'knife');
+            strokeKnifeSweep(32, 236, 480, 236, 42, OIL_COLORS.yellow.rgb, 'knife');
+            strokeKnifeSweep(32, 294, 480, 294, 46, OIL_COLORS.vermilion.rgb, 'knife');
+            strokeKnifeSweep(32, 368, 480, 368, 56, OIL_COLORS.ultramarine.rgb, 'knife');
+            // Plump glowing sun & shimmering reflection dollops
+            this.stampTubeDollop(256, 224, 34, OIL_COLORS.white.rgb, 0.96);
+            this.stampTubeDollop(256, 224, 24, OIL_COLORS.yellow.rgb, 0.98);
+            strokeRibbon(206, 306, 306, 306, 12, 12, OIL_COLORS.yellow.rgb, 0.88);
+            strokeRibbon(224, 342, 288, 342, 10, 10, OIL_COLORS.white.rgb, 0.86);
+            strokeRibbon(238, 378, 274, 378, 8, 8, OIL_COLORS.coral.rgb, 0.84);
+          } else if (key === 'sunflower') {
+            // Soft cobalt-sky background strokes
+            strokeKnifeSweep(46, 120, 466, 110, 56, OIL_COLORS.mint.rgb, 'brush');
+            strokeKnifeSweep(46, 220, 466, 230, 56, OIL_COLORS.ultramarine.rgb, 'brush');
+            // Thick green stem & leaves
+            strokeRibbon(256, 460, 256, 268, 13, 10, OIL_COLORS.viridian.rgb, 0.84);
+            strokeRibbon(252, 392, 182, 342, 18, 10, OIL_COLORS.viridian.rgb, 0.86);
+            strokeRibbon(260, 376, 336, 330, 18, 10, OIL_COLORS.viridian.rgb, 0.86);
+            // Ring of juicy Cadmium Yellow & Coral petal dollops ready for outward knife swipes!
+            const petals = 12;
+            for (let i = 0; i < petals; i++) {
+              const a = (i / petals) * Math.PI * 2;
+              const px = 256 + Math.cos(a) * 68;
+              const py = 216 + Math.sin(a) * 68;
+              const col = i % 3 === 0 ? OIL_COLORS.coral.rgb : OIL_COLORS.yellow.rgb;
+              strokeRibbon(256 + Math.cos(a) * 44, 216 + Math.sin(a) * 44, px, py, 20, 13, col, 0.92);
+            }
+            // Rich Van Dyke Brown center dollop
+            this.stampTubeDollop(256, 216, 46, OIL_COLORS.brown.rgb, 0.96);
+          } else if (key === 'cake') {
+            // Creamy pastel icing base swirls
+            strokeKnifeSweep(80, 165, 432, 165, 58, OIL_COLORS.white.rgb, 'knife');
+            strokeKnifeSweep(80, 256, 432, 256, 62, OIL_COLORS.coral.rgb, 'knife');
+            strokeKnifeSweep(80, 348, 432, 348, 58, OIL_COLORS.mint.rgb, 'knife');
+            // Whipped cream piping dollops in a festive circle
+            for (let i = 0; i < 8; i++) {
+              const a = (i / 8) * Math.PI * 2;
+              const px = 256 + Math.cos(a) * 108;
+              const py = 256 + Math.sin(a) * 108;
+              this.stampTubeDollop(px, py, 26, OIL_COLORS.white.rgb, 0.96);
+              if (i % 2 === 0) {
+                this.stampTubeDollop(px, py - 4, 12, OIL_COLORS.vermilion.rgb, 0.99);
+              } else {
+                this.stampTubeDollop(px, py - 4, 11, OIL_COLORS.yellow.rgb, 0.99);
+              }
+            }
+            this.stampTubeDollop(256, 256, 36, OIL_COLORS.white.rgb, 0.98);
+            this.stampTubeDollop(256, 250, 18, OIL_COLORS.vermilion.rgb, 1.0);
+          }
+
+          this.markDirtyRect(0, 0, SIM_N - 1, SIM_N - 1);
+        }
+
+        /* =====================================================================
+           11. INTERACTION, UI EVENTS & PNG EXPORT
+           ===================================================================== */
+        dismissHint() {
+          if (this.hasPainted) return;
+          this.hasPainted = true;
+          this.ui.hintBanner.classList.add('is-faded');
+        }
+
+        showToast(msg) {
+          const el = document.createElement('div');
+          el.className = 'toast-item';
+          el.textContent = msg;
+          this.ui.toastHost.appendChild(el);
+          requestAnimationFrame(() => el.classList.add('is-shown'));
+          setTimeout(() => {
+            el.classList.remove('is-shown');
+            setTimeout(() => el.remove(), 200);
+          }, 1850);
+        }
+
+        exportPNG() {
+          try {
+            // Mandatory synchronous render immediately before toDataURL (preserveDrawingBuffer: false)
+            this.syncCanvasSize();
+            this.packAndUploadDirty();
+            this.renderFrame();
+            const dataUrl = this.canvas.toDataURL('image/png');
+            const a = document.createElement('a');
+            a.href = dataUrl;
+            a.download = `impasto-oil-${Date.now().toString().slice(-5)}.png`;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            this.showToast('📸 유화 작품을 PNG로 저장했습니다!');
+          } catch {
+            this.showToast('현재 브라우저에서 이미지 저장이 제한되었습니다');
+          }
+        }
+
+        toggleGalleryMode(forceState) {
+          const next = typeof forceState === 'boolean' ? forceState : !this.isGallery;
+          this.isGallery = next;
+          document.body.classList.toggle('is-gallery', next);
+          this.activePointer = null;
+          this.audio.silence();
+          if (next) {
+            this.dismissHint();
+            this.showToast('🖼️ 액자 감상 모드 — 그림 위를 드래그해 조명을 기울여 보세요');
+          }
+        }
+
+        bindEvents() {
+          this.canvas.addEventListener('webglcontextlost', (e) => e.preventDefault());
+          this.canvas.addEventListener('webglcontextrestored', () => {
+            if (this.initWebGL()) {
+              this.markDirtyRect(0, 0, SIM_N - 1, SIM_N - 1);
+              this.guideDirty = true;
+              this.syncCanvasSize();
+            }
+          });
+
+          // Top Bar Controls
+          this.ui.lightBtn.addEventListener('click', () => {
+            this.audio.ensureUnlocked();
+            this.lightIdx = (this.lightIdx + 1) % LIGHT_PRESETS.length;
+            const lp = LIGHT_PRESETS[this.lightIdx];
+            this.targetLightDir = [...lp.dir];
+            this.ui.lightBtn.textContent = lp.label;
+            this.showToast(lp.toast);
+          });
+
+          this.ui.guideBtn.addEventListener('click', () => {
+            this.audio.ensureUnlocked();
+            this.guideIdx = (this.guideIdx + 1) % GUIDES.length;
+            const g = GUIDES[this.guideIdx];
+            drawGuideCanvas(this.guideCtx, g.key);
+            this.guideDirty = true;
+            this.ui.guideBtn.textContent = g.label;
+            this.ui.guideBtn.classList.toggle('is-active', this.guideIdx > 0);
+            this.showToast(g.toast);
+          });
+
+          this.ui.presetBtn.addEventListener('click', () => {
+            this.audio.ensureUnlocked();
+            this.presetIdx = (this.presetIdx + 1) % PRESETS.length;
+            const pr = PRESETS[this.presetIdx];
+            this.applyPreset(pr.key, true);
+            this.audio.playDollopPop();
+            this.showToast(`${pr.name} 프리셋을 올렸습니다!`);
+          });
+
+          this.ui.soundBtn.addEventListener('click', () => {
+            this.audio.enabled = !this.audio.enabled;
+            const on = this.audio.enabled;
+            this.ui.soundBtn.textContent = on ? '🔊' : '🔇';
+            this.ui.soundBtn.classList.toggle('is-muted', !on);
+            this.ui.soundBtn.setAttribute('aria-pressed', String(on));
+            this.ui.soundBtn.setAttribute('aria-label', on ? '소리 끄기' : '소리 켜기');
+            if (!on) this.audio.silence();
+            else this.audio.playDollopPop();
+            this.showToast(on ? '🔊 공방 ASMR 사운드 켜짐' : '🔇 음소거');
+          });
+
+          this.ui.undoBtn.addEventListener('click', () => this.restoreUndo());
+
+          this.ui.clearBtn.addEventListener('click', () => {
+            this.pushUndoSnapshot();
+            this.clearBuffers();
+            this.showToast('🗑️ 새 리넨 캔버스로 비웠습니다');
+          });
+
+          this.ui.galleryBtn.addEventListener('click', () => this.toggleGalleryMode(true));
+          this.ui.exitGalleryBtn.addEventListener('click', () => this.toggleGalleryMode(false));
+          this.ui.saveBtn.addEventListener('click', () => this.exportPNG());
+          this.ui.gallerySaveBtn.addEventListener('click', () => this.exportPNG());
+
+          // Bottom Dock: 4 Tools
+          this.ui.toolBtns.forEach((btn) => {
+            btn.addEventListener('click', () => {
+              this.audio.ensureUnlocked();
+              this.tool = btn.dataset.tool;
+              this.ui.toolBtns.forEach((b) => b.classList.toggle('is-active', b === btn));
+            });
+          });
+
+          // Bottom Dock: Size Selector
+          this.ui.sizeBtn.addEventListener('click', () => {
+            this.sizeIdx = (this.sizeIdx + 1) % TOOL_SIZES.length;
+            this.ui.sizeLabel.textContent = TOOL_SIZES[this.sizeIdx].label;
+          });
+
+          // Bottom Dock: 8 Oil Paint Swatches
+          this.ui.colorBlobs.forEach((blob) => {
+            blob.addEventListener('click', () => {
+              this.audio.ensureUnlocked();
+              const key = blob.dataset.color;
+              if (!OIL_COLORS[key]) return;
+              this.colorKey = key;
+              this.ui.colorBlobs.forEach((b) => b.classList.toggle('is-active', b === blob));
+              this.ui.colorNameChip.textContent = OIL_COLORS[key].name;
+              // If user picks a color while on Clean Scraper, switch smoothly to Palette Knife
+              if (this.tool === 'scraper') {
+                this.tool = 'knife';
+                this.ui.toolBtns.forEach((b) => b.classList.toggle('is-active', b.dataset.tool === 'knife'));
+              }
+              this.audio.playDollopPop();
+            });
+          });
+
+          // Canvas Multi-Input Pointer Events (Touch + Mouse + Stylus)
+          this.canvas.addEventListener('pointerdown', (e) => this.onPointerDown(e));
+          this.canvas.addEventListener('pointermove', (e) => this.onPointerMove(e));
+          this.canvas.addEventListener('pointerup', (e) => this.onPointerUp(e));
+          this.canvas.addEventListener('pointercancel', (e) => this.onPointerUp(e));
+        }
+
+        getSimCoords(e) {
+          const rect = this.canvas.getBoundingClientRect();
+          const w = Math.max(1, rect.width);
+          const h = Math.max(1, rect.height);
+          const nx = clamp((e.clientX - rect.left) / w, 0, 1);
+          const ny = clamp((e.clientY - rect.top) / h, 0, 1);
+          return { x: nx * (SIM_N - 1), y: ny * (SIM_N - 1), nx, ny };
+        }
+
+        getActiveRadius() {
+          return TOOL_SIZES[this.sizeIdx][this.tool] || 22;
+        }
+
+        onPointerDown(e) {
+          e.preventDefault();
+          this.audio.ensureUnlocked();
+          this.canvas.setPointerCapture?.(e.pointerId);
+
+          const p = this.getSimCoords(e);
+
+          // In Gallery Frame Mode: dragging tilts the studio spotlight across the painting!
+          if (this.isGallery) {
+            this.activePointer = { id: e.pointerId, mode: 'lightTilt', x: p.nx, y: p.ny };
+            this.updateGalleryLightFromPoint(p.nx, p.ny);
+            return;
+          }
+
+          this.dismissHint();
+          this.pushUndoSnapshot();
+          document.body.classList.add('is-painting');
+
+          const rgb = OIL_COLORS[this.colorKey].rgb;
+          this.loadPickupBuffer(this.tool, rgb);
+
+          const radius = this.getActiveRadius();
+
+          // Default initial blade orientation (45° natural painter wrist angle)
+          const initTx = 0.707, initTy = -0.707;
+          const initNx = -initTy, initNy = initTx;
+
+          if (this.tool === 'tube') {
+            this.stampTubeDollop(p.x, p.y, radius * 1.05, rgb, 0.94);
+            this.audio.playDollopPop();
+          } else {
+            this.stampImpastoTool(p.x, p.y, initTx, initTy, initNx, initNy, this.tool, radius, 0.25);
+          }
+
+          this.activePointer = {
+            id: e.pointerId,
+            mode: 'paint',
+            x: p.x,
+            y: p.y,
+            tx: initTx,
+            ty: initTy,
+            moved: false,
+          };
+        }
+
+        onPointerMove(e) {
+          const pt = this.activePointer;
+          if (!pt || pt.id !== e.pointerId) return;
+          e.preventDefault();
+
+          const p = this.getSimCoords(e);
+
+          if (pt.mode === 'lightTilt') {
+            this.updateGalleryLightFromPoint(p.nx, p.ny);
+            return;
+          }
+
+          const dx = p.x - pt.x;
+          const dy = p.y - pt.y;
+          const dist = Math.hypot(dx, dy);
+          if (dist < 0.75) return;
+
+          // Smoothly align palette knife / bristle brush tangentially with stroke direction
+          const rawTx = dx / dist;
+          const rawTy = dy / dist;
+          if (!pt.moved) {
+            pt.tx = rawTx;
+            pt.ty = rawTy;
+            pt.moved = true;
+          } else {
+            const turnEase = clamp(dist * 0.14, 0.15, 0.55);
+            const mx = lerp(pt.tx, rawTx, turnEase);
+            const my = lerp(pt.ty, rawTy, turnEase);
+            const ml = Math.hypot(mx, my) || 1;
+            pt.tx = mx / ml;
+            pt.ty = my / ml;
+          }
+
+          const nx = -pt.ty;
+          const ny = pt.tx;
+          const radius = this.getActiveRadius();
+          const speedNorm = clamp(dist / 22.0, 0.08, 1.0);
+
+          // Step smoothly along drag segment so fast mobile swipes leave silky continuous ridges
+          const stepPx = Math.max(1.8, radius * 0.14);
+          const steps = Math.min(28, Math.max(1, Math.ceil(dist / stepPx)));
+          let lastThick = 0;
+
+          for (let s = 1; s <= steps; s++) {
+            const f = s / steps;
+            const sx = lerp(pt.x, p.x, f);
+            const sy = lerp(pt.y, p.y, f);
+            lastThick = this.stampImpastoTool(sx, sy, pt.tx, pt.ty, nx, ny, this.tool, radius, speedNorm);
+          }
+
+          pt.x = p.x;
+          pt.y = p.y;
+
+          this.strokeAudioSpeed = lerp(this.strokeAudioSpeed, speedNorm, 0.45);
+          this.strokeAudioThick = lerp(this.strokeAudioThick, lastThick, 0.35);
+          this.audio.updateStroke(this.tool, this.strokeAudioSpeed, this.strokeAudioThick);
+        }
+
+        onPointerUp(e) {
+          const pt = this.activePointer;
+          if (!pt || pt.id !== e.pointerId) return;
+
+          if (pt.mode === 'paint') {
+            // Deposit a subtle lifted impasto peak lip when lifting palette knife!
+            if (this.tool === 'knife' && pt.moved) {
+              this.stampKnifeLiftPeak(pt.x, pt.y, pt.tx, pt.ty, -pt.ty, pt.tx, this.getActiveRadius());
+            }
+            document.body.classList.remove('is-painting');
+            this.strokeAudioSpeed = 0;
+            this.audio.silence();
+          }
+
+          this.activePointer = null;
+        }
+
+        updateGalleryLightFromPoint(nx, ny) {
+          const lx = clamp((nx - 0.5) * 2.0, -0.92, 0.92);
+          const ly = clamp((0.5 - ny) * 2.0, -0.92, 0.92);
+          const lz = clamp(0.68 - Math.hypot(lx, ly) * 0.32, 0.24, 0.85);
+          const len = Math.hypot(lx, ly, lz) || 1;
+          this.targetLightDir = [lx / len, ly / len, lz / len];
+        }
+
+        /* =====================================================================
+           12. RENDER FRAME & MAIN LOOP
+           ===================================================================== */
+        renderFrame() {
+          const gl = this.gl;
+          if (!gl || gl.isContextLost()) return;
+
+          // Upload any pending guide change
+          if (this.guideDirty) {
+            this.guideDirty = false;
+            gl.activeTexture(gl.TEXTURE2);
+            gl.bindTexture(gl.TEXTURE_2D, this.guideTex);
+            gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, this.guideCanvas);
+          }
+
+          // Upload dirty impasto color & 16-bit height sub-rectangles
+          this.packAndUploadDirty();
+
+          gl.useProgram(this.prog);
+          gl.bindBuffer(gl.ARRAY_BUFFER, this.quadVbo);
+          gl.enableVertexAttribArray(0);
+          gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+
+          gl.activeTexture(gl.TEXTURE0);
+          gl.bindTexture(gl.TEXTURE_2D, this.colorTex);
+          gl.uniform1i(this.loc.uColorTex, 0);
+
+          gl.activeTexture(gl.TEXTURE1);
+          gl.bindTexture(gl.TEXTURE_2D, this.heightTex);
+          gl.uniform1i(this.loc.uHeightTex, 1);
+
+          gl.activeTexture(gl.TEXTURE2);
+          gl.bindTexture(gl.TEXTURE_2D, this.guideTex);
+          gl.uniform1i(this.loc.uGuideTex, 2);
+
+          gl.uniform2f(this.loc.uCanvasRes, gl.drawingBufferWidth, gl.drawingBufferHeight);
+          gl.uniform3fv(this.loc.uLightDir, this.lightDir);
+          gl.uniform3fv(this.loc.uKeyColor, this.keyCol);
+          gl.uniform3fv(this.loc.uAmbColor, this.ambCol);
+          gl.uniform1f(this.loc.uShadowStr, this.shadowStr);
+          gl.uniform1f(this.loc.uSpecMul, this.specMul);
+          gl.uniform1f(this.loc.uGalleryMode, this.galleryMix);
+
+          gl.drawArrays(gl.TRIANGLES, 0, 6);
+        }
+
+        startLoop() {
+          let lastTime = performance.now();
+
+          const tick = (now) => {
+            requestAnimationFrame(tick);
+            if (!this.syncCanvasSize()) return;
+
+            const dt = Math.min(0.045, Math.max(0.001, (now - lastTime) * 0.001));
+            lastTime = now;
+
+            // Smoothly animate studio lighting transitions & Gallery Frame spotlight
+            const lp = LIGHT_PRESETS[this.lightIdx];
+            const ease = 1.0 - Math.exp(-dt * 8.0);
+            for (let i = 0; i < 3; i++) {
+              this.lightDir[i] += (this.targetLightDir[i] - this.lightDir[i]) * ease;
+              this.keyCol[i]   += (lp.keyCol[i] - this.keyCol[i]) * ease;
+              this.ambCol[i]   += (lp.ambCol[i] - this.ambCol[i]) * ease;
+            }
+            const lLen = Math.hypot(this.lightDir[0], this.lightDir[1], this.lightDir[2]) || 1;
+            this.lightDir[0] /= lLen; this.lightDir[1] /= lLen; this.lightDir[2] /= lLen;
+
+            this.shadowStr += (lp.shadowStr - this.shadowStr) * ease;
+            this.specMul   += (lp.specMul   - this.specMul)   * ease;
+            this.galleryMix += ((this.isGallery ? 1.0 : 0.0) - this.galleryMix) * ease;
+
+            // Decay friction audio smoothly if pointer stops moving while held down
+            if (this.activePointer && this.activePointer.mode === 'paint') {
+              this.strokeAudioSpeed *= Math.exp(-dt * 12.0);
+              this.audio.updateStroke(this.tool, this.strokeAudioSpeed, this.strokeAudioThick);
+            }
+
+            this.renderFrame();
+          };
+
+          requestAnimationFrame(tick);
+        }
+      }
+
+      window.addEventListener('load', () => {
+        new ImpastoOilStudio();
+      });
+    })();
+  </script>
+</body>
+</html>

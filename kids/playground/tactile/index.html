@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>🧸 촉감 공방 - 김s 놀이터</title>
+  <link rel="stylesheet" href="../playground.css?v=24c47f7c">
+  <style>
+    /* 장난감 고르는 칸: 폰 세로에서 두 줄로 보이게 작은 카드 */
+    .tc-group { margin-top: 26px; }
+    .tc-group-title { font-family: 'Jua', sans-serif; font-size: 1.35rem; margin-bottom: 10px; }
+    .tc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+    .tc-card {
+      position: relative; display: flex; flex-direction: column; align-items: center; text-align: center;
+      gap: 4px; padding: 16px 10px 14px; border-radius: 20px; cursor: pointer; font: inherit; color: inherit;
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .tc-card:active { transform: scale(0.95); }
+    .tc-icon { font-size: 2.6rem; line-height: 1.1; }
+    .tc-title { font-family: 'Jua', sans-serif; font-size: 1.15rem; }
+    .tc-desc { font-size: 0.82rem; line-height: 1.4; opacity: 0.8; word-break: keep-all; }
+    .tc-count { position: absolute; top: 8px; right: 10px; font-size: 0.75rem; font-weight: 800; opacity: 0.75; }
+    body.theme--arcade .tc-card { background: var(--card-dark); border: 2px solid var(--border-dark); }
+    body.theme--hideout .tc-card { background: var(--card-light); border: 2.5px solid var(--border-light); }
+    .tc-note { margin-top: 28px; font-size: 0.85rem; opacity: 0.7; text-align: center; word-break: keep-all; }
+
+    /* 장난감 무대: 위 막대 + 아래 iframe. 닫으면 iframe을 지워 3D·소리 자원을 돌려준다 */
+    .tc-stage { position: fixed; inset: 0; z-index: 100; display: flex; flex-direction: column; background: #111; }
+    .tc-stage[hidden] { display: none; }
+    .tc-bar {
+      flex: 0 0 auto; display: flex; align-items: center; gap: 10px; padding: 6px 10px;
+      background: #1d1a24; color: #fff; font-family: 'Jua', sans-serif;
+    }
+    .tc-bar button {
+      font: inherit; font-size: 1rem; padding: 6px 14px; border-radius: 14px; border: 0;
+      background: #ffd166; color: #222; cursor: pointer;
+    }
+    .tc-bar span { font-size: 1.05rem; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+    .tc-frame { flex: 1 1 auto; width: 100%; border: 0; display: block; background: #000; }
+    body.tc-open { overflow: hidden; }
+  </style>
+</head>
+<body class="theme--hideout">
+  <div class="pg-container">
+    <div class="pg-top-nav">
+      <a href="../index.html" class="pg-back-btn">⬅️ 놀이터로</a>
+    </div>
+    <div class="pg-header">
+      <h1 class="pg-title"><span class="neon-text">🧸 촉감</span> <span class="accent-text">공방</span></h1>
+      <p class="pg-subtitle" id="tactileSubtitle">말랑말랑, 딸깍딸깍, 띵띵! 마음에 드는 장난감을 골라 봐요</p>
+    </div>
+    <div id="tactileGroups"></div>
+    <p class="tc-note">카드 오른쪽 위 숫자는 내가 연 횟수예요. 소리가 안 나면 장난감을 한 번 톡 눌러 주세요.</p>
+  </div>
+
+  <div class="tc-stage" id="tactileStage" hidden>
+    <div class="tc-bar">
+      <button type="button" id="tactileBack">⬅️ 공방으로</button>
+      <span id="tactileTitle"></span>
+    </div>
+  </div>
+
+  <script src="tactile-hub.js?v=b160055f"></script>
+</body>
+</html>

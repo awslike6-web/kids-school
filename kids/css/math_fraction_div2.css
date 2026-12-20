@@ -1,0 +1,233 @@
+/* 초등 6학년 2학기 '1. 분수의 나눗셈' 탐험관 테마 · FracDiv2Draw 스타일 */
+body.mx-theme-fdiv62 {
+  --mx-head-a: #ecfeff;
+  --mx-head-b: #fff7ed;
+  --mx-line: #a5f3fc;
+  --mx-strong: #155e75;
+  --mx-sub: #475569;
+  --mx-accent: #0e7490;
+  --mx-accent-dark: #155e75;
+  --mx-soft: #ecfeff;
+  --mx-softer: #f8fafc;
+}
+
+.fd2-measure {
+  width: 100%;
+  max-width: 300px;
+  margin: 0 auto;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.fd2-measure * {
+  box-sizing: border-box;
+}
+
+.fd2-measure [hidden] {
+  display: none !important;
+}
+
+.fd2-ones {
+  position: relative;
+  width: 100%;
+  height: 20px;
+}
+
+.fd2-one {
+  position: absolute;
+  top: 0;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--mx-strong, #155e75);
+  line-height: 20px;
+  text-align: center;
+}
+
+.fd2-stage {
+  position: relative;
+  width: 100%;
+  height: 44px;
+  overflow: hidden;
+}
+
+.fd2-bar {
+  position: relative;
+  height: 44px;
+  display: flex;
+  align-items: stretch;
+  background: #ffffff;
+  border-top: 1.5px solid #94a3b8;
+  border-bottom: 1.5px solid #94a3b8;
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.fd2-cell {
+  flex: 0 0 auto;
+  height: 100%;
+  display: flex;
+  align-items: stretch;
+  background: #ffffff;
+  border-right: 1px solid #94a3b8;
+  transition: background-color 0.4s ease, opacity 0.4s ease;
+}
+
+.fd2-cell:first-child {
+  border-left: 1.5px solid #94a3b8;
+}
+
+.fd2-cell.is-shaded {
+  background: #60a5fa;
+}
+
+.fd2-cell.is-rest {
+  background: #fed7aa;
+}
+
+.fd2-cell.fd2-major {
+  border-right: 3px solid #1e293b;
+}
+
+.fd2-end {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 3px;
+  background: #1e293b;
+  pointer-events: none;
+}
+
+.fd2-sub {
+  flex: 1 1 0;
+  height: 100%;
+  border-right: 1.5px dashed rgba(21, 94, 117, 0.75);
+  animation: fd2SplitPulse 0.4s ease;
+}
+
+.fd2-sub:last-child {
+  border-right: none;
+}
+
+.fd2-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  pointer-events: none;
+}
+
+.fd2-group,
+.fd2-rest {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  opacity: 0;
+  transform: scale(0.96);
+  transition: opacity 0.4s ease, transform 0.4s ease;
+}
+
+.fd2-group.is-shown,
+.fd2-rest.is-shown {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.fd2-group::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 1px;
+  right: 1px;
+  border-radius: 5px;
+  box-shadow: inset 0 0 0 3px #f97316;
+}
+
+.fd2-rest::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 1px;
+  right: 1px;
+  border-radius: 5px;
+  border: 2.5px dashed #f97316;
+}
+
+.fd2-unit {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--mx-sub, #475569);
+  text-align: center;
+  line-height: 1.35;
+}
+
+.fd2-note {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--mx-strong, #155e75);
+  text-align: center;
+  line-height: 1.4;
+}
+
+.fd2-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+}
+
+.fd2-btn {
+  width: 100%;
+  min-height: 56px;
+  padding: 10px 14px;
+  font-size: 15px;
+  font-weight: 800;
+  border-radius: 12px;
+}
+
+.fd2-btn.is-used {
+  opacity: 0.52;
+}
+
+@keyframes fd2SplitPulse {
+  0% { opacity: 0.15; transform: scaleY(0.4); }
+  100% { opacity: 1; transform: scaleY(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fd2-cell,
+  .fd2-sub,
+  .fd2-group,
+  .fd2-rest {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* 화면(labs) 상황 글 상자·정답 뒤 약분 장면 */
+.fd2-fact {
+  margin: 0 0 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--mx-soft);
+  color: var(--mx-strong);
+  font-size: 0.95rem;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.fd2-confirm {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--mx-soft);
+}

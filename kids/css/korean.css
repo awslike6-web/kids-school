@@ -1,0 +1,701 @@
+/* kids/css/korean.css */
+:root {
+    --sky: #6EC6F5; --yellow: #FFD93D; --pink: #FF6B9D; --mint: #4ECDC4;
+    --purple: #A78BFA; --orange: #FF9F43; --green: #6BCB77; --white: #FFFEF7; --dark: #2D2D4E;
+    --card: rgba(255,255,255,0.92);
+    --text-main: #2D2D4E;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: 'Nanum Gothic', sans-serif; background: linear-gradient(160deg, #c8f0ff 0%, #ffe8f5 50%, #fffbe6 100%); min-height: 100vh; overflow-x: hidden; color: var(--dark); transition: background 0.5s; }
+
+body.theme--slime { background: linear-gradient(160deg, #e8f5e9 0%, #c8e6c9 50%, #a5d6a7 100%); }
+body.theme--minecraft { background: linear-gradient(160deg, #e0f7fa 0%, #b2ebf2 50%, #80deea 100%); }
+
+.korean-container { max-width: 1000px; margin: 0 auto; padding: 20px; position: relative; z-index: 1; }
+
+.top-action-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 10px; }
+.back-to-lobby-btn { background: #fff; border: 2px solid var(--purple); padding: 8px 16px; border-radius: 12px; cursor: pointer; font-family: 'Jua'; font-size: 0.95rem; color: var(--dark); text-decoration: none; display: inline-block; }
+.admin-status-badge { padding: 6px 12px; border-radius: 20px; background: rgba(0,0,0,0.05); font-size: 0.85rem; font-weight: bold; border: 1px solid var(--dark); }
+/* 폰(세로 360~430px)에서 머리 버튼이 글자 세로로 찌그러지지 않게 줄을 넘긴다 (2026-11-24, 1학년 다리 D 묶음) */
+@media (max-width: 480px) {
+  .top-action-bar > div { flex-wrap: wrap; width: 100%; }
+  .top-action-bar .back-to-lobby-btn { white-space: nowrap; min-height: 48px; }
+  .top-action-bar > div > .back-to-lobby-btn { flex: 1 1 auto; justify-content: center; }
+  .top-action-bar .admin-status-badge { flex: 1 1 100%; text-align: center; }
+}
+
+.main-header-card { background: var(--card); border-radius: 20px; padding: 25px; text-align: center; margin-bottom: 30px; box-shadow: 0 8px 30px rgba(0,0,0,0.1); border: 2.5px solid rgba(255,255,255,0.8); }
+.banner-badge { display: inline-block; padding: 5px 15px; background: var(--purple); color: white; border-radius: 20px; font-size: 0.9rem; margin-bottom: 10px; }
+.main-header-card h1 { font-family: 'Gaegu', cursive; font-size: 2.5rem; margin-bottom: 10px; color: var(--dark); }
+.banner-goal-desc { font-size: 1.1rem; color: #555; }
+
+.korean-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; margin-bottom: 40px; }
+.korean-grid-btn { background: var(--card); border-radius: 20px; padding: 25px 20px; text-align: center; cursor: pointer; transition: transform 0.2s, box-shadow 0.2s; border: 2px solid transparent; box-shadow: 0 4px 15px rgba(0,0,0,0.05); }
+.korean-grid-btn:hover { transform: translateY(-5px); box-shadow: 0 8px 25px rgba(0,0,0,0.1); border-color: var(--purple); }
+.korean-btn-icon { font-size: 3rem; display: block; margin-bottom: 15px; }
+.korean-btn-title { font-size: 1.3rem; font-weight: bold; margin-bottom: 10px; color: var(--dark); }
+.korean-btn-desc { font-size: 0.95rem; color: #666; line-height: 1.4; }
+
+/* 팝업 오버레이 */
+.korean-overlay { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.8); z-index: 9999; display: none; justify-content: center; align-items: center; padding: 20px; box-sizing: border-box; }
+.korean-overlay-box { background: var(--white); width: 100%; max-width: 700px; max-height: 90vh; border-radius: 24px; display: flex; flex-direction: column; overflow: hidden; position: relative; box-shadow: 0 10px 40px rgba(0,0,0,0.3); }
+.overlay-close-btn { position: absolute; top: 15px; right: 20px; background: none; border: none; font-size: 2rem; color: #888; cursor: pointer; z-index: 10; }
+.overlay-header { padding: 20px; background: linear-gradient(135deg, var(--sky), var(--purple)); color: white; text-align: center; border-bottom: 3px solid rgba(0,0,0,0.1); }
+.overlay-heading { font-size: 1.8rem; margin-top: 5px; font-family: 'Gaegu', cursive; }
+.overlay-body { padding: 20px; overflow-y: auto; flex: 1; background: #f8f9fa; }
+
+/* 퀴즈 공통 UI */
+.quiz-card { background: white; border-radius: 16px; padding: 20px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); border: 2px solid #eee; margin-bottom: 20px; text-align: center; }
+.quiz-hint-box { display: inline-block; padding: 5px 15px; background: #fff3cd; color: #856404; border-radius: 20px; font-size: 0.9rem; font-weight: bold; margin-bottom: 15px; border: 1px solid #ffeeba; }
+.quiz-descr { font-size: 1.4rem; font-weight: bold; color: var(--text-main); margin-bottom: 20px; line-height: 1.5; word-break: keep-all; }
+.quiz-choices-container { display: flex; flex-direction: column; gap: 10px; }
+.quiz-choice-btn { padding: 15px; background: #fff; border: 2px solid var(--sky); border-radius: 12px; font-size: 1.1rem; font-family: 'Nanum Gothic', sans-serif; cursor: pointer; transition: 0.2s; color: var(--dark); }
+.quiz-choice-btn:hover { background: var(--sky); color: white; }
+.interactive-input-group { display: flex; gap: 10px; justify-content: center; }
+.text-input-field { flex: 1; padding: 12px; border-radius: 12px; border: 2px solid #ccc; font-size: 1.2rem; font-family: 'Nanum Gothic', sans-serif; text-align: center; }
+.quiz-button { padding: 12px 20px; border-radius: 12px; border: none; background: var(--sky); color: white; font-size: 1.1rem; font-family: 'Jua'; cursor: pointer; transition: 0.2s; }
+.quiz-button:hover { filter: brightness(0.9); }
+
+/* 학년/단원 콤보박스 UI */
+.grade-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); gap: 10px; margin-bottom: 20px; }
+
+/* AI 문장방 UI */
+.chat-box { height: 300px; overflow-y: auto; background-color: #fff; padding: 15px; border-radius: 12px; display: flex; flex-direction: column; gap: 12px; border: 2px solid #eee; margin-bottom: 15px; }
+.msg { max-width: 85%; padding: 10px 14px; border-radius: 12px; font-size: 1rem; line-height: 1.5; word-break: break-all; }
+.msg.ai { background-color: #f1f3f5; align-self: flex-start; border-left: 4px solid var(--purple); }
+.msg.user { background-color: var(--sky); color: #ffffff; align-self: flex-end; }
+.hint-area { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 15px; padding: 10px; background: #f8f9fa; border-radius: 12px; border: 1px solid #eee; }
+.word-btn { background-color: #fff; color: var(--dark); border: 1px solid #ccc; padding: 6px 12px; border-radius: 20px; cursor: pointer; font-size: 0.9rem; transition: all 0.2s; font-family: 'Nanum Gothic', sans-serif; }
+.word-btn:hover { background-color: var(--sky); color: #fff; border-color: var(--sky); }
+
+/* 독해방 UI */
+.passage-box { padding: 18px; background: #fff; border-radius: 12px; line-height: 1.7; margin-bottom: 20px; font-size: 1.1rem; border-left: 4px solid var(--mint); word-break: keep-all; box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
+.puzzle-pool { display: flex; flex-direction: column; gap: 10px; margin-bottom: 15px; }
+.puzzle-block { padding: 12px; background: #fff; border: 2px solid #eee; border-radius: 8px; cursor: pointer; font-size: 1rem; transition: 0.2s; text-align: left; }
+.puzzle-block.selected { opacity: 0.5; border-color: var(--mint); background: #f8f9fa; }
+.puzzle-slots { padding: 12px; background: #f8f9fa; border-radius: 8px; min-height: 40px; font-weight: bold; color: var(--mint); margin-bottom: 15px; font-size: 1rem; border: 2px dashed #ccc; }
+.blank-indicator { color: var(--pink); font-weight: bold; background: rgba(255,107,157,0.1); padding: 2px 6px; border-radius: 4px; }
+
+.spinner-wrapper { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 40px; }
+.spinner-circle { width: 50px; height: 50px; border: 5px solid #f3f3f3; border-top: 5px solid var(--purple); border-radius: 50%; animation: spin 1s linear infinite; margin-bottom: 20px; }
+@keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+/* 테마별 색상 오버라이드 (마인크래프트/슬라임) */
+body.theme--minecraft .quiz-choice-btn { border-color: #00f2fe; color: #00f2fe; background: rgba(30, 25, 60, 0.9); }
+body.theme--minecraft .quiz-choice-btn:hover { background: #00f2fe; color: #0e0a1f; }
+body.theme--slime .quiz-choice-btn { border-color: #ff6b9d; color: #ff6b9d; background: #fffcfd; }
+body.theme--slime .quiz-choice-btn:hover { background: #ff6b9d; color: #fff; }
+
+/* ========================================================
+   🧲 슬라임 받아쓰기 자석판 & 단원 선택 그리드 스타일
+   ======================================================== */
+.dictation-board {
+    background: #fdf2f8;
+    border: 3px solid #f472b6;
+    border-radius: 18px;
+    padding: 16px;
+    min-height: 65px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    margin-bottom: 16px;
+    box-shadow: inset 0 2px 8px rgba(244, 114, 182, 0.15);
+}
+.dictation-slot-chip {
+    background: #fff;
+    border: 2px solid #ec4899;
+    color: #be185d;
+    font-size: 1.3rem;
+    font-weight: bold;
+    padding: 6px 12px;
+    border-radius: 12px;
+    box-shadow: 0 3px 6px rgba(0,0,0,0.08);
+    animation: popIn 0.2s ease-out;
+}
+.dictation-slot-space {
+    width: 16px;
+    height: 26px;
+    border-bottom: 3px dashed #f472b6;
+    margin: 0 3px;
+}
+.magnet-pool {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+    margin-bottom: 16px;
+    padding: 14px;
+    background: #fff;
+    border-radius: 16px;
+    border: 2px dashed #f9a8d4;
+}
+.syllable-chip {
+    background: linear-gradient(135deg, #fbcfe8 0%, #f472b6 100%);
+    color: #831843;
+    font-size: 1.2rem;
+    font-weight: bold;
+    padding: 8px 16px;
+    border-radius: 14px;
+    border: none;
+    cursor: pointer;
+    box-shadow: 0 4px 10px rgba(244, 114, 182, 0.25);
+    transition: transform 0.15s, box-shadow 0.15s;
+    user-select: none;
+}
+.syllable-chip:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 12px rgba(244, 114, 182, 0.35);
+}
+.syllable-chip:active {
+    transform: scale(0.95);
+}
+.syllable-chip.space-chip {
+    background: linear-gradient(135deg, #fef08a 0%, #facc15 100%);
+    color: #713f12;
+}
+.syllable-chip.used {
+    opacity: 0.25;
+    pointer-events: none;
+    transform: scale(0.88);
+}
+/* 초1 손가락 크기: 글자 자석·블록·띄어쓰기·지우기는 56px 이상, 글자 자석은 정사각에 가깝게 (2026-11-24, 1학년 다리 D 묶음) */
+.syllable-chip { min-height: 56px; min-width: 56px; font-size: 1.4rem; }
+.dictation-board-actions .quiz-button, .dictation-actions .quiz-button { min-height: 56px; }
+.dictation-unit-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(115px, 1fr));
+    gap: 12px;
+    margin-bottom: 20px;
+}
+.dictation-unit-card {
+    background: linear-gradient(135deg, #ffffff 0%, #fdf2f8 100%);
+    border: 2px solid #f472b6;
+    border-radius: 16px;
+    padding: 14px 10px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+}
+.dictation-unit-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 18px rgba(244, 114, 182, 0.25);
+    border-color: #db2777;
+}
+.dictation-unit-num {
+    font-family: 'Jua', sans-serif;
+    font-size: 1.25rem;
+    color: #db2777;
+    margin-bottom: 4px;
+}
+.dictation-unit-range {
+    font-size: 0.8rem;
+    color: #9d174d;
+    font-weight: bold;
+}
+/* 받아쓰기 3단계 사다리 (어절 블록 → 글자 자석 → 직접 쓰기) */
+.dictation-card { border: 2.5px solid #fbcfe8; }
+.dictation-steps {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px;
+    margin-bottom: 12px;
+}
+.dictation-step {
+    padding: 5px 10px;
+    border-radius: 14px;
+    background: #f1f5f9;
+    color: #64748b;
+    font-size: 0.85rem;
+    font-weight: bold;
+}
+.dictation-step.is-active { background: #db2777; color: #fff; }
+.dictation-step.is-done { background: #dcfce7; color: #166534; }
+.dictation-status {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 10px;
+}
+.dictation-count { font-size: 0.95rem; color: #be185d; font-weight: bold; }
+.dictation-source { font-size: 0.85rem; color: #888; }
+.dictation-again { font-size: 0.85rem; color: #b45309; font-weight: bold; }
+.dictation-listen { font-size: 4rem; margin-bottom: 8px; cursor: pointer; text-align: center; }
+.dictation-listen-guide { font-size: 0.9rem; color: #888; margin-bottom: 14px; text-align: center; }
+.dictation-hint { margin-bottom: 15px; text-align: center; }
+.dictation-hint-chip {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 12px;
+    font-weight: bold;
+    font-size: 1.15rem;
+}
+.dictation-hint-chip.is-chosung { background: #fef08a; color: #713f12; }
+.dictation-hint-chip.is-answer { background: #dcfce7; color: #14532d; }
+.dictation-board-guide {
+    color: #f472b6;
+    opacity: 0.8;
+    font-size: 1.05rem;
+    font-family: 'Gaegu', cursive;
+    text-align: center;
+}
+.dictation-board.is-correct { border-color: #10b981; }
+.dictation-board.is-wrong { border-color: #ef4444; }
+.dictation-slot-chip.is-block { font-size: 1.15rem; }
+.dictation-board-actions,
+.dictation-actions,
+.dictation-done-actions,
+.dictation-self-check {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    margin-bottom: 14px;
+}
+.syllable-chip.block-chip { max-width: 100%; overflow-wrap: anywhere; }
+#dictationInputArea.is-locked { pointer-events: none; opacity: 0.75; }
+.dictation-card .quiz-button.is-erase { background: #f43f5e; padding: 8px 14px; font-size: 0.95rem; }
+.dictation-card .quiz-button.is-reset,
+.dictation-done .quiz-button.is-reset { background: #94a3b8; padding: 8px 14px; font-size: 0.95rem; }
+.quiz-button.dictation-submit-btn {
+    background: linear-gradient(135deg, #ec4899 0%, #db2777 100%);
+    font-size: 1.15rem;
+    padding: 12px 24px;
+}
+.quiz-button.dictation-replay-btn { background: #ff9f43; }
+.dictation-hint-btn {
+    display: block;
+    margin: 0 auto;
+    background: none;
+    border: none;
+    color: #db2777;
+    text-decoration: underline;
+    cursor: pointer;
+    font-size: 0.9rem;
+    font-weight: bold;
+}
+.dictation-write-toggle {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    margin-bottom: 14px;
+}
+.dictation-write-toggle .quiz-button { background: #cbd5e1; padding: 7px 14px; border-radius: 20px; font-size: 0.95rem; }
+.dictation-write-toggle .quiz-button.is-on { background: #8b5cf6; }
+.dictation-input { width: 100%; margin-bottom: 16px; box-sizing: border-box; }
+.dictation-notebook-guide {
+    background: #fffbeb;
+    border: 2px dashed #fbbf24;
+    border-radius: 14px;
+    padding: 14px;
+    margin-bottom: 16px;
+    color: #78350f;
+    font-weight: bold;
+    text-align: center;
+}
+.dictation-feedback {
+    background: #fff7ed;
+    border: 2px solid #fdba74;
+    border-radius: 14px;
+    padding: 14px;
+    margin-bottom: 14px;
+    text-align: center;
+}
+.dictation-feedback-text { margin: 0 0 8px; color: #9a3412; font-weight: bold; }
+.dictation-feedback-text.is-correct { margin: 0; color: #047857; font-size: 1.15rem; }
+.dictation-feedback-answer { margin: 0 0 12px; font-size: 1.3rem; font-weight: bold; color: #1e293b; overflow-wrap: anywhere; }
+.dictation-diff-wrong { background: #fecaca; color: #991b1b; border-radius: 6px; padding: 0 4px; }
+.quiz-button.dictation-retry-btn { background: #f59e0b; }
+.dictation-self-check { margin-bottom: 0; }
+.dictation-self-check .quiz-button.is-same { background: #10b981; }
+.dictation-self-check .quiz-button.is-different { background: #f59e0b; }
+.dictation-done { text-align: center; padding: 32px 16px; }
+.dictation-done-icon { font-size: 3.2rem; margin-bottom: 12px; }
+.dictation-done-title { font-size: 1.4rem; font-weight: bold; color: var(--purple); margin-bottom: 8px; }
+.dictation-done-text { color: #475569; margin-bottom: 20px; }
+@keyframes popIn {
+    0% { transform: scale(0.7); opacity: 0; }
+    100% { transform: scale(1); opacity: 1; }
+}
+
+/* ========================================================
+   📖 모바일 핀포인트 독해 뷰어 전용 스타일 (reading_engine.js)
+   ======================================================== */
+.reading-lobby-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 16px;
+}
+.reading-passage-card {
+    background: #ffffff;
+    border: 2px solid #e2e8f0;
+    border-radius: 18px;
+    padding: 18px;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.04);
+}
+.reading-passage-card:hover {
+    transform: translateY(-3px);
+    border-color: #ec4899;
+    box-shadow: 0 8px 20px rgba(236, 72, 153, 0.15);
+}
+.reading-unit-chip {
+    background: #fdf2f8;
+    color: #db2777;
+    font-family: 'Jua', sans-serif;
+    font-size: 0.85rem;
+    padding: 3px 10px;
+    border-radius: 10px;
+    border: 1px solid #fbcfe8;
+}
+.reading-card-title {
+    font-family: 'Jua', sans-serif;
+    font-size: 1.15rem;
+    color: #1e293b;
+    margin-bottom: 6px;
+    line-height: 1.4;
+}
+.reading-card-desc {
+    font-size: 0.88rem;
+    color: #64748b;
+    line-height: 1.5;
+    word-break: keep-all;
+}
+
+/* 1단계 지문 정독 카드 */
+.reading-reader-wrapper {
+    max-width: 680px;
+    margin: 0 auto;
+}
+.reading-reader-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+}
+.reading-tts-btn {
+    background: #f1f5f9;
+    border: 1px solid #cbd5e1;
+    color: #334155;
+    font-family: 'Jua', sans-serif;
+    font-size: 0.88rem;
+    padding: 6px 14px;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+.reading-tts-btn:hover {
+    background: #e2e8f0;
+    color: #0f172a;
+}
+.reading-passage-title {
+    font-family: 'Jua', sans-serif;
+    font-size: 1.4rem;
+    color: #0f172a;
+    margin-bottom: 16px;
+    text-align: center;
+}
+.reading-body-card {
+    background: #ffffff;
+    border: 2px solid #e2e8f0;
+    border-radius: 20px;
+    padding: 22px;
+    font-size: 1.12rem;
+    line-height: 1.85;
+    color: #1e293b;
+    word-break: keep-all;
+    max-height: 60vh;
+    overflow-y: auto;
+    box-shadow: inset 0 2px 6px rgba(0,0,0,0.02);
+}
+
+/* 버튼 규격 */
+.reading-btn-primary {
+    background: linear-gradient(135deg, #ec4899 0%, #db2777 100%);
+    color: #ffffff;
+    font-family: 'Jua', sans-serif;
+    font-size: 1.05rem;
+    padding: 12px 24px;
+    border-radius: 16px;
+    border: none;
+    cursor: pointer;
+    box-shadow: 0 4px 14px rgba(236, 72, 153, 0.35);
+    transition: all 0.2s;
+}
+.reading-btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 18px rgba(236, 72, 153, 0.45);
+}
+.reading-btn-secondary {
+    background: #f1f5f9;
+    color: #475569;
+    font-family: 'Jua', sans-serif;
+    font-size: 1.05rem;
+    padding: 12px 20px;
+    border-radius: 16px;
+    border: 1px solid #cbd5e1;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+.reading-btn-secondary:hover {
+    background: #e2e8f0;
+}
+
+/* 2단계 문항 풀이 화면 */
+.reading-question-wrapper {
+    max-width: 650px;
+    margin: 0 auto;
+    position: relative;
+}
+.reading-progress-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+    border-bottom: 1.5px solid #e2e8f0;
+}
+.reading-badge-count {
+    background: #059669;
+    color: #ffffff;
+    font-family: 'Jua', sans-serif;
+    font-size: 0.85rem;
+    padding: 3px 10px;
+    border-radius: 12px;
+}
+
+/* 💡 단락 단서 힌트 토글 (아버님 요청사항) */
+.reading-hint-toggle-btn {
+    width: 100%;
+    background: #f0fdf4;
+    border: 1.5px dashed #10b981;
+    color: #047857;
+    font-family: 'Jua', sans-serif;
+    font-size: 0.95rem;
+    padding: 9px 16px;
+    border-radius: 14px;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: center;
+}
+.reading-hint-toggle-btn:hover, .reading-hint-toggle-btn.active {
+    background: #dcfce7;
+    border-color: #059669;
+}
+.reading-hint-box {
+    margin-top: 8px;
+    background: #ffffff;
+    border: 2px solid #34d399;
+    border-radius: 14px;
+    padding: 14px 18px;
+    box-shadow: 0 4px 12px rgba(16, 185, 129, 0.15);
+    animation: popIn 0.2s ease-out;
+}
+
+/* 질문 카드 */
+.reading-question-card {
+    background: #ffffff;
+    border: 2px solid #e2e8f0;
+    border-radius: 20px;
+    padding: 20px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+    margin-bottom: 24px;
+}
+.reading-q-title {
+    font-size: 1.25rem;
+    font-weight: bold;
+    color: #0f172a;
+    line-height: 1.5;
+    margin-bottom: 20px;
+    word-break: keep-all;
+}
+.reading-choices-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+.reading-choice-btn {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 16px;
+    background: #f8fafc;
+    border: 2px solid #e2e8f0;
+    border-radius: 16px;
+    cursor: pointer;
+    font-size: 1.05rem;
+    color: #1e293b;
+    text-align: left;
+    transition: all 0.2s;
+}
+.reading-choice-btn:hover {
+    border-color: #ec4899;
+    background: #fdf2f8;
+}
+.choice-num-badge {
+    min-width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: #e2e8f0;
+    color: #475569;
+    font-family: 'Jua', sans-serif;
+    font-size: 0.95rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+.reading-choice-btn:hover .choice-num-badge {
+    background: #ec4899;
+    color: #ffffff;
+}
+.reading-choice-btn.correct {
+    border-color: #10b981 !important;
+    background: #ecfdf5 !important;
+    color: #065f46 !important;
+}
+.reading-choice-btn.correct .choice-num-badge {
+    background: #10b981 !important;
+    color: #ffffff !important;
+}
+.reading-choice-btn.wrong {
+    border-color: #ef4444 !important;
+    background: #fef2f2 !important;
+    color: #991b1b !important;
+}
+
+/* 📜 바텀시트 (지문 전문 확인용) */
+.reading-bottom-sheet-bar {
+    width: 100%;
+    background: #1e293b;
+    color: #f8fafc;
+    font-family: 'Jua', sans-serif;
+    font-size: 0.95rem;
+    padding: 12px 18px;
+    border-radius: 16px;
+    text-align: center;
+    cursor: pointer;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+    transition: all 0.2s;
+}
+.reading-bottom-sheet-bar:hover {
+    background: #0f172a;
+    transform: translateY(-2px);
+}
+.reading-bottom-sheet {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    max-height: 80vh;
+    background: #ffffff;
+    border-top: 3px solid #ec4899;
+    border-radius: 24px 24px 0 0;
+    box-shadow: 0 -10px 40px rgba(0,0,0,0.3);
+    z-index: 10000;
+    display: none;
+    flex-direction: column;
+    transform: translateY(100%);
+    transition: transform 0.25s cubic-bezier(0.25, 0.8, 0.25, 1);
+}
+.reading-bottom-sheet.open {
+    display: flex !important;
+    transform: translateY(0) !important;
+}
+.bottom-sheet-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px 20px;
+    border-bottom: 1.5px solid #f1f5f9;
+}
+.sheet-close-btn {
+    background: #f1f5f9;
+    border: none;
+    padding: 6px 14px;
+    border-radius: 12px;
+    font-family: 'Jua', sans-serif;
+    font-size: 0.9rem;
+    color: #475569;
+    cursor: pointer;
+}
+.bottom-sheet-content {
+    padding: 20px;
+    overflow-y: auto;
+    font-size: 1.05rem;
+    line-height: 1.8;
+    color: #1e293b;
+    word-break: keep-all;
+}
+
+
+/* ========================================================
+   🌱 [4단계] 민서 미니 독해 (kids/js/korean_mini_reading.js) — 초1 큰 글씨·큰 터치 영역
+   ======================================================== */
+.mr-wrap { display: flex; flex-direction: column; gap: 14px; max-width: 560px; margin: 0 auto; width: 100%; box-sizing: border-box; }
+.mr-loading { font-family: 'Gaegu', cursive; font-size: 1.3rem; font-weight: bold; text-align: center; }
+.mr-empty { text-align: center; padding: 36px 16px; background: #fff; border: 2px dashed #bbf7d0; border-radius: 18px; color: #475569; font-family: 'Jua', sans-serif; }
+.mr-empty small { display: block; margin-top: 8px; color: #94a3b8; font-family: 'Nanum Gothic', sans-serif; }
+.mr-intro { text-align: center; font-family: 'Jua', sans-serif; font-size: 1.15rem; color: #15803d; margin: 0; }
+.mr-unit { display: flex; flex-direction: column; gap: 10px; }
+.mr-unit-title { font-family: 'Jua', sans-serif; font-size: 1.05rem; color: #166534; margin: 6px 0 0; }
+.mr-card { display: flex; flex-direction: column; gap: 4px; text-align: left; padding: 16px 18px; border-radius: 18px; border: 2.5px solid #86efac; background: #fff; cursor: pointer; font-family: inherit; }
+.mr-card:active { transform: scale(0.98); }
+.mr-card-title { font-family: 'Jua', sans-serif; font-size: 1.25rem; color: #14532d; }
+.mr-card-sub { font-size: 0.9rem; color: #64748b; word-break: keep-all; }
+.mr-reader { background: #fffef7; border: 2.5px solid #fde68a; border-radius: 20px; padding: 18px 18px 10px; }
+.mr-title { font-family: 'Jua', sans-serif; font-size: 1.35rem; color: #92400e; margin: 0 0 10px; text-align: center; }
+.mr-line { font-family: 'Gaegu', cursive; font-size: 1.45rem; font-weight: 700; line-height: 1.7; color: #1e293b; margin: 0 0 8px; padding: 4px 8px; border-radius: 10px; cursor: pointer; word-break: keep-all; }
+.mr-line:active { background: #fef3c7; }
+.mr-tip { font-size: 0.85rem; color: #a16207; text-align: center; margin: 6px 0 0; }
+.mr-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+.mr-btn { flex: 1 1 200px; min-height: 52px; border-radius: 16px; font-family: 'Jua', sans-serif; font-size: 1.1rem; cursor: pointer; border: 2.5px solid transparent; }
+.mr-btn-main { background: linear-gradient(135deg, #22c55e, #16a34a); color: #fff; }
+.mr-btn-sub { background: #fff; color: #15803d; border-color: #86efac; }
+.mr-link { align-self: center; background: none; border: none; color: #15803d; font-family: 'Jua', sans-serif; font-size: 1rem; cursor: pointer; padding: 6px 10px; }
+.mr-progress { display: flex; justify-content: center; gap: 8px; }
+.mr-dot { width: 14px; height: 14px; border-radius: 50%; background: #e2e8f0; }
+.mr-dot.done { background: #22c55e; }
+.mr-dot.now { background: #facc15; box-shadow: 0 0 0 3px #fef9c3; }
+.mr-qcard { background: #fff; border: 2.5px solid #bbf7d0; border-radius: 22px; padding: 18px 16px; display: flex; flex-direction: column; gap: 12px; }
+.mr-step { align-self: flex-start; background: #dcfce7; color: #166534; border-radius: 999px; padding: 4px 12px; font-family: 'Jua', sans-serif; font-size: 0.95rem; }
+.mr-speaker { display: flex; align-items: flex-start; gap: 10px; }
+.mr-speaker-icon { font-size: 2.4rem; line-height: 1; flex-shrink: 0; }
+.mr-bubble { position: relative; background: #f0f9ff; border: 2px solid #bae6fd; border-radius: 16px; padding: 8px 12px; display: flex; flex-direction: column; gap: 2px; font-size: 1.05rem; word-break: keep-all; }
+.mr-bubble b { font-family: 'Jua', sans-serif; color: #0369a1; font-weight: normal; }
+.mr-question { font-family: 'Jua', sans-serif; font-size: 1.3rem; line-height: 1.5; color: #1e293b; margin: 0; word-break: keep-all; }
+.mr-options { display: flex; flex-direction: column; gap: 10px; }
+.mr-opt { min-height: 56px; text-align: left; padding: 12px 16px; border-radius: 16px; border: 2.5px solid #cbd5e1; background: #fff; font-family: 'Gaegu', cursive; font-size: 1.35rem; font-weight: 700; color: #1e293b; cursor: pointer; word-break: keep-all; transition: background 0.2s, opacity 0.2s; }
+.mr-opt.correct { background: #dcfce7; border-color: #22c55e; }
+.mr-opt.guide { background: #fef9c3; border-color: #facc15; animation: mrGlow 1.2s ease-in-out infinite; }
+.mr-opt.dim { opacity: 0.45; }
+@keyframes mrGlow { 50% { box-shadow: 0 0 0 5px rgba(250, 204, 21, 0.35); } }
+.mr-explain { background: #fefce8; border: 2px dashed #facc15; border-radius: 14px; padding: 10px 14px; font-size: 1.05rem; line-height: 1.6; color: #713f12; word-break: keep-all; }
+.mr-done { text-align: center; padding: 24px 8px; }
+.mr-done h3 { font-family: 'Jua', sans-serif; font-size: 1.5rem; color: #15803d; margin: 6px 0; }
+.mr-stars { font-size: 2rem; margin: 4px 0; letter-spacing: 4px; }
+.mr-toolbar { display: flex; justify-content: flex-end; }
+.mr-auto { border: 2px solid #cbd5e1; background: #f8fafc; color: #64748b; border-radius: 999px; padding: 6px 14px; font-family: 'Jua', sans-serif; font-size: 0.95rem; cursor: pointer; }
+.mr-auto.on { border-color: #86efac; background: #f0fdf4; color: #15803d; }
+/* 미니 독해 지문 그림 (스토리북 장면): 세로 그림을 자르지 않고 전체를 줄여 넣는다 */
+.mr-reader-body { display: flex; flex-direction: column; gap: 12px; }
+.mr-figure { position: relative; display: flex; align-items: center; justify-content: center; height: 180px; padding: 6px; border: 2.5px solid #fde68a; border-radius: 20px; background: linear-gradient(180deg, #fffbeb, #fef3c7); cursor: zoom-in; overflow: hidden; }
+.mr-figure img { height: 100%; width: auto; max-width: 100%; object-fit: contain; border-radius: 14px; box-shadow: 0 4px 12px rgba(0,0,0,0.12); }
+.mr-figure-zoom { position: absolute; right: 10px; bottom: 8px; width: 30px; height: 30px; border-radius: 50%; background: rgba(255,255,255,0.9); display: flex; align-items: center; justify-content: center; font-size: 0.95rem; box-shadow: 0 2px 6px rgba(0,0,0,0.15); }
+@media (min-width: 640px) {
+  .mr-wrap:has(.has-figure) { max-width: 680px; }
+  .mr-reader-body.has-figure { flex-direction: row; align-items: flex-start; }
+  .mr-reader-body.has-figure .mr-figure { flex: 0 0 190px; height: auto; aspect-ratio: 1100 / 1700; position: sticky; top: 0; }
+  .mr-reader-body.has-figure .mr-reader { flex: 1; min-width: 0; }
+}
+.mr-lightbox { position: fixed; inset: 0; z-index: 10050; background: rgba(15, 23, 42, 0.88); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 16px; box-sizing: border-box; cursor: zoom-out; }
+.mr-lightbox img { max-width: 100%; max-height: calc(100% - 40px); object-fit: contain; border-radius: 16px; }
+.mr-lightbox-hint { color: #fff; font-family: 'Jua', sans-serif; font-size: 1rem; opacity: 0.85; }

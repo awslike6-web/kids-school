@@ -1,0 +1,69 @@
+/* 3-2 곱셈 탐험관: 남색·주황 테마 + 세 자리 세로셈 5칸 맞춤·두 줄 곱셈 판 정렬 */
+body.mx-theme-mul32 {
+  --mx-head-a: #e0e7ff;
+  --mx-head-b: #ffedd5;
+  --mx-line: #a5b4fc;
+  --mx-strong: #1e3a8a;
+  --mx-sub: #c2410c;
+  --mx-accent: #f97316;
+  --mx-accent-dark: #ea580c;
+  --mx-soft: #fed7aa;
+  --mx-softer: #eef2ff;
+}
+
+body.mx-theme-mul32 .mx-btn {
+  min-height: 56px;
+}
+
+body.mx-theme-mul32 .mx-choice {
+  min-height: 56px;
+  font-size: 1.2rem;
+}
+
+body.mx-theme-mul32 .mx-expr {
+  font-size: 1.55rem;
+}
+
+/* 세 자리 한 줄 세로셈(5칸: 기호 + 4자리) 360px 카드 안쪽 300px 맞춤 */
+body.mx-theme-mul32 .mo-carry3 .da-col-grid {
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+body.mx-theme-mul32 .mo-carry3 .da-col-cell {
+  width: clamp(38px, 11vw, 48px);
+  height: clamp(40px, 11.5vw, 48px);
+  font-size: clamp(1.2rem, 4.4vw, 1.45rem);
+}
+
+body.mx-theme-mul32 .mo-carry3 .da-col-cell.da-col-sign {
+  width: clamp(26px, 7.5vw, 34px);
+}
+
+body.mx-theme-mul32 .mo-carry3 .da-col-mark {
+  width: clamp(38px, 11vw, 48px);
+  font-size: 0.88rem;
+}
+
+body.mx-theme-mul32 .mo-carry3 .da-col-mark.mo-carry {
+  color: #ea580c;
+  font-weight: 800;
+}
+
+/* 4-1 두 줄 곱셈 판(.md4-mul) 한 자리 × 두 자리(6 × 24) 가운데 정렬 보정 */
+body.mx-theme-mul32 .md4-mul {
+  align-items: center;
+}
+
+body.mx-theme-mul32 .md4-mul .md4-mul-grid {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: stretch;
+  margin: 0 auto;
+}
+
+body.mx-theme-mul32 .md4-mul .md4-row {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+}

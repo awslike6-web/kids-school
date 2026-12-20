@@ -1,0 +1,242 @@
+/* 초등 6학년 1학기 '4. 비와 비율' 테마 & 그리기 부품 스타일 (docs/math_6-1_ratio_spec.md) */
+
+.mx-theme-ratio61 {
+  --mx-accent: #7c3aed;
+  --mx-accent-soft: #f5f3ff;
+}
+
+/* 1. 대응 표 (pairTable) */
+.rt-pt-wrap {
+  width: 100%;
+  max-width: 300px;
+  margin: 0 auto;
+  box-sizing: border-box;
+  display: flex;
+  justify-content: center;
+}
+
+.rt-pt {
+  border-collapse: collapse;
+  table-layout: fixed;
+  width: auto;
+  max-width: 290px;
+  box-sizing: border-box;
+  background: #ffffff;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid #ddd6fe;
+}
+
+.rt-pt-head,
+.rt-pt-cell {
+  box-sizing: border-box;
+  border: 1px solid #ddd6fe;
+  text-align: center;
+  vertical-align: middle;
+}
+
+.rt-pt-head {
+  width: 76px;
+  max-width: 76px;
+  padding: 6px 4px;
+  background: #f5f3ff;
+  color: #4c1d95;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.25;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+
+.rt-pt-cell {
+  width: 48px;
+  padding: 8px 2px;
+  background: #ffffff;
+  color: #1f2937;
+  font-size: 16px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.rt-pt-cell.rt-pt-mark {
+  background: #fef3c7;
+  color: #92400e;
+  box-shadow: inset 0 0 0 2px #f59e0b;
+}
+
+/* 2. 구슬·사물 묶음 (tokens) */
+.rt-tokens {
+  width: 100%;
+  max-width: 300px;
+  margin: 0 auto;
+  padding: 10px 12px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: #faf5ff;
+  border: 1px solid #e9d5ff;
+  border-radius: 12px;
+}
+
+.rt-tok-row {
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+.rt-tok-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: #6b7280;
+  line-height: 1.2;
+}
+
+.rt-tok-items {
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 4px;
+}
+
+.rt-tok-item {
+  width: 24px;
+  height: 26px;
+  flex: 0 0 24px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  line-height: 1;
+}
+
+/* 3. 백분율·비율 칸 그림 (grid) */
+.rt-grid-wrap {
+  width: 100%;
+  max-width: 300px;
+  margin: 0 auto;
+  box-sizing: border-box;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.rt-grid {
+  display: inline-grid;
+  gap: 2px;
+  padding: 6px;
+  box-sizing: border-box;
+  max-width: 100%;
+  background: #f5f3ff;
+  border: 1px solid #ddd6fe;
+  border-radius: 10px;
+}
+
+.rt-grid-10 {
+  grid-template-columns: repeat(5, 40px);
+  grid-auto-rows: 40px;
+}
+
+.rt-grid-20 {
+  grid-template-columns: repeat(5, 36px);
+  grid-auto-rows: 36px;
+}
+
+.rt-grid-25 {
+  grid-template-columns: repeat(5, 36px);
+  grid-auto-rows: 36px;
+}
+
+.rt-grid-50 {
+  grid-template-columns: repeat(10, 24px);
+  grid-auto-rows: 24px;
+}
+
+.rt-cell {
+  display: block;
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+  background: #ffffff;
+  border: 1px solid #d1d5db;
+  border-radius: 4px;
+}
+
+.rt-cell.on {
+  background: #7c3aed;
+  border-color: #6d28d9;
+}
+
+/* 4. 두 대상 비교 카드 (compare) */
+.rt-cmp {
+  width: 100%;
+  max-width: 300px;
+  margin: 0 auto;
+  box-sizing: border-box;
+  display: flex;
+  flex-wrap: nowrap;
+  justify-content: center;
+  align-items: stretch;
+  gap: 8px;
+}
+
+.rt-cmp-card {
+  width: calc(50% - 4px);
+  max-width: 146px;
+  flex: 0 0 calc(50% - 4px);
+  padding: 12px 8px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  background: #ffffff;
+  border: 1.5px solid #ddd6fe;
+  border-radius: 12px;
+  text-align: center;
+}
+
+.rt-cmp-card.rt-cmp-b {
+  border-color: #fde68a;
+  background: #fffbeb;
+}
+
+.rt-cmp-badge {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  font-weight: 800;
+  color: #ffffff;
+  background: #7c3aed;
+}
+
+.rt-cmp-card.rt-cmp-b .rt-cmp-badge {
+  background: #f59e0b;
+}
+
+.rt-cmp-lines {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.rt-cmp-line {
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.35;
+  color: #1f2937;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}

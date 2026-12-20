@@ -1,0 +1,402 @@
+/* 초등 5학년 1학기 '3. 규칙과 대응' 탐험관 테마 및 그리기 부품 스타일 (docs/math_5-1_corr_spec.md) */
+
+body.mx-theme-corr51 {
+  --mx-head-a: #f3ecff;
+  --mx-head-b: #e6fbf4;
+  --mx-line: #d8cbf5;
+  --mx-strong: #37235e;
+  --mx-sub: #5c4c7d;
+  --mx-accent: #7b4dff;
+  --mx-accent-dark: #5a2fd4;
+  --mx-soft: #f5f1ff;
+  --mx-softer: #faf8ff;
+
+  --rc-top-bg: #efe8ff;
+  --rc-top-fg: #4b2496;
+  --rc-top-line: #cbb7f7;
+  --rc-bot-bg: #e2f8f0;
+  --rc-bot-fg: #0f6b52;
+  --rc-bot-line: #9ee3cb;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+/* 1) 짝 그림 줄 */
+.rc-pair-pics {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.rc-caption {
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--mx-strong);
+  text-align: center;
+}
+
+.rc-cards {
+  display: flex;
+  justify-content: center;
+  align-items: stretch;
+  gap: 6px;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.rc-card {
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: 86px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 8px 4px;
+  border: 2px solid var(--mx-line);
+  border-radius: 14px;
+  background: #ffffff;
+  box-sizing: border-box;
+}
+
+.rc-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  font-size: 30px;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.rc-per {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--mx-sub);
+  text-align: center;
+  line-height: 1.2;
+  word-break: keep-all;
+}
+
+/* 2) 대응 표 & 기록 표 공통 (300px 안 가로 넘침 없음: 56 + 44*5 = 276px) */
+.rc-table {
+  width: 100%;
+  max-width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  border: 2px solid var(--mx-line);
+  border-radius: 12px;
+  overflow: hidden;
+  background: #ffffff;
+  box-sizing: border-box;
+}
+
+.rc-table th,
+.rc-table td {
+  border: 1px solid var(--mx-line);
+  text-align: center;
+  vertical-align: middle;
+  box-sizing: border-box;
+}
+
+.rc-th {
+  width: 56px;
+  padding: 6px 3px;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1.2;
+  word-break: keep-all;
+}
+
+.rc-sym {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 5px;
+  font-size: 12px;
+  font-weight: 900;
+  line-height: 1;
+}
+
+.rc-th-text {
+  display: block;
+  margin-top: 2px;
+  font-size: 11px;
+  line-height: 1.2;
+}
+
+.rc-top .rc-th {
+  background: var(--rc-top-bg);
+  color: var(--rc-top-fg);
+  border-right: 2px solid var(--rc-top-line);
+}
+
+.rc-top .rc-cell {
+  background: #faf7ff;
+  color: var(--rc-top-fg);
+}
+
+.rc-sym-top {
+  background: var(--rc-top-fg);
+  color: #ffffff;
+}
+
+.rc-bottom .rc-th {
+  background: var(--rc-bot-bg);
+  color: var(--rc-bot-fg);
+  border-right: 2px solid var(--rc-bot-line);
+}
+
+.rc-bottom .rc-cell {
+  background: #f4fdf9;
+  color: var(--rc-bot-fg);
+}
+
+.rc-sym-bottom {
+  background: var(--rc-bot-fg);
+  color: #ffffff;
+}
+
+.rc-cell {
+  min-width: 44px;
+  height: 44px;
+  padding: 6px 2px;
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.rc-dots {
+  color: var(--mx-sub);
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+.rc-table .rc-blank {
+  background: #ffffff;
+  color: var(--mx-accent-dark);
+  font-size: 18px;
+  font-weight: 900;
+  box-shadow: inset 0 0 0 2px var(--mx-accent);
+}
+
+.rc-table .rc-filled {
+  background: #fff4cc;
+  color: var(--mx-strong);
+  box-shadow: inset 0 0 0 2px #f0b429;
+}
+
+.rc-log-empty {
+  color: transparent;
+}
+
+.rc-log-new {
+  animation: rcPop 0.25s ease-out;
+}
+
+/* 3) 요술 상자 놀이 */
+.rc-rule-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.rc-chips {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  max-width: 100%;
+}
+
+.rc-chip {
+  min-width: 56px;
+  min-height: 56px;
+  padding: 0 10px;
+  border: 2px solid var(--mx-accent);
+  border-radius: 16px;
+  background: #ffffff;
+  color: var(--mx-strong);
+  font-size: 20px;
+  font-weight: 900;
+  cursor: pointer;
+  transition: transform 0.12s ease, opacity 0.15s ease;
+}
+
+.rc-chip:active:not(:disabled) {
+  transform: scale(0.95);
+}
+
+.rc-chip:disabled,
+.rc-chip.is-used {
+  opacity: 0.42;
+  cursor: default;
+  border-color: var(--mx-line);
+  background: var(--mx-softer);
+}
+
+.rc-box {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  width: 100%;
+  max-width: 240px;
+  min-height: 88px;
+  padding: 10px 14px;
+  border: 3px solid var(--mx-accent);
+  border-radius: 18px;
+  background: linear-gradient(135deg, var(--mx-head-a), var(--mx-head-b));
+  color: var(--mx-strong);
+  box-sizing: border-box;
+  transition: min-height 0.2s ease, padding 0.2s ease;
+}
+
+.rc-box-hat {
+  font-size: 30px;
+  line-height: 1;
+}
+
+.rc-box-rule {
+  font-size: 22px;
+  font-weight: 900;
+  letter-spacing: 0.5px;
+}
+
+.rc-box-small {
+  flex-direction: row;
+  gap: 8px;
+  min-height: 46px;
+  padding: 6px 14px;
+}
+
+.rc-box-small .rc-box-hat {
+  font-size: 22px;
+}
+
+.rc-box-small .rc-box-rule {
+  font-size: 18px;
+}
+
+.rc-box.is-revealed {
+  border-color: var(--rc-bot-fg);
+  background: var(--rc-bot-bg);
+  color: var(--rc-bot-fg);
+}
+
+.rc-drop-token {
+  position: absolute;
+  top: -18px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--mx-accent);
+  color: #ffffff;
+  font-size: 16px;
+  font-weight: 900;
+  pointer-events: none;
+}
+
+.rc-drop {
+  animation: rcDrop 0.4s ease-in forwards;
+}
+
+.rc-guide {
+  width: 100%;
+  padding: 10px 12px;
+  border: 2px dashed var(--mx-line);
+  border-radius: 12px;
+  background: var(--mx-soft);
+  color: var(--mx-strong);
+  font-size: 14px;
+  font-weight: 700;
+  text-align: center;
+  line-height: 1.4;
+  box-sizing: border-box;
+}
+
+/* 4) 화면 관 보조(기호 이름표·전제·확인) */
+.rc-label {
+  display: inline-flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: var(--mx-soft);
+  color: var(--mx-strong);
+  font-size: 13px;
+  font-weight: 800;
+  text-align: center;
+  box-sizing: border-box;
+}
+
+.rc-fact {
+  width: 100%;
+  padding: 10px 12px;
+  border: 2px solid var(--mx-line);
+  border-radius: 12px;
+  background: #ffffff;
+  color: var(--mx-strong);
+  font-size: 15px;
+  font-weight: 700;
+  text-align: center;
+  line-height: 1.45;
+  box-sizing: border-box;
+}
+
+.rc-confirm {
+  margin-top: 8px;
+  text-align: center;
+}
+
+@keyframes rcDrop {
+  0% {
+    opacity: 1;
+    transform: translate(-50%, -14px) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, 26px) scale(0.65);
+  }
+}
+
+@keyframes rcPop {
+  0% {
+    transform: scale(0.85);
+    opacity: 0.4;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rc-chip,
+  .rc-box,
+  .rc-drop,
+  .rc-log-new {
+    animation: none !important;
+    transition: none !important;
+  }
+}

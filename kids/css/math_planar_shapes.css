@@ -1,0 +1,75 @@
+/* 초등 3학년 평면도형 탐험관 전용 스타일 (공용 틀 math_explorer.css 위에 얹음) */
+body.mx-theme-planar3 {
+  --mx-head-a: #e0f2fe;
+  --mx-head-b: #fef3c7;
+  --mx-line: #7dd3fc;
+  --mx-strong: #075985;
+  --mx-sub: #b45309;
+  --mx-accent: #0284c7;
+  --mx-accent-dark: #0369a1;
+  --mx-soft: #e0f2fe;
+  --mx-softer: #f0f9ff;
+}
+
+.mx-theme-planar3 .mx-btn[hidden] { display: none; }
+.mx-theme-planar3 .mx-why { margin-top: 10px; }
+/* 공용 그림판의 테두리는 겹쳐 보여서 뺀다 */
+.mx-theme-planar3 .mx-board { padding: 0; border: 0; background: none; }
+
+.ps-show, .ps-sub { margin: 6px 0 10px; font-weight: 700; text-align: center; color: var(--mx-strong); }
+.ps-show { font-family: 'Jua', 'Noto Sans KR', sans-serif; font-size: 1.3rem; font-weight: 400; color: var(--mx-accent-dark); }
+.ps-pick.active { background: var(--mx-accent-dark); border-color: var(--mx-strong); color: #ffffff; }
+.ps-fold { margin-bottom: 10px; }
+.ps-slider { display: block; width: 100%; max-width: 360px; height: 44px; margin: 4px auto 0; accent-color: var(--mx-accent); }
+
+/* 그림판 */
+.ps-line-board { max-width: 380px; margin: 8px auto; }
+.ps-angle-board { max-width: 210px; margin: 4px auto; }
+.ps-angle-board.is-named { max-width: 250px; }
+.ps-three, .ps-shape-board, .ps-dots { max-width: 380px; margin: 8px auto; }
+.ps-paper-board, .ps-grid-board { max-width: 320px; margin: 8px auto; }
+
+.ps-stroke { fill: none; stroke: #0369a1; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+.ps-stroke.is-dim { opacity: 0.25; }
+.ps-arrow { fill: #0369a1; }
+.ps-goal { stroke: #b45309; stroke-width: 4; stroke-dasharray: 8 6; }
+.ps-dot { fill: #1e293b; }
+.ps-dot.is-start { fill: #e11d48; }
+.ps-label {
+  font-family: 'Jua', 'Noto Sans KR', sans-serif;
+  font-size: 19px;
+  fill: #1e293b;
+  paint-order: stroke;
+  stroke: #ffffff;
+  stroke-width: 4px;
+  stroke-linejoin: round;
+}
+.ps-label.is-start { fill: #e11d48; }
+.ps-dot.is-off, .ps-label.is-off, .ps-pin.is-off { opacity: 0.25; }
+.ps-mark { fill: none; stroke: #e11d48; stroke-width: 2.5; }
+.ps-shape { fill: #e0f2fe; stroke: #0369a1; stroke-width: 3; stroke-linejoin: round; }
+.ps-shape.is-plain { stroke: none; }
+.ps-tick { stroke: #b45309; stroke-width: 3; stroke-linecap: round; }
+.ps-pair { stroke-width: 6; stroke-linecap: round; }
+.ps-pair-0 { stroke: #b45309; }
+.ps-pair-1 { stroke: #047857; }
+.ps-grid { stroke: #cbd5e1; stroke-width: 1; }
+.ps-grid-dot { fill: #94a3b8; }
+.ps-paper { fill: #fef3c7; stroke: #b45309; stroke-width: 2.5; stroke-linejoin: round; }
+.ps-paper.is-ghost { fill: none; stroke-dasharray: 4 6; opacity: 0.5; }
+.ps-crease { stroke: #b45309; stroke-width: 2; stroke-dasharray: 7 5; }
+
+/* 누르는 자리 */
+.ps-hit { fill: transparent; cursor: pointer; }
+.ps-pin { fill: #ffffff; stroke: #0369a1; stroke-width: 3; }
+.ps-pin.is-on { fill: #f59e0b; stroke: #92400e; }
+.ps-ring { fill: none; stroke: #b45309; stroke-width: 3.5; stroke-dasharray: 6 5; }
+
+.ps-figs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 10px 0; }
+.ps-figs.is-rows { grid-template-columns: minmax(0, 1fr); }
+.ps-fig { padding: 2px; border: 2px solid #cbd5e1; border-radius: 14px; background: #ffffff; font-family: inherit; cursor: pointer; touch-action: manipulation; }
+.ps-fig .mx-board { margin: 0 auto; }
+.ps-fig .ps-angle-board .ps-stroke { stroke-width: 5; }
+.ps-fig.is-on { border-color: #b45309; background: #fef3c7; box-shadow: inset 0 0 0 2px #b45309; }
+.ps-fig.is-off { opacity: 0.4; cursor: default; }
+.ps-fig.is-right { border-color: #059669; background: #ecfdf5; }

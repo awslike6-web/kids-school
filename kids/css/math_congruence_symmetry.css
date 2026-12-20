@@ -1,0 +1,99 @@
+/* 5-2 수학 3단원 합동과 대칭 탐험관 전용 모양 (공용 틀은 math_explorer.css) */
+
+.mx-theme-symmetry .mx-btn[hidden] { display: none; }
+.mx-theme-symmetry .mx-btn { word-break: keep-all; }
+.mx-board.cs-board { max-width: 400px; }
+
+/* 도형 */
+.cs-shape { fill: rgba(96, 165, 250, 0.28); stroke: #1d4ed8; stroke-width: 2.5; stroke-linejoin: round; }
+.cs-shape-b { fill: rgba(251, 146, 60, 0.26); stroke: #c2410c; }
+.cs-shape-ok { fill: rgba(16, 185, 129, 0.25); stroke: #047857; }
+.cs-shape.cs-ghost { fill: rgba(168, 85, 247, 0.3); stroke: #7e22ce; stroke-dasharray: 6 4; pointer-events: none; }
+.cs-letter { pointer-events: none; }
+.cs-stroke { stroke: #1d4ed8; stroke-width: 11; stroke-linecap: round; }
+.cs-letter.cs-shape-b .cs-stroke { stroke: #ea580c; }
+.cs-letter.cs-ghost .cs-stroke { stroke: rgba(168, 85, 247, 0.6); }
+.cs-cut { stroke: #be123c; stroke-width: 2.5; stroke-dasharray: 5 4; stroke-linecap: round; }
+.cs-axis { stroke: #be123c; stroke-width: 2.5; stroke-dasharray: 8 5; stroke-linecap: round; }
+.cs-center { fill: #be123c; stroke: #ffffff; stroke-width: 1.5; }
+.cs-grid-line { stroke: #e2e8f0; stroke-width: 1; }
+.cs-grid-dot { fill: #94a3b8; }
+
+/* 기호와 값 */
+.cs-name { font-size: 15px; fill: #334155; }
+.cs-center-name { fill: #be123c; }
+.cs-size { font-size: 14px; fill: #6d28d9; }
+.cs-question { font-size: 18px; fill: #b45309; }
+.cs-arc { fill: none; stroke: #64748b; stroke-width: 2; }
+.cs-arc-ask { stroke: #d97706; stroke-width: 4; }
+.cs-ask-line { stroke: #d97706; stroke-width: 6; stroke-linecap: round; }
+.cs-ask-dot { fill: #f59e0b; stroke: #92400e; stroke-width: 2; }
+
+/* 짝끼리 같은 색 */
+.cs-pair { stroke-width: 5; stroke-linecap: round; }
+.cs-pair-a { stroke: #2563eb; }
+.cs-pair-b { stroke: #ea580c; }
+.cs-pair-c { stroke: #059669; }
+.cs-pair-d { stroke: #c026d3; }
+.cs-arc.cs-pair-a, .cs-arc.cs-pair-b, .cs-arc.cs-pair-c { stroke-width: 5; }
+.cs-dot { stroke: #ffffff; stroke-width: 2; }
+.cs-dot.cs-pair-a { fill: #2563eb; stroke: #ffffff; }
+.cs-dot.cs-pair-b { fill: #ea580c; stroke: #ffffff; }
+.cs-dot.cs-pair-c { fill: #059669; stroke: #ffffff; }
+.cs-dot.cs-pair-d { fill: #c026d3; stroke: #ffffff; }
+
+/* 누르는 자리 */
+@keyframes csGlow {
+  0%, 100% { stroke: #eab308; }
+  50% { stroke: #fde047; }
+}
+
+.cs-hit { fill: transparent; cursor: pointer; pointer-events: all; }
+.cs-hit-line { stroke: transparent; stroke-width: 32; cursor: pointer; pointer-events: stroke; }
+.cs-pick-dot { fill: #ffffff; stroke: #c2410c; stroke-width: 2.5; }
+.cs-pick-dot.is-off { fill: #cbd5e1; stroke: #94a3b8; }
+.cs-edge-mark { stroke: transparent; stroke-width: 7; stroke-linecap: round; }
+.cs-edge-mark.is-off { stroke: #cbd5e1; }
+.cs-num { fill: #ffffff; stroke: #6d28d9; stroke-width: 2.5; }
+.cs-num.is-off { fill: #e2e8f0; stroke: #cbd5e1; }
+.cs-num-text { font-size: 16px; fill: #4c1d95; stroke: none; }
+.cs-axis-cand { stroke: #a78bfa; stroke-width: 2.5; stroke-dasharray: 7 5; stroke-linecap: round; }
+.cs-axis-cand.is-off { opacity: 0.35; }
+.cs-pick-dot.cs-glow, .cs-num.cs-glow { fill: #fef08a; stroke-width: 5; animation: csGlow 1s ease-in-out infinite; }
+.cs-edge-mark.cs-glow, .cs-axis-cand.cs-glow { stroke-width: 7; stroke-dasharray: none; animation: csGlow 1s ease-in-out infinite; }
+.cs-pick-dot.cs-right, .cs-num.cs-right { fill: #a7f3d0; stroke: #047857; }
+.cs-edge-mark.cs-right, .cs-axis-cand.cs-right { stroke: #059669; }
+
+/* 모눈에 점 찍기 */
+.cs-path { stroke: #1d4ed8; stroke-width: 3; stroke-linecap: round; }
+.cs-given-dot { fill: #1d4ed8; stroke: #ffffff; stroke-width: 1.5; }
+.cs-new-dot { fill: #059669; stroke: #ffffff; stroke-width: 1.5; }
+.cs-aux, .cs-link { stroke: #0f766e; stroke-width: 2; stroke-dasharray: 3 4; stroke-linecap: round; }
+.cs-link-half { stroke: #6d28d9; stroke-width: 4; stroke-linecap: round; }
+.cs-aux-mark { font-size: 11px; fill: #0f766e; }
+.cs-same { fill: #ea580c; stroke: #ffffff; stroke-width: 1.5; }
+
+/* 가 · 나 · 다 */
+.cs-trio { display: flex; gap: 8px; justify-content: center; margin: 8px 0; }
+.cs-trio-cell { flex: 1 1 0; min-width: 0; max-width: 170px; text-align: center; }
+.cs-trio-four { flex-wrap: wrap; }
+.cs-trio-four .cs-trio-cell { flex: 0 1 calc(50% - 4px); }
+.cs-trio-name { font-family: 'Jua', sans-serif; font-size: 1.1rem; color: var(--mx-strong); }
+.cs-trio .mx-board { margin: 0; padding: 4px; }
+
+/* 픽토그램 공방 */
+.cs-workshop { margin-top: 12px; padding-top: 12px; border-top: 2px dashed var(--mx-line); }
+.cs-swatch.is-chosen { outline: 3px solid #1e293b; outline-offset: 2px; }
+.cs-swatch.paint-blue { background: #3b82f6; border-color: #2563eb; color: #ffffff; }
+.cs-swatch.paint-green { background: #15803d; border-color: #166534; color: #ffffff; }
+.cs-swatch.paint-orange { background: #c2410c; border-color: #9a3412; color: #ffffff; }
+.cs-swatch.paint-purple { background: #8b5cf6; border-color: #7c3aed; color: #ffffff; }
+.cs-cell { fill: #ffffff; stroke: #cbd5e1; stroke-width: 1.5; cursor: pointer; }
+.cs-cell.paint-blue { fill: #3b82f6; }
+.cs-cell.paint-green { fill: #22c55e; }
+.cs-cell.paint-orange { fill: #f97316; }
+.cs-cell.paint-purple { fill: #8b5cf6; }
+
+@media (prefers-reduced-motion: reduce) {
+  .cs-glow { animation: none !important; }
+}

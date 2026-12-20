@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>한정된 자원의 유한성 탐구실 ⛏️ | 김s 과학실험실</title>
+<link rel="stylesheet" href="../../css/science_lab_common.css?v=d5a74a9c">
+<style>
+    .finite-stage {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 16px;
+        width: 100%;
+        position: relative;
+    }
+    .resource-dashboard {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 12px;
+        width: 100%;
+        max-width: 680px;
+    }
+    .dash-box {
+        background: #0d1b32;
+        border: 1.5px solid #224275;
+        border-radius: var(--radius-md);
+        padding: 14px 18px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+    }
+    .dash-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 0.85rem;
+        color: #94a3b8;
+    }
+    .dash-val {
+        font-family: 'Jua', sans-serif;
+        font-size: 1.6rem;
+        color: #38bdf8;
+    }
+    .dash-bar-bg {
+        width: 100%;
+        height: 10px;
+        background: #1e293b;
+        border-radius: 5px;
+        overflow: hidden;
+    }
+    .dash-bar-fill {
+        height: 100%;
+        background: linear-gradient(90deg, #10b981, #3b82f6);
+        border-radius: 5px;
+        transition: width 0.5s ease, background 0.5s ease;
+    }
+    .source-note {
+        width: 100%;
+        max-width: 680px;
+        font-size: 0.78rem;
+        color: #94a3b8;
+        line-height: 1.4;
+    }
+</style>
+<link rel="stylesheet" href="../../css/video-unit.css?v=c2eb2810">
+</head>
+<body>
+
+<!-- 상단 네비게이션 -->
+<div class="top-bar">
+    <a href="science.html" class="btn-back">⬅ 과학 대기실</a>
+    <div class="page-title">
+        <span>⛏️</span>
+        <span>자원의 유한성 탐구실</span>
+    </div>
+</div>
+
+<div class="main-wrap">
+
+    <!-- 헤더 배너 -->
+    <div class="header-banner">
+        <span class="banner-sub">초등 5학년 2학기 과학 4단원 · 자원과 에너지</span>
+        <h1 class="banner-title">
+            <span>⛏️</span>
+            <span>지구 자원의 유한성과 현명한 자원 소비</span>
+        </h1>
+        <p class="banner-desc">
+            우리가 매일 쓰는 철, 석유, 물, 숲은 영원할까요?
+            지금 확인된 양을 지금 속도로 캐서 쓰면 철은 약 54년, 석유는 약 53년 동안 쓸 수 있다고 해요(가채연수).
+            캐는 양을 줄이거나 늘리면 이 기간이 어떻게 바뀌는지 직접 계산해 보세요!
+        </p>
+    </div>
+
+    <!-- 1단계: 교과서 영상 및 3컷 만화 요약 -->
+    <div class="section-card">
+        <div class="section-header">
+            <div class="section-tag">
+                <span>📺</span>
+                <span>[1단계] 교과서 생생 클립</span>
+            </div>
+            <span class="source-badge">실험관찰 4단원</span>
+        </div>
+
+        <div class="video-unit" data-video-unit="kids/subjects/science/science_resource_finite_lab.html"></div>
+
+
+        <!-- 3컷 만화 요약 아코디언 -->
+        <div class="summary-accordion">
+            <button type="button" class="summary-toggle-btn" id="summaryToggleBtn">
+                <span>📖 영상이 안 보일 때 : 3컷 핵심 요약 카드 보기</span>
+                <span class="summary-arrow">▼ 펼치기</span>
+            </button>
+            <div class="summary-content" id="summaryContent">
+                <div class="summary-cards-grid">
+                    <div class="summary-card">
+                        <div class="summary-card-step">
+                            <span>1️⃣</span> <span>자원의 유한성</span>
+                        </div>
+                        <h4 class="summary-card-title">매장량이 한정된 지하 자원</h4>
+                        <p class="summary-card-desc">
+                            철, 구리, 석유 등 지하 자원은 만들어지는 데 수억 년이 걸려 쓰면 쓸수록 바닥이 드러나요.
+                        </p>
+                    </div>
+
+                    <div class="summary-card">
+                        <div class="summary-card-step">
+                            <span>2️⃣</span> <span>가채연수 계산법</span>
+                        </div>
+                        <h4 class="summary-card-title">확인된 양 ÷ 1년에 캐는 양</h4>
+                        <p class="summary-card-desc">
+                            철은 약 54년, 석유는 약 53년이에요. 새 매장지를 찾거나 덜 쓰면 늘어나서 '정해진 고갈 날짜'는 아니에요.
+                        </p>
+                    </div>
+
+                    <div class="summary-card">
+                        <div class="summary-card-step">
+                            <span>3️⃣</span> <span>3R 실천의 힘</span>
+                        </div>
+                        <h4 class="summary-card-title">줄이고, 다시 쓰고, 재활용!</h4>
+                        <p class="summary-card-desc">
+                            재활용으로 새로 캐는 양을 절반으로 줄이면 같은 매장량을 2배 오래 쓸 수 있어요.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2단계: 인터랙티브 가상 물리 실험실 -->
+    <div class="section-card">
+        <div class="section-header">
+            <div class="section-tag">
+                <span>🧪</span>
+                <span>[2단계] 자원 매장량 & 수명 예측 시뮬레이터</span>
+            </div>
+            <span class="source-badge">에러리스 조작</span>
+        </div>
+
+        <div class="finite-stage">
+            <div class="sim-viewport">
+                <canvas id="resourceCanvas" class="sim-canvas"></canvas>
+            </div>
+
+            <div class="resource-dashboard">
+                <div class="dash-box">
+                    <div class="dash-head">
+                        <span id="resNameLabel">⚙️ 철(Iron) 가채연수</span>
+                        <span id="resPercentLabel" style="color: #38bdf8;">100%</span>
+                    </div>
+                    <div class="dash-bar-bg">
+                        <div class="dash-bar-fill" id="resBarFill" style="width: 100%;"></div>
+                    </div>
+                    <div class="dash-val" id="resYearsLabel">약 54년</div>
+                </div>
+
+                <div class="dash-box">
+                    <div class="dash-head">
+                        <span>🌱 소비 모드 평가</span>
+                        <span id="modeBadge" style="color: #10b981;">표준 소비</span>
+                    </div>
+                    <div class="dash-val" id="modeImpactLabel" style="font-size: 1.2rem; color: #fde047;">지금 속도로 약 54년</div>
+                    <span style="font-size: 0.8rem; color: #94a3b8;" id="modeDescLabel">현재 속도로 전 세계가 소비할 때의 기준입니다.</span>
+                </div>
+            </div>
+            <div class="source-note" id="resSourceLabel">출처: 미국지질조사국(USGS) 광물 요약 2026 · 매장량 870억 t ÷ 연간 생산 16억 t (철 함량 기준)</div>
+        </div>
+
+        <div class="control-panel">
+            <div class="ctrl-group">
+                <span class="ctrl-label">📦 자원 종류 선택:</span>
+                <button type="button" class="btn-ctrl active" id="btnResIron" onclick="selectResource('iron')">⚙️ 철 (약 54년)</button>
+                <button type="button" class="btn-ctrl" id="btnResOil" onclick="selectResource('oil')">🛢️ 석유 (약 53년)</button>
+                <button type="button" class="btn-ctrl" id="btnResWater" onclick="selectResource('water')">💧 깨끗한 담수</button>
+                <button type="button" class="btn-ctrl" id="btnResForest" onclick="selectResource('forest')">🌲 산림 자원</button>
+            </div>
+            <div class="ctrl-group">
+                <span class="ctrl-label">⚡ 소비 습관 모드:</span>
+                <button type="button" class="btn-ctrl" id="btnModeWaste" onclick="setConsumeMode('waste')">💥 과소비 (캐는 양 1.5배)</button>
+                <button type="button" class="btn-ctrl active" id="btnModeStandard" onclick="setConsumeMode('standard')">⚖️ 현재 표준 소비</button>
+                <button type="button" class="btn-ctrl" id="btnModeRecycle" onclick="setConsumeMode('recycle')">♻️ 3R 실천 (캐는 양 절반)</button>
+            </div>
+        </div>
+
+        <div class="fairy-bubble-card">
+            <img src="../../assets/images/coco_fairy.webp" alt="요정 코코" class="fairy-img-icon">
+            <div class="fairy-bubble-text" id="fairyResText">
+                🧚 <b>요정 코코의 관찰 돋보기:</b><br>
+                "철은 지금 속도로 캐면 <b>약 54년</b> 쓸 수 있어. <b>[3R 실천]</b>으로 새로 캐는 양을 절반으로 줄이면 같은 양으로 <b>2배 오래</b> 쓸 수 있단다!"
+            </div>
+        </div>
+    </div>
+
+    <!-- 3단계: 탐구 퀴즈 & 보석 리워드 -->
+    <div class="quiz-box">
+        <div class="quiz-header">
+            <div class="quiz-badge">💡 [3단계] 탐구 마스터 퀴즈 (+5💎)</div>
+            <span style="font-size: 0.9rem; color: #94a3b8;">자원의 유한성 점검</span>
+        </div>
+
+        <div class="quiz-question">
+            Q. 한정된 지구 자원을 오랫동안 아껴 쓰기 위한 <b>가장 올바른 태도</b>는 무엇일까요?
+            <br>
+            "철과 석유 같은 천연자원은 <span class="quiz-blank-slot" id="blankSlot">[ ❓ 정답 선택 ]</span> 실천해야 한다!"
+        </div>
+
+        <div class="quiz-choices-grid">
+            <button type="button" class="quiz-choice-btn" data-ans="1">
+                <span>①</span>
+                <span>유한하므로 일회용품 사용을 줄이고 재활용을</span>
+            </button>
+            <button type="button" class="quiz-choice-btn" data-ans="2">
+                <span>②</span>
+                <span>어차피 고갈되므로 남아있을 때 빨리 다 쓰는 것을</span>
+            </button>
+            <button type="button" class="quiz-choice-btn" data-ans="3">
+                <span>③</span>
+                <span>끝없이 스스로 생겨나므로 절약할 필요가 없음을</span>
+            </button>
+            <button type="button" class="quiz-choice-btn" data-ans="4">
+                <span>④</span>
+                <span>모든 자원을 땅속 깊은 곳에 묻어버리는 것을</span>
+            </button>
+        </div>
+
+        <div class="quiz-feedback-box" id="quizFeedback"></div>
+    </div>
+
+</div>
+
+<!-- 스크립트 로드 -->
+<script src="../../config.js?v=347ed26c"></script>
+<script src="./js/science_lab_finish.js?v=6b8a4ad2"></script>
+<script src="../../core/notion-helper.js?v=d06843f8"></script>
+<script src="../../core/fairy-config.js?v=556cfe19"></script>
+<script src="../../core/fairy-tts.js?v=d1e81be5"></script>
+<script src="../../core/fairy-settings-catalog.js?v=f4d0bb98"></script>
+<script src="../../core/fairy-engine.js?v=f5ff3e27"></script>
+<script src="../../js/science_u3_engine.js?v=8493d512"></script>
+<script>
+    // years: 가채연수(확인된 매장량 ÷ 연간 생산량). null이면 고갈 연도가 없는 순환 자원
+    const resources = {
+        iron: {
+            name: '⚙️ 철(Iron)', years: 54,
+            source: '출처: 미국지질조사국(USGS) 광물 요약 2026 · 매장량 870억 t ÷ 연간 생산 16억 t (철 함량 기준)',
+            desc: '철은 자동차, 건물, 기계를 만드는 금속 자원이에요. 지금 확인된 양을 지금 속도로 캐면 약 54년 쓸 수 있어요.'
+        },
+        oil: {
+            name: '🛢️ 석유(Crude Oil)', years: 53,
+            source: '출처: 에너지연구소(Energy Institute) 세계 에너지 통계 · 2020년 기준 가채연수 53.4년',
+            desc: '석유는 플라스틱과 연료의 원료가 되는 화석 연료예요. 지금 속도라면 약 53년 쓸 수 있는 양이 확인되어 있어요.'
+        },
+        water: {
+            name: '💧 깨끗한 담수', years: null,
+            source: '지구의 물 가운데 바로 쓸 수 있는 민물은 아주 적어서(약 2.5%만 민물) 오염되지 않게 지키는 것이 중요해요.',
+            desc: '물은 비와 눈으로 다시 채워지는 순환 자원이라 정해진 고갈 연도는 없어요. 하지만 오염되면 마실 수 있는 물이 줄어들어요.'
+        },
+        forest: {
+            name: '🌲 산림 자원', years: null,
+            source: '나무는 다시 심고 가꾸면 자라나는 자원이지만, 큰 숲으로 자라기까지 수십 년이 걸려요.',
+            desc: '숲은 다시 심으면 자라는 순환 자원이라 정해진 고갈 연도는 없어요. 하지만 심는 것보다 빨리 베어 내면 숲이 줄어들어요.'
+        }
+    };
+    // 1년에 캐는(쓰는) 양의 배율 → 가채연수는 그 역수만큼 바뀜
+    const modes = {
+        waste: { label: '과소비 ⚠️', usage: 1.5, color: '#ef4444',
+            finite: '1년에 캐는 양이 1.5배로 늘면 같은 매장량을 쓸 수 있는 기간이 3분의 2로 줄어요.',
+            renew: '물을 오염시키고 나무를 마구 베면, 다시 채워지는 속도보다 빨리 줄어들어요.' },
+        standard: { label: '지금 속도', usage: 1, color: '#10b981',
+            finite: '지금처럼 캐서 쓸 때의 기준이에요.',
+            renew: '지금처럼 쓰면서 깨끗하게 관리하는 기준이에요.' },
+        recycle: { label: '3R 실천 🌟', usage: 0.5, color: '#34d399',
+            finite: '줄이고, 다시 쓰고, 재활용해서 새로 캐는 양을 절반으로 줄이면 2배 오래 쓸 수 있어요.',
+            renew: '물을 아껴 쓰고 나무를 심어 가꾸면 계속 다시 채워져요.' }
+    };
+
+    let curResKey = 'iron';
+    let curMode = 'standard';
+    let resLoop = null;
+
+    function initResourceCanvas() {
+        const canvas = document.getElementById('resourceCanvas');
+        const dpi = ScienceLabEngine.setupCanvasDPI(canvas);
+        if (!dpi) return;
+
+        if (resLoop) resLoop.stop();
+        resLoop = ScienceLabEngine.createLoop(() => {
+            renderResourceView(dpi.ctx, dpi.width, dpi.height);
+        });
+        resLoop.start();
+    }
+
+    function renderResourceView(ctx, w, h) {
+        ctx.clearRect(0, 0, w, h);
+
+        // 지하 지층 단면
+        const bgGrad = ctx.createLinearGradient(0, 0, 0, h);
+        bgGrad.addColorStop(0, '#0f172a');
+        bgGrad.addColorStop(0.5, '#1e293b');
+        bgGrad.addColorStop(1, '#090d16');
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, w, h);
+
+        // 지표면
+        ctx.fillStyle = '#065f46';
+        ctx.fillRect(0, h * 0.15, w, 12);
+
+        // 지상 구조물 (광산 굴착기)
+        ctx.fillStyle = '#64748b';
+        ctx.fillRect(w * 0.1, h * 0.05, 60, h * 0.1);
+        ctx.fillStyle = '#f59e0b';
+        ctx.beginPath();
+        ctx.moveTo(w * 0.1 + 30, h * 0.05);
+        ctx.lineTo(w * 0.1 + 70, h * 0.15);
+        ctx.lineTo(w * 0.1 - 10, h * 0.15);
+        ctx.fill();
+
+        // 자원 저장고
+        const rockTop = h * 0.22;
+        const rockH = h * 0.72;
+        ctx.fillStyle = '#1e1b4b';
+        ctx.fillRect(w * 0.1, rockTop, w * 0.8, rockH);
+        ctx.strokeStyle = '#4338ca';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(w * 0.1, rockTop, w * 0.8, rockH);
+
+        const res = resources[curResKey];
+        const mode = modes[curMode];
+        const veinColors = { iron: '#f97316', oil: '#a855f7', water: '#06b6d4', forest: '#10b981' };
+        const maxH = rockH - 20;
+        let fillH;
+        let label;
+        if (res.years) {
+            // 가채연수를 0~120년 눈금 막대로 표시
+            const years = Math.round(res.years / mode.usage);
+            fillH = maxH * Math.min(1, years / 120);
+            label = `가채연수: 약 ${years}년`;
+        } else {
+            const ratio = curMode === 'waste' ? 0.45 : (curMode === 'recycle' ? 1 : 0.8);
+            fillH = maxH * ratio;
+            label = curMode === 'waste' ? '줄어드는 중 ⚠️' : '다시 채워지는 중 ♻️';
+        }
+
+        ctx.fillStyle = veinColors[curResKey];
+        ctx.fillRect(w * 0.15, rockTop + rockH - fillH - 10, w * 0.7, fillH);
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 16px "Jua", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(label, w * 0.5, rockTop + rockH - Math.max(fillH, 30) / 2 - 10);
+    }
+
+    function selectResource(key) {
+        curResKey = key;
+        document.querySelectorAll('.control-panel .ctrl-group:first-child .btn-ctrl').forEach(b => b.classList.remove('active'));
+        if (key === 'iron') document.getElementById('btnResIron').classList.add('active');
+        if (key === 'oil') document.getElementById('btnResOil').classList.add('active');
+        if (key === 'water') document.getElementById('btnResWater').classList.add('active');
+        if (key === 'forest') document.getElementById('btnResForest').classList.add('active');
+        updateDashboard();
+        ScienceLabEngine.playClickSound();
+    }
+
+    function setConsumeMode(mode) {
+        curMode = mode;
+        document.querySelectorAll('.control-panel .ctrl-group:last-child .btn-ctrl').forEach(b => b.classList.remove('active'));
+        if (mode === 'waste') document.getElementById('btnModeWaste').classList.add('active');
+        if (mode === 'standard') document.getElementById('btnModeStandard').classList.add('active');
+        if (mode === 'recycle') document.getElementById('btnModeRecycle').classList.add('active');
+        updateDashboard();
+        ScienceLabEngine.playClickSound();
+    }
+
+    function updateDashboard() {
+        const res = resources[curResKey];
+        const mode = modes[curMode];
+        const modeBadge = document.getElementById('modeBadge');
+        modeBadge.textContent = mode.label;
+        modeBadge.style.color = mode.color;
+        document.getElementById('resSourceLabel').textContent = res.source;
+
+        let fairy;
+        if (res.years) {
+            const years = Math.round(res.years / mode.usage);
+            document.getElementById('resNameLabel').textContent = `${res.name} 가채연수`;
+            document.getElementById('resPercentLabel').textContent = `캐는 양 ×${mode.usage}`;
+            document.getElementById('resBarFill').style.width = `${Math.min(100, (years / 120) * 100)}%`;
+            document.getElementById('resYearsLabel').textContent = `약 ${years}년`;
+            document.getElementById('modeImpactLabel').textContent = `${mode.label === '지금 속도' ? '지금 속도로' : '이렇게 쓰면'} 약 ${years}년`;
+            document.getElementById('modeDescLabel').textContent = mode.finite;
+            fairy = `${res.desc} <br><b>${mode.label}</b>(으)로 쓰면 약 <b>${years}년</b> 동안 쓸 수 있어!`;
+        } else {
+            const ratio = curMode === 'waste' ? 45 : (curMode === 'recycle' ? 100 : 80);
+            document.getElementById('resNameLabel').textContent = `${res.name} (순환 자원)`;
+            document.getElementById('resPercentLabel').textContent = '고갈 연도 없음';
+            document.getElementById('resBarFill').style.width = `${ratio}%`;
+            document.getElementById('resYearsLabel').textContent = curMode === 'waste' ? '줄어드는 중 ⚠️' : '다시 채워지는 중 ♻️';
+            document.getElementById('modeImpactLabel').textContent = curMode === 'waste' ? '관리하지 않으면 줄어요' : '잘 관리하면 계속 써요';
+            document.getElementById('modeDescLabel').textContent = mode.renew;
+            fairy = `${res.desc} <br>${mode.renew}`;
+        }
+        document.getElementById('fairyResText').innerHTML = `🧚 <b>요정 코코의 관찰 돋보기:</b><br>"${fairy}"`;
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        ScienceLabEngine.initSummaryAccordion('#summaryToggleBtn', '#summaryContent');
+        initResourceCanvas();
+        updateDashboard();
+
+        ScienceLabEngine.setupQuiz({
+            labId: 'u4_lab2',
+            slotId: 'blankSlot',
+            feedbackId: 'quizFeedback',
+            answer: '1',
+            explanation: '철과 석유 같은 지하 자원은 쓸수록 줄어드는 유한한 자원이므로 일회용품 사용을 줄이고 재사용·재활용(3R)을 실천해야 오래 쓸 수 있습니다!',
+            gemAmount: 5
+        });
+    });
+</script>
+<script src="../../core/video-unit.js?v=a6b11edf"></script>
+</body>
+</html>

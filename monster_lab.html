@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html class="dark" lang="ko">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"/>
+  <title>Minsu's Monster Lab 👾</title>
+  
+  <!-- 모바일 웹앱 PWA 메타 & 아이콘 -->
+  <meta name="theme-color" content="#130924"/>
+  <meta name="mobile-web-app-capable" content="yes"/>
+  <meta name="apple-mobile-web-app-capable" content="yes"/>
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+  <link rel="icon" type="image/png" href="./icon-192.png"/>
+  <link rel="apple-touch-icon" href="./icon-192.png"/>
+
+  <!-- Google Fonts: Jua & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin=""/>
+  <link href="https://fonts.googleapis.com/css2?family=Jua&family=Plus+Jakarta+Sans:wght@700;800;900&display=swap" rel="stylesheet"/>
+  
+  <!-- Material Symbols Outlined -->
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "lab-bg": "#120924",
+            "lab-card": "#1e1338",
+            "lab-card-border": "#2d1f4e",
+            "neon-green": "#39ff14",
+            "neon-green-shadow": "#045300",
+            "neon-cyan": "#7df4ff",
+            "fire-orange": "#ff7f1c"
+          },
+          fontFamily: {
+            "jua": ["Jua", "sans-serif"],
+            "eng": ["Plus Jakarta Sans", "sans-serif"]
+          }
+        }
+      }
+    };
+  </script>
+  <!-- 몬스터 퀘스트 연구소 전용 CSS (100% 모듈화 분리) -->
+  <link rel="stylesheet" href="./kids/subjects/quest/monster_lab.css?v=eefd2951">
+
+  <!-- 즉시 테마 판별 및 다크모드/클래스 초기화 (깜빡임 방지) -->
+  <script>
+    (function() {
+      const p = new URLSearchParams(window.location.search);
+      const u = p.get('user') || localStorage.getItem('currentChild') || 'minsu';
+      if (u === 'minseo' || u === 'daughter') {
+        document.documentElement.classList.remove('dark');
+        document.documentElement.classList.add('theme-minseo');
+      } else {
+        document.documentElement.classList.add('dark', 'theme-minsu');
+      }
+    })();
+  </script>
+</head>
+
+<body class="text-white min-h-[100dvh] flex flex-col justify-between overflow-x-hidden px-2.5 py-3 sm:px-4 sm:py-4 pb-20 max-w-md mx-auto">
+
+  <!-- ================= 1. 초심플 상단 HUD (로비 복귀 + 3개 칩) ================= -->
+  <header class="w-full flex flex-wrap items-center justify-between gap-1 sm:gap-2 pt-0.5">
+    <!-- 좌측: 🏠 공부방 로비 복귀 + 민수 아바타 & 레벨 -->
+    <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
+      <!-- 🚪 처음 프로필 화면 (index.html) 바로가기 -->
+      <a 
+        href="index.html" 
+        class="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-lab-card/80 border border-lab-card-border flex items-center justify-center text-gray-300 hover:text-white hover:border-purple-400 active:scale-95 transition-all shadow-lg shrink-0"
+        title="처음 프로필 화면으로 가기"
+      >
+        <span class="material-symbols-outlined text-sm sm:text-base">arrow_back</span>
+      </a>
+
+      <!-- 🏠 전체 공부방 로비 (lobby.html) 바로가기 -->
+      <a 
+        id="headerLobbyLink"
+        href="lobby.html" 
+        class="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-lab-card/80 border border-lab-card-border flex items-center justify-center text-gray-300 hover:text-white hover:border-neon-cyan/60 active:scale-95 transition-all shadow-lg shrink-0"
+        title="전체 공부방 로비로 가기"
+      >
+        <span class="material-symbols-outlined text-sm sm:text-base">home</span>
+      </a>
+
+      <!-- 유저 아바타 & 레벨 (5회 탭 시 부모 인증 비상 오픈) -->
+      <div class="flex items-center gap-1.5 bg-lab-card/80 border border-lab-card-border px-1.5 sm:px-2.5 py-1 sm:py-1.5 rounded-full shadow-lg cursor-pointer shrink-0" onclick="pokeSound('level'); if(typeof handleSecretParentUnlock==='function') handleSecretParentUnlock();">
+        <div id="userAvatar" class="w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-purple-700/60 flex items-center justify-center text-sm sm:text-base border border-neon-cyan/50">
+          👦
+        </div>
+        <div class="flex items-center gap-1">
+          <span id="userName" class="max-[374px]:hidden text-xs sm:text-sm font-bold text-white">민수</span>
+          <span id="userLevel" class="bg-neon-cyan text-lab-bg text-[10px] sm:text-[11px] font-eng font-black px-1 sm:px-1.5 py-0.5 rounded-md leading-none">
+            Lv.12
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 우측 스트릭 & 코인 & 사운드 & 설정 칩 -->
+    <div class="ml-auto flex items-center gap-1 sm:gap-1.5 shrink-0">
+      <!-- 스트릭 칩 (불꽃 / 핑크 하트) -->
+      <div class="flex items-center gap-1 bg-lab-card/80 border border-lab-card-border px-1.5 sm:px-2.5 py-1 sm:py-1.5 rounded-full shadow-lg cursor-pointer shrink-0" onclick="handleStreakClick()">
+        <span id="streakIcon" class="text-sm sm:text-base animate-pulse">🔥</span>
+        <span id="streakText" class="text-xs sm:text-sm font-eng font-black text-fire-orange">15일</span>
+      </div>
+
+      <!-- 재화 칩 (코인 / 요정가루) -->
+      <div class="flex items-center gap-1 bg-lab-card/80 border border-lab-card-border px-1.5 sm:px-2.5 py-1 sm:py-1.5 rounded-full shadow-lg cursor-pointer shrink-0" onclick="handleCoinClick()">
+        <span id="coinIcon" class="text-sm sm:text-base">🪙</span>
+        <span id="coinText" class="text-xs sm:text-sm font-eng font-black text-yellow-300">120</span>
+      </div>
+
+      <!-- 🔊 사운드 토글 -->
+      <button class="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-lab-card/80 border border-lab-card-border flex items-center justify-center text-gray-300 hover:text-white active:scale-95 transition-transform shadow-lg shrink-0" onclick="toggleSound()" title="소리 켜기/끄기">
+        <span class="material-symbols-outlined text-base sm:text-lg" id="soundIcon">volume_up</span>
+      </button>
+
+      <!-- ⚙️ 부모 진도 설정판 버튼 (관리자/부모님 모드일 때만 노출, 아이 프로필 시 원천 숨김) -->
+      <button id="btnParentProgressTrigger" class="hidden w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-neon-cyan/20 border-2 border-neon-cyan flex items-center justify-center text-neon-cyan hover:bg-neon-cyan/30 active:scale-95 transition-all shadow-[0_0_10px_rgba(0,243,255,0.3)] shrink-0" onclick="openParentProgressModal()" title="부모 진도 관리판">
+        <span class="material-symbols-outlined text-base sm:text-lg">settings</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ================= 2. 중앙 몬스터 무대 (시원한 여백 & 주인공 몰입) ================= -->
+  <main class="flex-1 flex flex-col items-center justify-center relative py-2">
+    
+    <!-- 상단 심플 말풍선 -->
+    <div id="monsterSpeechBubble" class="relative z-30 mb-2 bg-lab-card/95 border-2 border-neon-cyan px-3.5 py-1.5 rounded-2xl shadow-[0_4px_16px_rgba(0,0,0,0.6)] text-center max-w-[270px]">
+      <p id="speechText" class="text-xs text-neon-cyan font-bold tracking-wide">
+        "민수야! 오늘 5분 퀘스트 깨러 가자! 🚀"
+      </p>
+      <!-- 말풍선 꼬리 -->
+      <div class="absolute -bottom-1.5 left-1/2 -translate-x-1/2 w-3 h-3 bg-lab-card border-r-2 border-b-2 border-neon-cyan rotate-45"></div>
+    </div>
+
+    <!-- 1) 👾 민수용: 3D 클레이 몬스터 & 네온 스테이지 발판 -->
+    <div id="minsuStageWrap" class="relative w-72 h-64 flex flex-col items-center justify-end cursor-pointer group" onclick="pokeMonster(event)">
+      <!-- 은은한 네온 방사광 -->
+      <div class="absolute inset-0 bg-gradient-to-t from-neon-green/10 via-transparent to-transparent rounded-full filter blur-xl pointer-events-none"></div>
+
+      <!-- 3D 네온 발판 스테이지 -->
+      <img id="pedestalImg" src="./kids/assets/images/monsters/lab_stage_pedestal.png" alt="Neon Pedestal Stage" class="absolute bottom-0 w-64 h-64 object-contain opacity-90 pointer-events-none filter drop-shadow-[0_10px_20px_rgba(0,0,0,0.9)] transition-opacity duration-300" />
+      <div id="pedestalGlowRing" class="absolute bottom-20 w-24 h-4 bg-neon-green/45 rounded-full blur-sm animate-ring-pulse pointer-events-none transition-opacity duration-300"></div>
+
+      <!-- 파트너 몬스터 (발판 위 투명 누끼 캐릭터) -->
+      <div id="monsterViewportWrap" class="monster-viewport-wrap relative z-20 mb-[76px] flex flex-col items-center">
+        <img id="monsterImg" src="./kids/assets/images/monsters/purple_monster.png" alt="뿌쀳히탈탈" class="animate-monster-float w-36 h-36 object-contain filter drop-shadow-[0_12px_22px_rgba(0,0,0,0.85)] group-hover:scale-105 transition-all" />
+      </div>
+    </div>
+
+    <!-- 2) 🧸 민서용: 분홍색 튜브 챔버 & 캐릭터 레이어 (기본 hidden, 민서 접속 시 flex) -->
+    <div id="minseoChamberWrap" class="hidden relative rounded-2xl border-4 border-white bg-gradient-to-b from-rose-50 to-pink-100/50 overflow-hidden shadow-[0_8px_24px_rgba(255,133,162,0.25)] aspect-square w-72 max-w-sm mx-auto items-center justify-center p-0 cursor-pointer" onclick="pokeMonster(event)">
+      <!-- 튜브 배경 이미지 (사용자 원본 베이스) -->
+      <img 
+        alt="분홍색 튜브 쿠션 베이스" 
+        class="relative z-10 w-full h-full object-cover rounded-xl" 
+        src="https://lh3.googleusercontent.com/aida-public/AB6AXuAV-IDp_iDn-WfxdakzUuquXBg47J6J6FCU6ZPIHrVuqK-0ncWASu9Yy6zkPaN6Hm6AMT5YxPIqpTyMD8a1gxRL0XMb7QAMoJN5ZzXrNkqN9o6I6UPw4A4aw1fKXJFdXEh95qHievw9KkjTBUDSYFuyhoZSq3Y6WpgVUvLt7X1pdOHvUoTLbjDZmVAWZfux4CkaKfJs3Bx1uMfMAXqQKNrEMQ3EfDGFG8PVi3AyijSLWbUxBCxJfV1aYw"
+      />
+      <!-- 튜브 위에 얹어질 민서 캐릭터 투명 레이어 (둥실 부유 및 콕 바운스) -->
+      <div id="minseoCharacterLayer" class="absolute inset-0 z-20 flex items-center justify-center pointer-events-none">
+        <div id="characterPlushieWrap" class="relative w-64 h-48 flex items-center justify-center animate-monster-float">
+          <img 
+            id="minseoPartnerImg" 
+            src="./assets/images/characters/minseo_family_3d_trio.png" 
+            alt="민수 오빠 & 민서 & 귀여운 냥이 삼총사" 
+            class="max-w-[230px] w-[82%] h-auto object-contain filter drop-shadow-[0_10px_20px_rgba(255,133,162,0.55)] group-hover:scale-105 transition-transform"
+          />
+        </div>
+      </div>
+      <!-- 튜브 하단 쿠션 안내 배너 -->
+      <div class="absolute bottom-3 z-30 bg-white/95 backdrop-blur-md px-3.5 py-1.5 rounded-2xl border-2 border-pink-300 shadow-sm flex items-center gap-1.5 text-center">
+        <span class="text-[11px] font-bold text-[#a03a57]">🧸 민수 오빠 & 민서 & 귀여운 냥이 삼총사 💖</span>
+      </div>
+    </div>
+
+    <!-- 파트너 심플 이름표 & 몬스터 로스터 스왑 바 -->
+    <div id="monsterRosterBar" class="flex flex-col items-center gap-1.5 mt-2 z-30">
+      <div class="flex items-center gap-1.5">
+        <button id="monsterPrevBtn" type="button" onclick="cyclePartnerMonster(-1)" class="w-6 h-6 rounded-full bg-lab-card/90 border border-neon-cyan/40 text-neon-cyan hover:bg-neon-cyan/20 flex items-center justify-center text-xs font-black active:scale-90 transition-all" title="이전 파트너">◀</button>
+        <div id="partnerBadge" class="flex items-center gap-1.5 bg-lab-card/85 border border-lab-card-border px-3 py-0.5 rounded-full shadow-md">
+          <span id="partnerName" class="text-xs font-bold text-white tracking-wide">뿌쀳히탈탈</span>
+          <span id="partnerDot" class="w-1.5 h-1.5 rounded-full bg-neon-green animate-pulse"></span>
+          <span id="partnerRole" class="text-[11px] text-neon-green font-bold">수호 파트너</span>
+        </div>
+        <button id="monsterNextBtn" type="button" onclick="cyclePartnerMonster(1)" class="w-6 h-6 rounded-full bg-lab-card/90 border border-neon-cyan/40 text-neon-cyan hover:bg-neon-cyan/20 flex items-center justify-center text-xs font-black active:scale-90 transition-all" title="다음 파트너">▶</button>
+      </div>
+      <div id="monsterRosterChips" class="flex flex-wrap justify-center items-center gap-1.5 [&>button]:whitespace-nowrap">
+        <button type="button" data-monster-chip="clay_bite" onclick="selectPartnerMonster('clay_bite')" class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold border transition-all bg-neon-purple/30 border-neon-cyan text-white">👾 1호: 뿌쀳히탈탈</button>
+        <button type="button" data-monster-chip="cottun_bongdomdol" onclick="selectPartnerMonster('cottun_bongdomdol')" class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold border transition-all bg-lab-card/60 border-white/15 text-gray-400 hover:text-white">🧸 2호: 콧툰봉돔돌 (SCP)</button>
+        <button type="button" data-monster-chip="unknown_beast" onclick="selectPartnerMonster('unknown_beast')" class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold border transition-all bg-lab-card/60 border-white/15 text-gray-400 hover:text-white">👁️ 3호: 모름</button>
+        <button type="button" data-monster-chip="rotek" onclick="selectPartnerMonster('rotek')" class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold border transition-all bg-lab-card/60 border-white/15 text-gray-400 hover:text-white">🌀 4호: 로텤스펲펲</button>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- ================= 3. 하단 액션 구역: 거대 3D 젤리 버튼 1개만 강조 ================= -->
+  <footer class="w-full space-y-3">
+    
+    <!-- 🟢 메인 3D 젤리 버튼: 누르고 싶어 미치겠는 거대한 크기 -->
+    <button 
+      id="mainQuestBtn"
+      class="jelly-btn w-full bg-neon-green hover:bg-[#45ff22] text-[#023300] py-4 px-6 rounded-2xl text-center shadow-[0_8px_0_0_#045300] active:translate-y-2 active:shadow-[0_2px_0_0_#045300] transition-all flex flex-col items-center justify-center gap-0.5 border-2 border-[#55ff35]"
+      style="--depth-color: #045300;"
+      onclick="handleStartQuest()"
+    >
+      <!-- 상단 하이라이트 광택 -->
+      <div class="absolute inset-x-0 top-0 h-1/2 bg-white/35 rounded-t-2xl pointer-events-none"></div>
+      
+      <div class="relative z-10 flex items-center justify-center gap-2 text-xl font-bold tracking-wide">
+        <span id="mainQuestTitle">오늘의 5분 퀘스트 출격! 🚀</span>
+      </div>
+      <div id="mainQuestSub" class="relative z-10 text-xs font-bold text-[#034400]/80">
+        🧮 5-2 두 자릿수 나눗셈 던전 · 필수 ⭐
+      </div>
+    </button>
+
+    <!-- 🔽 부담 없는 보조 텍스트 버튼: [다른 과목 둘러보기] -->
+    <div class="text-center pt-0.5">
+      <button 
+        class="text-xs text-gray-400 hover:text-neon-cyan py-1.5 px-4 rounded-full hover:bg-lab-card/50 transition-colors inline-flex items-center gap-1 font-bold"
+        onclick="openDrawer()"
+      >
+        <span id="drawerBtnText">국·영·수·사·과 다른 과목 보기</span>
+        <span class="material-symbols-outlined text-sm">expand_less</span>
+      </button>
+    </div>
+
+  </footer>
+
+  <!-- ================= 4. 다른 과목 서랍 (바텀시트: 평소엔 숨겨서 시원함 유지) ================= -->
+  <div id="drawerOverlay" class="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 hidden items-end justify-center" onclick="closeDrawer(event)">
+    <div class="bg-lab-card border-t-2 border-neon-cyan/40 w-full max-w-md rounded-t-3xl p-5 shadow-2xl animate-sheet-up space-y-3" onclick="event.stopPropagation()">
+      
+      <!-- 서랍 핸들바 -->
+      <div class="w-12 h-1 bg-gray-600 rounded-full mx-auto mb-1"></div>
+      
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-white flex items-center gap-1.5" id="drawerTitleWrap">
+          <span id="drawerTitle">📚 5대 교과 마이크로 던전</span>
+        </h3>
+        <button class="text-gray-400 hover:text-white p-1" onclick="closeDrawer()">
+          <span class="material-symbols-outlined text-lg">close</span>
+        </button>
+      </div>
+
+      <!-- 1) 👦 민수용 5대 교과 2열 그리드 (수학, 영어, 국어, 과학, 사회) -->
+      <div id="minsuSubjectGrid" class="grid grid-cols-2 gap-2.5 pt-1.5">
+        <!-- 🧮 수학 -->
+        <button 
+          type="button"
+          class="jelly-btn bg-lab-bg/95 border-2 border-neon-green/50 hover:border-neon-green p-3.5 rounded-2xl flex items-center justify-center gap-2.5 cursor-pointer text-white shadow-md active:translate-y-1 transition-all"
+          onclick="selectSubject('math')"
+        >
+          <span class="text-2xl">🧮</span>
+          <span class="text-base font-bold tracking-wide">수학</span>
+        </button>
+
+        <!-- 🔤 영어 -->
+        <button 
+          type="button"
+          class="jelly-btn bg-lab-bg/95 border-2 border-yellow-400/50 hover:border-yellow-400 p-3.5 rounded-2xl flex items-center justify-center gap-2.5 cursor-pointer text-white shadow-md active:translate-y-1 transition-all"
+          onclick="selectSubject('english')"
+        >
+          <span class="text-2xl">🔤</span>
+          <span class="text-base font-bold tracking-wide">영어</span>
+        </button>
+
+        <!-- 📖 국어 -->
+        <button 
+          type="button"
+          class="jelly-btn bg-lab-bg/95 border-2 border-purple-400/50 hover:border-purple-400 p-3.5 rounded-2xl flex items-center justify-center gap-2.5 cursor-pointer text-white shadow-md active:translate-y-1 transition-all"
+          onclick="selectSubject('korean')"
+        >
+          <span class="text-2xl">📖</span>
+          <span class="text-base font-bold tracking-wide">국어</span>
+        </button>
+
+        <!-- 🔬 과학 -->
+        <button 
+          type="button"
+          class="jelly-btn bg-lab-bg/95 border-2 border-blue-400/50 hover:border-blue-400 p-3.5 rounded-2xl flex items-center justify-center gap-2.5 cursor-pointer text-white shadow-md active:translate-y-1 transition-all"
+          onclick="selectSubject('science')"
+        >
+          <span class="text-2xl">🔬</span>
+          <span class="text-base font-bold tracking-wide">과학</span>
+        </button>
+
+        <!-- 🗺️ 사회 (가로 전체 확장) -->
+        <button 
+          type="button"
+          class="col-span-2 jelly-btn bg-lab-bg/95 border-2 border-pink-400/50 hover:border-pink-400 p-3.5 rounded-2xl flex items-center justify-center gap-2.5 cursor-pointer text-white shadow-md active:translate-y-1 transition-all"
+          onclick="selectSubject('society')"
+        >
+          <span class="text-2xl">🗺️</span>
+          <span class="text-base font-bold tracking-wide">사회</span>
+        </button>
+      </div>
+
+      <!-- 2) 👧 민서용 맞춤 3대 정예 교과 (수학, 국어, 영어) -->
+      <div id="minseoSubjectGrid" class="hidden grid grid-cols-3 gap-2 pt-1.5">
+        <!-- 🧮 수학 -->
+        <button 
+          type="button"
+          class="jelly-btn bg-white border-2 border-teal-300 hover:border-teal-400 p-3 rounded-2xl flex flex-col items-center justify-center gap-1.5 cursor-pointer text-teal-800 shadow-sm active:translate-y-1 transition-all"
+          onclick="selectSubject('math')"
+        >
+          <span class="text-3xl">🧮</span>
+          <span class="text-sm font-bold tracking-wide">수학</span>
+        </button>
+
+        <!-- 📖 국어 (그림 낱말 통합) -->
+        <button 
+          type="button"
+          class="jelly-btn bg-white border-2 border-rose-300 hover:border-rose-400 p-3 rounded-2xl flex flex-col items-center justify-center gap-1.5 cursor-pointer text-rose-800 shadow-sm active:translate-y-1 transition-all"
+          onclick="selectSubject('korean')"
+        >
+          <span class="text-3xl">📖</span>
+          <span class="text-sm font-bold tracking-wide">국어</span>
+        </button>
+
+        <!-- 🔤 영어 -->
+        <button 
+          type="button"
+          class="jelly-btn bg-white border-2 border-sky-300 hover:border-sky-400 p-3 rounded-2xl flex flex-col items-center justify-center gap-1.5 cursor-pointer text-sky-800 shadow-sm active:translate-y-1 transition-all"
+          onclick="selectSubject('english')"
+        >
+          <span class="text-3xl">🔤</span>
+          <span class="text-sm font-bold tracking-wide">영어</span>
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ================= 5. 초간단 출격 확인 모달 ================= -->
+  <div id="questModal" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="bg-lab-card border-2 border-neon-green rounded-3xl max-w-sm w-full p-5 text-center space-y-3.5 shadow-2xl">
+      <div class="w-14 h-14 rounded-2xl bg-neon-green/20 border-2 border-neon-green mx-auto flex items-center justify-center text-3xl" id="modalIcon">
+        🚀
+      </div>
+      <div>
+        <h3 class="text-base font-bold text-white" id="modalTitle">오늘의 5분 퀘스트</h3>
+        <p class="text-xs text-gray-300 mt-1" id="modalDesc">뿌쀳히탈탈과 함께 5문제 출격!</p>
+
+        <!-- 💡 알고리즘 권장 진도 안내 배너 -->
+        <div id="modalRecommendBox" class="mt-2.5 py-1.5 px-3 rounded-xl bg-neon-cyan/15 border border-neon-cyan/40 text-[11px] text-neon-cyan font-bold">
+          <span id="modalRecommend">💡 오늘의 추천 진도: 두 자릿수 나눗셈 (기초 필수 ⭐)</span>
+        </div>
+      </div>
+
+      <!-- 과목 맞춤 세부 옵션 (단원 및 모드 선택) -->
+      <div id="questOptionsBox" class="space-y-2.5 text-left bg-lab-bg/80 border border-lab-card-border p-3 rounded-2xl hidden">
+        <!-- 단원 범위 선택 -->
+        <div>
+          <span class="text-[11px] font-bold text-gray-400 block mb-1.5">🎯 학습 단원 범위</span>
+          <div class="grid grid-cols-3 gap-1.5" id="unitScopeChips">
+            <!-- 동적 생성 -->
+          </div>
+        </div>
+
+        <!-- 학습 모드 선택 -->
+        <div>
+          <span class="text-[11px] font-bold text-gray-400 block mb-1.5">⚡ 학습 집중 모드</span>
+          <div class="grid grid-cols-3 gap-1.5" id="modeChips">
+            <!-- 동적 생성 -->
+          </div>
+        </div>
+      </div>
+
+      <div class="flex gap-2 pt-1">
+        <button class="flex-1 py-3 rounded-xl bg-lab-bg border border-lab-card-border text-gray-300 text-xs font-bold" onclick="closeQuestModal()">
+          다음에
+        </button>
+        <button class="jelly-btn flex-1 py-3 rounded-xl bg-neon-green text-[#023300] font-bold text-sm shadow-[0_4px_0_0_#045300]" onclick="launchQuestNow()">
+          지금 출격! 👾
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= 5-2. ⚙️ 부모 진도 설정판 모달 (Parent Progress Controller) ================= -->
+  <div id="parentProgressModal" class="fixed inset-0 bg-black/80 backdrop-blur-md z-50 hidden items-center justify-center p-2.5 sm:p-4 overflow-y-auto" onclick="closeParentProgressModal(event)">
+    <div class="bg-lab-card border-2 border-neon-cyan/80 rounded-3xl max-w-md w-full p-4 sm:p-5 text-left flex flex-col max-h-[92dvh] sm:max-h-[88dvh] shadow-2xl animate-sheet-up my-auto overflow-hidden gap-3" onclick="event.stopPropagation()">
+      
+      <!-- 상단 타이틀 & 닫기 (고정) -->
+      <div class="flex items-center justify-between border-b border-lab-card-border pb-3 shrink-0">
+        <div class="flex items-center gap-2">
+          <span class="text-2xl">⚙️</span>
+          <div>
+            <h3 class="text-base font-bold text-white" id="parentModalTitle">부모 진도 관리판</h3>
+            <p class="text-[11px] text-gray-400">과목별 학교 진도 단원과 오늘의 큰 버튼 과목을 정합니다.</p>
+          </div>
+        </div>
+        <button class="w-8 h-8 rounded-full bg-lab-bg border border-lab-card-border flex items-center justify-center text-gray-400 hover:text-white shrink-0" onclick="closeParentProgressModal()">
+          <span class="material-symbols-outlined text-base">close</span>
+        </button>
+      </div>
+
+      <!-- 탭: 👧 민서(초1) / 👦 민수(초5) / 📖 원리·활용 가이드 (고정) -->
+      <div class="flex rounded-2xl bg-lab-bg p-1 border border-lab-card-border gap-1 shrink-0">
+        <button id="parentTabMinseo" type="button" class="flex-1 py-2 text-xs font-bold rounded-xl transition-all flex items-center justify-center gap-1" onclick="switchParentTab('minseo')">
+          <span>👧</span><span>민서 (초1)</span>
+        </button>
+        <button id="parentTabMinsu" type="button" class="flex-1 py-2 text-xs font-bold rounded-xl transition-all flex items-center justify-center gap-1" onclick="switchParentTab('minsu')">
+          <span>👦</span><span>민수 (초5)</span>
+        </button>
+        <button id="parentTabGuide" type="button" class="flex-1 py-2 text-xs font-bold rounded-xl transition-all flex items-center justify-center gap-1" onclick="switchParentTab('guide')">
+          <span>📖</span><span>활용 설명서</span>
+        </button>
+      </div>
+
+      <!-- 안내 배너 (진도 설정 탭에서만 표시, 고정) -->
+      <div id="parentProgressBanner" class="bg-neon-cyan/10 border border-neon-cyan/30 rounded-2xl p-2.5 text-[11px] text-neon-cyan flex items-start gap-2 shrink-0">
+        <span class="text-base leading-none">💡</span>
+        <span>
+          <strong>영어·국어·과학·사회</strong>: 노션 단원 3·3·3 마스터리 (첫 시도 정답이 쌓이면 🥈 은메달 → 다음 날 👑 금메달, 틀려도 감점 없이 힌트)<br/>
+          <strong>수학·기본 문제</strong>: 기존 4+1 (1~3번 진도 · 4번 오답 복습 · 5번 🎁 다음 단원 맛보기)<br/>
+          <strong>🚀 큰 버튼</strong>: 맨 위에서 고른 과목·단원으로 출격
+        </span>
+      </div>
+
+      <!-- 👧 민서 진도 설정 영역 (스크롤 가능) -->
+      <div id="parentMinseoSettings" class="space-y-3 flex-1 overflow-y-auto pr-1 min-h-0">
+        <!-- 🚀 오늘의 큰 버튼 과목 (메인 젤리 버튼이 이 과목·단원으로 출격) -->
+        <div class="bg-lab-card/60 p-2.5 rounded-2xl border border-lab-card-border space-y-1.5">
+          <div class="flex items-center justify-between px-1">
+            <span class="text-[11px] font-bold text-pink-300 flex items-center gap-1">
+              <span>🚀</span><span>오늘의 큰 버튼 과목</span>
+            </span>
+            <span class="text-[10px] text-gray-400 font-bold">기본: 수학</span>
+          </div>
+          <div class="grid grid-cols-3 gap-1" id="minseoMainSubjectGroup">
+            <button type="button" class="py-1.5 px-1 rounded-xl text-xs font-bold text-center border transition-all" data-main-subj="math" onclick="setMainSubject('minseo', 'math')">🧮 수학</button>
+            <button type="button" class="py-1.5 px-1 rounded-xl text-xs font-bold text-center border transition-all" data-main-subj="korean" onclick="setMainSubject('minseo', 'korean')">📖 국어</button>
+            <button type="button" class="py-1.5 px-1 rounded-xl text-xs font-bold text-center border transition-all" data-main-subj="english" onclick="setMainSubject('minseo', 'english')">🔤 영어</button>
+          </div>
+        </div>
+        <!-- 👧 민서 학기/과정 범위 알약 필터 탭 -->
+        <div class="bg-lab-card/60 p-2.5 rounded-2xl border border-lab-card-border space-y-1.5">
+          <div class="flex items-center justify-between px-1">
+            <span class="text-[11px] font-bold text-pink-300 flex items-center gap-1">
+              <span>🎯</span><span>출제 학기·과정 범위</span>
+            </span>
+            <span class="text-[10px] text-gray-400 font-bold" id="badgeMinseoSemesterDesc">1-2학기 집중</span>
+          </div>
+          <div class="flex flex-wrap gap-1.5" id="minseoSemesterTabGroup"></div>
+        </div>
+
+        <!-- 국어 (동적 생성 컨테이너) -->
+        <div class="bg-lab-bg/90 border border-lab-card-border rounded-2xl p-3 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-rose-300 flex items-center gap-1">📖 국어 현재 진도</span>
+            <span class="text-[10px] text-rose-400 font-bold" id="badgeMinseoKorean">받침 글자 집중</span>
+          </div>
+          <div class="grid grid-cols-3 gap-1.5" id="parentMinseoKoreanChips">
+            <!-- ⚡ parent_progress_controller.js가 노션 기반으로 100% 동적 주입 -->
+          </div>
+        </div>
+
+        <!-- 수학 (동적 생성 컨테이너) -->
+        <div class="bg-lab-bg/90 border border-lab-card-border rounded-2xl p-3 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-teal-300 flex items-center gap-1">🧮 수학 현재 진도</span>
+            <span class="text-[10px] text-teal-400 font-bold" id="badgeMinseoMath">100까지 수</span>
+          </div>
+          <div class="grid grid-cols-3 gap-1.5" id="parentMinseoMathChips">
+            <!-- ⚡ parent_progress_controller.js가 노션 기반으로 100% 동적 주입 -->
+          </div>
+        </div>
+
+        <!-- 영어 (동적 생성 컨테이너) -->
+        <div class="bg-lab-bg/90 border border-lab-card-border rounded-2xl p-3 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-sky-300 flex items-center gap-1">🔤 영어 현재 진도</span>
+            <span class="text-[10px] text-sky-400 font-bold" id="badgeMinseoEnglish">파닉스 단어</span>
+          </div>
+          <div class="grid grid-cols-3 gap-1.5" id="parentMinseoEnglishChips">
+            <!-- ⚡ parent_progress_controller.js가 노션 기반으로 100% 동적 주입 -->
+          </div>
+        </div>
+
+        <!-- 🔄 민서 망각곡선 복습 풀 확장 옵션 스위치 -->
+        <div class="bg-lab-card/60 p-3 rounded-2xl border border-lab-card-border space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-amber-300 flex items-center gap-1">
+              <span>🔄</span><span>4번 망각곡선 복습 풀 확장 옵션</span>
+            </span>
+            <span class="text-[10px] text-gray-400 font-medium">평소 1-2학기 집중</span>
+          </div>
+          <label class="flex items-center justify-between p-2 rounded-xl bg-lab-bg/80 border border-lab-card-border/60 cursor-pointer hover:border-amber-400/40 transition-colors">
+            <div class="flex items-center gap-2">
+              <span class="text-sm">📚</span>
+              <div>
+                <div id="labelMinseoReviewSem1" class="text-white font-bold text-[11px]">직전 학기(1-1) 낱말 복습 함께 섞기</div>
+                <div id="descMinseoReviewSem1" class="text-[10px] text-gray-400">4번 오답/복습 문제에 1-1학기 어휘를 함께 불러옵니다.</div>
+              </div>
+            </div>
+            <input type="checkbox" id="chkMinseoReviewSem1" class="w-4 h-4 rounded text-pink-400 accent-pink-400 cursor-pointer" onchange="toggleReviewOption('minseo', 'includeReviewSem1', this.checked)">
+          </label>
+        </div>
+      </div>
+
+      <!-- 👦 민수 진도 설정 영역 (스크롤 가능) -->
+      <div id="parentMinsuSettings" class="space-y-3 flex-1 overflow-y-auto pr-1 min-h-0 hidden">
+        <!-- 🚀 오늘의 큰 버튼 과목 (메인 젤리 버튼이 이 과목·단원으로 출격) -->
+        <div class="bg-lab-card/60 p-2.5 rounded-2xl border border-lab-card-border space-y-1.5">
+          <div class="flex items-center justify-between px-1">
+            <span class="text-[11px] font-bold text-neon-cyan flex items-center gap-1">
+              <span>🚀</span><span>오늘의 큰 버튼 과목</span>
+            </span>
+            <span class="text-[10px] text-gray-400 font-bold">기본: 수학</span>
+          </div>
+          <div class="grid grid-cols-5 gap-1" id="minsuMainSubjectGroup">
+            <button type="button" class="py-1.5 px-1 rounded-xl text-xs font-bold text-center border transition-all" data-main-subj="math" onclick="setMainSubject('minsu', 'math')">🧮 수학</button>
+            <button type="button" class="py-1.5 px-1 rounded-xl text-xs font-bold text-center border transition-all" data-main-subj="english" onclick="setMainSubject('minsu', 'english')">🔤 영어</button>
+            <button type="button" class="py-1.5 px-1 rounded-xl text-xs font-bold text-center border transition-all" data-main-subj="korean" onclick="setMainSubject('minsu', 'korean')">📖 국어</button>
+            <button type="button" class="py-1.5 px-1 rounded-xl text-xs font-bold text-center border transition-all" data-main-subj="science" onclick="setMainSubject('minsu', 'science')">🔬 과학</button>
+            <button type="button" class="py-1.5 px-1 rounded-xl text-xs font-bold text-center border transition-all" data-main-subj="society" onclick="setMainSubject('minsu', 'society')">🗺️ 사회</button>
+          </div>
+        </div>
+        <!-- 👦 민수 학기/과정 범위 알약 필터 탭 -->
+        <div class="bg-lab-card/60 p-2.5 rounded-2xl border border-lab-card-border space-y-1.5">
+          <div class="flex items-center justify-between px-1">
+            <span class="text-[11px] font-bold text-neon-cyan flex items-center gap-1">
+              <span>🎯</span><span>출제 학기·과정 범위</span>
+            </span>
+            <span class="text-[10px] text-gray-400 font-bold" id="badgeMinsuSemesterDesc">5-2학기 집중 (기본)</span>
+          </div>
+          <div class="flex flex-wrap gap-1.5" id="minsuSemesterTabGroup"></div>
+        </div>
+
+        <!-- 과학 (동적 생성 컨테이너) -->
+        <div class="bg-lab-bg/90 border border-lab-card-border rounded-2xl p-3 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-blue-300 flex items-center gap-1">🔬 과학 현재 진도</span>
+            <span class="text-[10px] text-blue-300 font-bold" id="badgeMinsuScience">3단원 열과 우리 생활 (열의 이동) ⭐</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-1.5" id="parentMinsuScienceChips">
+            <!-- ⚡ parent_progress_controller.js가 노션 기반으로 100% 동적 주입 -->
+          </div>
+        </div>
+
+        <!-- 수학 (동적 생성 컨테이너) -->
+        <div class="bg-lab-bg/90 border border-lab-card-border rounded-2xl p-3 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-neon-green flex items-center gap-1">🧮 수학 현재 진도</span>
+            <span class="text-[10px] text-neon-green font-bold" id="badgeMinsuMath">두 자릿수 나눗셈</span>
+          </div>
+          <div class="grid grid-cols-2 gap-1.5" id="parentMinsuMathChips">
+            <!-- ⚡ parent_progress_controller.js가 노션 기반으로 100% 동적 주입 -->
+          </div>
+          <!-- 📚 학년 단원 골라 담기 (노션 수학 탐구퀴즈, docs/quest_math_units_spec.md §4) -->
+          <div class="space-y-1.5" id="parentMinsuMathUnits"></div>
+        </div>
+
+        <!-- 영어 (동적 생성 컨테이너) -->
+        <div class="bg-lab-bg/90 border border-lab-card-border rounded-2xl p-3 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-yellow-300 flex items-center gap-1">🔤 영어 현재 진도</span>
+            <span class="text-[10px] text-yellow-300 font-bold" id="badgeMinsuEnglish">9단원 집·방 묘사 (L9) ⭐</span>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-1.5" id="parentMinsuEnglishChips">
+            <!-- ⚡ parent_progress_controller.js가 노션 기반으로 100% 동적 주입 -->
+          </div>
+        </div>
+
+        <!-- 국어 (동적 생성 컨테이너) -->
+        <div class="bg-lab-bg/90 border border-lab-card-border rounded-2xl p-3 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-purple-300 flex items-center gap-1">📖 국어 현재 진도</span>
+            <span class="text-[10px] text-purple-300 font-bold" id="badgeMinsuKorean">1단원 어휘·속담</span>
+          </div>
+          <div class="grid grid-cols-2 gap-1.5" id="parentMinsuKoreanChips">
+            <!-- ⚡ parent_progress_controller.js가 노션 기반으로 100% 동적 주입 -->
+          </div>
+        </div>
+
+        <!-- 사회 (동적 생성 컨테이너) -->
+        <div class="bg-lab-bg/90 border border-lab-card-border rounded-2xl p-3 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-pink-300 flex items-center gap-1">🗺️ 사회 현재 진도</span>
+            <span class="text-[10px] text-pink-300 font-bold" id="badgeMinsuSociety">1단원 조선 건국·한양</span>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-1.5" id="parentMinsuSocietyChips">
+            <!-- ⚡ parent_progress_controller.js가 노션 기반으로 100% 동적 주입 -->
+          </div>
+        </div>
+
+        <!-- 🔄 4번 망각곡선 복습 풀 확장 옵션 스위치 -->
+        <div class="bg-lab-card/60 p-3 rounded-2xl border border-lab-card-border space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-amber-300 flex items-center gap-1">
+              <span>🔄</span><span>4번 망각곡선 복습 풀 확장 옵션</span>
+            </span>
+            <span class="text-[10px] text-gray-400 font-medium">평소 2학기 집중</span>
+          </div>
+          
+          <div class="space-y-1.5 text-xs">
+            <!-- 1학기 복습 포함 스위치 -->
+            <label class="flex items-center justify-between p-2 rounded-xl bg-lab-bg/80 border border-lab-card-border/60 cursor-pointer hover:border-amber-400/40 transition-colors">
+              <div class="flex items-center gap-2">
+                <span class="text-sm">📚</span>
+                <div>
+                  <div id="labelMinsuReviewSem1" class="text-white font-bold text-[11px]">직전 학기(5-1) 복습 단어 함께 섞기</div>
+                  <div id="descMinsuReviewSem1" class="text-[10px] text-gray-400">4번 오답/복습 문제에 5-1학기 어휘를 함께 불러옵니다.</div>
+                </div>
+              </div>
+              <input type="checkbox" id="chkMinsuReviewSem1" class="w-4 h-4 rounded text-neon-cyan accent-neon-cyan cursor-pointer" onchange="toggleReviewOption('minsu', 'includeReviewSem1', this.checked)">
+            </label>
+
+            <!-- 지혜반 어휘 포함 스위치 -->
+            <label class="flex items-center justify-between p-2 rounded-xl bg-lab-bg/80 border border-lab-card-border/60 cursor-pointer hover:border-amber-400/40 transition-colors">
+              <div class="flex items-center gap-2">
+                <span class="text-sm">🌱</span>
+                <div>
+                  <div class="text-white font-bold text-[11px]">지혜반 실생활 어휘 함께 섞기</div>
+                  <div class="text-[10px] text-gray-400">지혜반에서 배운 실생활/기초 어휘를 복습 풀에 포함합니다.</div>
+                </div>
+              </div>
+              <input type="checkbox" id="chkMinsuJihye" class="w-4 h-4 rounded text-neon-cyan accent-neon-cyan cursor-pointer" onchange="toggleReviewOption('minsu', 'includeJihye', this.checked)">
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <!-- 📖 5분 퀘스트 원리 & 활용 설명서 영역 (스크롤 가능) -->
+      <div id="parentGuideSettings" class="space-y-3 flex-1 overflow-y-auto pr-1 min-h-0 hidden text-xs leading-relaxed text-gray-200">
+        
+        <!-- 개요 카드 -->
+        <div class="bg-gradient-to-br from-amber-500/20 via-lab-bg to-lab-card border border-amber-400/40 rounded-2xl p-3.5 space-y-2">
+          <div class="flex items-center gap-2 text-amber-300 font-bold text-sm">
+            <span>💡</span>
+            <span>5분 퀘스트란 무엇인가요?</span>
+          </div>
+          <p class="text-[11px] text-gray-300 leading-normal">
+            바쁜 하루 속에서 아이가 지치지 않고 <strong>하루 3~5분 동안 학교 진도 핵심을 다지고 복습하는 적응형 마이크로 러닝(Micro-learning) 엔진</strong>입니다.
+          </p>
+        </div>
+
+        <!-- 1부: 작동 원리 -->
+        <div class="bg-lab-bg/90 border border-lab-card-border rounded-2xl p-3.5 space-y-3">
+          <div class="flex items-center gap-2 text-neon-cyan font-bold text-xs border-b border-lab-card-border pb-2">
+            <span>⚙️</span>
+            <span>1부. 5분 퀘스트는 어떻게 돌아가나요?</span>
+          </div>
+
+          <!-- 3·3·3 마스터리 (노션 단원) -->
+          <div class="space-y-2">
+            <span class="text-xs font-bold text-white block">🧠 영어·국어·과학·사회: 듀오링고형 3·3·3 마스터리</span>
+            <div class="grid grid-cols-1 gap-2 text-[11px]">
+              <div class="bg-lab-card/80 p-2.5 rounded-xl border border-lab-card-border">
+                <span class="font-bold text-neon-green">단어마다 3단계 계단</span>
+                <p class="text-gray-300 mt-0.5">노션 단원의 단어·문장마다 첫 시도 정답 횟수를 셉니다. 3번 → Lv.2, 6번이면 🥈 은메달(그날은 여기까지), <strong>다음 날</strong> 3번 더 맞히면 👑 금메달이고 노션 <strong>달성</strong>이 체크됩니다.</p>
+              </div>
+              <div class="bg-lab-card/80 p-2.5 rounded-xl border border-lab-card-border">
+                <span class="font-bold text-yellow-300">한 판 5문제 구성</span>
+                <p class="text-gray-300 mt-0.5">1~2번 단어(처음엔 3:3 짝맞추기), 3번 문장·속담, 4번 <strong>녹슨 왕관 복습</strong>(금메달 후 이틀 지난 단어), 5번 가장 높은 단계 도전. 소리 듣고 고르기·빈칸·조립(받아쓰기는 겹받침 빈칸과 헷갈리는 철자 보기)으로 나옵니다.</p>
+              </div>
+              <div class="bg-lab-card/80 p-2.5 rounded-xl border border-lab-card-border">
+                <span class="font-bold text-amber-300">틀려도 혼나지 않는 에러리스</span>
+                <p class="text-gray-300 mt-0.5">오답에 경고음·하트 감소가 없고, 정답 블록이 노랗게 흔들리며 스스로 찾게 돕습니다. 힌트를 보고 맞힌 문제는 단계만 오르지 않습니다. 진도는 노션에 저장돼 폰·태블릿·PC 어디서나 이어집니다.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- 기존 4+1 (수학·기본 문제) -->
+          <div class="bg-lab-card/80 p-2.5 rounded-xl border border-lab-card-border text-[11px]">
+            <span class="font-bold text-sky-300 block">🧮 수학·기본 문제: 기존 4+1 출제</span>
+            <p class="text-gray-300 mt-0.5">1~3번 현재 진도 집중(수학은 무한 암산 포함), 4번 최근 오답 복습(3회 연속 맞히면 졸업), 5번 🎁 다음 단원 맛보기(틀려도 하트 차감 없음, 보너스 2배). 노션에 단원이 없는 기본 문제도 이 방식입니다.</p>
+          </div>
+
+          <!-- 철벽 학년 분리 가드 -->
+          <div class="bg-teal-500/10 border border-teal-500/30 rounded-xl p-2.5 text-[11px] text-teal-200">
+            <span class="font-bold block mb-0.5">🛡️ 타 학년 침투 차단 철벽 가드</span>
+            <span>초1 민서와 초5 민수의 문제 은행 및 오답 큐가 100% 완전 분리되어 있어, 민서에게 오빠의 분수나 나눗셈 문제가 섞여 들어가지 않습니다.</span>
+          </div>
+        </div>
+
+        <!-- 2부: 부모 활용법 -->
+        <div class="bg-lab-bg/90 border border-lab-card-border rounded-2xl p-3.5 space-y-3">
+          <div class="flex items-center gap-2 text-yellow-300 font-bold text-xs border-b border-lab-card-border pb-2">
+            <span>🎯</span>
+            <span>2부. 부모는 어떻게 활용하면 되나요? (4대 스마트 활용법)</span>
+          </div>
+
+          <div class="space-y-2.5 text-[11px]">
+            <div class="flex items-start gap-2">
+              <span class="w-5 h-5 rounded-full bg-neon-cyan/20 text-neon-cyan flex items-center justify-center font-bold text-xs shrink-0 mt-0.5">1</span>
+              <div>
+                <strong class="text-white">학교 알림장 보고 진도 맞추기 (1초 설정)</strong>
+                <p class="text-gray-300 mt-0.5">아이가 학교에서 새 단원에 들어가면, 본 관리판에서 해당 단원 칩을 눌러두세요(노션 단원은 최대 4개까지 묶기 가능). 맨 위 🚀 <strong>오늘의 큰 버튼 과목</strong>도 고르면 아이는 큰 버튼 하나만 누르면 됩니다.</p>
+              </div>
+            </div>
+
+            <div class="flex items-start gap-2">
+              <span class="w-5 h-5 rounded-full bg-neon-green/20 text-neon-green flex items-center justify-center font-bold text-xs shrink-0 mt-0.5">2</span>
+              <div>
+                <strong class="text-white">노션 용어사전(VOCA DB)과 100% 자동 연동</strong>
+                <p class="text-gray-300 mt-0.5">부모님이 스마트폰 노션 표에 단어, 뜻, 상세설명을 입력하면 3·3·3 마스터리 문제로 바로 출제됩니다. <strong>시험범위</strong>를 체크하면 그 단원에 ⭐가 붙고 먼저 나오며, 칩·퀘스트 제목은 노션 <strong>단원</strong> 이름 그대로 보입니다. (코드 수정 없이 노션만 고치면 끝!)</p>
+              </div>
+            </div>
+
+            <div class="flex items-start gap-2">
+              <span class="w-5 h-5 rounded-full bg-amber-400/20 text-amber-300 flex items-center justify-center font-bold text-xs shrink-0 mt-0.5">3</span>
+              <div>
+                <strong class="text-white">스마트폰 노션 학습일지에서 오답 실시간 확인</strong>
+                <p class="text-gray-300 mt-0.5">아이가 5분 퀘스트를 마치면 틀린 문제(3·3·3은 힌트를 보고 푼 문제)가 노션 학습일지 DB에 즉시 기록됩니다. 퇴근길에 1분 확인하고 칭찬과 가벼운 피드백을 건네보세요.</p>
+              </div>
+            </div>
+
+            <div class="flex items-start gap-2">
+              <span class="w-5 h-5 rounded-full bg-purple-400/20 text-purple-300 flex items-center justify-center font-bold text-xs shrink-0 mt-0.5">4</span>
+              <div>
+                <strong class="text-white">몬스터 진화 & 데일리 스트릭 동기부여</strong>
+                <p class="text-gray-300 mt-0.5">5문제를 완주하면 +3 보석/캔디와 +50 EXP가 쌓이고 몬스터가 뛰어오릅니다. 하루 1번 풀 때마다 로비 연속 출석(스트릭)이 늘어나 자기주도 습관이 길러집니다.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3부: 인터랙티브 및 특수 도구 안내 -->
+        <div class="bg-lab-card/80 border border-lab-card-border rounded-2xl p-3 space-y-2 text-[11px]">
+          <span class="font-bold text-gray-200 block">✨ 특수 기능 안내</span>
+          <ul class="space-y-1 text-gray-300 list-disc list-inside">
+            <li><strong class="text-teal-300">세로 분수 정품 렌더러</strong>: 초등 교과서 서식 그대로 세로 분수와 대분수가 깨짐 없이 표시됩니다.</li>
+            <li><strong class="text-sky-300">원어민 발음 & 요정 TTS</strong>: 영어 Jenny 원어민 발음 및 국어 소리 듣기를 버튼 하나로 지원합니다.</li>
+            <li><strong class="text-pink-300">인터랙티브 탐구관</strong>: 노션에 등록된 가상 실험실이나 시각자료가 문제 화면에 직접 연동됩니다.</li>
+          </ul>
+        </div>
+
+      </div>
+
+      <!-- 하단 저장 및 취소 버튼 (고정) -->
+      <div class="flex gap-2 pt-2.5 border-t border-lab-card-border shrink-0 mt-auto" id="parentModalFooter">
+        <button type="button" class="flex-1 py-3 rounded-xl bg-lab-bg border border-lab-card-border text-gray-400 text-xs font-bold hover:text-white" onclick="closeParentProgressModal()">
+          닫기
+        </button>
+        <button id="btnParentSaveSettings" type="button" class="jelly-btn flex-1 py-3 rounded-xl bg-neon-cyan hover:bg-[#92f6ff] text-[#052c33] font-bold text-sm shadow-[0_4px_0_0_#064e5b]" onclick="saveParentProgressSettings()">
+          💾 설정 저장하기
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+
+  <!-- ================= 6. 요정 코어 & 음성/설정 엔진 모듈 로드 ================= -->
+  <script src="./kids/config.js?v=347ed26c"></script>
+  <script src="./kids/core/notion-helper.js?v=d06843f8"></script>
+  <script src="./kids/core/fairy-config.js?v=556cfe19"></script>
+  <script src="./kids/core/fairy-tts.js?v=d1e81be5"></script>
+  <script src="./kids/core/fairy-settings-catalog.js?v=f4d0bb98"></script>
+  <script src="./kids/core/fairy-settings-engine.js?v=e666573e"></script>
+  <script src="./kids/core/fairy-engine.js?v=f5ff3e27"></script>
+  <script src="./kids/subjects/quest/quest_data_minsu.js?v=8004a533"></script>
+  <script src="./kids/subjects/quest/quest_data_minseo.js?v=2d42b905"></script>
+  <script src="./kids/subjects/quest/quest_engine.js?v=c3be7390"></script>
+  <script src="./kids/subjects/quest/quest_notion_synth.js?v=872a988e"></script>
+  <script src="./kids/subjects/math/js/math_explorer-quiz.js?v=f245d24d"></script>
+  <script src="./kids/subjects/quest/quest-unit-mastery.js?v=fceefdbb"></script>
+  <script src="./kids/subjects/quest/quest-math-units.js?v=1ece52d0"></script>
+  <script src="./kids/subjects/quest/parent_unit_chips.js?v=41daf0b0"></script>
+  <script src="./kids/subjects/quest/quest-math-picker.js?v=d86e6f8f"></script>
+  <script src="./kids/subjects/quest/parent_progress_controller.js?v=5706e4e9"></script>
+  <script src="./kids/common_space/gallery-runner-rewards.js?v=d5a38a06"></script>
+  <script src="./kids/subjects/quest/monster_roster.js?v=0c234517"></script>
+  <script src="./kids/subjects/quest/monster_lab_controller.js?v=b11a2fdc"></script>
+</body>
+</html>

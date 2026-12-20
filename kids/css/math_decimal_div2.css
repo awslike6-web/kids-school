@@ -1,0 +1,341 @@
+/* 초등 6학년 2학기 '2. 소수의 나눗셈' 테마 및 그리기 부품 (docs/math_6-2_decdiv_spec.md) */
+body.mx-theme-ddiv62 {
+  --mx-head-a: #1e3a8a;
+  --mx-head-b: #1d4ed8;
+  --mx-line: #bfdbfe;
+  --mx-strong: #1e3a8a;
+  --mx-sub: #475569;
+  --mx-accent: #ea580c;
+  --mx-accent-dark: #c2410c;
+  --mx-soft: #eff6ff;
+  --mx-softer: #dbeafe;
+}
+
+.dd2-shift-wrap {
+  width: 100%;
+  max-width: 300px;
+  margin: 8px auto 12px;
+  box-sizing: border-box;
+}
+
+.dd2-shift-box {
+  padding: 18px 8px 10px;
+  background: #ffffff;
+  border: 2px solid var(--mx-line, #bfdbfe);
+  border-radius: 16px;
+  text-align: center;
+  overflow-x: hidden;
+  box-sizing: border-box;
+}
+
+.dd2-shift-box.is-folded {
+  display: none;
+}
+
+.dd2-shift-row {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+}
+
+.dd2-div {
+  display: inline-flex;
+  align-items: center;
+  padding-right: 4px;
+}
+
+.dd2-roof {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  padding-left: 8px;
+  border-top: 2.5px solid var(--mx-strong, #1e3a8a);
+  box-sizing: border-box;
+}
+
+.dd2-roof::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: -2.5px;
+  bottom: 0;
+  width: 6px;
+  border-right: 2.5px solid var(--mx-strong, #1e3a8a);
+  border-radius: 0 7px 7px 0 / 0 50% 50% 0;
+  pointer-events: none;
+}
+
+.dd2-cell {
+  position: relative;
+  width: 32px;
+  height: 32px;
+  flex: 0 0 32px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.3rem;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--mx-strong, #1e3a8a);
+  box-sizing: border-box;
+}
+
+.dd2-cell.dd2-ghost {
+  color: #9ca3af;
+}
+
+.dd2-pt {
+  position: absolute;
+  right: -4px;
+  bottom: 1px;
+  width: 8px;
+  text-align: center;
+  font-size: 1.35rem;
+  font-weight: 900;
+  line-height: 1;
+  color: var(--mx-strong, #1e3a8a);
+  pointer-events: none;
+  z-index: 2;
+  transition: opacity 0.4s ease, color 0.4s ease;
+}
+
+.dd2-pt.is-faint {
+  color: #9ca3af;
+  opacity: 0.55;
+}
+
+.dd2-pt.is-old {
+  color: #9ca3af;
+  opacity: 0.35;
+}
+
+.dd2-pt.is-new {
+  color: var(--mx-accent, #ea580c);
+  animation: dd2-pop 0.4s ease both;
+}
+
+.dd2-hop {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -11px;
+  height: 10px;
+  border-top: 2px solid var(--mx-accent, #ea580c);
+  border-left: 1.5px solid var(--mx-accent, #ea580c);
+  border-right: 1.5px solid var(--mx-accent, #ea580c);
+  border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+  pointer-events: none;
+  z-index: 3;
+  animation: dd2-pop 0.4s ease both;
+}
+
+.dd2-hop.is-last::after {
+  content: '';
+  position: absolute;
+  right: -4px;
+  bottom: -2px;
+  width: 0;
+  height: 0;
+  border-left: 4px solid transparent;
+  border-right: 4px solid transparent;
+  border-top: 5px solid var(--mx-accent, #ea580c);
+}
+
+.dd2-sum {
+  padding: 6px 12px;
+  background: var(--mx-soft, #eff6ff);
+  border: 1.5px solid var(--mx-line, #bfdbfe);
+  border-radius: 12px;
+  color: var(--mx-strong, #1e3a8a);
+  font-size: 0.95rem;
+  font-weight: 800;
+  text-align: center;
+  box-sizing: border-box;
+}
+
+.dd2-board-slot .dd-board {
+  margin-top: 6px;
+}
+
+.dd2-round {
+  width: 100%;
+  max-width: 300px;
+  margin: 8px auto 12px;
+  padding: 10px;
+  background: #ffffff;
+  border: 2px solid var(--mx-line, #bfdbfe);
+  border-radius: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  box-sizing: border-box;
+}
+
+.dd2-rchars {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.dd2-rchar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 30px;
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: var(--mx-strong, #1e3a8a);
+  border-radius: 50%;
+  box-sizing: border-box;
+}
+
+.dd2-rchar.is-dot,
+.dd2-rchar.is-ellip {
+  min-width: 10px;
+}
+
+.dd2-rchar.is-look {
+  width: 30px;
+  border: 2.5px solid var(--mx-accent, #ea580c);
+  background: #fff7ed;
+  color: var(--mx-accent-dark, #c2410c);
+}
+
+.dd2-tag {
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.dd2-tag.is-up {
+  background: #ffedd5;
+  color: #c2410c;
+}
+
+.dd2-tag.is-down {
+  background: #e2e8f0;
+  color: #334155;
+}
+
+.dd2-rarrow {
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--mx-sub, #475569);
+}
+
+.dd2-result {
+  font-size: 1.25rem;
+  font-weight: 900;
+  color: var(--mx-accent, #ea580c);
+}
+
+.dd2-rest {
+  width: 100%;
+  max-width: 300px;
+  margin: 8px auto 12px;
+  box-sizing: border-box;
+}
+
+.dd2-rest-ends {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 4px;
+  font-size: 0.85rem;
+  font-weight: 800;
+  color: var(--mx-strong, #1e3a8a);
+}
+
+.dd2-rest-bar {
+  display: flex;
+  align-items: stretch;
+  width: 100%;
+  height: 36px;
+  background: var(--mx-soft, #eff6ff);
+  border: 2px solid var(--mx-line, #bfdbfe);
+  border-radius: 10px;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+.dd2-piece {
+  height: 100%;
+  flex: 0 0 auto;
+  background: #fff7ed;
+  box-shadow: inset 0 0 0 1.5px var(--mx-accent, #ea580c);
+  box-sizing: border-box;
+  animation: dd2-pop 0.25s ease both;
+}
+
+.dd2-piece.is-left {
+  background: #f1f5f9;
+  border-left: 2px dashed #64748b;
+  box-shadow: none;
+}
+
+.dd2-rest-labels {
+  display: flex;
+  width: 100%;
+  min-height: 20px;
+  margin-top: 3px;
+}
+
+.dd2-plabel {
+  flex: 0 0 auto;
+  text-align: center;
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: var(--mx-accent-dark, #c2410c);
+  line-height: 1.2;
+  box-sizing: border-box;
+}
+
+.dd2-left-wrap {
+  text-align: center;
+  margin-top: 6px;
+}
+
+.dd2-left-note {
+  display: inline-block;
+  padding: 5px 12px;
+  background: #f1f5f9;
+  border: 1.5px dashed #64748b;
+  border-radius: 12px;
+  color: var(--mx-strong, #1e3a8a);
+  font-size: 0.92rem;
+  font-weight: 800;
+}
+
+.dd2-shift-wrap [hidden],
+.dd2-round[hidden],
+.dd2-round [hidden],
+.dd2-rest [hidden] {
+  display: none;
+}
+
+@keyframes dd2-pop {
+  0% { opacity: 0; transform: scale(0.85); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+@media (max-width: 360px) {
+  .dd2-cell {
+    width: 30px;
+    height: 30px;
+    flex-basis: 30px;
+    font-size: 1.2rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dd2-pt,
+  .dd2-hop,
+  .dd2-piece {
+    animation: none;
+    transition: none;
+  }
+}

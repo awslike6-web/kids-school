@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>간이 페트병 구름 발생 실험 ☁️ | 김s 과학실험실</title>
+<link rel="stylesheet" href="../../css/design-system.css?v=5fe8b77a">
+<link rel="stylesheet" href="../../css/science_cloud_lab.css?v=4a01ed9d">
+<link rel="stylesheet" href="../../css/video-unit.css?v=c2eb2810">
+</head>
+<body>
+
+<!-- 상단 네비게이션 -->
+<div class="top-bar">
+    <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+        <a href="science.html" class="btn-back">⬅️ 대기실</a>
+        <a href="science_hygrometer_lab.html" class="btn-back" style="background:#0369a1; border-color:#38bdf8; color:white;">🌡️ [1] 습도계</a>
+        <a href="science_dew_fog_lab.html" class="btn-back" style="background:#059669; border-color:#34d399; color:white;">🧊 [2] 이슬·안개</a>
+        <a href="science_wind_lab.html" class="btn-back" style="background:#d97706; border-color:#fbbf24; color:white;">💨 [4] 바람</a>
+        <a href="science_season_airmass_lab.html" class="btn-back" style="background:#7c3aed; border-color:#c4b5fd; color:white;">🌏 [5] 계절·기단</a>
+    </div>
+    <div class="page-title">☁️ [실험 3] 간이 구름 발생 가상실험실</div>
+</div>
+
+<div class="main-wrap">
+
+    <!-- 배너 -->
+    <div class="header-banner">
+        <span class="banner-sub">[5학년 2학기 2단원] 날씨와 우리 생활 🌤️</span>
+        <h1 class="banner-title">☁️ 페트병 속에 진짜 구름을 만들어보자!</h1>
+        <p class="banner-desc">
+            하늘 높이 올라간 공기는 압력이 낮아지며 부피가 커지는 <b>'단열 팽창'</b>을 겪게 됩니다.<br>
+            교과서 속 실제 실험 영상을 보고, 페트병 공기 펌프를 직접 눌러 하얀 구름을 발생시켜 보세요!
+        </p>
+    </div>
+
+    <!-- 🎬 1단계: 교과서 공식 실험 영상관 -->
+    <div class="section-card">
+        <div class="section-header">
+            <div class="section-tag">🎬 [1단계] 3분 생생 교과서 실험 영상</div>
+            <div style="display: flex; gap: 8px; align-items: center;">
+                <span class="source-badge">스마트올TV 초등 실험실</span>
+            </div>
+        </div>
+        
+        <div class="video-unit" data-video-unit="kids/subjects/science/science_cloud_lab.html"></div>
+
+        <div class="observation-tips">
+            💡 <b>민수의 관찰 핵심 포인트</b>:<br>
+            • 공기 주입 펌프를 꾹꾹 누르면 페트병 안이 <b>맑아지고 팽팽</b>해집니다! (단열 압축)<br>
+            • 뚜껑 마개를 '펑!' 하고 열면 순식간에 <b>뿌연 하얀 구름</b>이 생깁니다! (단열 팽창 & 응결)
+        </div>
+    </div>
+
+    <!-- 🧪 2단계: 내 손으로 직접 해보는 구름 발생 시뮬레이터 -->
+    <div class="section-card">
+        <div class="section-header">
+            <div class="section-tag">🧪 [2단계] 내 손으로 만드는 구름 & 응결핵 비교 실험</div>
+            <span class="source-badge" id="stepBadge">조건 선택 : 향 연기 설정</span>
+        </div>
+
+        <!-- 비교 실험 조건 설정 바 -->
+        <div style="background: #0d1b32; border: 1.5px solid #2d5088; border-radius: 14px; padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;">
+            <div style="font-family:'Jua', sans-serif; color:#e2e8f0; font-size:1rem; display:flex; align-items:center; gap:6px;">
+                <span>🔬 실험 조건 (응결핵) :</span>
+                <span id="conditionText" style="color:#38bdf8;">향 연기 있음 (응결핵 O)</span>
+            </div>
+            <div style="display: flex; gap: 8px;">
+                <button type="button" class="option-chip" id="btnSmokeOn" onclick="setSmokeMode(true)" style="background:#0284c7; color:white; border-color:#38bdf8; font-size:0.9rem; padding:6px 14px;">
+                    💨 향 연기 넣기 (추천)
+                </button>
+                <button type="button" class="option-chip" id="btnSmokeOff" onclick="setSmokeMode(false)" style="background:#1a3258; color:#94a3b8; border-color:#2d5088; font-size:0.9rem; padding:6px 14px;">
+                    💧 물만 넣기 (연기 없음)
+                </button>
+            </div>
+        </div>
+
+        <div class="sim-viewport">
+            
+            <!-- 계기판 패널 -->
+            <div class="dashboard-panel">
+                <div class="dash-box">
+                    <span class="dash-label">내부 기압 (Pressure)</span>
+                    <span class="dash-value" id="pressureVal">1.0 atm</span>
+                </div>
+                <div class="dash-box">
+                    <span class="dash-label">내부 상태 (State)</span>
+                    <span class="dash-value" id="stateVal" style="font-size: 1.05rem; color:#38bdf8;">보통 상태</span>
+                </div>
+                <div class="dash-box">
+                    <span class="dash-label">내부 온도 (Temp)</span>
+                    <span class="dash-value" id="tempVal">20.0 °C</span>
+                </div>
+            </div>
+
+            <!-- 페트병 스테이지 -->
+            <div class="lab-stage">
+                
+                <!-- 펌프 마개 (터치 인터랙션) -->
+                <div class="pump-handle-wrap" id="pumpHandle" onclick="pressPump()" title="클릭해서 펌프를 누르세요!">
+                    <svg width="80" height="60" viewBox="0 0 80 60">
+                        <rect x="25" y="5" width="30" height="15" rx="5" fill="#f59e0b" stroke="#d97706" stroke-width="2"/>
+                        <rect x="35" y="20" width="10" height="20" fill="#94a3b8" stroke="#64748b" stroke-width="1.5"/>
+                        <ellipse cx="40" cy="45" rx="18" ry="8" fill="#0284c7" stroke="#0369a1" stroke-width="2"/>
+                    </svg>
+                </div>
+
+                <!-- 페트병 본체 SVG -->
+                <div class="bottle-svg-wrap" id="bottleWrap">
+                    <svg width="180" height="260" viewBox="0 0 180 260">
+                        <defs>
+                            <linearGradient id="glassGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                                <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.25"/>
+                                <stop offset="30%" stop-color="#ffffff" stop-opacity="0.45"/>
+                                <stop offset="60%" stop-color="#38bdf8" stop-opacity="0.15"/>
+                                <stop offset="100%" stop-color="#0284c7" stop-opacity="0.35"/>
+                            </linearGradient>
+                            <linearGradient id="waterGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                                <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.6"/>
+                                <stop offset="100%" stop-color="#0284c7" stop-opacity="0.8"/>
+                            </linearGradient>
+                        </defs>
+
+                        <!-- 페트병 외형 -->
+                        <path id="bottleBody" d="M 65 30 L 115 30 L 125 65 Q 155 90 155 130 L 155 220 Q 155 245 135 245 L 45 245 Q 25 245 25 220 L 25 130 Q 25 90 55 65 Z" 
+                              fill="url(#glassGrad)" stroke="#38bdf8" stroke-width="3"/>
+                        
+                        <!-- 바닥 물 웅덩이 -->
+                        <path d="M 28 220 Q 90 225 152 220 L 152 235 Q 152 245 135 245 L 45 245 Q 28 245 28 235 Z" 
+                              fill="url(#waterGrad)"/>
+                        
+                        <!-- 병 표면 반사 하이라이트 -->
+                        <path d="M 38 90 Q 38 150 42 210" stroke="#ffffff" stroke-width="4" stroke-linecap="round" opacity="0.6"/>
+                    </svg>
+                    
+                    <!-- 구름 파티클 캔버스 -->
+                    <canvas id="cloudCanvas" width="130" height="190"></canvas>
+                </div>
+
+            </div>
+
+            <!-- 안내 말풍선 -->
+            <div class="fairy-guide-bubble" id="fairyBubble">
+                <span>🧚 코코: "먼저 [공기 펌프 누르기]로 공기를 꽉 채워봐!"</span>
+            </div>
+
+        </div>
+
+        <!-- 컨트롤 버튼 모음 -->
+        <div class="control-actions-bar">
+            <button class="btn-action btn-pump" id="pumpBtn" onclick="pressPump()">
+                🧴 공기 펌프 누르기 (<span id="pumpCount">0</span>/5회)
+            </button>
+            <button class="btn-action btn-open" id="openBtn" onclick="openCap()" style="display: none;">
+                💥 뚜껑 펑! 열기 (단열 팽창)
+            </button>
+            
+            <!-- [마법 인터랙션] 눌렀다 뗐다 실시간 반응 버튼 (뚜껑 열기 후 활성화) -->
+            <button class="btn-action" id="squeezeBtn" onmousedown="startSqueeze()" onmouseup="endSqueeze()" ontouchstart="startSqueeze()" ontouchend="endSqueeze()" style="display: none; background: linear-gradient(135deg, #8b5cf6 0%, #6d28d9 100%); color:white; border:2px solid #a78bfa;">
+                ✊ 꾹 누르고 있기 (누르면 맑아짐!)
+            </button>
+
+            <button class="btn-action" id="zoomBtn" onclick="showZoom()" style="display: none; background: #059669; color: white; border: 2px solid #34d399;">
+                🔍 돋보기로 구름 관찰하기
+            </button>
+            <button class="btn-action btn-reset" onclick="resetExperiment()">
+                🔄 다시 실험하기
+            </button>
+        </div>
+    </div>
+
+    <!-- 📝 3단계: 민수 맞춤형 1문장 원리 완성 퀴즈 -->
+    <div class="quiz-card">
+        <div class="quiz-title">
+            <span>📝 [3단계] 꼬마 과학자의 1문장 원리 정리 퀴즈</span>
+            <span style="font-size: 0.9rem; color: #38bdf8;">(성공 시 +1💎)</span>
+        </div>
+
+        <div class="quiz-sentence-box">
+            페트병 뚜껑을 갑자기 열면 공기가 팽창하면서 내부 온도가 
+            <span class="quiz-blank-slot" id="blank1" onclick="clearBlank()">[ ❓ 선택 ]</span>
+            공기 중의 수증기가 응결하여 하얀 구름이 만들어집니다!
+        </div>
+
+        <div class="quiz-options-row">
+            <span style="color: #94a3b8; font-family:'Jua'; align-self:center;">알맞은 낱말 선택:</span>
+            <div class="option-chip" onclick="selectAnswer('낮아져서')">❄️ 낮아져서 (차가워짐)</div>
+            <div class="option-chip" onclick="selectAnswer('높아져서')">🔥 높아져서 (뜨거워짐)</div>
+        </div>
+
+        <div class="quiz-result-msg" id="quizMsg"></div>
+    <!-- 💨 다음 실험 이동 네비게이션 -->
+    <div style="background: #0d1b32; border: 1.5px dashed #fbbf24; border-radius: 16px; padding: 16px 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-top: 10px;">
+        <div>
+            <div style="font-family:'Jua'; color:#fbbf24; font-size:1.1rem; margin-bottom:4px;">💨 다음 차시 실험 : [실험 4] 바람이 부는 까닭 가상실험실</div>
+            <div style="font-size:0.9rem; color:#94a3b8;">모래와 물의 가열 차이와 향 연기로 해풍과 육풍을 관찰해보세요!</div>
+        </div>
+        <a href="science_wind_lab.html" style="background: linear-gradient(135deg, #d97706 0%, #b45309 100%); color: white; text-decoration: none; padding: 10px 20px; border-radius: 14px; font-family: 'Jua', sans-serif; font-size: 0.95rem; display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 4px 12px rgba(217,119,6,0.3); border: 1.5px solid #fbbf24;">
+            바람 실험실 가기 ➔
+        </a>
+    </div>
+
+</div>
+
+<!-- 돋보기 모달 -->
+<div class="zoom-modal" id="zoomModal" onclick="closeZoom()">
+    <div class="zoom-box" onclick="event.stopPropagation()">
+        <h2 style="font-family:'Jua'; color:#38bdf8; margin-bottom:12px; font-size:1.4rem;">🔍 돋보기로 본 구름 속 비밀 : 응결핵</h2>
+        <div style="width:160px; height:160px; border-radius:50%; background:#0b192c; border:4px solid #38bdf8; margin:0 auto 16px auto; position:relative; overflow:hidden; display:flex; flex-direction:column; justify-content:center; align-items:center;">
+            <div style="font-size:1.2rem; color:#94a3b8; font-family:'Jua'; margin-bottom:4px;">향 연기 알갱이 💨</div>
+            <div style="font-size:2.2rem; animation: floatDrops 2s infinite alternate ease-in-out;">💧 🫧 💧</div>
+            <div style="font-size:0.75rem; color:#38bdf8; font-family:'Jua';">수증기가 달라붙음!</div>
+        </div>
+        <p style="color:#e2e8f0; line-height:1.6; font-size:0.98rem; margin-bottom:18px;">
+            <b>"향 연기는 구름의 발판(응결핵)이에요!"</b><br>
+            향 연기 자체가 뿌연 것이 아닙니다! 공기 중에 연기나 먼지 알갱이가 있으면, 차가워진 수증기들이 그 알갱이에 <b>수억 개씩 엉겨 붙어</b> 눈에 보이는 하얀 물방울(진짜 구름)이 되는 것이랍니다.
+        </p>
+        <button class="btn-action btn-pump" onclick="closeZoom()">완벽히 이해했어! ✨</button>
+    </div>
+</div>
+
+<script src="../../config.js?v=347ed26c"></script>
+<script src="./js/science_lab_finish.js?v=6b8a4ad2"></script>
+<script src="../../core/notion-helper.js?v=d06843f8"></script>
+<script src="../../core/fairy-config.js?v=556cfe19"></script>
+<script src="../../core/fairy-tts.js?v=d1e81be5"></script>
+<script src="../../core/fairy-settings-catalog.js?v=f4d0bb98"></script>
+<script src="../../core/fairy-engine.js?v=f5ff3e27"></script>
+<script src="./js/science_cloud_lab.js?v=4e5e5443"></script>
+
+<script src="../../core/video-unit.js?v=a6b11edf"></script>
+</body>
+</html>

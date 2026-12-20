@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>김s 공부방 - 프로필 선택</title>
+
+<!-- 모바일 웹 앱 메타 태그 및 PWA 파비콘 -->
+<meta name="theme-color" content="#6EC6F5">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="icon" type="image/png" href="./icon-192.png">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<link rel="manifest" href="./manifest.json?v=20260923_v1">
+
+<link href="https://fonts.googleapis.com/css2?family=Nanum+Gothic:wght@400;700&family=Jua&family=Gaegu:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./kids/css/quick-uploader.css?v=262148c5">
+<link rel="stylesheet" href="./kids/css/fairy-settings-modal.css?v=b7888943">
+<style>
+  /* 기본 설정 및 테마 */
+  :root {
+    --sky: #6EC6F5; --yellow: #FFD93D; --pink: #FF6B9D; --mint: #4ECDC4;
+    --purple: #A78BFA; --orange: #FF9F43; --green: #6BCB77;
+    --white: #FFFEF7; --dark: #2D2D4E;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Nanum Gothic', sans-serif; background: linear-gradient(160deg, #c8f0ff 0%, #ffe8f5 50%, #fffbe6 100%); min-height: 100vh; overflow-x: hidden; color: var(--dark); }
+  
+  /* 배경 떠다니는 효과 */
+  .bg-floats { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+  .float-item { position: absolute; font-size: 1.8rem; opacity: 0.13; animation: floatUp linear infinite; font-family: 'Gaegu', cursive; font-weight: 700; color: var(--purple); }
+  @keyframes floatUp { 0% { transform: translateY(110vh) rotate(0deg); opacity: 0; } 10% { opacity: 0.13; } 90% { opacity: 0.13; } 100% { transform: translateY(-10vh) rotate(360deg); opacity: 0; } }
+
+  /* 화면 및 타이틀 */
+  .screen { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; padding: 36px 16px 60px; min-height: 100vh; animation: fadeIn .35s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+  .main-title { font-family: 'Gaegu', cursive; font-size: clamp(2.2rem, 9vw, 3.8rem); font-weight: 700; text-align: center; line-height: 1.2; margin-bottom: 6px; filter: drop-shadow(2px 3px 0 rgba(0,0,0,0.07)); }
+  .main-title .accent { color: var(--pink); }
+  .main-title .accent2 { color: var(--purple); }
+  .subtitle { font-family: 'Gaegu', cursive; font-size: 1.05rem; color: #999; margin-bottom: 32px; }
+
+  /* 프로필 버튼 */
+  .profile-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; width: 100%; max-width: 400px; }
+  .profile-btn { border: none; border-radius: 28px; padding: 28px 16px 22px; cursor: pointer; font-family: 'Jua', sans-serif; font-size: 1.25rem; color: #fff; display: flex; flex-direction: column; align-items: center; gap: 10px; transition: transform .2s, box-shadow .2s; }
+  .profile-btn:hover { transform: translateY(-6px); }
+  .profile-btn:active { transform: scale(0.96); }
+  .profile-btn.son { background: linear-gradient(145deg, #6EC6F5, #A78BFA); box-shadow: 0 10px 28px rgba(110,198,245,0.35); }
+  .profile-btn.daughter { background: linear-gradient(145deg, #FF6B9D, #FF9F43); box-shadow: 0 10px 28px rgba(255,107,157,0.35); }
+  .profile-btn.dad { background: linear-gradient(145deg, #4ECDC4, #44A08D); box-shadow: 0 10px 28px rgba(78,205,196,0.35); }
+  .profile-btn.mom { background: linear-gradient(145deg, #FFD93D, #FF6B9D); box-shadow: 0 10px 28px rgba(255,217,61,0.35); }
+  .profile-avatar { width: 64px; height: 64px; border-radius: 50%; background: rgba(255,255,255,0.25); display: flex; align-items: center; justify-content: center; border: 3px solid rgba(255,255,255,0.5); font-size:1.8rem; }
+
+  /* 비밀번호 모달 UI */
+  .pw-overlay { position: fixed; inset: 0; background: rgba(35, 40, 60, 0.6); backdrop-filter: blur(4px); display: none; align-items: center; justify-content: center; z-index: 100; opacity: 0; transition: opacity 0.3s; }
+  .pw-overlay.active { display: flex; opacity: 1; }
+  .pw-modal { background: #fff; width: 90%; max-width: 320px; border-radius: 30px; padding: 30px 20px; text-align: center; box-shadow: 0 20px 40px rgba(0,0,0,0.2); }
+  .pw-title { font-size: 1.3rem; color: var(--dark); margin-bottom: 20px; }
+  .pw-dots { display: flex; justify-content: center; gap: 12px; margin-bottom: 30px; }
+  .dot { width: 16px; height: 16px; border-radius: 50%; background: #e0e0e0; transition: all 0.2s; }
+  .dot.filled { background: var(--purple); transform: scale(1.2); }
+  .dot.error { background: var(--pink); }
+  .keypad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; max-width: 240px; margin: 0 auto; }
+  .key-btn { background: #f5f5f5; border: none; border-radius: 20px; height: 60px; font-size: 1.5rem; font-family: 'Jua', sans-serif; color: var(--dark); cursor: pointer; }
+  .key-btn:active { background: #e0e0e0; transform: scale(0.95); }
+  .key-btn.del { background: transparent; color: var(--pink); font-size: 1.2rem; }
+  .shake { animation: shake 0.4s; }
+  @keyframes shake { 0%, 100% { transform: translateX(0); } 20%, 60% { transform: translateX(-8px); } 40%, 80% { transform: translateX(8px); } }
+
+  /* 💡 부모님 전용 메뉴 모달 UI 개편 */
+  .admin-modal-box { width: 92%; max-width: 380px; padding: 26px 20px 22px; border-radius: 28px; }
+  .admin-menu-list { display: flex; flex-direction: column; gap: 8px; width: 100%; }
+  
+  .admin-btn { width: 100%; padding: 13px 14px; border: none; border-radius: 14px; font-family: 'Jua', sans-serif; font-size: 1.1rem; cursor: pointer; transition: transform 0.2s, box-shadow 0.2s; box-shadow: 0 4px 12px rgba(0,0,0,0.08); display: flex; align-items: center; justify-content: center; gap: 8px; }
+  .admin-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(0,0,0,0.12); }
+  .admin-btn:active { transform: scale(0.98); }
+
+  .admin-btn.tower { background: linear-gradient(145deg, #1e293b, #0ea5e9); color: #fff; font-size: 1.15rem; border: 1.5px solid #38bdf8; }
+  .admin-btn.dash { background: linear-gradient(145deg, #f59e0b, #ec4899); color: #fff; }
+  .admin-btn.monitor { background: linear-gradient(145deg, #3b82f6, #6366f1); color: #fff; }
+  
+  /* 아이들 환경 테스트 2열 그리드 */
+  .test-btn-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; margin-top: 2px; }
+  .test-btn-grid .admin-btn { padding: 12px 10px; font-size: 1rem; margin-bottom: 0; }
+  .admin-btn.son-test { background: linear-gradient(145deg, #6EC6F5, #A78BFA); color: white; }
+  .admin-btn.dau-test { background: linear-gradient(145deg, #FF6B9D, #FF9F43); color: white; }
+
+  /* 📁 기타 도구 접이식 아코디언 */
+  .extra-tools-wrap { margin-top: 4px; width: 100%; border-top: 1px dashed #e2e8f0; padding-top: 8px; }
+  .extra-toggle-btn { width: 100%; padding: 10px 14px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; color: #64748b; font-family: 'Jua', sans-serif; font-size: 0.95rem; cursor: pointer; display: flex; align-items: center; justify-content: space-between; transition: background 0.2s, color 0.2s; }
+  .extra-toggle-btn:hover { background: #f1f5f9; color: #334155; }
+  .extra-toggle-btn .toggle-icon { font-size: 0.75rem; transition: transform 0.25s ease; }
+  .extra-toggle-btn.open .toggle-icon { transform: rotate(180deg); }
+  
+  .extra-tools-content { display: none; flex-direction: column; gap: 6px; margin-top: 8px; animation: slideDown 0.2s ease; }
+  .extra-tools-content.open { display: flex; }
+  @keyframes slideDown { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: translateY(0); } }
+
+  .admin-sub-btn { width: 100%; padding: 10px 12px; border: none; border-radius: 10px; font-family: 'Jua', sans-serif; font-size: 0.95rem; cursor: pointer; transition: transform 0.15s; display: flex; align-items: center; justify-content: center; gap: 6px; box-shadow: 0 2px 6px rgba(0,0,0,0.06); }
+  .admin-sub-btn:hover { transform: translateY(-1px); }
+  .admin-sub-btn.diary { background: linear-gradient(145deg, #ec4899, #8b5cf6); color: white; }
+  .admin-sub-btn.changer { background: #f0f9ff; border: 1.5px solid #38bdf8; color: #0284c7; }
+  .admin-sub-btn.multi { background: linear-gradient(145deg, #4ECDC4, #44A08D); color: white; }
+
+  /* 👾 민수 모드 선택 모달 (5분 퀘스트 vs 전체 로비) */
+  .mode-modal-box { width: 92%; max-width: 400px; padding: 26px 20px 22px; border-radius: 28px; }
+  .mode-card-list { display: flex; flex-direction: column; gap: 12px; width: 100%; margin-top: 12px; }
+  .mode-choice-card {
+    border-radius: 20px;
+    padding: 16px 15px;
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.25s cubic-bezier(0.25, 0.8, 0.25, 1);
+    position: relative;
+    border: 2px solid transparent;
+    text-decoration: none;
+    box-sizing: border-box;
+  }
+  .mode-choice-card:hover {
+    transform: translateY(-4px) scale(1.02);
+  }
+  .mode-choice-card:active {
+    transform: scale(0.98);
+  }
+  .mode-card--lab {
+    background: linear-gradient(135deg, #09070f 0%, #17122a 100%);
+    border-color: #39ff14;
+    box-shadow: 0 8px 24px rgba(57, 255, 20, 0.2);
+    color: #fff;
+  }
+  .mode-card--lab:hover {
+    box-shadow: 0 12px 30px rgba(57, 255, 20, 0.4);
+    border-color: #55ff35;
+  }
+  .mode-card--lobby {
+    background: linear-gradient(135deg, #ffffff 0%, #f0f7ff 100%);
+    border-color: #6EC6F5;
+    box-shadow: 0 8px 24px rgba(110, 198, 245, 0.25);
+    color: #2D2D4E;
+  }
+  .mode-card--lobby:hover {
+    box-shadow: 0 12px 30px rgba(110, 198, 245, 0.45);
+    border-color: #3b82f6;
+  }
+  .mode-icon-box {
+    width: 50px;
+    height: 50px;
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.9rem;
+    flex-shrink: 0;
+  }
+  .mode-card--lab .mode-icon-box {
+    background: rgba(57, 255, 20, 0.15);
+    border: 1px solid rgba(57, 255, 20, 0.4);
+  }
+  .mode-card--lobby .mode-icon-box {
+    background: rgba(110, 198, 245, 0.2);
+    border: 1px solid rgba(110, 198, 245, 0.5);
+  }
+  .mode-badge {
+    display: inline-block;
+    padding: 3px 8px;
+    border-radius: 8px;
+    font-size: 0.72rem;
+    font-weight: bold;
+    margin-bottom: 4px;
+    font-family: 'Jua', sans-serif;
+  }
+  .mode-badge-green {
+    background: rgba(57, 255, 20, 0.2);
+    color: #39ff14;
+    border: 1px solid rgba(57, 255, 20, 0.4);
+  }
+  .mode-badge-blue {
+    background: rgba(110, 198, 245, 0.25);
+    color: #0284c7;
+    border: 1px solid rgba(110, 198, 245, 0.6);
+  }
+  .mode-badge-pink {
+    background: rgba(255, 133, 162, 0.25);
+    color: #a03a57;
+    border: 1px solid rgba(255, 133, 162, 0.6);
+  }
+  .mode-card--minseo-lab {
+    background: linear-gradient(135deg, #ffffff 0%, #fff0f4 100%);
+    border-color: #ff85a2;
+    box-shadow: 0 8px 24px rgba(255, 133, 162, 0.25);
+    color: #1d1b19;
+  }
+  .mode-card--minseo-lab:hover {
+    box-shadow: 0 12px 30px rgba(255, 133, 162, 0.45);
+    border-color: #f472b6;
+  }
+  .mode-card--minseo-lab .mode-icon-box {
+    background: rgba(255, 133, 162, 0.2);
+    border: 1px solid rgba(255, 133, 162, 0.5);
+  }
+  .mode-title {
+    font-family: 'Jua', sans-serif;
+    font-size: 1.15rem;
+    line-height: 1.2;
+    margin-bottom: 3px;
+  }
+  .mode-desc {
+    font-size: 0.78rem;
+    opacity: 0.82;
+    line-height: 1.3;
+  }
+</style>
+</head>
+<body>
+
+<div class="bg-floats" id="bgFloats"></div>
+
+<div class="screen" id="screen-profile">
+  <h1 class="main-title"><span class="accent2">김s</span><br><span class="accent">공부방</span></h1>
+  <p class="subtitle">누가 접속할까요?</p>
+
+  <div class="profile-grid">
+    <button class="profile-btn son" onclick="openMinsuModeModal()">
+      <div class="profile-avatar">👦</div><div>오빠</div><div class="profile-role">민수</div>
+    </button>
+    <button class="profile-btn daughter" onclick="openMinseoModeModal()">
+      <div class="profile-avatar">👧</div><div>동생</div><div class="profile-role">민서</div>
+    </button>
+    
+    <button class="profile-btn dad" onclick="openPasswordModal('아빠')">
+      <div class="profile-avatar">👨</div><div>아빠</div>
+    </button>
+    <button class="profile-btn mom" onclick="openPasswordModal('엄마')">
+      <div class="profile-avatar">👩</div><div>엄마</div>
+    </button>
+  </div>
+  <div style="margin-top: 24px; text-align: center; display: flex; justify-content: center; gap: 10px; flex-wrap: wrap;">
+    <!-- 📮 가족 우체통 입구 (부모님 폰은 여기로 들어간다, 명세: docs/family_mail_spec.md §6) -->
+    <button type="button" class="qu-trigger-btn" id="indexFamilyMailBtn" data-family-mail-chip style="background: linear-gradient(135deg, #fde68a, #fbbf24); color: #78350f; border: 1.5px solid #f59e0b; position: relative;">
+      <span>📮</span> 가족 우체통
+      <span data-family-mail-count hidden style="position:absolute; top:-8px; right:-8px; min-width:22px; height:22px; padding:0 6px; border-radius:11px; background:#ef4444; color:#fff; font-size:12px; font-weight:800; line-height:22px;"></span>
+    </button>
+    <button type="button" class="qu-trigger-btn" onclick="openQuickUploader()">
+      <span>📸</span> 우리 가족 찰칵! 바로 올리기
+    </button>
+    <button type="button" class="qu-trigger-btn" id="indexSettingsBtn" onclick="if(typeof SettingsManager !== 'undefined') SettingsManager.openModal();" style="background: linear-gradient(135deg, #3b82f6, #2563eb); color: #fff; border: 1.5px solid #60a5fa;" title="공부방 맞춤 설정">
+      <span>⚙️</span> 공부방 설정
+    </button>
+  </div>
+</div>
+
+<!-- 👾 민수 모드 선택 모달 (5분 퀘스트 vs 전체 공부방) -->
+<div class="pw-overlay" id="minsuModeOverlay" onclick="closeMinsuModeModal(event)">
+  <div class="pw-modal mode-modal-box" onclick="event.stopPropagation()">
+    <div style="font-size: 2.2rem; margin-bottom: 4px;">👦🚀</div>
+    <div class="pw-title" style="margin-bottom: 6px; color: var(--dark); font-weight: bold; font-size: 1.25rem;">
+      민수야, 어떤 모드로 시작할까?
+    </div>
+    <p style="font-size: 0.85rem; color: #718096; margin-bottom: 12px; font-family: 'Jua', sans-serif;">
+      오늘의 목표에 맞는 모드를 선택해봐!
+    </p>
+
+    <div class="mode-card-list">
+      <!-- 1. 5분 일일 퀘스트 (몬스터 연구실) -->
+      <div class="mode-choice-card mode-card--lab" onclick="selectMinsuMode('lab')">
+        <div class="mode-icon-box">👾</div>
+        <div>
+          <span class="mode-badge mode-badge-green">🔥 매일 5분 루틴 & 스트릭</span>
+          <div class="mode-title" style="color: #fff;">5분 퀘스트 (몬스터 연구실)</div>
+          <div class="mode-desc" style="color: #d1d5db;">몬스터 바이트와 나눗셈·영어 5문제 풀고 불꽃 스트릭 유지!</div>
+        </div>
+      </div>
+
+      <!-- 2. 전체 공부방 월드 (정규 로비) -->
+      <div class="mode-choice-card mode-card--lobby" onclick="selectMinsuMode('lobby')">
+        <div class="mode-icon-box">🎓</div>
+        <div>
+          <span class="mode-badge mode-badge-blue">📚 6대 교과방 & 아지트</span>
+          <div class="mode-title" style="color: #1e293b;">전체 공부방 월드 (정규 로비)</div>
+          <div class="mode-desc" style="color: #64748b;">수학·국어·영어·과학·사회 도서관, 가상실험실, 마이룸, 시간표 탐험</div>
+        </div>
+      </div>
+    </div>
+
+    <button class="key-btn del" style="margin-top: 16px; font-size: 0.95rem; height: auto; padding: 6px 14px;" onclick="closeMinsuModeModal()">← 닫기</button>
+  </div>
+</div>
+
+<!-- 🌸 민서 모드 선택 모달 (5분 인형 연구실 vs 전체 공부방) -->
+<div class="pw-overlay" id="minseoModeOverlay" onclick="closeMinseoModeModal(event)">
+  <div class="pw-modal mode-modal-box" style="border: 2.5px solid #ff85a2; background: linear-gradient(to bottom, #ffffff, #fff8fa);" onclick="event.stopPropagation()">
+    <div style="font-size: 2.2rem; margin-bottom: 4px;">👧🧸</div>
+    <div class="pw-title" style="margin-bottom: 6px; color: #a03a57; font-weight: bold; font-size: 1.25rem;">
+      민서야, 어떤 모드로 놀러갈까?
+    </div>
+    <p style="font-size: 0.85rem; color: #887175; margin-bottom: 12px; font-family: 'Jua', sans-serif;">
+      오늘 하고 싶은 즐거운 공부를 골라봐! ✨
+    </p>
+
+    <div class="mode-card-list">
+      <!-- 1. 5분 달콤 퀘스트 (인형 연구실) -->
+      <div class="mode-choice-card mode-card--minseo-lab" onclick="selectMinseoMode('lab')">
+        <div class="mode-icon-box" style="color: #a03a57;">🧸</div>
+        <div>
+          <span class="mode-badge mode-badge-pink">💖 5분 달콤 퀘스트 &amp; 인형 돌보기</span>
+          <div class="mode-title" style="color: #a03a57;">5분 연구실 (드림 인형 랩)</div>
+          <div class="mode-desc" style="color: #771a38;">포근한 인형과 100까지 수·받아쓰기 5문제 풀고 하트 충전!</div>
+        </div>
+      </div>
+
+      <!-- 2. 전체 공부방 월드 (정규 로비) -->
+      <div class="mode-choice-card mode-card--lobby" onclick="selectMinseoMode('lobby')">
+        <div class="mode-icon-box">🌸</div>
+        <div>
+          <span class="mode-badge mode-badge-blue">📚 초1 교과방 &amp; 나만의 아지트</span>
+          <div class="mode-title" style="color: #1e293b;">전체 공부방 월드 (민서 로비)</div>
+          <div class="mode-desc" style="color: #64748b;">수학·국어 도서관, 가상실험실, 동화책, 마이룸 탐험하기</div>
+        </div>
+      </div>
+    </div>
+
+    <button class="key-btn del" style="margin-top: 16px; font-size: 0.95rem; height: auto; padding: 6px 14px; background: #ffe4eb; color: #a03a57; border: 1.5px solid #ff85a2;" onclick="closeMinseoModeModal()">← 닫기</button>
+  </div>
+</div>
+
+<div class="pw-overlay" id="pwOverlay" onclick="closePasswordModal(event)">
+  <div class="pw-modal" id="pwModal" onclick="event.stopPropagation()">
+    <div class="pw-title">부모님 비밀번호 입력</div>
+    <div class="pw-dots"><div class="dot" id="dot0"></div><div class="dot" id="dot1"></div><div class="dot" id="dot2"></div><div class="dot" id="dot3"></div></div>
+    <div class="keypad">
+      <button class="key-btn" onclick="addNumber(1)">1</button><button class="key-btn" onclick="addNumber(2)">2</button><button class="key-btn" onclick="addNumber(3)">3</button>
+      <button class="key-btn" onclick="addNumber(4)">4</button><button class="key-btn" onclick="addNumber(5)">5</button><button class="key-btn" onclick="addNumber(6)">6</button>
+      <button class="key-btn" onclick="addNumber(7)">7</button><button class="key-btn" onclick="addNumber(8)">8</button><button class="key-btn" onclick="addNumber(9)">9</button>
+      <button class="key-btn del" onclick="closePasswordModal(event)">취소</button><button class="key-btn" onclick="addNumber(0)">0</button><button class="key-btn del" onclick="keyDel()">지움</button>
+    </div>
+  </div>
+</div>
+
+<div class="pw-overlay" id="adminOverlay" onclick="closeAdminModal(event)">
+  <div class="pw-modal admin-modal-box" onclick="event.stopPropagation()">
+    <div class="pw-title" id="adminWelcomeTitle" style="margin-bottom: 18px; color: var(--purple); font-weight: bold;">어디로 이동할까요?</div>
+    
+    <div class="admin-menu-list">
+      <!-- 1. 관제탑 (아빠 전용 메인 카드) -->
+      <button class="admin-btn tower" id="adminTowerBtn" style="display:none" onclick="goMasterTower()">🏰 Master Tower 관제탑</button>
+
+      <!-- 2. 대시보드 및 시간표 -->
+      <button class="admin-btn dash" onclick="goAdminCustom('parent_dashboard.html')">🛠️ 학습 대시보드 & 문제 등록</button>
+      <button class="admin-btn" style="background: linear-gradient(145deg, #e53935, #b71c1c); color: white;" onclick="goAdminCustom('kids/common_space/art_stamp.html')">🏅 작품 도장</button>
+      <button class="admin-btn monitor" onclick="goAdminCustom('timetable.html?view=monitor')">📺 로비 모니터용 실시간 시간표</button>
+      
+      <!-- 3. 아이들 환경 테스트 (가로 2열 컴팩트) -->
+      <div class="test-btn-grid">
+        <button class="admin-btn son-test" onclick="goAdminTestLobby('son', 'minsu')">👦 민수 화면 테스트</button>
+        <button class="admin-btn dau-test" onclick="goAdminTestLobby('daughter', 'minseo')">👧 민서 화면 테스트</button>
+      </div>
+      <div class="test-btn-grid" style="margin-top: 6px;">
+        <button class="admin-btn" style="background: linear-gradient(145deg, #10b981, #047857); color: white; font-size: 0.9rem;" onclick="goAdminCustom('monster_lab.html?user=minsu')">👾 민수 연구실</button>
+        <button class="admin-btn" style="background: linear-gradient(145deg, #ff85a2, #db2777); color: white; font-size: 0.9rem;" onclick="goAdminCustom('monster_lab.html?user=minseo')">🧸 민서 연구실</button>
+      </div>
+      
+      <!-- 4. 기타 관리 도구 (원클릭 접이식 토글) -->
+      <div class="extra-tools-wrap">
+        <button class="extra-toggle-btn" id="extraToggleBtn" onclick="toggleExtraTools(event)">
+          <span>📁 기타 도구 (일기·교재·멀티버스)</span>
+          <span class="toggle-icon" id="extraToggleIcon">▼</span>
+        </button>
+        <div class="extra-tools-content" id="extraToolsContent">
+          <button class="admin-sub-btn" style="background: linear-gradient(145deg, #10b981, #059669); color: white;" onclick="openQuickUploader({ defaultAuthor: currentAdminName })">📸 성장 사진 퀵 등록</button>
+          <button class="admin-sub-btn diary" onclick="goAdminCustom('parent_diary.html')">📝 엄마·아빠 일기장 (일상 & 생각)</button>
+          <button class="admin-sub-btn changer" onclick="goAdminCustom('admin-image-changer.html')">🖼️ 교재 이미지 퀵 체인저</button>
+          <button class="admin-sub-btn multi" onclick="goAdminCustom('multiverse/index_friends.html')">🌌 멀티버스 (친구들)</button>
+          <button class="admin-sub-btn" style="background: linear-gradient(145deg, #0ea5e9, #0369a1); color: white;" onclick="goAdminCustom('minmin_system_map.html')">🗺️ 시스템 조감도 (배선도·디버깅)</button>
+        </div>
+      </div>
+    </div>
+    
+    <button class="key-btn del" style="margin-top:14px; font-size:0.95rem; height:auto; padding:6px 12px;" onclick="closeAdminModal()">← 취소하고 닫기</button>
+  </div>
+</div>
+
+<script>
+// 배경 애니메이션
+(function () {
+  const wrap = document.getElementById('bgFloats'); const symbols = ['2', '3', '+', 'A', 'B', '*', '7', 'x', '=', '?', '5', 'C'];
+  for (let i = 0; i < 18; i++) {
+    const el = document.createElement('div'); el.className = 'float-item'; el.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+    el.style.left = (Math.random() * 92) + '%'; el.style.animationDuration = (12 + Math.random() * 14) + 's'; el.style.animationDelay = (-Math.random() * 18) + 's'; wrap.appendChild(el);
+  }
+})();
+
+// 👾 민수 모드 선택 모달 (5분 퀘스트 vs 전체 로비)
+function openMinsuModeModal() {
+  document.getElementById('minsuModeOverlay').classList.add('active');
+}
+
+function closeMinsuModeModal(e) {
+  if (e) e.stopPropagation();
+  document.getElementById('minsuModeOverlay').classList.remove('active');
+}
+
+function selectMinsuMode(mode) {
+  closeMinsuModeModal();
+  if (mode === 'lab') {
+    selectUser('son', '민수', 'monster_lab.html?user=minsu');
+  } else {
+    selectUser('son', '민수', 'lobby.html?user=minsu');
+  }
+}
+
+// 🌸 민서 모드 선택 모달 (5분 인형 연구실 vs 전체 로비)
+function openMinseoModeModal() {
+  document.getElementById('minseoModeOverlay').classList.add('active');
+}
+
+function closeMinseoModeModal(e) {
+  if (e) e.stopPropagation();
+  document.getElementById('minseoModeOverlay').classList.remove('active');
+}
+
+function selectMinseoMode(mode) {
+  closeMinseoModeModal();
+  if (mode === 'lab') {
+    selectUser('daughter', '민서', 'monster_lab.html?user=minseo');
+  } else {
+    selectUser('daughter', '민서', 'lobby.html?user=minseo');
+  }
+}
+
+// 아이들 기본 접속 (즉시 이동)
+function selectUser(key, name, targetUrl) {
+    localStorage.setItem('currentUser', key);
+    localStorage.setItem('currentUserName', name);
+    localStorage.setItem('currentChild', key === 'daughter' ? 'minseo' : 'minsu');
+    localStorage.removeItem(ADMIN_SESSION_KEY);
+    location.href = targetUrl;
+}
+
+// 부모님 비밀번호 로직
+const PARENT_PASSWORD = "0711";
+// 부모 검수 모드는 비밀번호를 넣은 뒤 1시간만 유지한다 (로비가 시각을 보고 아이 이름으로 되돌림)
+const ADMIN_SESSION_KEY = 'MINMIN_ADMIN_SESSION_AT';
+function markAdminSession() { localStorage.setItem(ADMIN_SESSION_KEY, String(Date.now())); }
+const MASTER_TOWER_URL = "https://master-tower.awslike6.workers.dev/";
+let pwBuffer = ""; 
+let currentAdminName = ""; // '아빠' or '엄마'
+
+function openPasswordModal(name) {
+  currentAdminName = name; 
+  pwBuffer = ""; updateDots(); 
+  document.getElementById('pwOverlay').classList.add('active');
+}
+function closePasswordModal(e) { if(e) e.stopPropagation(); document.getElementById('pwOverlay').classList.remove('active'); pwBuffer = ""; }
+function addNumber(n) { if (pwBuffer.length < 4) { pwBuffer += n; updateDots(); if (pwBuffer.length === 4) setTimeout(checkPassword, 100); } }
+function keyDel() { pwBuffer = pwBuffer.slice(0, -1); updateDots(); }
+function updateDots() { for (let i = 0; i < 4; i++) { const dot = document.getElementById('dot' + i); dot.classList.remove('filled', 'error'); if (i < pwBuffer.length) dot.classList.add('filled'); } }
+
+// 비밀번호 확인 및 관리자 모달 오픈
+function checkPassword() {
+  if (pwBuffer === PARENT_PASSWORD) {
+    closePasswordModal(); 
+    resetExtraTools();
+    document.getElementById('adminWelcomeTitle').innerText = `${currentAdminName}, 어디로 이동할까요?`;
+    document.getElementById('adminTowerBtn').style.display = currentAdminName === '아빠' ? 'flex' : 'none';
+    document.getElementById('adminOverlay').classList.add('active');
+  } else {
+    for (let i = 0; i < 4; i++) { document.getElementById('dot' + i).classList.replace('filled', 'error'); }
+    const modal = document.getElementById('pwModal'); modal.classList.add('shake');
+    modal.addEventListener('animationend', function onEnd() { modal.classList.remove('shake'); modal.removeEventListener('animationend', onEnd); });
+    setTimeout(() => { pwBuffer = ''; updateDots(); }, 600);
+  }
+}
+
+// 💡 부모님 메뉴 로직
+function resetExtraTools() {
+  const content = document.getElementById('extraToolsContent');
+  const btn = document.getElementById('extraToggleBtn');
+  if (content) content.classList.remove('open');
+  if (btn) btn.classList.remove('open');
+}
+
+function toggleExtraTools(e) {
+  if (e) e.stopPropagation();
+  const content = document.getElementById('extraToolsContent');
+  const btn = document.getElementById('extraToggleBtn');
+  if (!content || !btn) return;
+  const isOpen = content.classList.toggle('open');
+  btn.classList.toggle('open', isOpen);
+}
+
+function closeAdminModal(e) {
+  if(e) e.stopPropagation();
+  document.getElementById('adminOverlay').classList.remove('active');
+  resetExtraTools();
+}
+
+// 멀티버스 및 대시보드로 이동
+function goAdminCustom(url) {
+  localStorage.setItem('currentUser', 'admin'); 
+  localStorage.setItem('currentUserName', currentAdminName);
+  markAdminSession();
+  location.href = url;
+}
+
+function goMasterTower() {
+  localStorage.setItem('currentUser', 'admin');
+  localStorage.setItem('currentUserName', '아빠');
+  markAdminSession();
+  window.open(MASTER_TOWER_URL, '_blank');
+  closeAdminModal();
+}
+
+// 아이들 환경 검수 로비로 이동
+function goAdminTestLobby(childKey, childParam) {
+  // 아이들 테마 키(son/daughter)를 빌리되, 이름은 '아빠/엄마'로 장착!
+  localStorage.setItem('currentUser', childKey); 
+  localStorage.setItem('currentChild', childParam);
+  localStorage.setItem('currentUserName', currentAdminName);
+  markAdminSession();
+  location.href = `lobby.html?user=${childParam}`;
+}
+
+document.addEventListener('keydown', function (e) {
+  if (!document.getElementById('pwOverlay').classList.contains('active')) return;
+  if (e.key >= '0' && e.key <= '9') addNumber(e.key);
+  else if (e.key === 'Backspace') keyDel();
+  else if (e.key === 'Escape') closePasswordModal();
+});
+
+// 🚀 PWA 바로가기 및 딥링크 라우터
+window.addEventListener('DOMContentLoaded', () => {
+  const params = new URLSearchParams(window.location.search);
+  const action = params.get('action');
+  if (action === 'parent_auth') {
+    setTimeout(() => {
+      openPasswordModal('아빠');
+    }, 150);
+  }
+});
+</script>
+<script src="./kids/config.js?v=347ed26c"></script> <!-- 가족 인증 키(FamilyAuth): 빠지면 사진 올리기·설정 저장이 401 -->
+<script src="./kids/core/fairy-tts.js?v=d1e81be5"></script> <!-- 설정창 말하기 속도·미리듣기 -->
+<script src="./kids/core/fairy-settings-catalog.js?v=f4d0bb98"></script>
+<script src="./kids/core/fairy-settings-engine.js?v=e666573e"></script>
+<script src="./kids/core/quick-uploader.js?v=fa12e57d"></script>
+<script src="./kids/core/family-mail.js?v=0aa9c49f" data-watch="popup"></script>
+</body>
+</html>

@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"/>
+  <title>5-Min Quest Runner 🚀</title>
+  
+  <meta name="theme-color" content="#120924"/>
+  <meta name="mobile-web-app-capable" content="yes"/>
+  <meta name="apple-mobile-web-app-capable" content="yes"/>
+  <link rel="icon" type="image/png" href="./icon-192.png"/>
+
+  <!-- Google Fonts & Material Symbols -->
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin=""/>
+  <link href="https://fonts.googleapis.com/css2?family=Jua&family=Plus+Jakarta+Sans:wght@700;800;900&display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "lab-bg": "#120924",
+            "lab-card": "#1e1338",
+            "lab-card-border": "#2d1f4e",
+            "neon-green": "#39ff14",
+            "neon-green-shadow": "#045300",
+            "neon-cyan": "#7df4ff",
+            "fire-orange": "#ff7f1c",
+            "error-red": "#ff4d4d"
+          },
+          fontFamily: {
+            "jua": ["Jua", "sans-serif"],
+            "eng": ["Plus Jakarta Sans", "sans-serif"]
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- 즉시 테마 판별 및 다크모드/클래스 초기화 (깜빡임 완벽 방지) -->
+  <script>
+    (function() {
+      const p = new URLSearchParams(window.location.search);
+      const u = p.get('user') || localStorage.getItem('currentChild') || localStorage.getItem('currentUser') || 'minsu';
+      const isMin = (u === 'minseo' || u === 'daughter' || u === '민서');
+      if (isMin) {
+        document.documentElement.classList.remove('dark', 'theme-minsu');
+        document.documentElement.classList.add('theme-minseo');
+      } else {
+        document.documentElement.classList.remove('theme-minseo');
+        document.documentElement.classList.add('dark', 'theme-minsu');
+      }
+      document.addEventListener('DOMContentLoaded', function() {
+        if (isMin) {
+          document.body.classList.remove('theme-minsu', 'text-white');
+          document.body.classList.add('theme-minseo');
+        } else {
+          document.body.classList.remove('theme-minseo');
+          document.body.classList.add('theme-minsu', 'text-white');
+        }
+      });
+    })();
+  </script>
+
+  <style>
+    * {
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+    body {
+      background: radial-gradient(circle at 50% 20%, #221340 0%, #120924 80%);
+      min-height: 100dvh;
+      font-family: 'Jua', sans-serif;
+    }
+
+    /* 🌸 민서 전용 파스텔 피치/핑크 테마 (Dreamy Plushie Runner) */
+    html.theme-minseo body,
+    body.theme-minseo {
+      background: radial-gradient(circle at 50% 20%, #ffffff 0%, #fef8f4 60%, #ffeef3 100%) !important;
+      color: #1d1b19 !important;
+    }
+    html.theme-minseo .bg-lab-card,
+    html.theme-minseo .bg-lab-card\/80,
+    html.theme-minseo .bg-lab-card\/90,
+    html.theme-minseo .bg-lab-card\/95,
+    html.theme-minseo .bg-lab-card\/70,
+    body.theme-minseo .bg-lab-card,
+    body.theme-minseo .bg-lab-card\/80,
+    body.theme-minseo .bg-lab-card\/90,
+    body.theme-minseo .bg-lab-card\/95,
+    body.theme-minseo .bg-lab-card\/70 {
+      background-color: rgba(255, 255, 255, 0.96) !important;
+      border-color: #ffd1dc !important;
+      color: #1d1b19 !important;
+      box-shadow: 0 4px 16px rgba(255, 182, 193, 0.25) !important;
+    }
+    html.theme-minseo .border-lab-card-border,
+    body.theme-minseo .border-lab-card-border {
+      border-color: #ffd1dc !important;
+    }
+    html.theme-minseo .text-white,
+    body.theme-minseo .text-white {
+      color: #a03a57 !important;
+    }
+    html.theme-minseo .text-gray-300,
+    html.theme-minseo .text-gray-400,
+    body.theme-minseo .text-gray-300,
+    body.theme-minseo .text-gray-400 {
+      color: #887175 !important;
+    }
+    html.theme-minseo #formulaBox,
+    body.theme-minseo #formulaBox {
+      background-color: #fff5f8 !important;
+      border-color: #ffd1dc !important;
+      color: #a03a57 !important;
+    }
+    html.theme-minseo .bg-lab-bg,
+    html.theme-minseo .bg-lab-bg\/90,
+    html.theme-minseo .bg-lab-bg\/95,
+    body.theme-minseo .bg-lab-bg,
+    body.theme-minseo .bg-lab-bg\/90,
+    body.theme-minseo .bg-lab-bg\/95 {
+      background-color: #fff5f8 !important;
+      border-color: #ffd1dc !important;
+      color: #a03a57 !important;
+    }
+    html.theme-minseo #progressBar,
+    body.theme-minseo #progressBar {
+      background: linear-gradient(to right, #ffb6c1, #ff7597) !important;
+    }
+    html.theme-minseo #checkAnswerBtn,
+    body.theme-minseo #checkAnswerBtn {
+      background: linear-gradient(to bottom, #ff9bb3, #ff7597) !important;
+      border-color: #ffffff !important;
+      color: #ffffff !important;
+      box-shadow: 0 6px 0 0 #f472b6, 0 8px 16px rgba(255, 133, 162, 0.3) !important;
+      --depth-color: #f472b6 !important;
+    }
+    html.theme-minseo #checkAnswerBtn:disabled,
+    body.theme-minseo #checkAnswerBtn:disabled {
+      opacity: 0.45 !important;
+      cursor: not-allowed !important;
+    }
+    html.theme-minseo .choice-btn,
+    body.theme-minseo .choice-btn {
+      background-color: #ffffff !important;
+      border-color: #ffd1dc !important;
+      color: #2b1d22 !important;
+    }
+    html.theme-minseo .choice-btn:hover,
+    body.theme-minseo .choice-btn:hover {
+      border-color: #ff85a2 !important;
+    }
+    html.theme-minseo .choice-btn.selected,
+    body.theme-minseo .choice-btn.selected {
+      border-color: #ff85a2 !important;
+      background-color: #fff0f4 !important;
+    }
+    html.theme-minseo .choice-num,
+    body.theme-minseo .choice-num {
+      background-color: #ffeef3 !important;
+      border-color: #ffd1dc !important;
+      color: #a03a57 !important;
+    }
+    html.theme-minseo #audioPlayWrapper button,
+    body.theme-minseo #audioPlayWrapper button {
+      background: linear-gradient(135deg, #ff85a2, #ff6b8b) !important;
+      color: #ffffff !important;
+      box-shadow: 0 4px 0 0 #db2777 !important;
+    }
+    html.theme-minseo #cheerSpeech,
+    body.theme-minseo #cheerSpeech {
+      color: #a03a57 !important;
+    }
+    html.theme-minseo #exitModal > div,
+    html.theme-minseo #revengeModal > div,
+    html.theme-minseo #clearModal > div,
+    body.theme-minseo #exitModal > div,
+    body.theme-minseo #revengeModal > div,
+    body.theme-minseo #clearModal > div {
+      background-color: #ffffff !important;
+      border-color: #ffd1dc !important;
+      box-shadow: 0 16px 36px rgba(255, 133, 162, 0.3) !important;
+      color: #1d1b19 !important;
+    }
+    html.theme-minseo #exitModal h3,
+    html.theme-minseo #revengeModal h3,
+    html.theme-minseo #clearModal h3,
+    body.theme-minseo #exitModal h3,
+    body.theme-minseo #revengeModal h3,
+    body.theme-minseo #clearModal h3 {
+      color: #a03a57 !important;
+    }
+    body.theme-minseo .subject-badge {
+      background-color: #fff0f4 !important;
+      border-color: #ff85a2 !important;
+      color: #a03a57 !important;
+    }
+
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 1, 'wght' 700, 'GRAD' 0, 'opsz' 24;
+      display: inline-block;
+      vertical-align: middle;
+      line-height: 1;
+    }
+
+    /* ======================================================== */
+    /* 📐 공부방 공식: 교과서 실물 정품 세로 분수 (Vertical Fraction) */
+    /* ======================================================== */
+    .inline-frac {
+      display: inline-flex;
+      flex-direction: column;
+      vertical-align: middle;
+      text-align: center;
+      padding: 0 4px;
+      font-size: 1.1em;
+      line-height: 1;
+      font-weight: 700;
+    }
+    .inline-frac .num {
+      display: block;
+      padding-bottom: 2px;
+      color: inherit;
+      line-height: 1;
+    }
+    .inline-frac .bar {
+      display: block;
+      border-top: 2.5px solid currentColor;
+      height: 0;
+      width: 100%;
+      min-width: 16px;
+      margin: 2px 0;
+      font-size: 0;
+    }
+    .inline-frac .den {
+      display: block;
+      padding-top: 2px;
+      color: inherit;
+      line-height: 1;
+    }
+
+    /* 대분수 래퍼 */
+    .mixed-frac {
+      display: inline-flex;
+      align-items: center;
+      vertical-align: middle;
+      gap: 3px;
+      font-weight: 700;
+    }
+    .mixed-frac .whole {
+      font-size: 1.25em;
+      line-height: 1;
+      color: inherit;
+    }
+
+    /* 3D 젤리 버튼 물리 효과 */
+    .jelly-btn {
+      position: relative;
+      transition: all 0.08s ease;
+      cursor: pointer;
+    }
+    .jelly-btn:active {
+      transform: translateY(4px);
+      box-shadow: 0 2px 0 0 var(--depth-color, #045300) !important;
+    }
+
+    /* 바텀시트 슬라이드업 */
+    @keyframes sheetSlideUp {
+      from { transform: translateY(100%); }
+      to { transform: translateY(0); }
+    }
+    .animate-sheet-up {
+      animation: sheetSlideUp 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* 몬스터 응원 바운스 */
+    @keyframes cheerBounce {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-8px) scale(1.05); }
+    }
+    .animate-cheer {
+      animation: cheerBounce 2.4s ease-in-out infinite;
+    }
+  </style>
+</head>
+
+<body class="text-white min-h-[100dvh] flex flex-col justify-between overflow-x-hidden p-4 pb-6 max-w-md mx-auto">
+
+  <!-- ================= 1. 상단 HUD: 나가기 + 게이지바 + 하트 라이프 ================= -->
+  <header class="flex items-center gap-3 pt-1">
+    <!-- 나가기 버튼 -->
+    <button class="w-9 h-9 rounded-full bg-lab-card/80 border border-lab-card-border flex items-center justify-center text-gray-400 hover:text-white active:scale-95 transition-transform" onclick="confirmExit()">
+      <span class="material-symbols-outlined text-lg">close</span>
+    </button>
+
+    <!-- 실시간 진행 게이지 바 -->
+    <div class="flex-1 bg-lab-card h-4 rounded-full border border-lab-card-border overflow-hidden p-0.5 relative">
+      <div id="progressBar" class="bg-gradient-to-r from-neon-cyan to-neon-green h-full rounded-full transition-all duration-300" style="width: 20%;"></div>
+    </div>
+
+    <!-- 📝 수학 전용 원터치 계산 메모 버튼 (수학 과목일 때만 노출) -->
+    <button id="mathMemoBtn" class="hidden items-center gap-1 bg-amber-500/20 border border-amber-400/50 text-amber-300 px-2.5 py-1 rounded-full text-xs font-bold active:scale-95 transition-transform hover:bg-amber-500/30" onclick="toggleMathMemoPad()">
+      <span class="text-sm">📝</span>
+      <span>메모</span>
+    </button>
+
+    <!-- 하트 라이프 -->
+    <div class="flex items-center gap-1 bg-lab-card/80 border border-lab-card-border px-2.5 py-1 rounded-full">
+      <span class="text-sm" id="heartIcons">❤️❤️❤️</span>
+    </div>
+  </header>
+
+  <!-- ================= 2. 중앙 문제 쇼케이스 & 치어리더 몬스터 ================= -->
+  <main class="flex-1 flex flex-col justify-center py-4 space-y-4">
+    
+    <!-- 과목 테마 뱃지 -->
+    <div class="flex items-center justify-between gap-2">
+      <div class="min-w-0 inline-flex items-center gap-1.5 bg-lab-card/80 border border-lab-card-border px-3 py-1 rounded-full text-xs text-neon-cyan font-bold">
+        <span id="subjectBadgeIcon">🧮</span>
+        <span id="subjectBadgeTitle">수학 분쇄 던전 · 5-2 분수</span>
+      </div>
+      <span class="shrink-0 whitespace-nowrap text-xs font-eng text-gray-400 font-bold" id="stepCounter">문제 1 / 5</span>
+    </div>
+
+    <!-- 🧠 3·3·3 마스터리 광물 진척도 (어휘 단원일 때만 노출) -->
+    <div id="masteryProgress" class="hidden"></div>
+
+    <!-- 문제 카드 -->
+    <div id="classicQuestionCard" class="bg-lab-card border-2 border-lab-card-border rounded-3xl p-5 shadow-2xl relative">
+      
+      <!-- 오디오 듣기 버튼 (영어 및 국어 듣기 문제일 때 노출) -->
+      <div id="audioPlayWrapper" class="hidden mb-3">
+        <button id="audioPlayBtn" class="jelly-btn inline-flex items-center gap-2 bg-yellow-400 text-lab-bg px-4 py-2.5 rounded-2xl font-bold text-sm shadow-[0_4px_0_0_#997300] active:translate-y-1 transition-all" onclick="playQuestionAudio()">
+          <span class="material-symbols-outlined text-lg">volume_up</span>
+          <span id="audioPlayBtnText">🎧 소리 듣기</span>
+        </button>
+      </div>
+
+      <!-- 문제 텍스트 (세로 분수 완벽 지원) -->
+      <h2 id="questionText" class="text-lg font-bold text-white leading-relaxed">
+        <!-- 동적 렌더링 -->
+      </h2>
+
+      <!-- 보조 힌트 / 수식 박스 (세로 분수 수평선 완벽 렌더링) -->
+      <div id="formulaBox" class="mt-4 bg-lab-bg/90 border border-lab-card-border rounded-2xl p-4 text-center text-xl md:text-2xl font-bold text-neon-cyan flex items-center justify-center gap-2.5 flex-wrap">
+        <!-- 동적 렌더링 -->
+      </div>
+    </div>
+
+    <!-- 몬스터 치어리더 (좌측 하단 응원단) -->
+    <div class="flex items-center gap-3 px-2">
+      <div id="cheerMonsterFrame" class="relative w-14 h-14 flex items-center justify-center shrink-0 transition-all">
+        <img 
+          id="cheerMonster" 
+          src="./kids/assets/images/monsters/purple_monster.png" 
+          alt="치어리더 파트너" 
+          class="animate-cheer w-14 h-14 object-contain filter drop-shadow-md transition-transform"
+        />
+      </div>
+      <!-- 작은 응원 말풍선 -->
+      <div class="flex-1 bg-lab-card/70 border border-lab-card-border px-3.5 py-2 rounded-2xl">
+        <p id="cheerSpeech" class="text-xs text-gray-300">
+          "민수야, 조금만 더 집중해봐! ⚡"
+        </p>
+      </div>
+    </div>
+
+    <!-- 3D 젤리 선택지 버튼 목록 (세로 분수 완벽 렌더링) -->
+    <div id="choicesList" class="space-y-2.5 pt-1">
+      <!-- 동적 생성 -->
+    </div>
+
+    <!-- 🎨 3·3·3 마스터리 4대 UI 무대 (quest-ui-renderer.js) -->
+    <div id="masteryStage" class="hidden"></div>
+
+  </main>
+
+  <!-- ================= 3. 하단 확인 버튼 ================= -->
+  <footer class="w-full pt-2">
+    <button 
+      id="checkAnswerBtn"
+      class="jelly-btn w-full bg-neon-green text-[#023300] py-4 rounded-2xl text-center shadow-[0_6px_0_0_#045300] font-bold text-lg tracking-wide border border-[#55ff35] disabled:opacity-40 disabled:cursor-not-allowed"
+      style="--depth-color: #045300;"
+      disabled
+      onclick="handleCheckAnswer()"
+    >
+      확인하기 🚀
+    </button>
+  </footer>
+
+  <!-- ================= 4. 정답 / 오답 판정 바텀시트 ================= -->
+  <div id="feedbackSheet" class="fixed inset-x-0 bottom-0 z-50 hidden animate-sheet-up">
+    <div id="feedbackBox" class="max-w-md mx-auto p-5 rounded-t-3xl shadow-[0_-8px_30px_rgba(0,0,0,0.8)] border-t-2 space-y-3">
+      
+      <!-- 상태 텍스트 & 아이콘 -->
+      <div class="flex items-center gap-3">
+        <div id="feedbackIconWrapper" class="w-10 h-10 rounded-full flex items-center justify-center text-xl">
+          🎉
+        </div>
+        <div>
+          <h4 id="feedbackTitle" class="text-base font-bold">정답입니다!</h4>
+          <p id="feedbackDesc" class="text-xs opacity-90">+10 EXP / +3 🪙 획득!</p>
+        </div>
+      </div>
+
+      <!-- 다음 버튼 -->
+      <button 
+        id="nextStepBtn"
+        class="jelly-btn w-full py-3.5 rounded-2xl font-bold text-base text-center shadow-md active:translate-y-1"
+        onclick="goToNextStep()"
+      >
+        계속하기 ➔
+      </button>
+    </div>
+  </div>
+
+  <!-- ================= 4.5. 나가기 확인 모달 (내 방 연동) ================= -->
+  <div id="exitModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="bg-lab-card border-2 border-lab-card-border rounded-3xl max-w-xs w-full p-5 text-center space-y-3.5 shadow-2xl">
+      <div class="w-14 h-14 rounded-2xl bg-purple-900/60 border border-purple-500/50 mx-auto flex items-center justify-center text-3xl">
+        🚪
+      </div>
+      <div>
+        <h3 class="text-lg font-bold text-white">퀘스트를 멈출까요?</h3>
+        <p class="text-xs text-gray-300 mt-1">언제든 다시 도전할 수 있어요!</p>
+      </div>
+
+      <div class="space-y-2 pt-1">
+        <button class="jelly-btn w-full py-3 rounded-xl bg-neon-green text-[#023300] font-bold text-sm shadow-[0_4px_0_0_#045300]" onclick="closeExitModal()">
+          계속 공부하기 🚀
+        </button>
+        <button class="w-full py-2.5 rounded-xl bg-lab-bg border border-lab-card-border text-gray-300 text-xs font-bold hover:text-white" onclick="returnToLab()">
+          👾 몬스터 연구실로
+        </button>
+        <button class="w-full py-2.5 rounded-xl bg-lab-bg border border-neon-cyan/50 text-neon-cyan text-xs font-bold hover:bg-neon-cyan/10" id="exitDeepTrainingBtn" onclick="goToSubjectDeepTraining()">
+          🧮 과목 심화 훈련관으로
+        </button>
+        <button class="w-full py-2.5 rounded-xl bg-lab-bg border border-lab-card-border text-gray-400 text-xs font-bold hover:text-white" onclick="goToLobby()">
+          🏠 공부방 로비로
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= 4.8. 몬스터 리벤지 배틀 모달 (오답 즉시 구출) ================= -->
+  <div id="revengeModal" class="fixed inset-0 bg-black/85 backdrop-blur-md z-50 hidden items-center justify-center p-4">
+    <div class="bg-lab-card border-2 border-fire-orange rounded-3xl max-w-xs w-full p-5 text-center space-y-3.5 shadow-2xl animate-sheet-up">
+      <div class="w-16 h-16 rounded-2xl bg-fire-orange/20 border-2 border-fire-orange mx-auto flex items-center justify-center text-3xl animate-bounce">
+        👾
+      </div>
+      <div>
+        <h3 class="text-lg font-bold text-white">앗! 놓친 문제가 나타났다!</h3>
+        <p class="text-xs text-gray-300 mt-1">방금 아깝게 놓친 문제를 지금 바로 잡고 보너스를 챙겨가자!</p>
+      </div>
+
+      <div class="space-y-2 pt-1">
+        <button class="jelly-btn w-full py-3.5 rounded-2xl bg-fire-orange text-white font-bold text-sm shadow-[0_4px_0_0_#602a00]" onclick="startRevengeRound()">
+          복수전 출격하기! ⚔️
+        </button>
+        <button class="w-full py-2.5 rounded-xl bg-lab-bg border border-lab-card-border text-gray-400 text-xs font-bold hover:text-white" onclick="skipRevengeAndClear()">
+          다음에 다시 잡기
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= 5. 5문제 완료 축하 모달 ================= -->
+  <div id="clearModal" class="fixed inset-0 bg-black/85 backdrop-blur-md z-50 hidden items-center justify-center p-4">
+    <div id="clearModalBox" class="bg-lab-card border-2 border-neon-green rounded-3xl max-w-sm w-full p-6 text-center space-y-4 shadow-2xl">
+      <!-- 팡파르 아이콘 -->
+      <div id="clearModalIcon" class="w-20 h-20 rounded-full bg-neon-green/20 border-2 border-neon-green mx-auto flex items-center justify-center text-4xl animate-bounce">
+        🏆
+      </div>
+      
+      <div>
+        <h3 id="clearModalTitle" class="text-xl font-bold text-white">5분 퀘스트 완료!</h3>
+        <p id="clearModalStreak" class="text-xs text-neon-green mt-1 font-bold">🔥 4일 연속 불꽃 스트릭 유지 성공!</p>
+      </div>
+
+      <!-- 보상 요약 박스 -->
+      <div id="clearRewardBox" class="bg-lab-bg border border-lab-card-border rounded-2xl p-3.5 text-left space-y-2">
+        <div class="flex justify-between items-center text-xs">
+          <span class="text-gray-400">클리어 보너스</span>
+          <span id="clearExpText" class="font-eng font-bold text-neon-cyan">+50 EXP</span>
+        </div>
+        <div class="flex justify-between items-center text-xs">
+          <span class="text-gray-400">골드 획득</span>
+          <span id="clearCoinText" class="font-eng font-bold text-yellow-300">🪙 15 코인</span>
+        </div>
+        <div class="flex justify-between items-center text-xs">
+          <span class="text-gray-400">파트너 유대감</span>
+          <span id="clearPartnerText" class="font-eng font-bold text-neon-green">Lv.12 ➔ 99% 💖</span>
+        </div>
+      </div>
+
+      <!-- 버튼 3개: 연구실 복귀 & 과목별 심화 훈련 & 공부방 로비 -->
+      <div class="space-y-2 pt-1">
+        <button id="clearReturnBtn" class="jelly-btn w-full py-3.5 rounded-2xl bg-neon-green text-[#023300] font-bold text-base shadow-[0_6px_0_0_#045300]" onclick="returnToLab()">
+          연구실로 돌아가기 👾
+        </button>
+        <button class="w-full py-2.5 rounded-2xl bg-lab-bg border border-neon-cyan/50 text-neon-cyan font-bold text-xs hover:bg-neon-cyan/10" id="deepTrainingBtn" onclick="goToSubjectDeepTraining()">
+          🧮 과목 심화 실전 훈련관 가기 ➔
+        </button>
+        <button class="w-full py-2.5 rounded-2xl bg-lab-bg border border-lab-card-border text-gray-300 font-bold text-xs hover:text-white" onclick="goToLobby()">
+          🏠 공부방 로비(lobby.html)로 가기 ➔
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= 5-1. 📝 [수학 전용] 원터치 손글씨 계산 연습장 모달 ================= -->
+  <div id="mathMemoModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-end justify-center p-3">
+    <div class="w-full max-w-md bg-lab-card border-2 border-amber-400/80 rounded-3xl p-4 shadow-2xl space-y-3 animate-fade-in text-white">
+      <div class="flex items-center justify-between pb-2 border-b border-white/10">
+        <div class="flex items-center gap-2">
+          <span class="text-xl">📝</span>
+          <span class="text-sm font-bold text-amber-300">손글씨 계산 연습장</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" class="px-3 py-1 text-xs rounded-xl bg-red-500/20 text-red-300 border border-red-400/30 font-bold active:scale-95" onclick="clearMathMemoCanvas()">
+            🗑️ 지우기
+          </button>
+          <button type="button" class="w-8 h-8 rounded-full bg-white/10 text-gray-300 flex items-center justify-center font-bold text-sm active:scale-95" onclick="toggleMathMemoPad()">
+            ✕
+          </button>
+        </div>
+      </div>
+      <!-- 캔버스 터치 패드 -->
+      <div class="relative bg-[#0d1b1e] rounded-2xl border border-lab-card-border overflow-hidden touch-none" style="height: 190px;">
+        <canvas id="mathMemoCanvas" class="w-full h-full block cursor-crosshair"></canvas>
+      </div>
+      <button type="button" class="w-full py-3 rounded-2xl bg-amber-400 text-lab-bg font-bold text-sm shadow-[0_4px_0_0_#997300] active:translate-y-1" onclick="toggleMathMemoPad()">
+        확인 완료 (문제 계속 풀기)
+      </button>
+    </div>
+  </div>
+
+  <!-- ================= 5-2. 🔍 사료/실험/지도 이미지 고화질 확대 모달 ================= -->
+  <div id="imageZoomModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4" onclick="closeImageZoom()">
+    <div class="relative max-w-lg w-full bg-lab-card/90 border-2 border-neon-cyan/50 rounded-3xl p-4 shadow-2xl text-center space-y-3" onclick="event.stopPropagation()">
+      <div class="flex justify-between items-center pb-2 border-b border-white/10">
+        <span class="text-xs text-neon-cyan font-bold">🔍 사진 크게 보기</span>
+        <button type="button" class="w-7 h-7 rounded-full bg-white/10 text-gray-300 flex items-center justify-center font-bold text-xs" onclick="closeImageZoom()">✕</button>
+      </div>
+      <div class="max-h-[65vh] overflow-auto rounded-2xl">
+        <img id="imageZoomTarget" src="" class="w-full h-auto object-contain rounded-xl" alt="확대 사진" />
+      </div>
+      <p class="text-xs text-gray-400">화면 밖을 누르면 닫힙니다.</p>
+    </div>
+  </div>
+
+  <!-- ================= 6. 노션 보상 및 학습일지 DB & 요정 음성 코어 모듈 로드 ================= -->
+  <script src="./kids/config.js?v=347ed26c"></script>
+  <script src="./kids/core/notion-voca.js?v=3075db56"></script>
+  <script src="./kids/core/study-activity.js?v=8832ec91"></script>
+  <script src="./kids/core/timetable-boost.js?v=82713b6c"></script>
+  <script src="./kids/core/notion-reward.js?v=c209e660"></script>
+  <script src="./kids/core/notion-reward-quiz.js?v=76ccf428"></script>
+  <script src="./kids/core/notion-reward-discussion.js?v=60bf8dcd"></script>
+  <script src="./kids/core/fairy-config.js?v=556cfe19"></script>
+  <script src="./kids/core/fairy-tts.js?v=d1e81be5"></script>
+  <script src="./kids/core/fairy-settings-catalog.js?v=f4d0bb98"></script>
+  <script src="./kids/core/fairy-settings-engine.js?v=e666573e"></script>
+  <script src="./kids/core/center-reading-audio.js?v=549aaef5"></script>
+  <script src="./kids/core/fairy-engine.js?v=f5ff3e27"></script>
+  <!-- 🚀 5분 퀘스트 코어 엔진 & 문제 은행 데이터 모듈 로드 -->
+  <script src="./kids/subjects/quest/quest_engine.js?v=c3be7390"></script>
+  <script src="./kids/subjects/quest/quest_notion_synth.js?v=872a988e"></script>
+  <script src="./kids/subjects/math/js/math_explorer-quiz.js?v=f245d24d"></script>
+  <script src="./kids/subjects/math/js/math_choice-slots.js?v=dc757ae1"></script>
+  <script src="./kids/subjects/math/js/add_sub_three-core.js?v=9fffe463"></script>
+  <script src="./kids/subjects/math/js/mul_three_two-core.js?v=9be0f5bf"></script>
+  <script src="./kids/subjects/math/js/div_by_one-core.js?v=f750c579"></script>
+  <script src="./kids/subjects/math/js/fraction_add-core.js?v=96992912"></script>
+  <script src="./kids/subjects/math/js/fraction_reduce-core.js?v=4c7e7076"></script>
+  <script src="./kids/subjects/math/js/mixed_calc-core.js?v=e629a96e"></script>
+  <script src="./kids/subjects/math/js/factor_multiple-core.js?v=3828ac0d"></script>
+  <script src="./kids/subjects/math/js/fraction_unlike-core.js?v=351414dd"></script>
+  <script src="./kids/subjects/math/js/fraction_div-core.js?v=7e1f4919"></script>
+  <script src="./kids/subjects/math/js/decimal_div-core.js?v=73d9825d"></script>
+  <script src="./kids/subjects/math/js/fraction_div2-core.js?v=449a8d6a"></script>
+  <script src="./kids/subjects/math/js/decimal_div2-core.js?v=55616371"></script>
+  <script src="./kids/subjects/quest/quest-math-gen.js?v=2dc5baf6"></script>
+  <script src="./kids/subjects/quest/quest-unit-mastery.js?v=fceefdbb"></script>
+  <script src="./kids/subjects/quest/quest-math-units.js?v=1ece52d0"></script>
+  <script src="./kids/subjects/quest/quest-questions.js?v=a1de2d46"></script>
+  <script src="./kids/subjects/quest/quest-mastery.js?v=f88cfcc7"></script>
+  <script src="./kids/subjects/quest/quest-ui-renderer.js?v=5de7b354"></script>
+  <script src="./kids/subjects/quest/quest-lesson.js?v=85848045"></script>
+  <script src="./kids/subjects/quest/quest-lesson-ui.js?v=d7b93552"></script>
+  <script src="./kids/subjects/quest/quest_data_minsu.js?v=8004a533"></script>
+  <script src="./kids/subjects/quest/quest_data_minseo.js?v=2d42b905"></script>
+
+  <!-- ================= 7. 퀘스트 러너: 몬스터 로스터 → 화면 장식·효과음(UI) → 진행 흐름·3·3·3 마스터리·노션 전송(Runner) ================= -->
+  <script src="./kids/subjects/quest/monster_roster.js?v=0c234517"></script>
+  <script src="./kids/subjects/quest/quest-runner-ui.js?v=d50d74fd"></script>
+  <script src="./kids/common_space/gallery-runner-rewards.js?v=d5a38a06"></script>
+  <script src="./kids/core/today-path.js?v=f2ad0eec"></script>
+  <script src="./kids/subjects/quest/quest-runner.js?v=38fb5904"></script>
+  <script>
+    // 초기 실행 (bootQuest: 마스터리 단원이면 3·3·3 판, 아니면 기존 4+1)
+    window.addEventListener('DOMContentLoaded', QuestRunner.boot);
+  </script>
+</body>
+</html>

@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <!-- 🎨 미술 드로잉 스튜디오 — 뼈대와 로드 순서만. 명세: docs/art_studio_spec.md -->
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>그림 그리기 · 드로잉 스튜디오</title>
+  <link rel="stylesheet" href="../../css/art_studio.css?v=0667d38d">
+  <link rel="stylesheet" href="../../css/art_studio-panels.css?v=f79ad87f">
+</head>
+<body data-mode="simple" data-bgm-channel="common">
+  <div class="art-app" id="artApp">
+    <header class="art-top">
+      <a class="art-btn" id="artExit" href="../../../lobby.html" aria-label="나가기">←<span class="art-wide"> 나가기</span></a>
+      <h1 class="art-title"><span id="artChild"></span><span class="art-wide"> 드로잉 스튜디오</span></h1>
+      <div class="art-top-actions">
+        <button type="button" class="art-btn" id="artBgmToggle" data-bgm-toggle aria-label="배경음악 전환" title="배경음악">🎵</button>
+        <button type="button" class="art-btn" id="artUndo" aria-label="되돌리기" title="되돌리기 (Ctrl+Z)">↩️</button>
+        <button type="button" class="art-btn" id="artRedo" aria-label="다시 하기" title="다시 하기 (Ctrl+Y)">↪️</button>
+        <button type="button" class="art-btn" id="artOutlines" aria-label="밑그림">🖼️<span class="art-wide"> 밑그림</span></button>
+        <button type="button" class="art-btn" id="artPrint" aria-label="인쇄">🖨️<span class="art-wide"> 인쇄</span></button>
+        <button type="button" class="art-btn" id="artMenu" aria-label="메뉴">☰</button>
+      </div>
+      <div class="art-mission" id="artMission" hidden>
+        <button type="button" class="art-mission-name" id="artMissionName"></button>
+        <span class="art-mission-count" id="artMissionCount"></span>
+        <button type="button" class="art-btn art-main" id="artMissionFinish" hidden>🎉 완성</button>
+      </div>
+    </header>
+
+    <main class="art-view" id="artView" aria-label="그림 종이">
+      <div class="art-paper" id="artPaper">
+        <div class="art-stage" id="artStage"></div>
+        <div class="art-guide" id="artGuide" data-symmetry="none"></div>
+      </div>
+      <div class="art-zoom" id="artZoom">
+        <button type="button" class="art-btn" id="artZoomOut" aria-label="작게 보기">－</button>
+        <button type="button" class="art-btn" id="artZoomFit" aria-label="화면에 맞추기" title="화면에 맞추기 (0)">100%</button>
+        <button type="button" class="art-btn" id="artZoomIn" aria-label="크게 보기">＋</button>
+      </div>
+      <p class="art-warning" id="artWarning" role="status" hidden>자동 저장이 안 되고 있어요. ☰ 메뉴에서 그림을 파일로 저장해 두세요.</p>
+    </main>
+
+    <nav class="art-dock" aria-label="그리기 도구">
+      <div class="art-tools" id="artTools" role="group" aria-label="도구">
+        <button type="button" class="art-tool" data-tool="pen" title="펜 (B)"><i>✒️</i>펜</button>
+        <button type="button" class="art-tool" data-tool="marker" title="마커 (M)"><i>🖍️</i>마커</button>
+        <button type="button" class="art-tool" data-tool="air" data-pro title="에어브러시 (A)"><i>💨</i>에어</button>
+        <button type="button" class="art-tool" data-tool="fill" title="페인트통 (G)"><i>🪣</i>채우기</button>
+        <button type="button" class="art-tool" data-tool="eraser" title="지우개 (E)"><i>🧽</i>지우개</button>
+        <button type="button" class="art-tool" data-tool="pick" data-pro title="스포이드 (I)"><i>💧</i>색집기</button>
+      </div>
+      <div class="art-sizes" id="artSizes" role="group" aria-label="굵기">
+        <button type="button" class="art-size" data-size="0" aria-label="가늘게"><b></b></button>
+        <button type="button" class="art-size" data-size="1" aria-label="보통 굵기"><b></b></button>
+        <button type="button" class="art-size" data-size="2" aria-label="굵게"><b></b></button>
+      </div>
+      <div class="art-dock-palette" id="artDockPalette"></div>
+      <div class="art-drawer-tabs" id="artDrawerTabs" role="group" aria-label="서랍 열기">
+        <button type="button" class="art-btn" data-drawer="color"><b class="art-now"></b>색</button>
+        <button type="button" class="art-btn" data-drawer="brush">🎚️ 붓</button>
+        <button type="button" class="art-btn" data-drawer="layers">📚 레이어</button>
+      </div>
+    </nav>
+
+    <aside class="art-panel" id="artPanel" aria-label="색·붓·레이어">
+      <section class="art-section" data-section="color">
+        <h2>색 <b class="art-now"></b></h2>
+        <div id="artPanelPalette"></div>
+        <div id="artPicker"></div>
+      </section>
+      <section class="art-section" data-section="brush">
+        <h2>붓</h2>
+        <label class="art-slider">굵기 <output id="artSizeText"></output>
+          <input type="range" id="artSizeRange" min="1" max="120" step="1">
+        </label>
+        <label class="art-slider">손떨림 보정 <output id="artSmoothText"></output>
+          <input type="range" id="artSmoothRange" min="0" max="9" step="1">
+        </label>
+        <p class="art-caption">대칭 자</p>
+        <div class="art-symmetry" id="artSymmetry" role="group" aria-label="대칭 자">
+          <button type="button" class="art-btn" data-symmetry="none">없음</button>
+          <button type="button" class="art-btn" data-symmetry="x">좌우</button>
+          <button type="button" class="art-btn" data-symmetry="y">상하</button>
+          <button type="button" class="art-btn" data-symmetry="both">네 방향</button>
+        </div>
+      </section>
+      <section class="art-section" data-section="layers">
+        <h2>레이어 <button type="button" class="art-btn" id="artLayerAdd">＋ 새 레이어</button></h2>
+        <div class="art-layer-row art-outline-row" id="artOutlineRow" hidden>
+          <button type="button" class="art-btn" id="artOutlineEye" aria-label="밑그림 보이기"></button>
+          <span class="art-layer-name">🖼️ 밑그림 (맨 위)</span>
+        </div>
+        <div id="artLayerList"></div>
+        <label class="art-slider">투명도 <output id="artOpacityText"></output>
+          <input type="range" id="artOpacity" min="0" max="100" step="1">
+        </label>
+      </section>
+    </aside>
+  </div>
+
+  <dialog class="art-dialog" id="artMenuDialog" aria-label="메뉴">
+    <h2>메뉴</h2>
+    <button type="button" class="art-btn art-menu-item" id="artMissions">🎯 미션 고르기</button>
+    <button type="button" class="art-btn art-menu-item" id="artSubmit">📮 작품 내기 (부모님 도장 받기)</button>
+    <button type="button" class="art-btn art-menu-item" id="artMode"></button>
+    <button type="button" class="art-btn art-menu-item" id="artHand"></button>
+    <button type="button" class="art-btn art-menu-item" id="artSave">💾 그림을 파일로 저장 (PNG)</button>
+    <button type="button" class="art-btn art-menu-item" id="artTurn"></button>
+    <button type="button" class="art-btn art-menu-item" id="artNew">📄 새 종이 (세로·가로)</button>
+    <p class="art-caption">그리던 그림은 이 기기에 저절로 저장돼요.</p>
+    <button type="button" class="art-btn" data-close>닫기</button>
+  </dialog>
+
+  <dialog class="art-dialog" id="artNewDialog" aria-label="새 종이">
+    <h2>새 종이로 시작할까요?</h2>
+    <p>지금 그림은 사라져요. 간직하려면 먼저 파일로 저장하세요.</p>
+    <div class="art-dialog-row">
+      <button type="button" class="art-btn art-menu-item" data-paper="portrait">📄 세로 종이</button>
+      <button type="button" class="art-btn art-menu-item" data-paper="landscape">🌄 가로 종이</button>
+    </div>
+    <button type="button" class="art-btn" data-close>그냥 계속 그릴래요</button>
+  </dialog>
+
+  <dialog class="art-dialog art-library" id="artLibrary" aria-label="밑그림 보관함">
+    <h2>🖼️ 밑그림 보관함 <button type="button" class="art-btn" data-close aria-label="닫기">✕</button></h2>
+    <div class="art-dialog-row">
+      <label class="art-btn art-file">📷 사진을 선 그림으로<input type="file" accept="image/*" id="artPhotoInput"></label>
+      <label class="art-btn art-file">🗂️ 도안 그림 넣기<input type="file" accept="image/*" id="artImageInput"></label>
+      <button type="button" class="art-btn" id="artFromDrawing">✏️ 지금 그림을 밑그림으로</button>
+    </div>
+    <div class="art-outline-grid" id="artOutlineGrid"></div>
+    <p class="art-caption">넣은 밑그림은 이 기기에만 저장돼요.</p>
+    <div class="art-dialog-row">
+      <button type="button" class="art-btn" id="artTidy">🧹 정리하기</button>
+      <button type="button" class="art-btn" id="artRestore" hidden></button>
+    </div>
+  </dialog>
+
+  <dialog class="art-dialog" id="artPhoto" aria-label="사진을 선 그림으로">
+    <h2>사진을 선 그림으로</h2>
+    <canvas class="art-preview" id="artPreview"></canvas>
+    <label class="art-slider">선 양 (오른쪽일수록 많이)
+      <input type="range" id="artAmount" min="1" max="9" step="1" value="5">
+    </label>
+    <div class="art-dialog-row">
+      <button type="button" class="art-btn" id="artPhotoCancel">그만두기</button>
+      <button type="button" class="art-btn art-main" id="artPhotoOk">이 밑그림 쓰기</button>
+    </div>
+  </dialog>
+
+  <dialog class="art-dialog art-library" id="artMissionPicker" aria-label="미션 고르기">
+    <h2>🎯 무엇을 그려 볼까요? <button type="button" class="art-btn" data-close aria-label="닫기">✕</button></h2>
+    <div class="art-mission-grid" id="artMissionGrid"></div>
+  </dialog>
+
+  <dialog class="art-dialog" id="artMissionHint" aria-label="미션 설명">
+    <h2 id="artMissionHintTitle"></h2>
+    <p id="artMissionHintText"></p>
+    <p class="art-caption" id="artMissionHintNeed"></p>
+    <div class="art-dialog-row">
+      <button type="button" class="art-btn" id="artMissionQuit">미션 그만하기</button>
+      <button type="button" class="art-btn art-main" data-close>그리러 가기</button>
+    </div>
+  </dialog>
+
+  <dialog class="art-dialog" id="artMissionParty" aria-label="미션 완성">
+    <h2>🎉 미션 완성!</h2>
+    <p id="artMissionPartyText"></p>
+    <p class="art-party-reward" id="artMissionPartyReward" role="status"></p>
+    <div class="art-dialog-row">
+      <button type="button" class="art-btn" id="artMissionSave">💾 파일로 저장</button>
+      <button type="button" class="art-btn" id="artMissionMore">🎯 다른 미션</button>
+    </div>
+    <button type="button" class="art-btn art-main art-menu-item" id="artMissionSubmit">📮 작품 내기 (부모님 도장 받기)</button>
+    <button type="button" class="art-btn art-menu-item" data-close>그림 더 다듬기</button>
+  </dialog>
+
+  <dialog class="art-dialog" id="artSubmitDialog" aria-label="작품 내기">
+    <h2>📮 작품 내기</h2>
+    <img class="art-preview art-submit-preview" id="artSubmitPreview" alt="낼 그림">
+    <p class="art-submit-who" id="artSubmitWho"></p>
+    <label class="art-field">제목<input type="text" id="artSubmitTitle" maxlength="30" autocomplete="off" enterkeyhint="send"></label>
+    <p class="art-caption" id="artSubmitNote" role="status"></p>
+    <div class="art-dialog-row">
+      <button type="button" class="art-btn" data-close>아니요</button>
+      <button type="button" class="art-btn art-main" id="artSubmitOk">낼래요</button>
+    </div>
+  </dialog>
+
+  <dialog class="art-dialog" id="artSubmitted" aria-label="낸 작품">
+    <h2 id="artSubmittedTitle"></h2>
+    <p id="artSubmittedText"></p>
+    <p class="art-caption" id="artSubmittedMail"></p>
+    <button type="button" class="art-btn art-menu-item" id="artMailConnect">🔔 부모님 폰 알림 연결 (부모님이)</button>
+    <button type="button" class="art-btn art-main art-menu-item" data-close>알겠어요</button>
+  </dialog>
+
+  <dialog class="art-dialog" id="artMailDialog" aria-label="부모님 폰 알림 연결">
+    <h2>🔔 부모님 폰 알림 연결</h2>
+    <p id="artMailText"></p>
+    <label class="art-field">가족 코드<input type="password" id="artMailCode" autocomplete="off"></label>
+    <p class="art-caption" id="artMailNote" role="alert"></p>
+    <div class="art-dialog-row">
+      <button type="button" class="art-btn" data-close>나중에</button>
+      <button type="button" class="art-btn art-main" id="artMailOk">연결하기</button>
+    </div>
+  </dialog>
+
+  <dialog class="art-dialog" id="artConfirm" aria-label="확인">
+    <p id="artConfirmText"></p>
+    <div class="art-dialog-row">
+      <button type="button" class="art-btn" id="artConfirmNo">아니요</button>
+      <button type="button" class="art-btn art-main" id="artConfirmYes"></button>
+    </div>
+  </dialog>
+
+  <div class="art-toast" id="artToast" role="status" popover="manual"></div>
+  <div class="art-print" id="artPrintHolder" aria-hidden="true"></div>
+
+  <!-- 보상 지급과 공부 시간. 미션을 그리는 동안만 세므로 멈춘 채로 시작한다 -->
+  <script src="../../config.js?v=347ed26c"></script>
+  <script src="../../core/reward-grant.js?v=2d33a7a7"></script>
+  <script src="../../core/notion-reward.js?v=c209e660"></script>
+  <script>window.__guardianStudyPhase = 'paused';</script>
+  <script src="../../core/study-activity.js?v=8832ec91"></script>
+  <!-- 작품 내기: 사진 전송 함수만 쓰고(창 없음), 우체통은 보내기만 쓴다(자동 감시 없음) -->
+  <script src="../../core/quick-uploader.js?v=fa12e57d" data-send-only></script>
+  <script src="../../core/family-mail.js?v=0aa9c49f"></script>
+  <script src="../../core/bgm-player.js?v=882192e8"></script>
+  <script src="data/art-outlines.js?v=c7f5b7b0"></script>
+  <script src="data/art-missions.js?v=552c9032"></script>
+  <script src="js/art-history.js?v=51c06db5"></script>
+  <script src="js/art-brush.js?v=1a3e4028"></script>
+  <script src="js/art-fill.js?v=855590f9"></script>
+  <script src="js/art-engine.js?v=e8b0b9ce"></script>
+  <script src="js/art-color.js?v=1ad520b2"></script>
+  <script src="js/art-store.js?v=aa7d8300"></script>
+  <script src="js/art-outline.js?v=1a4aed87"></script>
+  <script src="js/art-output.js?v=70b46df4"></script>
+  <script src="js/art-canvas-view.js?v=b0562a2c"></script>
+  <script src="js/art-reward.js?v=d6402c92"></script>
+  <script src="js/art-mission.js?v=2afcecf2"></script>
+  <script src="js/art-stamp.js?v=256e2910"></script>
+  <script src="js/art-submit.js?v=c4ef1c28"></script>
+  <script src="js/art-studio-ui.js?v=b121bd70"></script>
+</body>
+</html>

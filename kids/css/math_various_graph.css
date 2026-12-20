@@ -1,0 +1,316 @@
+/* 초등 6학년 1학기 '5. 여러 가지 그래프' 테마 & 그리기 부품 스타일 */
+body.mx-theme-vgraph61 {
+  --mx-head-a: #ccfbf1;
+  --mx-head-b: #ffedd5;
+  --mx-line: #99f6e4;
+  --mx-strong: #115e59;
+  --mx-sub: #475569;
+  --mx-accent: #0d9488;
+  --mx-accent-dark: #0f766e;
+  --mx-soft: #f0fdfa;
+  --mx-softer: #f8fafc;
+}
+
+body.mx-theme-vgraph61 [hidden] {
+  display: none !important;
+}
+
+/* 공통 래퍼 */
+.vg-wrap,
+.vg-wrap * {
+  box-sizing: border-box;
+}
+
+.vg-wrap {
+  width: 100%;
+  max-width: 300px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  color: #1f2937;
+}
+
+.vg-title {
+  width: 100%;
+  margin: 0 0 6px;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.3;
+  text-align: center;
+  color: #115e59;
+}
+
+/* 항목 4색 (띠그래프 바탕 & 원그래프 채우기 공통) */
+.vg-c0 {
+  background-color: #5eead4;
+}
+
+.vg-c1 {
+  background-color: #fdba74;
+}
+
+.vg-c2 {
+  background-color: #c4b5fd;
+}
+
+.vg-c3 {
+  background-color: #fde047;
+}
+
+/* 띠그래프 */
+.vg-band-bar {
+  width: 300px;
+  max-width: 100%;
+  height: 46px;
+  display: flex;
+  flex-direction: row;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid #cbd5e1;
+}
+
+.vg-seg {
+  height: 100%;
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 0 1px;
+  overflow: hidden;
+  color: #1f2937;
+}
+
+.vg-seg:not(:last-child) {
+  box-shadow: inset -1px 0 0 #ffffff;
+}
+
+.vg-seg-name {
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.5px;
+  white-space: nowrap;
+  overflow: hidden;
+  color: #1f2937;
+}
+
+.vg-seg-pct {
+  margin-top: 2px;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.3px;
+  white-space: nowrap;
+  color: #1f2937;
+}
+
+/* 띠그래프 눈금 줄 */
+.vg-scale-box {
+  width: 300px;
+  max-width: 100%;
+}
+
+.vg-scale {
+  position: relative;
+  width: 100%;
+  height: 22px;
+}
+
+.vg-tick {
+  position: absolute;
+  top: 0;
+  width: 1px;
+  background-color: #94a3b8;
+}
+
+.vg-tick-minor {
+  height: 4px;
+}
+
+.vg-tick-major {
+  height: 8px;
+  background-color: #64748b;
+}
+
+.vg-tick-end {
+  transform: translateX(-1px);
+}
+
+.vg-scale-num {
+  position: absolute;
+  top: 10px;
+  font-size: 9px;
+  line-height: 1;
+  color: #64748b;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+
+.vg-num-start {
+  left: 0;
+  transform: none;
+}
+
+.vg-num-end {
+  right: 0;
+  left: auto;
+  transform: none;
+}
+
+.vg-scale-unit {
+  width: 100%;
+  text-align: right;
+  font-size: 9px;
+  line-height: 1.1;
+  color: #64748b;
+}
+
+/* 원그래프 (SVG) */
+.vg-pie {
+  width: 220px;
+  max-width: 100%;
+  height: auto;
+  display: block;
+}
+
+.vg-pie .vg-c0 {
+  fill: #5eead4;
+}
+
+.vg-pie .vg-c1 {
+  fill: #fdba74;
+}
+
+.vg-pie .vg-c2 {
+  fill: #c4b5fd;
+}
+
+.vg-pie .vg-c3 {
+  fill: #fde047;
+}
+
+.vg-pie .vg-slice {
+  stroke: #ffffff;
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+
+.vg-pie .vg-pie-ring {
+  fill: none;
+  stroke: #94a3b8;
+  stroke-width: 1;
+}
+
+.vg-pie .vg-pie-empty {
+  fill: #ffffff;
+  stroke: #64748b;
+  stroke-width: 1.5;
+}
+
+.vg-pie .vg-pie-hand {
+  stroke: #0d9488;
+  stroke-width: 1.5;
+}
+
+.vg-pie .vg-pie-tick {
+  stroke: #94a3b8;
+  stroke-width: 1;
+}
+
+.vg-pie .vg-pie-tick-major {
+  stroke: #475569;
+  stroke-width: 1.5;
+}
+
+.vg-pie .vg-pie-name {
+  font-size: 12px;
+  font-weight: 700;
+  fill: #1f2937;
+}
+
+.vg-pie .vg-pie-pct {
+  font-size: 11px;
+  font-weight: 600;
+  fill: #1f2937;
+}
+
+.vg-pie .vg-pie-sm {
+  font-size: 10px;
+}
+
+/* 조사한 표 */
+.vg-dt {
+  max-width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  background-color: #ffffff;
+}
+
+.vg-dt-th,
+.vg-dt-td {
+  border: 1px solid #cbd5e1;
+  padding: 6px 2px;
+  text-align: center;
+  overflow: hidden;
+  white-space: nowrap;
+  color: #1f2937;
+}
+
+.vg-dt-th {
+  background-color: #f0fdfa;
+  font-size: 12px;
+  font-weight: 700;
+  color: #115e59;
+}
+
+.vg-dt-td {
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.vg-dt-total {
+  background-color: #ffedd5;
+}
+
+.vg-dt-blank {
+  color: #c2410c;
+  background-color: #fff7ed;
+}
+
+/* 두 띠 비교 */
+.vg-two-list {
+  width: 300px;
+  max-width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.vg-two-item {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.vg-two-label {
+  margin: 0 0 2px;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.25;
+  text-align: left;
+  color: #115e59;
+}
+
+/* 상황 글 (fact) */
+.vg-fact {
+  margin: 10px 0;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--mx-soft);
+  color: var(--mx-strong);
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.5;
+}

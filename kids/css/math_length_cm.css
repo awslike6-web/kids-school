@@ -1,0 +1,442 @@
+/* 초등 2학년 1학기 '4. 길이 재기' 테마 & CmRulerDraw 스타일 (docs/math_2-1_length_spec.md) */
+
+body.mx-theme-cm21 {
+  --mx-head-a: #f3fbe4;
+  --mx-head-b: #fef9d7;
+  --mx-line: #cfe3b1;
+  --mx-strong: #23421c;
+  --mx-sub: #4b6940;
+  --mx-accent: #55a630;
+  --mx-accent-dark: #38761d;
+  --mx-soft: #eef8e2;
+  --mx-softer: #f8fcf2;
+}
+
+.lc-box {
+  width: 100%;
+  max-width: 340px;
+  margin: 0 auto;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+.lc-box [hidden],
+.lc-play-bar [hidden],
+.lc-bug-tray [hidden] {
+  display: none;
+}
+
+.lc-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+/* cm 자 */
+.lc-ruler-body {
+  fill: #f7e6c4;
+  stroke: #c49a5c;
+  stroke-width: 1.6;
+}
+
+.lc-tick {
+  stroke: #5c4322;
+  stroke-width: 1.4;
+}
+
+.lc-tick-major {
+  stroke: #2c1e0c;
+  stroke-width: 2;
+}
+
+.lc-num {
+  font-size: 14px;
+  font-weight: 700;
+  fill: #23421c;
+  text-anchor: middle;
+  user-select: none;
+}
+
+.lc-guide {
+  stroke: #8ea57d;
+  stroke-width: 1.4;
+  stroke-dasharray: 3 3;
+}
+
+/* 물건 막대 */
+.lc-obj-shape {
+  stroke-width: 1.6;
+}
+
+.lc-item-pencil .lc-obj-shape {
+  fill: #ffd166;
+  stroke: #b7791f;
+}
+
+.lc-pencil-tip {
+  fill: #f4d5b0;
+  stroke: #b7791f;
+  stroke-width: 1.2;
+}
+
+.lc-pencil-lead {
+  fill: #3d3d3d;
+}
+
+.lc-item-crayon .lc-obj-shape {
+  fill: #ff8fab;
+  stroke: #c94a6a;
+}
+
+.lc-item-straw .lc-obj-shape {
+  fill: #74c69d;
+  stroke: #2d6a4f;
+}
+
+.lc-item-ribbon .lc-obj-shape {
+  fill: #a5b4fc;
+  stroke: #4f46e5;
+}
+
+.lc-item-stick .lc-obj-shape {
+  fill: #ddb892;
+  stroke: #8c5a2b;
+}
+
+.lc-detail-line {
+  stroke: rgba(35, 66, 28, 0.35);
+  stroke-width: 1.4;
+}
+
+/* 0에 맞춰 밀기 & 잔상 */
+.lc-ghost-grp {
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+
+.lc-ghost-grp.is-shown {
+  opacity: 1;
+}
+
+.lc-ghost .lc-obj-shape {
+  fill: rgba(255, 209, 102, 0.22);
+  stroke: #9ca3af;
+  stroke-width: 1.6;
+  stroke-dasharray: 4 3;
+}
+
+.lc-ghost-guide {
+  stroke: #b0b8c1;
+}
+
+.lc-slide-grp.is-sliding {
+  transition: transform 0.6s ease-out;
+}
+
+/* 어림 깃발 */
+.lc-pin-stem {
+  stroke: #7a946a;
+  stroke-width: 1.5;
+}
+
+.lc-pin-pill {
+  fill: #ffffff;
+  stroke: #7cb342;
+  stroke-width: 1.6;
+}
+
+.lc-pin-top .lc-pin-pill {
+  fill: #fff3b0;
+  stroke: #d97706;
+}
+
+.lc-pin-text {
+  font-size: 14px;
+  font-weight: 700;
+  fill: #23421c;
+  text-anchor: middle;
+}
+
+/* 단위로 재기 */
+.lc-unit-shape {
+  stroke-width: 1.6;
+}
+
+.lc-unit-clip .lc-unit-shape {
+  fill: #e2ecf8;
+  stroke: #4a7ab5;
+}
+
+.lc-unit-clip-in {
+  fill: none;
+  stroke: #4a7ab5;
+  stroke-width: 1.3;
+}
+
+.lc-unit-eraser .lc-unit-shape {
+  fill: #fffdf7;
+  stroke: #374151;
+  stroke-width: 2.2;
+}
+
+.lc-unit-eraser-band {
+  fill: #93c5fd;
+  stroke: #3b82f6;
+  stroke-width: 1.2;
+}
+
+.lc-unit-cube .lc-unit-shape {
+  fill: #fde68a;
+  stroke: #b45309;
+}
+
+.lc-unit-cm .lc-unit-shape {
+  fill: #d8f3dc;
+  stroke: #2d6a4f;
+}
+
+/* 뼘으로 재기 */
+.lc-desk {
+  fill: #e6ccb2;
+  stroke: #9c6644;
+  stroke-width: 1.6;
+}
+
+.lc-row-label {
+  font-size: 14px;
+  font-weight: 700;
+  fill: #23421c;
+}
+
+.lc-hand-base {
+  stroke: #c7d9b7;
+  stroke-width: 1.2;
+}
+
+.lc-hand-arch {
+  fill: none;
+  stroke: #55a630;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+}
+
+.lc-hand-tick {
+  stroke: #38761d;
+  stroke-width: 1.6;
+}
+
+/* 모눈 비교 */
+.lc-grid-bg {
+  fill: #fcfef9;
+  stroke: #c2d6ad;
+  stroke-width: 1.4;
+}
+
+.lc-grid-line {
+  stroke: #d9e7c9;
+  stroke-width: 1;
+}
+
+.lc-grid-bar {
+  stroke-width: 1.5;
+}
+
+.lc-bar-red {
+  fill: #ff758f;
+  stroke: #c9184a;
+}
+
+.lc-bar-blue {
+  fill: #64b5f6;
+  stroke: #1976d2;
+}
+
+/* 애벌레 키우기 */
+.lc-bug-now {
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--mx-strong, #23421c);
+  text-align: center;
+  margin-bottom: 6px;
+  line-height: 1.3;
+}
+
+.lc-bug-seg {
+  stroke: #2d6a4f;
+  stroke-width: 1.6;
+  opacity: 0;
+  transform: scale(0.7);
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.lc-bug-seg.is-on {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.lc-bug-seg-a {
+  fill: #80ed99;
+}
+
+.lc-bug-seg-b {
+  fill: #c7f9cc;
+}
+
+.lc-bug-head {
+  transition: transform 0.2s ease;
+}
+
+.lc-bug-face {
+  fill: #57cc99;
+  stroke: #2d6a4f;
+  stroke-width: 1.6;
+}
+
+.lc-bug-eye {
+  fill: #1b2e19;
+}
+
+.lc-bug-smile {
+  fill: none;
+  stroke: #1b2e19;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+
+.lc-bug-ant {
+  fill: none;
+  stroke: #2d6a4f;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+}
+
+.lc-bug-ant-dot {
+  fill: #ffd166;
+  stroke: #2d6a4f;
+  stroke-width: 1.1;
+}
+
+.lc-bug-end {
+  opacity: 0;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.lc-bug-end.is-on {
+  opacity: 1;
+}
+
+/* 놀이 버튼 줄 & 🐛 모은 줄 */
+.lc-play-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 12px;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.lc-play-btn {
+  min-height: 56px;
+  min-width: 88px;
+  padding: 0 14px;
+  border-radius: 16px;
+  border: 2px solid var(--mx-line, #cfe3b1);
+  background: #ffffff;
+  color: var(--mx-strong, #23421c);
+  font-size: 17px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.lc-play-btn-ok {
+  background: var(--mx-accent, #55a630);
+  border-color: var(--mx-accent-dark, #38761d);
+  color: #ffffff;
+}
+
+.lc-play-btn:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+.lc-bug-tray {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 36px;
+  margin-top: 10px;
+  padding: 6px 10px;
+  border-radius: 14px;
+  background: var(--mx-soft, #eef8e2);
+  border: 1px solid var(--mx-line, #cfe3b1);
+  font-size: 20px;
+  line-height: 1.2;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lc-ghost-grp,
+  .lc-slide-grp.is-sliding,
+  .lc-bug-seg,
+  .lc-bug-head,
+  .lc-bug-end {
+    transition: none;
+  }
+}
+
+/* 3관 0에 맞춰 밀기 버튼 & 5관 애벌레 키우기 놀이 (math_length_cm.css에 없는 클래스만 덧붙임) */
+.lc-slide-row {
+  margin-top: 10px;
+}
+
+.lc-slide-btn {
+  min-height: 56px;
+  font-size: 1.05rem;
+}
+
+.lc-bug-area {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.lc-bug-shelf {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px;
+  min-height: 28px;
+}
+
+.lc-bug-chip {
+  font-size: 1.3rem;
+  line-height: 1.2;
+}
+
+.lc-bug-order {
+  text-align: center;
+}
+
+.lc-bug-btns {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.lc-bug-btn {
+  min-height: 56px;
+  padding: 10px 6px;
+  font-size: 1rem;
+}
+
+.lc-bug-counter {
+  display: flex;
+  justify-content: center;
+}

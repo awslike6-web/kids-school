@@ -1,0 +1,38 @@
+{
+  "_설명": [
+    "영어 5-2 12단원 담임 클래스카드 카드 묶음. 등록: python -X utf8 scripts/register_classcard.py --file scripts/data/classcard/english_5-2_L12.json --apply",
+    "글자·뜻은 클래스카드 원문 그대로(2026-12-10 캡처 1~3구간 26장). no(카드번호)는 별표·문항기록 키라 바꾸지 않는다."
+  ],
+  "grade": "5-2",
+  "unit": "L12",
+  "student": "민수",
+  "_출처": "담임 클래스카드 · 미래엔 강정진 (2022 개정)",
+  "cards": [
+    {"no": 1, "section": 1, "en": "season", "ko": "계절"},
+    {"no": 2, "section": 1, "en": "spring", "ko": "봄"},
+    {"no": 3, "section": 1, "en": "summer", "ko": "여름"},
+    {"no": 4, "section": 1, "en": "fall", "ko": "가을"},
+    {"no": 5, "section": 1, "en": "winter", "ko": "겨울"},
+    {"no": 6, "section": 1, "en": "snowman", "ko": "눈사람"},
+    {"no": 7, "section": 1, "en": "colorful leaves", "ko": "다채로운 잎들"},
+    {"no": 8, "section": 1, "en": "because", "ko": "[접] ~때문에"},
+    {"no": 9, "section": 1, "en": "swim in the sea", "ko": "바다에서 수영"},
+    {"no": 10, "section": 1, "en": "ride a bike", "ko": "자전거를 타다"},
+    {"no": 11, "section": 2, "en": "play with a beach ball", "ko": "비치볼로 놉니다"},
+    {"no": 12, "section": 2, "en": "go skiing", "ko": "스키 타러 가다"},
+    {"no": 13, "section": 2, "en": "go camping", "ko": "캠핑 가다"},
+    {"no": 14, "section": 2, "en": "see beautiful flowers", "ko": "아름다운 꽃을 보다"},
+    {"no": 15, "section": 2, "en": "go swimming", "ko": "수영하러 가다"},
+    {"no": 16, "section": 2, "en": "go hiking", "ko": "하이킹을 가다"},
+    {"no": 17, "section": 2, "en": "make a snowman", "ko": "눈사람 만들기"},
+    {"no": 18, "section": 2, "en": "visit flower festivals", "ko": "꽃 축제에 가다"},
+    {"no": 19, "section": 2, "en": "like", "ko": "[동] 좋아하다"},
+    {"no": 20, "section": 2, "en": "don't like", "ko": "좋아하지 않다"},
+    {"no": 21, "section": 3, "en": "why", "ko": "[부] 왜"},
+    {"no": 22, "section": 3, "en": "What season do you like?", "ko": "당신은 어떤 계절을 좋아하시나요?"},
+    {"no": 23, "section": 3, "en": "I like ~.", "say": "I like", "ko": "나는 ~을 좋아해요."},
+    {"no": 24, "section": 3, "en": "I can ~.", "say": "I can", "ko": "나는 ~할 수 있어요."},
+    {"no": 25, "section": 3, "en": "What food do you like?", "ko": "당신은 어떤 음식을 좋아하시나요?"},
+    {"no": 26, "section": 3, "en": "Why do you like it?", "ko": "왜 그것을 좋아하나요?"}
+  ]
+}

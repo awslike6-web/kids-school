@@ -1,0 +1,28 @@
+/* 🏅 작품 도장 화면 (명세: docs/art_studio_spec.md §12-2) */
+:root { --ink: #23262d; --soft: #5b6270; --line: #dfe2e8; --stamp: #c62828; --accent: #2f6fed; }
+* { box-sizing: border-box; }
+body { margin: 0; background: #f4f5f8; color: var(--ink); font-family: 'Pretendard', 'Nanum Gothic', 'Malgun Gothic', sans-serif; word-break: keep-all; }
+button, a { font: inherit; touch-action: manipulation; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.as-top { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; justify-content: space-between; padding: max(10px, env(safe-area-inset-top)) 16px 10px; border-bottom: 1px solid var(--line); background: #fff; }
+.as-top h1 { margin: 0; font-size: 20px; }
+.as-exit { display: inline-grid; place-items: center; min-height: 44px; padding: 0 14px; border: 1px solid var(--line); border-radius: 12px; color: var(--ink); font-weight: 600; text-decoration: none; }
+.as-main { max-width: 960px; margin: 0 auto; padding: 16px 16px 48px; }
+.as-status { margin: 8px 0 16px; font-size: 16px; line-height: 1.6; }
+.as-again { min-height: 48px; margin-bottom: 16px; padding: 0 18px; border: 0; border-radius: 12px; background: var(--accent); color: #fff; font-weight: 700; cursor: pointer; }
+.as-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr)); gap: 16px; align-items: start; }
+.as-card { position: relative; overflow: hidden; padding: 14px; border: 1px solid var(--line); border-radius: 16px; background: #fff; }
+.as-photo { display: grid; place-items: center; min-height: 180px; padding: 12px; border-radius: 10px; background: #eef0f4; color: var(--soft); font-size: 15px; line-height: 1.6; text-align: center; }
+.as-photo.is-image { padding: 0; min-height: 0; }
+.as-photo img { display: block; width: 100%; max-height: 70dvh; object-fit: contain; border-radius: 10px; }
+.as-title { margin: 12px 0 2px; font-size: 18px; overflow-wrap: anywhere; }
+.as-meta { margin: 0 0 12px; color: var(--soft); font-size: 15px; }
+.as-stamp { width: 100%; min-height: 54px; border: 0; border-radius: 14px; background: var(--stamp); color: #fff; font-size: 18px; font-weight: 700; cursor: pointer; }
+.as-stamp:disabled { opacity: .55; cursor: default; }
+.as-note { margin: 10px 0 0; font-size: 15px; line-height: 1.5; }
+.as-mark { position: absolute; top: 22px; right: 22px; display: grid; place-items: center; width: 92px; height: 92px; border: 5px double var(--stamp); border-radius: 50%; background: rgb(255 255 255 / 82%); color: var(--stamp); font-size: 20px; font-weight: 800; line-height: 1.2; text-align: center; white-space: pre-line; transform: rotate(-10deg); }
+@media (prefers-reduced-motion: no-preference) {
+  .as-mark { animation: as-in .3s ease-out; }
+  @keyframes as-in { from { opacity: 0; transform: rotate(-10deg) scale(1.8); } }
+}

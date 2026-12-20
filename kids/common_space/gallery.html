@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>꿈나무 작품 갤러리 - 김s 공부방</title>
+    <link href="https://fonts.googleapis.com/css2?family=Nanum+Gothic:wght@400;700&family=Jua&family=Gaegu:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/quick-uploader.css?v=262148c5">
+    <link rel="stylesheet" href="./gallery-3d.css?v=aa038a8b">
+    <link rel="stylesheet" href="../css/bgm-player.css?v=f97f6536">
+  <link rel="stylesheet" href="../css/design-system.css?v=5fe8b77a">
+  <link rel="stylesheet" href="./gallery.css?v=e6d3e8d4">
+  <link rel="stylesheet" href="./gallery-modal.css?v=b551a934">
+</head>
+<body class="theme--arcade" data-bgm-channel="common">
+
+    <!-- 🧭 상단 내비게이션 바 -->
+    <nav class="nav-bar">
+        <div class="nav-left">
+            <a href="../../lobby.html" class="nav-logo">
+                <span>🖼️</span> <span id="navLogoText">꿈나무 작품 갤러리</span>
+            </a>
+        </div>
+        <div class="nav-right">
+            <button type="button" class="bgm-mini-btn" id="galleryBgmToggle" data-bgm-toggle aria-label="배경음악 전환" title="배경음악">🎵</button>
+            <a href="../../../kids-archive/index.html" class="home-btn" style="background: linear-gradient(135deg, #1f6feb, #388bfd); border: 1px solid #58a6ff;" title="초·중·고 평생 성장 아카이브 포털로 이동">🏛️ 평생 성장 아카이브</a>
+            <div class="profile-pill" id="profileSwitchBtn" onclick="toggleProfileManually()" title="프로필 변경">
+                <span id="userAvatar">👦</span>
+                <span id="userNameTag">민수</span>
+            </div>
+            <a href="../../lobby.html" class="home-btn">🏠 로비로</a>
+        </div>
+    </nav>
+
+    <!-- 🏰 메인 컨테이너 -->
+    <div class="container">
+        
+        <!-- 🌟 히어로 헤더 -->
+        <header class="hero-banner">
+            <div class="hero-title-box">
+                <h1 id="heroTitle">🎨 김s 꿈나무 갤러리</h1>
+                <p id="heroSubtitle">학교와 집에서 정성껏 만든 소중한 작품들을 감상하고 칭찬해 주세요!</p>
+            </div>
+            <div class="hero-actions">
+                <button class="add-art-btn" id="heroUploadActionBtn" onclick="handleHeroUploadAction()">
+                    <span>✨</span> <span id="heroUploadBtnText">새 작품 찰칵 올리기</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- 🌟 2대 뷰 모드 스위처 (성장 작품 vs 특별한 날 추억) -->
+        <div class="view-mode-switcher-wrap">
+            <div class="view-mode-switcher">
+                <button type="button" class="view-mode-btn active" id="btnModeArt" onclick="switchViewMode('art')">
+                    <span>🎨</span> <span>성장 작품</span> (<span id="countArtworks">41</span>)
+                </button>
+                <button type="button" class="view-mode-btn" id="btnModeSpecial" onclick="switchViewMode('special')">
+                    <span>🌟</span> <span>특별한 날 추억</span> (<span id="countSpecials">4</span>)
+                </button>
+                <button type="button" class="view-mode-btn view-mode-btn--hall" id="btn3dHall" onclick="open3DHall()" title="지금 보이는 작품을 3D 전시관에서 걸어 다니며 감상해요">
+                    <span>🏛️</span> <span>3D 전시관</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- 🎯 통계 미니 바 -->
+        <div class="stats-mini-bar">
+            <div class="stat-badge"><span id="statCountLabel">🖼️ 총 전시 작품</span> <span id="statTotalCount">0</span>점</div>
+            <div class="stat-badge">💖 받은 칭찬 하트 <span id="statTotalLikes">0</span>개</div>
+            <div class="stat-badge">💬 가족 칭찬 메모 <span id="statTotalComments">0</span>개</div>
+        </div>
+
+        <!-- 🎛️ 필터 탭 & 툴바 -->
+        <section class="filter-section">
+            <div class="author-tabs" id="authorTabs">
+                <button class="author-tab-btn active" onclick="setAuthorFilter('all', this)">🌟 전체 작품</button>
+                <button class="author-tab-btn" onclick="setAuthorFilter('민수', this)">👦 민수의 갤러리</button>
+                <button class="author-tab-btn" onclick="setAuthorFilter('민서', this)">👧 민서의 아틀리에</button>
+                <button class="author-tab-btn" onclick="setAuthorFilter('공동', this)">🤝 함께 만든 작품</button>
+            </div>
+            <div class="category-pills" id="categoryPills">
+                <button class="category-pill active" onclick="setCategoryFilter('all', this)">전체 카테고리</button>
+                <button class="category-pill" onclick="setCategoryFilter('그림/미술', this)">🎨 그림/미술</button>
+                <button class="category-pill" onclick="setCategoryFilter('만들기/공예', this)">✂️ 만들기/공예</button>
+                <button class="category-pill" onclick="setCategoryFilter('종이접기/디자인', this)">📐 종이접기/디자인</button>
+                <button class="category-pill" onclick="setCategoryFilter('상장/기념', this)">🏆 상장/기념</button>
+                <button class="category-pill" onclick="setCategoryFilter('탐구/프로젝트', this)">🔬 탐구/프로젝트</button>
+            </div>
+        </section>
+
+        <!-- 🖼️ 작품 갤러리 그리드 -->
+        <main class="gallery-grid" id="galleryGrid"></main>
+    </div>
+
+    <!-- 🪟 작품 상세 보기 모달 -->
+    <div class="modal-overlay" id="detailModal">
+        <div class="modal-card">
+            <button class="modal-close-btn" onclick="closeDetailModal()">✕</button>
+            <div class="modal-img-container">
+                <img src="" alt="작품 확대 이미지" id="modalImg" class="modal-img">
+                <!-- 🖼️ 다중 사진 썸네일 스위처 바 -->
+                <div id="modalThumbsContainer" style="display:none; gap:8px; flex-wrap:wrap; justify-content:center; width:100%; margin-top:8px;"></div>
+                <div style="display:flex; gap:8px; flex-wrap:wrap; justify-content:center; width:100%; margin-top:8px;">
+                    <button class="modal-zoom-btn" onclick="openOriginalImage()">🪟 새 창에서 원본 보기</button>
+                    <button id="modalSpotDiffBtn" type="button" class="modal-video-btn" style="display:none;">🔍 틀린그림찾기 도전</button>
+                    <div id="modalCharacterActions" hidden></div>
+                    <a id="modalVideoBtn" href="#" target="_blank" class="modal-video-btn" style="display:none;">
+                        <span>🎬</span> <span id="modalVideoBtnText">동영상 풀영상 감상하기</span>
+                    </a>
+                </div>
+            </div>
+            <div class="modal-content">
+                <div class="modal-header-info">
+                    <div style="width:100%;">
+                        <div id="artMetaViewHeader">
+                            <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px; flex-wrap:wrap;">
+                                <h2 class="modal-title" id="modalTitle">작품 제목</h2>
+                                <button type="button" class="edit-note-trigger-btn" id="editArtFullTriggerBtn" onclick="toggleEditArtFull(true)" title="분야, 날짜, 제목, 한마디 한 번에 수정">
+                                    <span>✏️</span> <span>작품 정보 수정</span>
+                                </button>
+                            </div>
+                            <div class="modal-meta" style="margin-top:4px;">
+                                <span id="modalAuthorTag" class="card-author-badge badge--minsu">민수</span>
+                                <span id="modalCategoryTag">🎨 그림/미술</span>
+                                <span id="modalDateTag">📅 2026-05-18</span>
+                            </div>
+                        </div>
+
+                        <!-- 📝 작품 / 특별한 날 전체 정보 웹 편집 폼 -->
+                        <div id="artFullEditArea" class="art-full-edit-box" style="display: none; margin-top: 10px; margin-bottom: 14px; padding: 14px; background: rgba(0,0,0,0.03); border-radius: 14px; border: 1.5px solid var(--frame-border);">
+                            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                                <span id="editModalHeaderTitle" style="font-family:'Jua', sans-serif; font-size:1.05rem; color:var(--primary); display:flex; align-items:center; gap:6px;">
+                                    <span>✏️</span> 작품 정보 & 표준 5대 분야 수정
+                                </span>
+                                <span style="font-size:0.8rem; color:var(--text-sub);">실시간 노션 DB 연동 & 이력 백업</span>
+                            </div>
+                            <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px; margin-bottom:10px;">
+                                <div>
+                                    <label id="editCategoryLabel" style="font-family:'Jua', sans-serif; font-size:0.85rem; color:var(--text-sub); display:block; margin-bottom:4px;">분야 (표준 5대 분류)</label>
+                                    <select id="editArtCategorySelect" style="width:100%; padding:8px 10px; border-radius:10px; border:1.5px solid var(--frame-border); font-family:'Jua', sans-serif; font-size:0.95rem; background:var(--card-bg); color:var(--text-main);">
+                                        <option value="그림/미술">🎨 그림/미술</option>
+                                        <option value="만들기/공예">✂️ 만들기/공예</option>
+                                        <option value="종이접기/디자인">📐 종이접기/디자인</option>
+                                        <option value="상장/기념">🏆 상장/기념</option>
+                                        <option value="탐구/프로젝트">🔬 탐구/프로젝트</option>
+                                        <option value="캐릭터">🧸 캐릭터 친구들</option>
+                                        <option value="무기">🗡️ 내가 만든 무기</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label style="font-family:'Jua', sans-serif; font-size:0.85rem; color:var(--text-sub); display:block; margin-bottom:4px;">등록/완성 일자</label>
+                                    <input type="date" id="editArtDateInput" style="width:100%; padding:7px 10px; border-radius:10px; border:1.5px solid var(--frame-border); font-family:'Jua', sans-serif; font-size:0.95rem; background:var(--card-bg); color:var(--text-main);">
+                                </div>
+                            </div>
+                            <div style="margin-bottom:10px;">
+                                <label id="editTitleLabel" style="font-family:'Jua', sans-serif; font-size:0.85rem; color:var(--text-sub); display:block; margin-bottom:4px;">작품 제목</label>
+                                <input type="text" id="editArtTitleInput" style="width:100%; padding:8px 12px; border-radius:10px; border:1.5px solid var(--frame-border); font-family:'Jua', sans-serif; font-size:1rem; background:var(--card-bg); color:var(--text-main);" placeholder="멋진 작품 제목을 입력하세요">
+                            </div>
+                            <!-- 특별한 날 전용 동영상 링크 입력 row -->
+                            <div id="editSpecialVideoRow" style="display:none; margin-bottom:10px;">
+                                <label style="font-family:'Jua', sans-serif; font-size:0.85rem; color:var(--text-sub); display:block; margin-bottom:4px;">🎬 동영상 링크 (구글 포토, 유튜브 등)</label>
+                                <input type="url" id="editArtVideoInput" style="width:100%; padding:8px 12px; border-radius:10px; border:1.5px solid var(--frame-border); font-size:0.95rem; background:var(--card-bg); color:var(--text-main);" placeholder="예: https://photos.app.goo.gl/...">
+                            </div>
+                            <div style="margin-bottom:12px;">
+                                <label id="editDescLabel" style="font-family:'Jua', sans-serif; font-size:0.85rem; color:var(--text-sub); display:block; margin-bottom:4px;">작가의 한마디 / 작품 설명</label>
+                                <textarea id="editArtDescInput" rows="3" style="width:100%; padding:10px 12px; border-radius:10px; border:1.5px solid var(--frame-border); font-family:'Gaegu', cursive; font-size:1.15rem; line-height:1.4; background:var(--card-bg); color:var(--text-main); resize:vertical;" placeholder="어떤 생각과 마음으로 만들었는지 민수/민서만의 멋진 한마디를 적어보세요!"></textarea>
+                            </div>
+                            <div style="display:flex; justify-content:flex-end; gap:8px;">
+                                <button type="button" class="note-action-btn cancel" onclick="toggleEditArtFull(false)">취소</button>
+                                <button type="button" class="note-action-btn save" onclick="saveEditedArtFull()">💾 저장 & 실시간 동기화</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 🗣️ 작가의 한마디 -->
+                <div class="artist-quote-box">
+                    <div class="artist-quote-header">
+                        <div class="artist-quote-title">🗣️ 작가의 한마디</div>
+                        <button type="button" class="edit-note-trigger-btn" id="editNoteTriggerBtn" onclick="toggleEditArtistNote()" title="내가 직접 한마디 고치기">
+                            <span>✏️</span> <span>내가 직접 쓰기</span>
+                        </button>
+                    </div>
+                    <div class="artist-quote-text" id="modalArtistNote">작품에 대한 설명이 들어갑니다.</div>
+
+                    <!-- ✏️ 인라인 편집 폼 -->
+                    <div id="artistNoteEditArea" class="note-edit-area" style="display: none;">
+                        <textarea id="editArtistNoteInput" class="note-edit-textarea" rows="3" placeholder="어떤 생각과 마음으로 만들었는지 민수/민서만의 멋진 한마디를 적어보세요!"></textarea>
+                        <div class="note-edit-actions">
+                            <button type="button" class="note-action-btn cancel" onclick="cancelEditArtistNote()">취소</button>
+                            <button type="button" class="note-action-btn save" onclick="saveEditedArtistNote()">💾 저장하기</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 💖 칭찬 스티커 반응 -->
+                <div class="praise-sticker-section">
+                    <div class="praise-title">💖 가족 칭찬 스티커를 콕 눌러주세요!</div>
+                    <div class="sticker-btns">
+                        <button class="sticker-btn" onclick="addStickerReaction('heart')">
+                            <span>❤️ 사랑해</span> <span class="sticker-count" id="stickerCount_heart">0</span>
+                        </button>
+                        <button class="sticker-btn" onclick="addStickerReaction('thumb')">
+                            <span>👍 최고야</span> <span class="sticker-count" id="stickerCount_thumb">0</span>
+                        </button>
+                        <button class="sticker-btn" onclick="addStickerReaction('star')">
+                            <span>✨ 눈부셔</span> <span class="sticker-count" id="stickerCount_star">0</span>
+                        </button>
+                        <button class="sticker-btn" onclick="addStickerReaction('trophy')">
+                            <span>🏆 대단해</span> <span class="sticker-count" id="stickerCount_trophy">0</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 💬 가족 칭찬 방명록 -->
+                <div class="comments-section">
+                    <div class="praise-title">💬 가족 칭찬 한마디</div>
+                    <div class="comments-list" id="modalCommentsList"></div>
+                    <div class="comment-input-box">
+                        <select id="commentAuthorSelect" class="comment-author-select">
+                            <option value="아빠">👨 아빠</option>
+                            <option value="엄마">👩 엄마</option>
+                            <option value="민수">👦 민수</option>
+                            <option value="민서">👧 민서</option>
+                        </select>
+                        <input type="text" id="commentTextInput" class="comment-input" placeholder="따뜻한 응원과 칭찬 한마디를 남겨주세요!" onkeydown="if(event.key==='Enter') submitComment()">
+                        <button class="comment-submit-btn" onclick="submitComment()">남기기</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 📝 새 작품 등록 모달 -->
+    <div class="modal-overlay" id="uploadModal">
+        <div class="modal-card" style="max-width: 600px;">
+            <button class="modal-close-btn" onclick="closeUploadModal()">✕</button>
+            <div class="modal-content">
+                <h2 class="modal-title" style="color: var(--primary);">✨ 새 작품 전시하기</h2>
+                <p style="font-size: 0.95rem; color: var(--text-sub); margin-top:-6px;">
+                    아이들의 미술 그림, 만들기, 상장 사진을 갤러리에 추가해 보세요.
+                </p>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">작품 작가</label>
+                        <select id="newArtAuthor" class="form-control" onchange="autoFillAuthorTheme()">
+                            <option value="민수">👦 민수 (5학년)</option>
+                            <option value="민서">👧 민서 (1학년)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">카테고리</label>
+                        <select id="newArtCategory" class="form-control">
+                            <option value="그림/미술">🎨 그림/미술</option>
+                            <option value="만들기/공예">✂️ 만들기/공예</option>
+                            <option value="종이접기/디자인">📐 종이접기/디자인</option>
+                            <option value="상장/기념">🏆 상장/기념</option>
+                            <option value="탐구/프로젝트">🔬 탐구/프로젝트</option>
+                            <option value="캐릭터">🧸 캐릭터 친구들</option>
+                            <option value="무기">🗡️ 내가 만든 무기</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">작품 제목</label>
+                        <input type="text" id="newArtTitle" class="form-control" placeholder="예: 우주를 누비는 로봇 드래곤">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">만든 날짜</label>
+                        <input type="date" id="newArtDate" class="form-control">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">작품 사진 선택 (파일 또는 이미지 URL)</label>
+                    <input type="file" id="newArtFileInput" class="form-control" accept="image/*" onchange="handleImageFileSelect(event)">
+                    <input type="text" id="newArtUrlInput" class="form-control" style="margin-top: 6px;" placeholder="또는 웹 이미지 URL 붙여넣기" oninput="handleImageUrlInput(this.value)">
+                    <div class="img-preview-box" id="imgPreviewBox">
+                        <span style="color: #aaa; font-size: 0.9rem;">사진 미리보기가 여기에 표시됩니다.</span>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">작가의 한마디 (작품 소개 및 자랑)</label>
+                    <textarea id="newArtNote" class="form-control" rows="3" placeholder="어떤 마음으로 만들었는지, 무엇을 표현했는지 적어주세요!"></textarea>
+                </div>
+
+                <button class="add-art-btn" style="width: 100%; justify-content: center; margin-top: 8px;" onclick="saveNewArtwork()">
+                    <span>🎨</span> <span>갤러리에 전시 완료!</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ⚙️ 환경 설정 및 요정 코코 음성 엔진 로드 -->
+    <script src="../config.js?v=347ed26c"></script>
+    <script src="../core/fairy-config.js?v=556cfe19"></script>
+    <script src="../core/fairy-tts.js?v=d1e81be5"></script>
+    <script src="../core/fairy-settings-catalog.js?v=f4d0bb98"></script>
+    <script src="../core/fairy-engine.js?v=f5ff3e27"></script>
+    <!-- 📚 갤러리 및 특별한 날 마스터 데이터 로드 -->
+    <script src="../data/gallery-data.js?v=e0757c63"></script>
+    <script src="../core/family-media.js?v=a7e2beab"></script>
+
+    <!-- 🎨 갤러리 골디락스 서브모듈 로드 -->
+    <script src="./gallery-data-sync.js?v=84f00779"></script>
+    <script src="./gallery-spot-diff.js?v=a2e4171e"></script>
+    <script src="../subjects/quest/monster_roster.js?v=0c234517"></script>
+    <script src="./gallery-runner-rewards.js?v=d5a38a06"></script>
+    <script src="./gallery-mini-runner.js?v=ca38f69b"></script>
+    <script src="./gallery-modal-manager.js?v=afed687e"></script>
+    <script src="./gallery-3d-layout.js?v=195ef837"></script>
+    <script src="./gallery-3d-scene.js?v=177e2060"></script>
+    <script src="./gallery-3d-season.js?v=70d179bb"></script>
+    <script src="./gallery-3d-hall.js?v=8e89409a"></script>
+    <script src="../core/quick-uploader.js?v=fa12e57d"></script>
+    <script src="../core/bgm-player.js?v=882192e8"></script>
+    <script src="./gallery_controller.js?v=510f3e6c"></script>
+</body>
+</html>

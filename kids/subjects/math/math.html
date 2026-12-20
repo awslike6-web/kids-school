@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>김s 수학 멀티버스 🚀 - 관제탑</title>
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Nanum+Gothic:wght@400;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../css/math_lobby.css?v=6d5b7afa">
+<link rel="stylesheet" href="../../css/fairy-settings-modal.css?v=b7888943">
+<link rel="stylesheet" href="../../css/subject-room-hub.css?v=497888ce">
+</head>
+<body data-bgm-channel="profile">
+
+<div id="subjectRoomHub" data-auto-hub="math"></div>
+<div class="app-container sr-legacy-hidden">
+  <div class="top-bar">
+    <div class="profile-badge"><span id="userIcon">👨‍🚀</span> <span id="userName">로딩중...</span></div>
+    <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+      <a href="math_operator_studio.html" class="exit-btn" style="background: linear-gradient(135deg, #10b981 0%, #059669 100%); border-color: #34d399; color: #fff; text-decoration: none; display: inline-flex; align-items: center; gap: 6px;">🧮 연산 스튜디오</a>
+      <a href="math_storybook_library.html" class="exit-btn" style="background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%); border-color: #38bdf8; color: #fff; text-decoration: none; display: inline-flex; align-items: center; gap: 6px;">📚 단원 동화 도서관</a>
+      <button class="exit-btn" id="ttsToggleBtn" onclick="toggleFairyTtsSetting()" style="background: rgba(171, 71, 188, 0.25); border-color: #ab47bc; color: #fff;">🔊 요정 음성 ON</button>
+      <button class="exit-btn" id="goLobbyBtn">🔙 메인 대문으로</button>
+    </div>
+  </div>
+  <header>
+    <div class="logo-title">김s 수학 멀티버스 🚀</div>
+    <div class="sub-title">어떤 방식으로 수학을 탐험할까요? 원하는 관문을 선택하세요!</div>
+  </header>
+
+  <!-- 🚪 0. 수학 메인 관문 (Gateway View) -->
+  <div class="view-container active" id="viewGateway">
+    <div class="gateway-container">
+      
+      <!-- 관문 1: 단원 동화 도서관 (스토리북) -->
+      <a href="math_storybook_library.html" class="gateway-card gw-storybook" style="text-decoration: none; color: inherit;">
+        <div class="gateway-icon">📚</div>
+        <div class="gateway-title" style="color: #38bdf8;">1. 단원 동화 도서관</div>
+        <div class="gateway-desc">
+          <strong>[5-2 1단원 신작 완비]</strong> '수학 멀티버스 대모험'!<br>고화질 삽화와 성우 구연동화로 교과서 수학 개념을 환상적인 판타지 이야기로 정복해요!
+        </div>
+        <div class="gateway-badges">
+          <span class="gateway-badge" style="color: #38bdf8; border-color: #0284c7;">🚀 5-2 수의 범위·어림</span>
+          <span class="gateway-badge" style="color: #c084fc; border-color: #8b5cf6;">🎧 성우 오디오북</span>
+          <span class="gateway-badge" style="color: #4ade80; border-color: #10b981;">📜 E-Book & 웹툰</span>
+        </div>
+      </a>
+      <!-- 관문 2: 학년별 개념 탐험관 -->
+      <div class="gateway-card gw-concepts" onclick="openMathSection('concepts')">
+        <div class="gateway-icon">🏫</div>
+        <div class="gateway-title">2. 개념 탐험관</div>
+        <div class="gateway-desc">
+          1~2학년 기초부터 3~4학년 핵심, 5~6학년 심화까지<br>교과서 수학 개념을 시각적 인터랙티브로 체계적으로 마스터해요!
+        </div>
+        <div class="gateway-badges">
+          <span class="gateway-badge">🎒 학년별 보기</span>
+          <span class="gateway-badge">🧩 영역·주제별 보기</span>
+          <span class="gateway-badge">🌌 4학년 큰 수 신규!</span>
+        </div>
+      </div>
+
+      <!-- 관문 3: 실전 문제 트레이닝 센터 -->
+      <div class="gateway-card gw-workout" onclick="openMathSection('workout')">
+        <div class="gateway-icon">⚔️</div>
+        <div class="gateway-title">3. 실전 문제 트레이닝 센터</div>
+        <div class="gateway-desc">
+          사칙연산 세로셈 무한 훈련, 수학 공식 & 개념 퀴즈 배틀 등<br>손으로 직접 풀며 실전 연산 감각과 점수를 끌어올려요!
+        </div>
+        <div class="gateway-badges">
+          <span class="gateway-badge" style="color:#00d4ff; border-color:#0284c7;">🔤 문장제 지시어 번역</span>
+          <span class="gateway-badge" style="color:#f43f5e;">🧱 사칙연산 세로셈</span>
+          <span class="gateway-badge" style="color:#fbbf24; border-color:#d97706;">⚡ 5-2 분수의 곱셈</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- 🏫 1. 개념 탐험관 (Concept Hall) -->
+  <div class="view-container" id="viewConcepts">
+    
+    <div class="subview-nav">
+      <div class="subview-title" style="color:var(--cyan);">🏫 수학 개념 탐험관</div>
+      <button class="back-gate-btn" onclick="openMathSection('gateway')">🔙 수학 대문으로</button>
+    </div>
+
+    <!-- 듀얼 보기 모드 스위처 (학년별 vs 영역별) -->
+    <div class="view-mode-switcher">
+      <button class="mode-switch-btn active" id="btnModeGrade" onclick="switchConceptMode('grade')">🎒 학년별로 보기</button>
+      <button class="mode-switch-btn" id="btnModeTopic" onclick="switchConceptMode('topic')">🧩 영역·주제별로 보기</button>
+    </div>
+
+    <!-- 🎒 Mode A: 학년별 뷰 -->
+    <div id="conceptModeGrade">
+      
+      <div class="filter-pill-bar">
+        <button class="filter-pill-btn active" onclick="filterGradeSector('all', this)">🌟 전체 학년</button>
+        <button class="filter-pill-btn" onclick="filterGradeSector('1', this)">🌱 1학년 <span class="pill-count" data-grade="1"></span></button>
+        <button class="filter-pill-btn" onclick="filterGradeSector('2', this)">🌿 2학년 <span class="pill-count" data-grade="2"></span></button>
+        <button class="filter-pill-btn" onclick="filterGradeSector('3', this)">🚀 3학년 <span class="pill-count" data-grade="3"></span></button>
+        <button class="filter-pill-btn" onclick="filterGradeSector('4', this)">🛰️ 4학년 <span class="pill-count" data-grade="4"></span></button>
+        <button class="filter-pill-btn" onclick="filterGradeSector('5', this)">👑 5학년 <span class="pill-count" data-grade="5"></span></button>
+        <button class="filter-pill-btn" onclick="filterGradeSector('6', this)">🎓 6학년 <span class="pill-count" data-grade="6"></span></button>
+      </div>
+
+      <!-- 🌱 1학년 개념관 -->
+      <div class="grade-sector-block" id="sector-block-1">
+        <div class="sector-title grade-sector-title gs-1">🌱 1학년 개념관</div>
+        <div class="mission-grid">
+          <a href="number9.html" class="mission-card mc-0"><div class="mission-icon">🍓</div><div class="mission-name">9까지의 수 탐험관</div>
+            <div class="mission-desc">세어 보기 · 두 가지로 읽기 · 몇째 · 0 · 크기 비교<br>🎯 수 빙고!</div></a>
+          <a href="number50.html" class="mission-card mc-0"><div class="mission-icon">🐰</div><div class="mission-name">50까지의 수 놀이터</div>
+            <div class="mission-desc">10 만들기 · 묶음과 낱개 · 크기비교<br>1학년 수학의 튼튼한 기초를 다져요!</div></a>
+          <a href="number100.html" class="mission-card mc-0">
+            <div class="mission-icon">🍬</div>
+            <div class="mission-name">100까지의 수 탐험관</div>
+            <div class="mission-desc">10개씩 묶음 · 두 가지로 읽기 · 크기 비교 · 짝수 홀수<br>🎯 수 빙고 · 🔍 수 스무고개!</div>
+          </a>
+          <a href="add_sub_nine.html" class="mission-card mc-0"><div class="mission-icon">🧺</div><div class="mission-name">덧셈과 뺄셈 탐험관 (9까지)</div>
+            <div class="mission-desc">모으기 · 가르기 · 덧셈 · 뺄셈 · 0이 있는 계산<br>🎯 셈 빙고!</div></a>
+          <a href="addition_concept.html" class="mission-card mc-0">
+            <div class="mission-icon">➕</div>
+            <div class="mission-name">덧셈 (더하기) 탐험대</div>
+            <div class="mission-desc">10 만들기 짝꿍수 · 가르기와 모으기<br>🎲 10 빙고로 받아올림 덧셈을 놀이처럼!</div>
+          </a>
+          <a href="subtraction_concept.html" class="mission-card mc-0">
+            <div class="mission-icon">➖</div>
+            <div class="mission-name">뺄셈 (빼기) 탐험대</div>
+            <div class="mission-desc">10에서 빼기 텐프레임 · 10 가르기<br>🎲 10 빙고로 받아내림 뺄셈을 놀이처럼!</div>
+          </a>
+          <a href="compare.html" class="mission-card mc-0"><div class="mission-icon">⚖️</div><div class="mission-name">비교하기 탐험관</div>
+            <div class="mission-desc">길이 · 키와 높이 · 무게 · 넓이 · 담을 수 있는 양<br>⚖️ 시소에 올리고 겹쳐 보며 비교해요!</div></a>
+          <a href="shapes.html" class="mission-card mc-0">
+            <div class="mission-icon">🔷</div>
+            <div class="mission-name">여러 가지 모양 탐험관</div>
+            <div class="mission-desc">상자 · 둥근기둥 · 공 모양 3D 회전 관찰실<br>미끄럼틀 굴리기 & 와르르 탑 쌓기 물리 실험!</div>
+          </a>
+          <a href="clock_rules.html" class="mission-card mc-0"><div class="mission-icon">⏰</div><div class="mission-name">시계 보기와 규칙 찾기</div>
+            <div class="mission-desc">몇 시와 몇 시 30분 시계 바늘 조작기<br>알록달록 무늬와 수의 규칙을 척척 찾아요!</div></a>
+        </div>
+      </div>
+
+      <!-- 🌿 2학년 개념관 -->
+      <div class="grade-sector-block" id="sector-block-2">
+        <div class="sector-title grade-sector-title gs-2">🌿 2학년 개념관</div>
+        <div class="mission-grid">
+          <a href="number_three.html" class="mission-card mc-0"><div class="mission-icon">💯</div><div class="mission-name">2학년: 세 자리 수</div>
+            <div class="mission-desc">백·십·일 모형 쌓기 · 듣고 쓰기 · 뛰어 세기<br>🎯 수 빙고!</div></a>
+          <a href="shape_kinds.html" class="mission-card mc-2"><div class="mission-icon">🔺</div><div class="mission-name">2학년: 여러 가지 도형</div>
+            <div class="mission-desc">원·삼각형·사각형 찾기 · 꼭짓점 세기 · 칠교판 · 쌓기나무 · 🔍 도형 스무고개</div></a>
+          <a href="length_cm.html" class="mission-card mc-3"><div class="mission-icon">📏</div><div class="mission-name">2학년: 길이 재기 (cm)</div>
+            <div class="mission-desc">클립·뼘으로 재기 · 1cm · 자로 재기 · 약 몇 cm<br>🐛 애벌레 키우기 · 🎯 길이 빙고!</div></a>
+          <a href="number_four.html" class="mission-card mc-2"><div class="mission-icon">🔢</div><div class="mission-name">2학년: 네 자리 수</div>
+            <div class="mission-desc">천 모형 묶기 · 자릿값 덧셈식 · 뛰어 세기<br>🎯 수 빙고 · 🔍 스무고개!</div></a>
+          <a href="length_m.html" class="mission-card mc-1"><div class="mission-icon">📏</div><div class="mission-name">2학년: 길이 재기 (m·cm)</div>
+            <div class="mission-desc">10cm 막대로 1m · 🔍 줄자 돋보기 · 길이의 합과 차<br>🎀 리본 가게 · 🎯 길이 빙고!</div></a>
+          <a href="time_clock.html" class="mission-card mc-2"><div class="mission-icon">⏰</div><div class="mission-name">2학년: 시각과 시간</div>
+            <div class="mission-desc">긴바늘 끌어 몇 시 몇 분 · 1시간은 60분 · 달력<br>⏰ 약속 시계 · 🎯 시각 빙고!</div></a>
+          <a href="classify.html" class="mission-card mc-1"><div class="mission-icon">🧺</div><div class="mission-name">2학년: 분류하기</div>
+            <div class="mission-desc">분명한 기준 · 단추를 바구니에 나누기 · 세어서 표로<br>🎨 내 기준으로 · 🎯 분류 빙고!</div></a>
+          <a href="table_graph.html" class="mission-card mc-3"><div class="mission-icon">📊</div><div class="mission-name">2학년: 표와 그래프</div>
+            <div class="mission-desc">세어서 표로 · ○ 그래프 그리기와 읽기<br>🗳️ 우리 반 투표 · 🎯 표 빙고!</div></a>
+          <a href="rule_find.html" class="mission-card mc-1"><div class="mission-icon">🔍</div><div class="mission-name">2학년: 규칙 찾기</div>
+            <div class="mission-desc">무늬·쌓기나무 · 덧셈표·곱셈표 · 달력 규칙<br>🧩 무늬 타일 퍼즐 · 🎯 규칙 빙고!</div></a>
+          <a href="add_sub_two.html" class="mission-card mc-0"><div class="mission-icon">🧮</div><div class="mission-name">2학년: 덧셈과 뺄셈</div>
+            <div class="mission-desc">받아올림·받아내림 모형 · 큰 칸 세로셈<br>🎯 수 빙고!</div></a>
+          <a href="mul_group.html" class="mission-card mc-2"><div class="mission-icon">✖️</div><div class="mission-name">2학년: 곱셈 (2-1)</div>
+            <div class="mission-desc">묶음 눌러 세기 · 뛰어 세기 · 몇의 몇 배 · 곱셈식<br>🍬 사탕 봉지 · 🎯 곱셈 빙고!</div></a>
+          <a href="gugudan.html" class="mission-card mc-1"><div class="mission-icon">🚀</div><div class="mission-name">구구단 탐험대</div>
+            <div class="mission-desc">곱셈의 기본 원리를 깨우치는<br>2학년 2학기 심층 구구단 탐사선 탑승!</div></a>
+        </div>
+      </div>
+
+      <!-- 🚀 3학년 개념관 -->
+      <div class="grade-sector-block" id="sector-block-3">
+        <div class="sector-title grade-sector-title gs-3">🚀 3학년 개념관</div>
+        <div class="mission-grid">
+          <a href="add_sub_three.html" class="mission-card mc-0"><div class="mission-icon">➕</div><div class="mission-name">3학년: 덧셈과 뺄셈</div>
+            <div class="mission-desc">세 자리 세로셈 · 받아올림·받아내림 · 어림과 □</div></a>
+          <a href="mul_by_one.html" class="mission-card mc-1"><div class="mission-icon">✖️</div><div class="mission-name">3학년: 곱셈</div>
+            <div class="mission-desc">몇십 × 몇 · 나눠 곱하기 · 올림 · 생활 속 곱셈</div></a>
+          <a href="mul_three_two.html" class="mission-card mc-3"><div class="mission-icon">✖️</div><div class="mission-name">3학년: 곱셈 (2학기)</div>
+            <div class="mission-desc">세 자리 × 한 자리 · 몇십 × 몇십 · 두 자리 × 두 자리</div></a>
+          <a href="div_by_one.html" class="mission-card mc-2"><div class="mission-icon">➗</div><div class="mission-name">3학년: 나눗셈 (2학기)</div>
+            <div class="mission-desc">몇십 ÷ 몇 · 나머지와 내림 · 세 자리 ÷ 한 자리 · 곱셈으로 확인</div></a>
+          <a href="circle.html" class="mission-card mc-0"><div class="mission-icon">⭕</div><div class="mission-name">3학년: 원</div>
+            <div class="mission-desc">원의 중심 · 반지름과 지름 · 컴퍼스 · 원으로 만든 모양</div></a>
+          <a href="fraction_group.html" class="mission-card mc-3"><div class="mission-icon">🍪</div><div class="mission-name">3학년: 분수 (2학기)</div>
+            <div class="mission-desc">묶음으로 분수 · 분수만큼 · 진분수·가분수·대분수 · 크기 비교</div></a>
+          <a href="planar_shapes.html" class="mission-card mc-1"><div class="mission-icon">📐</div><div class="mission-name">3학년: 평면도형</div>
+            <div class="mission-desc">선분·반직선·직선 · 각과 직각 · 직각삼각형·직사각형·정사각형</div></a>
+          <a href="division_concept.html" class="mission-card mc-3"><div class="mission-icon">➗</div><div class="mission-name">3학년: 나눗셈</div>
+            <div class="mission-desc">똑같이 나누기 · 곱셈구구 짝꿍 · 몫과 나머지 맛보기</div></a>
+          <a href="length_time.html" class="mission-card mc-2"><div class="mission-icon">📏</div><div class="mission-name">3학년: 길이와 시간</div>
+            <div class="mission-desc">1mm 자로 재기 · km와 m · 1초 감각 · 분과 초 계산</div></a>
+          <a href="capacity_weight.html" class="mission-card mc-0"><div class="mission-icon">🥛</div><div class="mission-name">3학년: 들이와 무게 (2학기)</div>
+            <div class="mission-desc">L와 mL · kg과 g · 들이·무게 계산 · 💧 물 붓기 · ⚖️ 추 올리기</div></a>
+          <a href="picture_graph.html" class="mission-card mc-1"><div class="mission-icon">🖼️</div><div class="mission-name">3학년: 그림그래프 (2학기)</div>
+            <div class="mission-desc">큰 그림 10 · 작은 그림 1 · 그림그래프 읽기와 그리기 · 🎯 그림그래프 빙고</div></a>
+          <a href="fractions_decimals.html" class="mission-card mc-0"><div class="mission-icon">🍰</div><div class="mission-name">3학년: 분수와 소수 첫걸음</div>
+            <div class="mission-desc">피자 분수 · 단위·진·가·대분수 · 0.1 수직선 · 소수 막대 재기</div></a>
+        </div>
+      </div>
+
+      <!-- 🛰️ 4학년 개념관 -->
+      <div class="grade-sector-block" id="sector-block-4">
+        <div class="sector-title grade-sector-title gs-4">🛰️ 4학년 개념관</div>
+        <div class="mission-grid">
+          <a href="big_numbers.html" class="mission-card mc-2"><div class="mission-icon">🌌</div><div class="mission-name">4학년: 큰 수</div>
+            <div class="mission-desc">만·억·조 자릿값 계수기 · 뛰어 세기 · 크기 비교</div></a>
+          <a href="angles_concept.html" class="mission-card mc-1"><div class="mission-icon">📐</div><div class="mission-name">4학년: 각도</div>
+            <div class="mission-desc">각도기 읽기 · 예각·직각·둔각 · 삼각형 180° · 사각형 360°</div></a>
+          <a href="multiply_divide.html" class="mission-card mc-3">
+            <div class="mission-icon">✖️</div>
+            <div class="mission-name">4학년: 곱셈과 나눗셈</div>
+            <div class="mission-desc">세 자리 × 두 자리 세로셈 · 곱셈 줄로 몫 찾기<br>나머지와 검산까지 끝없이!</div></a>
+          <a href="shape_movement.html" class="mission-card mc-0">
+            <div class="mission-icon">🔄</div>
+            <div class="mission-name">4학년: 평면도형의 이동</div>
+            <div class="mission-desc">밀기 · 뒤집기 · 돌리기(90°~360°) · 무늬 꾸미기</div></a>
+          <a href="fraction_add.html" class="mission-card mc-1">
+            <div class="mission-icon">🧮</div>
+            <div class="mission-name">4학년: 분수의 덧셈과 뺄셈</div>
+            <div class="mission-desc">막대 칠하기 · 1을 쪼개서 빼기 · 받아올림·받아내림<br>끝없이 풀어 보는 ⚡ 연습 마당!</div></a>
+          <a href="decimal_add.html" class="mission-card mc-0">
+            <div class="mission-icon">🔟</div>
+            <div class="mission-name">4학년: 소수의 덧셈과 뺄셈</div>
+            <div class="mission-desc">0.01 모눈 · 소수점 옮기기 · 자리 맞춰 세로셈<br>끝없이 풀어 보는 ⚡ 연습 마당!</div></a>
+          <!-- 4학년 2학기 2·4·6단원: 삼각형·사각형·다각형 -->
+          <a href="tri_quad.html" class="mission-card mc-1"><div class="mission-icon">🔺</div><div class="mission-name">4학년: 삼각형·사각형·다각형</div>
+            <div class="mission-desc">이등변·정삼각형 · 예각·둔각 · 수직과 평행 · 평행사변형·마름모 · 대각선</div></a>
+          <!-- 4학년 1학기 5단원·2학기 5단원: 막대그래프·꺾은선그래프 -->
+          <a href="bar_line.html" class="mission-card mc-2"><div class="mission-icon">📊</div><div class="mission-name">4학년: 막대그래프·꺾은선그래프</div>
+            <div class="mission-desc">눈금 한 칸 · 막대 읽기와 비교 · 빠진 자료 · 꺾은선 변화 · 물결선</div></a>
+          <a href="rule_four.html" class="mission-card mc-3"><div class="mission-icon">🔢</div><div class="mission-name">4학년: 규칙 찾기</div>
+            <div class="mission-desc">수 배열표 · 도형의 배열 · 신기한 계산식 · 달력과 등호</div></a>
+        </div>
+      </div>
+
+      <!-- 👑 5학년 개념관 -->
+      <div class="grade-sector-block" id="sector-block-5">
+        <div class="sector-title grade-sector-title gs-5">👑 5학년 개념관</div>
+        <div class="mission-grid">
+          <a href="mixed_calc.html" class="mission-card mc-2"><div class="mission-icon">🧮</div><div class="mission-name">5학년: 자연수의 혼합 계산</div>
+            <div class="mission-desc">( ) → × ÷ → + − 계산 순서 · 한 줄씩 줄여 쓰기<br>문장을 하나의 식으로!</div></a>
+          <a href="fraction_reduce.html" class="mission-card mc-1"><div class="mission-icon">✂️</div><div class="mission-name">5학년: 약분과 통분</div>
+            <div class="mission-desc">막대 쪼개기 · ÷ 버튼으로 끝까지 약분 · 배수 세어 통분<br>끝없이 풀어 보는 ⚡ 연습 마당!</div></a>
+          <a href="fraction_unlike.html" class="mission-card mc-0"><div class="mission-icon">🧩</div><div class="mission-name">5학년: 분모가 다른 분수의 덧셈과 뺄셈</div>
+            <div class="mission-desc">통분하기 · 기약분수로 답하기 · 1 쪼개서 빼기<br>끝없이 풀어 보는 ⚡ 연습 마당!</div></a>
+          <a href="polygon_area.html" class="mission-card mc-1"><div class="mission-icon">📐</div><div class="mission-name">5학년: 다각형의 둘레와 넓이</div>
+            <div class="mission-desc">둘레 · 1 cm²와 1 m² · 평행사변형·삼각형·마름모·사다리꼴 넓이<br>끝없이 풀어 보는 ⚡ 섞어 풀기!</div></a>
+          <a href="ranges_estimation.html" class="mission-card mc-2"><div class="mission-icon">🎯</div><div class="mission-name">5학년: 수의 범위와 어림하기</div>
+            <div class="mission-desc">이상·이하·초과·미만 수직선 경계값<br>올림·버림·반올림 실생활 완벽 마스터!</div></a>
+          <a href="math_multiverse_storybook.html" class="mission-card mc-0"><div class="mission-icon">🚀</div><div class="mission-name">수학 멀티버스 대모험</div>
+            <div class="mission-desc">📖 5-2 1단원 연계 인터랙티브 동화책<br>코코 요정과 떠나는 수의 범위 모험!</div></a>
+          <a href="fractions_multiplication.html" class="mission-card mc-1"><div class="mission-icon">🍰</div><div class="mission-name">5학년: 분수의 곱셈 탐험관</div>
+            <div class="mission-desc">피자 복제기 · 수직선 징검다리 · 가분수 투구<br>크리스털 격자 & 번개 약분술 마법 정복!</div></a>
+          <a href="math_minsu_bakery_storybook.html" class="mission-card mc-0"><div class="mission-icon">🧁</div><div class="mission-name">분수 마법 베이커리</div>
+            <div class="mission-desc">📖 5-2 2단원 연계 인터랙티브 동화책<br>코코 요정과 떠나는 달콤 베이커리 모험!</div></a>
+          <a href="congruence_symmetry.html" class="mission-card mc-1"><div class="mission-icon">🪞</div><div class="mission-name">5학년: 합동과 대칭 탐험관</div>
+            <div class="mission-desc">포개기 · 대응점 찾기 · 접기 · 180° 돌리기<br>선대칭·점대칭 그리기 & 퀴즈 배틀!</div></a>
+          <a href="decimal_multiplication.html" class="mission-card mc-1"><div class="mission-icon">🔢</div><div class="mission-name">5학년: 소수의 곱셈 탐험관</div>
+            <div class="mission-desc">막대 칠하기 · 모눈 넓이 · 넓이 4조각<br>소수점 점프 & 소수점 찍기 훈련!</div></a>
+          <a href="cuboid_cube.html" class="mission-card mc-1"><div class="mission-icon">📦</div><div class="mission-name">5학년: 직육면체와 정육면체 탐험관</div>
+            <div class="mission-desc">바구니 분류 · 면·모서리·꼭짓점 세기 · 겨냥도<br>전개도 접기 & 주사위 만들기!</div></a>
+          <a href="average_probability.html" class="mission-card mc-1"><div class="mission-icon">📊</div><div class="mission-name">5학년: 평균과 가능성 탐험관</div>
+            <div class="mission-desc">○ 고르게 하기 · 종이띠 평균 · 지워진 기록<br>가능성 말·수 & 회전판 실험!</div></a>
+          <a href="factor_multiple.html" class="mission-card mc-2"><div class="mission-icon">🔢</div><div class="mission-name">5학년: 약수와 배수</div>
+            <div class="mission-desc">구슬 똑같이 나누기 · 약수·배수 줄 · 최대공약수·최소공배수<br>끝없이 풀어 보는 ⚡ 연습 마당!</div></a>
+          <a href="rule_corr.html" class="mission-card mc-1"><div class="mission-icon">🔁</div><div class="mission-name">5학년: 규칙과 대응</div>
+            <div class="mission-desc">짝 그림 · 대응 표 · □와 △로 식 · 🎩 요술 상자<br>끝없이 풀어 보는 ⚡ 연습 마당!</div></a>
+          <a href="division_factors.html" class="mission-card mc-3"><div class="mission-icon">🍬</div><div class="mission-name">약수 & 나눗셈 자릿수방</div>
+            <div class="mission-desc">사탕 분배기 · 짝꿍 찾기 · 모눈종이<br>5학년 공약수와 나눗셈 자릿수 완전 정복!</div></a>
+        </div>
+      </div>
+
+      <!-- 🎓 6학년 개념관 -->
+      <div class="grade-sector-block" id="sector-block-6">
+        <div class="sector-title grade-sector-title gs-6">🎓 6학년 개념관</div>
+        <div class="mission-grid">
+          <a href="fraction_div.html" class="mission-card mc-1"><div class="mission-icon">➗</div><div class="mission-name">6학년: 분수의 나눗셈</div>
+            <div class="mission-desc">막대 나누어 주기 · 칠한 칸 묶기 · ÷ n = × 1/n · 대분수 ÷ 자연수<br>끝없이 풀어 보는 ⚡ 연습 마당!</div></a>
+          <a href="prism_pyramid.html" class="mission-card mc-1"><div class="mission-icon">🔺</div><div class="mission-name">6학년: 각기둥과 각뿔</div><div class="mission-desc">밑면 찾고 이름 짓기 · 면·모서리·꼭짓점 묶음 세기 · 전개도 · 위에서 보기<br>끝없이 풀어 보는 ⚡ 연습 마당!</div></a>
+          <a href="decimal_div.html" class="mission-card mc-1"><div class="mission-icon">🔟</div><div class="mission-name">6학년: 소수의 나눗셈</div>
+            <div class="mission-desc">1/10배·1/100배 · 세로셈 소수점 찍기 · 끝에 0 붙이기 · 몫에 0 쓰기 · 어림<br>끝없이 풀어 보는 ⚡ 연습 마당!</div></a>
+          <a href="ratio.html" class="mission-card mc-1"><div class="mission-icon">⚖️</div><div class="mission-name">6학년: 비와 비율</div>
+            <div class="mission-desc">뺄셈 비교·나눗셈 비교 · 비와 기준량 · 비율 · 빠르기·인구·진하기 · 백분율<br>끝없이 풀어 보는 ⚡ 연습 마당!</div></a>
+          <a href="various_graph.html" class="mission-card mc-2"><div class="mission-icon">📊</div><div class="mission-name">6학년: 여러 가지 그래프</div>
+            <div class="mission-desc">그림그래프 어림 · 띠그래프·원그래프 읽기와 나타내기 · 실제 수 · 알맞은 그래프<br>끝없이 풀어 보는 ⚡ 연습 마당!</div></a>
+          <a href="cuboid_volume.html" class="mission-card mc-1"><div class="mission-icon">📦</div><div class="mission-name">6학년: 직육면체의 겉넓이와 부피</div>
+            <div class="mission-desc">전개도·세 쌍으로 겉넓이 · 정육면체 겉넓이 · 쌓기나무 1 cm³ · 가로 × 세로 × 높이 · 1 m³<br>끝없이 풀어 보는 ⚡ 연습 마당!</div></a>
+          <a href="fraction_div2.html" class="mission-card mc-1"><div class="mission-icon">➗</div><div class="mission-name">6학년: 분수 ÷ 분수</div>
+            <div class="mission-desc">묶음 세기 · 분자끼리 나누기 · 통분해서 나누기 · 자연수 ÷ 분수 · 바꾸어 곱하기<br>끝없이 풀어 보는 ⚡ 연습 마당!</div></a>
+          <a href="decimal_div2.html" class="mission-card mc-2"><div class="mission-icon">🔟</div><div class="mission-name">6학년: 소수 ÷ 소수</div>
+            <div class="mission-desc">똑같이 10배 · 소수점 똑같이 옮기기 · 자연수 ÷ 소수 · 몫 반올림 · 남는 양<br>끝없이 풀어 보는 ⚡ 연습 마당!</div></a>
+          <a href="space_solid.html" class="mission-card mc-2"><div class="mission-icon">🧊</div><div class="mission-name">6학년: 공간과 입체</div><div class="mission-desc">위·앞·옆에서 본 모양 · 숨은 쌓기나무 · 위 그림에 수 쓰기 · 층별로 보기 · 가장 많이·적게<br>끝없이 풀어 보는 ⚡ 연습 마당!</div></a>
+          <a href="proportion.html" class="mission-card mc-1"><div class="mission-icon">🟰</div><div class="mission-name">6학년: 비례식과 비례배분</div><div class="mission-desc">비의 성질 · 간단한 자연수의 비 · 외항·내항 · 외항의 곱 = 내항의 곱 · 비례배분<br>끝없이 풀어 보는 ⚡ 연습 마당!</div></a>
+          <a href="circle_area.html" class="mission-card mc-2"><div class="mission-icon">⭕</div><div class="mission-name">6학년: 원의 둘레와 넓이</div><div class="mission-desc">원주와 지름 · 원주율 · 원주·지름 구하기 · 넓이 어림 · 반지름 × 반지름 × 원주율 · 반원·고리<br>끝없이 풀어 보는 ⚡ 연습 마당!</div></a>
+          <a href="cylinder.html" class="mission-card mc-1"><div class="mission-icon">🥫</div><div class="mission-name">6학년: 원기둥, 원뿔, 구</div><div class="mission-desc">밑면·옆면·높이 · 원기둥의 전개도 · 원뿔의 모선 · 구의 중심 · 돌려 만들기 · 비교하기<br>끝없이 풀어 보는 ⚡ 연습 마당!</div></a>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- 🧩 Mode B: 영역·주제별 뷰 -->
+    <div id="conceptModeTopic" style="display:none;">
+      
+      <div class="filter-pill-bar">
+        <button class="filter-pill-btn active" onclick="filterTopicSector('all', this)">🌟 전체 영역</button>
+        <button class="filter-pill-btn" onclick="filterTopicSector('nat', this)">🔢 자연수와 연산</button>
+        <button class="filter-pill-btn" onclick="filterTopicSector('frac', this)">🍰 분수와 소수</button>
+        <button class="filter-pill-btn" onclick="filterTopicSector('shape', this)">📐 도형과 공간</button>
+        <button class="filter-pill-btn" onclick="filterTopicSector('measure', this)">📏 측정과 시간</button>
+        <button class="filter-pill-btn" onclick="filterTopicSector('data', this)">📊 자료와 가능성</button>
+      </div>
+
+      <!-- 1. 🔢 수와 연산 : 자연수 -->
+      <div class="topic-sector-block" id="topic-block-nat">
+        <div class="sector-title topic-nat">🔢 자연수와 사칙연산 (초등 1~5학년)</div>
+        <div class="mission-grid">
+          <a href="number9.html" class="mission-card mc-0"><div class="mission-icon">🍓</div><div class="mission-name">1학년: 9까지의 수</div>
+            <div class="mission-desc">세어 보기 · 읽기 · 몇째 · 0 · 🎯 수 빙고</div></a>
+          <a href="add_sub_nine.html" class="mission-card mc-0"><div class="mission-icon">🧺</div><div class="mission-name">1학년: 덧셈과 뺄셈 (9까지)</div>
+            <div class="mission-desc">모으기 · 가르기 · 0이 있는 계산 · 🎯 셈 빙고</div></a>
+          <a href="number50.html" class="mission-card mc-0">
+            <div class="mission-icon">🐰</div>
+            <div class="mission-name">1학년: 50까지의 수 놀이터</div>
+            <div class="mission-desc">10 만들기 · 묶음과 낱개 · 크기비교</div></a>
+          <a href="number100.html" class="mission-card mc-0">
+            <div class="mission-icon">🍬</div>
+            <div class="mission-name">1학년: 100까지의 수 탐험관</div>
+            <div class="mission-desc">10개씩 묶음과 낱개 · 🎯 수 빙고 · 🔍 스무고개</div>
+          </a>
+          <a href="number_three.html" class="mission-card mc-0"><div class="mission-icon">💯</div><div class="mission-name">2학년: 세 자리 수</div>
+            <div class="mission-desc">백·십·일 모형 쌓기 · 듣고 쓰기 · 뛰어 세기<br>🎯 수 빙고!</div>
+          </a>
+          <a href="number_four.html" class="mission-card mc-2"><div class="mission-icon">🔢</div><div class="mission-name">2학년: 네 자리 수</div>
+            <div class="mission-desc">천 모형 묶기 · 자릿값 덧셈식 · 뛰어 세기<br>🎯 수 빙고 · 🔍 스무고개!</div>
+          </a>
+          <a href="big_numbers.html" class="mission-card mc-2">
+            <div class="mission-icon">🌌</div>
+            <div class="mission-name">4학년: 큰 수</div>
+            <div class="mission-desc">만·억·조 자릿값 계수기 · 뛰어 세기 · 크기 비교</div>
+          </a>
+          <a href="addition_concept.html" class="mission-card mc-0">
+            <div class="mission-icon">➕</div>
+            <div class="mission-name">1~2학년: 덧셈 탐험대</div>
+            <div class="mission-desc">10 짝꿍수와 받아올림 덧셈 원리</div>
+          </a>
+          <a href="subtraction_concept.html" class="mission-card mc-0"><div class="mission-icon">➖</div><div class="mission-name">1~2학년: 뺄셈 탐험대</div>
+            <div class="mission-desc">10에서 빼기 텐프레임과 받아내림 원리</div></a>
+          <a href="add_sub_two.html" class="mission-card mc-0">
+            <div class="mission-icon">🧮</div>
+            <div class="mission-name">2학년: 덧셈과 뺄셈</div>
+            <div class="mission-desc">받아올림·받아내림 모형 · 큰 칸 세로셈<br>🎯 수 빙고!</div>
+          </a>
+          <a href="mul_group.html" class="mission-card mc-2"><div class="mission-icon">✖️</div><div class="mission-name">2학년: 곱셈 (2-1)</div>
+            <div class="mission-desc">묶음 눌러 세기 · 뛰어 세기 · 몇의 몇 배 · 곱셈식<br>🍬 사탕 봉지 · 🎯 곱셈 빙고!</div></a>
+          <a href="gugudan.html" class="mission-card mc-1"><div class="mission-icon">🚀</div><div class="mission-name">2학년: 구구단 탐험대</div>
+            <div class="mission-desc">곱셈의 기본 원리와 구구단 짝꿍 탐험</div></a>
+          <a href="add_sub_three.html" class="mission-card mc-0"><div class="mission-icon">➕</div><div class="mission-name">3학년: 덧셈과 뺄셈</div>
+            <div class="mission-desc">세 자리 세로셈 · 받아올림·받아내림 · 어림과 □</div></a>
+          <a href="mul_by_one.html" class="mission-card mc-1"><div class="mission-icon">✖️</div><div class="mission-name">3학년: 곱셈</div>
+            <div class="mission-desc">몇십 × 몇 · 나눠 곱하기 · 올림 · 생활 속 곱셈</div></a>
+          <a href="mul_three_two.html" class="mission-card mc-3"><div class="mission-icon">✖️</div><div class="mission-name">3학년: 곱셈 (2학기)</div>
+            <div class="mission-desc">세 자리 × 한 자리 · 몇십 × 몇십 · 두 자리 × 두 자리</div></a>
+          <a href="div_by_one.html" class="mission-card mc-2"><div class="mission-icon">➗</div><div class="mission-name">3학년: 나눗셈 (2학기)</div>
+            <div class="mission-desc">몇십 ÷ 몇 · 나머지와 내림 · 세 자리 ÷ 한 자리 · 곱셈으로 확인</div></a>
+          <a href="division_concept.html" class="mission-card mc-3"><div class="mission-icon">➗</div><div class="mission-name">3학년: 나눗셈</div>
+            <div class="mission-desc">똑같이 나누기 · 곱셈구구 짝꿍 · 몫과 나머지 맛보기</div></a>
+          <a href="multiply_divide.html" class="mission-card mc-3"><div class="mission-icon">✖️</div><div class="mission-name">4학년: 곱셈과 나눗셈</div>
+            <div class="mission-desc">세 자리 × 두 자리 · 두 자리로 나누기 · 검산</div></a>
+          <a href="mixed_calc.html" class="mission-card mc-2">
+            <div class="mission-icon">🧮</div>
+            <div class="mission-name">5학년: 자연수의 혼합 계산</div>
+            <div class="mission-desc">계산 순서 · 괄호가 있는 식 · 하나의 식으로</div>
+          </a>
+          <a href="factor_multiple.html" class="mission-card mc-2"><div class="mission-icon">🔢</div><div class="mission-name">5학년: 약수와 배수</div>
+            <div class="mission-desc">구슬 똑같이 나누기 · 약수·배수 줄 · 최대공약수·최소공배수<br>끝없이 풀어 보는 ⚡ 연습 마당!</div></a>
+          <a href="division_factors.html" class="mission-card mc-3">
+            <div class="mission-icon">🍬</div>
+            <div class="mission-name">5학년: 약수 & 나눗셈 자릿수</div>
+            <div class="mission-desc">사탕 분배기 · 공약수와 나눗셈 자릿수 정복</div>
+          </a>
+          <a href="ranges_estimation.html" class="mission-card mc-2">
+            <div class="mission-icon">🎯</div>
+            <div class="mission-name">5학년: 수의 범위와 어림하기</div>
+            <div class="mission-desc">이상·이하·초과·미만 수직선과 올림·버림·반올림</div>
+          </a>
+        </div>
+      </div>
+
+      <!-- 2. 🍰 수와 연산 : 분수와 소수 -->
+      <div class="topic-sector-block" id="topic-block-frac">
+        <div class="sector-title topic-frac">🍰 분수와 소수 (초등 3~6학년)</div>
+        <div class="mission-grid">
+          <a href="fractions_decimals.html" class="mission-card mc-0"><div class="mission-icon">🍰</div><div class="mission-name">3학년: 분수와 소수 첫걸음</div>
+            <div class="mission-desc">피자 분수 · 단위·진·가·대분수 · 0.1 수직선 · 소수 막대 재기</div></a>
+          <a href="fraction_group.html" class="mission-card mc-1"><div class="mission-icon">🍪</div><div class="mission-name">3학년: 분수 (2학기)</div>
+            <div class="mission-desc">묶음으로 분수 · 분수만큼 · 진분수·가분수·대분수 · 크기 비교</div></a>
+
+          <a href="fraction_add.html" class="mission-card mc-2">
+            <div class="mission-icon">🧮</div>
+            <div class="mission-name">4학년: 분수의 덧셈과 뺄셈</div>
+            <div class="mission-desc">막대 칠하기 · 1을 쪼개서 빼기 · 받아올림·받아내림<br>끝없이 풀어 보는 ⚡ 연습 마당!</div>
+          </a>
+
+          <a href="decimal_add.html" class="mission-card mc-0">
+            <div class="mission-icon">🔟</div>
+            <div class="mission-name">4학년: 소수의 덧셈과 뺄셈</div>
+            <div class="mission-desc">0.01 모눈 · 소수점 옮기기 · 자리 맞춰 세로셈<br>끝없이 풀어 보는 ⚡ 연습 마당!</div>
+          </a>
+
+          <a href="fraction_reduce.html" class="mission-card mc-1">
+            <div class="mission-icon">✂️</div>
+            <div class="mission-name">5학년: 약분과 통분</div>
+            <div class="mission-desc">막대 쪼개기 · ÷ 버튼으로 끝까지 약분 · 배수 세어 통분<br>끝없이 풀어 보는 ⚡ 연습 마당!</div>
+          </a>
+          <a href="fraction_unlike.html" class="mission-card mc-0">
+            <div class="mission-icon">🧩</div>
+            <div class="mission-name">5학년: 분모가 다른 분수의 덧셈과 뺄셈</div>
+            <div class="mission-desc">통분하기 · 기약분수로 답하기 · 1 쪼개서 빼기<br>끝없이 풀어 보는 ⚡ 연습 마당!</div>
+          </a>
+          <a href="fractions_multiplication.html" class="mission-card mc-1">
+            <div class="mission-icon">🍰</div>
+            <div class="mission-name">5학년: 분수의 곱셈 탐험관</div>
+            <div class="mission-desc">피자 복제기 · 수직선 징검다리 · 가분수 투구 · 크리스털 격자 & 번개 약분술</div>
+          </a>
+
+          <a href="math_minsu_bakery_storybook.html" class="mission-card mc-0">
+            <div class="mission-icon">🧁</div>
+            <div class="mission-name">분수 마법 베이커리</div>
+            <div class="mission-desc">📖 5-2 2단원 연계 인터랙티브 동화책 · 코코 요정과 떠나는 달콤 베이커리 모험!</div>
+          </a>
+
+          <a href="decimal_multiplication.html" class="mission-card mc-1">
+            <div class="mission-icon">🔢</div>
+            <div class="mission-name">5학년: 소수의 곱셈 탐험관</div>
+            <div class="mission-desc">(자연수)×(소수) · (소수)×(소수) · 모눈 넓이 · 곱의 소수점 위치</div>
+          </a>
+          <a href="fraction_div.html" class="mission-card mc-1"><div class="mission-icon">➗</div><div class="mission-name">6학년: 분수의 나눗셈</div>
+            <div class="mission-desc">막대 나누어 주기 · 칠한 칸 묶기 · ÷ n = × 1/n · 대분수 ÷ 자연수<br>끝없이 풀어 보는 ⚡ 연습 마당!</div></a>
+          <a href="fraction_div2.html" class="mission-card mc-1"><div class="mission-icon">➗</div><div class="mission-name">6학년: 분수 ÷ 분수</div>
+            <div class="mission-desc">묶음 세기 · 분자끼리 나누기 · 통분해서 나누기 · 자연수 ÷ 분수 · 바꾸어 곱하기<br>끝없이 풀어 보는 ⚡ 연습 마당!</div></a>
+          <a href="decimal_div.html" class="mission-card mc-1"><div class="mission-icon">🔟</div><div class="mission-name">6학년: 소수의 나눗셈</div>
+            <div class="mission-desc">1/10배·1/100배 · 세로셈 소수점 찍기 · 끝에 0 붙이기 · 몫에 0 쓰기 · 어림<br>끝없이 풀어 보는 ⚡ 연습 마당!</div></a>
+          <a href="decimal_div2.html" class="mission-card mc-2"><div class="mission-icon">🔟</div><div class="mission-name">6학년: 소수 ÷ 소수</div>
+            <div class="mission-desc">똑같이 10배 · 소수점 똑같이 옮기기 · 자연수 ÷ 소수 · 몫 반올림 · 남는 양<br>끝없이 풀어 보는 ⚡ 연습 마당!</div></a>
+        </div>
+      </div>
+
+      <!-- 3. 📐 도형과 공간 -->
+      <div class="topic-sector-block" id="topic-block-shape">
+        <div class="sector-title topic-shape">📐 도형과 공간 (초등 1~6학년)</div>
+        <div class="mission-grid">
+          <a href="shape_kinds.html" class="mission-card mc-3"><div class="mission-icon">🔺</div><div class="mission-name">2학년: 여러 가지 도형</div>
+            <div class="mission-desc">원·삼각형·사각형 찾기 · 꼭짓점 세기 · 칠교판 · 쌓기나무 · 🔍 도형 스무고개</div></a>
+          <a href="shapes.html" class="mission-card mc-0"><div class="mission-icon">🔷</div><div class="mission-name">1~2학년: 여러 가지 모양 탐험관</div>
+            <div class="mission-desc">상자 · 둥근기둥 · 공 모양 3D 관찰과 미끄럼틀 굴리기 실험</div></a>
+          <a href="planar_shapes.html" class="mission-card mc-1"><div class="mission-icon">📐</div><div class="mission-name">3학년: 평면도형</div>
+            <div class="mission-desc">선분·반직선·직선 · 각과 직각 · 직각삼각형·직사각형·정사각형</div></a>
+          <a href="circle.html" class="mission-card mc-0"><div class="mission-icon">⭕</div><div class="mission-name">3학년: 원</div>
+            <div class="mission-desc">원의 중심 · 반지름과 지름 · 컴퍼스 · 원으로 만든 모양</div></a>
+          <a href="angles_concept.html" class="mission-card mc-1">
+            <div class="mission-icon">📐</div>
+            <div class="mission-name">4학년: 각도</div>
+            <div class="mission-desc">각도기 읽기 · 예각·직각·둔각 · 삼각형 180° · 사각형 360°</div>
+          </a>
+          <a href="shape_movement.html" class="mission-card mc-0">
+            <div class="mission-icon">🔄</div>
+            <div class="mission-name">4학년: 평면도형의 이동</div>
+            <div class="mission-desc">밀기 · 뒤집기 · 돌리기(90°~360°) · 무늬 꾸미기</div>
+          </a>
+          <a href="tri_quad.html" class="mission-card mc-1"><div class="mission-icon">🔺</div><div class="mission-name">4학년: 삼각형·사각형·다각형</div>
+            <div class="mission-desc">변·각으로 삼각형 나누기 · 수선과 평행선 · 사각형 가족 · 정다각형과 대각선</div></a>
+          <a href="polygon_area.html" class="mission-card mc-2">
+            <div class="mission-icon">📐</div>
+            <div class="mission-name">5학년: 다각형의 둘레와 넓이</div>
+            <div class="mission-desc">둘레 · 1 cm² · 밑변과 높이 · 평행사변형·삼각형·마름모·사다리꼴 넓이</div>
+          </a>
+          <a href="congruence_symmetry.html" class="mission-card mc-1">
+            <div class="mission-icon">🪞</div>
+            <div class="mission-name">5학년: 합동과 대칭 탐험관</div>
+            <div class="mission-desc">합동 · 대응점·변·각 · 선대칭(대칭축) · 점대칭(대칭의 중심) · 픽토그램 공방</div>
+          </a>
+          <a href="cuboid_cube.html" class="mission-card mc-1">
+            <div class="mission-icon">📦</div>
+            <div class="mission-name">5학년: 직육면체와 정육면체 탐험관</div>
+            <div class="mission-desc">면·모서리·꼭짓점 · 평행·수직 · 겨냥도 · 전개도 접기 · 주사위</div>
+          </a>
+          <a href="prism_pyramid.html" class="mission-card mc-1"><div class="mission-icon">🔺</div><div class="mission-name">6학년: 각기둥과 각뿔</div><div class="mission-desc">밑면 찾고 이름 짓기 · 면·모서리·꼭짓점 묶음 세기 · 전개도 · 위에서 보기<br>끝없이 풀어 보는 ⚡ 연습 마당!</div></a>
+          <a href="cuboid_volume.html" class="mission-card mc-1"><div class="mission-icon">📦</div><div class="mission-name">6학년: 직육면체의 겉넓이와 부피</div>
+            <div class="mission-desc">전개도·세 쌍으로 겉넓이 · 정육면체 겉넓이 · 쌓기나무 1 cm³ · 가로 × 세로 × 높이 · 1 m³<br>끝없이 풀어 보는 ⚡ 연습 마당!</div></a>
+          <a href="space_solid.html" class="mission-card mc-2"><div class="mission-icon">🧊</div><div class="mission-name">6학년: 공간과 입체</div><div class="mission-desc">위·앞·옆에서 본 모양 · 숨은 쌓기나무 · 위 그림에 수 쓰기 · 층별로 보기 · 가장 많이·적게<br>끝없이 풀어 보는 ⚡ 연습 마당!</div></a>
+          <a href="cylinder.html" class="mission-card mc-1"><div class="mission-icon">🥫</div><div class="mission-name">6학년: 원기둥, 원뿔, 구</div><div class="mission-desc">밑면·옆면·높이 · 원기둥의 전개도 · 원뿔의 모선 · 구의 중심 · 돌려 만들기 · 비교하기<br>끝없이 풀어 보는 ⚡ 연습 마당!</div></a>
+        </div>
+      </div>
+
+      <!-- 4. 📏 측정과 시간 -->
+      <div class="topic-sector-block" id="topic-block-measure">
+        <div class="sector-title topic-measure">📏 측정과 시간 (초등 1~6학년)</div>
+        <div class="mission-grid">
+          <a href="clock_rules.html" class="mission-card mc-0"><div class="mission-icon">⏰</div><div class="mission-name">1학년: 시계 보기와 규칙 찾기</div>
+            <div class="mission-desc">몇 시와 몇 시 30분 시계 바늘 조작기</div></a>
+          <a href="rule_find.html" class="mission-card mc-1"><div class="mission-icon">🔍</div><div class="mission-name">2학년: 규칙 찾기</div>
+            <div class="mission-desc">무늬·쌓기나무 · 덧셈표·곱셈표 · 달력 규칙<br>🧩 무늬 타일 퍼즐 · 🎯 규칙 빙고!</div></a>
+          <a href="rule_four.html" class="mission-card mc-2"><div class="mission-icon">🔢</div><div class="mission-name">4학년: 규칙 찾기</div>
+            <div class="mission-desc">수 배열표 · 도형의 배열 · 신기한 계산식 · 달력과 등호</div></a>
+          <a href="rule_corr.html" class="mission-card mc-1"><div class="mission-icon">🔁</div><div class="mission-name">5학년: 규칙과 대응</div>
+            <div class="mission-desc">짝 그림 · 대응 표 · □와 △로 식 · 🎩 요술 상자<br>끝없이 풀어 보는 ⚡ 연습 마당!</div></a>
+          <a href="ratio.html" class="mission-card mc-1"><div class="mission-icon">⚖️</div><div class="mission-name">6학년: 비와 비율</div>
+            <div class="mission-desc">뺄셈 비교·나눗셈 비교 · 비와 기준량 · 비율 · 빠르기·인구·진하기 · 백분율<br>끝없이 풀어 보는 ⚡ 연습 마당!</div></a>
+          <a href="proportion.html" class="mission-card mc-1"><div class="mission-icon">🟰</div><div class="mission-name">6학년: 비례식과 비례배분</div><div class="mission-desc">비의 성질 · 간단한 자연수의 비 · 외항·내항 · 외항의 곱 = 내항의 곱 · 비례배분<br>끝없이 풀어 보는 ⚡ 연습 마당!</div></a>
+          <a href="circle_area.html" class="mission-card mc-2"><div class="mission-icon">⭕</div><div class="mission-name">6학년: 원의 둘레와 넓이</div><div class="mission-desc">원주와 지름 · 원주율 · 원주·지름 구하기 · 넓이 어림 · 반지름 × 반지름 × 원주율 · 반원·고리<br>끝없이 풀어 보는 ⚡ 연습 마당!</div></a>
+          <a href="time_clock.html" class="mission-card mc-2"><div class="mission-icon">⏰</div><div class="mission-name">2학년: 시각과 시간</div>
+            <div class="mission-desc">긴바늘 끌어 몇 시 몇 분 · 1시간은 60분 · 달력<br>⏰ 약속 시계 · 🎯 시각 빙고!</div></a>
+          <a href="compare.html" class="mission-card mc-0"><div class="mission-icon">⚖️</div><div class="mission-name">1학년: 비교하기</div>
+            <div class="mission-desc">길이 · 무게 · 넓이 · 담을 수 있는 양 · 🎯 비교 빙고</div></a>
+          <a href="length_cm.html" class="mission-card mc-0"><div class="mission-icon">📏</div><div class="mission-name">2학년: 길이 재기 (cm)</div>
+            <div class="mission-desc">클립·뼘으로 재기 · 1cm · 자로 재기 · 약 몇 cm<br>🐛 애벌레 키우기 · 🎯 길이 빙고!</div></a>
+          <a href="length_m.html" class="mission-card mc-1"><div class="mission-icon">📏</div><div class="mission-name">2학년: 길이 재기 (m·cm)</div>
+            <div class="mission-desc">10cm 막대로 1m · 🔍 줄자 돋보기 · 길이의 합과 차<br>🎀 리본 가게 · 🎯 길이 빙고!</div></a>
+          <a href="length_time.html" class="mission-card mc-2"><div class="mission-icon">📏</div><div class="mission-name">3학년: 길이와 시간</div>
+            <div class="mission-desc">1mm 자로 재기 · km와 m · 1초 감각 · 분과 초 계산</div></a>
+          <a href="capacity_weight.html" class="mission-card mc-0"><div class="mission-icon">🥛</div><div class="mission-name">3학년: 들이와 무게 (2학기)</div>
+            <div class="mission-desc">L와 mL · kg과 g · 들이·무게 계산 · 💧 물 붓기 · ⚖️ 추 올리기</div></a>
+        </div>
+      </div>
+
+      <!-- 5. 📊 자료와 가능성 -->
+      <div class="topic-sector-block" id="topic-block-data">
+        <div class="sector-title topic-measure">📊 자료와 가능성 (초등 2~6학년)</div>
+        <div class="mission-grid">
+          <a href="classify.html" class="mission-card mc-1"><div class="mission-icon">🧺</div><div class="mission-name">2학년: 분류하기</div>
+            <div class="mission-desc">분명한 기준 · 단추를 바구니에 나누기 · 세어서 표로<br>🎨 내 기준으로 · 🎯 분류 빙고!</div></a>
+          <a href="table_graph.html" class="mission-card mc-3"><div class="mission-icon">📊</div><div class="mission-name">2학년: 표와 그래프</div>
+            <div class="mission-desc">세어서 표로 · ○ 그래프 그리기와 읽기<br>🗳️ 우리 반 투표 · 🎯 표 빙고!</div></a>
+          <a href="picture_graph.html" class="mission-card mc-1"><div class="mission-icon">🖼️</div><div class="mission-name">3학년: 그림그래프 (2학기)</div>
+            <div class="mission-desc">큰 그림 10 · 작은 그림 1 · 그림그래프 읽기와 그리기 · 🎯 그림그래프 빙고</div></a>
+          <a href="bar_line.html" class="mission-card mc-2"><div class="mission-icon">📊</div><div class="mission-name">4학년: 막대그래프·꺾은선그래프</div>
+            <div class="mission-desc">막대그래프로 크기 견주기 · 꺾은선그래프로 변화 읽기 · 물결선</div></a>
+          <a href="average_probability.html" class="mission-card mc-1">
+            <div class="mission-icon">📊</div>
+            <div class="mission-name">5학년: 평균과 가능성 탐험관</div>
+            <div class="mission-desc">평균의 뜻 · 평균 구하기 · 평균 비교 · 가능성 말·수 · 회전판 실험</div>
+          </a>
+          <a href="various_graph.html" class="mission-card mc-2"><div class="mission-icon">📊</div><div class="mission-name">6학년: 여러 가지 그래프</div>
+            <div class="mission-desc">그림그래프 어림 · 띠그래프·원그래프 읽기와 나타내기 · 실제 수 · 알맞은 그래프<br>끝없이 풀어 보는 ⚡ 연습 마당!</div></a>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- ⚔️ 2. 실전 문제 트레이닝 센터 (Problem Workout Arena) -->
+  <div class="view-container" id="viewWorkout">
+    
+    <div class="subview-nav">
+      <div class="subview-title" style="color:#f43f5e;">⚔️ 실전 문제 트레이닝 센터</div>
+      <button class="back-gate-btn" onclick="openMathSection('gateway')">🔙 수학 대문으로</button>
+    </div>
+
+    <div class="mission-grid">
+      
+      <!-- 1. 수학 문장제 지시어 번역소 (맨 앞 고정!) -->
+      <a href="math_voca.html" class="mission-card mc-workout" style="border-color: #00d4ff; background: linear-gradient(135deg, rgba(0, 212, 255, 0.12) 0%, rgba(30, 30, 50, 0.9) 100%);">
+        <div class="mission-icon">🔤</div>
+        <div class="mission-name" style="color: #38bdf8;">수학 문장제 지시어 번역소</div>
+        <div class="mission-desc"><strong>[초등 5단계 계통별 88제 마스터]</strong><br>기초 연산(+) · 나눗셈(÷) · 평면도형 · 5학년 분수/약수(×) · 넓이/비율까지 지시어 완전 정복!</div>
+      </a>
+
+      <!-- 2. 실전 사칙연산 격자 세로셈 훈련소 -->
+      <a href="vertical_math.html" class="mission-card mc-workout">
+        <div class="mission-icon">🧱</div>
+        <div class="mission-name">사칙연산 격자 세로셈 훈련소</div>
+        <div class="mission-desc">세 자리 수 덧셈·뺄셈·곱셈·나눗셈을 직접 손으로 푸는<br>동적 그리드 무한 세로셈 실전 연산 훈련소!</div>
+      </a>
+
+      <!-- 3. 김s 연산 멀티 스튜디오 (직접 입력 & 다차원 시각화 튜터) -->
+      <a href="math_operator_studio.html" class="mission-card mc-workout" style="border-color: #38bdf8; background: linear-gradient(135deg, rgba(2, 132, 199, 0.15) 0%, rgba(30, 41, 59, 0.9) 100%);">
+        <div class="mission-icon">🧮</div>
+        <div class="mission-name" style="color: #38bdf8;">김s 연산 멀티 스튜디오</div>
+        <div class="mission-desc"><strong>[집중 나눗셈 특화 & 직접 수식 입력]</strong><br>10개 묶음 블록 쪼개기 · 단계별 격자 세로셈 튜터 · 수직선 · 넓이 모델 & 요정 음성 해설!</div>
+      </a>
+
+      <!-- 4. 5학년 2학기: 분수의 곱셈 실전 훈련관 & 공식 퀴즈 배틀 -->
+      <a href="fractions_training.html" class="mission-card mc-workout" style="border-color: #f59e0b; background: linear-gradient(135deg, rgba(245, 158, 11, 0.15) 0%, rgba(30, 41, 59, 0.9) 100%);">
+        <div class="mission-icon">⚡</div>
+        <div class="mission-name" style="color: #fbbf24;">5학년: 분수의 곱셈 실전 훈련관</div>
+        <div class="mission-desc"><strong>[단계별 빈칸 비계 훈련 & 6대 공식 퀴즈 배틀]</strong><br>가분수 변환 ➔ 번개 약분 ➔ 분자·분모 곱 ➔ 대분수 정리까지 손으로 완성하는 실전 연산소!</div>
+      </a>
+
+    </div>
+  </div>
+
+</div>
+
+<script src="../../config.js?v=347ed26c"></script>
+<script src="../../core/core.js?v=e085de05"></script>
+<script src="../../core/notion-helper.js?v=d06843f8"></script>
+<script src="../../core/fairy-config.js?v=556cfe19"></script>
+<script src="../../core/fairy-tts.js?v=d1e81be5"></script>
+<script src="../../core/fairy-settings-catalog.js?v=f4d0bb98"></script>
+<script src="../../core/fairy-settings-engine.js?v=e666573e"></script>
+<script src="../../core/fairy-engine.js?v=f5ff3e27"></script>
+<script src="../../core/fairy-chatbot.js?v=bb696a92"></script>
+<script src="./js/math_lobby.js?v=dfed14dc"></script>
+<script src="../../core/bgm-player.js?v=882192e8"></script>
+<script src="../../core/subject-room-hub.js?v=df2b70b1"></script>
+</body>
+</html>

@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>➕ 덧셈 개념 탐험대</title>
+  <link rel="stylesheet" href="../../css/math_explorer.css?v=67a185ae">
+  <link rel="stylesheet" href="../../css/math_factors.css?v=c3e882b1">
+  <link rel="stylesheet" href="arithmetic_cpa.css?v=e8d7fe66">
+</head>
+<body data-operation="add" class="mx-grade1">
+  <canvas id="confetti-canvas"></canvas>
+  <div class="top-bar"><div class="profile-badge"><span id="userIcon">👧</span> <span id="userName">민서 대원</span></div>
+    <div><button class="exit-btn" id="ttsToggleBtn" onclick="toggleFairyTtsSetting()">🔊 요정 음성</button> <a class="exit-btn" href="math.html">🔙 수학 탐험 본부</a></div></div>
+  <main class="cpa-app">
+    <header class="cpa-intro"><h1>➕ 구슬을 모으는 덧셈 탐험대</h1><p>손으로 옮기고, 그림으로 보고, 식으로 말해요.</p></header>
+    <nav class="mx-ladder-links" aria-label="계단 이동"><a class="mx-chip green" href="add_sub_nine.html">⬇ 1학년 덧셈과 뺄셈 (9까지)</a></nav>
+    <nav class="cpa-nav" aria-label="덧셈 활동">
+      <button data-panel="panel-ten" aria-pressed="false">🔴 10의 짝꿍</button><button data-panel="panel-strategy" aria-pressed="true">✨ 10 만들어 더하기</button>
+      <button data-panel="panel-train" aria-pressed="false">🚂 세 수 기차</button><button data-panel="panel-partner" aria-pressed="false">🎈 짝꿍 풍선</button>
+      <button data-panel="panel-story" aria-pressed="false">🍎 그림 문장제</button><button data-panel="panel-bingo" aria-pressed="false">🎲 10 빙고</button><button data-panel="panel-quiz" aria-pressed="false">🎯 개념 퀴즈</button>
+    </nav>
+    <section id="panel-ten" class="cpa-panel" hidden><h2>10을 만드는 짝꿍 찾기</h2><p>빨간 구슬 수를 고르면 파란 짝꿍이 빈칸을 채워요.</p>
+      <div id="ten-options" class="cpa-actions"></div><div class="cpa-frame" id="add-ten-frame"></div><p class="cpa-formula" id="add-frame-formula"></p><p id="add-frame-sub-formula" class="cpa-guide"></p><button id="ten-read">🔊 설명 듣기</button></section>
+    <section id="panel-strategy" class="cpa-panel"><h2>어느 쪽을 10으로 채울까요?</h2>
+      <div class="cpa-actions" id="make10-preset-buttons"><label>앞의 수 <select id="lesson-a"></select></label><span>+</span><label>뒤의 수 <select id="lesson-b"></select></label><button id="strategy-new">🎲 새 덧셈식</button></div>
+      <div class="cpa-actions"><button data-strategy="left" aria-pressed="true">뒤의 수 가르기 · 왼쪽 10</button><button data-strategy="right" aria-pressed="false">앞의 수 가르기 · 오른쪽 10</button></div>
+      <div class="cpa-formula" id="make10-equation-view" aria-live="polite"></div>
+      <div class="cpa-frame-pair"><div class="cpa-frame-group"><h3>앞의 수에서 시작한 판 · <span id="left-count"></span></h3><div class="cpa-frame" id="make10-left"></div></div>
+        <div class="cpa-frame-group"><h3>뒤의 수에서 시작한 판 · <span id="right-count"></span></h3><div class="cpa-frame" id="make10-right"></div></div></div>
+
+      <p class="cpa-guide" id="make10-step-guide" aria-live="polite"></p>
+      <div class="cpa-actions"><button class="primary" id="strategy-step">1단계 · 구슬 옮기기</button><button id="strategy-reset">처음부터</button><button id="strategy-read">🔊 설명 듣기</button></div>
+      <details><summary>두 가지 방법 나란히 보기</summary><p class="cpa-guide" id="strategy-comparison"></p></details>
+    </section>
+    <section id="panel-train" class="cpa-panel" hidden><h2>🚂 세 수의 덧셈 기차</h2><p>앞의 두 수를 먼저 계산하고, 그 결과에 마지막 수를 계산해요.</p>
+      <div class="cpa-formula" id="train-equation"></div><div class="cpa-train" id="train-cars"></div><p id="train-guide" class="cpa-guide" aria-live="polite"></p>
+      <div class="cpa-actions"><button id="train-step" class="primary">1단계</button><button id="train-reset">다시 출발</button><button id="train-new">새 기차</button><button id="train-read">🔊 설명 듣기</button></div></section>
+    <section id="panel-partner" class="cpa-panel" hidden><h2>🎈 10의 짝꿍 풍선 팡!</h2><p>1부터 9까지 숫자 주사위를 굴리고, 10을 만드는 짝꿍을 찾아요.</p>
+      <div id="partner-dice" class="cpa-partner-dice"></div><div class="cpa-frame" id="partner-frame"></div><p class="cpa-formula" id="partner-formula"></p><div class="cpa-actions" id="partner-choices"></div>
+      <p class="cpa-guide" id="partner-feedback" aria-live="polite"></p><div class="cpa-actions"><button id="partner-roll">🎲 다시 굴리기</button><button id="partner-read">🔊 설명 듣기</button></div></section>
+    <section id="panel-story" class="cpa-panel" hidden><h2>🍎 그림을 보고 식을 만들어요</h2><p id="story-text" class="cpa-guide"></p>
+      <div class="cpa-picture"><div><h3 id="story-count-a"></h3><div id="story-picture-a" class="cpa-fruit" role="img"></div></div><div><h3 id="story-count-b"></h3><div id="story-picture-b" class="cpa-fruit" role="img"></div></div></div>
+      <div class="cpa-builder"><select id="story-a" aria-label="첫 번째 수"></select><select id="story-op" aria-label="계산 기호"><option value="">?</option><option value="+">+</option><option value="-">−</option></select><select id="story-b" aria-label="두 번째 수"></select><span>=</span><select id="story-result" aria-label="계산 결과"></select></div>
+      <div class="cpa-actions"><button id="story-check" class="primary">내 식 확인</button><button id="story-new">새 이야기</button><button id="story-read">🔊 이야기 듣기</button></div><p id="story-feedback" class="cpa-guide" aria-live="polite"></p></section>
+    <section id="panel-bingo" class="cpa-panel cpa-mx" hidden aria-label="10 빙고"></section>
+    <section id="panel-quiz" class="cpa-panel" hidden><h2>🎯 덧셈 개념 퀴즈</h2><p class="cpa-formula" id="quiz-question"></p><div class="cpa-frame" id="quiz-frame" hidden></div><div id="quiz-choices" class="cpa-actions cpa-quiz-row"></div><p id="quiz-feedback" class="cpa-guide" aria-live="polite"></p><div class="cpa-actions"><button id="quiz-next">다음 문제</button><span id="quiz-count"></span></div></section>
+  </main>
+  <script src="../../config.js?v=347ed26c"></script><script src="../../core/core.js?v=e085de05"></script><script src="../../core/notion-helper.js?v=d06843f8"></script>
+  <script src="../../core/fairy-config.js?v=556cfe19"></script><script src="../../core/fairy-tts.js?v=d1e81be5"></script>
+  <script src="../../core/fairy-settings-catalog.js?v=f4d0bb98"></script>
+  <script src="../../core/fairy-engine.js?v=f5ff3e27"></script><script src="../../core/fairy-chatbot.js?v=bb696a92"></script>
+  <script src="js/math_quiz_engine.js?v=9d2e7314"></script>
+  <script src="js/math_explorer-shell.js?v=3af91833"></script><script src="js/math_squishy.js?v=7265f978"></script><script src="js/math_explorer-ladder.js?v=aa27a429"></script>
+  <script src="js/math_bingo.js?v=d7be5f21"></script><script src="js/arithmetic_bingo.js?v=8bb6b4b7"></script><script src="js/arithmetic_cpa.js?v=34c20475"></script><script src="js/arithmetic_lessons.js?v=67332c72"></script>
+</body>
+</html>

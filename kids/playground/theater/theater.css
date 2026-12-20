@@ -1,0 +1,93 @@
+/* 🎬 미니 극장 (docs/mini_theater_spec.md). 민서 = theme--slime, 민수 = theme--arcade */
+body.theme--slime {
+  --th-bg: linear-gradient(180deg, #fff1f7 0%, #f1ecff 100%);
+  --th-ink: #43314a; --th-soft: #75617c; --th-card: #ffffff; --th-line: #f6cfe0;
+  --th-main: #d63f7d; --th-main-ink: #ffffff; --th-thumb: #ffe0ec; --th-radius: 24px;
+  --th-shadow: 0 6px 16px rgba(214, 63, 125, 0.13);
+}
+body.theme--arcade {
+  --th-bg: linear-gradient(180deg, #0b1020 0%, #131a33 100%);
+  --th-ink: #e9f1ff; --th-soft: #a3b3d1; --th-card: #171f3a; --th-line: #2e4170;
+  --th-main: #22e3d0; --th-main-ink: #06222a; --th-thumb: #0d1430; --th-radius: 14px;
+  --th-shadow: 0 0 0 1px rgba(34, 227, 208, 0.08), 0 8px 20px rgba(0, 0, 0, 0.35);
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; min-height: 100vh; background: var(--th-bg) fixed; color: var(--th-ink); font-family: 'Nanum Gothic', sans-serif; word-break: keep-all; }
+body.th-open { overflow: hidden; }
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 3px solid var(--th-main); outline-offset: 2px; }
+
+.th-page { max-width: 960px; margin: 0 auto; padding: 12px 14px 40px; }
+.th-top { display: flex; align-items: center; gap: 10px; min-height: 48px; }
+.th-name { flex: 1; margin: 0; font: 400 1.35rem 'Jua', sans-serif; text-align: center; white-space: nowrap; }
+.th-back, .th-view { min-width: 84px; min-height: 44px; padding: 0 12px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--th-line); border-radius: 999px; background: var(--th-card); color: var(--th-ink); font: 400 0.95rem 'Jua', sans-serif; text-decoration: none; white-space: nowrap; }
+.th-top:has(.th-view[hidden])::after { content: ''; width: 84px; } /* 오른쪽 단추가 없어도 제목이 가운데 */
+
+.th-preview { display: flex; align-items: center; gap: 8px; margin-top: 8px; font-size: 0.9rem; color: var(--th-soft); }
+.th-tabs { display: flex; gap: 8px; margin: 12px -14px 0; padding: 2px 14px 6px; overflow-x: auto; scrollbar-width: none; }
+.th-tab { flex: 0 0 auto; min-height: 44px; padding: 0 16px; border: 1px solid var(--th-line); border-radius: 999px; background: var(--th-card); font: 400 1rem 'Jua', sans-serif; }
+.th-tab[aria-pressed="true"] { border-color: var(--th-main); background: var(--th-main); color: var(--th-main-ink); }
+
+.th-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; margin-top: 12px; }
+.th-card { display: flex; flex-direction: column; padding: 0; overflow: hidden; border: 1px solid var(--th-line); border-radius: var(--th-radius); background: var(--th-card); box-shadow: var(--th-shadow); text-align: left; transition: transform 0.15s; }
+.th-card:active { transform: scale(0.98); }
+.th-thumb { position: relative; display: grid; place-items: center; width: 100%; aspect-ratio: 16 / 9; overflow: hidden; background: var(--th-thumb); }
+.th-thumb-icon { font-size: 3rem; }
+.th-thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.th-play { position: absolute; right: 10px; bottom: 10px; display: grid; place-items: center; width: 48px; height: 48px; padding-left: 3px; border-radius: 50%; background: var(--th-main); color: var(--th-main-ink); font-size: 1.15rem; }
+.th-badge { position: absolute; left: 8px; top: 8px; padding: 4px 10px; border-radius: 999px; background: rgba(10, 12, 20, 0.82); color: #ffffff; font: 400 0.9rem 'Jua', sans-serif; }
+.th-body { display: flex; flex-direction: column; gap: 4px; padding: 12px 14px 14px; min-width: 0; }
+.th-title { font: 400 1.2rem/1.35 'Jua', sans-serif; }
+.th-intro { font-size: 0.95rem; line-height: 1.45; color: var(--th-soft); }
+.th-channel { font-size: 0.8rem; color: var(--th-soft); }
+
+/* 민수: 폰에서 두 칸, 또는 한 줄 목록 */
+.theme--arcade .th-list { grid-template-columns: repeat(auto-fill, minmax(155px, 1fr)); gap: 12px; }
+.theme--arcade .th-title { font-size: 1.02rem; }
+.theme--arcade .th-intro { font-size: 0.85rem; }
+.theme--arcade .th-play { width: 36px; height: 36px; font-size: 0.9rem; }
+.theme--arcade .th-list.is-rows { grid-template-columns: 1fr; gap: 10px; }
+.is-rows .th-card { flex-direction: row; align-items: center; }
+.is-rows .th-thumb { flex: 0 0 130px; width: 130px; }
+
+.th-empty { grid-column: 1 / -1; padding: 56px 16px; text-align: center; font: 400 1.15rem/1.5 'Jua', sans-serif; }
+.th-empty-icon { font-size: 3.2rem; }
+
+.th-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 18px; border: 1px solid rgba(255, 255, 255, 0.28); border-radius: 999px; background: #2a2f45; color: #ffffff; font: 400 1.05rem 'Jua', sans-serif; text-decoration: none; }
+.th-btn-main { border-color: transparent; background: var(--th-main); color: var(--th-main-ink); }
+
+.th-stage { --th-below: 200px; position: fixed; inset: 0; z-index: 50; display: flex; flex-direction: column; background: #0a0c14; color: #ffffff; overflow-y: auto; }
+.th-bar { display: flex; justify-content: space-between; gap: 8px; padding: 8px 10px; }
+.th-screen { position: relative; flex-shrink: 0; overflow: hidden; width: 100%; max-width: calc((100dvh - var(--th-below)) * 16 / 9); margin: auto auto 0; aspect-ratio: 16 / 9; background: #000000; }
+.th-frame, .th-frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.th-shield { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: transparent; }
+.th-cover { position: absolute; inset: -1px; display: flex; flex-wrap: wrap; align-content: center; justify-content: center; gap: 8px; padding: 10px; background: #12162a; text-align: center; overflow-y: auto; }
+.th-cover p { flex: 0 0 100%; margin: 0 0 4px; font: 400 1.15rem/1.4 'Jua', sans-serif; }
+.th-cover .th-btn { min-height: 44px; padding: 0 14px; font-size: 1rem; }
+.th-controls { display: flex; align-items: center; gap: 10px; width: 100%; max-width: 720px; margin: 0 auto; padding: 12px 12px 0; }
+.th-controls .th-btn { flex: 0 0 auto; min-height: 44px; padding: 0 12px; font-size: 0.95rem; }
+.th-controls input { flex: 1; min-width: 0; height: 44px; accent-color: var(--th-main); }
+.th-now { flex: 0 0 auto; margin-bottom: auto; padding: 14px 16px 28px; text-align: center; }
+.th-now h2 { margin: 0 0 4px; font: 400 1.25rem/1.35 'Jua', sans-serif; }
+.th-now p { margin: 0; font-size: 0.92rem; color: #b9c0d6; }
+/* 재생목록의 편 고르기 */
+.th-episodes { flex: 0 0 auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; width: 100%; max-width: 720px; margin: 0 auto auto; padding: 0 12px 28px; }
+.th-episode { position: relative; min-height: 44px; aspect-ratio: 16 / 9; padding: 0; overflow: hidden; border: 3px solid transparent; border-radius: 12px; background: #2a2f45; }
+.th-episode img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.th-episode span { position: absolute; left: 4px; bottom: 4px; min-width: 26px; padding: 2px 7px; border-radius: 999px; background: rgba(10, 12, 20, 0.82); color: #ffffff; font: 400 0.95rem 'Jua', sans-serif; }
+.th-episode[aria-current] { border-color: var(--th-main); }
+.th-episode[aria-current] span { background: var(--th-main); color: var(--th-main-ink); }
+.th-episode:disabled { opacity: 0.35; }
+.th-stage:has(.th-episodes:not([hidden])) { --th-below: 320px; } /* 편 목록이 첫 화면에 걸쳐 보이게 */
+.th-stage:has(.th-episodes:not([hidden])) .th-now { margin-bottom: 0; padding-bottom: 14px; }
+/* 가로로 눕히거나 크게 보면 영상만 남긴다. 화면을 톡 치면 멈추고 덮개에 단추가 다 나온다 */
+.th-stage:fullscreen .th-bar, .th-stage:fullscreen .th-controls, .th-stage:fullscreen .th-now, .th-stage:fullscreen .th-episodes { display: none; }
+.th-stage:fullscreen .th-screen { max-width: calc(100dvh * 16 / 9); margin: auto; }
+@media (max-height: 480px) {
+  .th-bar, .th-controls, .th-now, .th-episodes { display: none; }
+  .th-screen { max-width: calc(100dvh * 16 / 9); margin: auto; }
+}
+
+.th-toast { position: fixed; left: 50%; bottom: 24px; z-index: 60; width: max-content; max-width: calc(100vw - 32px); transform: translateX(-50%); padding: 12px 18px; border-radius: 16px; background: #2a2f45; color: #ffffff; font-size: 0.95rem; text-align: center; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35); }
+@media (prefers-reduced-motion: reduce) { .th-card { transition: none; } }

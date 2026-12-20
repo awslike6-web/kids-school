@@ -1,0 +1,114 @@
+/* 3-1 덧셈과 뺄셈 탐험관 (세 자리 수): 파랑·주황 테마 + 접힌 수 모형 상자 (docs/math_3-1_addsub_spec.md) */
+body.mx-theme-add3 {
+  --mx-head-a: #dbeafe;
+  --mx-head-b: #ffedd5;
+  --mx-line: #93c5fd;
+  --mx-strong: #1e3a8a;
+  --mx-sub: #c2410c;
+  --mx-accent: #2563eb;
+  --mx-accent-dark: #1d4ed8;
+  --mx-soft: #dbeafe;
+  --mx-softer: #eff6ff;
+}
+
+body.mx-theme-add3 .mx-btn {
+  min-height: 56px;
+}
+
+body.mx-theme-add3 .mx-choice {
+  min-height: 56px;
+  font-size: 1.2rem;
+}
+
+body.mx-theme-add3 .mx-expr {
+  font-size: 1.55rem;
+}
+
+/* 1관·3관 세로셈 아래 접힌 수 모형 상자 */
+.add3-pics {
+  width: 100%;
+  max-width: 100%;
+  margin-top: 10px;
+  border: 2px solid var(--mx-line);
+  border-radius: 16px;
+  background: var(--mx-softer);
+  overflow: hidden;
+}
+
+.add3-pics[hidden],
+.add3-pic-row[hidden] {
+  display: none;
+}
+
+.add3-pics > summary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 56px;
+  padding: 10px 14px;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--mx-strong);
+  background: #ffffff;
+  cursor: pointer;
+  list-style: none;
+}
+
+.add3-pics > summary::-webkit-details-marker {
+  display: none;
+}
+
+.add3-pics[open] > summary {
+  border-bottom: 2px solid var(--mx-soft);
+}
+
+.add3-pics-body {
+  padding: 12px 10px;
+}
+
+.add3-pic-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  max-width: 100%;
+}
+
+.add3-pic-row .bt-board {
+  width: 100%;
+  max-width: 100%;
+  margin: 0;
+}
+
+.add3-pic-row .bt-row-h {
+  grid-template-columns: repeat(5, minmax(0, 44px));
+}
+
+.add3-pic-row .bt-hundred {
+  width: 100%;
+  height: 44px;
+  font-size: 0.78rem;
+}
+
+.add3-sign {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  background: #ffedd5;
+  border: 2px solid #fb923c;
+  color: #c2410c;
+  font-size: 1.35rem;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+.add3-pics .mx-guide {
+  margin: 10px 0 0;
+  text-align: center;
+}

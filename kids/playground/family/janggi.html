@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>🏯 한국 장기 · 가족 보드게임</title>
+  <link rel="stylesheet" href="../../css/design-system.css?v=5fe8b77a">
+  <link rel="stylesheet" href="yacht.css?v=cebddd32">
+  <link rel="stylesheet" href="omok.css?v=97e1636b">
+  <link rel="stylesheet" href="janggi.css?v=3d7e570b">
+  <link rel="stylesheet" href="family-room.css?v=19da17df">
+  <link rel="stylesheet" href="family-guide.css?v=e1d947fe">
+</head>
+<body>
+  <main class="omok-shell janggi-shell">
+    <header class="page-header">
+      <a href="../index.html">← 놀이터</a>
+      <h1>🏯 가족 한국 장기</h1>
+      <button id="soundToggle" type="button" aria-pressed="false">🔊 안내 음성</button>
+    </header>
+    <div id="roomStatus" class="family-room-status" role="status" hidden></div>
+    <section id="roomView" class="family-room-view" aria-label="가족 방" hidden></section>
+    <section id="setupView" aria-labelledby="setupTitle">
+      <div class="family-room-modes">
+        <button id="singleDevice" type="button">📱 이 기기 하나로</button>
+        <button id="multipleDevices" type="button">📱📱 여러 기기로</button>
+      </div>
+      <h2 id="setupTitle">초·한 차림을 고르고 한판 둬요!</h2>
+      <p>1번 사람이 초(파랑·선공), 2번 사람이 한(빨강·후공·덤 1.5점)으로 시작해요.</p>
+      <div id="playerSetup" class="player-setup"></div>
+      <div class="jg-formations">
+        <label class="count-label">초(파랑) 차림
+          <select id="choFormation" aria-label="초 차림">
+            <option value="MSMS" selected>마상마상</option>
+            <option value="SMMS">상마마상</option>
+            <option value="MSSM">마상상마</option>
+            <option value="SMSM">상마상마</option>
+          </select>
+        </label>
+        <label class="count-label">한(빨강) 차림
+          <select id="hanFormation" aria-label="한 차림">
+            <option value="MSMS" selected>마상마상</option>
+            <option value="SMMS">상마마상</option>
+            <option value="MSSM">마상상마</option>
+            <option value="SMSM">상마상마</option>
+          </select>
+        </label>
+      </div>
+      <p id="setupError" class="status-message" role="status"></p>
+      <button id="startGame" type="button" class="primary">🏯 게임 시작</button>
+      <details class="rules">
+        <summary>어떻게 놀아요?</summary>
+        <p>내 기물을 누른 뒤 갈 수 있는 칸을 누르면 바로 이동해요. 상대 궁(왕)을 꼼짝 못 하게 만들면 외통수 승리!</p>
+        <p>포는 반드시 다른 기물(포 제외) 1개를 뛰어넘어 움직이고 잡아요. 포로는 포를 넘거나 잡을 수 없어요.</p>
+        <p>궁끼리 마주 보는 빅장은 다음 차례에 피하지 않으면 점수(초 72 · 한 덤 포함 73.5)로 승부가 나요. 두 번 연속 패스하거나 200수가 되어도 점수로 가려요.</p>
+      </details>
+    </section>
+    <section id="resumeView" hidden aria-labelledby="resumeTitle">
+      <h2 id="resumeTitle">놀던 장기판이 있어요</h2>
+      <p id="resumeSummary"></p>
+      <div class="actions">
+        <button id="resumeGame" type="button" class="primary">이어서 하기</button>
+        <button id="newGame" type="button">새 게임</button>
+        <button id="resumeMultipleDevices" type="button">📱📱 여러 기기로</button>
+      </div>
+    </section>
+    <section id="gameView" hidden aria-label="한국 장기 게임">
+      <div class="omok-layout jg-layout">
+        <div class="jg-board-wrap">
+          <p id="alertBanner" class="jg-alert" role="status" aria-live="polite"></p>
+          <div id="board" class="jg-board" role="group" aria-label="9×10 장기판"></div>
+        </div>
+        <aside class="omok-controls jg-controls" aria-label="차례와 조작">
+          <div id="turnHeading" class="turn-heading">
+            <span id="turnAvatar" class="turn-avatar"></span>
+            <h2 id="turnBanner" aria-live="polite" tabindex="-1"></h2>
+          </div>
+          <p id="assistLabel" class="jg-meta"></p>
+          <div id="playersStatus" class="players-status"></div>
+          <p id="selectionText" class="jg-selection" role="status">내 기물을 골라 주세요.</p>
+          <div class="jg-actions">
+            <button id="hangulToggle" type="button" aria-pressed="true">가 한글 표시</button>
+            <button id="passBtn" type="button">한 수 쉬기(패스)</button>
+            <button id="resignBtn" type="button">기권</button>
+          </div>
+          <div id="resignConfirmBox" class="jg-confirm" role="alertdialog" aria-labelledby="resignConfirmText" hidden>
+            <p id="resignConfirmText"></p>
+            <div class="jg-confirm-btns">
+              <button id="confirmResignBtn" type="button" class="jg-danger">기권 확정</button>
+              <button id="cancelResignBtn" type="button">취소</button>
+            </div>
+          </div>
+          <section id="endView" hidden aria-labelledby="endTitle">
+            <h2 id="endTitle" tabindex="-1"></h2>
+            <p id="endSummary" class="jg-score-summary"></p>
+            <div id="winners" class="winners"></div>
+            <div class="actions">
+              <button id="playAgain" type="button" class="primary">다시 하기 (초·한 교대)</button>
+              <button id="backToSetup" type="button">처음으로</button>
+            </div>
+          </section>
+        </aside>
+      </div>
+    </section>
+    <div id="roomActions" class="family-room-actions" hidden></div>
+    <p id="saveStatus" class="status-message" role="status"></p>
+  </main>
+  <script src="../../core/fairy-config.js?v=556cfe19"></script>
+  <script src="../../core/fairy-tts.js?v=d1e81be5"></script>
+  <script src="../../core/fairy-settings-catalog.js?v=f4d0bb98"></script>
+  <script src="../../core/fairy-engine.js?v=f5ff3e27"></script>
+  <script src="../../data/gallery-data.js"></script>
+  <script src="../../subjects/quest/monster_roster.js?v=0c234517"></script>
+  <script src="family-players.js?v=36f77a9d"></script>
+  <script src="family-sound.js?v=11ca3695"></script>
+  <script src="janggi-engine.js?v=ef5e3c57"></script>
+  <script src="family-room.js?v=ce577f02"></script>
+  <script src="family-room-ui.js?v=84b32fc7"></script>
+  <script src="janggi-ui.js?v=b38459de"></script>
+  <script src="family-guide.js?v=a6c50223" data-game="janggi"></script>
+</body>
+</html>

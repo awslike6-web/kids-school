@@ -1,0 +1,141 @@
+/* 1-1 수학 「비교하기」 테마(하늘·귤색)와 그림 모양 (초안: 안티그래비티 Neon, 검토: Claude) */
+body.mx-theme-cmp11 {
+  --mx-head-a: #e0f2fe;
+  --mx-head-b: #ffedd5;
+  --mx-line: #bae6fd;
+  --mx-strong: #0c4a6e;
+  --mx-sub: #0369a1;
+  --mx-accent: #c2410c;
+  --mx-accent-dark: #9a3412;
+  --mx-soft: #f0f9ff;
+  --mx-softer: #fff7ed;
+}
+
+.cp-board {
+  width: 100%;
+  max-width: 300px;
+  margin: 8px auto;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+.cp-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.cp-board .cp-hidden {
+  display: none;
+}
+
+/* 3색 톤 (명도·채도 구별) */
+.cp-red {
+  fill: #dc2626;
+  stroke: #991b1b;
+  stroke-width: 1.5;
+  background-color: #dc2626;
+}
+
+.cp-blue {
+  fill: #2563eb;
+  stroke: #1e40af;
+  stroke-width: 1.5;
+  background-color: #2563eb;
+}
+
+.cp-yellow {
+  fill: #eab308;
+  stroke: #a16207;
+  stroke-width: 1.5;
+  background-color: #eab308;
+}
+
+.cp-dot { stroke-width: 1; }
+.cp-lbl { fill: #0f172a; font-size: 13px; font-weight: 700; }
+.cp-ground { stroke: #64748b; stroke-width: 2; stroke-linecap: round; }
+
+/* 1관 길이 */
+.cp-len-item { transition: transform 0.5s ease; }
+.cp-guide-line { stroke: #c2410c; stroke-width: 2; stroke-dasharray: 5 4; }
+.cp-eraser { fill: #f472b6; stroke: #be185d; stroke-width: 1.2; }
+.cp-ferrule { fill: #cbd5e1; stroke: #64748b; stroke-width: 1.2; }
+.cp-wood { fill: #fde68a; stroke: #b45309; stroke-width: 1.2; }
+.cp-lead { fill: #1e293b; }
+.cp-ribbon-stitch { stroke: #ffffff; stroke-width: 1.5; stroke-dasharray: 4 4; opacity: 0.75; }
+
+/* 2관 키와 높이 */
+.cp-skin { fill: #fed7aa; stroke: #c2410c; stroke-width: 1.2; }
+.cp-face { fill: #1e293b; }
+.cp-leg { fill: #475569; }
+.cp-block-line { stroke: #ffffff; stroke-width: 1.5; opacity: 0.65; }
+
+/* 3관 무게 (시소) */
+.cp-seesaw-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: center;
+  width: 100%;
+}
+
+.cp-fulcrum { fill: #c2410c; stroke: #9a3412; stroke-width: 1.5; }
+.cp-beam {
+  transform-box: view-box;
+  transform-origin: 150px 74px;
+  transition: transform 0.5s ease;
+}
+.cp-beam.is-settled { transition: none; }
+.cp-plank { fill: #0369a1; stroke: #0c4a6e; stroke-width: 1.2; }
+.cp-pin { fill: #fff7ed; stroke: #0c4a6e; stroke-width: 1.5; }
+.cp-ss-emoji { font-size: 24px; }
+.cp-ss-emoji.is-big { font-size: 38px; }
+
+/* 4관 넓이 (종이·칸) */
+.cp-paper-item { transition: transform 0.5s ease; }
+.cp-paper-rect { opacity: 0.92; }
+.cp-legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 6px;
+  font-size: 14px;
+  font-weight: 700;
+  color: #0f172a;
+}
+.cp-legend-item { display: inline-flex; align-items: center; gap: 5px; }
+.cp-legend-dot {
+  display: inline-block;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+}
+/* 칠한 칸은 톤 색(.cp-red 등)을 그대로 쓴다 — 빈 칸에만 흰 바탕을 준다 */
+.cp-cell { stroke: #64748b; stroke-width: 1.4; }
+.cp-cell:not(.is-filled) { fill: #f8fafc; }
+
+/* 5관 담을 수 있는 양 */
+.cp-vessel { fill: none; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.cp-stroke-red { stroke: #dc2626; }
+.cp-stroke-blue { stroke: #2563eb; }
+.cp-stroke-yellow { stroke: #a16207; }
+.cp-water { fill: #38bdf8; opacity: 0.78; }
+.cp-water-top { stroke: #0284c7; stroke-width: 2; }
+
+/* 조작 버튼·6관 문장 카드 */
+.cp-act-btn {
+  min-height: 48px;
+  min-width: 48px;
+  width: 100%;
+  margin: 8px 0;
+  box-sizing: border-box;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cp-len-item,
+  .cp-beam,
+  .cp-paper-item {
+    transition: none;
+  }
+}
