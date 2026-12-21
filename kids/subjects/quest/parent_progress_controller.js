@@ -105,24 +105,19 @@
       const raw = localStorage.getItem('MINMIN_QUEST_SETTINGS');
       let parsed = raw ? JSON.parse(raw) : {};
 
-      const cloudMinsu = localStorage.getItem('MINMIN_CLOUD_SETTINGS_민수');
-      if (cloudMinsu) {
-        try {
-          const cObj = JSON.parse(cloudMinsu);
-          if (cObj && cObj.questSettings && cObj.questSettings.minsu) {
-            parsed.minsu = { ...(parsed.minsu || {}), ...cObj.questSettings.minsu };
-          }
-        } catch(e) {}
-      }
-      const cloudMinseo = localStorage.getItem('MINMIN_CLOUD_SETTINGS_민서');
-      if (cloudMinseo) {
-        try {
-          const cObj = JSON.parse(cloudMinseo);
-          if (cObj && cObj.questSettings && cObj.questSettings.minseo) {
-            parsed.minseo = { ...(parsed.minseo || {}), ...cObj.questSettings.minseo };
-          }
-        } catch(e) {}
-      }
+      // 노션에서 받아 둔 학습설정과 합치는 규칙은 quest_engine.js mergeParentQuestSettings 하나 (퀘스트가 내는 단원과 같게)
+      let savedAll = {};
+      try { savedAll = JSON.parse(localStorage.getItem('MINMIN_QUEST_SETTINGS_SAVED_AT') || 'null') || {}; } catch (e) {}
+      ['minsu', 'minseo'].forEach((k) => {
+        let row = null;
+        try { row = JSON.parse(localStorage.getItem(`MINMIN_CLOUD_SETTINGS_${k === 'minseo' ? '민서' : '민수'}`) || 'null'); } catch (e) {}
+        if (typeof window.mergeParentQuestSettings === 'function') {
+          const merged = window.mergeParentQuestSettings(k, parsed[k], row, savedAll[k]);
+          if (merged) parsed[k] = merged;
+        } else if (row && row.questSettings && row.questSettings[k]) {
+          parsed[k] = { ...(parsed[k] || {}), ...row.questSettings[k] };
+        }
+      });
 
       // 1회 이전: 민서 국어 '1'은 "1단원"을 뜻했다. 받아쓰기 1-1 단원 "1"과 겹치므로 정확한 단원명으로 옮긴다
       if (parsed.minseo && parsed.minseo.unitSchema !== 2) {
@@ -665,6 +660,16 @@
   function saveParentProgressSettings() {
     try {
       localStorage.setItem('MINMIN_QUEST_SETTINGS', JSON.stringify(currentParentSettings));
+      // 이 기기에서 바꾼 아이만 저장 시각을 남긴다: 노션에 못 올라가도 이 기기 퀘스트는 방금 고른 단원을 쓴다 (quest_engine.js 합치기 규칙)
+      const ownKey = ((typeof window.isMinseo !== 'undefined') ? window.isMinseo : false) ? 'minseo' : 'minsu';
+      let touched = ['minsu', 'minseo'].filter(k => Object.keys(changedFields(k)).length > 0);
+      if (touched.length === 0) touched = [ownKey];
+      let savedAll = null;
+      try { savedAll = JSON.parse(localStorage.getItem('MINMIN_QUEST_SETTINGS_SAVED_AT') || 'null'); } catch (e) {}
+      if (!savedAll || typeof savedAll !== 'object' || Array.isArray(savedAll)) savedAll = {};
+      const now = new Date().toISOString();
+      touched.forEach(k => { savedAll[k] = now; });
+      localStorage.setItem('MINMIN_QUEST_SETTINGS_SAVED_AT', JSON.stringify(savedAll));
     } catch (e) {}
     if (typeof pokeSound === 'function') pokeSound('launch');
     if (typeof triggerHaptic === 'function') triggerHaptic([40, 80, 40]);
