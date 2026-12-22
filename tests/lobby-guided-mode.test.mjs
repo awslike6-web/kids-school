@@ -234,6 +234,20 @@ test('진도판: 저장을 누른 뒤 바로 다시 열어도 저장되고, 늦�
   assert.equal(t.byId.get('chkGuided_minseo').checked, true);
 });
 
+test('진도판: 노션에 못 올라간 아이 설정이 있어도 여는 것·저장하는 것으로 잃지 않는다', async () => {
+  const unsent = { theme_skin: 'space', guidedMode: true };
+  const t = await openToggle({
+    store: { [GIRL]: JSON.stringify(unsent), MINMIN_CLOUD_SETTINGS_민서: JSON.stringify({ appSettings: unsent }), MINMIN_CLOUD_SETTINGS_DIRTY_민서: '["appSettings"]' },
+    cloud: { girl: { questSettings: { a: 1 }, appSettings: { theme_skin: 'default', guidedMode: true } } }
+  });
+  assert.equal(JSON.parse(t.st.getItem(GIRL)).theme_skin, 'space'); // 열기만 했을 때
+  t.flip('minseo', false);
+  await t.sb.ParentGuidedToggle.save();
+  assert.deepEqual(plain(t.pages['p-girl']).appSettings, { theme_skin: 'space', guidedMode: false });
+  assert.deepEqual(plain(t.pages['p-girl']).questSettings, { a: 1 });
+  assert.equal(JSON.parse(t.st.getItem(GIRL)).theme_skin, 'space');
+});
+
 test('로비 「부모님 설정」: 부모면 바로 열고, 아이면 비밀번호를 묻고 그만두면 로비로 돌려보낸다', () => {
   const enter = (name, search) => {
     const env = cloudSandbox({ store: { currentUserName: name } }), log = [], ready = [];

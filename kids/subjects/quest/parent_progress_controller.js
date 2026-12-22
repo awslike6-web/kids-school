@@ -680,7 +680,8 @@
     const guidedJobs = window.ParentGuidedToggle ? window.ParentGuidedToggle.take() : [];
     syncParentProgressToCloud().catch(e => console.warn('[진도판] 진도 저장 실패:', e))
       .then(() => guidedJobs.length && window.ParentGuidedToggle.save(guidedJobs));
-    alert('🎉 부모 진도 설정이 저장되었습니다!\n다음 퀘스트부터 반영됩니다. (영어·국어·과학·사회는 3·3·3 마스터리, 수학은 4+1) ✨');
+    alert('🎉 부모 진도 설정이 저장되었습니다!\n다음 퀘스트부터 반영됩니다. (영어·국어·과학·사회는 3·3·3 마스터리, 수학은 4+1) ✨'
+      + (guidedJobs.length ? '\n\n안내 모드는 지금 저장하는 중이에요. 다음 알림이 뜰 때까지 이 화면을 닫지 마세요.' : ''));
   }
 
   // 13. 메인 젤리 버튼 서브텍스트 갱신: 오늘의 큰 버튼 과목 + 그 과목에 저장된 단원 이름

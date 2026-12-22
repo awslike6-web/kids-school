@@ -131,7 +131,7 @@
     document.querySelectorAll('.gm-made').forEach(node => node.remove());
     if (quizHome) {
       delete quizHome.card.dataset.guided;
-      quizHome.parent.insertBefore(quizHome.card, quizHome.next);
+      quizHome.parent.insertBefore(quizHome.card, quizHome.next && quizHome.next.parentNode === quizHome.parent ? quizHome.next : null);
       quizHome = null;
     }
   }

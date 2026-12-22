@@ -27,7 +27,16 @@
   function writeLocal(key, value, cloudApp) {
     // 이 기기에 아이 전용 설정이 아직 없으면 꺼짐을 적으려고 새로 만들지 않는다 (만들면 공용 옛 키의 말 빠르기 등을 못 읽게 된다)
     if (!value && !cloudApp && !localStorage.getItem(CHILDREN[key].store)) return;
-    try { localStorage.setItem(CHILDREN[key].store, JSON.stringify({ ...readLocal(key), ...(cloudApp || {}), guidedMode: value })); } catch (e) {}
+    try { localStorage.setItem(CHILDREN[key].store, JSON.stringify({ ...(cloudApp || {}), ...readLocal(key), guidedMode: value })); } catch (e) {}
+  }
+
+  /** 이 기기에서 바꿨지만 노션에 아직 못 올린 아이 설정 (있으면 스위치 저장 때 함께 올려 잃지 않게) */
+  function unsentApp(key) {
+    try {
+      const dirty = JSON.parse(localStorage.getItem(`MINMIN_CLOUD_SETTINGS_DIRTY_${CHILDREN[key].name}`) || '[]');
+      if (!Array.isArray(dirty) || !dirty.includes('appSettings')) return {};
+      return JSON.parse(localStorage.getItem(`MINMIN_CLOUD_SETTINGS_${CHILDREN[key].name}`) || '{}').appSettings || {};
+    } catch (e) { return {}; }
   }
 
   const boxId = key => `chkGuided_${key}`;
@@ -129,7 +138,7 @@
         childName: CHILDREN[key].name, pageId, proxyUrl: PROXY(), ownKey: 'appSettings',
         forceRemoteRead: true, requirePropArray: true, cacheTiming: 'after', logTag: '안내 모드',
         merge: cloud => {
-          cloud.appSettings = { ...(cloud.appSettings || {}), guidedMode: value };
+          cloud.appSettings = { ...(cloud.appSettings || {}), ...unsentApp(key), guidedMode: value };
           return cloud;
         }
       });
