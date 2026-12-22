@@ -355,8 +355,8 @@ function create(ctx) {
     if (minsuArmory) minsuArmory.textContent = `${diamond.toLocaleString()} 💎`;
     if (minsuTitleLevel) {
       minsuTitleLevel.textContent = ctx.getIsAdminSession()
-        ? `관리자 시뮬레이터 [LVL-${level}]`
-        : `차원 사령관 [LVL-${level}]`;
+        ? `검수 [LVL-${level}]`
+        : `민수 [LVL-${level}]`;
     }
   }
 
