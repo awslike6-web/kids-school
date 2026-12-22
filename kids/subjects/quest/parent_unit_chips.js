@@ -8,7 +8,7 @@
  * - 민수: 영어·국어·과학·사회는 노션 단원 칩만 (라벨 = 노션 단원명, ⭐ = 그 단원에 `시험범위` 체크 항목이 있음).
  *   노션 캐시가 비었을 때만 기본 뼈대 칩(BASE_UNITS)을 비상용으로 그린다. 수학은 정적 문제은행 칩.
  * - 민서: 노션 단원 칩을 앞에, 정적 문제은행 칩(phonics 등)을 뒤에 둔다.
- * - 민수 수학 학년 단원 골라 담기(renderMathUnitPicker)도 여기서 그린다 (노션 수학 탐구퀴즈, docs/quest_math_units_spec.md).
+ * - 수학 학년 단원 골라 담기(두 아이)(renderMathUnitPicker)도 여기서 그린다 (노션 수학 탐구퀴즈, docs/quest_math_units_spec.md).
  * - 선택·저장·묶음 규칙은 parent_progress_controller.js가 맡고, 여기서는 칩 DOM과 학기 탭 순수 함수를 맡는다.
  * ==============================================================================
  */
@@ -314,7 +314,7 @@
 
     if (child === 'minseo') {
       // 노션 단원 먼저 (단원당 칩 1개), 정적 문제은행 칩은 뒤에
-      // 수학은 3·3·3 대상이 아니라 정적 문제은행 + 무한 암산만 쓴다 (노션 수학 개념 카드는 칩으로 내지 않음)
+      // 수학 칩은 정적 문제은행만 (노션 수학 개념 카드는 내지 않음). 학년 단원은 아래 renderMathUnitPicker가 따로 그린다
       const seen = new Set();
       (subj === 'math' ? [] : discovered).forEach(item => {
         seen.add(item.stage);
@@ -408,8 +408,8 @@
     return `${prettyStage(match)}${(found.stars[child] || {})[`${subj}::${match}`] ? ' ⭐' : ''}`;
   }
 
-  // 🧮 민수 수학 학년 단원 골라 담기 (docs/quest_math_units_spec.md §4) — 담은 단원 요약(×)·학년 탭·단원 칩·요약 줄
-  // 초안: 안티그래비티 Hydrogen, 검토: Claude. 선택·저장은 parent_progress_controller.js(renderMinsuMathPicker)가 맡는다
+  // 🧮 수학 학년 단원 골라 담기 (두 아이 공용, docs/quest_math_units_spec.md §4) — 담은 단원 요약(×)·학년 탭·단원 칩·요약 줄
+  // 초안: 안티그래비티 Hydrogen, 검토: Claude. 선택·저장은 parent_progress_controller.js(renderMathPicker)가 맡는다
   function el(tag, className, text) {
     const node = document.createElement(tag);
     if (className) node.className = className;
@@ -423,6 +423,7 @@
     const units = Array.isArray(o.units) ? o.units : [];
     const selected = Array.isArray(o.selectedKeys) ? o.selectedKeys : [];
     const max = o.max || 6;
+    const pink = o.child === 'minseo'; // 민서 탭은 분홍 계열
     container.textContent = '';
 
     container.appendChild(el('p', 'text-[11px] text-gray-400 text-center', `── 학년 단원에서 골라 담기 (최대 ${max}개) ──`));
@@ -444,7 +445,7 @@
         const idx = key.indexOf('::');
         const fallback = idx >= 0 ? `${key.slice(0, idx)} ${key.slice(idx + 2)}` : key;
         const label = found ? `${found.grade} ${found.unit} ×` : `${fallback} (노션에 없음) ×`;
-        const btn = el('button', 'py-1 px-2 rounded-full text-[11px] font-bold border bg-neon-green/15 text-neon-green border-neon-green/40', label);
+        const btn = el('button', `py-1 px-2 rounded-full text-[11px] font-bold border ${pink ? 'bg-[#ff85a2]/15 text-pink-200 border-[#ff85a2]/40' : 'bg-neon-green/15 text-neon-green border-neon-green/40'}`, label);
         btn.type = 'button';
         btn.setAttribute('data-math-picked', key);
         btn.onclick = () => onToggle && onToggle(key);
@@ -464,7 +465,7 @@
     grades.forEach(grade => {
       const n = gradeCounts[grade] || 0;
       const stateCls = grade === activeGrade
-        ? 'bg-neon-cyan text-lab-bg border-neon-cyan font-black'
+        ? (pink ? 'bg-[#ff85a2] text-white border-[#ff85a2] font-black' : 'bg-neon-cyan text-lab-bg border-neon-cyan font-black')
         : 'bg-lab-bg/80 text-gray-400 border-lab-card-border';
       const btn = el('button', `py-1.5 px-1 rounded-xl text-xs font-bold text-center border transition-all ${stateCls}`, n > 0 ? `${grade} •${n}` : grade);
       btn.type = 'button';
@@ -479,7 +480,7 @@
     units.filter(u => u.grade === activeGrade).forEach(u => {
       const picked = selectedSet.has(u.key);
       const stateCls = picked
-        ? 'bg-neon-green text-[#023300] border-neon-green shadow-sm'
+        ? (pink ? 'bg-[#ff85a2] text-white border-[#ff85a2] shadow-sm' : 'bg-neon-green text-[#023300] border-neon-green shadow-sm')
         : 'bg-lab-card/80 text-gray-300 border-lab-card-border hover:border-neon-green/40';
       const stBadge = statusMap ? (statusMap[u.key] === 'weak' ? ' 💪' : (statusMap[u.key] === 'strong' ? ' ⭐' : '')) : '';
       const btn = el('button', `py-1.5 px-2 rounded-xl text-xs font-bold text-left border transition-all whitespace-normal break-keep ${stateCls}`, `${u.unit} · ${u.count}제${stBadge}${picked ? ' ✓' : ''}`);

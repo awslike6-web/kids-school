@@ -278,7 +278,7 @@
     // 1) 보관본이 있으면 즉시 표시
     const cached = typeof qmu.readCache === 'function' ? qmu.readCache() : null;
     if (cached && Array.isArray(cached.items) && cached.items.length > 0) {
-      state.units = qmu.listUnits(cached.items);
+      state.units = qmu.unitsForChild(qmu.listUnits(cached.items), 'minsu');
       pruneSelectedKeys();
       if (!state.activeGrade) state.activeGrade = pickDefaultGrade(state.units);
       state.status = 'ready';
@@ -293,7 +293,7 @@
     try {
       const res = await qmu.loadItems({ force: false, budgetMs: 8000 });
       if (res && Array.isArray(res.items) && res.items.length > 0) {
-        state.units = qmu.listUnits(res.items);
+        state.units = qmu.unitsForChild(qmu.listUnits(res.items), 'minsu');
         pruneSelectedKeys();
         if (!state.activeGrade) state.activeGrade = pickDefaultGrade(state.units);
         state.status = 'ready';

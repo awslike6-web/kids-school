@@ -196,7 +196,7 @@
       }
     }
 
-    // 🧮 민수 수학 단원 고르기: 설정값이 「학년::단원」 열쇠이거나 두루 복습(mathMode=review)이면 노션 탐구퀴즈 4+1 판으로 (docs/quest_math_units_spec.md)
+    // 🧮 수학 단원 고르기(두 아이): 설정값이 「학년::단원」 열쇠이거나 두루 복습(mathMode=review)이면 노션 탐구퀴즈 4+1 판으로 (docs/quest_math_units_spec.md)
     if (global.QuestMathUnits) currentQuest = await global.QuestMathUnits.swapRunnerQuest({ isMinseo, subj: currentSubj, unit: currentUnit, mathMode: urlParams.get('mathMode') || '', maxGrade: urlParams.get('maxGrade') || (parentSettings && parentSettings.semester) || '5-2', quest: currentQuest });
     // 기타 과목은 정적 폴백 문제가 없다: 수학 문제를 내지 않고 용어사전방으로 돌려보낸다
     if (isVocaOnlySubject && !masteryRound) { global.alert('단원을 불러오지 못했어요. 용어사전으로 돌아가요.'); global.location.href = vocaReturnUrl(); return; }
@@ -330,13 +330,12 @@
     const audioBtnText = document.getElementById('audioPlayBtnText');
     if (q.audioText) {
       audioWrapper.classList.remove('hidden');
-      if (audioBtnText) {
-        audioBtnText.textContent = (q.audioLang === 'ko' || currentSubj === 'korean') ? "🎧 소리 듣기" : "🎧 Jenny 원어민 발음 듣기";
-      }
+      if (audioBtnText) audioBtnText.textContent = (q.audioLang === 'ko' || currentSubj !== 'english') ? "🎧 소리 듣기" : "🎧 Jenny 원어민 발음 듣기";
     } else {
       audioWrapper.classList.add('hidden');
     }
 
+    if (q.autoRead) playQuestionAudio(); // 민서 수학: 문제가 뜨면 읽어 준다 (자동 재생이 막히면 버튼으로)
     // 선택지 렌더링 (세로 분수 완벽 지원)
     const list = document.getElementById('choicesList');
     list.innerHTML = '';
@@ -395,7 +394,7 @@
     }
 
     if (typeof speakFairyTTS === 'function') {
-      speakFairyTTS(q.audioText, null, { forceVoice: isEnglish ? 'en-US-JennyNeural' : 'ko-KR-SunHiNeural' });
+      speakFairyTTS(q.audioText, null, { skipPreset: !!q.autoRead, forceVoice: isEnglish ? 'en-US-JennyNeural' : 'ko-KR-SunHiNeural' });
     }
   }
 

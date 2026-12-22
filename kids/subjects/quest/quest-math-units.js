@@ -11,6 +11,8 @@
   const DEFAULT_DB_ID = '3e8a27115b68806d94bfc81e9b3435fa';
   const KEY_RE = /^\d-\d::\S/;
   const GRADE_RE = /^\d-\d$/;
+  // 아이별로 보여 줄 학기 범위(목록·두루 복습·맛보기). 이미 저장된 범위 밖 열쇠의 출제는 막지 않는다
+  const CHILD_GRADES = { minsu: { min: '2-1', max: '6-2' }, minseo: { min: '1-1', max: '2-2' } };
 
   // 저장소 쓰기가 실패했을 때 같은 storage 객체에 한해 메모리로 대신 들고 있는다
   let memCache = null;
@@ -105,6 +107,15 @@
     ));
   }
 
+  function gradeInRange(grade, child) {
+    const r = CHILD_GRADES[child] || CHILD_GRADES.minsu;
+    return grade >= r.min && grade <= r.max;
+  }
+
+  function unitsForChild(units, child) {
+    return (Array.isArray(units) ? units : []).filter(u => u && gradeInRange(u.grade, child));
+  }
+
   function nextUnitKey(units, key) {
     if (!Array.isArray(units)) return null;
     const idx = units.findIndex(u => u && u.key === key);
@@ -119,7 +130,23 @@
       .replace(/>/g, '&gt;');
   }
 
-  function toQuestion(item, isPreview) {
+  // 민서(초1)는 질문을 소리로 읽어 준다: 화면용 글자 실체로 바꾸기 전 원문을 말로 바꿔 싣는다.
+  // 음성 쪽 cleanTextForTTS가 + = 를 지우므로 말로 바꾸고, 기호 읽는 법을 묻는 문제는 답이 들리지 않게 「기호」라고만 읽는다
+  const SIGN_WORDS = { '+': '더하기', '−': '빼기', '×': '곱하기', '=': '은', '□': '네모', '○': '동그라미' };
+  function speechText(raw) {
+    const text = String(raw == null ? '' : raw);
+    const asksReading = text.includes('읽');
+    return text
+      .replace(/[+−×=]/g, s => ` ${asksReading ? '기호' : SIGN_WORDS[s]} `)
+      .replace(/[□○]/g, s => SIGN_WORDS[s])
+      .replace(/ +/g, ' ').replace(/기호 를/g, '기호를').trim();
+  }
+
+  function withReadAloud(q, audioText) {
+    return { ...q, audioText, audioLang: 'ko', autoRead: true };
+  }
+
+  function toQuestion(item, isPreview, child) {
     const unitKey = makeKey(item.grade, item.unit);
     const q = {
       id: 'mu_' + item.id,
@@ -130,11 +157,11 @@
       hint: escapeHtml(item.explain || ''),
       source: 'notion_math_unit',
       subject: 'math',
-      targetChild: 'minsu',
+      targetChild: child === 'minseo' ? 'minseo' : 'minsu',
       unitKey
     };
     if (isPreview) q.isPreview = true;
-    return q;
+    return child === 'minseo' ? withReadAloud(q, speechText(item.q)) : q;
   }
 
   function shuffle(list, rand) {
@@ -176,7 +203,8 @@
       if (!byKey.has(k)) byKey.set(k, []);
       byKey.get(k).push(it);
     }
-    const gen = resolveGen(o);
+    const child = o.child === 'minseo' ? 'minseo' : 'minsu';
+    const gen = child === 'minseo' ? null : resolveGen(o); // 무한 생성기는 3학년 이상 단원·민수 전용
     const hasGenFn = Boolean(gen && typeof gen.hasGenerator === 'function');
     const activeKeys = toKeys(o.keys).filter(k => byKey.has(k) || (hasGenFn && gen.hasGenerator(k)));
     if (!activeKeys.length) return null;
@@ -203,7 +231,7 @@
         const it = pool.pop();
         const qid = 'mu_' + it.id;
         if (!usedIds.has(qid) && !usedQs.has(escapeHtml(it.q))) {
-          const qObj = toQuestion(it, false);
+          const qObj = toQuestion(it, false, child);
           usedIds.add(qid);
           usedQs.add(qObj.q);
           return qObj;
@@ -271,6 +299,7 @@
       if (usedIds.has(entry.id) || usedQs.has(entryKey)) continue;
       q4 = cloneQuestion(entry);
       delete q4.isPreview; // 맛보기에서 틀려 큐에 들어온 문항도 4번에서는 보통 문항
+      if (child === 'minseo' && q4.audioText) q4 = withReadAloud(q4, q4.audioText); // 큐에는 audioText만 남는다
       usedIds.add(q4.id);
       usedQs.add(entryKey);
       break;
@@ -279,7 +308,7 @@
     if (q4) questions.push(q4);
 
     // 5번: 차례가 가장 뒤인 단원의 다음 단원 맛보기(없으면 안 낸 문항)
-    const units = listUnits(valid);
+    const units = unitsForChild(listUnits(valid), child);
     const unitIndex = new Map(units.map((u, idx) => [u.key, idx]));
     let lastKey = activeKeys[0];
     let maxIdx = unitIndex.has(lastKey) ? unitIndex.get(lastKey) : -1;
@@ -297,7 +326,7 @@
       for (let i = 0; i < nextPool.length; i += 1) {
         const qid = 'mu_' + nextPool[i].id;
         if (!usedIds.has(qid) && !usedQs.has(escapeHtml(nextPool[i].q))) {
-          q5 = toQuestion(nextPool[i], true);
+          q5 = toQuestion(nextPool[i], true, child);
           usedIds.add(qid);
           usedQs.add(q5.q);
           break;
@@ -485,13 +514,13 @@
       });
       if (retried && retried.items) loaded = retried;
     }
-    const gen = resolveGen(o);
+    const gen = o.child === 'minseo' ? null : resolveGen(o);
     const items = (loaded && Array.isArray(loaded.items)) ? loaded.items : [];
     const hasGenMatch = Boolean(gen && typeof gen.hasGenerator === 'function' && keys.some(k => gen.hasGenerator(k)));
     if (!items.length && !hasGenMatch) return null;
     return buildQuest({
       items, keys, queue: o.queue,
-      rng: o.rng, isValid: o.isValid, brand: o.brand, gen
+      rng: o.rng, isValid: o.isValid, brand: o.brand, gen, child: o.child
     });
   }
 
@@ -499,12 +528,13 @@
   function buildReviewQuest(opts) {
     const o = opts || {};
     const valid = (Array.isArray(o.items) ? o.items : []).filter(validItem);
+    const child = 'minsu'; // 두루 복습은 민수 화면에만 있다
     const gen = resolveGen(o);
     const hasGenFn = Boolean(gen && typeof gen.hasGenerator === 'function');
 
     const rawMax = typeof o.maxGrade === 'string' ? o.maxGrade.trim() : '';
     const hasMax = GRADE_RE.test(rawMax);
-    const scoped = hasMax ? valid.filter(it => it.grade <= rawMax) : valid;
+    const scoped = valid.filter(it => gradeInRange(it.grade, child) && (!hasMax || it.grade <= rawMax));
     const appliedMax = hasMax ? rawMax : null;
 
     const allGenKeys = (hasGenFn && Array.isArray(gen.SUPPORTED_KEYS))
@@ -566,7 +596,7 @@
         const it = pool.pop();
         const qid = 'mu_' + it.id;
         if (!usedIds.has(qid) && !usedQs.has(escapeHtml(it.q))) {
-          const qObj = toQuestion(it, false);
+          const qObj = toQuestion(it, false, child);
           usedIds.add(qid);
           usedQs.add(qObj.q);
           return qObj;
@@ -650,7 +680,7 @@
         for (let i = 0; i < nextItems.length; i += 1) {
           const qid = 'mu_' + nextItems[i].id;
           if (!usedIds.has(qid) && !usedQs.has(escapeHtml(nextItems[i].q))) {
-            q5 = toQuestion(nextItems[i], true);
+            q5 = toQuestion(nextItems[i], true, child);
             usedIds.add(qid);
             usedQs.add(q5.q);
             break;
@@ -701,17 +731,19 @@
     });
   }
 
-  // 러너용(quest-runner.js bootQuest): 아이1 수학이고 두루 복습(mathMode=review) 또는 설정값이 열쇠일 때 노션 퀴즈 4+1 판으로 바꾼다.
+  // 러너용(quest-runner.js bootQuest): 수학 설정값이 열쇠이거나(두 아이) 민수 두루 복습(mathMode=review)일 때 노션 퀴즈 4+1 판으로 바꾼다.
   // 보관본이 있으면 바로, 없으면 최대 8초. 못 받으면 받은 quest(정적 출제)를 그대로 돌려준다
   async function swapRunnerQuest(ctx) {
     const c = ctx || {};
-    const isReview = c.mathMode === 'review';
-    if (c.isMinseo || c.subj !== 'math' || !c.quest) return c.quest;
+    const child = c.isMinseo ? 'minseo' : 'minsu';
+    const isReview = child === 'minsu' && c.mathMode === 'review';
+    if (c.subj !== 'math' || !c.quest) return c.quest;
     if (!isReview && !toKeys(c.unit).length) return c.quest;
     try {
       const commonOpts = {
-        queue: typeof root.getAdaptiveQueue === 'function' ? root.getAdaptiveQueue('minsu', 'math') : [],
-        isValid: q => (typeof root.isValidQuestionForChild === 'function' ? root.isValidQuestionForChild('minsu', 'math', q) : true),
+        queue: typeof root.getAdaptiveQueue === 'function' ? root.getAdaptiveQueue(child, 'math') : [],
+        child,
+        isValid: q => (typeof root.isValidQuestionForChild === 'function' ? root.isValidQuestionForChild(child, 'math', q) : true),
         brand: String(c.quest.title || '').split(' · ')[0]
       };
       const mq = isReview
@@ -719,7 +751,7 @@
             ...commonOpts,
             maxGrade: c.maxGrade,
             mastery: (root.QuestUnitMastery && typeof root.QuestUnitMastery.readSubject === 'function')
-              ? root.QuestUnitMastery.readSubject('minsu', 'math') // 위 695줄에서 민수·수학만 통과
+              ? root.QuestUnitMastery.readSubject('minsu', 'math') // 두루 복습은 민수·수학만
               : undefined
           })
         : await loadQuest(c.unit, commonOpts);
@@ -735,8 +767,8 @@
   const api = {
     CACHE_KEY, MAX_UNITS,
     makeKey, parseKey, isKey, toKeys, unitLabel,
-    validItem, listUnits, nextUnitKey,
-    escapeHtml, toQuestion, buildQuest, buildReviewQuest,
+    CHILD_GRADES, unitsForChild, validItem, listUnits, nextUnitKey,
+    escapeHtml, speechText, toQuestion, buildQuest, buildReviewQuest,
     readCache, fetchAll, refresh, loadItems, loadQuest, loadReviewQuest, swapRunnerQuest
   };
   root.QuestMathUnits = api;
