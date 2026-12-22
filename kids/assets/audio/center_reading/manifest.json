@@ -8425,7 +8425,7 @@
       "audio_file": "afa51df859f6482761e5db80.mp3",
       "spoken_text": "발 벗고 나서다",
       "sources": [
-        "book_47"
+        "book_48"
       ],
       "kinds": [
         "word"
@@ -8435,7 +8435,7 @@
       "audio_file": "83e33e37cd5cc7bc5493f40b.mp3",
       "spoken_text": "어떤 일을 마치 자기 일처럼 적극적으로 나서서 하다",
       "sources": [
-        "book_47"
+        "book_48"
       ],
       "kinds": [
         "meaning"
@@ -8445,7 +8445,7 @@
       "audio_file": "62fd85f19352220b94387476.mp3",
       "spoken_text": "귀가 얇다",
       "sources": [
-        "book_47"
+        "book_48"
       ],
       "kinds": [
         "word"
@@ -8455,7 +8455,7 @@
       "audio_file": "630607b91a5b1deee9902967.mp3",
       "spoken_text": "남의 말을 쉽게 믿고 잘 따르다",
       "sources": [
-        "book_47"
+        "book_48"
       ],
       "kinds": [
         "meaning"
@@ -9030,6 +9030,196 @@
       "kinds": [
         "meaning"
       ]
+    },
+    "dbdcab5e80dc2d5d989a0afe": {
+      "audio_file": "dbdcab5e80dc2d5d989a0afe.mp3",
+      "spoken_text": "지우는 음향 설계사로 일하시는 이모의 초대를 받아 음악회에 다녀왔습니다. 지우는 큰 공연장 가득히 울려 퍼지는 아름다운 소리에 감동을 받았습니다. 이모는 악기에서 나는 소리를 공연장의 모든 사람이 잘 들을 수 있도록 울려 퍼지게 하는 일이 음향 설계사의 일이라고 말씀해 주셨습니다. 지우는 음향 설계사라는 직업에 대해 좀 더 자세히 알고 싶어졌습니다. 그래서 이모에게 편지를 보냈고 답장을 받았습니다. 지우에게 지우야, 편지 잘 받았어. 이모가 하는 일에 관심을 가지게 되었다니 뿌듯한 마음이 생기는구나. 음향 설계사는 쉽게 말해 소리를 다루는 직업이야. 공연장이나 영화관 같은 곳에서 관객에게 소리가 잘 전달되도록 여러 가지 일을 하는 거지. 영화관에서 영화관의 크기에 따라 스피커의 숫자나 위치가 다른 것을 본 적 있니? 어떤 스피커를 어디에 설치하는지를 결정하는 것도 음향 설계사의 일이란다. 음향 설계사는 소리에 대해서 잘 알고 있어야 하겠지? 그래서 공기의 움직임을 공부해야 한단다. 빈칸 공기의 움직임이 소리를 전달하는 것과 관련이 있기 때문이야. 또 영화관이나 공연장의 내부 구조에 대해서도 공부를 해야 한단다. 소리는 다른 물체에 부딪히면 반사되는 성질을 가지고 있어. 참 신기하지? 공연장 안의 모든 관객이 소리를 잘 들을 수 있게 하기 위해서는 소리의 반사를 고르게 하는 게 필요해. 그래서 음향 설계사는 공연장의 내부 구조를 생각하면서 연주하는 사람 뒤에 소리가 반사되는 판을 놓기도 하고 천장에 이 판을 붙이거나 매달기도 해. 음향 설계사에 대한 지우의 호기심이 해결되었으면 좋겠다. 또 궁금한 점이 생기면 언제든 얘기하렴. 20××년 ○월 △일 지우를 사랑하는 이모가",
+      "sources": [
+        "book_48"
+      ],
+      "kinds": [
+        "passage"
+      ]
+    },
+    "13c4613772bffe630f43a886": {
+      "audio_file": "13c4613772bffe630f43a886.mp3",
+      "spoken_text": "소리를 다루는 직업, 음향 설계사",
+      "sources": [
+        "book_48"
+      ],
+      "kinds": [
+        "title"
+      ]
+    },
+    "b227f6f559f58a638e24329b": {
+      "audio_file": "b227f6f559f58a638e24329b.mp3",
+      "spoken_text": "안녕! 방금 읽을 이야기는 소리를 다루는 직업, 음향 설계사이에요. 편안하게 읽어보고 문제를 풀어봐요!",
+      "sources": [
+        "book_48"
+      ],
+      "kinds": [
+        "intro"
+      ]
+    },
+    "7dbd599aaa0ac6f98991442d": {
+      "audio_file": "7dbd599aaa0ac6f98991442d.mp3",
+      "spoken_text": "음향 설계사",
+      "sources": [
+        "book_48"
+      ],
+      "kinds": [
+        "word"
+      ]
+    },
+    "fd065a70bccd669ebacd9d47": {
+      "audio_file": "fd065a70bccd669ebacd9d47.mp3",
+      "spoken_text": "공연장이나 영화관 등에서 모든 관객에게 소리가 잘 전달되도록 스피커 배치와 내부 구조 등을 설계하는 직업",
+      "sources": [
+        "book_48"
+      ],
+      "kinds": [
+        "meaning"
+      ]
+    },
+    "f9fb117ce4846ac58d86a561": {
+      "audio_file": "f9fb117ce4846ac58d86a561.mp3",
+      "spoken_text": "설치",
+      "sources": [
+        "book_48"
+      ],
+      "kinds": [
+        "word"
+      ]
+    },
+    "457474f18eddf55ea8c16d74": {
+      "audio_file": "457474f18eddf55ea8c16d74.mp3",
+      "spoken_text": "기구, 장치 등을 달거나 세우는 것",
+      "sources": [
+        "book_48"
+      ],
+      "kinds": [
+        "meaning"
+      ]
+    },
+    "adf0d1c12d2c34a6d8004ada": {
+      "audio_file": "adf0d1c12d2c34a6d8004ada.mp3",
+      "spoken_text": "호기심",
+      "sources": [
+        "book_48"
+      ],
+      "kinds": [
+        "word"
+      ]
+    },
+    "c98014a8270b6c08ca27bdef": {
+      "audio_file": "c98014a8270b6c08ca27bdef.mp3",
+      "spoken_text": "새롭고 신기한 것을 알고 싶어 하는 마음",
+      "sources": [
+        "book_48"
+      ],
+      "kinds": [
+        "meaning"
+      ]
+    },
+    "72afc3324c27aa38b328b96f": {
+      "audio_file": "72afc3324c27aa38b328b96f.mp3",
+      "spoken_text": "뿌듯하다",
+      "sources": [
+        "book_48"
+      ],
+      "kinds": [
+        "word"
+      ]
+    },
+    "5a580430a05c97f18679370d": {
+      "audio_file": "5a580430a05c97f18679370d.mp3",
+      "spoken_text": "마음이 기쁘고 흐뭇한 느낌으로 가득하다",
+      "sources": [
+        "book_48"
+      ],
+      "kinds": [
+        "meaning"
+      ]
+    },
+    "ce2ebcf2c07c6488d2b90861": {
+      "audio_file": "ce2ebcf2c07c6488d2b90861.mp3",
+      "spoken_text": "구조",
+      "sources": [
+        "book_48"
+      ],
+      "kinds": [
+        "word"
+      ]
+    },
+    "bd3e762304390f8901013911": {
+      "audio_file": "bd3e762304390f8901013911.mp3",
+      "spoken_text": "여럿이 모여 이룬 얼개나 짜임새",
+      "sources": [
+        "book_48"
+      ],
+      "kinds": [
+        "meaning"
+      ]
+    },
+    "f2c1a243e7f69c027600c48e": {
+      "audio_file": "f2c1a243e7f69c027600c48e.mp3",
+      "spoken_text": "반사",
+      "sources": [
+        "book_48"
+      ],
+      "kinds": [
+        "word"
+      ]
+    },
+    "592b0eaaaeca79cb68edd4fe": {
+      "audio_file": "592b0eaaaeca79cb68edd4fe.mp3",
+      "spoken_text": "빛이나 소리 같은 것이 물체에 부딪혀서 방향이 바뀌어 나가는 현상",
+      "sources": [
+        "book_48"
+      ],
+      "kinds": [
+        "meaning"
+      ]
+    },
+    "df43ba1dee819886280b6ad1": {
+      "audio_file": "df43ba1dee819886280b6ad1.mp3",
+      "spoken_text": "전달",
+      "sources": [
+        "book_48"
+      ],
+      "kinds": [
+        "word"
+      ]
+    },
+    "0b15d8acfdab889fea71dc3f": {
+      "audio_file": "0b15d8acfdab889fea71dc3f.mp3",
+      "spoken_text": "자극, 신호, 동력, 소리 등이 다른 곳으로 전하여지는 것",
+      "sources": [
+        "book_48"
+      ],
+      "kinds": [
+        "meaning"
+      ]
+    },
+    "2945160af73fb01eb5f26d32": {
+      "audio_file": "2945160af73fb01eb5f26d32.mp3",
+      "spoken_text": "두 손뼉이 맞아야 소리가 난다",
+      "sources": [
+        "book_48"
+      ],
+      "kinds": [
+        "word"
+      ]
+    },
+    "d5d08a5b695f9a9b11b45680": {
+      "audio_file": "d5d08a5b695f9a9b11b45680.mp3",
+      "spoken_text": "무슨 일이든지 두 편에서 서로 뜻과 생각이 맞아야 이루어질 수 있다는 말",
+      "sources": [
+        "book_48"
+      ],
+      "kinds": [
+        "meaning"
+      ]
     }
   },
   "passages": {
@@ -9386,6 +9576,12 @@
       "audio_file": "d41ceee2df7eaa9c8b372320.mp3",
       "title": "어린이의 권리와 아동 권리 헌장",
       "order": 47
+    },
+    "book_48": {
+      "audio_hash": "dbdcab5e80dc2d5d989a0afe",
+      "audio_file": "dbdcab5e80dc2d5d989a0afe.mp3",
+      "title": "소리를 다루는 직업, 음향 설계사",
+      "order": 48
     }
   },
   "settings": {
