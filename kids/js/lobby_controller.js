@@ -190,8 +190,7 @@
         toolbar.classList.add('flex');
       }
       if (modeLabel) modeLabel.textContent = `🛠️ [${savedName} 검수] ${realName}`;
-      if (subStatus) subStatus.textContent = `🛠️ ${savedName} 시뮬레이터 가동 중`;
-      if (clearance) clearance.textContent = `SIMULATOR: ${savedName} MODE`;
+      [subStatus, clearance].forEach(el => { if (el) { el.textContent = `🛠️ ${savedName} 검수 중`; el.classList.remove('hidden'); } });
       if (towerLink && savedName === '아빠' && typeof APP_CONFIG !== 'undefined' && APP_CONFIG.MASTER_TOWER_URL) {
         towerLink.href = APP_CONFIG.MASTER_TOWER_URL;
         towerLink.classList.remove('hidden');
@@ -201,8 +200,7 @@
         toolbar.classList.add('hidden');
         toolbar.classList.remove('flex');
       }
-      if (subStatus) subStatus.textContent = '즐거운 1학년 탐험 중!';
-      if (clearance) clearance.textContent = 'CLEARANCE: O5-MINSU';
+      [subStatus, clearance].forEach(el => { if (el) { el.textContent = ''; el.classList.add('hidden'); } });
     }
   }
 

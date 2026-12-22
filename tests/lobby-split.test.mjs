@@ -306,13 +306,13 @@ test('관리자 전환 시 요청 생략과 비동기 HUD의 관리자 판정은
   assert.equal(sb.requests.length, 1);
   sb.requests[0].reply(inventory({ level: 8 }));
   await drain();
-  assert.equal(sb.elements.get('minsuTitleLevel').textContent, '관리자 시뮬레이터 [LVL-8]');
+  assert.equal(sb.elements.get('minsuTitleLevel').textContent, '검수 [LVL-8]');
   sb.store.set('currentUserName', '민수');
   sb.context.switchLobbyUser('minsu');
   assert.equal(sb.requests.length, 2);
   sb.requests[1].reply(inventory({ level: 9 }));
   await drain();
-  assert.equal(sb.elements.get('minsuTitleLevel').textContent, '차원 사령관 [LVL-9]');
+  assert.equal(sb.elements.get('minsuTitleLevel').textContent, '민수 [LVL-9]');
 });
 
 test('캐시·클라우드 하위 객체 교체 뒤 획득량·날짜·최댓값이 최신 공유 객체를 따른다', async () => {
