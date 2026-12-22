@@ -179,8 +179,8 @@ function setCategoryFilter(category, btnEl) {
 }
 
 // 🖼️ 갤러리 카드 그리드 렌더링
-// 목록과 3D 전시관이 함께 쓰는 필터 결과 (지금 뷰 모드·작가·분류)
-function getFilteredGalleryItems() {
+// 작가·분야까지만 고른 목록 (놀이 구역의 개수는 이 안에서 센다)
+function getAuthorCategoryItems() {
     const isSpecial = window.currentViewMode === 'special';
     const list = (isSpecial ? window.specialDaysData : window.galleryData) || [];
     return list.filter(item => {
@@ -194,12 +194,19 @@ function getFilteredGalleryItems() {
     });
 }
 
+// 목록과 3D 전시관이 함께 쓰는 필터 결과: 작가·분야 + 놀이 종류 (특별한 날에는 놀이 종류가 없다)
+function getFilteredGalleryItems() {
+    const items = getAuthorCategoryItems();
+    return window.currentViewMode === 'special' ? items : items.filter(window.GalleryPlayZone.matches);
+}
+
 function renderGallery() {
     const grid = document.getElementById('galleryGrid');
     if (!grid) return;
     grid.innerHTML = '';
 
     const isSpecial = window.currentViewMode === 'special';
+    window.GalleryPlayZone.render(isSpecial ? null : getAuthorCategoryItems()); // 0개가 된 놀이 종류는 여기서 「전체」로 돌아간다
     const filtered = getFilteredGalleryItems();
 
     const notice = isSpecial ? window.FamilyMedia.createNotice() : null;
@@ -239,12 +246,6 @@ function renderGallery() {
         const imgUrl = item.imageUrl || (item.galleryImages && item.galleryImages[0]) || 'https://images.unsplash.com/photo-1511632765486-a01980e01a18?w=800';
         const notePreview = isSpecial ? (item.desc || '가족과 함께한 행복하고 특별한 추억입니다.') : (item.artistNote || '소중하게 완성한 멋진 작품입니다.');
 
-        const videoBadgeHtml = item.videoUrl ? `
-            <span style="position:absolute; bottom:12px; left:12px; z-index:2; background:rgba(0,0,0,0.7); backdrop-filter:blur(4px); color:#ff416c; font-size:0.78rem; font-family:'Jua', sans-serif; padding:4px 8px; border-radius:8px; border:1px solid rgba(255,255,255,0.2); display:flex; align-items:center; gap:4px;">
-                <span>🎬</span> 동영상 포함
-            </span>
-        ` : '';
-
         const multiPhotoBadgeHtml = (item.galleryImages && item.galleryImages.length > 1) ? `
             <span style="position:absolute; bottom:12px; right:12px; z-index:2; background:rgba(0,0,0,0.7); backdrop-filter:blur(4px); color:#fff; font-size:0.78rem; font-family:'Jua', sans-serif; padding:4px 8px; border-radius:8px; border:1px solid rgba(255,255,255,0.2); display:flex; align-items:center; gap:4px;">
                 <span>📷</span> ${item.galleryImages.length}장
@@ -255,7 +256,6 @@ function renderGallery() {
             <div class="card-img-wrap" style="position:relative;">
                 <span class="card-tag-badge">${item.categoryIcon || (isSpecial ? '🌟' : '🎨')} ${item.category}</span>
                 <span class="card-author-badge ${authorBadgeClass}">${authorDisplay}</span>
-                ${videoBadgeHtml}
                 ${multiPhotoBadgeHtml}
                 <img src="${imgUrl}" alt="${item.title}" class="card-img ${isCutoutClass}" onerror="this.src='https://images.unsplash.com/photo-1579783902614-a3fb3927b675?w=800&auto=format&fit=crop&q=80'">
             </div>
@@ -273,6 +273,8 @@ function renderGallery() {
                 </div>
             </div>
         `;
+        const playBadges = window.GalleryPlayZone.badges(item);
+        if (playBadges) card.querySelector('.card-img-wrap').appendChild(playBadges);
         grid.appendChild(card);
     });
 }
@@ -443,6 +445,7 @@ window.addEventListener('load', () => {
     renderFilterBar();
     renderGallery();
     updateStats();
+    window.GalleryPlayZone.handleDeepLink(); // ?play=puzzle
 
     // 🔒 가족 사진함 목록이 오거나 바뀌면 다시 그리고, 노션에서 고친 글을 그 목록에 덮는다
     window.addEventListener(window.FamilyMedia.CHANGE, () => {

@@ -9,8 +9,8 @@
     <link rel="stylesheet" href="./gallery-3d.css?v=aa038a8b">
     <link rel="stylesheet" href="../css/bgm-player.css?v=f97f6536">
   <link rel="stylesheet" href="../css/design-system.css?v=5fe8b77a">
-  <link rel="stylesheet" href="./gallery.css?v=e6d3e8d4">
-  <link rel="stylesheet" href="./gallery-modal.css?v=b551a934">
+  <link rel="stylesheet" href="./gallery.css?v=f85737cf">
+  <link rel="stylesheet" href="./gallery-modal.css?v=fb8889ed">
 </head>
 <body class="theme--arcade" data-bgm-channel="common">
 
@@ -86,6 +86,8 @@
                 <button class="category-pill" onclick="setCategoryFilter('상장/기념', this)">🏆 상장/기념</button>
                 <button class="category-pill" onclick="setCategoryFilter('탐구/프로젝트', this)">🔬 탐구/프로젝트</button>
             </div>
+            <!-- 🎮 놀 수 있는 작품 (gallery-play-zone.js가 채운다) -->
+            <div class="play-zone" id="playZone" role="group" aria-label="놀 수 있는 작품" hidden></div>
         </section>
 
         <!-- 🖼️ 작품 갤러리 그리드 -->
@@ -103,6 +105,7 @@
                 <div style="display:flex; gap:8px; flex-wrap:wrap; justify-content:center; width:100%; margin-top:8px;">
                     <button class="modal-zoom-btn" onclick="openOriginalImage()">🪟 새 창에서 원본 보기</button>
                     <button id="modalSpotDiffBtn" type="button" class="modal-video-btn" style="display:none;">🔍 틀린그림찾기 도전</button>
+                    <button id="modalPuzzleBtn" type="button" class="modal-puzzle-btn" hidden>🧩 퍼즐로 맞추기</button>
                     <div id="modalCharacterActions" hidden></div>
                     <a id="modalVideoBtn" href="#" target="_blank" class="modal-video-btn" style="display:none;">
                         <span>🎬</span> <span id="modalVideoBtnText">동영상 풀영상 감상하기</span>
@@ -311,13 +314,16 @@
     <script src="../subjects/quest/monster_roster.js?v=0c234517"></script>
     <script src="./gallery-runner-rewards.js?v=d5a38a06"></script>
     <script src="./gallery-mini-runner.js?v=ca38f69b"></script>
-    <script src="./gallery-modal-manager.js?v=afed687e"></script>
+    <script src="./gallery-puzzle-core.js?v=f151ebde"></script>
+    <script src="./gallery-puzzle.js?v=cc59c402"></script>
+    <script src="./gallery-play-zone.js?v=b31f958e"></script>
+    <script src="./gallery-modal-manager.js?v=c644c6e5"></script>
     <script src="./gallery-3d-layout.js?v=195ef837"></script>
     <script src="./gallery-3d-scene.js?v=177e2060"></script>
     <script src="./gallery-3d-season.js?v=70d179bb"></script>
     <script src="./gallery-3d-hall.js?v=8e89409a"></script>
     <script src="../core/quick-uploader.js?v=fa12e57d"></script>
     <script src="../core/bgm-player.js?v=882192e8"></script>
-    <script src="./gallery_controller.js?v=510f3e6c"></script>
+    <script src="./gallery_controller.js?v=6350e622"></script>
 </body>
 </html>
