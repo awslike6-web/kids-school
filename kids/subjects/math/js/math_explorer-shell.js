@@ -387,6 +387,7 @@
 
     return {
       tags: tags,
+      revisitKey: keeps ? 'math_' + (o.key || 'explorer') + '_revisit_' + child : '', // 다른 날 다시 만나기 (MathDrill.revisit)
       isLabDone: function (idx) { return isDone(tags[idx]); },
       doneCount: function () { return tags.filter(isDone).length; },
       firstOpen: function () { for (var i = 0; i < tags.length; i += 1) if (!isDone(tags[i])) return i; return 0; },
@@ -443,14 +444,12 @@
       var done = progress.doneCount();
       if (doneCountEl) doneCountEl.textContent = String(done);
       if (progressFillEl) progressFillEl.style.width = (total ? Math.round((done / total) * 100) : 0) + '%';
-      for (var i = 0; i < total; i += 1) {
-        var btn = tabButtons[i];
-        if (btn && progress.isLabDone(i)) {
-          btn.classList.add('done');
-          var badge = btn.querySelector('.mx-tab-badge');
-          if (badge) badge.textContent = '✅';
-        }
-      }
+      tabButtons.slice(0, total).forEach(function (btn, i) {
+        if (!progress.isLabDone(i)) return;
+        btn.classList.add('done');
+        var badge = btn.querySelector('.mx-tab-badge');
+        if (badge) badge.textContent = '✅';
+      });
     }
 
     // 모든 관을 마치면 하루 한 번 +5 보너스
@@ -486,6 +485,7 @@
         encourage: encourage,
         finale: function () { safeCall('fairyReward'); },
         progress: progress,
+        revisit: global.MathDrill ? global.MathDrill.revisit(progress, tabIdx) : null,
         complete: function () { markDone(tabIdx); },
         // 「이번에 연 화면에서 마쳤나」. 저장된 ✅로 바꾸면 다음 날 더 풀기로 열려 마침 신호가 다시 오지 않는다
         isDone: function () { return Boolean(doneNow[tabIdx]); },
@@ -504,15 +504,16 @@
       try { global.localStorage.setItem(tabMemoryKey, String(idx)); } catch (e) { /* 기억 못 해도 진행 */ }
     }
     function savedTab() {
-      if (!cfg.rememberTab) return progress.firstOpen(); // 기억하지 않는 화면은 아직 안 마친 첫 관부터
-      var n = 0;
-      try { n = parseInt(global.localStorage.getItem(tabMemoryKey), 10); } catch (e) { n = 0; }
+      var due = global.MathDrill ? global.MathDrill.dueTab(progress) : -1; // 다시 만날 유형이 있는 관이 먼저
+      if (due < 0 && !cfg.rememberTab) return progress.firstOpen(); // 기억하지 않는 화면은 아직 안 마친 첫 관부터
+      var n = due;
+      try { if (due < 0) n = parseInt(global.localStorage.getItem(tabMemoryKey), 10); } catch (e) { n = 0; }
       return n >= 0 && n < tabs.length ? n : 0;
     }
 
     function selectTab(idx, scroll) {
       if (global.MathDrill) global.MathDrill.leave();
-      rememberTab(idx);
+      if (scroll) rememberTab(idx); // 저절로 연 관은 기억하지 않는다
       tabButtons.forEach(function (b, i) {
         b.classList.toggle('active', i === idx);
         b.setAttribute('aria-selected', i === idx ? 'true' : 'false');
@@ -567,8 +568,7 @@
         wish.type = 'button';
         wish.addEventListener('click', function () {
           try {
-            var raw = global.localStorage.getItem('familyMailDraft');
-            var saved = raw ? JSON.parse(raw) : null;
+            var saved = JSON.parse(global.localStorage.getItem('familyMailDraft') || 'null');
             if (!saved || !saved.text) {
               global.localStorage.setItem('familyMailDraft', JSON.stringify({ to: 'dad', text: '[' + (cfg.wishLabel || '수학방') + '에 바라는 것] ' }));
             }

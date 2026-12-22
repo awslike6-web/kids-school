@@ -5,8 +5,9 @@
   function noop() {}
 
   // 틀렸을 때 돕는 방식을 아이마다 (docs/math_help_all_spec.md §2). 되돌리거나 줄일 때는 이 숫자만 고친다
-  // steps: 힌트 단계(2 = 첫 오답에는 힌트만, 1 = 힌트와 정답 반짝임 함께), again: 한 판에 다시 내는 문제 수(0 = 안 냄)
-  var HELP = { minsu: { steps: 2, again: 2 }, minseo: { steps: 2, again: 1 } };
+  // steps: 힌트 단계(2 = 첫 오답에는 힌트만, 1 = 힌트와 정답 반짝임 함께), again: 한 판에 다시 내는 문제 수(0 = 안 냄),
+  // days: 처음에 틀린 유형을 며칠 뒤까지 다른 날 첫 문제로 다시 내나(0 = 끔, docs/math_retry_day_spec.md)
+  var HELP = { minsu: { steps: 2, again: 2, days: 30 }, minseo: { steps: 2, again: 1, days: 30 } };
 
   function help() {
     return HELP[global.currentChild] || HELP.minsu;
@@ -304,6 +305,81 @@
     return out;
   }
 
+  // ── 다른 날 다시 만나기 (docs/math_retry_day_spec.md): 처음에 틀린 유형을 기기에 적어 두었다가 다른 날 그 관의 첫 문제로 ──
+  // 저장 { v: 1, items: [[관 이름표, 유형, 적은 날]] (적은 순서), met: { 관 이름표: 오늘 하나를 마친 날 } }
+  function openNotes(progress) {
+    var key = progress && progress.revisitKey;
+    var days = help().days;
+    if (!key || !(days > 0)) return null; // 부모·로그인 없음·끔
+    var today = localDateKey();
+    var from = new Date();
+    from.setDate(from.getDate() - days);
+    from = global.MathExplorer.localDateKey(from);
+    var d = null;
+    try { d = JSON.parse(global.localStorage.getItem(key)); } catch (e) { d = null; }
+    if (!d || d.v !== 1) d = {};
+    var met = d.met && typeof d.met === 'object' ? d.met : {};
+    var items = (Array.isArray(d.items) ? d.items : []).filter(function (x) { return Array.isArray(x) && x[2] >= from; });
+    return {
+      today: today,
+      items: items,
+      met: met,
+      // 오늘 낼 수 있는 줄, 나중에 적은 것부터
+      due: function () { return items.filter(function (x) { return x[2] < today && met[x[0]] !== today; }).reverse(); },
+      save: function () {
+        try { global.localStorage.setItem(key, JSON.stringify({ v: 1, items: items, met: met })); } catch (e) { /* 저장이 안 되면 평소 판으로 */ }
+      }
+    };
+  }
+
+  // 관 하나의 다시 만나기. 쓸 때마다 저장된 값을 다시 읽는다 (탭 두 개에서 서로 지우지 않게)
+  function revisit(progress, idx) {
+    var tag = progress && progress.tags ? progress.tags[idx] : undefined;
+    if (tag === undefined || !openNotes(progress)) return null;
+    return {
+      kinds: function () {
+        var n = openNotes(progress);
+        return (n ? n.due() : []).filter(function (x) { return x[0] === tag; }).map(function (x) { return x[1]; });
+      },
+      // 문제를 마쳤을 때: 틀렸으면 오늘로 적고, 전날까지 적힌 것을 한 번에 맞혔으면 지운다. met = 첫 문제로 다시 만난 것
+      end: function (kind, missed, met) {
+        var n = openNotes(progress);
+        if (!n) return;
+        var i = n.items.findIndex(function (x) { return x[0] === tag && x[1] === kind; });
+        if (kind && i >= 0 && (missed || n.items[i][2] < n.today)) n.items.splice(i, 1);
+        else if (!missed && !met) return;
+        if (kind && missed) n.items.push([tag, kind, n.today]);
+        if (met) n.met[tag] = n.today;
+        n.save();
+      }
+    };
+  }
+
+  // 먼저 열 관 번호. 다시 만날 것이 없으면 -1
+  function dueTab(progress) {
+    var n = openNotes(progress);
+    var hit = n ? n.due().filter(function (x) { return progress.tags.indexOf(x[0]) >= 0; })[0] : null;
+    return hit ? progress.tags.indexOf(hit[0]) : -1;
+  }
+
+  // kinds(앞의 것이 먼저) 중 하나가 든 판을 만들어 그 문제를 맨 앞으로 옮긴다 (문제 수는 그대로).
+  // 모두 합쳐 40번·0.2초까지만. 첫 유형이 안 나오면 그때까지 찾은 다음 유형, 하나도 없으면 null
+  function withFirst(makeRound, kinds) {
+    var until = Date.now() + 200;
+    var best = kinds.length;
+    var out = null;
+    for (var n = 0; n < 40 && best > 0 && Date.now() < until; n += 1) {
+      var list = makeRound();
+      for (var i = 0; i < list.length; i += 1) {
+        var at = kinds.indexOf(list[i].kind);
+        if (at < 0 || at >= best) continue;
+        best = at;
+        out = [list[i]].concat(list.slice(0, i), list.slice(i + 1));
+      }
+    }
+    return out;
+  }
+
   // 한 판씩 문제를 순서대로 풀고 끝나면 [한 판 더]로 새 판을 여는 진행기
   // o.perReward(보상 간격), o.nextButton(true면 [다음 관 ▶] — 틀의 ctx.goNext가 있을 때) — 2026-11-24 저학년 옵션
   // 처음에 틀린 유형은 판 끝에 한 번 더 낸다(아이별 수는 HELP, o.again으로 이 화면만 바꿈).
@@ -323,8 +399,10 @@
       return function (box, next) {
         now = entry;
         if (entry.again) box.appendChild(ctx.ui.el('div', 'mx-again', '🔁 한 번 더!'));
+        if (entry.met) box.appendChild(ctx.ui.el('div', 'mx-again', '👋 또 만났네!'));
         o.renderProblem(box, entry.p, function () {
-          if (entry.again && !entry.missed) box.appendChild(ctx.ui.el('div', 'mx-again', '🌱 이번에는 한 번에!'));
+          if (!entry.again && ctx.revisit) ctx.revisit.end(entry.p.kind, Boolean(entry.missed), Boolean(entry.met));
+          if ((entry.again || entry.met) && !entry.missed) box.appendChild(ctx.ui.el('div', 'mx-again', '🌱 이번에는 한 번에!'));
           if (beforeNext) beforeNext();
           next();
         }, extra, cnt);
@@ -333,7 +411,9 @@
 
     function runRound(extra) {
       roundEl.replaceChildren();
-      var entries = o.makeRound().map(function (p) { return { p: p }; });
+      var list = withFirst(o.makeRound, ctx.revisit ? ctx.revisit.kinds() : []); // 다른 날 다시 만나기
+      var entries = (list || o.makeRound()).map(function (p) { return { p: p }; });
+      if (list) entries[0].met = true;
       var steps = [];
       function addAgain() {
         pickAgain(entries, makeOne, max).forEach(function (p) { steps.push(makeStep({ p: p, again: true }, extra)); });
@@ -411,6 +491,7 @@
         own.ui = global.MathExplorer.makeUi(ctx.say, ctx.praise, calm, { fractions: ui.fractions, hintSteps: ui.hintSteps });
         own.encourage = calm;
         own.complete = noop;
+        own.revisit = null;
         render(box, own);
       }
       btn.setAttribute('aria-expanded', box.hidden ? 'false' : 'true');
@@ -428,5 +509,5 @@
   }
 
   global.MathLadder = { attach: attachLadder };
-  global.MathDrill = { track: track, ask: ask, hintStage: hintStage, help: help, leave: leave, missed: missed, tells: tells, sameKind: sameKind, pickAgain: pickAgain, counter: counter, rounds: rounds, algo: algo, why: why, peek: peek, expr: expr, rewardIcon: rewardIcon };
+  global.MathDrill = { track: track, ask: ask, hintStage: hintStage, help: help, leave: leave, missed: missed, tells: tells, sameKind: sameKind, pickAgain: pickAgain, revisit: revisit, dueTab: dueTab, withFirst: withFirst, counter: counter, rounds: rounds, algo: algo, why: why, peek: peek, expr: expr, rewardIcon: rewardIcon };
 })(typeof window !== 'undefined' ? window : globalThis);
