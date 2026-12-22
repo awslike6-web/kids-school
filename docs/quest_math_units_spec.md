@@ -54,8 +54,8 @@
 | 4 | 오답 큐(`getAdaptiveQueue('minsu','math')`)에서 `source = notion_math_unit`이고 **`unitKey`가 지금 담은 열쇠**이며 1~3번과 `id`·질문 글이 다른 첫 문항(뺀 단원·옛 정적 문항은 큐에 그대로 두고 꺼내지만 않음, 카본 지적). 없으면 담은 단원의 아직 안 낸 문항 |
 | 5 | 🎁 맛보기: 담은 단원 중 차례가 가장 뒤인 단원의 **다음 단원** 문항(`isPreview: true`, 하트 차감 없음). 다음 단원이 없거나 문항이 없으면 담은 단원에서 한 문제 더(맛보기 표시 없음) |
 
-- 4+1 화면은 `q`·`formula`·보기·해설을 `innerHTML`로 그린다. 수학 퀴즈에 `<`·`>`가 실제로 있으므로(4-1 큰 수, 5-1 약분과 통분) **문항으로 바꿀 때 `& < >`를 글자 실체로 바꾼다**(네온 지적, 읽어 주기 `audioText`는 쓰지 않음).
-- 문항 꼴(4+1 공용): `{ id: 'mu_' + 노션 id, q, formula: '📐 ' + grade + ' · ' + unit, options: choices, answer: answerIndex, hint: explain, source: 'notion_math_unit', subject: 'math', targetChild: 'minsu', unitKey }`.
+- 4+1 화면은 `q`·`formula`·보기·해설을 `innerHTML`로 그린다. 수학 퀴즈에 `<`·`>`가 실제로 있으므로(4-1 큰 수, 5-1 약분과 통분) **문항으로 바꿀 때 `& < >`를 글자 실체로 바꾼다**(네온 지적, 읽어 주기 `audioText`는 민수 문항에 쓰지 않음, 민서는 §10).
+- 문항 꼴(4+1 공용): `{ id: 'mu_' + 노션 id, q, formula: '📐 ' + grade + ' · ' + unit, options: choices, answer: answerIndex, hint: explain, source: 'notion_math_unit', subject: 'math', targetChild: 'minsu', unitKey }`. 민서는 §10.
 - 보기 섞기: 러너 길과 같은 `withShuffledOptions`(퀘스트 엔진)를 거친다 — 4+1 화면은 받은 보기 차례 그대로 그리므로 꼭 섞는다(노션 퀴즈는 보기 3개).
 - 2026-12-10 자료 기준 57단원·648제. 4-2 「2. 삼각형」·「4. 사각형」·「6. 다각형」은 4제, 4-1 「5. 막대그래프」·4-2 「5. 꺾은선그래프」는 6제뿐이다. 5-2 1·2단원, 2-2 2단원은 퀴즈가 없다(5-2 분수의 곱셈은 정적 칩으로 남김).
 - 담은 단원의 안 낸 문항이 모자라 5개를 못 채울 때만 이미 낸 문항을 다시 넣고, 하나도 없으면 정적 길로 간다.
@@ -64,7 +64,7 @@
 
 ### 3-1. 오답 큐
 - `recordWrongItem`이 문항의 `source`·`subject`·`targetChild`·`unitKey`가 있으면 함께 저장한다.
-- `isValidQuestionForChild`는 `source === 'notion_math_unit'`이면 `targetChild`(민수)·`subject`(math)만 보고 통과시킨다(정적 은행에 없어도 지우지 않음).
+- `isValidQuestionForChild`는 `source === 'notion_math_unit'`이면 `targetChild`(아이 일치)·`subject`(math)만 보고 통과시킨다(정적 은행에 없어도 지우지 않음).
 
 ## 4. 부모 진도판 (monster_lab.html 민수 탭 수학 칸)
 
@@ -87,7 +87,7 @@
 
 | 파일 | 할 일 |
 | :--- | :--- |
-| `kids/subjects/quest/quest-math-units.js` (새, ~460줄, `window.QuestMathUnits`, node에서 `require` 가능) | 열쇠·조회·보관·단원 목록·다음 단원·출제(순수 함수 `buildQuest({ items, keys, queue, rng })`) + `loadQuest(unitValue, opts)` + 러너용 `swapRunnerQuest({ isMinseo, subj, unit, quest })`(보기는 엔진 `withShuffledOptions`로 섞음, 하루 한 번만 강제 재조회 `MINMIN_MATH_QUIZ_CACHE_V1_RETRY`) |
+| `kids/subjects/quest/quest-math-units.js` (새, ~460줄, `window.QuestMathUnits`, node에서 `require` 가능) | 열쇠·조회·보관·단원 목록·다음 단원·출제(순수 함수 `buildQuest({ items, keys, queue, rng })`) + `loadQuest(unitValue, opts)` + 러너용 `swapRunnerQuest({ isMinseo, subj, unit, quest })`(민서도 열쇠면 바꿈, §10)(보기는 엔진 `withShuffledOptions`로 섞음, 하루 한 번만 강제 재조회 `MINMIN_MATH_QUIZ_CACHE_V1_RETRY`) |
 | `kids/subjects/quest/parent_unit_chips.js` | 수학 학년 탭·단원 칩 그리기 `renderMathUnitPicker` |
 | `kids/subjects/quest/parent_progress_controller.js` | 수학 묶음 상한 6·묶음 판별 `isKey`, 진도판 열 때 수학 목록(보관본 먼저 → 새로 조회), 그리기 연결, 배지·큰 버튼 안내의 단원 이름(`unitLabel`) |
 | `kids/subjects/quest/quest_engine.js` | 오답 큐 칸 보존·유효성 통과, `withShuffledOptions` 전역 노출 |
@@ -114,11 +114,11 @@
 
 ## 7. 2단계: 아이 직접 선택 화면 (QuestMathPicker, 2026-12-19)
 
-- **진입**: `monster_lab.html`에서 민수가 수학 퀘스트를 시작할 때(큰 버튼 과목이 수학이거나 과목 서랍에서 수학 선택) `QuestMathPicker.open` 바텀시트를 연다. 민서와 타 과목은 기존 원터치 직결 출격 그대로 유지한다.
+- **진입**: `monster_lab.html`에서 민수가 수학 퀘스트를 시작할 때(큰 버튼 과목이 수학이거나 과목 서랍에서 수학 선택) `QuestMathPicker.open` 바텀시트를 연다. 민서와 타 과목은 기존 원터치 직결 출격 그대로 유지한다(민서 단원은 부모 진도판에서 담는다, §10).
 - **3가지 모드**:
   1. `📌 지금 진도 바로 출격`: 부모 설정(`MINMIN_QUEST_SETTINGS.minsu.math`) 요약 표시, 누르면 기존과 동일하게 출격.
   2. `🎲 두루 복습`: `quest_runner.html?subject=math&user=minsu&mathMode=review`로 이동. `QuestMathUnits.buildReviewQuest`가 부모 `semester`(기본 `5-2`) 이하 단원 풀에서 1~3번 서로 다른 단원, 4번 범위 내 오답 큐 우선, 5번 상위 학기 맛보기(없으면 안 낸 단원)로 5문제를 출제한다.
-  3. `🧺 골라 담기`: `ParentUnitChips.renderMathUnitPicker`를 그대로 재사용해 2-1~6-2 최대 6개 단원을 아이가 직접 선택한다. 선택값은 기기 임시 저장(`MINMIN_MATH_KID_PICK_V1`)에만 남기며 **부모 설정·노션 `학습설정`은 절대 덮어쓰지 않는다**.
+  3. `🧺 골라 담기`: `ParentUnitChips.renderMathUnitPicker`를 그대로 재사용해 2-1~6-2(`unitsForChild`) 최대 6개 단원을 아이가 직접 선택한다. 선택값은 기기 임시 저장(`MINMIN_MATH_KID_PICK_V1`)에만 남기며 **부모 설정·노션 `학습설정`은 절대 덮어쓰지 않는다**.
 - **신규 파일**: `kids/subjects/quest/quest-math-picker.js` (`window.QuestMathPicker`).
 
 ## 8. 3단계: 단원별 무한 문제 생성기 연결 (QuestMathGen, 2026-12-19)
@@ -151,3 +151,16 @@
   - `MINMIN_CLOUD_SETTINGS_{민수|민서}` 캐시와 로컬 값을 `mergeRecord`로 병합한다. 당일 같은 문항은 첫 시도만 기록(리벤지 어뷰징 방지)하며, 멀티기기 동시 오프라인 풀이는 `max(ok/ng)` 기준으로 합친다.
 - **UI 연동**: `parent_unit_chips.js` 단원 칩에 `weak`→` 💪` / `strong`→` ⭐` 표시, `quest-math-picker.js` 두루 복습 카드 부제에 약한 단원 수 안내.
 - **민서 수학 확장**: `quest_engine.js`가 민서 수학(`100num`·`addsub`·`shapes`) 문항에 `unitKey`를 부착해 `QuestUnitMastery` 기록·클라우드 동기화를 자동 연동하고, 4번 오답 큐가 비면 다른 단원 중 `weak` 단원에서 1문항을 우선 복습한다(`parent_unit_chips.js` 민서 수학 칩에도 `💪`/`⭐` 표시).
+
+## 10. 민서 학년 단원 고르기 (2026-12-22)
+
+- **왜**: 민서 진도판 수학 칸에는 정적 칩 두 개만 보여, 민수처럼 학기별로 골라 담을 수 없었다. 저장 꼴·러너 주소·상한 6개는 §2와 같고 `MINMIN_QUEST_SETTINGS.minseo.math`에도 열쇠(문자열 또는 배열)가 들어간다. 옛 값(`100num`·`addsub`)은 그대로 정적 길을 탄다.
+- **아이별 학년 범위 `CHILD_GRADES`**: 민서 `1-1`~`2-2`, 민수 `2-1`~`6-2`. 고르는 목록은 `unitsForChild(units, child)`로 거른다(부모 진도판 두 탭, 민수 골라 담기). 민수 두루 복습도 `2-1`부터다. 이미 저장된 범위 밖 열쇠는 막지 않고 그대로 출제한다.
+- **출제 `buildQuest({ child: 'minseo' })`**: §3의 4+1과 같고 다음만 다르다.
+  - `targetChild: 'minseo'`, 생성기(§8)를 쓰지 않고 노션 퀴즈만 낸다.
+  - 맛보기는 `2-2`를 넘지 않는다(넘으면 담은 단원에서 한 문제 더, 맛보기 표시 없음).
+  - `audioText`·`audioLang: 'ko'`·`autoRead: true`를 붙여 문제가 뜨면 읽어 주고 「소리 듣기」 버튼도 보인다. 오답 큐는 `autoRead`를 저장하지 않으므로 4번에 꺼낼 때 다시 붙인다. 보기는 읽지 않는다.
+- **읽는 말 `speechText`**: 음성 정리에서 지워지는 `+ − × = □ ○`를 말로 바꾼다. 질문에 「읽」이 있으면 기호 읽는 법을 묻는 문제로 보고 답이 새지 않게 「기호」라고만 읽는다. 자동 읽기 문항은 짧은 글이 녹음 음성으로 바뀌지 않게 `skipPreset`을 켠다(다른 문항은 그대로).
+- **범위 밖**: 출격 전 고르기 화면(§7)과 두루 복습은 민수만 쓴다. 로비 「5분」은 국어·영어만 고르므로 민서 수학은 `monster_lab.html` 큰 버튼·과목 서랍·오늘의 길로 들어간다.
+- **2026-12-22 노션 자료**: 민서 범위 14단원·168제(단원마다 12제, 보기 3개). 1-1의 2·5단원, 1-2 전체, 2-2의 2단원은 퀴즈가 없어 목록에 안 나온다. 퀴즈를 등록하면 코드 수정 없이 나타나며, 모든 단원을 채우지 않고 필요한 단원만 등록한다(사용자 결정).
+- **시험**: `tests/minseo-math-units.test.mjs`.

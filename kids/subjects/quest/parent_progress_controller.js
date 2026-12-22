@@ -267,6 +267,8 @@
     const savedSem = sets.semester || cfg.defaultSem;
     const chipNodes = [...document.querySelectorAll(`#parent${cfg.cap}Settings .parent-chip`)];
     const ownLists = chipNodes.map(b => b.getAttribute('data-sem-own') || '');
+    // 민서는 새 학기 어휘가 등록되기 전에도 2-1을 고를 수 있게 수학 단원의 학기로도 버튼을 만든다
+    if (cfg.child === 'minseo') mathUnitsOf('minseo').forEach(u => ownLists.push(u.grade));
     const tabs = Chips ? Chips.semesterTabs(cfg.child, ownLists, savedSem) : [];
     const activeSem = Chips ? Chips.effectiveSemester(tabs, savedSem) : savedSem;
 
@@ -345,41 +347,47 @@
     const minsuSets = currentParentSettings.minsu || DEFAULT_PARENT_SETTINGS.minsu;
     const chkMinsuJihye = document.getElementById('chkMinsuJihye');
     if (chkMinsuJihye) chkMinsuJihye.checked = !!minsuSets.includeJihye;
-    renderMinsuMathPicker();
+    ['minseo', 'minsu'].forEach(renderMathPicker);
   }
 
-  // 9-0. 🧮 민수 수학 학년 단원 골라 담기 (docs/quest_math_units_spec.md §4)
+  // 9-0. 🧮 수학 학년 단원 골라 담기 (두 아이 공용, docs/quest_math_units_spec.md §4)
   // 목록은 노션 수학 탐구퀴즈 보관본(QuestMathUnits)에서 만든다. 고른 학년 탭은 화면 상태일 뿐 저장하지 않는다.
-  const mathPicker = { items: null, status: 'loading', activeGrade: null };
-  function renderMinsuMathPicker() {
-    const QMU = window.QuestMathUnits, Chips = window.ParentUnitChips;
-    const container = document.getElementById('parentMinsuMathUnits');
-    if (!QMU || !Chips || !Chips.renderMathUnitPicker || !container) return;
+  const mathPicker = { items: null, status: 'loading', activeGrade: { minsu: null, minseo: null } };
+  function mathUnitsOf(child) {
+    const QMU = window.QuestMathUnits;
+    if (!QMU) return [];
     if (!mathPicker.items) {
       const cached = QMU.readCache(localStorage);
       if (cached && cached.items) mathPicker.items = cached.items;
     }
-    const units = QMU.listUnits(mathPicker.items || []);
-    const selectedKeys = QMU.toKeys((currentParentSettings.minsu || {}).math);
+    return QMU.unitsForChild(QMU.listUnits(mathPicker.items || []), child);
+  }
+
+  function renderMathPicker(child) {
+    const QMU = window.QuestMathUnits, Chips = window.ParentUnitChips;
+    const container = document.getElementById(child === 'minseo' ? 'parentMinseoMathUnits' : 'parentMinsuMathUnits');
+    if (!QMU || !Chips || !Chips.renderMathUnitPicker || !container) return;
+    const units = mathUnitsOf(child);
+    const sets = currentParentSettings[child] || {};
+    const selectedKeys = QMU.toKeys(sets.math);
     const grades = [...new Set(units.map(u => u.grade))];
-    if (!grades.includes(mathPicker.activeGrade)) {
+    if (!grades.includes(mathPicker.activeGrade[child])) {
       const first = selectedKeys.map(k => QMU.parseKey(k).grade).find(g => grades.includes(g));
-      const sem = (currentParentSettings.minsu || {}).semester;
-      mathPicker.activeGrade = first || (grades.includes(sem) ? sem : grades[0]) || null;
+      mathPicker.activeGrade[child] = first || (grades.includes(sets.semester) ? sets.semester : grades[0]) || null;
     }
     const QUM = window.QuestUnitMastery;
     const masteryStatusMap = (QUM && typeof QUM.readSubject === 'function' && typeof QUM.buildStatusMap === 'function')
       ? QUM.buildStatusMap(
           units.map(u => u.key),
-          QUM.readSubject('minsu', 'math'),
-          { queue: typeof window.getAdaptiveQueue === 'function' ? window.getAdaptiveQueue('minsu', 'math') : [] }
+          QUM.readSubject(child, 'math'),
+          { queue: typeof window.getAdaptiveQueue === 'function' ? window.getAdaptiveQueue(child, 'math') : [] }
         )
       : null;
     Chips.renderMathUnitPicker({
-      container, units, selectedKeys, activeGrade: mathPicker.activeGrade, status: mathPicker.status, max: QMU.MAX_UNITS,
+      child, container, units, selectedKeys, activeGrade: mathPicker.activeGrade[child], status: mathPicker.status, max: QMU.MAX_UNITS,
       masteryStatusMap,
-      onToggle: key => toggleParentUnit('minsu', 'math', key, true),
-      onGrade: grade => { mathPicker.activeGrade = grade; playUiPop(); renderMinsuMathPicker(); }
+      onToggle: key => toggleParentUnit(child, 'math', key, true),
+      onGrade: grade => { mathPicker.activeGrade[child] = grade; playUiPop(); renderMathPicker(child); }
     });
   }
 
@@ -390,14 +398,14 @@
     if (mathUnitsRefreshed || !QMU) return;
     mathUnitsRefreshed = true;
     mathPicker.status = 'loading';
-    renderMinsuMathPicker();
+    ['minseo', 'minsu'].forEach(renderMathPicker);
     QMU.loadItems({ force: true, budgetMs: 20000 }).then(res => {
       if (res && res.items) mathPicker.items = res.items;
       // 노션을 못 받아도 보관본이 있으면 그것으로 고르게 하고, 다음에 진도판을 열 때 다시 받는다
       if (!res || res.from !== 'notion') mathUnitsRefreshed = false;
       mathPicker.status = mathPicker.items && mathPicker.items.length ? 'ready' : 'error';
     }).catch(() => { mathUnitsRefreshed = false; mathPicker.status = mathPicker.items ? 'ready' : 'error'; })
-      .then(() => renderMinsuMathPicker());
+      .then(() => renderParentProgressChips()); // 민서 학기 버튼도 수학 학기로 늘어난다
   }
 
   // 과목별 묶음 요약 줄: 선택 단원 수 · 어휘 합계 · 묶음 안내
@@ -465,7 +473,7 @@
     currentParentTab = initialTab || (isCurrentMinseoLocal ? 'minseo' : 'minsu');
     switchParentTab(currentParentTab);
     syncDynamicUnitChips();
-    mathPicker.activeGrade = null; // 열 때마다 담은 단원(없으면 설정 학기) 탭부터
+    mathPicker.activeGrade = { minsu: null, minseo: null }; // 열 때마다 담은 단원(없으면 설정 학기) 탭부터
     renderParentProgressChips();
     refreshNotionUnitsOnce();
     refreshMathUnitsOnce();

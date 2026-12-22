@@ -413,7 +413,8 @@ test('swapRunnerQuest: 민수 수학 열쇠면 노션 판(보기 섞음), 그 �
   g.isValidQuestionForChild = () => true;
   g.withShuffledOptions = q => { shuffled++; return q; };
   try {
-    assert.equal(await QMU.swapRunnerQuest({ isMinseo: true, subj: 'math', unit: KA, quest: base }), base);
+    // 민서도 열쇠면 노션 판 (자세한 계약은 minseo-math-units.test.mjs), 옛 정적 값은 받은 판 그대로
+    assert.equal(await QMU.swapRunnerQuest({ isMinseo: true, subj: 'math', unit: 'addsub', quest: base }), base);
     assert.equal(await QMU.swapRunnerQuest({ isMinseo: false, subj: 'english', unit: KA, quest: base }), base);
     assert.equal(await QMU.swapRunnerQuest({ isMinseo: false, subj: 'math', unit: 'division', quest: base }), base);
     const out = await QMU.swapRunnerQuest({ isMinseo: false, subj: 'math', unit: `${KA}|${KE}`, quest: base });
