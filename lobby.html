@@ -21,7 +21,7 @@
 
   <link rel="stylesheet" href="./kids/css/quick-uploader.css?v=262148c5"/>
   <link rel="stylesheet" href="./kids/css/fairy-settings-modal.css?v=b7888943"/>
-  <link rel="stylesheet" href="./kids/css/lobby-themes.css?v=feefe907"/>
+  <link rel="stylesheet" href="./kids/css/lobby-themes.css?v=ffc33565"/>
   <link rel="stylesheet" href="./kids/css/family-quiz.css?v=ef4ca763"/>
   <link rel="stylesheet" href="./kids/css/bgm-player.css?v=f97f6536"/>
 
@@ -132,42 +132,27 @@
     <main class="relative z-10 max-w-lg mx-auto px-4 pt-32 space-y-6">
       <!-- 🛤️ 오늘의 길: 매일 네 정거장 (LobbyTodayPath 카드, docs/today_path_spec.md) -->
       <div id="guidedBoxMinseo" class="gm-box" hidden></div>
-      <div id="todayPathMinseo" data-guided="more" style="margin-top:2.5rem" hidden></div>
+      <div id="todayPathMinseo" data-guided="more" style="margin-top:.75rem" hidden></div>
 
       <!-- SECTION 1: 🏝️ 별빛 모험 월드 (SUBJECT STAGE MAP) -->
-      <section data-guided="more" class="clay-card rounded-3xl p-5 relative overflow-hidden border-4 border-white/80 select-none shadow-xl">
-        <div class="flex items-center justify-between gap-2 mb-2 relative z-10">
-          <div class="flex items-center gap-2 min-w-0">
-            <span class="text-2xl animate-float-slow select-none flex-shrink-0">🏝️</span>
-            <div class="min-w-0">
-              <h2 class="text-base sm:text-headline-md font-headline-md text-on-surface flex items-center gap-1.5 whitespace-nowrap">별빛 모험 월드 <span class="text-primary text-sm">✨</span></h2>
-              <p class="text-label-md font-label-md text-on-surface-variant">구름 섬을 퐁퐁 눌러 오늘의 공부를 완성해요!</p>
-            </div>
-          </div>
-          <div class="bg-primary-fixed text-primary px-2.5 sm:px-3 py-1 rounded-full text-label-md font-label-md flex items-center gap-1 shadow-sm whitespace-nowrap flex-shrink-0">
-            <span id="minseoStageBadge" class="whitespace-nowrap">스테이지 1</span>
-          </div>
-        </div>
+      <section data-guided="more" class="lobby-map clay-card rounded-3xl p-4 relative overflow-hidden border-4 border-white/80 select-none shadow-xl">
+        <h2 class="mb-2 px-1 text-base sm:text-headline-md font-headline-md text-on-surface relative z-10">별빛 모험 월드</h2>
+        <span id="minseoStageBadge" class="hidden">스테이지 1</span>
 
-        <div class="relative min-h-[420px] w-full my-2 flex flex-col justify-between py-6 px-3">
+        <div class="lobby-island-map relative w-full flex flex-col justify-between py-2 px-3">
           <div class="absolute top-10 left-6 w-32 h-32 bg-secondary-fixed/40 rounded-full blur-2xl pointer-events-none"></div>
           <div class="absolute top-36 right-8 w-40 h-40 bg-amber-200/50 rounded-full blur-2xl pointer-events-none"></div>
           <div class="absolute bottom-12 left-10 w-36 h-36 bg-tertiary-fixed/40 rounded-full blur-2xl pointer-events-none"></div>
-          <span class="absolute top-6 right-20 text-xs animate-ping opacity-85 select-none text-amber-300">✨</span>
-          <span class="absolute top-28 left-4 text-xs select-none text-purple-300 animate-pulse">🌟</span>
-          <span class="absolute top-44 left-1/2 text-sm select-none text-amber-200 animate-float-slow">⭐</span>
-          <span class="absolute bottom-28 right-8 text-xs select-none text-pink-300 animate-ping">✨</span>
-          <span class="absolute bottom-10 left-1/3 text-xs select-none text-teal-300 animate-pulse">🌟</span>
 
           <!-- Whimsical Curved Trail SVG -->
           <svg class="absolute inset-0 w-full h-full pointer-events-none z-0" fill="none" preserveAspectRatio="none" viewBox="0 0 340 420">
-            <path d="M 70 50 C 220 50, 270 120, 240 180 C 210 240, 70 250, 80 310 C 90 350, 190 360, 250 380" opacity="0.85" stroke="#FFB1C6" stroke-dasharray="7 7" stroke-linecap="round" stroke-width="4"></path>
+            <path d="M 65 50 C 200 50, 290 90, 270 154 C 250 220, 90 190, 83 258 C 78 320, 180 361, 248 361" opacity="0.85" stroke="#FFB1C6" stroke-dasharray="7 7" stroke-linecap="round" stroke-width="4"></path>
           </svg>
 
           <!-- NODE 1: 국어·받아쓰기 -->
           <div class="relative z-10 flex justify-start pl-2">
             <div class="relative flex flex-col items-center">
-              <div id="minseo-pop-korean" class="hidden absolute -top-16 left-6 sm:left-10 bg-surface-container-lowest border-2 border-emerald-300 rounded-2xl px-3 py-2 shadow-lg flex items-center gap-2 z-30 animate-float-slow whitespace-nowrap">
+              <div id="minseo-pop-korean" class="hidden absolute -top-10 left-6 sm:left-10 bg-surface-container-lowest border-2 border-emerald-300 rounded-2xl px-3 py-2 shadow-lg flex items-center gap-2 z-30 animate-float-slow whitespace-nowrap">
                 <div class="text-left">
                   <div class="flex items-center gap-1">
                     <span id="minseo-korean-pop-title" class="text-xs font-bold text-emerald-950">📖 국어 : 단어와 문장</span>
@@ -181,21 +166,19 @@
                 <div class="absolute -bottom-1.5 left-6 w-3 h-3 bg-surface-container-lowest border-r-2 border-b-2 border-emerald-300 rotate-45"></div>
               </div>
               <div id="minseo-node-korean" onclick="toggleMinseoCard('minseo-pop-korean')" class="group cursor-pointer flex flex-col items-center hover:scale-105 active:scale-95 transition-all relative">
-                <div id="minseo-boost-korean" class="hidden -mb-1 z-20 bg-amber-100 border border-amber-400 text-amber-900 text-[10px] font-extrabold px-2 py-0.5 rounded-full shadow-sm whitespace-nowrap animate-bounce">🔥 오늘 복습 1.2x</div>
-                <div id="minseo-card-korean" class="w-20 h-20 rounded-full clay-card-mint flex items-center justify-center relative shadow-lg ring-4 ring-secondary-container/60 ring-offset-2 ring-offset-surface animate-pulse-bounce">
+                <div id="minseo-boost-korean" class="hidden"></div>
+                <div id="minseo-card-korean" class="w-20 h-20 mb-2 rounded-full clay-card-mint flex items-center justify-center relative">
                   <span class="text-3xl select-none">📖</span>
-                  <span id="minseo-corner-korean" class="absolute -top-1 -right-1 text-xs bg-white rounded-full p-0.5 shadow-sm">✏️</span>
-                  <span class="absolute -bottom-2 bg-secondary text-white text-[11px] font-extrabold px-2 py-0.5 rounded-full shadow-md whitespace-nowrap">국어</span>
+                  <span id="minseo-corner-korean" class="hidden"></span>
+                  <span class="absolute -bottom-2 bg-secondary text-white text-xs font-extrabold px-2 py-0.5 rounded-full shadow-md whitespace-nowrap">국어</span>
                 </div>
-                <div id="minseo-status-korean" class="mt-3.5 bg-emerald-50 text-emerald-700 border border-emerald-200 px-3 py-1 rounded-full text-xs font-bold flex items-center gap-1 shadow-sm">
-                  <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span> 🟢 보물 열림
-                </div>
+                <div id="minseo-status-korean" class="sr-only"></div>
               </div>
             </div>
           </div>
 
           <!-- NODE 2: 수학 나라 (With Dynamic Timetable Tooltip Bubble) -->
-          <div class="relative z-20 flex justify-end pr-3 -mt-3 mb-2">
+          <div class="relative z-20 flex justify-end pr-3">
             <div class="relative flex flex-col items-center">
               <div id="minseo-math-tooltip" class="hidden absolute -top-16 -left-32 sm:-left-36 bg-surface-container-lowest border-2 border-amber-300 rounded-2xl px-3 py-2 shadow-lg flex items-center gap-2 z-30 animate-float-slow whitespace-nowrap">
                 <div class="text-left">
@@ -210,22 +193,20 @@
                 </button>
                 <div class="absolute -bottom-1.5 right-6 w-3 h-3 bg-surface-container-lowest border-r-2 border-b-2 border-amber-300 rotate-45"></div>
               </div>
-              <div id="minseo-node-math" onclick="toggleMinseoCard('minseo-math-tooltip')" class="group cursor-pointer flex flex-col items-center hover:scale-105 active:scale-95 transition-all mt-4 relative">
-                <div id="minseo-boost-math" class="hidden -mb-1 z-20 bg-amber-100 border border-amber-400 text-amber-900 text-[10px] font-extrabold px-2 py-0.5 rounded-full shadow-sm whitespace-nowrap animate-bounce">🔥 오늘 복습 1.2x</div>
-                <div id="minseo-card-math" class="w-20 h-20 rounded-full clay-card-yellow flex items-center justify-center relative shadow-xl ring-4 ring-amber-300/80 ring-offset-2 ring-offset-surface">
+              <div id="minseo-node-math" onclick="toggleMinseoCard('minseo-math-tooltip')" class="group cursor-pointer flex flex-col items-center hover:scale-105 active:scale-95 transition-all relative">
+                <div id="minseo-boost-math" class="hidden"></div>
+                <div id="minseo-card-math" class="w-20 h-20 mb-2 rounded-full clay-card-yellow flex items-center justify-center relative">
                   <span class="text-3xl select-none">🧮</span>
-                  <span id="minseo-corner-math" class="absolute -top-1 -right-1 text-xs bg-amber-100 rounded-full p-0.5 shadow-sm">⚡</span>
-                  <span class="absolute -bottom-2 bg-amber-600 text-white text-[11px] font-extrabold px-2 py-0.5 rounded-full shadow-md whitespace-nowrap">수학</span>
+                  <span id="minseo-corner-math" class="hidden"></span>
+                  <span class="absolute -bottom-2 bg-amber-600 text-white text-xs font-extrabold px-2 py-0.5 rounded-full shadow-md whitespace-nowrap">수학</span>
                 </div>
-                <div id="minseo-status-math" class="mt-3.5 bg-emerald-50 text-emerald-700 border border-emerald-200 px-3 py-1 rounded-full text-xs font-bold flex items-center gap-1 shadow-sm">
-                  <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span> 🟢 보물 열림
-                </div>
+                <div id="minseo-status-math" class="sr-only"></div>
               </div>
             </div>
           </div>
 
           <!-- NODE 3: 기초 영어 -->
-          <div class="relative z-10 flex justify-start pl-6 -mt-2">
+          <div class="relative z-10 flex justify-start pl-6">
             <div class="relative flex flex-col items-center">
               <div id="minseo-pop-english" class="hidden absolute -top-16 left-6 sm:left-10 bg-surface-container-lowest border-2 border-purple-300 rounded-2xl px-3 py-2 shadow-lg flex items-center gap-2 z-30 animate-float-slow whitespace-nowrap">
                 <div class="text-left">
@@ -241,21 +222,19 @@
                 <div class="absolute -bottom-1.5 left-6 w-3 h-3 bg-surface-container-lowest border-r-2 border-b-2 border-purple-300 rotate-45"></div>
               </div>
               <div id="minseo-node-english" onclick="toggleMinseoCard('minseo-pop-english')" class="group cursor-pointer flex flex-col items-center hover:scale-105 active:scale-95 transition-all relative">
-                <div id="minseo-boost-english" class="hidden -mb-1 z-20 bg-amber-100 border border-amber-400 text-amber-900 text-[10px] font-extrabold px-2 py-0.5 rounded-full shadow-sm whitespace-nowrap animate-bounce">🔥 오늘 복습 1.2x</div>
-                <div id="minseo-card-english" class="w-16 h-16 rounded-full clay-card-lavender flex items-center justify-center relative shadow-lg ring-2 border border-purple-100 hover:shadow-xl transition-shadow">
-                  <span class="text-2xl select-none">🔤</span>
-                  <span id="minseo-corner-english" class="absolute -top-1 -right-1 text-xs bg-purple-100 rounded-full p-0.5 shadow-sm">✨</span>
-                  <span class="absolute -bottom-2 bg-tertiary text-white text-[10px] font-extrabold px-2 py-0.5 rounded-full shadow-sm whitespace-nowrap">영어</span>
+                <div id="minseo-boost-english" class="hidden"></div>
+                <div id="minseo-card-english" class="w-20 h-20 mb-2 rounded-full clay-card-lavender flex items-center justify-center relative">
+                  <span class="text-3xl select-none">🔤</span>
+                  <span id="minseo-corner-english" class="hidden"></span>
+                  <span class="absolute -bottom-2 bg-tertiary text-white text-xs font-extrabold px-2 py-0.5 rounded-full shadow-sm whitespace-nowrap">영어</span>
                 </div>
-                <div id="minseo-status-english" class="mt-3.5 bg-emerald-50 text-emerald-700 border border-emerald-200 px-3 py-1 rounded-full text-xs font-bold flex items-center gap-1 shadow-sm">
-                  <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span> 🟢 보물 열림
-                </div>
+                <div id="minseo-status-english" class="sr-only"></div>
               </div>
             </div>
           </div>
 
           <!-- NODE 4: 하루 탐험관 -->
-          <div class="relative z-10 flex justify-end pr-8 -mt-2">
+          <div class="relative z-10 flex justify-end pr-8">
             <div class="relative flex flex-col items-center">
               <div id="minseo-pop-haru" class="hidden absolute -top-16 -left-28 sm:-left-32 bg-surface-container-lowest border-2 border-emerald-300 rounded-2xl px-3 py-2 shadow-lg flex items-center gap-2 z-30 animate-float-slow whitespace-nowrap">
                 <div class="text-left">
@@ -271,27 +250,23 @@
                 <div class="absolute -bottom-1.5 right-6 w-3 h-3 bg-surface-container-lowest border-r-2 border-b-2 border-emerald-300 rotate-45"></div>
               </div>
               <div id="minseo-node-haru" onclick="toggleMinseoCard('minseo-pop-haru')" class="group cursor-pointer flex flex-col items-center hover:scale-105 active:scale-95 transition-all relative">
-                <div id="minseo-boost-haru" class="hidden -mb-1 z-20 bg-emerald-100 border border-emerald-400 text-emerald-900 text-[10px] font-extrabold px-2 py-0.5 rounded-full shadow-sm whitespace-nowrap">🌱 30초 체크인</div>
-                <div id="minseo-card-haru" class="w-16 h-16 rounded-full clay-card-mint flex items-center justify-center relative shadow-lg border border-surface-container">
-                  <span class="text-2xl select-none">🌱</span>
-                  <span id="minseo-corner-haru" class="absolute -top-1.5 -right-1 text-xs bg-white rounded-full p-0.5 shadow-sm">☀️</span>
-                  <span class="absolute -bottom-2 bg-emerald-600 text-white text-[10px] font-bold px-2 py-0.5 rounded-full shadow-sm whitespace-nowrap">하루</span>
+                <div id="minseo-boost-haru" class="hidden"></div>
+                <div id="minseo-card-haru" class="w-20 h-20 mb-2 rounded-full clay-card-mint flex items-center justify-center relative">
+                  <span class="text-3xl select-none">🌱</span>
+                  <span id="minseo-corner-haru" class="hidden"></span>
+                  <span class="absolute -bottom-2 bg-emerald-600 text-white text-xs font-extrabold px-2 py-0.5 rounded-full shadow-sm whitespace-nowrap">하루</span>
                 </div>
-                <div id="minseo-status-haru" class="mt-3.5 bg-emerald-50 text-emerald-700 border border-emerald-200 px-3 py-1 rounded-full text-xs font-bold flex items-center gap-1 shadow-sm">
-                  <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span> 🟢 보물 열림
-                </div>
+                <div id="minseo-status-haru" class="sr-only"></div>
               </div>
             </div>
           </div>
         </div>
 
         <!-- Bottom Jelly CTA Button -->
-        <div class="mt-4 pt-1 relative z-10">
-          <button id="minseoQuestCtaBtn" onclick="goToFiveMinQuest('minseo')" class="jelly-btn w-full h-14 rounded-full flex items-center justify-center gap-2 text-white font-headline-md text-title-lg tracking-wide overflow-hidden group shadow-lg" type="button">
+        <div class="mt-3 pb-1 relative z-10">
+          <button id="minseoQuestCtaBtn" onclick="goToFiveMinQuest('minseo')" class="jelly-btn w-full h-12 rounded-full flex items-center justify-center gap-2 text-white font-headline-md text-title-lg tracking-wide overflow-hidden group shadow-lg" type="button">
             <div class="jelly-gloss absolute top-0 left-0 w-full h-1/2 pointer-events-none rounded-t-full"></div>
-            <span class="text-2xl group-hover:rotate-12 transition-transform select-none">🚀</span>
             <span id="minseoQuestCtaText" class="drop-shadow-sm font-bold text-base sm:text-lg">5분 퀘스트 : 솜사탕 보스전 출격!</span>
-            <span class="material-symbols-outlined text-white text-lg font-bold group-hover:translate-x-1 transition-transform">arrow_forward</span>
           </button>
         </div>
         <!-- 🧩 오빠가 낸 문제: 새 문제가 있을 때만 보임 (family-quiz-store.js, docs/family_quiz_spec.md §5-3) -->
@@ -395,7 +370,7 @@
     <nav aria-label="메인 탐색창" class="bg-surface-container-lowest shadow-xl rounded-t-2xl fixed bottom-0 left-0 w-full z-40 grid grid-cols-5 items-center px-2 py-1.5 pb-4 min-h-[68px] border-t border-pink-100 backdrop-blur-md bg-opacity-95">
       <button type="button" onclick="handleBottomNav('diary', 'minseo', event)" class="flex flex-col items-center justify-center text-on-surface-variant hover:text-primary py-1 active:scale-90 transition-transform"><span class="text-lg leading-none">📝</span><span class="text-[11px] font-bold mt-1 whitespace-nowrap">마음일기</span></button>
       <button type="button" onclick="handleBottomNav('upload', 'minseo', event)" class="flex flex-col items-center justify-center text-on-surface-variant hover:text-primary py-1 active:scale-90 transition-transform"><span class="text-lg leading-none">📸</span><span class="text-[11px] font-bold mt-1 whitespace-nowrap">찰칵등록</span></button>
-      <button type="button" onclick="handleBottomNav('voca', 'minseo', event)" class="flex flex-col items-center justify-center bg-primary-container text-on-primary-container rounded-2xl py-1.5 mx-1 shadow-md hover:scale-105 active:scale-90 transition-transform"><span class="text-lg leading-none">🦖</span><span class="text-[11px] font-extrabold mt-0.5 whitespace-nowrap">용어사전</span></button>
+      <button type="button" onclick="handleBottomNav('voca', 'minseo', event)" class="lobby-nav-voca flex flex-col items-center justify-center bg-primary-container text-on-primary-container rounded-2xl py-1.5 mx-1 shadow-md hover:scale-105 active:scale-90 transition-transform"><span class="text-lg leading-none">🦖</span><span class="text-[11px] font-extrabold mt-0.5 whitespace-nowrap">용어사전</span></button>
       <button type="button" onclick="handleBottomNav('playground', 'minseo', event)" class="flex flex-col items-center justify-center text-on-surface-variant hover:text-primary py-1 active:scale-90 transition-transform"><span class="text-lg leading-none">🎡</span><span class="text-[11px] font-bold mt-1 whitespace-nowrap">놀이터</span></button>
       <button type="button" onclick="handleBottomNav('profile', 'minseo', event)" class="flex flex-col items-center justify-center text-on-surface-variant hover:text-primary py-1 active:scale-90 transition-transform"><span class="text-lg leading-none">👥</span><span class="text-[11px] font-bold mt-1 whitespace-nowrap">프로필</span></button>
     </nav>
@@ -461,46 +436,29 @@
       <div id="todayPathMinsu" data-guided="more" hidden></div>
 
       <!-- SECTION 1: COSMIC STAR-MAP / DIMENSION SECTOR-07 -->
-      <section data-guided="more" class="relative">
+      <section data-guided="more" class="lobby-map relative">
         <div class="flex items-center justify-between px-2 pt-1 pb-2">
-          <div class="flex items-center space-x-2">
-            <span class="w-2 h-2 rounded-full bg-primary-container animate-ping"></span>
-            <h2 class="font-headline-md text-title-lg font-bold text-primary tracking-wide flex items-center gap-2">
-              <span>차원 성계도</span>
-              <span class="text-[10px] font-mono text-primary-container/80 font-normal px-1.5 py-0.5 rounded border border-primary-container/30 bg-primary-container/5">SECTOR-07 MAP</span>
-            </h2>
-          </div>
-          <button onclick="handleSubjectNodeClick('haru')" id="minsu-node-haru" type="button" class="flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-950/90 border border-emerald-400/50 text-[10px] font-mono font-bold text-emerald-300 hover:scale-105 active:scale-95 transition-transform shadow-[0_0_10px_rgba(16,185,129,0.25)]">
-            <span>🌱</span>
-            <span id="minsu-sub-haru">30초 루틴</span>
+          <h2 class="font-headline-md text-title-lg font-bold text-primary tracking-wide">차원 성계도</h2>
+          <button onclick="handleSubjectNodeClick('haru')" id="minsu-node-haru" type="button" class="flex items-center px-3 py-1.5 rounded-full border text-xs font-bold active:scale-95 transition-transform bg-emerald-950/90 border-emerald-400/50 text-emerald-300">
+            <span id="minsu-sub-haru">하루</span>
           </button>
         </div>
 
         <!-- STAR-MAP CANVAS VIEWPORT -->
-        <div class="relative w-full h-[380px] rounded-2xl border border-outline-variant/30 overflow-hidden bg-gradient-to-b from-[#0a101d]/90 via-[#060911]/95 to-[#0b1324]/90 shadow-[inset_0_0_40px_rgba(0,0,0,0.8)] backdrop-blur-sm">
-          <svg class="absolute inset-0 w-full h-full pointer-events-none" xmlns="http://www.w3.org/2000/svg">
-            <defs>
-              <linearGradient id="cyanLine" x1="0%" x2="100%" y1="0%" y2="100%"><stop offset="0%" stop-color="#00f5d4" stop-opacity="0.6"></stop><stop offset="100%" stop-color="#10b981" stop-opacity="0.3"></stop></linearGradient>
-              <linearGradient id="amberLine" x1="0%" x2="100%" y1="0%" y2="100%"><stop offset="0%" stop-color="#f59e0b" stop-opacity="0.8"></stop><stop offset="100%" stop-color="#00f5d4" stop-opacity="0.3"></stop></linearGradient>
-            </defs>
-            <circle cx="210" cy="180" fill="none" r="140" stroke="rgba(0, 245, 212, 0.08)" stroke-dasharray="4 8" stroke-width="1"></circle>
-            <circle cx="210" cy="180" fill="none" r="70" stroke="rgba(245, 158, 11, 0.12)" stroke-dasharray="2 6" stroke-width="1"></circle>
-            <circle cx="90" cy="90" fill="none" r="45" stroke="rgba(0, 245, 212, 0.06)" stroke-width="1"></circle>
-            <circle cx="310" cy="90" fill="none" r="50" stroke="rgba(0, 245, 212, 0.06)" stroke-width="1"></circle>
-            <path class="flight-path" d="M 75 80 Q 120 125 185 170" fill="none" stroke="url(#cyanLine)" stroke-width="1.5"></path>
-            <path class="flight-path" d="M 305 90 Q 260 125 215 170" fill="none" stroke="url(#amberLine)" stroke-width="1.5"></path>
-            <path class="flight-path" d="M 190 205 Q 140 240 100 280" fill="none" stroke="url(#cyanLine)" stroke-width="1.5"></path>
-            <path class="flight-path" d="M 215 205 Q 260 245 290 290" fill="none" stroke="url(#cyanLine)" stroke-width="1.5"></path>
+        <div class="lobby-star-map relative w-full rounded-2xl border border-outline-variant/30 overflow-hidden bg-gradient-to-b from-[#0a101d]/90 via-[#060911]/95 to-[#0b1324]/90 shadow-[inset_0_0_40px_rgba(0,0,0,0.8)] backdrop-blur-sm">
+          <!-- 노드 중심을 잇는 선: 맵 높이가 화면마다 달라 비율 좌표(0~100)로 그린다 -->
+          <svg class="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 100 100" preserveAspectRatio="none" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <ellipse cx="50" cy="44" rx="38" ry="36" stroke="rgba(0, 245, 212, 0.08)" stroke-dasharray="4 8" vector-effect="non-scaling-stroke"></ellipse>
+            <path class="flight-path" d="M 15 13 Q 30 32 50 44 M 85 13 Q 70 32 50 44 M 50 44 Q 28 54 19 72 M 50 44 Q 72 54 81 72 M 50 44 V 82" stroke="rgba(0, 245, 212, 0.35)" stroke-width="1.5" vector-effect="non-scaling-stroke"></path>
           </svg>
 
           <!-- 1. PORTAL 01: ENGLISH -->
-          <div id="minsu-node-english" class="absolute top-10 left-6 float-node z-20 group">
+          <div id="minsu-node-english" class="absolute top-6 left-6 float-node z-20 group">
             <button class="relative flex flex-col items-center focus:outline-none" onclick="togglePortalCard('card-eng')" type="button">
-              <span id="minsu-boost-english" class="hidden -mb-1 z-20 px-1.5 py-0.5 rounded bg-amber-500 text-slate-950 font-mono text-[9px] font-black shadow-[0_0_8px_#F59E0B]">🔥 1.2x</span>
-              <div class="absolute -inset-2 rounded-full bg-primary-container/20 blur-md group-hover:bg-primary-container/40 transition-all"></div>
-              <div id="minsu-orb-english" class="relative w-12 h-12 rounded-full bg-surface-container-high/90 border border-primary-container/70 flex items-center justify-center text-lg shadow-[0_0_16px_rgba(0,245,212,0.35)] group-hover:scale-110 transition-transform"><span>🔤</span><span id="minsu-dot-english" class="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-secondary shadow-[0_0_6px_#10B981] ring-2 ring-surface-container-lowest"></span></div>
-              <div id="minsu-badge-english" class="mt-1.5 flex items-center space-x-1 px-2 py-0.5 rounded-full bg-surface-container-lowest/80 border border-primary-container/40 backdrop-blur-md"><span class="text-[10px] font-mono font-bold text-primary">ENG (영어)</span></div>
-              <span id="minsu-sub-english" class="mt-0.5 text-[9px] font-mono text-secondary bg-secondary/10 px-1.5 py-0.5 rounded border border-secondary/30">⚡ 채굴가능 +30m</span>
+              <span id="minsu-boost-english" class="hidden"></span>
+              <div id="minsu-orb-english" class="relative w-14 h-14 text-2xl rounded-full bg-surface-container-high/90 border border-primary-container/60 flex items-center justify-center group-hover:scale-105 transition-transform"><span>🔤</span><span id="minsu-dot-english" class="hidden"></span></div>
+              <div id="minsu-badge-english" class="mt-1.5 text-[13px] leading-5 font-bold text-primary"><span>영어</span></div>
+              <span id="minsu-sub-english" class="sr-only"></span>
             </button>
             <div class="hidden absolute top-16 left-0 w-48 bg-surface-container-high/95 backdrop-blur-xl border border-primary-container/60 rounded-xl p-2.5 shadow-[0_0_20px_rgba(0,245,212,0.25)] z-30 transition-all" id="card-eng">
               <div class="flex items-center justify-between pb-1 border-b border-outline-variant/30"><span id="card-eng-header" class="text-[9px] font-mono text-primary-container tracking-wider">[ENG // ACTIVE]</span><span class="text-[9px] text-secondary font-mono">NETHER CHASM</span></div>
@@ -511,13 +469,12 @@
           </div>
 
           <!-- 2. PORTAL 02: KOREAN -->
-          <div id="minsu-node-korean" class="absolute top-12 right-6 float-node-delayed z-20 group">
+          <div id="minsu-node-korean" class="absolute top-6 right-6 float-node-delayed z-20 group">
             <button class="relative flex flex-col items-center focus:outline-none" onclick="togglePortalCard('card-kor')" type="button">
-              <span id="minsu-boost-korean" class="hidden -mb-1 z-20 px-1.5 py-0.5 rounded bg-amber-500 text-slate-950 font-mono text-[9px] font-black shadow-[0_0_8px_#F59E0B]">🔥 1.2x</span>
-              <div class="absolute -inset-2 rounded-full bg-primary-container/20 blur-md group-hover:bg-primary-container/40 transition-all"></div>
-              <div id="minsu-orb-korean" class="relative w-12 h-12 rounded-full bg-surface-container-high/90 border border-primary-container/70 flex items-center justify-center text-lg shadow-[0_0_16px_rgba(0,245,212,0.35)] group-hover:scale-110 transition-transform"><span>📖</span><span id="minsu-dot-korean" class="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-secondary shadow-[0_0_6px_#10B981] ring-2 ring-surface-container-lowest"></span></div>
-              <div id="minsu-badge-korean" class="mt-1.5 flex items-center space-x-1 px-2 py-0.5 rounded-full bg-surface-container-lowest/80 border border-primary-container/40 backdrop-blur-md"><span class="text-[10px] font-mono font-bold text-primary">KOR (국어)</span></div>
-              <span id="minsu-sub-korean" class="mt-0.5 text-[9px] font-mono text-secondary bg-secondary/10 px-1.5 py-0.5 rounded border border-secondary/30">⚡ 채굴가능 +30m</span>
+              <span id="minsu-boost-korean" class="hidden"></span>
+              <div id="minsu-orb-korean" class="relative w-14 h-14 text-2xl rounded-full bg-surface-container-high/90 border border-primary-container/60 flex items-center justify-center group-hover:scale-105 transition-transform"><span>📖</span><span id="minsu-dot-korean" class="hidden"></span></div>
+              <div id="minsu-badge-korean" class="mt-1.5 text-[13px] leading-5 font-bold text-primary"><span>국어</span></div>
+              <span id="minsu-sub-korean" class="sr-only"></span>
             </button>
             <div class="hidden absolute top-16 right-0 w-48 bg-surface-container-high/95 backdrop-blur-xl border border-primary-container/60 rounded-xl p-2.5 shadow-[0_0_20px_rgba(0,245,212,0.25)] z-30 transition-all" id="card-kor">
               <div class="flex items-center justify-between pb-1 border-b border-outline-variant/30"><span id="card-kor-header" class="text-[9px] font-mono text-primary-container tracking-wider">[KOR // ACTIVE]</span><span class="text-[9px] text-secondary font-mono">END ARCHIVE</span></div>
@@ -528,13 +485,12 @@
           </div>
 
           <!-- 3. PORTAL 03: MATH CORE -->
-          <div id="minsu-node-math" class="absolute top-[135px] left-1/2 -translate-x-1/2 z-30 group">
+          <div id="minsu-node-math" class="absolute top-[34%] left-1/2 -translate-x-1/2 z-30 group">
             <button class="relative flex flex-col items-center focus:outline-none" onclick="togglePortalCard('card-math')" type="button">
-              <span id="minsu-boost-math" class="hidden -mb-1 z-20 px-1.5 py-0.5 rounded bg-amber-500 text-slate-950 font-mono text-[9px] font-black shadow-[0_0_8px_#F59E0B]">🔥 1.2x</span>
-              <div class="absolute -inset-4 rounded-full bg-amber-500/15 pulse-ring pointer-events-none"></div>
-              <div id="minsu-orb-math" class="relative w-16 h-16 rounded-full bg-gradient-to-tr from-amber-950 via-surface-container-high to-amber-900 border-2 border-amber-400 flex items-center justify-center text-2xl shadow-[0_0_24px_rgba(245,158,11,0.5)] group-hover:scale-105 transition-transform"><span>🧮</span><span id="minsu-dot-math" class="absolute -top-1 -right-1 w-3 h-3 rounded-full bg-amber-400"></span></div>
-              <div id="minsu-badge-math" class="mt-1.5 flex items-center space-x-1 px-2.5 py-0.5 rounded-full bg-amber-950/80 border border-amber-400/60 backdrop-blur-md"><span class="text-[10px] font-mono font-bold text-amber-300">MATH (수학)</span></div>
-              <span id="minsu-sub-math" class="mt-0.5 text-[9px] font-mono text-secondary bg-secondary/10 px-1.5 py-0.5 rounded border border-secondary/30">⚡ 채굴가능 +30m</span>
+              <span id="minsu-boost-math" class="hidden"></span>
+              <div id="minsu-orb-math" class="relative w-[76px] h-[76px] text-3xl rounded-full bg-surface-container-high/90 border border-primary-container/60 flex items-center justify-center group-hover:scale-105 transition-transform"><span>🧮</span><span id="minsu-dot-math" class="hidden"></span></div>
+              <div id="minsu-badge-math" class="mt-1.5 text-[13px] leading-5 font-bold text-primary"><span>수학</span></div>
+              <span id="minsu-sub-math" class="sr-only"></span>
             </button>
             <div class="hidden absolute -top-24 left-1/2 -translate-x-1/2 w-56 bg-surface-container-high/95 backdrop-blur-2xl border-2 border-amber-400 rounded-xl p-3 shadow-[0_0_30px_rgba(245,158,11,0.35)] z-40 transition-all" id="card-math">
               <div class="flex items-center justify-between pb-1 border-b border-amber-500/40"><span id="card-math-header" class="text-[9px] font-mono text-amber-300 font-bold tracking-wider">[MATH // ACTIVE]</span><span class="text-[9px] text-amber-400 font-mono font-bold">CORE SECTOR</span></div>
@@ -545,15 +501,14 @@
           </div>
 
           <!-- 4. PORTAL 04: SOCIAL -->
-          <div id="minsu-node-society" class="absolute bottom-6 left-10 float-node-slow z-20 group">
+          <div id="minsu-node-society" class="absolute bottom-14 left-10 float-node-slow z-20 group">
             <button class="relative flex flex-col items-center focus:outline-none" onclick="togglePortalCard('card-soc')" type="button">
-              <span id="minsu-boost-society" class="hidden -mb-1 z-20 px-1.5 py-0.5 rounded bg-amber-500 text-slate-950 font-mono text-[9px] font-black shadow-[0_0_8px_#F59E0B]">🔥 1.2x</span>
-              <div class="absolute -inset-2 rounded-full bg-primary-container/20 blur-md group-hover:bg-primary-container/40 transition-all"></div>
-              <div id="minsu-orb-society" class="relative w-11 h-11 rounded-full bg-surface-container-high/90 border border-primary-container/70 flex items-center justify-center text-lg shadow-[0_0_14px_rgba(0,245,212,0.3)] group-hover:scale-110 transition-transform"><span>🗺️</span><span id="minsu-dot-society" class="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-secondary shadow-[0_0_5px_#10B981]"></span></div>
-              <div id="minsu-badge-society" class="mt-1 flex items-center space-x-1 px-2 py-0.5 rounded-full bg-surface-container-lowest/80 border border-primary-container/40 backdrop-blur-md"><span class="text-[10px] font-mono font-bold text-primary">SOC (사회)</span></div>
-              <span id="minsu-sub-society" class="mt-0.5 text-[9px] font-mono text-secondary bg-secondary/10 px-1.5 py-0.5 rounded border border-secondary/30">⚡ 채굴가능 +30m</span>
+              <span id="minsu-boost-society" class="hidden"></span>
+              <div id="minsu-orb-society" class="relative w-14 h-14 text-2xl rounded-full bg-surface-container-high/90 border border-primary-container/60 flex items-center justify-center group-hover:scale-105 transition-transform"><span>🗺️</span><span id="minsu-dot-society" class="hidden"></span></div>
+              <div id="minsu-badge-society" class="mt-1.5 text-[13px] leading-5 font-bold text-primary"><span>사회</span></div>
+              <span id="minsu-sub-society" class="sr-only"></span>
             </button>
-            <div class="hidden absolute bottom-16 left-0 w-48 bg-surface-container-high/95 backdrop-blur-xl border border-primary-container/60 rounded-xl p-2.5 shadow-[0_0_20px_rgba(0,245,212,0.25)] z-30 transition-all" id="card-soc">
+            <div class="hidden absolute bottom-[88px] left-0 w-48 bg-surface-container-high/95 backdrop-blur-xl border border-primary-container/60 rounded-xl p-2.5 shadow-[0_0_20px_rgba(0,245,212,0.25)] z-30 transition-all" id="card-soc">
               <div class="flex items-center justify-between pb-1 border-b border-outline-variant/30"><span id="card-soc-header" class="text-[9px] font-mono text-primary-container tracking-wider">[SOC // ACTIVE]</span><span class="text-[9px] text-secondary font-mono">OVERWORLD</span></div>
               <div id="card-soc-title" class="mt-1.5 text-xs font-bold text-primary">사회 (역사 탐사)</div>
               <p class="text-[10px] text-on-surface-variant mt-0.5 leading-tight">지형도 좌표 및 연표 복원</p>
@@ -561,25 +516,24 @@
             </div>
           </div>
 
-          <!-- 6. PORTAL 06: ART (카드 없이 바로 들어간다. 아래 글은 오늘 받은 미션 보상 수) -->
-          <div id="minsu-node-art" class="absolute bottom-2 left-1/2 -translate-x-1/2 z-20 group">
+          <!-- 6. PORTAL 06: ART (카드 없이 바로 들어간다. 오늘 미션 보상을 받은 뒤에만 숫자가 보인다) -->
+          <div id="minsu-node-art" class="absolute bottom-4 left-1/2 -translate-x-1/2 z-20 group">
             <button class="relative flex flex-col items-center focus:outline-none" onclick="handleSubjectNodeClick('art')" type="button">
-              <div id="minsu-orb-art" class="relative w-11 h-11 rounded-full bg-surface-container-high/90 border border-primary-container/70 flex items-center justify-center text-lg shadow-[0_0_14px_rgba(0,245,212,0.3)] group-hover:scale-110 transition-transform"><span>🎨</span></div>
-              <div id="minsu-badge-art" class="mt-1 flex items-center space-x-1 px-2 py-0.5 rounded-full bg-surface-container-lowest/80 border border-primary-container/40 backdrop-blur-md"><span class="text-[10px] font-mono font-bold text-primary">ART (미술)</span></div>
-              <span id="minsu-sub-art" class="mt-0.5 text-[9px] font-mono text-secondary bg-secondary/10 px-1.5 py-0.5 rounded border border-secondary/30">🎯 미션 보상 0/2</span>
+              <div id="minsu-orb-art" class="relative w-14 h-14 text-2xl rounded-full bg-surface-container-high/90 border border-primary-container/60 flex items-center justify-center group-hover:scale-105 transition-transform"><span>🎨</span></div>
+              <div id="minsu-badge-art" class="mt-1.5 text-[13px] leading-5 font-bold text-primary"><span>미술</span></div>
+              <span id="minsu-sub-art" class="hidden"></span>
             </button>
           </div>
 
           <!-- 5. PORTAL 05: SCIENCE -->
-          <div id="minsu-node-science" class="absolute bottom-6 right-10 float-node-delayed z-20 group">
+          <div id="minsu-node-science" class="absolute bottom-14 right-10 float-node-delayed z-20 group">
             <button class="relative flex flex-col items-center focus:outline-none" onclick="togglePortalCard('card-sci')" type="button">
-              <span id="minsu-boost-science" class="hidden -mb-1 z-20 px-1.5 py-0.5 rounded bg-amber-500 text-slate-950 font-mono text-[9px] font-black shadow-[0_0_8px_#F59E0B]">🔥 1.2x</span>
-              <div class="absolute -inset-2 rounded-full bg-primary-container/20 blur-md group-hover:bg-primary-container/40 transition-all"></div>
-              <div id="minsu-orb-science" class="relative w-11 h-11 rounded-full bg-surface-container-high/90 border border-primary-container/70 flex items-center justify-center text-lg shadow-[0_0_14px_rgba(0,245,212,0.3)] group-hover:scale-110 transition-transform"><span>🔬</span><span id="minsu-dot-science" class="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-secondary shadow-[0_0_5px_#10B981]"></span></div>
-              <div id="minsu-badge-science" class="mt-1 flex items-center space-x-1 px-2 py-0.5 rounded-full bg-surface-container-lowest/80 border border-primary-container/40 backdrop-blur-md"><span class="text-[10px] font-mono font-bold text-primary">SCI (과학)</span></div>
-              <span id="minsu-sub-science" class="mt-0.5 text-[9px] font-mono text-secondary bg-secondary/10 px-1.5 py-0.5 rounded border border-secondary/30">⚡ 채굴가능 +30m</span>
+              <span id="minsu-boost-science" class="hidden"></span>
+              <div id="minsu-orb-science" class="relative w-14 h-14 text-2xl rounded-full bg-surface-container-high/90 border border-primary-container/60 flex items-center justify-center group-hover:scale-105 transition-transform"><span>🔬</span><span id="minsu-dot-science" class="hidden"></span></div>
+              <div id="minsu-badge-science" class="mt-1.5 text-[13px] leading-5 font-bold text-primary"><span>과학</span></div>
+              <span id="minsu-sub-science" class="sr-only"></span>
             </button>
-            <div class="hidden absolute bottom-16 right-0 w-48 bg-surface-container-high/95 backdrop-blur-xl border border-primary-container/60 rounded-xl p-2.5 shadow-lg z-30 transition-all" id="card-sci">
+            <div class="hidden absolute bottom-[88px] right-0 w-48 bg-surface-container-high/95 backdrop-blur-xl border border-primary-container/60 rounded-xl p-2.5 shadow-lg z-30 transition-all" id="card-sci">
               <div class="flex items-center justify-between pb-1 border-b border-outline-variant/30"><span id="card-sci-header" class="text-[9px] font-mono text-primary-container">[SCI // ACTIVE]</span><span class="text-[9px] text-secondary font-mono">BIO LAB</span></div>
               <div id="card-sci-title" class="mt-1.5 text-xs font-bold text-primary">과학 실험 격리실</div>
               <p id="card-sci-desc" class="text-[10px] text-on-surface-variant mt-0.5 leading-tight">자연과 우주 법칙 탐구</p>
@@ -590,16 +544,9 @@
 
         <!-- FLOATING WARP LAUNCH CONTROL BAR (5-minute Quest CTA) -->
         <div class="mt-3 relative group">
-          <div class="absolute -inset-0.5 rounded-xl bg-gradient-to-r from-primary-container via-secondary to-primary-container opacity-50 blur-sm group-hover:opacity-100 transition-opacity"></div>
-          <button id="minsuQuestCtaBtn" onclick="goToFiveMinQuest('minsu')" class="relative w-full overflow-hidden bg-gradient-to-r from-surface-container-high/95 via-surface-container-lowest/90 to-surface-container-high/95 border border-primary-container/60 text-primary-container font-headline-md text-title-md font-bold py-3 px-4 rounded-xl shadow-[0_0_20px_rgba(0,245,212,0.25)] hover:shadow-[0_0_30px_rgba(0,245,212,0.6)] active:scale-[0.98] transition-all duration-200 flex items-center justify-between backdrop-blur-md" type="button">
-            <div class="flex items-center space-x-2.5 z-10">
-              <span class="text-xl">⚔️</span>
-              <div class="text-left">
-                <div class="tracking-wide text-primary text-sm font-bold flex items-center gap-1.5"><span id="minsuQuestCtaText">5분 퀘스트 : 몬스터 연구소 출격</span><span class="w-1.5 h-1.5 rounded-full bg-secondary animate-ping"></span></div>
-                <div id="minsuBoostSummaryText" class="text-[10px] font-mono text-primary-container/80 font-normal">WARP VELOCITY // READY</div>
-              </div>
-            </div>
-            <div class="flex items-center text-primary-container font-bold text-xs tracking-tighter bg-primary-container/15 px-2.5 py-1 rounded-full border border-primary-container/30 z-10"><span>LAUNCH</span><span class="material-symbols-outlined text-[14px] ml-0.5">rocket_launch</span></div>
+          <button id="minsuQuestCtaBtn" onclick="goToFiveMinQuest('minsu')" class="relative w-full bg-surface-container-high/90 border border-primary-container/60 rounded-xl py-3 pl-4 pr-16 text-left text-primary text-sm font-bold active:scale-[0.98] transition-transform" type="button">
+            <span id="minsuQuestCtaText">5분 퀘스트 : 몬스터 연구소 출격</span>
+            <span id="minsuBoostSummaryText" class="hidden"></span>
           </button>
         </div>
       </section>
@@ -655,7 +602,7 @@
     <nav class="fixed bottom-0 left-0 w-full z-40 grid grid-cols-5 items-center px-2 py-2 pb-4 bg-surface-container-lowest/95 backdrop-blur-xl border-t border-outline-variant/30 shadow-2xl">
       <button type="button" onclick="handleBottomNav('diary', 'minsu', event)" class="flex flex-col items-center justify-center text-on-surface-variant hover:text-primary py-1 active:scale-95 transition-transform"><span class="text-base leading-none">📝</span><span class="text-[11px] font-bold mt-1 whitespace-nowrap">마음일기</span></button>
       <button type="button" onclick="handleBottomNav('upload', 'minsu', event)" class="flex flex-col items-center justify-center text-on-surface-variant hover:text-primary py-1 active:scale-95 transition-transform"><span class="text-base leading-none">📸</span><span class="text-[11px] font-bold mt-1 whitespace-nowrap">찰칵등록</span></button>
-      <button type="button" onclick="handleBottomNav('voca', 'minsu', event)" class="flex flex-col items-center justify-center bg-surface-container-high/90 text-primary-container border border-primary-container/50 rounded-xl py-1.5 mx-1 shadow-[0_0_12px_rgba(0,245,212,0.25)] hover:scale-105 active:scale-95 transition-transform"><span class="text-base leading-none">🦖</span><span class="text-[11px] font-extrabold mt-0.5 whitespace-nowrap">용어사전</span></button>
+      <button type="button" onclick="handleBottomNav('voca', 'minsu', event)" class="lobby-nav-voca flex flex-col items-center justify-center bg-surface-container-high/90 text-primary-container border border-primary-container/50 rounded-xl py-1.5 mx-1 shadow-[0_0_12px_rgba(0,245,212,0.25)] hover:scale-105 active:scale-95 transition-transform"><span class="text-base leading-none">🦖</span><span class="text-[11px] font-extrabold mt-0.5 whitespace-nowrap">용어사전</span></button>
       <button type="button" onclick="handleBottomNav('playground', 'minsu', event)" class="flex flex-col items-center justify-center text-on-surface-variant hover:text-primary py-1 active:scale-95 transition-transform"><span class="text-base leading-none">🎡</span><span class="text-[11px] font-bold mt-1 whitespace-nowrap">놀이터</span></button>
       <button type="button" onclick="handleBottomNav('profile', 'minsu', event)" class="flex flex-col items-center justify-center text-on-surface-variant hover:text-primary py-1 active:scale-95 transition-transform"><span class="text-base leading-none">👥</span><span class="text-[11px] font-bold mt-1 whitespace-nowrap">프로필</span></button>
     </nav>
@@ -769,10 +716,10 @@
   <script src="./kids/core/family-quiz-store.js?v=dac49fc9"></script>
   <script src="./kids/core/today-path.js?v=edfa3cab"></script>
   <script src="./kids/js/lobby_guided_mode.js?v=5650771a"></script>
-  <script src="./kids/js/lobby_today_path.js?v=47809f50"></script>
+  <script src="./kids/js/lobby_today_path.js?v=770b0bcb"></script>
   <script src="./kids/js/lobby_guardian_bank.js?v=1b6120eb"></script>
   <script src="./kids/js/lobby_config.js?v=eccebd00"></script>
-  <script src="./kids/js/lobby_subject_hud.js?v=2cc5b093"></script>
+  <script src="./kids/js/lobby_subject_hud.js?v=f5739312"></script>
   <script src="./kids/js/lobby_controller.js?v=2f03ec47"></script>
   <script src="./kids/core/quick-uploader.js?v=fa12e57d"></script>
   <script src="./kids/core/family-mail.js?v=0aa9c49f" data-watch="popup"></script>

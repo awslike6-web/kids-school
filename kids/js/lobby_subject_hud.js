@@ -63,6 +63,14 @@ function create(ctx) {
     }
   }
 
+  const LAST_DOT = 'absolute top-0 right-0 w-3.5 h-3.5 rounded-full bg-amber-400 border-2 border-white'; // 마지막 1판
+
+  function stateLabel(state, boost) {
+    if (state === 'completed') return '오늘 완료';
+    if (state === 'critical') return '마지막 1판';
+    return { review: '오늘 복습 보너스', preview: '내일 예습 보너스' }[boost.type] || '';
+  }
+
   function renderMinseoSubjectStates() {
     const subjects = USER_CONFIGS.minseo.subjects;
     subjects.forEach(subjKey => {
@@ -71,21 +79,12 @@ function create(ctx) {
       const cardEl = document.getElementById(`minseo-card-${subjKey}`);
       const statusEl = document.getElementById(`minseo-status-${subjKey}`);
       const cornerEl = document.getElementById(`minseo-corner-${subjKey}`);
-      const boostEl = document.getElementById(`minseo-boost-${subjKey}`);
       if (!cardEl || !statusEl) return;
 
-      // 1) 시간표 버프 배지 (한도 완료가 아닐 때만 시간표 해당 모든 과목에 동시 표시)
-      if (boostEl) {
-        if (state !== 'completed' && boost.type === 'review') {
-          boostEl.className = '-mb-1 z-20 bg-amber-100 border border-amber-400 text-amber-900 text-[10px] font-extrabold px-2 py-0.5 rounded-full shadow-sm whitespace-nowrap animate-bounce';
-          boostEl.textContent = '🔥 오늘 복습 1.2x';
-        } else if (state !== 'completed' && boost.type === 'preview') {
-          boostEl.className = '-mb-1 z-20 bg-purple-100 border border-purple-400 text-purple-900 text-[10px] font-extrabold px-2 py-0.5 rounded-full shadow-sm whitespace-nowrap';
-          boostEl.textContent = '✨ 내일 예습 +2';
-        } else {
-          boostEl.className = 'hidden';
-        }
-      }
+      // 1) 맵에는 테두리·점만 남기고, 상태 글은 화면 읽기용으로만 둔다 (자세한 안내는 눌렀을 때 뜨는 창)
+      statusEl.className = 'sr-only';
+      statusEl.textContent = stateLabel(state, boost);
+      if (cornerEl) cornerEl.className = state === 'critical' ? LAST_DOT : 'hidden';
 
       // 민서 팝업 내부 버프/상태 동적 업데이트
       const popMult = document.getElementById(subjKey === 'math' ? 'minseo-math-tooltip-mult' : `minseo-${subjKey}-pop-mult`);
@@ -95,9 +94,6 @@ function create(ctx) {
       if (state === 'completed') {
         cardEl.classList.add('clay-card-dim', 'grayscale', 'opacity-75');
         cardEl.classList.remove('ring-4', 'ring-amber-300/80');
-        statusEl.className = 'mt-3.5 inline-flex items-center gap-1 bg-slate-200/80 text-slate-500 px-3 py-1 rounded-full font-bold text-xs';
-        statusEl.innerHTML = '완료 💤';
-        if (cornerEl) cornerEl.textContent = '💤';
         if (popMult) {
           popMult.textContent = '완료 💤';
           popMult.className = 'bg-slate-100 text-slate-600 text-[10px] font-bold px-1.5 py-0.5 rounded-full';
@@ -106,9 +102,6 @@ function create(ctx) {
       } else if (state === 'critical') {
         cardEl.classList.remove('clay-card-dim', 'grayscale', 'opacity-75');
         cardEl.classList.add('ring-4', 'ring-amber-300/80');
-        statusEl.className = 'mt-3.5 inline-flex items-center gap-1 bg-amber-50 text-amber-800 px-3 py-1 rounded-full font-extrabold text-xs shadow-sm border border-amber-300 animate-pulse';
-        statusEl.innerHTML = '<span>⚡</span> 🟡 마지막 1판!';
-        if (cornerEl) cornerEl.textContent = '🔥';
         if (popMult) {
           popMult.textContent = '마지막 1판 ⚡';
           popMult.className = 'bg-amber-100 text-amber-800 text-[10px] font-extrabold px-1.5 py-0.5 rounded-full';
@@ -133,8 +126,6 @@ function create(ctx) {
         } else {
           cardEl.classList.remove('ring-4', 'ring-amber-300/80');
         }
-        statusEl.className = 'mt-3.5 inline-flex items-center gap-1 bg-emerald-50 text-emerald-700 px-3 py-1 rounded-full font-bold text-xs shadow-sm border border-emerald-200';
-        statusEl.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span> 🟢 보물 열림';
       }
     });
   }
@@ -146,11 +137,11 @@ function create(ctx) {
     const haruSub = document.getElementById('minsu-sub-haru');
     if (haruBtn && haruSub) {
       if (haruState === 'completed') {
-        haruBtn.className = 'flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-slate-900/90 border border-slate-700 text-[10px] font-mono text-slate-500 opacity-75';
-        haruSub.textContent = '루틴 완료 💤';
+        haruBtn.className = 'flex items-center px-3 py-1.5 rounded-full border text-xs font-bold active:scale-95 transition-transform bg-slate-900/90 border-slate-700 text-slate-400';
+        haruSub.textContent = '하루 완료';
       } else {
-        haruBtn.className = 'flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-950/90 border border-emerald-400/50 text-[10px] font-mono font-bold text-emerald-300 hover:scale-105 active:scale-95 transition-transform shadow-[0_0_10px_rgba(16,185,129,0.25)]';
-        haruSub.textContent = '30초 루틴 ⚡';
+        haruBtn.className = 'flex items-center px-3 py-1.5 rounded-full border text-xs font-bold active:scale-95 transition-transform bg-emerald-950/90 border-emerald-400/50 text-emerald-300';
+        haruSub.textContent = '하루';
       }
     }
 
@@ -160,7 +151,8 @@ function create(ctx) {
       let book = null;
       try { book = JSON.parse(localStorage.getItem('art_reward_minsu')); } catch (_) { /* 깨졌으면 0으로 본다 */ }
       const count = book && book.day === getTodayKstString() ? Object.keys(book.ids || {}).length : 0;
-      artSub.textContent = count >= 2 ? '💤 오늘 보상 완료' : `🎯 미션 보상 ${count}/2`;
+      artSub.className = count ? 'mt-0.5 text-[11px] font-bold text-secondary' : 'hidden'; // 받은 뒤에만 숫자 하나
+      artSub.textContent = `${count}/2`;
     }
 
     // 민수 5대 차원 포털 상태 (시간표 다중 과목 버프 + 일일 한도 신호등)
@@ -175,36 +167,24 @@ function create(ctx) {
       const orbEl = document.getElementById(`minsu-orb-${subjKey}`);
       const dotEl = document.getElementById(`minsu-dot-${subjKey}`);
       const subEl = document.getElementById(`minsu-sub-${subjKey}`);
-      const boostEl = document.getElementById(`minsu-boost-${subjKey}`);
       const cardHeaderEl = document.getElementById(`card-${meta.shortId}-header`);
       const cardStatusEl = document.getElementById(`card-${meta.shortId}-status`);
       const cardEl = document.getElementById(`card-${meta.shortId}`);
       const entryBtn = cardEl ? cardEl.querySelector('button[onclick*="handleSubjectNodeClick"]') : null;
 
-      // 1) 시간표 다중 과목 버프 배지 점등 (2과목이든 4과목이든 모두 켜짐, 완료 시 소등)
-      if (boostEl) {
-        if (state !== 'completed' && boost.type === 'review') {
-          boostEl.className = '-mb-1 z-20 px-1.5 py-0.5 rounded bg-amber-500 text-slate-950 font-mono text-[9px] font-black shadow-[0_0_8px_#F59E0B] animate-pulse';
-          boostEl.textContent = '🔥 복습 1.2x';
-        } else if (state !== 'completed' && boost.type === 'preview') {
-          boostEl.className = '-mb-1 z-20 px-1.5 py-0.5 rounded bg-purple-500 text-white font-mono text-[9px] font-black shadow-[0_0_8px_#A855F7]';
-          boostEl.textContent = '✨ 예습 +2';
-        } else {
-          boostEl.className = 'hidden';
-        }
+      // 1) 맵에는 테두리 빛·점만 남기고, 상태 글은 화면 읽기용으로만 둔다
+      if (subEl) {
+        subEl.className = 'sr-only';
+        subEl.textContent = stateLabel(state, boost);
       }
+      if (dotEl) dotEl.className = state === 'critical' ? LAST_DOT : 'hidden';
 
       // 2) 일일 한도 신호등 스타일 반영
       if (state === 'completed') {
         if (nodeEl) nodeEl.classList.add('opacity-70');
         if (orbEl) {
           orbEl.classList.add('grayscale', 'opacity-70');
-          orbEl.classList.remove('ring-2', 'ring-amber-400');
-        }
-        if (dotEl) dotEl.className = 'absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-slate-600';
-        if (subEl) {
-          subEl.className = 'mt-0.5 text-[9px] font-mono text-slate-500 bg-slate-900/90 px-1.5 py-0.5 rounded border border-slate-800';
-          subEl.textContent = '💤 냉각 (오늘완료)';
+          orbEl.classList.remove('ring-4', 'ring-amber-400/80');
         }
         if (cardHeaderEl) cardHeaderEl.textContent = `[${meta.code} // DEPLETED]`;
         if (cardStatusEl) cardStatusEl.textContent = '💤 금일 한도 도달 (냉각 중)';
@@ -213,12 +193,7 @@ function create(ctx) {
         if (nodeEl) nodeEl.classList.remove('opacity-70');
         if (orbEl) {
           orbEl.classList.remove('grayscale', 'opacity-70');
-          orbEl.classList.add('ring-2', 'ring-amber-400');
-        }
-        if (dotEl) dotEl.className = 'absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-amber-400 shadow-[0_0_8px_#F59E0B] animate-ping';
-        if (subEl) {
-          subEl.className = 'mt-0.5 text-[9px] font-mono font-bold text-amber-300 bg-amber-500/15 px-2 py-0.5 rounded border border-amber-400/60';
-          subEl.textContent = '🟡 마지막 1판!';
+          orbEl.classList.add('ring-4', 'ring-amber-400/80');
         }
         if (cardHeaderEl) cardHeaderEl.textContent = `[${meta.code} // CRITICAL]`;
         if (cardStatusEl) cardStatusEl.textContent = '🟡 마감 임박: 마지막 1판 보너스!';
@@ -228,27 +203,14 @@ function create(ctx) {
         if (orbEl) {
           orbEl.classList.remove('grayscale', 'opacity-70');
           if (boost.type === 'review') {
-            orbEl.classList.add('ring-2', 'ring-amber-400');
+            orbEl.classList.add('ring-4', 'ring-amber-400/80');
           } else {
-            orbEl.classList.remove('ring-2', 'ring-amber-400');
-          }
-        }
-        if (dotEl) {
-          dotEl.className = boost.type === 'review'
-            ? 'absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-amber-400 shadow-[0_0_6px_#F59E0B]'
-            : 'absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-secondary shadow-[0_0_6px_#10B981]';
-        }
-        if (subEl) {
-          if (boost.type === 'review') {
-            subEl.className = 'mt-0.5 text-[9px] font-mono font-bold text-amber-300 bg-amber-500/15 px-1.5 py-0.5 rounded border border-amber-400/50';
-            subEl.textContent = '⚡ 채굴가능 (1.2x)';
-          } else {
-            subEl.className = 'mt-0.5 text-[9px] font-mono text-secondary bg-secondary/10 px-1.5 py-0.5 rounded border border-secondary/30';
-            subEl.textContent = '⚡ 채굴가능 +30m';
+            orbEl.classList.remove('ring-4', 'ring-amber-400/80');
           }
         }
         if (cardHeaderEl) cardHeaderEl.textContent = boost.type === 'review' ? `[${meta.code} // BOOST 1.2x]` : `[${meta.code} // ACTIVE]`;
-        if (cardStatusEl) cardStatusEl.textContent = boost.type === 'review' ? '🔥 오늘 복습: 한도 150 · EXP 1.2x' : '⚡ 채굴 가능: +30분 보너스 열림';
+        if (cardStatusEl) cardStatusEl.textContent = boost.type === 'review' ? '🔥 오늘 복습: 한도 150 · EXP 1.2x'
+          : boost.type === 'preview' ? '✨ 내일 예습: 보너스 +2' : '⚡ 채굴 가능: +30분 보너스 열림';
         if (entryBtn) entryBtn.textContent = '포털 진입 ➔';
       }
     });

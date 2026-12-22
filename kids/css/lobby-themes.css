@@ -440,6 +440,32 @@ body {
 }
 
 /* ------------------------------------------------------------------------------
+   과목 맵 크기: 첫 화면에 맵이 다 들어오게 화면 높이에 맞춘다
+   (뺀 값 = 상단 머리띠 + 오늘의 길 + 5분 퀘스트 + 탭바)
+   ------------------------------------------------------------------------------ */
+.lobby-map { margin-top: 1rem !important; } /* Tailwind space-y-6보다 좁게 */
+.lobby-star-map { height: clamp(380px, calc(100dvh - 420px), 460px); }
+.lobby-island-map { height: clamp(384px, calc(100dvh - 420px), 470px); }
+
+/* ------------------------------------------------------------------------------
+   자유 모드 하단: 요정 버튼은 탭바 위로, 용어사전 강조는 차분하게
+   (안내 모드 화면은 그대로 두려고 guided-on이 아닐 때만)
+   ------------------------------------------------------------------------------ */
+html:not(.guided-on) #fairy-widget { bottom: 86px !important; } /* 요정 위젯은 인라인 스타일이라 !important */
+html:not(.guided-on) #fairy-chat-panel { height: min(470px, calc(100dvh - 168px)) !important; }
+html:not(.guided-on) #adminQuickToolbar:has(details[open]) { bottom: 150px; }
+html.theme-minseo:not(.guided-on) .lobby-nav-voca {
+  background: rgb(var(--c-primary-fixed) / .6);
+  color: rgb(var(--c-primary));
+  box-shadow: none;
+}
+html.theme-minsu:not(.guided-on) .lobby-nav-voca {
+  background: transparent;
+  border-color: rgb(var(--c-primary-container) / .25);
+  box-shadow: none;
+}
+
+/* ------------------------------------------------------------------------------
    안내 모드 (kids/js/lobby_guided_mode.js, docs/today_path_spec.md §17)
    html.guided-on일 때만 적용 — 꺼져 있으면 기존 로비 모양에 영향이 없다
    ------------------------------------------------------------------------------ */
