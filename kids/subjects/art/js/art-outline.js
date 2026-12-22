@@ -191,16 +191,19 @@
     // 사진 → 선 미리보기
     function drawPreview() { if (photoSource) drawLines(el.preview, photoSource, Number(el.amount.value)); }
     el.amount.addEventListener('input', () => { clearTimeout(drawTimer); drawTimer = setTimeout(drawPreview, 120); });
-    el.photoInput.addEventListener('change', async () => {
-      const file = el.photoInput.files[0];
-      el.photoInput.value = '';
-      if (!file) return;
+    async function openPhoto(getBlob) {
       try {
-        photoSource = shrink(await loadBlob(file), makeCanvas);
+        photoSource = shrink(await loadBlob(await getBlob()), makeCanvas);
         el.amount.value = String(DEFAULT_AMOUNT);
         drawPreview();
         el.photo.showModal();
-      } catch (error) { fail(error, '사진을 선 그림으로 바꾸지 못했어요'); }
+        return true;
+      } catch (error) { fail(error, '사진을 선 그림으로 바꾸지 못했어요'); return false; }
+    }
+    el.photoInput.addEventListener('change', () => {
+      const file = el.photoInput.files[0];
+      el.photoInput.value = '';
+      if (file) openPhoto(() => file);
     });
     el.photoCancel.addEventListener('click', () => el.photo.close());
     el.photoOk.addEventListener('click', async () => {
@@ -230,6 +233,12 @@
     el.restore.addEventListener('click', () => { setHidden([]); render(); });
 
     return {
+      // 갤러리 작품 사진 주소로 「사진을 선 그림으로」 창을 바로 연다
+      showPhoto: url => openPhoto(async () => {
+        const response = await root.fetch(url);
+        if (!response.ok) throw new Error(`photo ${response.status}`);
+        return response.blob();
+      }),
       async show() { tidying = false; await reload(); el.library.showModal(); }
     };
   }

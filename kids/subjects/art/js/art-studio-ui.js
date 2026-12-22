@@ -34,6 +34,7 @@
   let tool = 'pen', smoothing = ArtBrush.DEFAULT_SMOOTHING, symmetry = 'none', drawer = null;
   const sizes = Object.fromEntries(Object.entries(SIZES).map(([name, list]) => [name, list[1]]));
   let engine = null, view = null, autosave = null, mission = null, ready = false;
+  let exitTo = room.home, fresh = false;
   let working = null; // 지금 긋는 색. 지우개면 null(미션이 그린 양으로 세지 않는다)
 
   // ---------- 알림과 확인 ----------
@@ -288,10 +289,32 @@
       photo: $('artPhoto'), preview: $('artPreview'), amount: $('artAmount'), photoOk: $('artPhotoOk'), photoCancel: $('artPhotoCancel')
     },
     child, builtins: root.ART_OUTLINES, store: ArtStore, makeCanvas, confirm, notify,
-    use: (source, meta) => engine.setOutline(source, meta),
+    use: (source, meta) => {
+      if (fresh && source) newPaper(source.width > source.height ? 'landscape' : 'portrait');
+      engine.setOutline(source, meta);
+    },
     flatten: () => engine.flatten()
   });
   act('artOutlines', () => library.show());
+  $('artPhoto').addEventListener('close', () => { fresh = false; });
+
+  // 갤러리 「다시 색칠하기」에서 온 길: photo=작품 사진(성장 아카이브 안의 경로만). 새로고침에는 다시 열지 않는다
+  const ARCHIVE = 'https://raw.githubusercontent.com/awslike6-web/kids-archive/main/assets/media/';
+  const photoUrl = path => (/^[^\\:?#]+\.(jpe?g|png|webp)$/i.test(path) && !path.split('/').some(part => !part || /^\.+$/.test(part))
+    ? ARCHIVE + path.split('/').map(encodeURIComponent).join('/') : '');
+  async function openGalleryPhoto() {
+    const url = new URL(root.location.href), path = url.searchParams.get('photo');
+    if (path === null) return;
+    url.searchParams.delete('photo');
+    root.history.replaceState(null, '', url);
+    exitTo = '../../common_space/gallery.html';
+    $('artExit').href = exitTo;
+    if (!photoUrl(path)) return;
+    const blank = !engine.outline && engine.layers.every(layer => layer.revision === 0);
+    if (!blank && !await confirm('그리던 그림이 있어요. 새 종이에서 색칠하면 그리던 그림은 사라져요.', '새 종이에서 색칠')) return;
+    fresh = true; // 선 그림을 고른 순간에만 새 종이로 바꾼다. 창을 그냥 닫으면 그리던 그림이 남는다
+    if (!await library.showPhoto(photoUrl(path))) fresh = false;
+  }
 
   // ---------- 미션 ----------
   const savePicture = () => attempt(async () => { await ArtOutput.download(engine, room.name); notify('그림을 파일로 저장했어요'); }, '그림을 저장하지 못했어요. 다시 해 주세요');
@@ -368,12 +391,12 @@
   // ---------- 저장과 나가기 ----------
   doc.addEventListener('visibilitychange', () => { if (doc.visibilityState === 'hidden' && ready) { view.settle(); autosave.flush(); } });
   root.addEventListener('pagehide', () => { if (ready) { view.settle(); autosave.flush(); } });
-  $('artExit').href = room.home;
+  $('artExit').href = exitTo;
   $('artExit').addEventListener('click', async event => {
     event.preventDefault();
     view.settle();
     const saved = !ready || await autosave.flush();
-    if (saved || await confirm('그림을 저장하지 못했어요. 그래도 나갈까요?', '나가기')) root.location.href = room.home;
+    if (saved || await confirm('그림을 저장하지 못했어요. 그래도 나갈까요?', '나가기')) root.location.href = exitTo;
   });
 
   // 주소에 check=1을 붙이면 펜 신호를 화면에 적는다(끊김을 그 기기에서 살필 때)
@@ -411,6 +434,7 @@
     ready = true;
     mountMission();
     mountSubmit();
+    openGalleryPhoto();
     if (new URLSearchParams(root.location.search).get('check') === '1') showCheck();
     new ResizeObserver(() => { if (!view.busy) view.refit(true); }).observe($('artView'));
   }
