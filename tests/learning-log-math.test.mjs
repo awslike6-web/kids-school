@@ -242,86 +242,19 @@ test('100까지의 수: 4관 크기 비교가 기존 학습일지 키 g:n100-com
 });
 
 // ============================================================
-function loadShapes({ withLearningLog = true } = {}) {
-  const ctx = makeBaseSandbox({
-    withLearningLog,
-    extra: { render3D() {}, drawSlideScene() {}, previewStack() {} },
-  });
-  vm.runInContext(read('kids/subjects/math/js/shapes_logic.js'), ctx.sb, { filename: 'shapes_logic.js' });
-  ctx.document._fire('DOMContentLoaded');
-  return ctx;
-}
-
-test('입체도형 — 생활 물건 모양 퀴즈: s:shape-quiz:<번호>, 넘기기, 11번째(두 바퀴째 첫 문제) 기록', () => {
-  const { sb } = loadShapes();
-  // 0번 주사위(상자 모양): 틀림 → 맞힘
-  sb.checkShapeAns('둥근기둥 모양', '상자 모양');
-  sb.checkShapeAns('상자 모양', '상자 모양');
-  // 1번 음료수 캔(둥근기둥 모양): 바로 맞힘
-  sb.nextShapeQuiz();
-  sb.checkShapeAns('둥근기둥 모양', '둥근기둥 모양');
-  // 2번 농구공(공 모양): 틀린 뒤 넘기기 → 틀린 채 끝남 1건
-  sb.nextShapeQuiz();
-  sb.checkShapeAns('상자 모양', '공 모양');
-  // 3..9번: 안 건드리고 쭉 넘겨서 11번째(sqIdx=10, 두 바퀴째 0번)로 이동
-  for (let i = 0; i < 8; i++) sb.nextShapeQuiz();
-  // 두 바퀴째 0번 주사위: 바로 맞힘 → 새 session이라 정상 기록돼야 함
-  sb.checkShapeAns('상자 모양', '상자 모양');
-
-  assert.deepEqual(plainLog(sb.LearningLog), [
-    { subject: '수학', key: 's:shape-quiz:0', firstTry: false, hinted: false, picks: ['둥근기둥 모양'] },
-    { subject: '수학', key: 's:shape-quiz:1', firstTry: true, hinted: false, picks: [] },
-    { subject: '수학', key: 's:shape-quiz:2', firstTry: false, hinted: false, picks: ['상자 모양'] },
-    { subject: '수학', key: 's:shape-quiz:0', firstTry: true, hinted: false, picks: [] },
-  ]);
-});
-
-test('입체도형 — 모양 조립 공방: s:shape-ws-<테마>:<단계>, 한글 오답, 테마 전환 skip, 재조립 새 회차', () => {
-  const { sb } = loadShapes();
-  // robot 0단계(box): 오답('cylinder' → '둥근기둥 모양') → 정답('box')
-  sb.chooseWorkshopPart('cylinder');
-  sb.chooseWorkshopPart('box');
-  // robot 1단계(cylinder): 바로 맞힘
-  sb.chooseWorkshopPart('cylinder');
-  // robot 2단계(sphere): 바로 맞힘 → 완공
-  sb.chooseWorkshopPart('sphere');
-  // 다시 조립하기 → 새 회차라 robot 0단계가 다시 기록돼야 함
-  sb.resetWorkshopCurrent();
-  sb.chooseWorkshopPart('box');
-  // robot 1단계 틀린 뒤 테마 전환(car) → robot:1 틀린 채 끝남 1건
-  sb.chooseWorkshopPart('sphere');
-  sb.selectWorkshopTheme('car');
-  // car 0단계(box): 바로 맞힘
-  sb.chooseWorkshopPart('box');
-
-  assert.deepEqual(plainLog(sb.LearningLog), [
-    { subject: '수학', key: 's:shape-ws-robot:0', firstTry: false, hinted: false, picks: ['둥근기둥 모양'] },
-    { subject: '수학', key: 's:shape-ws-robot:1', firstTry: true, hinted: false, picks: [] },
-    { subject: '수학', key: 's:shape-ws-robot:2', firstTry: true, hinted: false, picks: [] },
-    { subject: '수학', key: 's:shape-ws-robot:0', firstTry: true, hinted: false, picks: [] },
-    { subject: '수학', key: 's:shape-ws-robot:1', firstTry: false, hinted: false, picks: ['공 모양'] },
-    { subject: '수학', key: 's:shape-ws-car:0', firstTry: true, hinted: false, picks: [] },
-  ]);
-});
+// 4. 입체도형 — 2026-12-22 탐험관 틀로 옮김(docs/math_1-1_shapes_spec.md). 기록 열쇠는 tests/math-shapes.test.mjs가 본다.
+// ============================================================
 
 // ============================================================
 // 5. 공통 안전성: LearningLog 부재 및 지연 로드 방어
 // ============================================================
-test('LearningLog가 없어도 2개 화면 함수가 예외 없이 동작한다 (100까지의 수·시계와 규칙은 탐험관 틀로 옮김)', () => {
+test('LearningLog가 없어도 CPA 화면 함수가 예외 없이 동작한다 (나머지 세 화면은 탐험관 틀로 옮김)', () => {
   const cpa = loadCpa({ subtract: false, rng: makeRngQueue([0.0, 0.0], 55), withLearningLog: false });
   cpa.ensure('quiz-choices').children[0].click();
   cpa.ensure('quiz-next').click();
-
-  const shp = loadShapes({ withLearningLog: false });
-  shp.sb.checkShapeAns('공 모양', '상자 모양');
-  shp.sb.checkShapeAns('상자 모양', '상자 모양');
-  shp.sb.nextShapeQuiz();
-  shp.sb.chooseWorkshopPart('cylinder');
-  shp.sb.chooseWorkshopPart('box');
-  shp.sb.selectWorkshopTheme('car');
 });
 
-test('LearningLog 지연 로드: 초기 렌더 뒤 첫 상호작용 전 로드되면 정상 기록, 오답 중 뒤늦게 로드되면 2개 화면 모두 거짓 첫 시도 성공 차단', () => {
+test('LearningLog 지연 로드: 초기 렌더 뒤 첫 상호작용 전 로드되면 정상 기록, 오답 중 뒤늦게 로드되면 거짓 첫 시도 성공 차단', () => {
   // 1) 초기 렌더 시점에 LearningLog 없음 → 첫 클릭 전에 붙음 → 첫 문제 정상 기록
   const cpa1 = loadCpa({ subtract: false, rng: makeRngQueue([0.0, 0.0], 88), withLearningLog: false });
   cpa1.sb.LearningLog = fakeLearningLog();
@@ -342,22 +275,6 @@ test('LearningLog 지연 로드: 초기 렌더 뒤 첫 상호작용 전 로드�
   const cpaAns1 = String(parseCpaExpected(cpa2.ensure('quiz-question').textContent));
   cpa2.ensure('quiz-choices').children.find(b => b.textContent === cpaAns1).click();
   assert.equal(plainLog(cpa2.sb.LearningLog).length, 1);
-
-  // 5) 입체도형(모양 퀴즈 + 조립 공방): 오답 중 미로드 → 정답 전 로드 → 각 현재 문항 건너뛰기, 다음 문항·단계 정상 기록
-  const shp = loadShapes({ withLearningLog: false });
-  shp.sb.checkShapeAns('공 모양', '상자 모양');
-  shp.sb.chooseWorkshopPart('sphere');
-  shp.sb.LearningLog = fakeLearningLog();
-  shp.sb.checkShapeAns('상자 모양', '상자 모양');
-  shp.sb.chooseWorkshopPart('box');
-  assert.deepEqual(plainLog(shp.sb.LearningLog), []);
-  shp.sb.nextShapeQuiz();
-  shp.sb.checkShapeAns('둥근기둥 모양', '둥근기둥 모양');
-  shp.sb.chooseWorkshopPart('cylinder'); // robot 1단계
-  assert.deepEqual(plainLog(shp.sb.LearningLog).map(x => [x.key, x.firstTry]), [
-    ['s:shape-quiz:1', true],
-    ['s:shape-ws-robot:1', true],
-  ]);
 });
 
 test('실제 LearningLog.keyFor가 4차 문항키 10종을 모두 null 없이 정규 키로 만든다', () => {

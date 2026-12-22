@@ -47,7 +47,7 @@
 | B5 | `kids/subjects/science/js/science_season_airmass_lab.js` (342~347) | 실험실 내장 문제 | `checkQuiz(idx)` 번호 | `${idx + 1}.` 번호 표시 |
 | C1 | `kids/subjects/math/planar_shapes.html` (371~) | 내장 문제 | `checkAnswer(c, q.ans)` **글자** | 순서만 섞으면 됨 |
 | C2 | `kids/subjects/math/shape_movement.html` (432~) | 내장 문제 | 글자 | |
-| C3 | `kids/subjects/math/js/shapes_logic.js` (324~) | 내장 문제 | 글자 | |
+| C3 | `kids/subjects/math/js/shapes-labs.js` (옛 `shapes_logic.js`) | 내장 문제 | 글자 | 2026-12-22 탐험관 틀로 옮김 — 섞기는 공용 틀 |
 
 > 줄 번호는 작성 시점 기준이다. 작업 전에 다시 찾는다.
 
