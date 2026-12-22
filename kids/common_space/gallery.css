@@ -124,6 +124,15 @@
             align-items: center;
             gap: 6px;
         }
+        /* 폰: 제목과 버튼을 두 줄로 나눠 글자가 한 자씩 세로로 서지 않게 한다 */
+        @media (max-width: 700px) {
+            .nav-bar { flex-wrap: wrap; justify-content: center; gap: 6px 12px; padding: 8px 10px; }
+            .nav-logo { font-size: 1.15rem; }
+            .nav-right { gap: 6px; }
+            .nav-logo, .nav-right .home-btn, .nav-right .profile-pill { white-space: nowrap; }
+            .nav-right .home-btn, .nav-right .profile-pill { padding: 7px 10px; font-size: 0.9rem; }
+            .nav-wide { display: none; }
+        }
         .home-btn:hover {
             opacity: 0.9;
             transform: translateY(-2px);
