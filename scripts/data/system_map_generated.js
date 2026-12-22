@@ -186,6 +186,7 @@ window.SYSTEM_MAP_GENERATED = {
       {"name": "math_6-2_prop_spec.md", "path": "kids-school-main/docs/math_6-2_prop_spec.md", "domain": ["math"], "docs": ["math_6-2_carea_spec.md", "math_6-2_prop_spec.md", "math_spec.md"]},
       {"name": "math_6-2_space_spec.md", "path": "kids-school-main/docs/math_6-2_space_spec.md", "domain": ["math"], "docs": ["math_6-2_space_spec.md", "math_spec.md"]},
       {"name": "math_help_all_spec.md", "path": "kids-school-main/docs/math_help_all_spec.md", "domain": ["math"], "docs": ["interactive_phase2_spec.md", "math_2-2_time_spec.md", "math_3-4_move_spec.md"]},
+      {"name": "math_retry_day_spec.md", "path": "kids-school-main/docs/math_retry_day_spec.md", "domain": ["math"], "docs": ["math_help_all_spec.md", "math_retry_kind_spec.md", "math_spec.md"]},
       {"name": "math_retry_kind_spec.md", "path": "kids-school-main/docs/math_retry_kind_spec.md", "domain": ["math"], "docs": ["learning_record_spec.md", "math_2-2_time_spec.md", "math_help_all_spec.md"]},
       {"name": "mini_theater_spec.md", "path": "kids-school-main/docs/mini_theater_spec.md", "domain": [], "docs": ["CORE_CATALOG.md", "notion_schemas_school.md"]},
       {"name": "monster_moreum_spec.md", "path": "kids-school-main/docs/monster_moreum_spec.md", "domain": ["quest"], "docs": ["monster_rotek_spec.md", "CORE_CATALOG.md", "core_catalog_archive.md"]},
