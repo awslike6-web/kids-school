@@ -30,7 +30,7 @@ test('용어사전방 버튼 표와 퀘스트 러너·문제은행의 키가 같
 
 test('기타 과목은 없는 과목방·수학 폴백으로 가지 않고 용어사전방으로 돌아간다', () => {
     const runner = read('kids/subjects/quest/quest-runner.js');
-    assert.match(runner, /backToVoca \? vocaReturnUrl\(\) : `monster_lab\.html/);
+    assert.match(runner, /backToVoca \? vocaReturnUrl\(\) : UI\.labReturnUrl\(currentUser\)/);
     assert.match(runner, /backToVoca \? vocaReturnUrl\(\) : UI\.deepTrainingUrl/);
     assert.match(runner, /isVocaOnlySubject && !masteryRound\) \{[\s\S]{0,200}vocaReturnUrl\(\);\s*return;/);
 });

@@ -16,7 +16,8 @@ const SettingsManager = {
         bgm_track: "off",
         korean_speech_rate: 1.0,
         theme_skin: "default",
-        vacation_mode: false // 🏖️ 방학 모드: 오늘의 길이 시간표 대신 골고루 편성 (docs/today_path_spec.md §15-3)
+        vacation_mode: false, // 🏖️ 방학 모드: 오늘의 길이 시간표 대신 골고루 편성 (docs/today_path_spec.md §15-3)
+        guidedMode: false // 🧭 안내 모드: 로비를 「오늘 할 일」 버튼 하나로. 부모 진도판에서만 바꾼다 (today_path_spec §17)
     },
 
     // 1-1. 학생별 로컬스토리지 키 생성
@@ -34,7 +35,7 @@ const SettingsManager = {
             if (!raw) return { ...this.defaults };
             const parsed = JSON.parse(raw);
             // 방학 모드는 아이별 값만 (공용 옛 키에 남은 다른 아이 값이 번지지 않게, today_path_spec §15-3)
-            if (!studentRaw && parsed && typeof parsed === 'object') delete parsed.vacation_mode;
+            if (!studentRaw && parsed && typeof parsed === 'object') { delete parsed.vacation_mode; delete parsed.guidedMode; }
             return { ...this.defaults, ...parsed };
         } catch (e) {
             console.error("설정 로드 실패, 기본값 사용:", e);
@@ -50,6 +51,7 @@ const SettingsManager = {
 
     // 4. 단일 설정값 저장 (학생별 스토리지 + 노션 인벤토리 비동기 저장)
     set: function(key, value) {
+        if (key === 'guidedMode') { console.warn('[설정] 안내 모드는 부모 진도판에서만 바꿉니다.'); return; }
         const all = this.getAll();
         all[key] = value;
         try {
@@ -119,19 +121,27 @@ const SettingsManager = {
             }
 
             const appSettingsSnap = JSON.parse(JSON.stringify(appSettings));
-            const result = await saveLearningSettingsPatch({
+            const save = (forceRemoteRead) => saveLearningSettingsPatch({
                 childName,
                 pageId,
                 proxyUrl,
                 ownKey: 'appSettings',
+                forceRemoteRead,
+                requirePropArray: forceRemoteRead, // 읽은 것이 비정상이면 빈 바탕으로 덮어쓰지 않는다
                 cacheTiming: 'before',
                 logTag: '설정',
                 merge: (currentCloud) => {
-                    // appSettings 업데이트 (저장을 부른 순간의 스냅샷)
-                    currentCloud.appSettings = appSettingsSnap;
+                    // appSettings 업데이트 (저장을 부른 순간의 스냅샷). 안내 모드만은 노션 값 그대로 — 아이 기기의 옛 값이 부모가 켠 것을 되돌리지 않게
+                    const kept = currentCloud.appSettings && currentCloud.appSettings.guidedMode;
+                    const next = { ...appSettingsSnap };
+                    if (typeof kept === 'boolean') next.guidedMode = kept; else delete next.guidedMode;
+                    currentCloud.appSettings = next;
                     return currentCloud;
                 }
             });
+            // 부모가 다른 기기에서 켠 안내 모드를 보려고 노션을 새로 읽는다. 못 읽으면 예전처럼 기기 보관본을 바탕으로 저장
+            let result = await save(true);
+            if (!result.ok && ['read_http', 'read_no_prop', 'network'].includes(result.reason)) result = await save(false);
 
             if (result.ok) {
                 console.log(`☁️ [노션 인벤토리 설정 저장 성공] ${childName}:`, result.data.appSettings);
@@ -162,14 +172,15 @@ const SettingsManager = {
                 if (target !== this.getCurrentStudent()) {
                     let own = {};
                     try { own = JSON.parse(localStorage.getItem(`${SETTINGS_STORAGE_KEY}_${target}`) || '{}') || {}; } catch (e) { own = {}; }
-                    localStorage.setItem(`${SETTINGS_STORAGE_KEY}_${target}`, JSON.stringify({ ...this.defaults, ...own, ...appSettings }));
+                    localStorage.setItem(`${SETTINGS_STORAGE_KEY}_${target}`, JSON.stringify({ ...this.defaults, ...own, ...appSettings, guidedMode: appSettings.guidedMode === true }));
                     return;
                 }
                 // 바탕은 이 아이 전용 키(없으면 기본값) — 공용 옛 키에 남은 다른 아이 설정이 섞이지 않게
                 let ownSaved = null;
                 try { ownSaved = JSON.parse(localStorage.getItem(this.getStorageKey()) || 'null'); } catch (e) { ownSaved = null; }
                 const current = { ...this.defaults, ...(ownSaved && typeof ownSaved === 'object' ? ownSaved : {}) };
-                const merged = { ...current, ...appSettings };
+                // 안내 모드는 노션 값만 믿는다 (키가 없거나 깨졌으면 꺼짐)
+                const merged = { ...current, ...appSettings, guidedMode: appSettings.guidedMode === true };
                 const vacationChanged = Boolean(current.vacation_mode) !== Boolean(merged.vacation_mode);
                 const studentKey = this.getStorageKey();
                 localStorage.setItem(studentKey, JSON.stringify(merged));
@@ -177,6 +188,7 @@ const SettingsManager = {
                 
                 // 방학 모드 알림을 테마보다 먼저 (테마 적용이 실패해도 로비 카드는 다시 그리게)
                 if (vacationChanged) this.onSettingChanged('vacation_mode', merged.vacation_mode);
+                if ((current.guidedMode === true) !== merged.guidedMode) this.onSettingChanged('guidedMode', merged.guidedMode);
                 // 테마 등 UI 즉시 동기화
                 if (merged.theme_skin) {
                     this.applyTheme(merged.theme_skin);
@@ -197,6 +209,9 @@ const SettingsManager = {
         // 🏖️ 방학 모드가 바뀌면 로비 「오늘의 길」을 다시 편성 (로비가 아니면 아무 일 없음)
         if (key === "vacation_mode" && window.LobbyTodayPath && window.__activeLobbyUser) {
             window.LobbyTodayPath.mount(window.__activeLobbyUser);
+        }
+        if (key === "guidedMode" && window.LobbyGuidedMode && window.__activeLobbyUser) {
+            window.LobbyGuidedMode.sync(window.__activeLobbyUser);
         }
     },
 

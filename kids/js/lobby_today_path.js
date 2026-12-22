@@ -406,6 +406,7 @@
         <div class="tp-grid">${stops}</div>
       </section>`;
     container.hidden = false;
+    tellGuided(child, { route, done, bonus: !!ledger.bonus });
     if (count === 4) maybeGrantBonus(child, today, route);
   }
 
@@ -441,8 +442,14 @@
     }
   }
 
+  /** 안내 모드의 큰 버튼에 지금 상태를 알린다 (꺼져 있으면 받은 쪽이 아무것도 그리지 않음, spec §17) */
+  function tellGuided(child, data) {
+    if (window.LobbyGuidedMode) window.LobbyGuidedMode.update(child.key, data);
+  }
+
   function renderLoading(container, child) {
     ensureStyle();
+    tellGuided(child, { loading: true });
     container.innerHTML = `<section class="tp-card ${child.isMinseo ? 'tp-minseo' : 'tp-minsu'}" aria-label="오늘의 길" aria-busy="true">
         <p class="tp-loading">🛤️ 오늘의 길을 준비하고 있어요…</p></section>`;
     container.hidden = false;
@@ -501,9 +508,11 @@
       route = await job;
     } catch (e) {
       console.warn('[오늘의 길] 편성 실패:', e);
+      if (my === token && !route) tellGuided(child, { failed: true });
       return;
     }
-    if (my !== token || !route) return;
+    if (my !== token) return;
+    if (!route) return tellGuided(child, { failed: true });
     if (!parent) TP.saveRoute(localStorage, child.name, route); // 부모 시뮬레이터는 아이 기기 노선을 바꾸지 않음
     render(container, route, child, today);
     syncTodayCloudSubjects(child, today, container, my);

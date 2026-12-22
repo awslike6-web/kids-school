@@ -399,7 +399,8 @@ function create(ctx) {
         ? INVENTORY_DB_ID
         : ((typeof APP_CONFIG !== 'undefined' && APP_CONFIG.INVENTORY_DB_ID) ? APP_CONFIG.INVENTORY_DB_ID : '374a27115b688042bb61e6a102242e12');
 
-      const response = await fetch(`${proxyUrl}/v1/databases/${invDbId}/query`, {
+      // force: Worker의 5분 조회 캐시가 부모가 방금 바꾼 설정을 옛 값으로 되돌리지 않게
+      const response = await fetch(`${proxyUrl}/v1/databases/${invDbId}/query?force=true`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         cache: 'no-store',

@@ -427,3 +427,101 @@ body {
     white-space: nowrap;
   }
 }
+
+/* ------------------------------------------------------------------------------
+   안내 모드 (kids/js/lobby_guided_mode.js, docs/today_path_spec.md §17)
+   html.guided-on일 때만 적용 — 꺼져 있으면 기존 로비 모양에 영향이 없다
+   ------------------------------------------------------------------------------ */
+html.guided-on:not(.guided-more-open) [data-guided="more"],
+html.guided-on:not(.guided-play-open) [data-guided="play"] {
+  display: none !important;
+}
+html.guided-on .gm-box {
+  display: block;
+  min-height: 14rem;
+}
+html.guided-on.theme-minseo .gm-box {
+  margin-top: .75rem;
+}
+.gm-box, .gm-handle, .gm-parent {
+  --gm-bg: linear-gradient(180deg, #ff8fb6, #f0588f);
+  --gm-edge: #c93a70;
+  --gm-ink: #ffffff;
+  --gm-soft: #ffffff;
+  --gm-soft-ink: #7a2748;
+  --gm-soft-line: #fbcfe8;
+}
+html.theme-minsu .gm-box, html.theme-minsu .gm-handle, html.theme-minsu .gm-parent {
+  --gm-bg: linear-gradient(180deg, #22d3ee, #0891b2);
+  --gm-edge: #155e75;
+  --gm-ink: #04212b;
+  --gm-soft: rgba(15, 23, 42, .85);
+  --gm-soft-ink: #cbd5e1;
+  --gm-soft-line: rgba(34, 211, 238, .35);
+}
+.gm-say {
+  min-height: 1.9rem;
+  margin: 0 0 .4rem;
+  text-align: center;
+  font-size: 1.1rem;
+  font-weight: 800;
+  color: var(--gm-soft-ink);
+}
+.gm-main {
+  display: block;
+  padding: 1.1rem 1rem 1rem;
+  border-radius: 28px;
+  background: var(--gm-bg);
+  color: var(--gm-ink);
+  box-shadow: 0 8px 0 0 var(--gm-edge), 0 18px 28px rgba(0, 0, 0, .14);
+  text-decoration: none;
+}
+a.gm-main:active { transform: translateY(5px); box-shadow: 0 3px 0 0 var(--gm-edge); }
+.gm-main.is-loading, .gm-main.is-failed, .gm-main.is-done {
+  background: var(--gm-soft);
+  color: var(--gm-soft-ink);
+  box-shadow: 0 0 0 3px var(--gm-soft-line), 0 12px 22px rgba(0, 0, 0, .08);
+}
+.gm-head { display: flex; align-items: center; gap: .8rem; }
+.gm-icon { font-size: 3rem; line-height: 1; flex-shrink: 0; }
+.gm-text { flex: 1; min-width: 0; word-break: keep-all; }
+.gm-title { display: block; font-size: 1.55rem; line-height: 1.2; font-weight: 900; }
+.gm-sub { display: block; margin-top: .2rem; font-size: 1rem; font-weight: 700; }
+.gm-go { font-size: 1.6rem; flex-shrink: 0; }
+.gm-steps { display: flex; align-items: center; gap: .4rem; margin-top: .9rem; }
+.gm-step {
+  display: grid;
+  place-items: center;
+  width: 2.35rem;
+  height: 2.35rem;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, .45);
+  font-size: 1.15rem;
+}
+.gm-step.is-next { background: #fff; box-shadow: 0 0 0 3px #fde047; }
+.gm-step.is-done { background: #22c55e; color: #fff; font-weight: 900; }
+.gm-gift { font-size: 1rem; font-weight: 900; white-space: nowrap; }
+.gm-count { margin-left: auto; font-size: 1.2rem; font-weight: 900; }
+.gm-shortcuts { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; margin-top: 1.4rem; }
+.gm-shortcut, .gm-handle {
+  min-height: 3.25rem;
+  border: 2px solid var(--gm-soft-line);
+  border-radius: 18px;
+  background: var(--gm-soft);
+  color: var(--gm-soft-ink);
+  font-size: 1rem;
+  font-weight: 800;
+}
+.gm-handle { display: flex; align-items: center; justify-content: space-between; width: 100%; padding: .7rem 1rem; text-align: left; }
+.gm-handle-text { display: block; word-break: keep-all; }
+.gm-handle-text strong { display: block; font-size: 1.1rem; }
+.gm-handle-sub { font-size: .85rem; font-weight: 600; }
+.gm-arrow { font-size: .85rem; }
+.gm-parent { display: block; padding: .6rem; text-align: center; font-size: .8rem; color: var(--gm-soft-ink); text-decoration: underline; }
+.gm-box.is-nudge .gm-main { animation: gm-nudge .55s ease 2; }
+@keyframes gm-nudge {
+  50% { transform: scale(1.04); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gm-box.is-nudge .gm-main { animation: none; outline: 4px solid #fde047; }
+}

@@ -439,7 +439,7 @@ test('14. 싣기: 같은 버전 문자열, 로비 세 태그 연속 유지', () 
   assert.ok(lobby.indexOf('lobby_today_path.js') < lobby.indexOf('lobby_config.js'));
   assert.ok(runner.indexOf('today-path.js') < runner.indexOf('quest-runner.js'));
   assert.match(lobby, /<div id="todayPathMinseo"[^>]*hidden><\/div>/);
-  assert.match(lobby, /<div id="todayPathMinsu" hidden><\/div>/);
+  assert.match(lobby, /<div id="todayPathMinsu"[^>]*hidden><\/div>/);
   for (const file of ['kids/core/today-path.js', 'kids/js/lobby_today_path.js']) assert.ok(read(file).split('\n').length < 600, file);
   // 순수 모듈에는 includes 과목 추론·toISOString 날짜가 없다
   const src = read('kids/core/today-path.js');
