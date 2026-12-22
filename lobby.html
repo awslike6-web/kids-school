@@ -21,7 +21,7 @@
 
   <link rel="stylesheet" href="./kids/css/quick-uploader.css?v=262148c5"/>
   <link rel="stylesheet" href="./kids/css/fairy-settings-modal.css?v=b7888943"/>
-  <link rel="stylesheet" href="./kids/css/lobby-themes.css?v=57ddc85a"/>
+  <link rel="stylesheet" href="./kids/css/lobby-themes.css?v=6364d0f1"/>
   <link rel="stylesheet" href="./kids/css/family-quiz.css?v=ef4ca763"/>
   <link rel="stylesheet" href="./kids/css/bgm-player.css?v=f97f6536"/>
 
@@ -29,7 +29,10 @@
     (function() {
       const p = new URLSearchParams(window.location.search);
       const u = p.get('user') || localStorage.getItem('currentChild') || (localStorage.getItem('currentUser') === 'daughter' ? 'minseo' : 'minsu');
-      document.documentElement.className = (u === 'minseo' || u === 'daughter') ? 'light theme-minseo' : 'dark theme-minsu';
+      const girl = u === 'minseo' || u === 'daughter';
+      let guided = false; // 🧭 안내 모드: 첫 그리기 전에 붙여 화면이 튀지 않게 (kids/js/lobby_guided_mode.js)
+      try { guided = JSON.parse(localStorage.getItem('MINMIN_APP_SETTINGS_' + (girl ? 'daughter' : 'son')) || 'null')?.guidedMode === true; } catch (e) {}
+      document.documentElement.className = (girl ? 'light theme-minseo' : 'dark theme-minsu') + (guided ? ' guided-on' : '');
     })();
   </script>
 </head>
@@ -132,10 +135,11 @@
     <!-- MAIN SCROLLABLE CONTENT (MINSEO LOBBY CANVAS) -->
     <main class="relative z-10 max-w-lg mx-auto px-4 pt-32 space-y-6">
       <!-- 🛤️ 오늘의 길: 매일 네 정거장 (LobbyTodayPath 카드, docs/today_path_spec.md) -->
-      <div id="todayPathMinseo" style="margin-top:2.5rem" hidden></div>
+      <div id="guidedBoxMinseo" class="gm-box" hidden></div>
+      <div id="todayPathMinseo" data-guided="more" style="margin-top:2.5rem" hidden></div>
 
       <!-- SECTION 1: 🏝️ 별빛 모험 월드 (SUBJECT STAGE MAP) -->
-      <section class="clay-card rounded-3xl p-5 relative overflow-hidden border-4 border-white/80 select-none shadow-xl">
+      <section data-guided="more" class="clay-card rounded-3xl p-5 relative overflow-hidden border-4 border-white/80 select-none shadow-xl">
         <div class="flex items-center justify-between gap-2 mb-2 relative z-10">
           <div class="flex items-center gap-2 min-w-0">
             <span class="text-2xl animate-float-slow select-none flex-shrink-0">🏝️</span>
@@ -299,7 +303,7 @@
       </section>
 
       <!-- SECTION 2: 🎪 파스텔 뽑기 마을 (중단 4칸 허브: 마이룸&상점 · 갤러리 · 대시보드 · 시간표) -->
-      <section class="relative select-none">
+      <section data-guided="play" class="relative select-none">
         <div class="bg-primary-fixed border-4 border-white/90 rounded-3xl p-4 shadow-xl overflow-hidden relative">
           <div class="bg-primary-container text-white py-2 px-3 sm:px-4 rounded-2xl flex items-center justify-between gap-2 shadow-md mb-3 border-2 border-white/60">
             <div class="flex items-center gap-1.5 min-w-0">
@@ -462,10 +466,11 @@
     <!-- MAIN SPATIAL CONTAINER (MINSU) -->
     <main class="w-full max-w-md mx-auto px-space-sm sm:px-space-md pt-2 space-y-6">
       <!-- 🛤️ 오늘의 길: 매일 네 정거장 (LobbyTodayPath 카드, docs/today_path_spec.md) -->
-      <div id="todayPathMinsu" hidden></div>
+      <div id="guidedBoxMinsu" class="gm-box" hidden></div>
+      <div id="todayPathMinsu" data-guided="more" hidden></div>
 
       <!-- SECTION 1: COSMIC STAR-MAP / DIMENSION SECTOR-07 -->
-      <section class="relative">
+      <section data-guided="more" class="relative">
         <div class="flex items-center justify-between px-2 pt-1 pb-2">
           <div class="flex items-center space-x-2">
             <span class="w-2 h-2 rounded-full bg-primary-container animate-ping"></span>
@@ -609,7 +614,7 @@
       </section>
 
       <!-- SECTION 2: ORBITAL TACTICAL COMMAND RADAR ARRAY (중단 4칸 허브: 마이룸&상점 · 갤러리 · 시간표 · 대시보드) -->
-      <section class="space-y-3">
+      <section data-guided="play" class="space-y-3">
         <div class="relative overflow-hidden rounded-xl bg-surface-container-low/60 border border-outline-variant/30 p-2.5 backdrop-blur-md">
           <div class="h-1.5 w-full hazard-stripe-amber rounded-sm mb-2 opacity-80"></div>
           <div class="flex items-center justify-between">
@@ -771,12 +776,13 @@
   <script src="./kids/config.js?v=347ed26c"></script>
   <script src="./kids/core/study-log-store.js?v=80cfe205"></script>
   <script src="./kids/core/family-quiz-store.js?v=dac49fc9"></script>
-  <script src="./kids/core/today-path.js?v=f2ad0eec"></script>
-  <script src="./kids/js/lobby_today_path.js?v=58ceef05"></script>
+  <script src="./kids/core/today-path.js?v=edfa3cab"></script>
+  <script src="./kids/js/lobby_guided_mode.js?v=5650771a"></script>
+  <script src="./kids/js/lobby_today_path.js?v=47809f50"></script>
   <script src="./kids/js/lobby_guardian_bank.js?v=1b6120eb"></script>
   <script src="./kids/js/lobby_config.js?v=eccebd00"></script>
-  <script src="./kids/js/lobby_subject_hud.js?v=b7323dde"></script>
-  <script src="./kids/js/lobby_controller.js?v=b153ccbc"></script>
+  <script src="./kids/js/lobby_subject_hud.js?v=8ed5aef5"></script>
+  <script src="./kids/js/lobby_controller.js?v=140350a1"></script>
   <script src="./kids/core/quick-uploader.js?v=fa12e57d"></script>
   <script src="./kids/core/family-mail.js?v=0aa9c49f" data-watch="popup"></script>
   <script src="./kids/core/bgm-player.js?v=882192e8"></script>

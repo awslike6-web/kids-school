@@ -419,6 +419,33 @@
     return safeSet(storage, DONE_PREFIX + childName, JSON.stringify(ledger));
   }
   const keyOfChild = name => (name === '민서' ? 'minseo' : 'minsu');
+
+  // ---------- 안내 모드 (spec §17) ----------
+  /** 이 아이가 안내 모드인가: 아이 전용 설정 키의 guidedMode가 정확히 true일 때만 (값 없음·깨짐 = 꺼짐) */
+  function guidedOn(storage, child) {
+    const name = childNameOf(child, storage);
+    if (!name) return false;
+    try {
+      return JSON.parse(safeGet(storage, `MINMIN_APP_SETTINGS_${name === '민서' ? 'daughter' : 'son'}`) || 'null')?.guidedMode === true;
+    } catch (e) { return false; }
+  }
+  /** 큰 버튼이 갈 곳: 과목방 첫 화면(또 골라야 함) 대신 바로 시작하는 화면. 저장된 노선은 바꾸지 않는다 */
+  function guidedHref(stop, childKey) {
+    if (!stop || !stop.subject || !stop.href) return '';
+    if (stop.n !== 2 && stop.n !== 4) return stop.href;
+    if (stop.subject !== 'math' && !VOCA_SUBJECTS.includes(stop.subject)) return stop.href;
+    return lessonLink({ childKey, isMinseo: childKey === 'minseo' }, stop.subject, stop.n);
+  }
+  /** 큰 버튼 상태 { state: before|doing|done, count, total, next }. 갈 곳이 없는 칸은 목표에서 빼고, 하나도 없으면 null */
+  function guidedStatus(route, done, bonus) {
+    const stops = ((route && route.stops) || []).map((stop, i) => ({ stop, done: !!(done && done[i]) })).filter(x => x.stop && x.stop.subject && x.stop.href);
+    if (!stops.length) return null;
+    const count = stops.filter(x => x.done).length, total = stops.length;
+    const next = stops.find(x => !x.done);
+    const finished = !!bonus || !next;
+    return { state: finished ? 'done' : count ? 'doing' : 'before', count: finished ? total : count, total, next: finished ? null : next.stop,
+      marks: stops.map(x => ({ subject: x.stop.subject, done: finished || x.done })) };
+  }
   function haruDoneOn(storage, childName, today) {
     return safeGet(storage, `haru_checkin_done_${today}_${keyOfChild(childName)}`) === 'true';
   }
@@ -482,7 +509,8 @@
     parseMastery, isRusty, isLv3Eligible, masteryOf, rank, rotate,
     historyFromPages, pickReview, plan, refreshReview,
     loadRoute, saveRoute, readLedger, markDone, doneState, shouldReplan, isParentSession, childNameOf,
-    vacationChanged, clearStopMarks, haruDoneOn, dwellTarget, dwellStep, startDwellWatch, DWELL_SECONDS
+    vacationChanged, clearStopMarks, haruDoneOn, dwellTarget, dwellStep, startDwellWatch, DWELL_SECONDS,
+    guidedOn, guidedHref, guidedStatus
   };
   root.TodayPath = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

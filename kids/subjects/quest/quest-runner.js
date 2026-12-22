@@ -666,7 +666,7 @@
   // ========================================================
   function returnToLab() {
     playSound('tap');
-    global.location.href = backToVoca ? vocaReturnUrl() : `monster_lab.html?user=${currentUser}`;
+    global.location.href = backToVoca ? vocaReturnUrl() : UI.labReturnUrl(currentUser);
   }
 
   function goToSubjectDeepTraining() {

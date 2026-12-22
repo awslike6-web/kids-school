@@ -131,8 +131,17 @@
   // ========================================================
   // 🪟 모달 열기/닫기 & 민서 전용 스킨
   // ========================================================
+  // 🧭 안내 모드에서 「오늘 할 일」(tp)로 시작했으면 연구실 대신 로비의 큰 버튼으로 돌아간다 (today_path_spec §17)
+  function guidedReturn(user) {
+    return new URLSearchParams(global.location.search).has('tp') && !!global.TodayPath?.guidedOn?.(localStorage, user);
+  }
+  function labReturnUrl(user) {
+    return `${guidedReturn(user) ? 'lobby' : 'monster_lab'}.html?user=${user}`;
+  }
+
   function showModal(id) {
     const modal = document.getElementById(id);
+    if (id === 'clearModal' && guidedReturn(new URLSearchParams(global.location.search).get('user'))) document.getElementById('clearReturnBtn').textContent = '오늘 할 일로 돌아가기 🏠';
     modal.classList.remove('hidden');
     modal.classList.add('flex');
   }
@@ -277,7 +286,7 @@
 
   global.QuestRunnerUI = {
     playSound, applyChildTheme, applyDeepTrainingLabels, deepTrainingUrl, setMathMemoVisible,
-    showModal, hideModal, mountClearPartner, skinRevengeModalForMinseo, skinClearModalForMinseo, skinExitModalForMinseo,
+    showModal, hideModal, labReturnUrl, mountClearPartner, skinRevengeModalForMinseo, skinClearModalForMinseo, skinExitModalForMinseo,
     toggleMathMemoPad, clearMathMemoCanvas, openImageZoom, closeImageZoom
   };
   // HTML onclick / 동적 생성 마크업 호환 전역
