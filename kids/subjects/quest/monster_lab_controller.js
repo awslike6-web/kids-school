@@ -689,22 +689,23 @@
   // 12. 💡 부모님 긴급 인증 해제 (아이 프로필 상태에서 상단 레벨 배지를 5회 연속 탭 시 비밀번호 입력으로 진도 설정 열기)
   let secretTapCount = 0;
   let secretTapTimer = null;
+  function openParentPanelWithPassword(onCancel) {
+    const pw = prompt("🔒 부모님 비밀번호 4자리를 입력하세요:");
+    if (pw === "0711") { // 첫 화면(index.html) PARENT_PASSWORD와 같은 값 (2026-11-21 변경)
+      const btnParent = document.getElementById('btnParentProgressTrigger');
+      if (btnParent) btnParent.classList.remove('hidden');
+      return window.openParentProgressModal?.();
+    }
+    if (pw !== null) alert("❌ 비밀번호가 올바르지 않습니다.");
+    if (onCancel) onCancel();
+  }
   function handleSecretParentUnlock() {
     secretTapCount++;
     clearTimeout(secretTapTimer);
     secretTapTimer = setTimeout(() => { secretTapCount = 0; }, 2000);
     if (secretTapCount >= 5) {
       secretTapCount = 0;
-      const pw = prompt("🔒 부모님 비밀번호 4자리를 입력하세요:");
-      if (pw === "0711") { // 첫 화면(index.html) PARENT_PASSWORD와 같은 값 (2026-11-21 변경)
-        const btnParent = document.getElementById('btnParentProgressTrigger');
-        if (btnParent) btnParent.classList.remove('hidden');
-        if (typeof window.openParentProgressModal === 'function') {
-          window.openParentProgressModal();
-        }
-      } else if (pw !== null) {
-        alert("❌ 비밀번호가 올바르지 않습니다.");
-      }
+      openParentPanelWithPassword();
     }
   }
 
@@ -732,6 +733,7 @@
   window.handleCoinClick = handleCoinClick;
   window.updateParentProgressBtnVisibility = updateParentProgressBtnVisibility;
   window.handleSecretParentUnlock = handleSecretParentUnlock;
+  window.openParentPanelWithPassword = openParentPanelWithPassword;
 
   window.currentChild = currentChild;
   window.isMinseo = isMinseo;

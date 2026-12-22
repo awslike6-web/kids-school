@@ -197,6 +197,7 @@ test('④ 통합 시험: 쓰는 곳 4곳 모두 2,500자 이상 설정을 여러
 
         // 읽는 곳 왕복 확인 (plain_text 없는 text.content 조각 배열도 이어 붙여 읽음)
         sandbox.SettingsManager.set('voice_persona', 'tease_minsu');
+        await sandbox.SettingsManager._saving; // 노션을 먼저 읽고 보낸다 (안내 모드 보존, 2026-12-22)
         const patchAfterSet = calls.filter((c) => c.method === 'PATCH').pop();
         const rtAfterSet = patchAfterSet.body.properties['학습설정'].rich_text;
         assert.ok(rtAfterSet.length >= 2);

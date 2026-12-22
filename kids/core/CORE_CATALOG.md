@@ -62,7 +62,7 @@
 | `kids/core/image_zoom_modal.js` | `openImageZoomModal` | 교과서 사료·실험 사진 고화질 확대 라이트박스 | `docs/science_spec.md`, `docs/society_spec.md` |
 | `kids/core/video-unit.js` | `VideoUnit` | 단원별 유튜브 학습 영상 임베드·완료 체크 공용 엔진 | `docs/science_spec.md` |
 | `kids/subjects/science/js/science_lab_finish.js` | `ScienceLabFinish` | 과학 가상 실험실 15곳의 보석 지급(처음 한 번)·문항 기록·에러리스 한 문장 퀴즈 | `docs/science_spec.md` §5-7 |
-| `kids/core/today-path.js` | `window.TodayPath` (`markDone`, `snapshot`) | 로비 「오늘의 길」 과목별 완료 장부 단일 원천 | `docs/today_path_spec.md` |
+| `kids/core/today-path.js` | `window.TodayPath` (`markDone`, `snapshot`, `guidedOn`, `guidedHref`, `guidedStatus`) | 로비 「오늘의 길」 과목별 완료 장부 단일 원천, 안내 모드 판정 | `docs/today_path_spec.md` |
 | `kids/core/timetable-boost.js` | `TimetableBoost` | 당일 시간표 과목 기준 1.2배 복습 경험치·일일 상한 부스트 계산 | `docs/timetable_diary_spec.md` |
 | `kids/core/screentime-tracker.js` | `window.ScreenTimeTracker` | 인벤토리 기반 스크린타임·일일 보상 누적 로컬 동기화 | `docs/core_catalog_archive.md` |
 | `kids/core/daily-diary-base.js` / `-forms.js` / `-submit.js` / `-sync.js` | `DailyDiary*` | 하루 마음일기 작성·폼·노션 제출·동기화 4분할 모듈 | `docs/archive/daily_diary_split_spec.md` |
@@ -77,11 +77,13 @@
 | 파일 경로 | 전역 / 핵심 API | 한 줄 역할 | 상세 문서 |
 | :--- | :--- | :--- | :--- |
 | `kids/js/lobby_controller.js` · `lobby_config.js` · `lobby_subject_hud.js` · `lobby_today_path.js` | `LobbyController` | 민수(사이버)/민서(슬라임) 듀얼 테마 로비·2대 탭·오늘의 길 HUD | `docs/homeschool_spec.md` |
+| `kids/js/lobby_guided_mode.js` | `LobbyGuidedMode` (`sync`, `update`, `holdPlay`) | 아이별 안내 모드: 「오늘 할 일」 큰 버튼 + 접힌 놀이 서랍 (꺼지면 아무것도 그리지 않음) | `docs/today_path_spec.md` §17 |
 | `kids/js/lobby_guardian_bank.js` | `GuardianBank` | 로비 가디언 칸·정산 창의 🏦 시간 저금통(가디언 `/api/kid/status`, 가족 키, 도장·쿠폰·교환, 읽기 전용) | `docs/homeschool_spec.md` 「로비 시간 저금통」 |
 | `kids/subjects/quest/quest-mastery.js` · `quest-lesson.js` · `quest-runner.js` · `quest_engine.js` | `QuestMastery`(`creditPractice` 5분방 밖 정답 반영, `flushPending` 밀린 숙련도 다시 보내기), `QuestLesson`, `getParentQuestSettings`·`mergeParentQuestSettings`(부모 진도 = 이 기기 값 + 노션 학습설정, 진도판과 같은 규칙) | 5분 퀘스트 3·3·3 마스터리(은메달·금메달·녹슨 왕관)·에러리스 4대 UI·레슨 엔진 | `docs/quest_lesson_spec.md`, `.agent/skills/quest-engine-spec` |
 | `kids/subjects/quest/parent_unit_chips.js` | `ParentUnitChips` | 부모 진도판 단원 칩·학기 버튼(노션 `학년` 칸에서 생성, 직전 학기 복습 문구) | `docs/quest_semester_tabs_spec.md` |
 | `kids/subjects/quest/quest-math-units.js` · `quest-math-picker.js` · `quest-math-gen.js` · `quest-unit-mastery.js` | `QuestMathUnits`, `QuestMathPicker`, `QuestMathGen`, `QuestUnitMastery` | 5분 퀘스트 수학 단원 고르기: 노션 탐구퀴즈(2-1~6-2) 보관·목록·4+1/두루 복습 출제 + 민수 출격 전 아이 직접 선택 바텀시트 + 11개 핵심 연산 단원 `*-core.js` 무한 생성 어댑터 + 아이×과목×단원 숙련도 분류·우선 복습·클라우드 동기화 | `docs/quest_math_units_spec.md` |
 | `kids/subjects/quest/monster_lab_controller.js` · `parent_progress_controller.js` | `MonsterLab`, `ParentProgress` | 퀘스트 대기실·몬스터 도감·부모 진도 제어 패널 | `docs/monster_moreum_spec.md` |
+| `kids/subjects/quest/parent_guided_toggle.js` | `ParentGuidedToggle` (`open`, `take`, `save`) | 부모 진도판의 아이별 안내 모드 스위치·로비 「부모님 설정」 입구 | `docs/today_path_spec.md` §17 |
 | `kids/core/family-mail.js` · `kids/common_space/family-mail-page.js` | `FamilyMail` | 가족 우체통 메시지 송수신·웹 푸시 구독 클라이언트, 한 기기에서 아이 이름으로 보내기(`sendAs`) | `docs/family_mail_spec.md` |
 | `kids/core/family-quiz-store.js` · `kids/common_space/family-quiz-*.js` | `FamilyQuizStore` | 가족 출제 퀴즈(오빠가 낸 문제) 작성·풀이·노션 저장 | `docs/family_quiz_spec.md` |
 | `kids/common_space/gallery_controller.js` · `gallery-3d-*.js` · `gallery-spot-diff.js` · `gallery-mini-runner.js` | `Gallery3DHall`, `Gallery3DSeason`, `GallerySpotDiff` | 성장 아카이브 갤러리·3D 전시관(달별 방·12월 시즌 장식)·틀린그림찾기·캐릭터 런너 | `docs/gallery_archive_spec.md`, `docs/gallery_3d_hall_spec.md` |

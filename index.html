@@ -393,7 +393,12 @@
 })();
 
 // 👾 민수 모드 선택 모달 (5분 퀘스트 vs 전체 로비)
+// 🧭 안내 모드인 아이는 고르는 창 없이 바로 로비로 (docs/today_path_spec.md §17)
+function isGuidedChild(key) {
+  try { return JSON.parse(localStorage.getItem('MINMIN_APP_SETTINGS_' + key) || 'null')?.guidedMode === true; } catch (e) { return false; }
+}
 function openMinsuModeModal() {
+  if (isGuidedChild('son')) return selectMinsuMode('lobby');
   document.getElementById('minsuModeOverlay').classList.add('active');
 }
 
@@ -413,6 +418,7 @@ function selectMinsuMode(mode) {
 
 // 🌸 민서 모드 선택 모달 (5분 인형 연구실 vs 전체 로비)
 function openMinseoModeModal() {
+  if (isGuidedChild('daughter')) return selectMinseoMode('lobby');
   document.getElementById('minseoModeOverlay').classList.add('active');
 }
 
@@ -544,7 +550,7 @@ window.addEventListener('DOMContentLoaded', () => {
 <script src="./kids/config.js?v=347ed26c"></script> <!-- 가족 인증 키(FamilyAuth): 빠지면 사진 올리기·설정 저장이 401 -->
 <script src="./kids/core/fairy-tts.js?v=d1e81be5"></script> <!-- 설정창 말하기 속도·미리듣기 -->
 <script src="./kids/core/fairy-settings-catalog.js?v=f4d0bb98"></script>
-<script src="./kids/core/fairy-settings-engine.js?v=e666573e"></script>
+<script src="./kids/core/fairy-settings-engine.js?v=20dad9fa"></script>
 <script src="./kids/core/quick-uploader.js?v=fa12e57d"></script>
 <script src="./kids/core/family-mail.js?v=0aa9c49f" data-watch="popup"></script>
 </body>

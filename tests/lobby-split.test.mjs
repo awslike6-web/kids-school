@@ -121,7 +121,7 @@ function sandbox({ user = 'minsu', admin = '', configured = true, loader = true,
       href = url; location.search = new URL(url).search; log('history', state, title, url);
     } },
     fetch: (url, init) => {
-      assert.match(url, /\/v1\/databases\/.+\/query$/);
+      assert.match(url, /\/v1\/databases\/.+\/query(\?force=true)?$/); // 인벤토리(설정) 조회만 Worker 5분 캐시를 건너뜀
       assert.equal(init.method, 'POST');
       const request = { url, init: plain(init) };
       requests.push(request); log('fetch', url, request.init);

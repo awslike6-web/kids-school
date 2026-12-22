@@ -350,9 +350,9 @@ test('설정 저장: 깨진·빈·배열 캐시면 노션을 읽고, 노션 값�
     const calls = await run(null, cloud);
     assert.equal(calls.filter(c => c.method === 'PATCH').length, 0, cloud);
   }
-  // 쓸 만한 캐시면 읽지 않고 바로
+  // 쓸 만한 캐시가 있어도 먼저 읽는다: 부모가 다른 기기에서 켠 안내 모드를 옛 캐시로 되돌리지 않게 (2026-12-22, spec §17)
   const calls = await run(JSON.stringify({ questSettings: { minsu: {} } }), good);
-  assert.deepEqual(calls.map(c => c.method), ['PATCH']);
+  assert.deepEqual(calls.map(c => c.method), ['GET', 'PATCH']);
 });
 
 test('체류: 판정과 기록이 같은 날짜 (자정 경계에서 장부가 섞이지 않음)', () => {

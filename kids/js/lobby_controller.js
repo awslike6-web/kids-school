@@ -6,7 +6,7 @@
     'core.js?v=e085de05', // 버전 해시로 싣는다 — 옛 config.js와 새 core.js가 섞이지 않게 (묶음 C)
     'notion-helper.js',
     ...FAIRY_CORE_CHAIN, // 🧚 요정 묶음 순서는 config.js 한 벌 (묶음 C, 예전엔 engine이 catalog보다 앞이었음)
-    'fairy-settings-engine.js?v=e666573e',
+    'fairy-settings-engine.js?v=20dad9fa',
     'fairy-chatbot.js?v=bb696a92',
     'daily-diary-base.js',
     'daily-diary-forms.js',
@@ -132,6 +132,8 @@
     if (window.FamilyQuiz) window.FamilyQuiz.mountLobbyCard(document.getElementById(activeUserKey === 'minseo' ? 'familyQuizCardMinseo' : 'familyQuizCardMinsu'), activeUserKey);
 
     renderLobbyStreaks();
+    // 🧭 안내 모드 켜짐/꺼짐을 이 아이 기준으로 맞춘 뒤 카드를 그린다 (today_path_spec §17)
+    if (window.LobbyGuidedMode) window.LobbyGuidedMode.sync(activeUserKey);
     // 🛤️ 오늘의 길 카드 (하루 한 번 편성·기기에 고정, docs/today_path_spec.md)
     if (window.LobbyTodayPath) window.LobbyTodayPath.mount(activeUserKey);
     // 🎵 프로필 전환 시 공간별 BGM 트랙·설정 즉시 갱신 (docs/bgm_system_spec.md)
@@ -306,6 +308,7 @@
   };
 
   window.openPlaygroundModal = function (userKey) {
+    if (window.LobbyGuidedMode && window.LobbyGuidedMode.holdPlay()) return;
     const uKey = userKey || activeUserKey;
     const realName = getRealChildName(uKey);
     const titleEl = document.getElementById('playgroundModalTitle');
@@ -431,6 +434,7 @@
   };
 
   window.navigateToHub = function (hubType, userKey) {
+    if (hubType !== 'timetable' && window.LobbyGuidedMode && window.LobbyGuidedMode.holdPlay()) return;
     const uKey = userKey || activeUserKey;
     switch (hubType) {
       case 'myroom':
