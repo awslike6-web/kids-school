@@ -94,7 +94,7 @@
     var same = Math.floor(p.a / 10) === Math.floor(p.b / 10);
     var word = big ? '더 큰 수' : '더 작은 수';
     var why = same ? '10개씩 묶음 수가 같으니 낱개를 비교해요. ' : '10개씩 묶음 수부터 비교해요. ' + (big ? '묶음이 더 많은 쪽이 커요. ' : '묶음이 더 적은 쪽이 작아요. ');
-    return { question: '두 수 중 ' + word + '는?', answer: p.answerText, wrongs: [{ token: String(p.a + p.b - ans), mistake: 'reverse' }], hint: '10개씩 묶음 수부터 비교해 봐요.', explain: why + word + '는 ' + ans + '.' };
+    return { question: '두 수 중 ' + word + '는?', answer: p.answerText, wrongs: [{ token: String(p.a + p.b - ans), mistake: 'reverse' }], hint: '묶음 수부터 비교해 봐요.', explain: why + word + '는 ' + ans + '.' };
   }
 
   function make(kind, rng) {
