@@ -2,237 +2,55 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>🐰 민서의 1학년 수학 놀이터 (50까지의 수 무한 챌린지)</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🐰 1학년 50까지의 수 탐험관 | 김s 공부방</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@700&family=Jua&family=Nanum+Gothic:wght@400;700;800&family=Noto+Sans+KR:wght@400;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../../css/math_number50.css?v=9b3fa265">
-  <link rel="stylesheet" href="../../css/math_number50_stages.css?v=25eb63ae">
+  <link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../css/design-system.css?v=5fe8b77a">
+  <link rel="stylesheet" href="../../css/math_explorer.css?v=67a185ae">
+  <link rel="stylesheet" href="../../css/math_number50.css?v=0cc9e3f5">
 </head>
-<body>
+<body class="mx-theme-n50 mx-grade1">
+  <div class="mx-page">
+    <header class="mx-header">
+      <a class="mx-back-link" href="math.html">🔙 수학 대문</a>
+      <div class="mx-header-titles">
+        <p class="mx-subtitle">초등 1-1 수학 5단원 · 50까지의 수</p>
+        <h1 class="mx-main-title">🐰 50까지의 수 탐험관</h1>
+      </div>
+    </header>
 
-  <canvas id="confetti-canvas"></canvas>
+    <nav class="mx-ladder-links" aria-label="계단 이동">
+      <a class="mx-chip" href="number9.html">⬇ 1학년 9까지의 수</a>
+      <a class="mx-chip purple" href="number100.html">⬆ 1학년 100까지의 수</a>
+    </nav>
 
-  <div class="top-bar">
-    <div class="profile-badge">
-      <span id="userIcon">👧</span> <span id="userName">민서 대원</span>
-    </div>
-    <div style="display: flex; gap: 8px; align-items: center;">
-      <button class="exit-btn" id="ttsToggleBtn" onclick="toggleFairyTtsSetting()" style="background: rgba(171, 71, 188, 0.25); border-color: #ab47bc; color: #fff;">🔊 요정 음성 ON</button>
-      <button class="exit-btn" onclick="exitRoom()">🔙 수학 탐험 본부</button>
-    </div>
+    <section class="mx-progress-card" aria-label="탐험 진도">
+      <div class="mx-progress-top">
+        <span class="mx-progress-label">50까지의 수 탐험 진도</span>
+        <span class="mx-progress-stat">
+          <span id="mxDoneCount">0</span> / <span id="mxTotal">4</span>개 관 완료 (모두 마치면 보너스!)
+        </span>
+      </div>
+      <div class="mx-progress-track">
+        <div id="mxProgressFill" class="mx-progress-fill"></div>
+      </div>
+    </section>
+
+    <nav id="mxTabs" class="mx-tabs" role="tablist" aria-label="50까지의 수 탐험관 탭"></nav>
+
+    <main id="mxContainer" class="mx-container"></main>
   </div>
 
-  <header>
-    <div class="brand">
-      <div class="brand-icon">🐰</div>
-      <div>
-        <div class="brand-title">토끼쌤과 함께하는 1학년 수학 놀이터</div>
-        <div class="brand-subtitle">5단원: 50까지의 수 (10 만들기 · 묶음과 낱개 · 크기 비교)</div>
-      </div>
-    </div>
-    <div class="header-stats">
-      <a class="score-board" href="number9.html" style="text-decoration:none; color:inherit;">⬇ 9까지의 수</a>
-      <div class="score-board">
-        <span class="star-badge">⭐</span>
-        <span>모은 별: <strong id="star-count" style="font-size:1.2rem;">0</strong>개</span>
-      </div>
-    </div>
-  </header>
-
-  <nav class="nav-tabs">
-    <button class="tab-btn active" onclick="switchTab(1)"><span>✨</span> 1. 10 만들기 다양화</button>
-    <button class="tab-btn" onclick="switchTab(2)"><span>📊</span> 2. 묶음과 낱개 그리드</button>
-    <button class="tab-btn" onclick="switchTab(3)"><span>✏️</span> 3. 랜덤 셔플 선 잇기</button>
-    <button class="tab-btn" onclick="switchTab(4)"><span>🚂</span> 4. 순서 & 무한 크기비교</button>
-  </nav>
-
-  <main>
-    <!-- ==================== STAGE 1: 다양해진 10 만들기 ==================== -->
-    <section id="stage-1" class="stage-card active">
-      <div class="stage-header">
-        <div>
-          <span class="stage-badge">다양한 10 만들기 모드</span>
-          <h2 class="stage-title">낱개 10개가 모여 묶음 막대로 변신!</h2>
-          <p class="stage-desc">다양한 짝꿍수(1~9)와 퀴즈 모드로 10 만들기를 재미있게 연습해요.</p>
-        </div>
-        <button class="speaker-btn" onclick="speak('다양한 방법으로 10을 만들어보세요!')">🔊</button>
-      </div>
-
-      <!-- 모드 선택 -->
-      <div class="stage1-mode-selector">
-        <button class="mode-chip active" id="chip-free" onclick="setStage1Mode('free')">자유 만들기 모드</button>
-        <button class="mode-chip" id="chip-quiz" onclick="setStage1Mode('quiz')">🎯 몇 개 더 필요할까? 퀴즈</button>
-        <button class="mode-chip" id="chip-double" onclick="setStage1Mode('double')">🌟 20(2묶음) 만들기 도전</button>
-      </div>
-
-      <div class="combine-zone">
-        <div class="sandbox-panel">
-          <div class="sandbox-title">
-            <span>📦 낱개 모으기 (현재: <strong id="cube-count" style="color:#EA580C; font-size:1.3rem;">0</strong>개)</span>
-            <span id="stage1-target-indicator" style="font-size:0.85rem; color:var(--primary); font-weight:700;">목표: 10개</span>
-          </div>
-          <div class="cube-tray" id="cube-tray"></div>
-          <div style="display:flex; gap:10px; width:100%; margin-top:14px;">
-            <button class="btn-action btn-success" style="flex:1;" onclick="addSingleCube()">➕ 낱개 1개 넣기</button>
-            <button class="btn-action btn-outline" onclick="resetStage1()">🔄 다시하기</button>
-          </div>
-
-          <div style="width:100%; margin-top:14px;">
-            <div style="font-size:0.85rem; font-weight:700; color:var(--text-muted); margin-bottom:6px;">⚡ 10 만들기 짝꿍수 바로가기:</div>
-            <div class="preset-grid">
-              <button class="preset-btn" onclick="loadPresetStage1(9, 1)">9 + 1 = 10</button>
-              <button class="preset-btn" onclick="loadPresetStage1(8, 2)">8 + 2 = 10</button>
-              <button class="preset-btn" onclick="loadPresetStage1(7, 3)">7 + 3 = 10</button>
-              <button class="preset-btn" onclick="loadPresetStage1(6, 4)">6 + 4 = 10</button>
-              <button class="preset-btn" onclick="loadPresetStage1(5, 5)">5 + 5 = 10</button>
-              <button class="preset-btn" onclick="loadPresetStage1(4, 6)">4 + 6 = 10</button>
-            </div>
-          </div>
-        </div>
-
-        <div class="sandbox-panel" style="justify-content: space-between;">
-          <div class="sandbox-title">
-            <span>✨ 완성된 10개 묶음 막대</span>
-          </div>
-          <div id="combine-result-tray" style="width:100%; min-height:160px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px;">
-            <span id="combine-placeholder" style="color:var(--text-muted); font-weight:600;">낱개가 10개가 되면 막대로 변신합니다!</span>
-          </div>
-          <div class="speech-bubble" id="stage1-bubble">
-            💡 <strong>토끼쌤:</strong> 낱개 10개는 <strong>10개씩 1묶음</strong>과 같아요. 10은 <strong>십</strong> 또는 <strong>열</strong>이라고 읽어요!
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ==================== STAGE 2: 그리드 문제 ==================== -->
-    <section id="stage-2" class="stage-card">
-      <div class="stage-header">
-        <div>
-          <span class="stage-badge">세어서 고르기</span>
-          <h2 class="stage-title">그림을 보고 표의 빈칸을 채워요</h2>
-          <p class="stage-desc">10개씩 묶음 → 낱개 → 모두, 차례로 골라요.</p>
-        </div>
-        <button class="speaker-btn" onclick="speakStage2Question()">🔊</button>
-      </div>
-
-      <div class="problem-box">
-        <div class="model-display-area" id="stage2-model-area"></div>
-
-        <table class="math-grid-table">
-          <thead>
-            <tr>
-              <th>10개씩 묶음</th>
-              <th>낱개</th>
-              <th>모두</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td><span id="cell-tens" class="grid-cell-answer">?</span> 묶음</td>
-              <td><span id="cell-ones" class="grid-cell-answer">?</span> 개</td>
-              <td>
-                <span id="cell-total" class="grid-cell-answer">?</span>
-                <div id="korean-read-hint" class="korean-read-hint" hidden></div>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-
-        <div class="pick-box" aria-live="polite">
-          <p id="s2-question" class="pick-question"></p>
-          <div id="s2-choices" class="pick-choices"></div>
-          <p id="s2-hint" class="pick-hint" hidden></p>
-        </div>
-
-        <div class="btn-group-center">
-          <button class="btn-action btn-explain" onclick="showExplanationStage2()">🎬 움직이는 풀이과정</button>
-          <button class="btn-action btn-outline" onclick="nextProblemStage2()">➡️ 새로운 문제</button>
-        </div>
-      </div>
-    </section>
-
-    <!-- ==================== STAGE 3: 무작위 셔플 선 잇기 ==================== -->
-    <section id="stage-3" class="stage-card">
-      <div class="stage-header">
-        <div>
-          <span class="stage-badge">랜덤 무한 셔플</span>
-          <h2 class="stage-title">관계 있는 것끼리 줄로 이으시오 (매번 새로운 배치!)</h2>
-          <p class="stage-desc">카드 하나를 누르고, 옆 줄에서 같은 수를 누르면 줄이 이어져요. 점을 끌어도 돼요.</p>
-        </div>
-        <button class="speaker-btn" onclick="speak('카드 하나를 누르고, 옆 줄에서 같은 수를 눌러 이어 봐요.')">🔊</button>
-      </div>
-
-      <div class="matching-board-wrapper" id="match-board-wrapper">
-        <canvas id="match-canvas"></canvas>
-
-        <div class="matching-cols">
-          <div class="match-col" id="col-models"><div class="match-col-header">수 모형</div></div>
-          <div class="match-col" id="col-sino"><div class="match-col-header">읽기 (한자어)</div></div>
-          <div class="match-col" id="col-digits"><div class="match-col-header">숫자</div></div>
-          <div class="match-col" id="col-native"><div class="match-col-header">읽기 (우리말)</div></div>
-        </div>
-      </div>
-
-      <div class="btn-group-center" style="margin-top:20px;">
-        <button class="btn-action btn-explain" onclick="autoSolveMatching()">🎬 정답 자동 풀이 시연</button>
-        <button class="btn-action btn-primary" onclick="generateNewRandomMatching()">🔀 새로운 문제 섞기 (랜덤 생성)</button>
-        <button class="btn-action btn-outline" onclick="resetCurrentMatchingLines()">🔄 다시 긋기</button>
-      </div>
-    </section>
-
-    <!-- ==================== STAGE 4: 기차 순서 & 무한 크기비교 ==================== -->
-    <section id="stage-4" class="stage-card">
-      <div class="stage-header">
-        <div>
-          <span class="stage-badge">1~50 무한 챌린지</span>
-          <h2 class="stage-title">기차 수 채우기 & 무한 크기 비교 퀴즈</h2>
-          <p class="stage-desc">맞출 때마다 새로운 문제가 계속 출제됩니다!</p>
-        </div>
-        <button class="speaker-btn" onclick="speak('기차의 빈칸을 채우고 크기를 비교해보세요!')">🔊</button>
-      </div>
-
-      <!-- 기차 수 순서 문제 -->
-      <div class="train-container">
-        <div style="font-size:1.15rem; font-weight:800; font-family:'Jua', sans-serif; color:#065F46;">🚂 1부터 50까지 수의 순서 맞추기</div>
-        <p style="font-size:0.9rem; color:#047857; margin-top:4px;">반짝이는 빈칸에 들어갈 수를 골라요. 다 채우면 기차가 출발해요!</p>
-        <div class="train-track" id="train-track"></div>
-        <div class="pick-box" aria-live="polite">
-          <div id="train-choices" class="pick-choices"></div>
-          <p id="train-hint" class="pick-hint" hidden></p>
-        </div>
-      </div>
-
-      <!-- 무한 크기 비교 퀴즈 -->
-      <div class="comp-infinite-box">
-        <div class="comp-quiz-banner" id="comp-quiz-question">
-          🚩 [문제] 더 큰 수를 찾아 터치하세요!
-        </div>
-        <div class="comp-badge-row">
-          <div class="comp-choice-card" id="comp-btn-left" onclick="handleCompChoice('left')">?</div>
-          <div style="font-size:1.8rem; font-weight:800; color:var(--text-muted);">VS</div>
-          <div class="comp-choice-card" id="comp-btn-right" onclick="handleCompChoice('right')">?</div>
-        </div>
-        <div id="comp-feedback-msg" style="font-size:1.1rem; font-weight:700; min-height:28px;"></div>
-        <div class="comp-streak">🔥 연속 정답: <strong id="comp-streak-count" style="font-size:1.2rem;">0</strong>문제 성공!</div>
-      </div>
-    </section>
-  </main>
-
-  <!-- 풀이과정 모달 -->
-  <div class="explain-modal" id="explain-modal">
-    <div class="modal-content">
-      <div class="modal-header">
-        <div class="modal-title">🎬 토끼쌤의 움직이는 풀이과정</div>
-        <button class="btn-close-modal" onclick="closeExplanationModal()">✕</button>
-      </div>
-      <div class="explain-anim-stage" id="modal-anim-stage"></div>
-      <div class="explain-text" id="modal-explain-text"></div>
-      <div style="display:flex; justify-content:space-between; margin-top:24px;">
-        <button class="btn-action btn-outline" onclick="prevExplainStep()">◀ 이전 단계</button>
-        <span id="modal-step-counter" style="font-weight:800; color:#8B5CF6; align-self:center;">1 / 3 단계</span>
-        <button class="btn-action btn-explain" onclick="nextExplainStep()">다음 단계 ▶</button>
+  <div id="mxCompleteModal" class="mx-modal" role="dialog" aria-modal="true" aria-labelledby="mxCompleteTitle" hidden>
+    <div class="mx-modal-box">
+      <h2 id="mxCompleteTitle" class="mx-modal-title">🎉 50까지의 수 마스터!</h2>
+      <p class="mx-modal-desc">4개 관을 모두 마쳤어요!</p>
+      <p id="mxCompleteReward" class="mx-modal-reward"></p>
+      <div class="mx-btn-row">
+        <button id="mxCompleteClose" class="mx-btn" type="button">닫기</button>
+        <button id="mxGoQuiz" class="mx-btn primary" type="button">🏆 퀴즈 배틀 하러 가기</button>
       </div>
     </div>
   </div>
@@ -244,9 +62,13 @@
   <script src="../../core/fairy-tts.js?v=d1e81be5"></script>
   <script src="../../core/fairy-settings-catalog.js?v=f4d0bb98"></script>
   <script src="../../core/fairy-engine.js?v=f5ff3e27"></script>
-  <script src="../../core/fairy-chatbot.js?v=bb696a92"></script>
-  <script src="../../js/math_number50.js?v=42bde4e5"></script>
-  <script src="../../js/math_number50_stages.js?v=c465d3fa"></script>
-  <script>window.currentSubject = "수학";</script>
+  <script src="./js/math_explorer-shell.js?v=3af91833"></script>
+  <script src="./js/math_squishy.js?v=7265f978"></script>
+  <script src="./js/math_explorer-quiz.js?v=f245d24d"></script>
+  <script src="./js/math_explorer-ladder.js?v=aa27a429"></script>
+  <script src="./js/base_ten-draw.js?v=e94d78a2"></script>
+  <script src="./js/number100-core.js?v=b0155071"></script>
+  <script src="./js/number50-core.js?v=1daf204e"></script>
+  <script src="./js/number50-labs.js?v=96b5ee1c"></script>
 </body>
 </html>

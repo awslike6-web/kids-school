@@ -17,7 +17,7 @@
 * kids/core/core.js: 하이브리드 모듈 로더 (loadCoreScripts).
 
 ### 2) 과목별 학습실 (kids/subjects/)
-* **수학 (math/)**: math.html(로비), division_factors.html(약수·나눗셈), number50.html(50까지의 수), gugudan.html(구구단), vertical_math.html(격자 세로셈), ranges_estimation.html(수의 범위와 어림).
+* **수학 (math/)**: math.html(로비), division_factors.html(약수·나눗셈), number50.html(50까지의 수 탐험관), gugudan.html(구구단), vertical_math.html(격자 세로셈), ranges_estimation.html(수의 범위와 어림).
 * **국어 (korean/)**: korean.html, voca.html, dictation.html, reading.html, sentence.html.
 * **사회 (society/)**: society.html, society_timeline.html, society_quiz.html, society_ox.html.
 * **과학 (science/)**: science.html, science_quiz.html, science_exp.html, science_ox.html, science_virtual_lab.html.
