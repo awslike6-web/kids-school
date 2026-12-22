@@ -15,7 +15,7 @@ const MINSU = { semester: '5-2', math: 'division', english: 'L11', science: '3. 
 const MINSEO = { semester: '1-2', korean: '6단원 (6. 문장을 읽고 써요)', math: 'addsub', english: ['L1', 'L2'] };
 
 // pages: 노션에서 새로 읽을 때 돌려줄 학습설정 글 { page_minsu: '{...}' }, failRead: 읽기 실패할 페이지
-function setup({ minseoProfile = false, store = {}, pages = {}, failRead = [], noProp = [], failPatch = [] } = {}) {
+function setup({ minseoProfile = false, store = {}, pages = {}, failRead = [], noProp = [], failPatch = [], withEngine = false } = {}) {
   const kv = new Map(Object.entries({
     MINMIN_INVENTORY_PAGE_ID_민수: 'page_minsu',
     MINMIN_INVENTORY_PAGE_ID_민서: 'page_minseo',
@@ -59,6 +59,8 @@ function setup({ minseoProfile = false, store = {}, pages = {}, failRead = [], n
   if (minseoProfile) sandbox.isMinseo = true;
   vm.createContext(sandbox);
   vm.runInContext(read('kids/core/fairy-settings-catalog.js'), sandbox);
+  // monster_lab.html처럼 퀘스트 엔진을 먼저 싣으면 진도판이 엔진의 합치기 규칙(mergeParentQuestSettings)을 쓴다
+  if (withEngine) vm.runInContext(read('kids/subjects/quest/quest_engine.js'), sandbox);
   vm.runInContext(read('kids/subjects/quest/parent_unit_chips.js'), sandbox);
   vm.runInContext(read(CONTROLLER), sandbox);
   return { sandbox, calls, warnings, kv, failPatch };
@@ -189,4 +191,30 @@ test('지키기: 학습설정에 쓰는 코드가 두 아이 몫을 통째로 �
   const qf = read('kids/core/quiz-flow-controller.js');
   assert.match(qf, /currentSettings\.screenTime\[childKey\] =/);
   assert.doesNotMatch(qf, /screenTime\.(minsu|minseo)\s*=/);
+});
+
+// 2026-12-22: 진도판에 보이는 단원 = 퀘스트가 내는 단원 (둘 다 quest_engine.js mergeParentQuestSettings)
+test('엔진과 함께 실으면: 진도판 값과 퀘스트 값이 같고, 저장한 아이만 저장 시각을 남김', async () => {
+  const cloudMinseo = JSON.stringify({ questSettings: { minseo: { ...MINSEO, korean: ['5단원 (가)', '6단원 (나)'] } }, updatedAt: '2026-12-20T00:00:00.000Z' });
+  const { sandbox, kv } = setup({ minseoProfile: true, withEngine: true, store: {
+    MINMIN_QUEST_SETTINGS: JSON.stringify({ minseo: { ...MINSEO, korean: '1단원 (1. 기분을 말해요)', unitSchema: 2 } }),
+    MINMIN_CLOUD_SETTINGS_민서: cloudMinseo, MINMIN_CLOUD_SETTINGS_민수: mixed()
+  } });
+  assert.deepEqual([...sandbox.currentParentSettings.minseo.korean], ['5단원 (가)', '6단원 (나)']);
+  assert.deepEqual([...sandbox.getParentQuestSettings('minseo').korean], ['5단원 (가)', '6단원 (나)']);
+  sandbox.currentParentSettings.minseo.korean = ['7단원 (다)'];
+  sandbox.saveParentProgressSettings();
+  await settle();
+  const saved = JSON.parse(kv.get('MINMIN_QUEST_SETTINGS_SAVED_AT'));
+  assert.ok(saved.minseo, '고친 민서는 저장 시각이 남음');
+  assert.equal(saved.minsu, undefined, '안 고친 민수는 남기지 않음');
+  assert.deepEqual([...sandbox.getParentQuestSettings('minseo').korean], ['7단원 (다)'], '저장 직후 퀘스트도 새 단원');
+});
+
+test('저장 시각 기록이 깨져 있어도 새로 써서 남김', async () => {
+  const { sandbox, kv } = setup({ minseoProfile: true, withEngine: true, store: { MINMIN_QUEST_SETTINGS_SAVED_AT: '[]', MINMIN_CLOUD_SETTINGS_민서: mixed() } });
+  sandbox.currentParentSettings.minseo.korean = ['7단원 (다)'];
+  sandbox.saveParentProgressSettings();
+  await settle();
+  assert.ok(JSON.parse(kv.get('MINMIN_QUEST_SETTINGS_SAVED_AT')).minseo);
 });

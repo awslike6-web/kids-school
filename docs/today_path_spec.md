@@ -27,7 +27,7 @@
 | 어휘 캐시 | `_loadVocaFromCache(이름, VOCA_DB_ID)` — `dbId` 필수(기본값 없음). 로비 `prefetchVocaData`는 2026-11-19부터 `'ALL'` 한 벌만 저장(KST 날짜 키라 **매일 첫 로비 진입 때는 비어 있음**) | 캐시 레코드는 **`id`만 있고 `pageId` 없음**, `stage`는 `|` 묶음일 수 있음, `subject`·`target`은 배열, `isAchieved`·`mastery` 있음 |
 | 숙련도 판정 | `quest-mastery.js` `parseMastery`·`isRusty`·`isLv3Eligible`, 노션 값 해석은 `remoteStateOf`(`isAchieved`면 금메달로 봄) | 로비에는 `quest-mastery.js`(792줄)가 없음 |
 | 최근 7일 과목별 방문 | 노션 학습일지 측정 행(`ID` `학습활동_…` 또는 `활동측정`) `과목`·`입장` | 기기 측정 기록은 과목 없이 날짜별 구간만 |
-| 레슨 단원 | `quest-runner.js`: URL에 `unit`이 없으면 부모 진도 설정(`getParentQuestSettings` — 옛 스키마 보정 포함)을 스스로 씀 | 로비가 단원을 고를 필요 없음 |
+| 레슨 단원 | `quest-runner.js`: URL에 `unit`이 없으면 부모 진도 설정(`getParentQuestSettings` — 옛 스키마 보정 포함)을 스스로 씀. 진도는 이 기기 `MINMIN_QUEST_SETTINGS` 위에 로비가 받아 둔 노션 학습설정(`MINMIN_CLOUD_SETTINGS_{아이}`의 `questSettings`)을 얹는다: 노션이 이기고, 이 기기에서 노션 `updatedAt`보다 뒤에 저장한 값(`MINMIN_QUEST_SETTINGS_SAVED_AT`, 노션에 못 올라감)만 이 기기 값이 이긴다(`mergeParentQuestSettings`, 진도판도 같은 함수, 2026-12-22) | 로비가 단원을 고를 필요 없음 |
 | 한입 레슨 | `quest-lesson.js` `mode:'bite'`는 **녹슨 왕관을 빼고 Lv.2까지만**, 은메달은 크레딧 없음 | 민서에게 「왕관 닦기」로 보내면 닦이지 않음 |
 | 단원 항목 부족 | `QuestMastery.loadUnit`은 항목 3개 미만이면 `null` → 러너가 정적 4+1 문제로 바꿈 | 데려갈 단원은 캐시에 그 아이 항목 3개 이상이어야 함 |
 | 과목방 퀴즈 완주 | `mission-reward-engine.js` `finalizeQuizRewardSession({ isFullComplete, subject })` — 과목방 5곳이 실제로 쓰는 정의. `notion-reward-quiz.js`의 같은 이름은 퀘스트 러너 전용이고 러너는 부르지 않음 | `opts.subject`는 `국어(용어_…)`·`영어(L9)`·`사회(1. …)`처럼 괄호가 붙음. 각 방의 `window.currentSubject`는 정확히 `국어`·`영어`·`사회`·`과학` |
@@ -369,7 +369,7 @@ TodayPath.plan({
 | 로비가 만든 V11이 시간표 화면 공지판을 잠깐 비움 | ✅ | | 로비 전용 키 |
 | 새 시간표 받은 뒤 버프 배지 갱신 | ✅ | ✅ | `__lobbyRefreshBoosts` |
 | 명세 문구(「새 타이머 없음」·+3 문구·68% 전제·민서 왕관) | ✅ | ✅ | 고침(조각 저장으로 68% 전제는 해소, 민서 왕관 복습은 3차) |
-| 방학 토글은 부모 화면으로 | | ✅(대안) | 반영 안 함: 아이 기기로 내려가는 경로는 `appSettings` 병합뿐(부모 진도 설정은 아이 기기로 안 내려감). 문구로 「부모님과 정해요」 |
+| 방학 토글은 부모 화면으로 | | ✅(대안) | 반영 안 함: 아이 기기로 내려가는 경로는 `appSettings` 병합뿐(부모 진도 설정은 2026-12-22부터 노션 학습설정을 거쳐 내려감, 위 「레슨 단원」 줄). 문구로 「부모님과 정해요」 |
 | 방학 토글 때 학습일지 재조회 생략 | ✅(대안) | | 반영 안 함: 부모가 드물게 바꾸는 일이라 단순함 우선 |
 
 ### 15-8. diff 교차 검토 (2026-11-23, 네온 `-Role review`, 지적 14 · 실제 11 · 반영 11)

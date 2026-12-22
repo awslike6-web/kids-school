@@ -184,19 +184,41 @@
     return grade >= 2 ? `${grade - 1}-2` : null;
   }
 
+  const QUEST_SAVED_AT_KEY = 'MINMIN_QUEST_SETTINGS_SAVED_AT'; // { minseo: ISO } 진도판이 이 기기에 저장한 시각
+  const plainObj = (v) => (v && typeof v === 'object' && !Array.isArray(v) ? v : null);
+  const readJson = (key) => { try { return JSON.parse(localStorage.getItem(key) || 'null'); } catch (e) { return null; } };
+
+  // 옛 설정의 민서 국어 '1' = "1단원" (받아쓰기 1-1 단원 "1"과 구분). 합치기 전에 출처마다 따로 바꾼다.
+  function normalizeQuestSets(child, sets) {
+    if (!sets) return null;
+    const out = {};
+    Object.keys(sets).forEach((k) => { const v = sets[k]; if (v !== null && v !== undefined && v !== '' && !(Array.isArray(v) && v.length === 0)) out[k] = v; });
+    if (child === 'minseo' && out.unitSchema !== 2 && out.korean === '1') out.korean = '1단원 (1. 기분을 말해요)';
+    return out;
+  }
+
+  // 이 기기 값(local)과 노션에서 받아 둔 값(cloudRow = 그 아이 학습설정 전체)을 합친다. 둘 다 없으면 null.
+  // 노션 값이 기본으로 이기고, 이 기기에서 노션 마지막 변경(updatedAt)보다 뒤에 저장한 값(노션에 아직 못 올라감)만 이 기기 값이 이긴다.
+  // 알려진 한계: updatedAt은 학습설정 줄 전체 시각이라, 진도 저장이 실패한 뒤 다른 칸(저금통 등)만 노션에 저장되면 노션 진도가 이긴다.
+  // parent_progress_controller.js 진도판도 이 함수로 합친다 (진도판에 보이는 단원 = 퀘스트가 내는 단원).
+  function mergeParentQuestSettings(child, local, cloudRow, savedAt) {
+    const l = normalizeQuestSets(child, plainObj(local));
+    const row = plainObj(cloudRow);
+    const c = normalizeQuestSets(child, plainObj(row && row.questSettings && row.questSettings[child]));
+    if (!l && !c) return null;
+    // 노션 변경 시각을 모르면 노션 값을 따른다 (단일 원천)
+    const cloudAt = Date.parse(row && row.updatedAt);
+    const localNewer = !!l && !!c ? (Number.isFinite(cloudAt) && Date.parse(savedAt) > cloudAt) : !!l;
+    return localNewer ? { ...(c || {}), ...l } : { ...(l || {}), ...(c || {}) };
+  }
+
+  // 다른 기기(아빠 폰)에서 고친 단원도 노션을 거쳐 이 기기 퀘스트에 닿는다 (2026-12-22, 민서 폰 국어가 1단원으로 나오던 문제).
   function getParentQuestSettings(child) {
-    try {
-      const raw = localStorage.getItem('MINMIN_QUEST_SETTINGS');
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        if (parsed && parsed[child]) {
-          const sets = parsed[child];
-          // 옛 설정의 민서 국어 '1' = "1단원" (받아쓰기 1-1 단원 "1"과 구분, parent_progress_controller.js와 같은 규칙)
-          if (child === 'minseo' && sets.unitSchema !== 2 && sets.korean === '1') return { ...sets, korean: '1단원 (1. 기분을 말해요)' };
-          return sets;
-        }
-      }
-    } catch (e) {}
+    const localAll = plainObj(readJson('MINMIN_QUEST_SETTINGS'));
+    const savedAll = plainObj(readJson(QUEST_SAVED_AT_KEY));
+    const merged = mergeParentQuestSettings(child, localAll && localAll[child],
+      readJson(`MINMIN_CLOUD_SETTINGS_${child === 'minseo' ? '민서' : '민수'}`), savedAll && savedAll[child]);
+    if (merged) return merged;
     return child === 'minseo'
       ? { semester: '1-2', korean: '1단원 (1. 기분을 말해요)', math: '100num', english: 'L1', includeReviewSem1: false, unitSchema: 2 }
       : { semester: '5-2', math: 'division', english: 'L9', korean: '1', science: '3', society: '1', includeReviewSem1: false, includeJihye: false };
@@ -622,6 +644,8 @@
   window.isValidQuestionForChild = isValidQuestionForChild;
   window.prevQuestSemester = prevQuestSemester;
   window.getParentQuestSettings = getParentQuestSettings;
+  window.mergeParentQuestSettings = mergeParentQuestSettings;
+  window.QUEST_SAVED_AT_KEY = QUEST_SAVED_AT_KEY;
   window.NEXT_UNIT_MAP = NEXT_UNIT_MAP;
   window.getSubjectQuest = getSubjectQuest;
   window.withShuffledOptions = withShuffledOptions;
