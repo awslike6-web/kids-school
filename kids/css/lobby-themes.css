@@ -409,6 +409,17 @@ body {
 }
 
 @media (max-width: 400px) {
+  /* 좁은 폰: 🔥 연속 학습 배지가 이름 칸 안에 다 들어가게 */
+  #minseoStreakBadge,
+  #minsuStreakBadge {
+    gap: 3px;
+    padding-left: 5px;
+    padding-right: 5px;
+  }
+  #minsuStreakBadge span { letter-spacing: 0; }
+  #btnSwitchToMinseo > span:first-child { display: none; }
+  #btnSwitchToMinseo > span:last-child { margin-left: 0; }
+
   .lobby-gacha-grid {
     gap: 6px !important;
   }

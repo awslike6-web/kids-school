@@ -21,7 +21,7 @@
 
   <link rel="stylesheet" href="./kids/css/quick-uploader.css?v=262148c5"/>
   <link rel="stylesheet" href="./kids/css/fairy-settings-modal.css?v=b7888943"/>
-  <link rel="stylesheet" href="./kids/css/lobby-themes.css?v=6364d0f1"/>
+  <link rel="stylesheet" href="./kids/css/lobby-themes.css?v=feefe907"/>
   <link rel="stylesheet" href="./kids/css/family-quiz.css?v=ef4ca763"/>
   <link rel="stylesheet" href="./kids/css/bgm-player.css?v=f97f6536"/>
 
@@ -47,6 +47,7 @@
     </summary>
     <div class="flex flex-wrap items-center justify-center gap-1.5 pt-1.5">
     <button type="button" onclick="switchLobbyUser(window.__activeLobbyUser === 'minseo' ? 'minsu' : 'minseo')" class="px-2 py-0.5 rounded-full bg-indigo-600 hover:bg-indigo-500 font-bold">🔄 자녀전환</button>
+    <button type="button" onclick="location.href='monster_lab.html?parent=1&user='+(window.__activeLobbyUser||'minsu')" class="px-2 py-0.5 rounded-full bg-teal-600 hover:bg-teal-500 font-bold">🧭 진도판·안내 모드</button>
     <button type="button" onclick="openQuickUploader()" class="px-2 py-0.5 rounded-full bg-emerald-600 hover:bg-emerald-500 font-bold">📸 사진등록</button>
     <button type="button" onclick="if(typeof syncAllNotionData==='function') syncAllNotionData();" class="px-2 py-0.5 rounded-full bg-sky-600 hover:bg-sky-500 font-bold">🔄 노션동기화</button>
     <a href="parent_diary.html" class="px-2 py-0.5 rounded-full bg-pink-600 hover:bg-pink-500 font-bold">📝 부모일기</a>
@@ -72,7 +73,7 @@
     <!-- 1. TOP HUD APP BAR (Minseo) -->
     <header class="bg-surface-container-lowest shadow-md rounded-b-lg fixed top-0 left-0 w-full z-40 flex flex-col px-4 py-2.5 min-h-[64px] border-none backdrop-blur-md bg-opacity-95">
       <div class="w-full flex justify-between items-center gap-2">
-        <div class="flex items-center gap-2.5 cursor-pointer" onclick="location.href='index.html'" title="처음 프로필 선택 화면으로 이동">
+        <div class="flex items-center gap-2.5 min-w-0 cursor-pointer" onclick="location.href='index.html'" title="처음 프로필 선택 화면으로 이동">
           <div class="relative w-12 h-12 rounded-full bg-primary-fixed flex items-center justify-center shadow-inner ring-4 ring-white/90 shadow-primary/20 flex-shrink-0 animate-pulse-bounce">
             <div class="w-10 h-10 rounded-full bg-primary-container flex flex-col items-center justify-center relative shadow-sm">
               <div class="absolute top-0.5 left-2 w-3.5 h-1.5 bg-white/70 rounded-full"></div>
@@ -88,16 +89,11 @@
             </div>
             <span id="minseoLevelBadge" class="absolute -bottom-1 -right-1.5 bg-surface-container-lowest border-2 border-secondary-container text-secondary text-label-md font-label-md px-1.5 py-0.5 rounded-full shadow-sm flex items-center">★5</span>
           </div>
-          <div class="flex flex-col min-w-0">
-            <div class="flex items-center gap-1.5 flex-nowrap">
-              <span class="text-base sm:text-headline-md font-headline-md text-primary tracking-tight whitespace-nowrap">별빛 꿈나라</span>
-              <span id="minseoNameBadge" class="text-label-md font-label-md text-on-tertiary-container bg-tertiary-fixed px-2 py-0.5 rounded-full shadow-sm whitespace-nowrap flex-shrink-0">민서</span>
-              <span id="minseoStreakBadge" class="flex-shrink-0"></span>
-            </div>
-            <span id="minseoSubStatusText" class="text-label-md font-label-md text-on-surface-variant flex items-center gap-1 whitespace-nowrap">
-              <span class="w-2 h-2 rounded-full bg-secondary-fixed-dim inline-block animate-ping flex-shrink-0"></span>
-              즐거운 1학년 탐험 중!
-            </span>
+          <!-- 이름 한 줄 + 🔥 연속 학습 한 줄. 이 칸만 줄어들게 해서 오른쪽 설정 단추가 화면 밖으로 밀리지 않게 한다 -->
+          <div class="flex flex-col items-start min-w-0 overflow-hidden">
+            <span id="minseoNameBadge" class="text-base sm:text-headline-md font-headline-md text-primary tracking-tight">민서</span>
+            <span id="minseoStreakBadge" class="hidden"></span>
+            <span id="minseoSubStatusText" class="hidden text-label-md font-label-md text-on-surface-variant whitespace-nowrap"></span>
           </div>
         </div>
         <div class="flex items-center gap-1.5 sm:gap-2 flex-shrink-0">
@@ -414,20 +410,15 @@
     <!-- SHARED FLOATING TOP APP BAR (Minsu) -->
     <header class="sticky top-0 z-40 bg-surface-container-lowest/80 backdrop-blur-xl border-b border-outline-variant/30 shadow-lg">
       <div class="flex justify-between items-center w-full px-4 py-2">
-        <div class="flex items-center space-x-2.5 cursor-pointer" onclick="location.href='index.html'" title="처음 프로필 선택 화면으로 이동">
-          <div class="relative w-9 h-9 rounded-lg bg-surface-container-high/80 border border-primary-container/40 flex items-center justify-center p-0.5 shadow-[0_0_12px_rgba(0,245,212,0.3)]">
+        <div class="flex items-center space-x-2.5 min-w-0 cursor-pointer" onclick="location.href='index.html'" title="처음 프로필 선택 화면으로 이동">
+          <div class="relative w-9 h-9 flex-shrink-0 rounded-lg bg-surface-container-high/80 border border-primary-container/40 flex items-center justify-center p-0.5 shadow-[0_0_12px_rgba(0,245,212,0.3)]">
             <img id="minsuAvatarImg" alt="Agent Minsu tactical avatar" class="w-full h-full object-contain rounded" src="./kids/assets/images/monsters/purple_monster.png"/>
             <span class="absolute -top-1 -right-1 w-2.5 h-2.5 bg-secondary rounded-full border border-surface-container-lowest shadow-[0_0_6px_#10B981]"></span>
           </div>
-          <div class="flex flex-col">
-            <div class="flex items-center gap-x-2 gap-y-1 flex-wrap">
-              <span id="minsuTitleLevel" class="font-title-md text-title-md font-bold tracking-wider text-primary">차원 사령관 [LVL-5]</span>
-              <span id="minsuStreakBadge"></span>
-            </div>
-            <div class="flex items-center gap-1.5 mt-0.5">
-              <span id="minsuClearanceBadge" class="font-label-sm text-[10px] text-primary-container bg-surface-container-lowest/90 px-1.5 py-0.5 rounded border border-primary-container/30 uppercase tracking-wider font-mono">CLEARANCE: O5-MINSU</span>
-              <span class="inline-block w-1.5 h-1.5 rounded-full bg-secondary animate-ping"></span>
-            </div>
+          <div class="flex flex-col items-start gap-0.5 min-w-0 overflow-hidden">
+            <span id="minsuTitleLevel" class="font-title-md text-title-md font-bold tracking-wider text-primary whitespace-nowrap">민수 [LVL-5]</span>
+            <span id="minsuStreakBadge" class="hidden"></span>
+            <span id="minsuClearanceBadge" class="hidden font-label-sm text-[10px] text-primary-container bg-surface-container-lowest/90 px-1.5 py-0.5 rounded border border-primary-container/30 whitespace-nowrap"></span>
           </div>
         </div>
         <div class="flex items-center space-x-1.5 sm:space-x-2 flex-shrink-0">
@@ -781,8 +772,8 @@
   <script src="./kids/js/lobby_today_path.js?v=47809f50"></script>
   <script src="./kids/js/lobby_guardian_bank.js?v=1b6120eb"></script>
   <script src="./kids/js/lobby_config.js?v=eccebd00"></script>
-  <script src="./kids/js/lobby_subject_hud.js?v=8ed5aef5"></script>
-  <script src="./kids/js/lobby_controller.js?v=140350a1"></script>
+  <script src="./kids/js/lobby_subject_hud.js?v=2cc5b093"></script>
+  <script src="./kids/js/lobby_controller.js?v=2f03ec47"></script>
   <script src="./kids/core/quick-uploader.js?v=fa12e57d"></script>
   <script src="./kids/core/family-mail.js?v=0aa9c49f" data-watch="popup"></script>
   <script src="./kids/core/bgm-player.js?v=882192e8"></script>
