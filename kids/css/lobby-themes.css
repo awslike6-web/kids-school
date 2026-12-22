@@ -265,23 +265,6 @@ body {
   clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
 }
 
-@keyframes flowDash {
-  to { stroke-dashoffset: -40; }
-}
-.flight-path {
-  stroke-dasharray: 6 6;
-  animation: flowDash 2.5s linear infinite;
-}
-
-@keyframes pulseRing {
-  0% { transform: scale(0.9); opacity: 0.8; }
-  50% { transform: scale(1.15); opacity: 0.2; }
-  100% { transform: scale(0.9); opacity: 0.8; }
-}
-.pulse-ring {
-  animation: pulseRing 3.5s ease-in-out infinite;
-}
-
 @keyframes floatNode {
   0%, 100% { transform: translateY(0px); }
   50% { transform: translateY(-5px); }

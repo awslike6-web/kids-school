@@ -25,6 +25,12 @@ test('걷어 낸 문구가 화면과 HUD에 다시 나타나지 않는다', () =
   for (const word of ['보물 열림', '채굴가능', '복습 1.2x', '예습 +2\'', '냉각 (오늘완료)', '미션 보상 ${']) assert.ok(!hud.includes(word), word);
 });
 
+test('민수 맵: 여섯 과목 원은 같은 크기이고 과목끼리 잇는 선이 없다', () => {
+  const sizes = [...MINSU, 'art'].map(k => html.match(new RegExp(`id="minsu-orb-${k}" class="relative (w-\\S+ h-\\S+)`))[1]);
+  assert.equal(new Set(sizes).size, 1, sizes.join());
+  assert.ok(!html.includes('flight-path'));
+});
+
 // HUD를 가짜 화면에서 돌려 상태별 표시를 본다
 function renderHud(user, { earned = 0, boost = { type: 'normal', limit: 100 }, art = 0 } = {}) {
   const els = new Map();

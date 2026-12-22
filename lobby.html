@@ -21,7 +21,7 @@
 
   <link rel="stylesheet" href="./kids/css/quick-uploader.css?v=262148c5"/>
   <link rel="stylesheet" href="./kids/css/fairy-settings-modal.css?v=b7888943"/>
-  <link rel="stylesheet" href="./kids/css/lobby-themes.css?v=ffc33565"/>
+  <link rel="stylesheet" href="./kids/css/lobby-themes.css?v=766361c9"/>
   <link rel="stylesheet" href="./kids/css/family-quiz.css?v=ef4ca763"/>
   <link rel="stylesheet" href="./kids/css/bgm-player.css?v=f97f6536"/>
 
@@ -446,21 +446,21 @@
 
         <!-- STAR-MAP CANVAS VIEWPORT -->
         <div class="lobby-star-map relative w-full rounded-2xl border border-outline-variant/30 overflow-hidden bg-gradient-to-b from-[#0a101d]/90 via-[#060911]/95 to-[#0b1324]/90 shadow-[inset_0_0_40px_rgba(0,0,0,0.8)] backdrop-blur-sm">
-          <!-- 노드 중심을 잇는 선: 맵 높이가 화면마다 달라 비율 좌표(0~100)로 그린다 -->
+          <!-- 배경 궤도와 별: 과목끼리는 잇지 않는다 (여섯 과목은 나란한 관계) -->
           <svg class="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 100 100" preserveAspectRatio="none" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <ellipse cx="50" cy="44" rx="38" ry="36" stroke="rgba(0, 245, 212, 0.08)" stroke-dasharray="4 8" vector-effect="non-scaling-stroke"></ellipse>
-            <path class="flight-path" d="M 15 13 Q 30 32 50 44 M 85 13 Q 70 32 50 44 M 50 44 Q 28 54 19 72 M 50 44 Q 72 54 81 72 M 50 44 V 82" stroke="rgba(0, 245, 212, 0.35)" stroke-width="1.5" vector-effect="non-scaling-stroke"></path>
+            <g stroke="rgba(0, 245, 212, 0.1)"><ellipse cx="50" cy="50" rx="20" ry="17" vector-effect="non-scaling-stroke"></ellipse><ellipse cx="50" cy="50" rx="36" ry="32" vector-effect="non-scaling-stroke"></ellipse><ellipse cx="50" cy="50" rx="52" ry="47" vector-effect="non-scaling-stroke"></ellipse></g>
+            <path d="M 7 34 h 0 M 46 9 h 0 M 93 12 h 0 M 55 47 h 0 M 10 63 h 0 M 92 68 h 0 M 46 90 h 0" stroke="rgba(223, 226, 241, 0.5)" stroke-width="2" stroke-linecap="round" vector-effect="non-scaling-stroke"></path>
           </svg>
 
           <!-- 1. PORTAL 01: ENGLISH -->
-          <div id="minsu-node-english" class="absolute top-6 left-6 float-node z-20 group">
+          <div id="minsu-node-english" class="absolute top-[5%] left-[calc(22%-34px)] float-node z-20 group">
             <button class="relative flex flex-col items-center focus:outline-none" onclick="togglePortalCard('card-eng')" type="button">
               <span id="minsu-boost-english" class="hidden"></span>
-              <div id="minsu-orb-english" class="relative w-14 h-14 text-2xl rounded-full bg-surface-container-high/90 border border-primary-container/60 flex items-center justify-center group-hover:scale-105 transition-transform"><span>🔤</span><span id="minsu-dot-english" class="hidden"></span></div>
+              <div id="minsu-orb-english" class="relative w-[68px] h-[68px] text-3xl rounded-full bg-surface-container-high/90 border border-primary-container/60 flex items-center justify-center group-hover:scale-105 transition-transform"><span>🔤</span><span id="minsu-dot-english" class="hidden"></span></div>
               <div id="minsu-badge-english" class="mt-1.5 text-[13px] leading-5 font-bold text-primary"><span>영어</span></div>
               <span id="minsu-sub-english" class="sr-only"></span>
             </button>
-            <div class="hidden absolute top-16 left-0 w-48 bg-surface-container-high/95 backdrop-blur-xl border border-primary-container/60 rounded-xl p-2.5 shadow-[0_0_20px_rgba(0,245,212,0.25)] z-30 transition-all" id="card-eng">
+            <div class="hidden absolute top-[76px] left-0 w-48 bg-surface-container-high/95 backdrop-blur-xl border border-primary-container/60 rounded-xl p-2.5 shadow-[0_0_20px_rgba(0,245,212,0.25)] z-30 transition-all" id="card-eng">
               <div class="flex items-center justify-between pb-1 border-b border-outline-variant/30"><span id="card-eng-header" class="text-[9px] font-mono text-primary-container tracking-wider">[ENG // ACTIVE]</span><span class="text-[9px] text-secondary font-mono">NETHER CHASM</span></div>
               <div id="card-eng-title" class="mt-1.5 text-xs font-bold text-primary">영어 차원 포털</div>
               <p class="text-[10px] text-on-surface-variant mt-0.5 leading-tight">단어 파편 해독 &amp; 시공간 확장</p>
@@ -469,14 +469,14 @@
           </div>
 
           <!-- 2. PORTAL 02: KOREAN -->
-          <div id="minsu-node-korean" class="absolute top-6 right-6 float-node-delayed z-20 group">
+          <div id="minsu-node-korean" class="absolute top-[5%] left-[calc(66%-34px)] float-node-delayed z-20 group">
             <button class="relative flex flex-col items-center focus:outline-none" onclick="togglePortalCard('card-kor')" type="button">
               <span id="minsu-boost-korean" class="hidden"></span>
-              <div id="minsu-orb-korean" class="relative w-14 h-14 text-2xl rounded-full bg-surface-container-high/90 border border-primary-container/60 flex items-center justify-center group-hover:scale-105 transition-transform"><span>📖</span><span id="minsu-dot-korean" class="hidden"></span></div>
+              <div id="minsu-orb-korean" class="relative w-[68px] h-[68px] text-3xl rounded-full bg-surface-container-high/90 border border-primary-container/60 flex items-center justify-center group-hover:scale-105 transition-transform"><span>📖</span><span id="minsu-dot-korean" class="hidden"></span></div>
               <div id="minsu-badge-korean" class="mt-1.5 text-[13px] leading-5 font-bold text-primary"><span>국어</span></div>
               <span id="minsu-sub-korean" class="sr-only"></span>
             </button>
-            <div class="hidden absolute top-16 right-0 w-48 bg-surface-container-high/95 backdrop-blur-xl border border-primary-container/60 rounded-xl p-2.5 shadow-[0_0_20px_rgba(0,245,212,0.25)] z-30 transition-all" id="card-kor">
+            <div class="hidden absolute top-[76px] right-0 w-48 bg-surface-container-high/95 backdrop-blur-xl border border-primary-container/60 rounded-xl p-2.5 shadow-[0_0_20px_rgba(0,245,212,0.25)] z-30 transition-all" id="card-kor">
               <div class="flex items-center justify-between pb-1 border-b border-outline-variant/30"><span id="card-kor-header" class="text-[9px] font-mono text-primary-container tracking-wider">[KOR // ACTIVE]</span><span class="text-[9px] text-secondary font-mono">END ARCHIVE</span></div>
               <div id="card-kor-title" class="mt-1.5 text-xs font-bold text-primary">국어 문장 격리소</div>
               <p class="text-[10px] text-on-surface-variant mt-0.5 leading-tight">문맥 결계 분석 &amp; 기억 추출</p>
@@ -485,14 +485,14 @@
           </div>
 
           <!-- 3. PORTAL 03: MATH CORE -->
-          <div id="minsu-node-math" class="absolute top-[34%] left-1/2 -translate-x-1/2 z-30 group">
+          <div id="minsu-node-math" class="absolute top-[36%] left-[calc(34%-34px)] float-node-slow z-20 group">
             <button class="relative flex flex-col items-center focus:outline-none" onclick="togglePortalCard('card-math')" type="button">
               <span id="minsu-boost-math" class="hidden"></span>
-              <div id="minsu-orb-math" class="relative w-[76px] h-[76px] text-3xl rounded-full bg-surface-container-high/90 border border-primary-container/60 flex items-center justify-center group-hover:scale-105 transition-transform"><span>🧮</span><span id="minsu-dot-math" class="hidden"></span></div>
+              <div id="minsu-orb-math" class="relative w-[68px] h-[68px] text-3xl rounded-full bg-surface-container-high/90 border border-primary-container/60 flex items-center justify-center group-hover:scale-105 transition-transform"><span>🧮</span><span id="minsu-dot-math" class="hidden"></span></div>
               <div id="minsu-badge-math" class="mt-1.5 text-[13px] leading-5 font-bold text-primary"><span>수학</span></div>
               <span id="minsu-sub-math" class="sr-only"></span>
             </button>
-            <div class="hidden absolute -top-24 left-1/2 -translate-x-1/2 w-56 bg-surface-container-high/95 backdrop-blur-2xl border-2 border-amber-400 rounded-xl p-3 shadow-[0_0_30px_rgba(245,158,11,0.35)] z-40 transition-all" id="card-math">
+            <div class="hidden absolute top-[76px] left-0 w-56 bg-surface-container-high/95 backdrop-blur-2xl border-2 border-amber-400 rounded-xl p-3 shadow-[0_0_30px_rgba(245,158,11,0.35)] z-40 transition-all" id="card-math">
               <div class="flex items-center justify-between pb-1 border-b border-amber-500/40"><span id="card-math-header" class="text-[9px] font-mono text-amber-300 font-bold tracking-wider">[MATH // ACTIVE]</span><span class="text-[9px] text-amber-400 font-mono font-bold">CORE SECTOR</span></div>
               <div id="card-math-title" class="mt-1.5 text-xs font-bold text-primary">수학 연산 코어</div>
               <p class="text-[10px] text-on-surface-variant mt-0.5 leading-tight">차원 균열 안정화 미션 실행</p>
@@ -501,14 +501,14 @@
           </div>
 
           <!-- 4. PORTAL 04: SOCIAL -->
-          <div id="minsu-node-society" class="absolute bottom-14 left-10 float-node-slow z-20 group">
+          <div id="minsu-node-society" class="absolute top-[36%] left-[calc(78%-34px)] float-node z-20 group">
             <button class="relative flex flex-col items-center focus:outline-none" onclick="togglePortalCard('card-soc')" type="button">
               <span id="minsu-boost-society" class="hidden"></span>
-              <div id="minsu-orb-society" class="relative w-14 h-14 text-2xl rounded-full bg-surface-container-high/90 border border-primary-container/60 flex items-center justify-center group-hover:scale-105 transition-transform"><span>🗺️</span><span id="minsu-dot-society" class="hidden"></span></div>
+              <div id="minsu-orb-society" class="relative w-[68px] h-[68px] text-3xl rounded-full bg-surface-container-high/90 border border-primary-container/60 flex items-center justify-center group-hover:scale-105 transition-transform"><span>🗺️</span><span id="minsu-dot-society" class="hidden"></span></div>
               <div id="minsu-badge-society" class="mt-1.5 text-[13px] leading-5 font-bold text-primary"><span>사회</span></div>
               <span id="minsu-sub-society" class="sr-only"></span>
             </button>
-            <div class="hidden absolute bottom-[88px] left-0 w-48 bg-surface-container-high/95 backdrop-blur-xl border border-primary-container/60 rounded-xl p-2.5 shadow-[0_0_20px_rgba(0,245,212,0.25)] z-30 transition-all" id="card-soc">
+            <div class="hidden absolute top-[76px] right-0 w-48 bg-surface-container-high/95 backdrop-blur-xl border border-primary-container/60 rounded-xl p-2.5 shadow-[0_0_20px_rgba(0,245,212,0.25)] z-30 transition-all" id="card-soc">
               <div class="flex items-center justify-between pb-1 border-b border-outline-variant/30"><span id="card-soc-header" class="text-[9px] font-mono text-primary-container tracking-wider">[SOC // ACTIVE]</span><span class="text-[9px] text-secondary font-mono">OVERWORLD</span></div>
               <div id="card-soc-title" class="mt-1.5 text-xs font-bold text-primary">사회 (역사 탐사)</div>
               <p class="text-[10px] text-on-surface-variant mt-0.5 leading-tight">지형도 좌표 및 연표 복원</p>
@@ -517,23 +517,23 @@
           </div>
 
           <!-- 6. PORTAL 06: ART (카드 없이 바로 들어간다. 오늘 미션 보상을 받은 뒤에만 숫자가 보인다) -->
-          <div id="minsu-node-art" class="absolute bottom-4 left-1/2 -translate-x-1/2 z-20 group">
+          <div id="minsu-node-art" class="absolute top-[67%] left-[calc(66%-34px)] float-node-slow z-20 group">
             <button class="relative flex flex-col items-center focus:outline-none" onclick="handleSubjectNodeClick('art')" type="button">
-              <div id="minsu-orb-art" class="relative w-14 h-14 text-2xl rounded-full bg-surface-container-high/90 border border-primary-container/60 flex items-center justify-center group-hover:scale-105 transition-transform"><span>🎨</span></div>
+              <div id="minsu-orb-art" class="relative w-[68px] h-[68px] text-3xl rounded-full bg-surface-container-high/90 border border-primary-container/60 flex items-center justify-center group-hover:scale-105 transition-transform"><span>🎨</span></div>
               <div id="minsu-badge-art" class="mt-1.5 text-[13px] leading-5 font-bold text-primary"><span>미술</span></div>
               <span id="minsu-sub-art" class="hidden"></span>
             </button>
           </div>
 
           <!-- 5. PORTAL 05: SCIENCE -->
-          <div id="minsu-node-science" class="absolute bottom-14 right-10 float-node-delayed z-20 group">
+          <div id="minsu-node-science" class="absolute top-[67%] left-[calc(22%-34px)] float-node-delayed z-20 group">
             <button class="relative flex flex-col items-center focus:outline-none" onclick="togglePortalCard('card-sci')" type="button">
               <span id="minsu-boost-science" class="hidden"></span>
-              <div id="minsu-orb-science" class="relative w-14 h-14 text-2xl rounded-full bg-surface-container-high/90 border border-primary-container/60 flex items-center justify-center group-hover:scale-105 transition-transform"><span>🔬</span><span id="minsu-dot-science" class="hidden"></span></div>
+              <div id="minsu-orb-science" class="relative w-[68px] h-[68px] text-3xl rounded-full bg-surface-container-high/90 border border-primary-container/60 flex items-center justify-center group-hover:scale-105 transition-transform"><span>🔬</span><span id="minsu-dot-science" class="hidden"></span></div>
               <div id="minsu-badge-science" class="mt-1.5 text-[13px] leading-5 font-bold text-primary"><span>과학</span></div>
               <span id="minsu-sub-science" class="sr-only"></span>
             </button>
-            <div class="hidden absolute bottom-[88px] right-0 w-48 bg-surface-container-high/95 backdrop-blur-xl border border-primary-container/60 rounded-xl p-2.5 shadow-lg z-30 transition-all" id="card-sci">
+            <div class="hidden absolute bottom-[102px] left-0 w-48 bg-surface-container-high/95 backdrop-blur-xl border border-primary-container/60 rounded-xl p-2.5 shadow-lg z-30 transition-all" id="card-sci">
               <div class="flex items-center justify-between pb-1 border-b border-outline-variant/30"><span id="card-sci-header" class="text-[9px] font-mono text-primary-container">[SCI // ACTIVE]</span><span class="text-[9px] text-secondary font-mono">BIO LAB</span></div>
               <div id="card-sci-title" class="mt-1.5 text-xs font-bold text-primary">과학 실험 격리실</div>
               <p id="card-sci-desc" class="text-[10px] text-on-surface-variant mt-0.5 leading-tight">자연과 우주 법칙 탐구</p>
