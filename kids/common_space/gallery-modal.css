@@ -418,7 +418,10 @@
         }
         /* 360px 폰에서 묶음이 화면보다 넓어져 전체 화면 놀이까지 잘리지 않게 한다 */
         @media (max-width: 480px) {
-            .view-mode-btn { padding: 9px 8px; min-width: 0; }
+            .view-mode-switcher { display: grid; grid-template-columns: repeat(3, 1fr); width: 100%; }
+            .view-mode-btn { padding: 8px 2px; min-width: 0; font-size: 0.95rem; flex-wrap: wrap; justify-content: center; gap: 2px 3px; }
+            /* 그림·개수는 윗줄, 이름은 아랫줄에 한 줄로 */
+            .view-mode-btn > span:nth-child(2) { order: 1; flex-basis: 100%; white-space: nowrap; }
         }
         .view-mode-btn:hover {
             color: var(--text-main);
