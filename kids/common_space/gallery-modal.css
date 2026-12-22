@@ -77,6 +77,12 @@
             align-items: center;
             gap: 6px;
         }
+        /* 폰: 썸네일·놀이 버튼이 그림 옆으로 밀려 잘리지 않게 그림 아래로 내린다 */
+        @media (max-width: 700px) {
+            .modal-img-container { flex-direction: column; max-height: none; padding-bottom: 12px; }
+            .modal-img-container > .modal-img { max-height: 46vh; }
+            .modal-img-container .modal-zoom-btn { position: static; }
+        }
 
         .modal-content {
             padding: 24px;
@@ -409,6 +415,10 @@
             display: inline-flex;
             align-items: center;
             gap: 6px;
+        }
+        /* 360px 폰에서 묶음이 화면보다 넓어져 전체 화면 놀이까지 잘리지 않게 한다 */
+        @media (max-width: 480px) {
+            .view-mode-btn { padding: 9px 8px; min-width: 0; }
         }
         .view-mode-btn:hover {
             color: var(--text-main);

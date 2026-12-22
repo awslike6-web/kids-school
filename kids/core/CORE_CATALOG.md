@@ -88,6 +88,7 @@
 | `kids/core/family-quiz-store.js` · `kids/common_space/family-quiz-*.js` | `FamilyQuizStore` | 가족 출제 퀴즈(오빠가 낸 문제) 작성·풀이·노션 저장 | `docs/family_quiz_spec.md` |
 | `kids/common_space/gallery_controller.js` · `gallery-3d-*.js` · `gallery-spot-diff.js` · `gallery-mini-runner.js` | `Gallery3DHall`, `Gallery3DSeason`, `GallerySpotDiff` | 성장 아카이브 갤러리·3D 전시관(달별 방·12월 시즌 장식)·틀린그림찾기·캐릭터 런너 | `docs/gallery_archive_spec.md`, `docs/gallery_3d_hall_spec.md` |
 | `kids/common_space/my-room-*.js` · `voca_common.js` · `voca_modal.js` | `MyRoom`, `VocaCommon` | 마이룸 꾸미기·인형놀이·전 과목 통합 용어사전 | `docs/archive/my_room_split_spec.md` |
+| `kids/common_space/gallery-play-zone.js` · `gallery-puzzle.js` · `gallery-puzzle-core.js` | `GalleryPlayZone`, `GalleryPuzzle`, `GalleryPuzzleCore` | 갤러리 놀이 구역(영상·틀린그림·달리기 고르기, 카드 표시, 오늘의 퍼즐 `?play=puzzle`)과 작품 사진 한 장으로 되는 직소 퍼즐(6~48조각, 이 기기 저장, 보상 없음) | `docs/gallery_puzzle_spec.md` |
 | `kids/playground/theater/index.html` · `theater-core.js` · `theater-player.js` · `theater-ui.js` | `MiniTheater` (`Core`, `createPlayer`) | 🎬 미니 극장: 노션에서 고른 아이별 유튜브 영상·재생목록 이어보기(카테고리당 5·전체 20), 추천·이탈 막는 재생 무대, 시간·보상 중립 | `docs/mini_theater_spec.md` |
 | `kids/playground/family/yut-custom-map.js` · `yut-map-editor.js` | `YutCustomMap`, `YutMapEditor` | 가족 윷놀이 4종 이벤트 칸·프리셋 3종·29칸 커스텀 맵 편집기 | `docs/family_yut_ui_spec.md` §9 |
 | `kids/playground/family/baduk-engine.js` · `baduk-ui.js` · `baduk.html` · `baduk.css` | `BadukEngine`, `BadukUI` | 가족 입문 바둑(9×9·13×13, 중국식 계가, 한 기기/가족 방 `baduk` 2인) | `docs/family_baduk_spec.md` |

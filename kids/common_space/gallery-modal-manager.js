@@ -55,6 +55,8 @@ function openDetailModal(id) {
         diffBtn.onclick = available ? () => GallerySpotDiff.open(item) : null;
     }
 
+    window.GalleryPlayZone?.bindModal(item, !isSpecial);
+
     toggleEditArtFull(false);
     cancelEditArtistNote();
 
@@ -250,6 +252,7 @@ function openDetailModal(id) {
 
 function closeDetailModal() {
     window.GallerySpotDiff?.close();
+    window.GalleryPuzzle?.close();
     window.GalleryMiniRunner?.close();
     document.querySelectorAll('.modal-extra-video-btn').forEach(b => b.remove());
     toggleEditArtFull(false);
