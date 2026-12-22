@@ -9,8 +9,6 @@ import { root, read, lineCount, assertLoadsInOrder, assertRelativeAssets, assert
     assertInlineHandlersDeclared, resolveFrom } from './split-rules.mjs';
 
 const pages = [
-    ['fractions_multiplication', 'math_fractions_multiplication.css', true],
-    ['fractions_training', 'math_fractions_training.css', true],
     ['math_operator_studio', 'math_operator_studio.css', ['math_operator_studio-plans.js', 'math_operator_studio-core.js', 'math_operator_studio-blocks.js', 'math_operator_studio-numberline.js', 'math_operator_studio-main.js']]
 ];
 

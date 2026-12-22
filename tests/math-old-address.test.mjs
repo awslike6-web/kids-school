@@ -7,7 +7,7 @@ import path from 'node:path';
 
 const DIR = path.join(root, 'kids/subjects/math');
 // 옛 주소 → 바로 옮겨 갈 화면
-const MOVED = { 'addition_subtraction_concept.html': 'addition_concept.html' };
+const MOVED = { 'addition_subtraction_concept.html': 'addition_concept.html', 'fractions_training.html': 'fractions_multiplication.html' };
 
 for (const [from, to] of Object.entries(MOVED)) {
   test(`${from} → ${to}`, () => {

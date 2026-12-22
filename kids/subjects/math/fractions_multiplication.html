@@ -2,110 +2,77 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>🍰 5학년 분수의 곱셈 마법 개념 탐험관 🚀 | 김s 공부방</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🍰 5학년 분수의 곱셈 탐험관 | 김s 공부방</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@700&family=Jua&family=Nanum+Gothic:wght@400;700;800&family=Noto+Sans+KR:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../../css/design-system.css?v=5fe8b77a">
-  <link rel="stylesheet" href="../../css/math_factors.css?v=c3e882b1">
-  <link rel="stylesheet" href="../../css/math_fractions_multiplication.css?v=28f925f9">
+  <link rel="stylesheet" href="../../css/math_explorer.css?v=67a185ae">
+  <link rel="stylesheet" href="../../css/math_fractions_multiplication.css?v=58260449">
 </head>
-<body>
+<body class="mx-theme-fracmul">
+  <div class="mx-page">
+    <header class="mx-header">
+      <a class="mx-back-link" href="math.html">🔙 수학 대문</a>
+      <div class="mx-header-titles">
+        <p class="mx-subtitle">초등 5-2 수학 2단원</p>
+        <h1 class="mx-main-title">🍰 분수의 곱셈 탐험관</h1>
+      </div>
+    </header>
 
-<!-- 상단 탑바 -->
-<header class="top-header">
-  <div class="header-left">
-    <a href="math.html" class="btn-nav-back" onclick="playSfx('click')">🔙 수학 대문</a>
-    <div class="header-title-box">
-      <span class="header-sub">초등 5-2 수학 2단원</span>
-      <h1 class="header-title">🍰 분수의 곱셈 마법 개념 탐험관</h1>
-    </div>
+    <nav class="mx-ladder-links" aria-label="함께 보기">
+      <a class="mx-chip" href="math_minsu_bakery_storybook.html">📚 단원 동화책</a>
+      <a class="mx-chip" href="fraction_reduce.html">⬇ 약분과 통분</a>
+      <a class="mx-chip purple" href="fraction_div.html">⬆ 분수 ÷ 자연수</a>
+    </nav>
+
+    <section class="mx-progress-card" aria-label="탐험 진도">
+      <div class="mx-progress-top">
+        <span class="mx-progress-label">민수의 분수의 곱셈 탐험 진도</span>
+        <span class="mx-progress-stat">
+          <span id="mxDoneCount">0</span> / <span id="mxTotal">6</span>개 관 완료 (모두 마치면 +5💎)
+        </span>
+      </div>
+      <div class="mx-progress-track">
+        <div id="mxProgressFill" class="mx-progress-fill"></div>
+      </div>
+    </section>
+
+    <nav id="mxTabs" class="mx-tabs" role="tablist" aria-label="분수의 곱셈 탐험관 탭"></nav>
+
+    <main id="mxContainer" class="mx-container"></main>
   </div>
-  <div class="header-right">
-    <a href="math_minsu_bakery_storybook.html" class="btn-link-story" onclick="playSfx('click')">📖 분수 베이커리 동화</a>
-    <div class="gem-pill">💎 <span id="gemCount">0</span></div>
-  </div>
-</header>
 
-<div class="main-wrap">
-
-  <!-- 탐험 진행도 바 -->
-  <div class="progress-card">
-    <div class="progress-info">
-      <div class="progress-icon">🌟</div>
-      <div class="progress-text-box">
-        <h4>민수의 분수 마법 탐험 진도</h4>
-        <p><span id="exploredCount">1</span> / 6개 관 탐험 완료 (+5💎 보너스!)</p>
+  <div id="mxCompleteModal" class="mx-modal" role="dialog" aria-modal="true" aria-labelledby="mxCompleteTitle" hidden>
+    <div class="mx-modal-box">
+      <h2 id="mxCompleteTitle" class="mx-modal-title">🎉 분수의 곱셈 마스터!</h2>
+      <p class="mx-modal-desc">6개 관을 모두 마쳤어요!</p>
+      <p id="mxCompleteReward" class="mx-modal-reward"></p>
+      <div class="mx-btn-row">
+        <button id="mxCompleteClose" class="mx-btn" type="button">닫기</button>
+        <button id="mxGoQuiz" class="mx-btn primary" type="button">🏆 퀴즈 배틀 하러 가기</button>
       </div>
     </div>
-    <div class="progress-bar-wrap">
-      <div class="progress-bar-fill" id="progressBarFill"></div>
-    </div>
   </div>
 
-  <!-- 6대 관 탭 내비게이션 -->
-  <nav class="tabs-nav-bar">
-    <button class="nav-tab-btn active" onclick="switchTab(0)">
-      <span class="nav-tab-icon">🍕</span>
-      <span class="nav-tab-label">1관 피자 복제</span>
-      <span class="nav-tab-sub">진분수×자연수</span>
-    </button>
-    <button class="nav-tab-btn" onclick="switchTab(1)">
-      <span class="nav-tab-icon">🐸</span>
-      <span class="nav-tab-label">2관 징검다리</span>
-      <span class="nav-tab-sub">가분수 탈출</span>
-    </button>
-    <button class="nav-tab-btn" onclick="switchTab(2)">
-      <span class="nav-tab-icon">🧪</span>
-      <span class="nav-tab-label">3관 투구 변신</span>
-      <span class="nav-tab-sub">대분수×자연수</span>
-    </button>
-    <button class="nav-tab-btn" onclick="switchTab(3)">
-      <span class="nav-tab-icon">🧶</span>
-      <span class="nav-tab-label">4관 무지개 털실</span>
-      <span class="nav-tab-sub">자연수×진분수</span>
-    </button>
-    <button class="nav-tab-btn" onclick="switchTab(4)">
-      <span class="nav-tab-icon">💎</span>
-      <span class="nav-tab-label">5관 크리스털 창</span>
-      <span class="nav-tab-sub">단위분수 곱</span>
-    </button>
-    <button class="nav-tab-btn" onclick="switchTab(5)">
-      <span class="nav-tab-icon">✂️</span>
-      <span class="nav-tab-label">6관 번개 약분</span>
-      <span class="nav-tab-sub">분수끼리의 곱</span>
-    </button>
-  </nav>
-
-  <!-- 메인 개념 카드 컨테이너 -->
-  <main id="conceptContainer">
-    <!-- 동적으로 탭 콘텐츠 렌더링 -->
-  </main>
-
-</div>
-
-<!-- 6대 관 완료 축하 모달 -->
-<div class="modal-overlay" id="completionModal">
-  <div class="modal-content">
-    <div style="font-size: 3.5rem; margin-bottom: 12px;">🎉 🏆 🎉</div>
-    <h2 style="font-family:'Jua',sans-serif; color:#065f46; font-size:1.8rem; margin:0 0 10px;">분수 곱셈 마스터 완주!</h2>
-    <p style="font-size:1.05rem; color:#4b5563; line-height:1.6; margin-bottom:20px;">
-      6가지 핵심 분수 곱셈 마법을 모두 완벽하게 정복했습니다!<br>
-      <b>보석 +5 💎 & 수학 경험치 +15 EXP</b>가 지급되었습니다!
-    </p>
-    <div style="display:flex; gap:10px; justify-content:center;">
-      <button class="ctrl-btn primary" onclick="closeCompletionModal()">계속 탐험하기</button>
-      <a href="math_minsu_bakery_storybook.html" class="ctrl-btn" style="text-decoration:none;">📖 동화 다시보기</a>
-    </div>
-  </div>
-</div>
-
-<script src="../../core/fairy-config.js?v=556cfe19"></script>
-<script src="../../core/fairy-tts.js?v=d1e81be5"></script>
-<script src="../../core/fairy-settings-catalog.js?v=f4d0bb98"></script>
-<script src="../../core/fairy-engine.js?v=f5ff3e27"></script>
-<script src="./js/fractions_multiplication-core.js?v=a437c144"></script>
-<script src="./js/fractions_multiplication-main.js?v=e0cc45c3"></script>
+  <script src="../../config.js?v=347ed26c"></script>
+  <script src="../../core/core.js?v=e085de05"></script>
+  <script src="../../core/notion-helper.js?v=19e2ace8"></script>
+  <script src="../../core/fairy-config.js?v=556cfe19"></script>
+  <script src="../../core/fairy-tts.js?v=d1e81be5"></script>
+  <script src="../../core/fairy-settings-catalog.js?v=f4d0bb98"></script>
+  <script src="../../core/fairy-engine.js?v=f5ff3e27"></script>
+  <script src="./js/math_explorer-shell.js?v=3af91833"></script>
+  <script src="./js/math_squishy.js?v=7265f978"></script>
+  <script src="./js/math_explorer-quiz.js?v=f245d24d"></script>
+  <script src="./js/math_explorer-ladder.js?v=aa27a429"></script>
+  <script src="./js/math_practice-tab.js?v=be4f4a65"></script>
+  <script src="./js/math_choice-slots.js?v=dc757ae1"></script>
+  <script src="./js/fraction_add-core.js?v=96992912"></script>
+  <script src="./js/fraction_reduce-core.js?v=4c7e7076"></script>
+  <script src="./js/fractions_multiplication-core.js?v=0300df99"></script>
+  <script src="./js/fractions_multiplication-draw.js?v=669c38d8"></script>
+  <script src="./js/fractions_multiplication-labs.js?v=c522f66a"></script>
 </body>
 </html>
