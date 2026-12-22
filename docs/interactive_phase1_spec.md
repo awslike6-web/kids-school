@@ -178,7 +178,7 @@ progress.solved() → [문항 id] · markQuestion(id) · newLap()   // 지급이
 
 ## 8. 다음 후보
 
-- `fractions_training`·`math_voca`의 가짜 보석(`minmin_gems`) 연결. 같은 방식이지만 문제마다 지급이라 하루 양을 따로 정해야 한다.
+- `math_voca`의 가짜 보석(`minmin_gems`) 연결(`fractions_training`은 2026-12-22 분수의 곱셈 탐험관에 합쳐 없어짐). 같은 방식이지만 문제마다 지급이라 하루 양을 따로 정해야 한다.
 - 진도의 기기 간 이어짐(노션 저장).
 
 ## 9. 설계 검토 (2026-12-18, 네온 medium 2회)
