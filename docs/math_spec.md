@@ -347,6 +347,7 @@ graph TD
 ### 20) 1-1 덧셈과 뺄셈 (2026-12-13)
 - `add_sub_nine.html`(key `as9`, 민서 저학년 옵션): 관 7개 — 모으기 · 가르기 · 덧셈(늘어나기·합치기) · 뺄셈(덜어 내기·비교) · 0이 있는 계산 · 더할까 뺄까(이야기) · 🎯 셈 빙고 + 퀴즈 배틀. 수와 답은 모두 0~9, 10 만들기는 `addition_concept.html`.
 - 부품 `add_sub_nine-core.js`(`AddSubNineCore`, 조사·세는 말·과일은 `NineCore`를 불러 씀)·`add_sub_nine-labs.js`(`AddSubNineLabs`), `math_add_sub_nine.css`. 계단 ⬇ `number9.html` · ⬆ `addition_concept.html`.
+- 옛 주소 `addition_subtraction_concept.html`은 `addition_concept.html`로 이어 준다(2026-12-22, 시험 `math-old-address.test.mjs`).
 - 명세 `docs/math_1-1_addsub_spec.md`, 퀴즈 자료 `scripts/data/curriculum/math_1-1_3.json`, 시험 `tests/math-add-sub-nine.test.mjs`.
 
 ### 18-1) ➗ 6-2 분수의 나눗셈 (2026-12-08)
