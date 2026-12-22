@@ -222,111 +222,8 @@ test('CPA 뺄셈: sub-10·sub-teen-borrow 및 b=1(받아내림 없음 → sub-te
 });
 
 // ============================================================
-// 2. 시계와 규칙 (clock_rules_logic.js)
+// 2. 시계와 규칙 — 2026-12-22 탐험관 틀로 옮김(docs/math_1-2_clock_rules_spec.md). 기록 열쇠는 tests/math-clock-rules.test.mjs가 본다.
 // ============================================================
-function loadClockRules({ rng, withLearningLog = true } = {}) {
-  const ctx = makeBaseSandbox({ rng, withLearningLog });
-  ctx.ensure('number-step', 'select').value = '2';
-  ctx.ensure('bead-layout', 'select').value = 'train';
-  vm.runInContext(read('kids/subjects/math/js/clock_rules_logic.js'), ctx.sb, { filename: 'clock_rules_logic.js' });
-  return ctx;
-}
-
-test('시계와 규칙 — 시계 읽기: g:clock-<시>-<00|30>, 자동 hour-zone은 힌트 아님, 넘기기·탐색 복귀', () => {
-  const rng = makeRngQueue([], 33);
-  const { sb, ensure } = loadClockRules({ rng });
-
-  // Q1: 0*30 → 12시 정각 (g:clock-12-00), 오답('12시 30분') → hour-zone 열려도 hinted: false → 정답('12시 정각')
-  rng.set(0.01 / 24);
-  ensure('clock-quiz').click();
-  const c1 = ensure('clock-choices').children;
-  c1.find(b => b.textContent === '12시 30분').click();
-  assert.equal(ensure('hour-zone').hidden, false);
-  c1.find(b => b.textContent === '12시 정각').click();
-
-  // Q2: 9*30=270 → 4시 30분 (g:clock-4-30) → 바로 맞힘
-  rng.set(9.1 / 24);
-  ensure('clock-quiz').click();
-  ensure('clock-choices').children.find(b => b.textContent === '4시 30분').click();
-
-  // Q3: 4*30=120 → 2시 정각 (g:clock-2-00) → 틀린 뒤 새 문제로 넘기기 → 틀린 채 끝남 1건
-  rng.set(4.1 / 24);
-  ensure('clock-quiz').click();
-  ensure('clock-choices').children.find(b => b.textContent === '3시 정각').click();
-
-  // Q4: 15*30=450 → 7시 30분 (g:clock-7-30) → 안 건드리고 탐색 모드로 나감 → 0건
-  rng.set(15.1 / 24);
-  ensure('clock-quiz').click();
-  ensure('clock-explore').click();
-
-  // Q5: 12시 정각 → 틀린 뒤 탐색 모드로 나감 → 틀린 채 끝남 1건
-  rng.set(0.01 / 24);
-  ensure('clock-quiz').click();
-  ensure('clock-choices').children.find(b => b.textContent === '1시 정각').click();
-  ensure('clock-explore').click();
-
-  assert.deepEqual(plainLog(sb.LearningLog), [
-    { subject: '수학', key: 'g:clock-12-00', firstTry: false, hinted: false, picks: ['12시 30분'] },
-    { subject: '수학', key: 'g:clock-4-30', firstTry: true, hinted: false, picks: [] },
-    { subject: '수학', key: 'g:clock-2-00', firstTry: false, hinted: false, picks: ['3시 정각'] },
-    { subject: '수학', key: 'g:clock-12-00', firstTry: false, hinted: false, picks: ['1시 정각'] },
-  ]);
-});
-
-test('시계와 규칙 — 반복 무늬(ab·abc·abb)·뛰어 세기(2·5·10)·제외 활동(구슬 팔찌)', () => {
-  // patternRound는 매번 Math.random을 3회 소비 (palette, size, Math.random()<.5 && size===3)
-  const rng = makeRngQueue([0.0, 0.0, 0.9], 44); // 초기: fruit, size=2 → ab ([🍓,🍌], correct=🍌)
-  const { sb, ensure } = loadClockRules({ rng });
-
-  // 반복 무늬 1 (ab): 오답('⭐') → 정답('🍌')
-  ensure('pattern-choices').children.find(b => b.textContent === '⭐').click();
-  ensure('pattern-choices').children.find(b => b.textContent === '🍌').click();
-  // 반복 무늬 2 (abc): palette=0, size=3(0.6), r=0.7(>=0.5 → abc), correct=🍇
-  rng.set(0.0, 0.6, 0.7);
-  ensure('pattern-next').click();
-  ensure('pattern-choices').children.find(b => b.textContent === '🍇').click();
-  // 반복 무늬 3 (abb): palette=0, size=3(0.6), r=0.1(<0.5 → abb), correct=🍌
-  rng.set(0.0, 0.6, 0.1);
-  ensure('pattern-next').click();
-  ensure('pattern-choices').children.find(b => b.textContent === '🍌').click();
-  // 반복 무늬 4 (ab): 틀린 뒤 넘기기
-  rng.set(0.0, 0.0, 0.9);
-  ensure('pattern-next').click();
-  ensure('pattern-choices').children.find(b => b.textContent === '🍓').click();
-  ensure('pattern-next').click();
-
-  // 뛰어 세기 step=2 (초기 로드, 정답 10): 오답('9') → 정답('10')
-  const grid = () => ensure('number-grid').children;
-  grid()[8].click(); // n=9
-  grid()[9].click(); // n=10
-
-  // 뛰어 세기 step=5 (정답 25): 바로 맞힘
-  ensure('number-step').value = '5';
-  ensure('number-step').trigger('change');
-  grid()[24].click(); // n=25
-
-  // 뛰어 세기 step=10 (정답 50): 틀린 뒤 step 변경(넘기기) → 틀린 채 끝남 1건
-  ensure('number-step').value = '10';
-  ensure('number-step').trigger('change');
-  grid()[39].click(); // n=40 (오답)
-  ensure('number-step').value = '2';
-  ensure('number-step').trigger('change');
-
-  // 제외 활동: 구슬 팔찌 만들기·분석은 기록 0건 추가
-  ensure('bead-palette').children[0].click();
-  ensure('bead-palette').children[1].click();
-  ensure('bead-analyze').click();
-
-  assert.deepEqual(plainLog(sb.LearningLog), [
-    { subject: '수학', key: 'g:pattern-ab', firstTry: false, hinted: false, picks: ['⭐'] },
-    { subject: '수학', key: 'g:pattern-abc', firstTry: true, hinted: false, picks: [] },
-    { subject: '수학', key: 'g:pattern-abb', firstTry: true, hinted: false, picks: [] },
-    { subject: '수학', key: 'g:pattern-ab', firstTry: false, hinted: false, picks: ['🍓'] },
-    { subject: '수학', key: 'g:skipcount-2', firstTry: false, hinted: false, picks: ['9'] },
-    { subject: '수학', key: 'g:skipcount-5', firstTry: true, hinted: false, picks: [] },
-    { subject: '수학', key: 'g:skipcount-10', firstTry: false, hinted: false, picks: ['40'] },
-  ]);
-});
 
 // ============================================================
 // 3. 100까지의 수 — 2026-11-24 탐험관 틀로 옮김(docs/math_1_bridge_spec.md §3). 기록은 공용 MathDrill.track('n100', 종류)이
@@ -410,18 +307,10 @@ test('입체도형 — 모양 조립 공방: s:shape-ws-<테마>:<단계>, 한�
 // ============================================================
 // 5. 공통 안전성: LearningLog 부재 및 지연 로드 방어
 // ============================================================
-test('LearningLog가 없어도 3개 화면 함수가 예외 없이 동작한다 (100까지의 수는 탐험관 틀로 옮김)', () => {
+test('LearningLog가 없어도 2개 화면 함수가 예외 없이 동작한다 (100까지의 수·시계와 규칙은 탐험관 틀로 옮김)', () => {
   const cpa = loadCpa({ subtract: false, rng: makeRngQueue([0.0, 0.0], 55), withLearningLog: false });
   cpa.ensure('quiz-choices').children[0].click();
   cpa.ensure('quiz-next').click();
-
-  const clk = loadClockRules({ rng: makeRngQueue([0.0], 66), withLearningLog: false });
-  clk.ensure('clock-quiz').click();
-  clk.ensure('clock-choices').children[0].click();
-  clk.ensure('clock-explore').click();
-  clk.ensure('pattern-choices').children[0].click();
-  clk.ensure('pattern-next').click();
-  clk.ensure('number-grid').children[0].click();
 
   const shp = loadShapes({ withLearningLog: false });
   shp.sb.checkShapeAns('공 모양', '상자 모양');
@@ -432,7 +321,7 @@ test('LearningLog가 없어도 3개 화면 함수가 예외 없이 동작한다 
   shp.sb.selectWorkshopTheme('car');
 });
 
-test('LearningLog 지연 로드: 초기 렌더 뒤 첫 상호작용 전 로드되면 정상 기록, 오답 중 뒤늦게 로드되면 3개 화면 모두 거짓 첫 시도 성공 차단', () => {
+test('LearningLog 지연 로드: 초기 렌더 뒤 첫 상호작용 전 로드되면 정상 기록, 오답 중 뒤늦게 로드되면 2개 화면 모두 거짓 첫 시도 성공 차단', () => {
   // 1) 초기 렌더 시점에 LearningLog 없음 → 첫 클릭 전에 붙음 → 첫 문제 정상 기록
   const cpa1 = loadCpa({ subtract: false, rng: makeRngQueue([0.0, 0.0], 88), withLearningLog: false });
   cpa1.sb.LearningLog = fakeLearningLog();
@@ -453,20 +342,6 @@ test('LearningLog 지연 로드: 초기 렌더 뒤 첫 상호작용 전 로드�
   const cpaAns1 = String(parseCpaExpected(cpa2.ensure('quiz-question').textContent));
   cpa2.ensure('quiz-choices').children.find(b => b.textContent === cpaAns1).click();
   assert.equal(plainLog(cpa2.sb.LearningLog).length, 1);
-
-  // 3) 시계와 규칙: 시계 퀴즈 오답 중 미로드 → 정답 전 로드 → 건너뛰기, 다음 문제 정상 기록
-  const clkRng = makeRngQueue([], 90);
-  const clk = loadClockRules({ rng: clkRng, withLearningLog: false });
-  clkRng.set(0.01 / 24);
-  clk.ensure('clock-quiz').click();
-  clk.ensure('clock-choices').children.find(b => b.textContent === '12시 30분').click();
-  clk.sb.LearningLog = fakeLearningLog();
-  clk.ensure('clock-choices').children.find(b => b.textContent === '12시 정각').click();
-  assert.deepEqual(plainLog(clk.sb.LearningLog), []);
-  clkRng.set(9.1 / 24);
-  clk.ensure('clock-quiz').click();
-  clk.ensure('clock-choices').children.find(b => b.textContent === '4시 30분').click();
-  assert.deepEqual(plainLog(clk.sb.LearningLog).map(x => [x.key, x.firstTry]), [['g:clock-4-30', true]]);
 
   // 5) 입체도형(모양 퀴즈 + 조립 공방): 오답 중 미로드 → 정답 전 로드 → 각 현재 문항 건너뛰기, 다음 문항·단계 정상 기록
   const shp = loadShapes({ withLearningLog: false });

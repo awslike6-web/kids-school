@@ -1,0 +1,90 @@
+/* 1-2 시계와 규칙 탐험관: 하늘·노랑 테마 + 돌려 보는 시계·구슬 기차·수 배열판 (docs/math_1-2_clock_rules_spec.md). 시계 그림은 math_time_clock.css */
+body.mx-theme-clock1 {
+  --mx-head-a: #e0f2fe;
+  --mx-head-b: #fef9c3;
+  --mx-line: #7dd3fc;
+  --mx-strong: #0c4a6e;
+  --mx-sub: #854d0e;
+  --mx-accent: #0369a1;
+  --mx-accent-dark: #075985;
+  --mx-soft: #e0f2fe;
+  --mx-softer: #f0f9ff;
+  --tc-face-line: #0ea5e9;
+  --tc-num: #0c4a6e;
+  --tc-hour-hand: #0c4a6e;
+  --tc-min-hand: #c2410c;
+  --tc-hour-hint: rgba(252, 211, 77, 0.5);
+  --tc-pin: #0c4a6e;
+}
+
+/* 읽기 문제: 짧은바늘 자리 색칠은 틀리거나 맞힌 뒤에 */
+.cr-hide-zone .tc-hour-hint { display: none; }
+
+.cr-time { text-align: center; font-size: 1.6rem; font-weight: 800; color: var(--mx-strong); }
+.cr-zone { margin: 4px 0 8px; text-align: center; word-break: keep-all; color: var(--mx-sub); }
+.cr-turn-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-bottom: 8px; }
+.cr-turn-row .mx-btn { padding: 8px 2px; }
+
+/* 구슬 */
+.cr-pick-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+.cr-pick-row .mx-btn { flex: 1 1 auto; }
+.cr-pick-row .mx-btn[aria-pressed="true"] { background: var(--mx-accent); border-color: var(--mx-accent-dark); color: #ffffff; }
+.cr-pick-row .mx-btn:disabled { opacity: 0.45; }
+.cr-bead {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 2px solid var(--mx-line);
+  border-radius: 50%;
+  background: #ffffff;
+  color: var(--mx-strong);
+  font-size: 1.6rem;
+  line-height: 1;
+}
+button.cr-bead { cursor: pointer; }
+.cr-palette { display: flex; justify-content: center; gap: 12px; margin: 8px 0; }
+.cr-palette .cr-bead { width: 60px; height: 60px; font-size: 2rem; }
+.cr-beads, .cr-train {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-height: 72px;
+  margin: 8px 0;
+  padding: 10px;
+  box-sizing: border-box;
+  border: 2px dashed var(--mx-line);
+  border-radius: 18px;
+  background: var(--mx-softer);
+}
+.cr-train { justify-content: center; gap: 4px; padding: 10px 4px; }
+.cr-train .cr-bead { width: 42px; height: 42px; font-size: 1.45rem; } /* 여섯 개가 한 줄 */
+.cr-train .is-blank { border-style: dashed; background: #fef9c3; font-weight: 800; }
+.cr-beads.is-ring { position: relative; width: min(100%, 320px); aspect-ratio: 1; margin: 8px auto; border-radius: 50%; }
+.cr-beads.is-ring .cr-bead { position: absolute; width: 34px; height: 34px; font-size: 1.1rem; transform: translate(-50%, -50%); }
+.cr-talk { margin: 8px 0; padding: 12px; border-radius: 14px; background: #fef9c3; color: #713f12; font-weight: 700; word-break: keep-all; }
+.cr-stamps { text-align: center; font-weight: 800; color: var(--mx-strong); }
+
+/* 보기 네 개가 폰에서도 한 줄 */
+.cr-train + .mx-choice-box .mx-choice-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.cr-train + .mx-choice-box .mx-choice { min-width: 0; padding: 8px 2px; }
+
+/* 수 배열판: 폰에서도 열 칸이 한 줄 */
+.cr-seq { margin: 6px 0; text-align: center; font-size: 1.35rem; font-weight: 800; color: var(--mx-strong); }
+.cr-grid { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 2px; }
+.cr-cell {
+  min-width: 0;
+  min-height: 36px;
+  padding: 0;
+  border: 1px solid var(--mx-line);
+  border-radius: 6px;
+  background: #ffffff;
+  color: var(--mx-strong);
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.cr-cell.is-marked { border-color: #d97706; background: #fde68a; color: #713f12; }
+.cr-cell.is-off { background: #e2e8f0; color: #64748b; }
