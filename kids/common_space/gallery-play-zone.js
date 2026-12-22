@@ -1,4 +1,5 @@
-/** 갤러리 놀이 구역: 놀 수 있는 작품 고르기, 카드 표시, 오늘의 퍼즐, ?play=puzzle 바로가기 (docs/gallery_puzzle_spec.md §3) */
+/** 갤러리 놀이 구역: 놀 수 있는 작품 고르기, 카드 표시, 오늘의 퍼즐·확대 퀴즈·짝 맞추기 입구, ?play=puzzle 바로가기
+ * (docs/gallery_puzzle_spec.md §3, docs/gallery_games_spec.md) */
 (() => {
     'use strict';
     const KINDS = Object.freeze([
@@ -6,6 +7,7 @@
         { key: 'spot', label: '🔍 틀린그림찾기', badge: '🔍 틀린그림찾기', test: item => !!window.GallerySpotDiff?.isValid(item.spotDiff) },
         { key: 'runner', label: '🏃 달리기', badge: '🏃 달리기', test: item => !!window.MonsterRoster?.charactersOf(item).length }
     ]);
+    const ARCHIVE = 'https://raw.githubusercontent.com/awslike6-web/kids-archive/main/assets/media/';
     let kind = 'all', ui = null;
 
     const kindsOf = item => KINDS.filter(k => k.test(item)).map(k => k.key);
@@ -22,10 +24,12 @@
         title.className = 'play-zone-title'; title.textContent = '🎮 놀 수 있는 작품';
         const daily = make('play-zone-daily', '🧩 오늘의 퍼즐', () => openDaily());
         daily.id = 'playZoneDaily';
+        const games = [make('play-zone-daily', '🔎 확대 퀴즈', () => window.GalleryZoomQuiz.open(candidates(), { child: childNow() })),
+            make('play-zone-daily', '🃏 짝 맞추기', () => window.GalleryMemory.open(candidates(), { child: childNow() }))];
         const buttons = new Map([{ key: 'all', label: '전체' }, ...KINDS].map(k =>
             [k.key, make('category-pill play-zone-pill', k.label, () => { kind = k.key; redraw(); })]));
-        host.replaceChildren(title, daily, ...buttons.values());
-        return { host, daily, buttons };
+        host.replaceChildren(title, daily, ...games, ...buttons.values());
+        return { host, starts: [daily, ...games], buttons };
     }
 
     // items: 작가·분야까지만 고른 성장 작품. null이면(특별한 날 보기) 줄을 숨긴다. 고른 종류가 0개가 되면 여기서 「전체」로 돌린다.
@@ -42,7 +46,8 @@
             if (k) { b.textContent = `${k.label} ${counts[key]}`; b.disabled = !counts[key]; }
             b.classList.toggle('active', on); b.setAttribute('aria-pressed', String(on));
         }
-        ui.daily.disabled = !candidates().length;
+        const none = !candidates().length;
+        for (const b of ui.starts) b.disabled = none;
     }
 
     const isParent = () => ['아빠', '엄마'].includes(window.currentUserName);
@@ -87,13 +92,20 @@
         url.searchParams.delete('play'); window.history.replaceState(window.history.state, '', url);
         openDaily();
     }
-    // 작품 창의 「퍼즐로 맞추기」 버튼
+    // 미술 스튜디오가 받는 작품 사진 주소(성장 아카이브 안의 경로만). 그리던 그림이 아이 것이므로 부모에게는 안 보인다
+    function recolorHref(item, child = childNow()) {
+        if (child === 'parent' || !String(item.imageUrl).startsWith(ARCHIVE)) return '';
+        const query = new URLSearchParams({ user: child === 'daughter' ? 'minseo' : 'minsu', photo: item.imageUrl.slice(ARCHIVE.length) });
+        return `../subjects/art/art_studio.html?${query}`;
+    }
+    // 작품 창의 「퍼즐로 맞추기」·「다시 색칠하기」 버튼
     function bindModal(item, available) {
-        const b = document.getElementById('modalPuzzleBtn');
-        if (!b) return;
+        const b = document.getElementById('modalPuzzleBtn'), paint = document.getElementById('modalRecolorBtn');
         const on = !!available && !!window.GalleryPuzzle?.canPlay(item);
-        b.hidden = !on; b.onclick = on ? () => openPuzzle(item, false) : null;
+        if (b) { b.hidden = !on; b.onclick = on ? () => openPuzzle(item, false) : null; }
+        const href = on ? recolorHref(item) : '';
+        if (paint) { paint.hidden = !href; if (href) paint.href = href; else paint.removeAttribute('href'); }
     }
 
-    window.GalleryPlayZone = Object.freeze({ KINDS, kindsOf, render, matches, reset, badges, openDaily, handleDeepLink, bindModal });
+    window.GalleryPlayZone = Object.freeze({ KINDS, kindsOf, render, matches, reset, badges, openDaily, handleDeepLink, recolorHref, bindModal });
 })();

@@ -12,6 +12,7 @@ const PATTERN = /\b(?:choices|options)\s*\)?\s*\.\s*(?:map|forEach)\s*\(/;
 const EXCLUDE = new Set(['kids/data', 'node_modules']);
 const ALLOWLIST = {
   'kids/core/quiz-flow-controller.js': '부품 자신',
+  'kids/common_space/gallery-zoom-quiz.js': '작품을 무작위로 뽑아 보기 생성 (gallery-game-kit.js makeRounds가 섞음)',
   'kids/js/english_phonics.js': '오답을 무작위로 뽑아 보기 생성',
   'kids/js/english_voca.js': '오답을 무작위로 뽑아 보기 생성',
   'kids/js/korean_voca.js': '오답을 무작위로 뽑아 보기 생성',

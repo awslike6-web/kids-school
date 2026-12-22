@@ -252,7 +252,7 @@ function openDetailModal(id) {
 
 function closeDetailModal() {
     window.GallerySpotDiff?.close();
-    window.GalleryPuzzle?.close();
+    window.GalleryPuzzle?.close(); window.GalleryGameKit?.close();
     window.GalleryMiniRunner?.close();
     document.querySelectorAll('.modal-extra-video-btn').forEach(b => b.remove());
     toggleEditArtFull(false);

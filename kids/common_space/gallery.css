@@ -304,10 +304,14 @@
             cursor: pointer;
             box-shadow: 0 4px 12px rgba(79, 70, 229, 0.35);
         }
+        a.modal-puzzle-btn { display: inline-flex; align-items: center; text-decoration: none; }
+        a.modal-puzzle-btn[hidden] { display: none; }
         /* 폰에서는 옆으로 밀지 않아도 놀이 종류가 다 보이게 줄을 바꾼다 */
         @media (max-width: 600px) {
             .play-zone { flex-wrap: wrap; overflow: visible; }
+            .play-zone-title { flex-basis: 100%; }
             .play-zone-pill { padding: 6px 12px; }
+            .play-zone-daily { padding: 6px 9px; font-size: 0.9rem; }
         }
         .card-play-badges {
             position: absolute;
