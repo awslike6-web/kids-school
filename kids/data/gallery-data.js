@@ -55,6 +55,30 @@ const DEFAULT_GALLERY_DATA = [
     "videoBtnText": "🎵 빙글빙글 도는 트리 오르골 영상 보기 🎄"
   },
   {
+    "id": "art_minsu_20261223_flower_dome",
+    "author": "민수",
+    "authorKey": "son",
+    "title": "💙 파란 꽃과 불빛을 담은 민수의 크리스마스 유리 돔 무드등",
+    "category": "만들기/공예",
+    "categoryIcon": "✂️",
+    "date": "2026-12-23",
+    "grade": "5학년",
+    "imageUrl": "https://raw.githubusercontent.com/awslike6-web/kids-archive/main/assets/media/minsu/2026_elem_5/minsu_20261223_flower_dome.jpg",
+    "galleryImages": [
+      "https://raw.githubusercontent.com/awslike6-web/kids-archive/main/assets/media/minsu/2026_elem_5/minsu_20261223_flower_dome.jpg"
+    ],
+    "hasCutout": false,
+    "artistNote": "투명한 유리 돔 안에 파란 꽃과 하얀 꽃, 보송보송한 풀을 담고 작은 전구를 둘러 만든 무드등이에요! 불을 켜면 꽃 사이로 노란 불빛이 반짝이고, 앞에는 은빛 'Merry Christmas' 글자를 붙였습니다. 🎄✨",
+    "likes": 0,
+    "stickers": {
+      "heart": 0,
+      "thumb": 0,
+      "star": 0,
+      "trophy": 0
+    },
+    "comments": []
+  },
+  {
     "id": "art_minsu_20261222_lego_tree",
     "author": "민수",
     "authorKey": "son",
