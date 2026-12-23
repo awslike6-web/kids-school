@@ -55,6 +55,30 @@ const DEFAULT_GALLERY_DATA = [
     "videoBtnText": "🎵 빙글빙글 도는 트리 오르골 영상 보기 🎄"
   },
   {
+    "id": "art_minsu_20261222_lego_tree",
+    "author": "민수",
+    "authorKey": "son",
+    "title": "🎄 금빛 눈꽃이 반짝이는 민수의 레고 크리스마스 트리",
+    "category": "만들기/공예",
+    "categoryIcon": "✂️",
+    "date": "2026-12-22",
+    "grade": "5학년",
+    "imageUrl": "https://raw.githubusercontent.com/awslike6-web/kids-archive/main/assets/media/minsu/2026_elem_5/minsu_20261222_lego_tree.jpg",
+    "galleryImages": [
+      "https://raw.githubusercontent.com/awslike6-web/kids-archive/main/assets/media/minsu/2026_elem_5/minsu_20261222_lego_tree.jpg"
+    ],
+    "hasCutout": false,
+    "artistNote": "민수가 레고 블록으로 완성한 크리스마스 트리예요! 꼭대기에는 금빛 눈꽃과 빨간 리본을 달고, 노란 줄과 방울, 별, 눈꽃 장식을 빙 둘러 꾸몄습니다. 🎄✨",
+    "likes": 0,
+    "stickers": {
+      "heart": 0,
+      "thumb": 0,
+      "star": 0,
+      "trophy": 0
+    },
+    "comments": []
+  },
+  {
     "id": "art_minsu_20261215_scroll",
     "author": "민수",
     "authorKey": "son",
