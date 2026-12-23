@@ -111,6 +111,7 @@ def steps(concurrency: int, node: str = 'node') -> list[tuple[str, list[str]]]:
         ('회귀 시험 (node)', [node, '--test', f'--test-concurrency={concurrency}', '--test-reporter=dot', NODE_TEST_GLOB]),
         ('어휘·교재 등록기 시험 (파이썬)', py + ['-m', 'unittest', *PY_UNITTESTS]),
         ('scripts 허용 목록', py + ['scripts/check_scripts_allowlist.py', '--all']),
+        ('스킬 사본 일치', py + ['scripts/sync_agent_skills.py', '--check']),
     ]
     checker = tower_contract_checker()
     if checker:  # 2026-12-06: 계약 검사가 어떤 훅에서도 자동으로 돌지 않던 것을 푸시 관문에 붙임

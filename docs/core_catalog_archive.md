@@ -1815,7 +1815,7 @@ Google AI Studio에서 생성한 커스텀 보이스(`깐죽이 3` 등)와 고�
 - **`scripts/sync_agent_skills.py`**: 원본을 사본으로 복사하고, `--check` 모드에서는 두 벌이 다르면 목록과 함께 종료 코드 1을 냅니다(줄바꿈 차이는 무시).
   ```bash
   python scripts/sync_agent_skills.py          # 원본 → 사본 동기화
-  python scripts/sync_agent_skills.py --check  # 커밋 전 일치 확인
+  python scripts/sync_agent_skills.py --check  # 일치 확인 (푸시 관문 ci_local.py가 자동 실행)
   ```
 - 동기화를 실행할 때마다 아래 **시스템 조감도**의 기준일·스킬 카드 요약과 자동 데이터(`build_system_map.py`)도 함께 갱신합니다. `--check`는 조감도 스킬 요약이 원본과 다르면 실패하고, 기준일만 다르면 안내만 합니다. 파일 목록·연결선 검사는 관제탑 `verify_contracts.py`가 맡습니다.
 
