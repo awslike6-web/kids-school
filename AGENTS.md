@@ -20,7 +20,7 @@
 ## 작업별 스킬 (필요할 때 읽기)
 - 원본 위치: `.agent/skills/<스킬>/SKILL.md`
 - Claude Code용 사본: `.claude/skills/` (직접 고치지 말 것)
-- 스킬을 고쳤으면 `python scripts/sync_agent_skills.py`로 사본을 맞추고, 커밋 전에 `python scripts/sync_agent_skills.py --check`가 통과해야 합니다.
+- 스킬을 고쳤으면 `python scripts/sync_agent_skills.py`로 사본을 맞춥니다. ▶ 어긋나면 푸시 관문(`scripts/ci_local.py`)이 막습니다.
 - 현재 스킬:
   - `quest-engine-spec` (5분 퀘스트 3·3·3 마스터리 엔진·에러리스 UI·VOCA_DB 숙련도 동기화)
   - `minseo-korean-unit` (민서 국어 단원 추가: 받아쓰기 회차 → 5분방 정제 어휘 + 미니 독해 지문·mp3 등록 표준 절차)

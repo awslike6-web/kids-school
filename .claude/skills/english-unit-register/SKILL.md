@@ -49,7 +49,7 @@ description: 초등 영어 단원 어휘(VOCA_DB)와 클래스카드 DB를 함�
    - 적용 뒤 **두 DB 모두 다시 조회**해 총 행 수, 유형별(`단어`/`숙어`/`문장`)·구간별 분포, `page_id` 목록을 출력한다.
 5. **후속 동기화 체크리스트 (코드·문서 연계)**:
    - **한글 발음 사전**: `kids/js/english_phonics.js`의 `ENGLISH_PHONICS_DICT`에 새 단원 누락 단어 발음을 추가한다.
-   - **회귀 시험**: `tests/english-stage4-advance.test.mjs`의 발음 사전 검사 대상 배열에 새 단원 JSON을 추가해 영문 잔존이 없는지 확인한다. (`scripts/test_register_voca.py`에 단원 건수 고정이 있으면 함께 맞춘다.)
+   - **회귀 시험**: `node --test tests/english-stage4-advance.test.mjs`가 `scripts/data/voca/english_*.json`을 모두 찾아 발음이 없는 단어를 알려 준다(새 단원을 시험에 따로 적지 않는다).
    - **캐시 버전 해시**: `english_phonics.js` 등 JS를 고쳤으면 **`node scripts/stamp_versions.mjs`** 를 반드시 실행한다(빠뜨리면 `pre-push`의 `version-stamps.test.mjs`가 실패).
    - **명세서 동기화**: `docs/english_spec.md` §7에 새 단원 SSOT(행 수·핵심 어휘·문장)를 적는다.
    - **노션 타임라인**: master-tower 루트에서 `python -X utf8 scripts/log_dev_timeline.py --part "공부방" --zone "영어" ...`로 기록한다.

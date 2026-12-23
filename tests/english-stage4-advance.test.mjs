@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import vm from 'node:vm';
 
 // 영어방 4단계(문장 조각 맞추기)의 「다음 문제 풀기」가 실제로 다음 문장으로 넘어가는지 본다.
@@ -105,7 +105,7 @@ test('4단계 문장방: 속도 조절 블록은 상단에 오고 문제 바로 
   );
 });
 
-test('한글 발음 사전: 5-2 8~12단원 전체 어휘·문장 토큰이 영문 그대로 남지 않고 한글 발음으로 변환된다', () => {
+test('한글 발음 사전: 등록된 영어 단원 전체 어휘·문장 토큰이 영문 그대로 남지 않고 한글 발음으로 변환된다', () => {
   const elements = {};
   const el = (id) => (elements[id] ||= { id, innerHTML: '', style: {}, classList: { add() {}, remove() {} } });
   const sandbox = {
@@ -117,7 +117,10 @@ test('한글 발음 사전: 5-2 8~12단원 전체 어휘·문장 토큰이 영�
   vm.createContext(sandbox);
   vm.runInContext(readFileSync(new URL('../kids/js/english_phonics.js', import.meta.url), 'utf8'), sandbox, { filename: 'kids/js/english_phonics.js' });
 
-  for (const unitFile of ['english_5-2_L8.json', 'english_5-2_L9.json', 'english_5-2_L10.json', 'english_5-2_L11.json', 'english_5-2_L12.json']) {
+  // 새 단원은 scripts/data/voca/english_*.json을 넣기만 하면 자동으로 검사된다
+  const unitFiles = readdirSync(new URL('../scripts/data/voca/', import.meta.url)).filter((f) => /^english_.+\.json$/.test(f));
+  assert.ok(unitFiles.includes('english_5-2_L8.json') && unitFiles.length >= 5, `영어 단원 자료를 못 찾음: ${unitFiles}`);
+  for (const unitFile of unitFiles) {
     const seed = JSON.parse(readFileSync(new URL(`../scripts/data/voca/${unitFile}`, import.meta.url), 'utf8'));
     for (const item of seed.voca) {
       for (const tok of item.word.trim().split(/\s+/)) {

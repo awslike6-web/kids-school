@@ -62,6 +62,10 @@ class WorkflowParityTest(unittest.TestCase):
         names = [name for name, _ in ci_local.steps(4)]
         self.assertIn('scripts 허용 목록', names)
 
+    def test_skill_copy_step_present(self):
+        self.assertTrue(any('sync_agent_skills.py --check' in r for r in workflow_runs()))
+        self.assertIn('--check', dict(ci_local.steps(4))['스킬 사본 일치'])
+
     def test_every_remote_check_is_local_or_known_exception(self):
         """원격에 새 검사 단계가 생기면 ci_local에도 넣거나, 여기 예외에 이유와 함께 적어야 한다."""
         local_cmds = ' '.join(' '.join(cmd) for _, cmd in ci_local.steps(4))
