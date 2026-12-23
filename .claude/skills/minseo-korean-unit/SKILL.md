@@ -46,17 +46,14 @@ description: 민서(초1) 국어 단원 추가·수정 시 사용. 학교 받아
   - **스토리북 요약 지문에는 대표 장면 1장을 `image`로 넣는다**: `story_1_2_<N>_b1.js`의 `imgBase + illImg`(세로 1100×1700, 스토리북과 같은 주소 → 캐시 재사용). 지문 내용이나 2·3단계 문제와 가장 맞는 쪽을 고르고, 헌법 §5대로 그림을 직접 열어 방향·인물 위치·내용 일치를 확인한다(인물이 빠진 장면은 고르지 않는다). 스토리북이 없는 지문은 부모가 생성형 AI로 만든 삽화를 쓸 수 있다: 세로(2:3~3:4)·그림 안 글자 없음·따뜻한 수채화 동화풍·교과서 삽화를 본뜨지 않음·지문 핵심 장면 1장. 받은 그림은 `ImageOps.exif_transpose` 후 폭 900px JPG(약 250KB)로 줄여 `kids-archive/assets/mini_reading/korean/minseo/1-2/<N>/<book_id>.jpg`에 올리고(그 저장소는 미디어 원천이라 main에 바로), 직접 열어 확인한 뒤 `image`에 raw 주소를 넣는다. 그림이 없으면 `image`를 비운다(억지로 채우지 않음). 나중에 줄마다 그림을 바꿀 때는 `line_images`(지문 줄 수만큼 URL 배열)를 쓴다.
   - 3~4문장(줄바꿈 = 화면 한 줄 = mp3 한 개), 초1 어휘, 받아쓰기 낱말 1~2개를 자연스럽게 넣는다.
   - 문제는 반드시 3개, `step` 1·2·3 순서: ① 낱말(지문 속 맞춤법 표기 고르기 또는 낱말 뜻) ② 인물의 생각·마음·까닭(`speaker: {name, icon, line}` 말풍선) ③ 글쓴이의 중심 생각·하고 싶은 말. 보기 3개, `answer`는 보기 문자열 그대로, `explanation`은 초1 말투 한두 문장.
-  - **보기 순서는 화면이 섞는다**: 미니 독해 화면(`kids/js/korean_mini_reading.js`)이 문제를 열 때마다 `window.QuizChoices.arrange`로 보기를 섞고 원래 보기로 채점하므로, 자료의 보기 순서·정답 위치는 맞추지 않아도 된다(공부방 `GEMINI.md` §4-5). 해설에 보기 번호(「1번은…」)를 쓰지 않는다.
+  - 보기 순서와 해설 쓰는 법은 공부방 `GEMINI.md` §4-5를 따른다(화면이 섞으므로 정답 위치는 맞추지 않는다).
   - 단원 목표가 따로 있으면(문장 부호, 일의 차례, 시간을 나타내는 말 등) 그 문항에 `"label": "일의 차례", "icon": "🔢"`을 주어 단계 이름을 바꿔 출제한다(단계 순서 1·2·3은 유지). 차례 보기는 `가 → 나 → 다` 형식으로 쓰면 음성은 '그다음'으로 읽는다.
   - `book_id`=`minseo_1-2_u<N>_<nn>`, `order`=`N*10+편번호`(서가 정렬용).
   - **출처구분**: 교과서 글을 보지 않고 새로 쓰면 `자체 창작`, 교과서 소재·장면을 바탕으로 새로 쓰면 `교과서 재구성`, 교과서 문장을 옮기면 `교과서 원문`. `원작 출처`에 무엇을 바탕으로 했는지 적는다. 교과서 사진을 받지 않았으면 교과서 내용을 지어내지 말고 `자체 창작`으로 쓴다.
 
 ## 5. 검증 (완료 판정)
 1. 미리보기 출력에 `⚠️ [활용형] 표시가 없어` 경고가 없을 것.
-2. 5분방 빈칸 보기 확인: 아래 명령으로 낱말별 보기를 출력해 엉뚱한 보기가 없는지 본다(Node 필요, PC에 v24 설치됨).
-   ```
-   node -e "global.localStorage={_d:{},getItem(k){return this._d[k]??null},setItem(k,v){this._d[k]=String(v)},removeItem(){}};require('./kids/subjects/quest/quest-mastery.js');const QM=globalThis.QuestMastery,d=require('./scripts/data/minseo_korean_1-2_u4.json');const it=QM.selectUnitItems(d.voca.map((v,i)=>({id:'v'+i,word:v.word,meaning:v.meaning,detailContext:v.detail,wordType:'단어',stage:d.unit,grades:['1-2'],subject:['국어'],target:['민서']})),{childName:'민서',subjectKo:'국어',unit:d.unit,semester:'1-2'});it.forEach(x=>{const f=QM.buildFillBlank(x,it,'ko',Math.random);console.log(x.word,'|',f&&f.display,'|',f&&f.options.join(' / '))})"
-   ```
+2. 5분방 빈칸 보기 확인: `node scripts/verify_quest_mastery.js --blanks scripts/data/minseo_korean_1-2_u<N>.json`으로 낱말별 보기를 출력해 엉뚱한 보기가 없는지 본다(빈칸 문제가 안 만들어진 낱말은 ❌로 나온다).
 3. `node scripts/verify_quest_mastery.js`(또는 html) 전부 PASS.
 4. 화면: 부모 진도판은 열 때 노션 단원을 1회 새로 받아 와(10초 안팎, 상단 🔄 표시) 민서 국어에 `📒 N단원 … · 개수` 칩이 생기고(여러 단원 묶음 최대 10개), 국어방 미니 독해 서가에 새 단원 묶음과 지문이 보이며 mp3로 읽히는지(개발자 도구 Network에서 `mini_reading/*.mp3` 200) 확인.
 

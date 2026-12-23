@@ -122,7 +122,7 @@ NotebookLM에 교과서 3단원 PDF/사진을 넣고 아래 순서로 뽑는다.
 | 8편 | 3-2 전쟁이 바꾼 사회와 생활 | `war_life_change` | 8 |
 
 - 그림 폴더 번호는 **단원 번호가 아니라 책 순번**이다 (kids-archive `assets/storybook/society/minsu/5-2/1~6`이 이미 1~6편).
-- 지문 파일: `[표지]`, `[1장]`…`[10장]` 태그로 나눈다 (빌더가 이 태그로 쪽을 자른다). `(이미지: …)` 같은 지문 찌꺼기는 빌더가 걸러 주지만, 화면 글·그림 장면·TTS 대본이 1:1로 같아야 한다 (GEMINI.md §3-4).
+- 지문 파일: `[표지]`, `[1장]`…`[10장]` 태그로 나눈다 (빌더가 이 태그로 쪽을 자른다). `(이미지: …)` 같은 지문 찌꺼기는 빌더가 걸러 주지만, 화면 글·그림 장면·TTS 대본이 1:1로 같아야 한다 (GEMINI.md §3-2).
 - 실행 (관제탑 루트에서):
 ```bash
 python scripts/build_storybook.py --subject society --child minsu --grade 5-2 --unit 7 --book-id colonial_resistance --title "도서명" --text-file "지문.txt" --img-dir "삽화폴더" --skip-deploy
