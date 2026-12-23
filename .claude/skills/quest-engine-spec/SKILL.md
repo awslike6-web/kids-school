@@ -38,4 +38,4 @@ description: 5분 퀘스트(quest_runner.html, 퀘스트 러너) 작업 시 사�
   - 번호 비교·중복 제거에는 첫 숫자가 학년과 섞이지 않게 `getLeadingUnitNumber`만 쓴다.
   - `parent_unit_chips.js`는 `학생` 속성으로 칩을 거르므로 민서 단원 등록 시 `학생`을 비우지 않는다.
   - 1-2 받아쓰기 `상세설명`의 출처 표기(`1학년 2학기 받아쓰기 …`)는 `isSourceTag`로 힌트에서 제외한다.
-- **4+1 정답 위치**: 정적 뱅크(`quest_data_minseo.js`·`quest_data_minsu.js`)는 `answer: 0`으로 두므로 새 출제 경로는 반드시 `buildSubjectQuest` → `withShuffledOptions`를 거친다(퀘스트 밖 객관식 화면은 `window.QuizChoices.arrange`, `tests/quiz-choices-guard.test.mjs` 검증).
+- **4+1 정답 위치**: 정적 뱅크(`quest_data_minseo.js`·`quest_data_minsu.js`)는 `answer: 0`으로 두므로 새 출제 경로는 반드시 `buildSubjectQuest` → `withShuffledOptions`를 거친다(퀘스트 밖 객관식 화면은 공부방 `GEMINI.md` §4-5).

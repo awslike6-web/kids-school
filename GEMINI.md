@@ -3,14 +3,14 @@
 > **공식 배포 주소**: `https://awslike6-web.github.io/kids-school/`  
 > **공식 깃 저장소**: `https://github.com/awslike6-web/kids-school`  
 > **미디어 단일 원천**: `https://github.com/awslike6-web/kids-archive`  
-> **상위 헌법 참조**: `g:/master-tower/GEMINI.md` (전사 최고 규약 및 [`카파시 ASDST 프로토콜`](file:///docs/ASDST_PROMPT_GUIDE.md) 준수)
+> **상위 헌법 참조**: [`../GEMINI.md`](../GEMINI.md) (전사 최고 규약 및 [`카파시 ASDST 프로토콜`](../docs/ASDST_PROMPT_GUIDE.md) 준수)
 
 ---
 
 ## 0. 공통 부품 카탈로그 우선 재활용 & 실시간 갱신 원칙 (Anti-Duplication & Living Catalog)
 - 공부방 내의 신규 기능 개발, 수정, 과목방 제작 시 **기존 공통 엔진을 무시하고 수백 줄의 코드를 복붙하거나 새로 짜지 않는다 (바퀴의 재발명 금지 ❌)**.
-- 코드를 작성하기 전에 반드시 **[`kids/core/CORE_CATALOG.md`](file:///kids/core/CORE_CATALOG.md)**를 먼저 조회하여 기존 라이브러리(오디오, 노션, 뷰어, 빌더 스크립트)를 1순위로 임포트/호출하여 사용한다.
-- **실시간 동기화 의무**: 신규 모듈을 분리하거나 기존 공통 엔진을 수정한 작업자는 **[`CORE_CATALOG.md`](file:///kids/core/CORE_CATALOG.md) 경량 인덱스 표에 1줄(경로·전역·한 줄 역할)을 갱신**하고, 상세 API·계약·변경 이력은 해당 과목 `docs/*_spec.md`에 적는다 (`CORE_CATALOG.md`에 장문 이력을 누적하지 않는다).
+- 코드를 작성하기 전에 반드시 **[`kids/core/CORE_CATALOG.md`](kids/core/CORE_CATALOG.md)**를 먼저 조회하여 기존 라이브러리(오디오, 노션, 뷰어, 빌더 스크립트)를 1순위로 임포트/호출하여 사용한다.
+- **실시간 동기화 의무**: 신규 모듈을 분리하거나 기존 공통 엔진을 수정한 작업자는 **[`CORE_CATALOG.md`](kids/core/CORE_CATALOG.md) 경량 인덱스 표에 1줄(경로·전역·한 줄 역할)을 갱신**하고, 상세 API·계약·변경 이력은 해당 과목 `docs/*_spec.md`에 적는다 (`CORE_CATALOG.md`에 장문 이력을 누적하지 않는다).
 
 ---
 
@@ -57,14 +57,10 @@
    ```bash
    python scripts/build_storybook.py --subject {과목} --child {minsu|minseo} --grade {학년} --unit {단원} --book-id {식별자} --title "도서명" --text-file "지문.txt" --img-dir "삽화폴더"
    ```
-2. **PC 양면 펼침면(Spread) 100% 합성 준수**:
-   - PC 뷰어는 단일 삽화만 단독으로 노출하지 않고, 반드시 **(2200x1700) 규격의 '왼쪽 삽화 + 오른쪽 미색 종이/본문/쪽수' 양면 양장본** 형태로 합성한다.
-   - 중앙 60px 책등 접지선 입체 그림자(선형 감쇄)를 빌더를 통해 자체 생성한다.
-3. **지문 찌꺼기 100% 제거 (Pure Narrative)**:
-   - 프롬프트 지문 `(이미지: ...)`, `[컷 연출: ...]` 등은 웹 화면 및 TTS 대본에서 완전히 필터링한다.
-4. **삼위일체 무결성 (Zero Drift)**:
+   펼침면 합성(2200x1700)과 지문 속 연출 지시문 제거는 빌더가 한다. 따로 만들지 않는다.
+2. **삼위일체 무결성 (Zero Drift)**:
    - 삽화의 장면 상황, 화면 텍스트, Edge-TTS 오디오 대본은 단 1글자의 불일치도 없이 1:1로 일치해야 한다.
-5. **초경량 75줄 표준 뷰어 래퍼 HTML**:
+3. **초경량 75줄 표준 뷰어 래퍼 HTML**:
    - `storybook_engine.js`와 `storybook_viewer.css`를 로드하는 75줄 표준 템플릿만 유지한다.
 
 ---
@@ -118,7 +114,7 @@
 ## 8. 클린 코드·모듈화 및 계약 준수 (상위 헌법 연계)
 상위 [`../GEMINI.md`](../GEMINI.md) §2·§7을 그대로 따른다. 명세서와 코드 주석이 「§8-번호」로 가리키므로 **항목 번호를 바꾸지 않는다.**
 
-0. **적정 크기와 응집도**: 300~600줄 완성형 단위가 적정, 800줄 초과 경고 / 1,200줄 초과 차단(상위 §7-2). 50~100줄로 잘게 쪼개지 않는다. 외부 화면은 3대 파사드(`design-system.css`, `core.js`, `notion-helper.js`)로 호출하고, 분리 모듈은 IIFE·네임스페이스로 격리한 뒤 [`kids/core/CORE_CATALOG.md`](kids/core/CORE_CATALOG.md)에 1줄 갱신한다. 예외: 촉감 공방 시제품 원본 `kids/playground/tactile/vendor/`는 내부를 고치지 않고 통째로 교체한다([`docs/tactile_toys_spec.md`](docs/tactile_toys_spec.md) §3).
+0. **적정 크기와 응집도**: 300~600줄 완성형 단위가 적정하다. 분리 기준은 상위 §7-2를 따른다. 외부 화면은 3대 파사드(`design-system.css`, `core.js`, `notion-helper.js`)로 호출하고, 분리 모듈은 IIFE·네임스페이스로 격리한 뒤 [`kids/core/CORE_CATALOG.md`](kids/core/CORE_CATALOG.md)에 1줄 갱신한다. 예외: 촉감 공방 시제품 원본 `kids/playground/tactile/vendor/`는 내부를 고치지 않고 통째로 교체한다([`docs/tactile_toys_spec.md`](docs/tactile_toys_spec.md) §3).
 1. **중복 복붙 금지**: HTML·JS를 복사해 새 파일을 만들지 않는다. 공통 코어는 한 벌만 둔다(상위 §7-3).
 2. **노션 동적 송출**: 문제·정답·이미지 URL을 코드에 하드코딩하지 않는다(상위 §7-4).
 3. **가벼운 바닐라**: 큰 프레임워크를 들이지 않는다(상위 §7-5).

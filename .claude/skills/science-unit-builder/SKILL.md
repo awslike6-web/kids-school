@@ -23,7 +23,7 @@ description: 초등 과학 단원(가상 실험실, 『실험관찰』 실험연
 - 엔진 코드를 고치지 않고 `kids/data/science_lab_data.js`에 `window.SCIENCE_LAB_REPORT_{N}_DATA` 객체만 추가한다.
 - **단순 용어 빈칸 금지**: `q1`·`q5`는 반드시 `rubric` + `templateHtml` + 과학 구절 블록 기반 **서술형 문장 조립 빌더**로 작성한다.
 - **이미 정렬된 순서 확인 버튼 금지**: `q3`(`type: "order"`)의 `steps`는 `id: 1~4`로 작성해 엔진이 무작위로 섞어 제시하게 한다.
-- **객관식 보기 섞기**: 새 객관식 화면은 `window.QuizChoices.arrange`를 쓰고 해설에 보기 번호(「1번은…」)를 쓰지 않는다(`tests/quiz-choices-guard.test.mjs` 검사).
+- **객관식 보기**: 공부방 `GEMINI.md` §4-5를 따른다.
 
 ## 3. 가상 실험실(Virtual Labs) 5대 기술 가드레일
 공통 스타일 `../../css/science_lab_common.css` 및 공통 엔진 `../../js/science_u3_engine.js`(`window.ScienceU3Engine`)를 임포트한다.
@@ -31,7 +31,7 @@ description: 초등 과학 단원(가상 실험실, 『실험관찰』 실험연
 2. **숨김 탭 Retina DPI**: `ScienceU3Engine.setupHiDPICanvas(canvas)`로 `display:none` 상태 0px 붕괴 방지.
 3. **rAF 절전 루프**: `ScienceU3Engine.createLoop(drawFn)`으로 백그라운드 탭 CPU 점유 차단.
 4. **1회성 보석 잠금**: `ScienceU3Engine.setupQuiz(...)`(또는 `ScienceLabFinish.blankQuiz`) → `ScienceLabFinish.finish` 및 `minmin_sci_u{N}_{labId}_cleared` 중복 적립 방지.
-5. **파일 크기**: 1곳 전용 실험실 HTML·JS는 800줄 초과 전에 분리한다(`GEMINI.md` §7-2).
+5. **파일 크기**: 실험실 HTML·JS는 1곳 전용 기능이다. 상위 `GEMINI.md` §7-2의 분리 기준을 따른다.
 
 ## 4. 자동 검증 및 배포 순서
 1. **단원 자동 검증**: `python -X utf8 scripts/verify_science_unit.py --unit <N>` → `[ALL PASS]` 확인.

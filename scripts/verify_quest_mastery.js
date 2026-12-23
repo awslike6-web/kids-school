@@ -2,6 +2,7 @@
 // ✅ 3·3·3 마스터리 엔진 단위 검증 (DOM 없음, 노션 운영 DB 미사용)
 // - 브라우저: scripts/verify_quest_mastery.html 열기 → 콘솔/화면에 PASS 표시
 // - Node:     node scripts/verify_quest_mastery.js
+// - 민서 단원 빈칸 보기 미리보기: node scripts/verify_quest_mastery.js --blanks scripts/data/minseo_korean_1-2_u4.json
 // ========================================================
 (function (root) {
   'use strict';
@@ -11,8 +12,38 @@
     require('../kids/subjects/quest/quest-mastery.js');
   }
   const QM = root.QuestMastery;
+  const blanksAt = isNode ? process.argv.indexOf('--blanks') : -1;
+  if (blanksAt > -1) {
+    printBlanks(process.argv[blanksAt + 1]);
+    return;
+  }
   const results = [];
   const check = (name, cond, extra) => results.push({ name, ok: !!cond, extra: extra === undefined ? '' : JSON.stringify(extra) });
+
+  // 등록 자료 JSON의 낱말마다 5분방 빈칸 문제와 보기를 보여 준다 (엉뚱한 보기가 없는지 눈으로 확인)
+  function printBlanks(file) {
+    if (!file) {
+      console.error('자료 파일을 적으세요: --blanks scripts/data/minseo_korean_1-2_u<N>.json');
+      process.exitCode = 1;
+      return;
+    }
+    const seed = JSON.parse(require('fs').readFileSync(file, 'utf8'));
+    const items = QM.selectUnitItems(seed.voca.map((v, i) => ({
+      id: 'v' + i, word: v.word, meaning: v.meaning, detailContext: v.detail, wordType: '단어',
+      stage: seed.unit, grades: [seed.grade], subject: ['국어'], target: [seed.student]
+    })), { childName: seed.student, subjectKo: '국어', unit: seed.unit, semester: seed.grade });
+    const picked = new Set(items.map(item => item.id));
+    const dropped = seed.voca.filter((_, i) => !picked.has('v' + i));
+    dropped.forEach(v => console.log(`❌ ${v.word} | 5분방 출제 대상에서 빠짐 (뜻풀이·중복 확인)`));
+    let missing = dropped.length;
+    for (const item of items) {
+      const blank = QM.buildFillBlank(item, items, 'ko', Math.random);
+      if (!blank) missing += 1;
+      console.log(blank ? `${item.word} | ${blank.display} | ${blank.options.join(' / ')}` : `❌ ${item.word} | 빈칸 문제가 만들어지지 않음`);
+    }
+    console.log(`낱말 ${seed.voca.length}개 중 빈칸 문제 ${seed.voca.length - missing}개`);
+    if (missing) process.exitCode = 1;
+  }
 
   function seeded(seed) {
     let s = seed >>> 0;
