@@ -60,6 +60,7 @@ flowchart TD
 | **`kids-school`** | [`scripts/add_activity_photo.py`](../scripts/add_activity_photo.py) | **[특별한 날 빌더]** 사진 EXIF 보정·1200px ➔ `family-data/kids_media/media/{아이}/activities/` ➔ `special-days.json` id upsert (비공개). 입구 `sync_quick_upload.py`가 불러 씀 |
 | **`family-data`** (비공개) | `kids_media/special-days.json` | 특별한 날 글의 단일 원천 `{"items":[…]}`. 갤러리 특별한 날 탭과 하루방이 서버를 거쳐 함께 읽음 |
 | **`kids-school`** | [`kids/core/family-media.js`](../kids/core/family-media.js) | `window.FamilyMedia`: 가족 키로 목록 받기, 키 없음·틀림·오류 안내 상자, 만료된 사진 주소 다시 받기 |
+| **`kids-school`** | [`kids/common_space/photobook.html`](../kids/common_space/photobook.html) · `photobook.js` · `photobook.css` | 한 해 책 넘겨보기 (§5-5). 갤러리 `📖 2026 가을·겨울 책` 단추에서 연다 |
 | **`kids-school`** | [`kids/common_space/gallery.html`](file:///g:/master-tower/kids-school-main/kids/common_space/gallery.html) | 꿈나무 갤러리 & 특별한 날 통합 뷰포트 |
 | **`kids-school`** | [`kids/common_space/gallery_controller.js`](file:///g:/master-tower/kids-school-main/kids/common_space/gallery_controller.js) | 갤러리/특별한 날 탭 전환, 필터, 카드 그리드 렌더러 |
 | **`kids-school`** | [`kids/common_space/gallery-data-sync.js`](file:///g:/master-tower/kids-school-main/kids/common_space/gallery-data-sync.js) | 로컬 스토리지 및 노션 DB(`3dfa2711...`) 실시간 양방향 동기화 |
@@ -184,6 +185,14 @@ python -X utf8 scripts/sync_quick_upload.py --cat "특별한 날" --dry-run \
 ### 4) 미디어 폴더 계약
 - 특별한 날·하루방 사진은 비공개 `family-data/kids_media/media/{아이}/activities/`, 작품은 `kids-archive` 학년 폴더(`2026_elem_1` 등)에 둔다. 같은 파일을 작품과 특별한 날에 함께 등록하지 않는다. `tests/media-archive-paths.test.mjs`가 검사한다(2026-10-29 행사 사진 2건이 작품 폴더에 들어간 사고 재발 방지).
 - **이름·학교가 보이는 작품 (2026-12-20)**: 수료증·서명·낙관처럼 성과 이름이나 학교가 보이면, 원본은 비공개 `family-data/kids_media/originals/works/`에 두고 공개 아카이브에는 그 부분을 가린 사진을 같은 이름으로 넣는다. 작품 제목·설명에도 성과 학교 이름을 쓰지 않는다. 글은 커밋 검사가 막지만 사진 속 글자는 막지 못하므로 눈으로 확인한다.
+
+### 5) 한 해 책 넘겨보기 (`photobook.html?year=2026`, 2026-12-23)
+- 쪽 그림과 안내는 가족 키로 서버(`FamilyMedia.request('book/2026')`)에서 받고 기기에 저장하지 않는다. 만들기·올리기·형식은 관제탑 `docs/family_media_spec.md` §8. 이 저장소에는 책의 사진·글을 넣지 않는다.
+- 가로 화면(가로가 세로의 1.2배 이상)은 두 면, 그 밖에는 한 쪽씩 옆으로 넘긴다. 내지 1쪽은 오른쪽 면이다. 밀기·단추·화살표 키·아래 막대로 넘기고, 보던 쪽은 주소의 `#p12`에 남는다.
+- 쪽을 누르면 크게 보이고 끌어서 본다. 닫기 단추·Esc·뒤로 가기로 닫는다.
+- 영상 단추의 주소는 특별한 날 목록에서 그때 찾는다. 링크를 바꾸면 바로 따라가고, 없는 영상의 단추는 눌리지 않는다.
+- 그림은 앞뒤 두 칸까지만 미리 받고 네 칸보다 멀어지면 놓는다(폰 기억 장치). 주소가 닫혀 그림이 안 열리면 그 자리를 눌러 다시 받는다.
+- 다음 해 책은 서버에 올린 뒤 `gallery.html`의 단추 주소와 이름만 고친다. 시험: `tests/photobook.test.mjs`.
 
 ---
 

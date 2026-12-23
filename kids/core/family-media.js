@@ -46,13 +46,17 @@
     }, 2000);
   }
 
-  async function fetchList() {
-    const key = familyKey();
-    if (!key) return finish('no-key', []);
-    triedAt = Date.now();
+  /** 가족 키를 붙여 사진함의 목록 하나를 청한다 (special-days, book/2026). 응답을 그대로 돌려준다. */
+  function request(path) {
     const base = (typeof APP_CONFIG !== 'undefined' && APP_CONFIG.WORKER_PROXY_URL) || DEFAULT_PROXY;
+    return fetch(`${base}/api/family-media/${path}`, { headers: { 'X-Family-Key': familyKey() }, cache: 'no-store' });
+  }
+
+  async function fetchList() {
+    if (!familyKey()) return finish('no-key', []);
+    triedAt = Date.now();
     try {
-      const res = await fetch(`${base}/api/family-media/special-days`, { headers: { 'X-Family-Key': key }, cache: 'no-store' });
+      const res = await request('special-days');
       if (res.status === 401) return finish('bad-key', []);
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = await res.json();
@@ -124,6 +128,7 @@
   window.FamilyMedia = {
     CHANGE,
     load,
+    request,
     createNotice,
     cleanMeta,
     items: () => list,

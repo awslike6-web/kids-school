@@ -38,6 +38,15 @@ test('가족 키를 머리말로 보내고, 동시에 불러도 요청은 하나
   assert.equal(media.items()[0].id, 'evt_a');
 });
 
+test('다른 목록(한 해 책)도 같은 서버·같은 머리말로 청한다', async () => {
+  const { media, seen } = open();
+  await media.load();
+  const res = await media.request('book/2026');
+  assert.equal(res.status, 200);
+  assert.equal(seen[1].url, seen[0].url.replace('special-days', 'book/2026'));
+  assert.deepEqual(plain(seen[1].init), plain(seen[0].init));
+});
+
 test('틀린 키는 bad-key, 서버 오류는 error, 받은 목록이 있으면 다음 실패에도 보여 준다', async () => {
   assert.equal(await open({ fetch: reply(401) }).media.load(), 'bad-key');
   assert.equal(await open({ fetch: reply(503) }).media.load(), 'error');
