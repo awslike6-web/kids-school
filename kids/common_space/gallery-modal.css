@@ -422,7 +422,11 @@
             .view-mode-btn { padding: 8px 2px; min-width: 0; font-size: 0.95rem; flex-wrap: wrap; justify-content: center; gap: 2px 3px; }
             /* 그림·개수는 윗줄, 이름은 아랫줄에 한 줄로 */
             .view-mode-btn > span:nth-child(2) { order: 1; flex-basis: 100%; white-space: nowrap; }
+            /* 책은 셋 아래 한 줄을 다 쓴다 */
+            .view-mode-btn--book { grid-column: 1 / -1; }
+            .view-mode-btn--book > span:nth-child(2) { order: 0; flex-basis: auto; }
         }
+        .view-mode-btn--book { text-decoration: none; }
         .view-mode-btn:hover {
             color: var(--text-main);
         }

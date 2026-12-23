@@ -1,0 +1,60 @@
+/* 한 해 책 넘겨보기 (photobook.html) */
+* { box-sizing: border-box; margin: 0; }
+html, body { height: 100%; }
+body {
+  display: flex; flex-direction: column; height: 100dvh; overflow: hidden;
+  background: #dde4ec; color: #14203a; font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif; word-break: keep-all;
+}
+button, input { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid #b4640a; outline-offset: 2px; }
+
+.pb-top { display: flex; align-items: center; gap: 12px; padding: 6px 12px; padding-top: max(6px, env(safe-area-inset-top)); }
+.pb-top h1 { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 1rem; font-weight: 600; text-align: right; }
+.pb-back { display: inline-flex; align-items: center; min-height: 44px; padding: 0 8px; color: inherit; font-weight: 600; text-decoration: none; }
+
+.pb-stage { flex: 1; min-height: 0; display: grid; }
+.pb-message { place-self: center; padding: 24px; line-height: 1.7; text-align: center; }
+.pb-stage > .family-media-notice { place-self: center; margin: 16px; }
+
+/* 가로로 미끄러지는 줄. 칸 하나가 화면 하나다 */
+.pb-track {
+  --faces: 1;
+  display: flex; min-width: 0; min-height: 0; overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory; scrollbar-width: none; container-type: size;
+}
+.pb-track::-webkit-scrollbar { display: none; }
+.pb-track.two { --faces: 2; }
+.pb-slide { flex: 0 0 100%; display: flex; align-items: center; justify-content: center; scroll-snap-align: center; scroll-snap-stop: always; }
+
+.pb-page {
+  position: relative; width: min(calc((100cqw - 20px) / var(--faces)), calc((100cqh - 12px) * 210 / 297)); aspect-ratio: 210 / 297;
+  background: #fff; box-shadow: 0 3px 14px rgb(20 32 58 / 22%);
+}
+.pb-page.blank { background: #f6f4ef; }
+.pb-page.left::after, .pb-page.right::after { content: ''; position: absolute; inset: 0; width: 7%; pointer-events: none; }
+.pb-page.left::after { left: auto; right: 0; background: linear-gradient(to left, rgb(20 32 58 / 20%), transparent); }
+.pb-page.right::after { background: linear-gradient(to right, rgb(20 32 58 / 20%), transparent); }
+.pb-open { display: block; width: 100%; height: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; }
+.pb-open img { display: block; width: 100%; height: 100%; }
+.pb-open img:not([src]) { visibility: hidden; }
+.pb-page.failed img { display: none; }
+.pb-page.failed .pb-open::before { content: '그림을 불러오지 못했어요. 눌러서 다시 불러오기'; display: block; padding: 24px; line-height: 1.7; }
+.pb-video { position: absolute; border-radius: 99px; }
+.pb-video::before { content: ''; position: absolute; inset: -4px -6px; } /* 손가락으로 누르기 쉽게 */
+.pb-video:hover { background: rgb(255 195 90 / 28%); }
+
+.pb-bar { width: 100%; max-width: 900px; margin: 0 auto; display: flex; align-items: center; gap: 8px; padding: 4px 12px; padding-bottom: max(8px, env(safe-area-inset-bottom)); }
+.pb-bar[hidden] { display: none; }
+.pb-bar button { flex: none; width: 48px; height: 48px; border: 0; border-radius: 50%; background: #14203a; color: #fff; font-size: 1.7rem; line-height: 1; cursor: pointer; }
+.pb-bar button:disabled { opacity: .25; cursor: default; }
+.pb-place { flex: 1; min-width: 0; max-width: 640px; margin: 0 auto; text-align: center; }
+.pb-place input { display: block; width: 100%; height: 26px; accent-color: #b4640a; }
+.pb-place p { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .92rem; line-height: 1.4; }
+
+.pb-zoom { width: 100vw; height: 100dvh; max-width: none; max-height: none; padding: 0; border: 0; background: #14203a; }
+.pb-zoom-area { width: 100%; height: 100%; overflow: auto; overscroll-behavior: contain; cursor: grab; }
+.pb-zoom-area img { display: block; max-width: none; margin: 0 auto; user-select: none; -webkit-user-drag: none; }
+.pb-zoom button {
+  position: fixed; top: max(12px, env(safe-area-inset-top)); right: 12px; min-width: 64px; min-height: 44px; border: 2px solid #fff; border-radius: 99px;
+  background: #14203a; color: #fff; font-weight: 600; cursor: pointer;
+}

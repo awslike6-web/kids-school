@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="robots" content="noindex">
+  <title>우리 책 - 김s 공부방</title>
+  <link rel="icon" href="../../icon-192.png">
+  <link rel="stylesheet" href="./photobook.css?v=663c5271">
+</head>
+<body>
+  <!-- 책 내용은 가족 키가 있어야 서버에서 받는다. 이 파일에는 사진·글이 없다 (명세: docs/gallery_archive_spec.md §5-5) -->
+  <header class="pb-top">
+    <a class="pb-back" href="./gallery.html">← 갤러리</a>
+    <h1 id="pbTitle">우리 책</h1>
+  </header>
+  <main id="pbStage" class="pb-stage"><p class="pb-message">책을 펼치는 중이에요…</p></main>
+  <nav id="pbBar" class="pb-bar" aria-label="쪽 넘기기" hidden>
+    <button type="button" id="pbPrev" aria-label="이전 쪽">‹</button>
+    <div class="pb-place">
+      <input type="range" id="pbRange" min="0" value="0" aria-label="쪽 고르기">
+      <p id="pbLabel" aria-live="polite"></p>
+    </div>
+    <button type="button" id="pbNext" aria-label="다음 쪽">›</button>
+  </nav>
+  <dialog id="pbZoom" class="pb-zoom" aria-label="크게 보기">
+    <div class="pb-zoom-area" id="pbZoomArea" tabindex="0"><img id="pbZoomImage" alt=""></div>
+    <button type="button" id="pbZoomClose">닫기</button>
+  </dialog>
+  <noscript><p class="pb-message">자바스크립트를 켜야 책을 볼 수 있어요.</p></noscript>
+
+  <script src="../config.js?v=347ed26c"></script>
+  <script src="../core/family-media.js?v=61c47695"></script>
+  <script src="./photobook.js?v=c7ef4b03"></script>
+</body>
+</html>
