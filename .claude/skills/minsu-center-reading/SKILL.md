@@ -34,31 +34,26 @@ description: 민수(초5) 센터 독해 수업(교재 사진·손글씨 메모)�
        print(w, len((res or {}).get('results', [])))
    "
    ```
-3. **ASDST 계획 보고 및 사용자 승인**:
-   - 회차·학습일·제목·지문 문단 수·객관식 문항 수·어휘 목록(신규/병합 구분)·합격 기준을 ASDST 형식으로 보고하고 승인을 받는다.
-4. **JSON 작성 및 공식 등록·음성 생성 실행**:
+3. **JSON 작성과 미리보기**:
    - 임시 JSON은 `D:/ai-sandbox/scratch/reading_passage_<N>.json`에 작성한다(NVMe 수명 방어).
-   - 아래 명령으로 노션 `LIBRARY_DB`·`VOCA_DB` 등록, 로컬 캐시 저장, Edge-TTS MP3 생성을 한 번에 실행한다.
+   - 정형 등록(L0)이라 따로 승인을 기다리지 않는다(루트 `GEMINI.md` §7-7). `--dry-run`으로 신규/갱신 여부, 문항 수, 정답, 어휘 수를 확인한다. 글자나 정답이 불명확하면 추측하지 말고 이때 사용자에게 묻는다.
    ```powershell
-   C:\Users\pc\AppData\Local\Python\pythoncore-3.14-64\python.exe -X utf8 scripts/register_reading_passage.py --file "D:\ai-sandbox\scratch\reading_passage_<N>.json"
+   C:\Users\pc\AppData\Local\Python\pythoncore-3.14-64\python.exe -X utf8 scripts/register_reading_passage.py --file "D:\ai-sandbox\scratch\reading_passage_<N>.json" --dry-run
    ```
+4. **공식 등록·음성 생성 실행**:
+   - 같은 명령을 `--dry-run` 없이 실행하면 노션 `LIBRARY_DB`·`VOCA_DB` 등록, 로컬 캐시 저장, Edge-TTS MP3 생성을 한 번에 한다.
    - DB 일부 실패나 MP3 생성 실패가 나면 노션 재등록을 반복하지 말고 `build_center_reading_audio.py`로 음성만 보완한다.
 5. **정적 검증 (모두 통과 필수)**:
    - 노션 재조회: `LIBRARY_DB` `book_<N>` = 1건, `VOCA_DB` `단원 contains '<N>번'` = 등록 어휘 수 일치.
    - 음성 매핑 점검: `C:\Users\pc\AppData\Local\Python\pythoncore-3.14-64\python.exe -X utf8 scripts/build_center_reading_audio.py --order <N> --check` → `생성 필요 0개 · 매핑 누락 0개`.
    - 파이썬 테스트: `C:\Users\pc\AppData\Local\Python\pythoncore-3.14-64\python.exe -X utf8 scripts/test_center_reading_audio.py` → OK.
-   - 계약 검사: `C:\Users\pc\AppData\Local\Python\pythoncore-3.14-64\python.exe -X utf8 scripts/verify_contracts.py --mode file --file kids-school-main/kids/data/reading_passages_cache.json`.
-   - 공부방 Node 회귀 테스트: `cd kids-school-main; node --test --test-reporter=tap "tests/**/*.test.mjs" | Select-Object -Last 10` → `fail 0`.
-6. **모바일(412×915) 미리보기 및 MP3 HTTP 200 확인**:
-   - `kids-school-main/scripts/guarded_preview_server.py 8767`을 백그라운드로 띄운다.
-   - Playwright 스크립트(`D:/ai-sandbox/scratch/verify_<N>_ui.py`)로 노션 쓰기(`/pages`, `PATCH`)는 차단하고, `가족 인증 키 등록` 모달이 뜨면 `_proxy_headers({})["X-Family-Key"]`를 `input:visible`에 입력해 저장한다.
-   - 아래 5장 스크린샷을 `D:/ai-sandbox/scratch/verify_<N>/`에 캡처하고 직접 열어 눈으로 확인한다:
-     1. 정밀 독해 목록의 `<N>번 <제목> · <문항수>문항` 카드
-     2. 지문 화면 + `⏹️ 낭독 멈추기` 상태 (MP3 HTTP 200 확인)
-     3. 1번 객관식 문제 화면
-     4. 국어 용어방 `<N>번 - <제목> (<어휘수>개)` 항목
-     5. `monster_lab.html?user=minsu` 부모 진도 관리판의 `<N>번` 칩
-   - `PAGE ERRORS: []`와 MP3 HTTP 200 확인 후 미리보기 서버를 종료한다.
+   - 공부방 Node 회귀 시험은 푸시할 때 훅이 돌리므로 따로 돌리지 않는다.
+6. **폰 크기(412×915) 화면 확인**:
+   - 회차별 스크립트를 새로 쓰지 않고 관제탑 루트에서 공식 도구를 실행한다(여러 회차는 `--order 48 49`). 미리보기 서버 켜고 끄기, 노션 쓰기 차단, 가족 인증 키 입력을 도구가 하고, 문항 수·어휘 수·낭독 단추·MP3 응답·진도 칩을 캐시와 견준다.
+   ```powershell
+   C:\Users\pc\AppData\Local\Python\pythoncore-3.14-64\python.exe -X utf8 scripts/verify_center_reading.py --order <N>
+   ```
+   - `✅`가 나와도 `D:/ai-sandbox/scratch/verify_<N>/`의 사진 5장(독해 목록, 지문 낭독, 1번 문제, 용어방, 부모 진도 관리판)을 직접 열어 눈으로 확인한다. 화면이 바뀌어 도구가 멈추면 도구를 고친다.
 7. **커밋·푸시 및 노션 기록**:
    - `kids-school-main`에서 변경된 데이터·음성 파일만 지정해 커밋·푸시한다(`git add -A` 금지, `Agent: {도구} ({모델})` 트레일러 필수, 로컬 CI 통과 확인).
      ```powershell
@@ -84,6 +79,5 @@ description: 민수(초5) 센터 독해 수업(교재 사진·손글씨 메모)�
 ## 4. 함정 (실전 주의사항)
 - **Worker 가족 인증 키(`X-Family-Key`)**: `minmin-notion` 프록시는 `X-Family-Key` 헤더가 없으면 401을 반환한다. Python 노션 조회는 직접 `urllib`를 짜지 말고 `register_reading_passage.send_notion_request`를 재사용한다.
 - **`--check` 옵션**: `build_center_reading_audio.py --order <N> --check`는 로컬 캐시 기준으로 검사하며, `--from-notion`은 인증 헤더가 없을 때 401이 날 수 있으므로 로컬 캐시 갱신 직후 점검에는 `--order <N> --check`를 사용한다.
-- **Playwright 모달 입력**: `korean.html`에 숨겨진 `#fairy-input`이 먼저 잡히므로 가족 인증 키 모달 입력 시 반드시 `page.locator("input:visible").first`를 사용한다.
 - **Python 실행 경로**: 이 PC에서 `edge-tts`가 설치된 실행 파일은 `C:\Users\pc\AppData\Local\Python\pythoncore-3.14-64\python.exe`이다(`python` 별칭은 샌드박스에서 실패할 수 있음).
 - **공유 폴더 안전**: `kids-school-main`에는 미추적 `scratch/` 등이 있을 수 있으므로 절대 `git add -A`·`git commit -a`를 쓰지 않는다.
