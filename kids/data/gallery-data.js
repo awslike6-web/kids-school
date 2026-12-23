@@ -29,6 +29,32 @@ const DEFAULT_GALLERY_DATA = [
     "videoBtnText": "🎄 눈 내리는 크리스마스 AI 영상 감상하기 ✨"
   },
   {
+    "id": "art_together_20261223_tree_musicbox",
+    "author": "공동",
+    "authorKey": "together",
+    "title": "🎄 오빠가 만들어 하나씩 나눠 가진 크리스마스 트리 오르골 (실물 & 영상)",
+    "category": "만들기/공예",
+    "categoryIcon": "✂️",
+    "date": "2026-12-23",
+    "grade": "민수 & 민서 합작",
+    "imageUrl": "https://raw.githubusercontent.com/awslike6-web/kids-archive/main/assets/media/together/2026_elem/together_20261223_tree_musicbox.jpg",
+    "galleryImages": [
+      "https://raw.githubusercontent.com/awslike6-web/kids-archive/main/assets/media/together/2026_elem/together_20261223_tree_musicbox.jpg"
+    ],
+    "hasCutout": false,
+    "artistNote": "민수가 크리스마스 트리 오르골을 두 개 만들어서 하나는 동생 민서에게 선물했어요! 노란 언덕에 하얀 눈과 반짝이 보석, 빨간 코 사슴을 꾸미고, 눈 덮인 트리에는 알록달록 방울을 달았습니다. 🎄🎁",
+    "likes": 0,
+    "stickers": {
+      "heart": 0,
+      "thumb": 0,
+      "star": 0,
+      "trophy": 0
+    },
+    "comments": [],
+    "videoUrl": "https://raw.githubusercontent.com/awslike6-web/kids-archive/main/assets/media/together/2026_elem/together_20261223_tree_musicbox_video.mp4",
+    "videoBtnText": "🎵 빙글빙글 도는 트리 오르골 영상 보기 🎄"
+  },
+  {
     "id": "art_minsu_20261215_scroll",
     "author": "민수",
     "authorKey": "son",

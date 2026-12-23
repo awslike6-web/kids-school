@@ -377,5 +377,15 @@
     "date": "2026-12-15",
     "artistNote": "화요일 미술 시간에 완성해 온 전통 족자 작품입니다! 은은한 비단 무늬 족자 안에 꽃과 나비, 분홍빛 곡선을 정성껏 그리고, 오른쪽 아래에 빨간색 내 이름 낙관까지 멋지게 찍었어요. 🎨🦋",
     "grade": "5학년"
+  },
+  "art_together_20261223_tree_musicbox": {
+    "title": "🎄 오빠가 만들어 하나씩 나눠 가진 크리스마스 트리 오르골 (실물 & 영상)",
+    "category": "만들기/공예",
+    "categoryIcon": "✂️",
+    "date": "2026-12-23",
+    "artistNote": "민수가 크리스마스 트리 오르골을 두 개 만들어서 하나는 동생 민서에게 선물했어요! 노란 언덕에 하얀 눈과 반짝이 보석, 빨간 코 사슴을 꾸미고, 눈 덮인 트리에는 알록달록 방울을 달았습니다. 🎄🎁",
+    "grade": "민수 & 민서 합작",
+    "videoUrl": "https://raw.githubusercontent.com/awslike6-web/kids-archive/main/assets/media/together/2026_elem/together_20261223_tree_musicbox_video.mp4",
+    "videoBtnText": "🎵 빙글빙글 도는 트리 오르골 영상 보기 🎄"
   }
 }
