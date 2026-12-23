@@ -429,5 +429,5 @@ python -X utf8 scripts/register_reading_passage.py --file "검수한지문.json"
 
 **현재 발화 범위와 확장 시 동기화**: 정밀 독해는 본문과 진입 안내, 민수 3·3·3은 `q.audioText`의 어휘/속담을 읽는다. 생성기는 제목과 뜻풀이도 준비한다. 독해 질문·해설과 예문은 현재 자동 낭독 경로가 없어 필수 생성 목록에서 제외한다. 향후 읽기 기능을 추가할 때는 그 최종 발화 문자열을 생성 목록·회귀 시험에 함께 추가한다.
 
-**검증 명령**: master-tower에서 `python -X utf8 scripts/test_center_reading_audio.py`, 공부방에서 `node --test "tests/**/*.test.mjs"` 및 `node scripts/verify_center_audio.cjs`. 브라우저 시험은 운영 DB 쓰기를 차단하고 모바일 390px·PC 1280px에서 실제 MP3 디코딩·중지·본문 변경·5분방 러너 경로를 검사한다. 결과 이미지는 git에 넣지 않고 `master-tower/scratch/center-audio-verification/`에 둔다.
+**검증 명령**: master-tower에서 `python -X utf8 scripts/test_center_reading_audio.py`, 공부방에서 `node --test "tests/**/*.test.mjs"` 및 `node scripts/verify_center_audio.cjs`. 브라우저 시험은 운영 DB 쓰기를 차단하고 모바일 390px·PC 1280px에서 실제 MP3 디코딩·중지·본문 변경·5분방 러너 경로를 검사한다. 결과 이미지는 git에 넣지 않고 `master-tower/scratch/center-audio-verification/`에 둔다. 새 회차를 등록한 뒤의 폰 크기 화면 확인은 관제탑 `scripts/verify_center_reading.py --order <N>`(목록·지문 낭독·첫 문제·용어방·진도 관리판 사진 5장, 노션 쓰기 차단)으로 한다.
 
