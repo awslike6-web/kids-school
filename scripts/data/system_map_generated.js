@@ -242,6 +242,7 @@ window.SYSTEM_MAP_GENERATED = {
       {"name": "my-room-core.js", "path": "kids-school-main/kids/common_space/my-room-core.js", "domain": [], "docs": ["homeschool_spec.md", "world_module_spec.md", "core_catalog_archive.md"]},
       {"name": "my-room-dolls.js", "path": "kids-school-main/kids/common_space/my-room-dolls.js", "domain": [], "docs": ["world_module_spec.md", "core_catalog_archive.md"]},
       {"name": "my-room-main.js", "path": "kids-school-main/kids/common_space/my-room-main.js", "domain": [], "docs": ["homeschool_spec.md", "refactor_C_fairy_chain_spec.md", "world_module_spec.md"]},
+      {"name": "photobook.js", "path": "kids-school-main/kids/common_space/photobook.js", "domain": [], "docs": ["gallery_archive_spec.md", "CORE_CATALOG.md"]},
       {"name": "voca_common.js", "path": "kids-school-main/kids/common_space/voca_common.js", "domain": [], "docs": ["other_subjects_spec.md", "CORE_CATALOG.md", "core_catalog_archive.md"]},
       {"name": "voca_modal.js", "path": "kids-school-main/kids/common_space/voca_modal.js", "domain": [], "docs": ["CORE_CATALOG.md", "core_catalog_archive.md"]},
       {"name": "config.js", "path": "kids-school-main/kids/config.js", "domain": [], "docs": ["family_mail_spec.md", "family_quiz_spec.md", "gallery_archive_spec.md"]},
@@ -635,5 +636,5 @@ window.SYSTEM_MAP_GENERATED = {
       {"name": "THEATER_DB", "path": "notion:THEATER_DB", "domain": [], "docs": []}
     ]
   },
-  "hidden": {"source": 71, "skill": 9, "module": 0, "pipe": 0, "db": 8}
+  "hidden": {"source": 73, "skill": 9, "module": 0, "pipe": 0, "db": 8}
 };
