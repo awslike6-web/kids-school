@@ -311,6 +311,9 @@ python -X utf8 scripts/register_reading_passage.py --file kids-school-main/scrip
 - **단원 칩 연동 결정**: 국어방에는 로비 단원 칩을 새로 만들지 않는다. 영어방은 칩에서 고른 단원을 독해·토론 목록 맨 위에 펼치기만 하고 거르지 않는다(`docs/english_spec.md` 5단계).
 - 원인 조사·개편안: agy Hydrogen(원인 검증·목차 코드 초안), Argon(목록 개편안 검토), 구현·검증 Claude.
 
+## 5-7. 방학숙제 디딤돌 (명세 단계, 2026-12-25)
+- 겨울방학 어휘 숙제와 **회차 제목은 같고 문제는 다른** 연습. 시범 3회차 명세: [`korean_homework_vocab_spec.md`](korean_homework_vocab_spec.md).
+
 ## 6. 보상 및 학습일지 가드레일 (StudyLog Guardrails)
 
 1. **2문제당 1개 + 10문제 완주 보너스 원칙**:

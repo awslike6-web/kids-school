@@ -1,0 +1,366 @@
+// 🎒 방학숙제 디딤돌 (국어 어휘, docs/korean_homework_vocab_spec.md)
+// 회차마다 세 칸: 🌱 먼저 배우기(3지선다) → 📖 숙제 책 풀기(종이) → 👋 다시 만나기(다음 날 5분 퀘스트)
+// - 문항·회차 목록은 노션 CURRICULUM_DB에서만 읽는다: 과목=국어 · 구역=탐구퀴즈 · 단원이 「[방학숙제 」로 시작.
+// - 문제 화면과 2단계 힌트는 수학 탐험관 공용 부품(MathExplorer.makeUi, MathDrill)을 그대로 쓴다.
+// - 숙제 책의 문제와 답은 보여 주지 않는다.
+(function (global) {
+  'use strict';
+
+  var UNIT_HEAD = '[방학숙제 ';
+  var DEFAULT_PROXY = 'https://minmin-notion.awslike6.workers.dev';
+  var DEFAULT_DB_ID = '3e8a27115b68806d94bfc81e9b3435fa';
+  var STORE_PREFIX = 'korean_homework_v1_';
+  var RETRY_WAITS = [1500, 3500];
+  var MAX_PAGES = 20; // 100행씩. 34회차면 272행
+  var MET_WORDS = 6; // 이만큼 한 번 이상 맞히면 「다시 만나기」 ✅
+  var LEARN_GEMS = 3;
+
+  // ---------- 노션 ----------
+  function buildQueryBody(cursor) {
+    var body = {
+      page_size: 100,
+      filter: { and: [
+        { property: '과목', select: { equals: '국어' } },
+        { property: '구역', select: { equals: '탐구퀴즈' } },
+        { property: '단원', rich_text: { starts_with: UNIT_HEAD } }
+      ] },
+      sorts: [{ timestamp: 'created_time', direction: 'ascending' }] // 정렬이 없으면 쪽 경계에서 행이 빠진다
+    };
+    if (cursor) body.start_cursor = cursor;
+    return body;
+  }
+
+  function fetchAll() {
+    var cfg = (typeof global.APP_CONFIG !== 'undefined' && global.APP_CONFIG) || {};
+    var url = (cfg.WORKER_PROXY_URL || DEFAULT_PROXY) + '/v1/databases/' + (cfg.CURRICULUM_DB_ID || DEFAULT_DB_ID) + '/query';
+    var pages = [];
+    function next(cursor, n) {
+      return global.fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(buildQueryBody(cursor)) })
+        .then(function (res) {
+          if (!res.ok) { var err = new Error('HTTP ' + res.status); err.status = res.status; throw err; }
+          return res.json();
+        })
+        .then(function (data) {
+          pages = pages.concat((data && data.results) || []);
+          if (data && data.has_more && data.next_cursor && n < MAX_PAGES) return next(data.next_cursor, n + 1);
+          return pages;
+        });
+    }
+    return next('', 1);
+  }
+
+  // → Promise<{ rounds, fail }> (fail: '' | 'offline' | 'key' | 'empty'). 거절(reject)하지 않는다.
+  function loadRounds(opts) {
+    var o = opts || {};
+    var wait = o.wait || function (ms) { return new Promise(function (done) { setTimeout(done, ms); }); };
+    function attempt(n) {
+      return fetchAll().then(function (pages) {
+        var rounds = groupRounds(global.MathExplorerQuiz.buildQuizFromPages(pages));
+        return { rounds: rounds, fail: rounds.length ? '' : 'empty' };
+      }).catch(function (err) {
+        if (err && (err.status === 401 || err.status === 403)) return { rounds: [], fail: 'key' };
+        if (n > RETRY_WAITS.length) return { rounds: [], fail: 'offline' };
+        return wait(RETRY_WAITS[n - 1]).then(function () { return attempt(n + 1); });
+      });
+    }
+    return attempt(1);
+  }
+
+  // ---------- 회차 ----------
+  function titleOf(unit) {
+    var at = unit.indexOf('] ');
+    return at === -1 ? unit : unit.slice(at + 2);
+  }
+
+  // 문항(학년·단원·제목순) → 회차 [{ unit, grade, title, items }], 숙제 책 순서
+  function groupRounds(items) {
+    var byUnit = {};
+    var rounds = [];
+    (items || []).forEach(function (item) {
+      if (!item || typeof item.unit !== 'string' || item.unit.indexOf(UNIT_HEAD) !== 0) return;
+      if (!Object.prototype.hasOwnProperty.call(byUnit, item.unit)) {
+        byUnit[item.unit] = { unit: item.unit, grade: item.grade || '', title: titleOf(item.unit), items: [] };
+        rounds.push(byUnit[item.unit]);
+      }
+      byUnit[item.unit].items.push(item);
+    });
+    return rounds.sort(function (a, b) { return a.unit.localeCompare(b.unit, 'ko', { numeric: true }); });
+  }
+
+  // ---------- 진도 (기기 저장) ----------
+  function pad2(n) { return n < 10 ? '0' + n : String(n); }
+  // 기기 시간대와 상관없이 한국 날짜 YYYY-MM-DD
+  function kstDate(now) {
+    var d = new Date((now === undefined ? Date.now() : now) + 9 * 3600 * 1000);
+    return d.getUTCFullYear() + '-' + pad2(d.getUTCMonth() + 1) + '-' + pad2(d.getUTCDate());
+  }
+
+  function openStore(opts) {
+    var o = opts || {};
+    var storage = null;
+    try { storage = o.storage || global.localStorage; } catch (e) { storage = null; }
+    function raw(k) { try { return storage ? storage.getItem(k) : null; } catch (e) { return null; } }
+    var child = { son: 'minsu', daughter: 'minseo' }[raw('currentUser')] || '';
+    var parent = ['아빠', '엄마', '어른', 'admin'].indexOf(raw('currentUserName')) !== -1;
+    var keeps = Boolean(child) && !parent;
+    var memory = {}; // 로그인이 없거나 저장이 안 되면 이 화면 안에서만
+    function today() { return kstDate(o.now ? o.now() : undefined); }
+    function all() {
+      if (!keeps) return memory;
+      try {
+        var d = JSON.parse(raw(STORE_PREFIX + child) || '{}');
+        return d && typeof d === 'object' && !Array.isArray(d) ? d : {};
+      } catch (e) { return {}; }
+    }
+    function get(unit) {
+      var d = all();
+      var r = Object.prototype.hasOwnProperty.call(d, unit) ? d[unit] : null;
+      return r && typeof r === 'object' ? r : {};
+    }
+    // 쓸 때마다 다시 읽어 그 회차만 고친다. 이미 적힌 값은 그대로 둔다 → 새로 적었으면 true
+    function mark(unit, key, value) {
+      if (parent) return false;
+      var d = all();
+      var r = get(unit);
+      if (r[key]) return false;
+      r[key] = value;
+      d[unit] = r;
+      if (!keeps) { memory = d; return true; }
+      try { storage.setItem(STORE_PREFIX + child, JSON.stringify(d)); } catch (e) { keeps = false; memory = d; }
+      return true;
+    }
+    function unmark(unit, key) {
+      var d = all();
+      if (!d[unit] || !d[unit][key]) return;
+      delete d[unit][key];
+      if (!keeps) return;
+      try { storage.setItem(STORE_PREFIX + child, JSON.stringify(d)); } catch (e) { /* 다음에 다시 */ }
+    }
+    return {
+      child: child, parent: parent, pays: Boolean(child) && !parent, today: today, get: get,
+      markLearn: function (unit) { return mark(unit, 'learn', today()); },
+      markPaper: function (unit) { return mark(unit, 'paper', today()); },
+      markPaid: function (unit) { return mark(unit, 'paid', true); },
+      unmarkPaid: function (unit) { unmark(unit, 'paid'); }
+    };
+  }
+
+  // 세 칸의 상태. again: 'closed' | 'tomorrow' | 'open' (부모는 모두 열어 봄)
+  function stepsOf(record, today, parent) {
+    var r = record || {};
+    var again = !r.paper ? 'closed' : (r.paper < today ? 'open' : 'tomorrow');
+    return { learnDone: Boolean(r.learn), paperOpen: Boolean(parent || r.learn), paperDone: Boolean(r.paper), again: parent ? 'open' : again };
+  }
+
+  function questUrl(unit, child) {
+    return '../../../quest_runner.html?user=' + (child === 'minseo' ? 'minseo' : 'minsu') + '&subject=korean&unit=' + encodeURIComponent(unit);
+  }
+
+  // 그 회차 낱말 중 한 번 이상 맞힌 수. 기기의 숙련도와 노션 숙련도 중 하나라도 있으면 센다
+  function metCount(records, unit, mastery, parseMastery) {
+    var items = (mastery && mastery.items) || {};
+    return (records || []).filter(function (r) {
+      if (!r || String(r.level || r.stage || '').trim() !== unit) return false;
+      var local = items[r.id || r.pageId]; // 퀘스트 숙련도와 같은 열쇠 순서
+      var remote = typeof parseMastery === 'function' ? parseMastery(r.mastery) : null;
+      return Boolean((local && local.c > 0) || (remote && remote.c > 0));
+    }).length;
+  }
+
+  // ---------- 화면 ----------
+  function call(name, arg) {
+    if (typeof global[name] !== 'function') return undefined;
+    try { return global[name](arg); } catch (e) { return undefined; } // 소리 오류는 학습을 멈추지 않는다
+  }
+
+  function mount(root, opts) {
+    if (!root || !global.MathExplorer || !global.MathExplorerQuiz) return null;
+    var store = (opts && opts.store) || openStore();
+    var say = function (text) { call('speakFairyTTS', text); };
+    var ui = global.MathExplorer.makeUi(say, function () { call('fairyPraise'); }, function () { call('fairyEncourage'); }, { hintSteps: 2 });
+    var el = ui.el;
+    var rounds = [];
+    var words = []; // 국어 낱말 (다시 만나기 ✅용)
+    var redraw = null; // 낱말이 늦게 오면 다시 그릴 화면 (문제를 푸는 중에는 없음)
+
+    function show(nodes, again) {
+      redraw = again || null;
+      call('stopFairyTTS');
+      root.replaceChildren.apply(root, nodes);
+      if (typeof global.scrollTo === 'function') global.scrollTo(0, 0);
+    }
+    function row(buttons) {
+      var r = el('div', 'mx-btn-row');
+      buttons.forEach(function (b) { r.appendChild(b); });
+      return r;
+    }
+    function met(unit) {
+      var M = global.QuestMastery;
+      if (!M || !store.child) return false;
+      return metCount(words, unit, M.loadStore(store.child), M.parseMastery) >= MET_WORDS;
+    }
+    function stateOf(round) {
+      var s = stepsOf(store.get(round.unit), store.today(), store.parent);
+      s.met = s.paperDone && met(round.unit); // 용어방에서 먼저 맞혔어도 숙제 뒤에 ✅
+      return s;
+    }
+    function nowText(s) {
+      if (s.learnDone && s.paperDone && s.met) return '세 칸을 모두 마쳤어요';
+      if (!s.learnDone) return '🌱 먼저 배우기부터';
+      if (!s.paperDone) return '📖 숙제 책을 펴요';
+      return s.again === 'open' ? '👋 낱말을 다시 만나요' : '👋 내일 다시 만나요';
+    }
+
+    function showList() {
+      var nodes = [];
+      var grade = null;
+      var card = null;
+      rounds.forEach(function (round) {
+        if (round.grade !== grade) {
+          grade = round.grade;
+          card = ui.card('📗 숙제 책 ' + grade);
+          nodes.push(card);
+        }
+        var s = stateOf(round);
+        var btn = ui.button('', 'mx-btn hw-round', function () { showRound(round); });
+        btn.appendChild(el('span', 'hw-round-title', round.title));
+        btn.appendChild(el('span', 'hw-round-now', nowText(s)));
+        var marks = el('span', 'hw-round-marks', [s.learnDone, s.paperDone, s.met].map(function (d) { return d ? '✅' : '⬜'; }).join(''));
+        marks.setAttribute('aria-hidden', 'true');
+        btn.appendChild(marks);
+        card.appendChild(btn);
+      });
+      show(nodes, showList);
+    }
+
+    function stepCard(icon, title, state, text, buttons) {
+      var card = el('section', 'mx-card hw-step hw-' + state);
+      var head = el('div', 'hw-step-head');
+      head.appendChild(el('span', 'hw-step-icon', state === 'done' ? '✅' : icon));
+      head.appendChild(el('h2', 'mx-title', title));
+      card.appendChild(head);
+      card.appendChild(ui.guide(text));
+      if (buttons.length) card.appendChild(row(buttons));
+      return card;
+    }
+
+    function showRound(round) {
+      var s = stateOf(round);
+      var learn = stepCard('🌱', '먼저 배우기', s.learnDone ? 'done' : 'now',
+        s.learnDone ? '다 배웠어요. 언제든 다시 볼 수 있어요.' : '숙제에 나올 낱말의 비밀을 먼저 찾아요. ' + round.items.length + '문제예요.',
+        [ui.button(s.learnDone ? '다시 배우기' : '▶ 시작', s.learnDone ? 'mx-btn' : 'mx-btn primary', function () { startLearn(round); })]);
+
+      var paperText = !s.paperOpen ? '먼저 배우기를 마치면 열려요.'
+        : (s.paperDone ? '숙제 책까지 다 풀었어요!' : '숙제 책 ' + round.grade + '의 「' + round.title + '」를 펴고 풀어요.');
+      var paper = stepCard('📖', '숙제 책 풀기', s.paperDone ? 'done' : (s.paperOpen ? 'now' : 'locked'), paperText,
+        s.paperOpen && !s.paperDone ? [
+          ui.button('다 했어요', 'mx-btn primary', function () {
+            store.markPaper(round.unit);
+            showRound(round); // 화면을 바꿀 때 소리를 멈추므로 칭찬은 그다음에
+            call('fairyPraise');
+          }),
+          ui.button('막혔어요', 'mx-btn', function () { startLearn(round); })
+        ] : []);
+
+      var againText = { closed: '숙제 책을 다 풀면 다음 날 열려요.', tomorrow: '내일 열려요. 오늘은 여기까지!', open: '숙제에서 만난 낱말을 새 문장으로 다시 만나요.' }[s.again];
+      var again = stepCard('👋', '다시 만나기', s.met ? 'done' : (s.again === 'open' ? 'now' : 'locked'),
+        s.met ? '낱말을 잘 기억하고 있어요. 또 만나도 좋아요.' : againText,
+        s.again === 'open' ? [ui.button('⚡ 5분 퀘스트로', 'mx-btn primary', function () {
+          global.location.href = questUrl(round.unit, store.child);
+        })] : []);
+
+      var head = ui.card('');
+      head.classList.add('hw-round-head');
+      head.appendChild(el('p', 'hw-book', '📗 숙제 책 ' + round.grade));
+      head.appendChild(el('h2', 'mx-title', round.title));
+      head.appendChild(ui.button('📚 다른 회차', 'mx-btn', showList));
+      show([head, learn, paper, again], function () { showRound(round); });
+    }
+
+    // 🌱 먼저 배우기: 문항을 제목(Q01…) 순서대로 한 번씩
+    function startLearn(round) {
+      var session = {};
+      var LL = global.LearningLog;
+      function ask(idx) {
+        if (idx >= round.items.length) { finish(); return; }
+        var item = round.items[idx];
+        var track = LL && LL.itemTracker && item.id
+          ? LL.itemTracker({ subject: '국어', list: round.items, idx: idx, session: session, key: LL.keyFor('c', item.id) }) : null;
+        var card = ui.card('🌱 먼저 배우기');
+        var top = el('div', 'hw-learn-top');
+        top.appendChild(el('div', 'mx-quiz-counter', (idx + 1) + ' / ' + round.items.length));
+        top.appendChild(ui.button('🔊 읽어 줘요', 'mx-btn', function () { say(item.q); }));
+        card.appendChild(top);
+        var next = ui.button(idx + 1 < round.items.length ? '다음 ▶' : '다 했어요 🎉', 'mx-btn primary', function () { ask(idx + 1); });
+        var nextRow = row([next]);
+        nextRow.hidden = true;
+        card.appendChild(ui.choiceQuestion({
+          question: item.q, choices: item.choices, answer: item.answerIndex, column: true,
+          hint: item.hint, explain: item.explain,
+          onHelp: function () { if (track) track.hint(); },
+          onWrong: function (text) { if (track) track.wrong(text); },
+          onSolved: function () { if (track) track.done(); nextRow.hidden = false; }
+        }));
+        card.appendChild(nextRow);
+        show([card, ui.button('그만하고 돌아가기', 'mx-btn hw-quit', function () { showRound(round); })]);
+      }
+      function finish() {
+        store.markLearn(round.unit);
+        if (store.pays && global.TodayPath) global.TodayPath.markDone({ subject: '국어', kind: 'quiz' });
+        showRound(round); // 화면을 바꿀 때 소리를 멈추므로 보상은 그다음에
+        payLearn(round.unit);
+        call('fairyReward');
+      }
+      ask(0);
+    }
+
+    // 회차마다 처음 한 번만. 지급 엔진이 없거나 실패하면 표시를 남기지 않아 다시 하면 받는다
+    function payLearn(unit) {
+      if (!store.pays || typeof global.grantRewardAndShowUI !== 'function' || !store.markPaid(unit)) return;
+      var res = false;
+      try { res = global.grantRewardAndShowUI(LEARN_GEMS, false, 'korean'); } catch (e) { res = Promise.reject(e); }
+      Promise.resolve(res).then(function (ok) {
+        if (!ok && !global.MinminRewardGrant) store.unmarkPaid(unit); // 거짓이어도 지급 모듈이 있으면 상한이거나 대기열
+      }, function () { store.unmarkPaid(unit); });
+    }
+
+    var FAIL_EMPTY = '아직 준비된 회차가 없어요. 부모님께 알려 주세요.';
+    function load() {
+      show([ui.guide('방학숙제를 불러오는 중이에요…')]);
+      return loadRounds(opts).then(function (got) {
+        if (got.fail) {
+          show([ui.guide(got.fail === 'empty' ? FAIL_EMPTY : global.MathExplorerQuiz.failText(got.fail)),
+            row([ui.button('🔁 다시 불러오기', 'mx-btn primary', load)])]);
+          return;
+        }
+        rounds = got.rounds;
+        showList();
+        loadWords();
+      });
+    }
+    // 낱말은 ✅ 표시에만 쓴다. 늦거나 실패해도 화면은 그대로
+    function loadWords() {
+      if (typeof global.fetchVocaFromNotion !== 'function') return;
+      Promise.resolve(global.fetchVocaFromNotion({ subject: '국어', studentName: store.child === 'minseo' ? '민서' : '민수' }))
+        .then(function (list) {
+          words = list || [];
+          if (words.length && redraw) redraw();
+        }, function () {});
+    }
+    return load();
+  }
+
+  var api = {
+    UNIT_HEAD: UNIT_HEAD, MET_WORDS: MET_WORDS,
+    buildQueryBody: buildQueryBody, loadRounds: loadRounds, groupRounds: groupRounds, titleOf: titleOf,
+    kstDate: kstDate, openStore: openStore, stepsOf: stepsOf, questUrl: questUrl, metCount: metCount, mount: mount
+  };
+  global.KoreanHomework = api;
+
+  if (typeof document !== 'undefined' && document && typeof document.addEventListener === 'function') {
+    document.addEventListener('DOMContentLoaded', function () {
+      var root = document.getElementById('hwRoot');
+      if (root) mount(root);
+    });
+  }
+})(typeof window !== 'undefined' ? window : globalThis);
