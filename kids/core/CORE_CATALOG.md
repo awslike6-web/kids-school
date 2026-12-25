@@ -55,6 +55,7 @@
 | `kids/core/quiz-flow-controller.js` | `window.QuizChoices`, `triggerQuizAdvance`, `setQuizFlowMode` | 객관식 보기 자동 섞기(`arrange`/`shuffle`) + 아이별 스피드/탐구 템포 제어 | `docs/quiz_choice_shuffle_spec.md` |
 | `kids/core/quiz-feedback-overlay.js` | `promptQuizRetryOrSkip`, `getVocaCommonUrl`, `__quizLeaveGuard` | 오답 다시풀기·뜻풀이·보카사전 딥링크 모달·이탈 방지 가드 | `docs/core_catalog_archive.md` |
 | `kids/core/reading_engine.js` | `ReadingEngine` | 모바일 핀포인트 독해 뷰어·힌트·3단계 문제 엔진 | `docs/korean_spec.md` |
+| `kids/js/korean_homework.js` | `KoreanHomework` | 🎒 방학숙제 디딤돌: 회차별 먼저 배우기·숙제 책·다음 날 다시 만나기 화면 (민수 국어방) | `docs/korean_homework_vocab_spec.md` |
 | `kids/js/storybook_engine.js` | `initStorybook`, `dispenseStorybookReward` | PC 양면 책 넘김·모바일 웹툰 동화 공통 뷰어 (`MinminRewardGrant` 완독 보상) | `kids-school-main/GEMINI.md` §3 |
 | `kids/core/unit_chip_bar.js` | `UnitChipBar` | 단원 선택 칩 바 및 특별 활동 `?grade=&unit=` 쿼리 바인딩 | `docs/english_spec.md`, `docs/society_spec.md` |
 | `kids/js/english_qwerty.js` · `kids/js/english_spell_tiles.js` | `EnglishQwerty`, `EnglishSpellTiles` (`mount`·`tokenize`) | 영어 철자 입력기 두 벌(폰 자판·글자 블럭), 같은 `mount` 계약. 클래스카드·단어퐁당 공용 | `docs/english_spec.md` §2-3·§2-4 |

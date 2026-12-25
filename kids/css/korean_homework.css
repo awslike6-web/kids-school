@@ -1,0 +1,29 @@
+/* 🎒 방학숙제 디딤돌 (docs/korean_homework_vocab_spec.md): 공용 math_explorer.css 다음에 싣는다 */
+body.mx-theme-homework {
+  --mx-head-a: #dcfce7; --mx-head-b: #ecfccb; --mx-line: #a3d977; --mx-strong: #365314; --mx-sub: #4d7c0f;
+  --mx-accent: #4d7c0f; --mx-accent-dark: #3f6212; --mx-soft: #ecfccb; --mx-softer: #f7fee7;
+}
+body.mx-theme-homework .mx-card { margin-bottom: 12px; }
+body.mx-theme-homework .mx-question, body.mx-theme-homework .mx-guide, .hw-round-title { word-break: keep-all; }
+
+/* 회차 목록: 제목 · 지금 할 일 · 세 칸 표시 */
+.hw-round {
+  display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; align-items: center;
+  width: 100%; min-height: 64px; margin-bottom: 8px; padding: 10px 14px; text-align: left;
+}
+.hw-round-title { font-size: 1.05rem; font-weight: 700; color: var(--mx-strong); }
+.hw-round-now { grid-column: 1; font-size: 0.88rem; font-weight: 500; color: #475569; }
+.hw-round-marks { grid-column: 2; grid-row: 1 / span 2; letter-spacing: 1px; white-space: nowrap; }
+
+/* 회차 안: 머리와 세 칸 */
+.hw-book { margin: 0 0 2px; font-size: 0.88rem; font-weight: 700; color: var(--mx-sub); }
+.hw-step-head { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.hw-step-head .mx-title { margin: 0; }
+.hw-step-icon { font-size: 1.4rem; line-height: 1; }
+.hw-now { border-color: var(--mx-accent); }
+.hw-locked { background: #f8fafc; border-style: dashed; }
+.hw-locked .mx-title { color: #64748b; }
+
+/* 먼저 배우기 */
+.hw-learn-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.hw-quit { display: block; margin: 4px auto 0; }

@@ -330,6 +330,11 @@
         return unit.startsWith('[센터 ') || unit.startsWith('[🏥 센터');
     }
 
+    // 방학숙제 회차 (docs/korean_homework_vocab_spec.md): 등록 자료가 쓰는 고정 머리
+    function isHomeworkUnit(unit) {
+        return unit.startsWith('[방학숙제 ');
+    }
+
     function unitLabel(unit) {
         const qm = window.QuestMastery;
         return (qm && typeof qm.stageLabel === 'function') ? qm.stageLabel(unit) : unit;
@@ -364,11 +369,11 @@
         });
 
         const textbookOrder = opts.textbookOrder || new Map();
-        const tops = { textbook: new Map(), center: new Map() };
+        const tops = { textbook: new Map(), center: new Map(), homework: new Map() };
         units.forEach(info => {
             const top = Object.entries(info.single).sort((a, b) => b[1] - a[1])[0];
             const semester = (top && top[0]) || info.fallback || '공통';
-            const kind = isCenterUnit(info.key) ? 'center' : 'textbook';
+            const kind = isCenterUnit(info.key) ? 'center' : (isHomeworkUnit(info.key) ? 'homework' : 'textbook');
             if (!tops[kind].has(semester)) tops[kind].set(semester, []);
             tops[kind].get(semester).push(info);
         });
@@ -393,14 +398,16 @@
                 id: `voca-${kind}`, title, icon, open: true,
                 children: semesters.map((sem, i) => ({
                     id: `voca-${kind}-${sem}`,
-                    title: `${sem} ${kind === 'center' ? '센터 회차' : '교과 단원'}`,
+                    title: `${sem} ${{ center: '센터 회차', homework: '방학숙제' }[kind] || '교과 단원'}`,
                     open: kind === 'textbook' && i === 0,
-                    items: tops[kind].get(sem).sort(kind === 'center' ? byCenter : byTextbook)
+                    items: tops[kind].get(sem).sort(kind === 'textbook' ? byTextbook : byCenter)
                         .map(info => ({ id: info.key, title: unitLabel(info.key), meta: `${info.count}개` }))
                 }))
             };
         };
-        return [makeTop('textbook', '교과 단원', '🏫'), makeTop('center', '센터 회차', '🏥')];
+        const groups = [makeTop('textbook', '교과 단원', '🏫'), makeTop('center', '센터 회차', '🏥')];
+        if (tops.homework.size) groups.push(makeTop('homework', '방학숙제', '🎒'));
+        return groups;
     }
 
     async function renderUnitDirectory(container, records, opts = {}) {

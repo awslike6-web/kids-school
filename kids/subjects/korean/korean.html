@@ -128,7 +128,7 @@
 <script src="../../js/korean_storybook.js?v=5215a54d"></script>
 <script src="../quest/quest-questions.js?v=a1de2d46"></script>
 <script src="../quest/quest-mastery.js?v=f88cfcc7"></script> <script src="../../js/dictation_ladder.js?v=d51315f3"></script> <script src="../../js/korean_dictation.js?v=c42d54ab"></script>
-<script src="../../js/korean_voca.js?v=32c5485a"></script>
+<script src="../../js/korean_voca.js?v=cf0d0bb4"></script>
 <script src="../../js/korean_sentence.js?v=206f1eed"></script>
 <script src="../../js/korean_mini_reading.js?v=2b93c925"></script>
 <script src="../../js/korean_common.js?v=e8c46b0b"></script>
@@ -161,7 +161,8 @@
                     { label: '단원 동화', icon: 'book', tone: 'sky', onClick: () => openMissionView('storybook') },
                     { label: '핵심 용어방', icon: 'bulb', tone: 'mint', onClick: () => openMissionView('voca') },
                     { label: '정밀 독해', icon: 'search', tone: 'lavender', onClick: () => openMissionView('reading') },
-                    { label: 'AI 토론방', icon: 'chat', tone: 'lemon', onClick: () => openMissionView('sentence') }
+                    { label: 'AI 토론방', icon: 'chat', tone: 'lemon', onClick: () => openMissionView('sentence') },
+                    { label: '방학숙제', icon: 'pencil', tone: 'pink', onClick: () => { window.location.href = 'homework.html'; } }
                 ]
         });
     }

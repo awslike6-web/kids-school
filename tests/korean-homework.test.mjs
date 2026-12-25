@@ -1,0 +1,167 @@
+// 🎒 방학숙제 디딤돌(KoreanHomework) 시험: 다음 날 열림·저장·조회 이어 읽기·자료 계약 (docs/korean_homework_vocab_spec.md)
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import vm from 'node:vm';
+import { readFileSync, readdirSync } from 'node:fs';
+import { read } from './split-rules.mjs';
+
+const plain = (x) => JSON.parse(JSON.stringify(x));
+function load(extra = {}) {
+  const window = { ...extra };
+  const sandbox = { window, setTimeout, console };
+  vm.createContext(sandbox);
+  for (const f of ['kids/subjects/math/js/math_explorer-quiz.js', 'kids/subjects/math/js/math_explorer-ladder.js', 'kids/js/korean_homework.js']) {
+    vm.runInContext(read(f), sandbox, { filename: f });
+  }
+  return window;
+}
+const H = load().KoreanHomework;
+
+function memoryStorage(init = {}) {
+  const m = new Map(Object.entries(init));
+  return { getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, String(v)), map: m };
+}
+const U1 = '[방학숙제 5-1] 1회. 공통된 한자가 쓰인 말 ①';
+const KEY = 'korean_homework_v1_minsu';
+
+test('한국 날짜: 자정 앞뒤로 날짜가 바뀐다 (기기 시간대와 무관)', () => {
+  assert.equal(H.kstDate(Date.parse('2026-12-31T14:59:59Z')), '2026-12-31');
+  assert.equal(H.kstDate(Date.parse('2026-12-31T15:00:00Z')), '2027-01-01');
+});
+
+test('다시 만나기는 숙제를 마친 다음 날부터, 부모는 모두 열어 본다', () => {
+  const r = { learn: '2026-12-31', paper: '2026-12-31' };
+  assert.equal(H.stepsOf({}, '2026-12-31').again, 'closed');
+  assert.equal(H.stepsOf({}, '2026-12-31').paperOpen, false);
+  assert.equal(H.stepsOf({ learn: '2026-12-31' }, '2026-12-31').paperOpen, true);
+  assert.equal(H.stepsOf(r, '2026-12-31').again, 'tomorrow');
+  assert.equal(H.stepsOf(r, '2027-01-01').again, 'open');
+  assert.deepEqual(plain(H.stepsOf({}, '2026-12-31', true)), { learnDone: false, paperOpen: true, paperDone: false, again: 'open' });
+});
+
+test('저장: 처음 적은 날짜와 보상 표시를 덮지 않고, 다른 회차를 지우지 않는다', () => {
+  const storage = memoryStorage({ currentUser: 'son', currentUserName: '민수', [KEY]: '{"다른 회차":{"learn":"2026-12-01"}}' });
+  let now = Date.parse('2026-12-28T03:00:00Z');
+  const s = H.openStore({ storage, now: () => now });
+  assert.equal(s.markLearn(U1), true);
+  assert.equal(s.markPaper(U1), true);
+  assert.equal(s.markPaid(U1), true);
+  now += 86400000;
+  assert.equal(s.markPaper(U1), false, '다음 날 또 눌러도 처음 날짜 그대로');
+  assert.equal(s.markPaid(U1), false, '보상은 회차마다 한 번');
+  assert.deepEqual(JSON.parse(storage.getItem(KEY)), { '다른 회차': { learn: '2026-12-01' }, [U1]: { learn: '2026-12-28', paper: '2026-12-28', paid: true } });
+  s.unmarkPaid(U1);
+  assert.equal(s.markPaid(U1), true, '지급에 실패하면 다시 받을 수 있다');
+});
+
+test('저장: 부모는 저장도 보상도 없고, 로그인이 없으면 화면 안에서만', () => {
+  const parent = memoryStorage({ currentUser: 'son', currentUserName: '아빠' });
+  const p = H.openStore({ storage: parent });
+  assert.equal(p.pays, false);
+  assert.equal(p.markLearn(U1), false);
+  assert.equal(parent.getItem(KEY), null);
+  const guest = memoryStorage();
+  const g = H.openStore({ storage: guest });
+  assert.equal(g.pays, false);
+  assert.equal(g.markLearn(U1), true);
+  assert.ok(g.get(U1).learn);
+  assert.equal(guest.map.size, 0);
+  const broken = memoryStorage({ currentUser: 'son', currentUserName: '민수', [KEY]: '[깨진' });
+  assert.deepEqual(plain(H.openStore({ storage: broken }).get(U1)), {});
+});
+
+const rich = (t) => ({ type: 'rich_text', rich_text: [{ plain_text: t }] });
+function page(id, grade, unit, title) {
+  return { id, properties: { 제목: { type: 'title', title: [{ plain_text: title }] }, 단원: rich(unit), 학년: { type: 'select', select: { name: grade } },
+    '퀴즈 질문': rich('질문'), '보기 1~4': rich('가\n나\n다'), 정답: { type: 'number', number: 2 }, 해설: rich('풀이'), 힌트: rich('힌트') } };
+}
+const reply = (body, status = 200) => Promise.resolve({ ok: status < 400, status, json: () => Promise.resolve(body) });
+
+test('조회: 100행이 넘어도 이어 읽고, 회차는 숙제 책 순서·문항은 번호 순서', async () => {
+  const bodies = [];
+  const w = load({ fetch: (url, init) => {
+    const b = JSON.parse(init.body); bodies.push(b);
+    return b.start_cursor
+      ? reply({ results: [page('c', '5-1', '[방학숙제 5-1] 2회. 나', 'Q01'), page('d', '5-1', U1, 'Q01')], has_more: false })
+      : reply({ results: [page('a', '5-1', '[방학숙제 5-1] 10회. 다', 'Q01'), page('b', '5-1', U1, 'Q02')], has_more: true, next_cursor: 'n2' });
+  } });
+  const got = await w.KoreanHomework.loadRounds();
+  assert.equal(got.fail, '');
+  assert.deepEqual(plain(got.rounds.map((r) => r.title)), ['1회. 공통된 한자가 쓰인 말 ①', '2회. 나', '10회. 다']);
+  assert.deepEqual(plain(got.rounds[0].items.map((i) => i.id)), ['d', 'b']);
+  assert.equal(bodies.length, 2);
+  assert.equal(bodies[1].start_cursor, 'n2');
+  assert.deepEqual(bodies[0].filter.and.map((f) => f.property), ['과목', '구역', '단원']);
+  assert.ok(bodies[0].sorts.length, '정렬이 없으면 쪽 경계에서 행이 빠진다');
+});
+
+test('조회 실패: 빈 결과·가족 키·끊김을 나누고, 키 문제는 다시 묻지 않는다', async () => {
+  const run = async (fn) => { let n = 0; const w = load({ fetch: () => { n += 1; return fn(n); } }); const g = await w.KoreanHomework.loadRounds({ wait: () => Promise.resolve() }); return [g.fail, n]; };
+  assert.deepEqual(await run(() => reply({ results: [] })), ['empty', 1]);
+  assert.deepEqual(await run(() => reply({}, 401)), ['key', 1]);
+  assert.deepEqual(await run(() => Promise.reject(new Error('끊김'))), ['offline', 3]);
+  assert.deepEqual(await run((n) => (n === 1 ? reply({}, 502) : reply({ results: [page('a', '5-1', U1, 'Q01')] }))), ['', 2]);
+});
+
+test('다시 만나기 ✅: 그 회차 낱말만, 기기나 노션 숙련도가 1 이상이면 센다', () => {
+  const parse = (t) => ({ c: Number(String(t || '').split('|')[0]) || 0 });
+  const recs = [{ id: 'a', level: U1, mastery: '' }, { id: 'b', level: U1, mastery: '2|2026-12-29|' }, { id: 'c', level: U1, mastery: '' }, { id: 'd', level: '다른 단원', mastery: '3||' }];
+  assert.equal(H.metCount(recs, U1, { items: { a: { c: 1 } } }, parse), 2);
+  assert.equal(H.questUrl(U1, 'minsu').split('unit=')[1], encodeURIComponent(U1));
+});
+
+const files = (dir) => readdirSync(`scripts/data/${dir}`).filter((f) => /^korean_.*_hw\d+\.json$/.test(f)).sort();
+const json = (dir, f) => JSON.parse(readFileSync(`scripts/data/${dir}/${f}`, 'utf8'));
+
+test('등록 자료: 문항과 낱말의 단원 이름이 글자까지 같다', () => {
+  assert.ok(files('curriculum').length >= 3);
+  assert.deepEqual(files('curriculum'), files('voca'));
+  for (const f of files('curriculum')) {
+    const q = json('curriculum', f), v = json('voca', f);
+    assert.equal(q.unit, v.unit, f);
+    assert.equal(q.grade, v.grade, f);
+    assert.ok(q.unit.startsWith(`${H.UNIT_HEAD}${q.grade}] `), q.unit);
+    assert.ok(v.voca.length >= 9, '3단계 레슨은 9개부터');
+  }
+});
+
+test('등록 자료: 첫 힌트가 정답을 말하지 않고, 풀이에 보기 번호가 없다', () => {
+  for (const f of files('curriculum')) for (const i of json('curriculum', f).items) {
+    const answer = i.choices[i.answer - 1].replace(/\s/g, '');
+    assert.ok(i.hint && !i.hint.replace(/\s/g, '').includes(answer), `${f} ${i.title}`);
+    assert.doesNotMatch(i.explanation, /[1-4]번/);
+    assert.equal(new Set(i.choices).size, 3, i.title);
+  }
+});
+
+test('등록 자료: 낱말은 문장 문제로 바뀌지 않는 어휘유형, 뜻풀이는 32자 안', () => {
+  for (const f of files('voca')) for (const v of json('voca', f).voca) {
+    assert.equal(v.type, '단어', v.word);
+    assert.ok(v.meaning.length <= 32 && !v.meaning.includes(v.word), v.word);
+    assert.ok((v.detail.match(/\(\s*\)/g) || []).length <= 1, v.word);
+  }
+});
+
+test('용어방: 방학숙제는 교과 단원과 섞이지 않고, 없으면 묶음도 없다', () => {
+  const sb = { window: {}, document: { addEventListener() {} }, localStorage: memoryStorage(), console };
+  sb.window.QuestMastery = undefined;
+  vm.createContext(sb);
+  vm.runInContext(read('kids/js/korean_voca.js'), sb);
+  const build = (recs) => plain(sb.window.KoreanVoca.buildUnitGroups(recs));
+  const book = { level: '1. 작품에 대한 의견을 나누어요', grades: ['5-2'] };
+  const groups = build([book, { level: U1, grades: ['5-1'] }]);
+  assert.deepEqual(groups.map((g) => g.title), ['교과 단원', '센터 회차', '방학숙제']);
+  assert.deepEqual(groups[0].children.flatMap((c) => c.items.map((i) => i.id)), [book.level]);
+  assert.equal(groups[2].children[0].items[0].id, U1);
+  assert.equal(build([book]).length, 2);
+});
+
+test('화면 파일: 과목을 수학 부품보다 먼저 정하고, 국어방은 민수에게만 카드를 준다', () => {
+  const html = read('kids/subjects/korean/homework.html');
+  assert.ok(html.indexOf("window.currentSubject = '국어'") > 0 && html.indexOf("window.currentSubject = '국어'") < html.indexOf('src="../math/js/math_explorer-shell.js'));
+  const room = read('kids/subjects/korean/korean.html');
+  const cards = room.slice(room.indexOf("cards: (child) => child === 'minseo'"));
+  assert.ok(cards.indexOf('homework.html') > cards.indexOf('핵심 용어방'), '민수 목록 쪽');
+  assert.equal(room.split('homework.html').length, 2);
+  assert.doesNotMatch(read('kids/js/korean_homework.js'), /speechSynthesis/);
+});
