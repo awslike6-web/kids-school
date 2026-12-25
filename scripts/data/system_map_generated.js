@@ -132,6 +132,7 @@ window.SYSTEM_MAP_GENERATED = {
       {"name": "homeschool_spec.md", "path": "kids-school-main/docs/homeschool_spec.md", "domain": [], "docs": ["homeschool_spec.md", "timetable_diary_spec.md", "CORE_CATALOG.md"]},
       {"name": "interactive_phase1_spec.md", "path": "kids-school-main/docs/interactive_phase1_spec.md", "domain": [], "docs": ["interactive_phase2_spec.md", "math_spec.md", "science_spec.md"]},
       {"name": "interactive_phase2_spec.md", "path": "kids-school-main/docs/interactive_phase2_spec.md", "domain": [], "docs": ["math_2-2_time_spec.md", "math_help_all_spec.md", "math_retry_kind_spec.md"]},
+      {"name": "korean_homework_vocab_spec.md", "path": "kids-school-main/docs/korean_homework_vocab_spec.md", "domain": ["korean"], "docs": ["korean_spec.md", "CORE_CATALOG.md"]},
       {"name": "learning_record_spec.md", "path": "kids-school-main/docs/learning_record_spec.md", "domain": [], "docs": ["english_spec.md", "interactive_phase1_spec.md", "interactive_phase2_spec.md"]},
       {"name": "learning_settings_chunk_spec.md", "path": "kids-school-main/docs/learning_settings_chunk_spec.md", "domain": [], "docs": ["CORE_CATALOG.md"]},
       {"name": "math_1-1_addsub_spec.md", "path": "kids-school-main/docs/math_1-1_addsub_spec.md", "domain": ["math"], "docs": ["math_1-1_addsub_spec.md", "math_1-1_number9_spec.md", "math_spec.md"]},
@@ -185,7 +186,7 @@ window.SYSTEM_MAP_GENERATED = {
       {"name": "math_6-2_fracdiv_spec.md", "path": "kids-school-main/docs/math_6-2_fracdiv_spec.md", "domain": ["math"], "docs": ["math_6-2_fracdiv_spec.md", "math_spec.md"]},
       {"name": "math_6-2_prop_spec.md", "path": "kids-school-main/docs/math_6-2_prop_spec.md", "domain": ["math"], "docs": ["math_6-2_carea_spec.md", "math_6-2_prop_spec.md", "math_spec.md"]},
       {"name": "math_6-2_space_spec.md", "path": "kids-school-main/docs/math_6-2_space_spec.md", "domain": ["math"], "docs": ["math_6-2_space_spec.md", "math_spec.md"]},
-      {"name": "math_help_all_spec.md", "path": "kids-school-main/docs/math_help_all_spec.md", "domain": ["math"], "docs": ["interactive_phase2_spec.md", "math_2-2_time_spec.md", "math_3-4_move_spec.md"]},
+      {"name": "math_help_all_spec.md", "path": "kids-school-main/docs/math_help_all_spec.md", "domain": ["math"], "docs": ["interactive_phase2_spec.md", "korean_homework_vocab_spec.md", "math_2-2_time_spec.md"]},
       {"name": "math_retry_day_spec.md", "path": "kids-school-main/docs/math_retry_day_spec.md", "domain": ["math"], "docs": ["math_help_all_spec.md", "math_retry_kind_spec.md", "math_spec.md"]},
       {"name": "math_retry_kind_spec.md", "path": "kids-school-main/docs/math_retry_kind_spec.md", "domain": ["math"], "docs": ["learning_record_spec.md", "math_2-2_time_spec.md", "math_help_all_spec.md"]},
       {"name": "mini_theater_spec.md", "path": "kids-school-main/docs/mini_theater_spec.md", "domain": [], "docs": ["CORE_CATALOG.md", "notion_schemas_school.md"]},
@@ -306,8 +307,9 @@ window.SYSTEM_MAP_GENERATED = {
       {"name": "english_voca.js", "path": "kids-school-main/kids/js/english_voca.js", "domain": ["english"], "docs": ["english_spec.md", "quiz_choice_shuffle_spec.md", "core_catalog_archive.md"]},
       {"name": "four_line_print.js", "path": "kids-school-main/kids/js/four_line_print.js", "domain": ["english"], "docs": ["english_spec.md", "refactor_batches.md"]},
       {"name": "korean_batchim_bingo.js", "path": "kids-school-main/kids/js/korean_batchim_bingo.js", "domain": ["korean"], "docs": ["korean_spec.md", "core_catalog_archive.md"]},
+      {"name": "korean_homework.js", "path": "kids-school-main/kids/js/korean_homework.js", "domain": ["korean"], "docs": ["korean_homework_vocab_spec.md", "CORE_CATALOG.md"]},
       {"name": "korean_storybook.js", "path": "kids-school-main/kids/js/korean_storybook.js", "domain": ["korean"], "docs": ["korean_spec.md", "core_catalog_archive.md"]},
-      {"name": "korean_voca.js", "path": "kids-school-main/kids/js/korean_voca.js", "domain": ["korean"], "docs": ["korean_spec.md", "quiz_choice_shuffle_spec.md", "core_catalog_archive.md"]},
+      {"name": "korean_voca.js", "path": "kids-school-main/kids/js/korean_voca.js", "domain": ["korean"], "docs": ["korean_homework_vocab_spec.md", "korean_spec.md", "quiz_choice_shuffle_spec.md"]},
       {"name": "lobby_config.js", "path": "kids-school-main/kids/js/lobby_config.js", "domain": [], "docs": ["family_baduk_spec.md", "family_chess_spec.md", "family_janggi_spec.md"]},
       {"name": "lobby_controller.js", "path": "kids-school-main/kids/js/lobby_controller.js", "domain": [], "docs": ["homeschool_spec.md", "learning_settings_chunk_spec.md", "quest_lesson_spec.md"]},
       {"name": "lobby_guardian_bank.js", "path": "kids-school-main/kids/js/lobby_guardian_bank.js", "domain": ["guardian"], "docs": ["homeschool_spec.md", "CORE_CATALOG.md"]},
@@ -636,5 +638,5 @@ window.SYSTEM_MAP_GENERATED = {
       {"name": "THEATER_DB", "path": "notion:THEATER_DB", "domain": [], "docs": []}
     ]
   },
-  "hidden": {"source": 73, "skill": 9, "module": 0, "pipe": 0, "db": 8}
+  "hidden": {"source": 76, "skill": 9, "module": 0, "pipe": 0, "db": 8}
 };
