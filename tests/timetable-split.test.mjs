@@ -138,3 +138,20 @@ for (const configured of [false, true]) {
     });
   }
 }
+
+test('요일 칸 배지는 오늘부터 6일 뒤까지의 행사만 붙고, 먼 행사는 띠배너에만 남는다', () => {
+  const { context } = sandbox(true); // 오늘 = 2026-10-31(토)
+  vm.runInContext(sources[0], context, { filename: files[0] });
+  const row = (targetDate, scope, extra = {}) => ({ title: '행사', child: '민수', scope, targetDate, periodNum: null, ...extra });
+  const badge = (r, day) => context.isDayEventNotice(r, day);
+  for (const scope of ['일일 전체', '전체 공지']) {
+    assert.equal(badge(row('2026-11-02', scope), '월요일'), true, `${scope}: 주말에 보는 다음 월요일`);
+    assert.equal(badge(row('2026-11-06', scope), '금요일'), true, `${scope}: 6일 뒤`);
+    assert.equal(badge(row('2026-11-07', scope), '토요일'), false, `${scope}: 7일 뒤는 오늘과 같은 요일이라 제외`);
+    assert.equal(badge(row('2026-11-11', scope), '수요일'), false, `${scope}: 다다음 주 수요일`);
+    assert.equal(badge(row('2027-01-27', scope), '수요일'), false, `${scope}: 몇 달 뒤 수요일`);
+  }
+  assert.equal(badge(row('2026-10-26', '일일 전체', { targetDateEnd: '2026-11-06' }), '월요일'), true, '이미 시작한 기간형');
+  assert.equal(badge(row(null, '일일 전체', { dayOfWeek: '수요일' }), '수요일'), true, '날짜 없는 요일 공지');
+  assert.equal(context.isTopBannerNotice(row('2027-01-27', '전체 공지')), true, '띠배너에는 계속 보임');
+});
