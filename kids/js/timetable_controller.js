@@ -338,10 +338,20 @@ function isTopBannerNotice(row) {
   return false;
 }
 
+/** 요일 칸에 붙일 만큼 가까운 날짜인지: 오늘부터 6일 뒤까지(요일마다 하루씩만 맞음). 날짜가 없으면 요일만 본다 */
+function isWithinHeaderWeek(row) {
+  if (!row.targetDate) return true;
+  const limit = new Date();
+  limit.setDate(limit.getDate() + 6);
+  const limitStr = `${limit.getFullYear()}-${pad2(limit.getMonth() + 1)}-${pad2(limit.getDate())}`;
+  return String(row.targetDate).split('T')[0] <= limitStr;
+}
+
 /** 🌟 [이벤트 오버레이 ②] 요일 헤더 일일 전체 일정 여부 확인 */
 function isDayEventNotice(row, dayName) {
   if (!matchesChildFilter(row)) return false;
   if (isNoticeRowExpired(row)) return false;
+  if (!isWithinHeaderWeek(row)) return false;
   const dow = getRowDayOfWeek(row);
   if (row.scope === '일일 전체') {
     return dow === dayName || dow === '매일' || (!dow && !row.subject);
