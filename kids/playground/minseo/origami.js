@@ -12,7 +12,6 @@
       name: '💖 마법의 반짝 사랑 하트',
       tagline: '구글 플로우 3D 비디오로 배우는 반짝이는 입체 하트',
       videoSrc: '../assets/videos/heart_origami.mp4',
-      fallbackVideoSrc: '../../../uploads/ex/origami/Origami_paper_folding_into_heart_202608310525.mp4',
       hasVideo: true,
       totalSteps: 5,
       steps: [
@@ -275,7 +274,10 @@
 
   function updateStepActiveBtn(idx) {
     document.querySelectorAll('.step-pill-btn').forEach(btn => {
-      btn.classList.toggle('active', parseInt(btn.dataset.stepIdx, 10) === idx);
+      const isActive = parseInt(btn.dataset.stepIdx, 10) === idx;
+      btn.classList.toggle('active', isActive);
+      // 폰에서는 단추 줄이 화면보다 길다: 화면은 그대로 두고 줄만 옆으로 옮겨 지금 단계를 보여 준다
+      if (isActive) btn.parentElement.scrollLeft += btn.getBoundingClientRect().left - btn.parentElement.getBoundingClientRect().left - 60;
     });
   }
 
@@ -351,15 +353,6 @@
     videoElem.addEventListener('ended', () => {
       updatePlayPauseBtn(false);
       targetStepEndTime = null;
-    });
-
-    // 비디오 로드 에러 시 fallback 경로 자동 전환
-    videoElem.addEventListener('error', () => {
-      const model = ORIGAMI_MODELS[currentModelKey];
-      if (model && model.fallbackVideoSrc && videoElem.src !== model.fallbackVideoSrc) {
-        videoElem.src = model.fallbackVideoSrc;
-        videoElem.load();
-      }
     });
   }
 
