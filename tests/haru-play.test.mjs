@@ -94,6 +94,22 @@ test('방금 쓴 줄이 노션 조회에 늦게 보여도 두 번 찍거나 소�
   assert.deepEqual([candy(net, '민서'), ticket(net, '민서')], [16, 1]);
 });
 
+test('노션에서 지운 도장은 10분 뒤 그 도장을 찍은 기기에서도 사라지고, 옛 방식으로 적힌 기기 기록도 되살리지 않는다', async () => {
+  const net = cloud(), store = new Map(), phone = device(net, { store }), board = phone.board();
+  await board.stampPlay('p58'); phone.minute(); await board.stampPlay('p60');
+  net.rows.splice(0, 1);
+  assert.equal((await board.load()).count, 2); // 조회가 늦는 것일 수 있어 잠깐은 그대로 둔다
+  phone.minute(10);
+  assert.deepEqual([(await board.load()).plays.p58.times, board.board().plays.p60.times], [0, 1]);
+  const old = [0, 1].map(day => `놀이도장::민서::p62::2026-12-${26 + day}T10:00:00::aaaaa${day}`);
+  store.set('haru_play_mine_minseo', JSON.stringify(old));
+  assert.equal((await board.load()).plays.p62.times, 0);
+  store.set('haru_play_mine_minseo', JSON.stringify([...old, '놀이도장::민서::p62::2026-12-27T10:09:00::bbbbbb']));
+  assert.equal((await board.load()).plays.p62.times, 1); // 바꾸기 직전에 찍은 것은 늦게 보여도 남는다
+  await board.stampPlay('p66');
+  assert.equal(Object.keys(JSON.parse(store.get('haru_play_mine_minseo'))).length, 2);
+});
+
 test('두 기기가 나눠 찍어 여덟이 되면 다음에 여는 기기가 소원권을 챙긴다', async () => {
   const net = cloud(), phone = device(net), tablet = device(net), a = phone.board(), b = tablet.board();
   net.lag = true;

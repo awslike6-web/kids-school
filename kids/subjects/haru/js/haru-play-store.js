@@ -8,7 +8,7 @@
   if (root) root.HaruPlayStore = api;
 })(typeof window !== 'undefined' ? window : null, function () {
   'use strict';
-  const HEAD = '놀이도장', WISH = 'wish', FIRST_PRIZE = 2, LEFT_MS = 60000;
+  const HEAD = '놀이도장', WISH = 'wish', FIRST_PRIZE = 2, LEFT_MS = 60000, LATE_MS = 10 * 60000;
   const NAMES = { minseo: '민서', minsu: '민수' };
 
   /** 줄 이름을 읽는다. 정해진 다섯 칸이 아니면 null */
@@ -25,7 +25,7 @@
    */
   function create({ child, playIds, storage, query, append, give, stamp, now = Date.now, random = Math.random }) {
     const name = NAMES[child], prefix = `${HEAD}::${name}::`;
-    const MINE = `haru_play_mine_${child}`; // 이 기기에서 저장한 줄. 노션 조회에 늦게 나타나도 빠뜨리지 않는다
+    const MINE = `haru_play_mine_${child}`; // { 줄 이름: 저장한 때 } 방금 저장한 줄이 노션 조회에 늦게 보이는 동안(10분)만 쓴다
     const WAIT = `haru_play_wait_${child}`; // { 놀이id: { title, paying? } } 저장이나 보상이 아직 안 끝난 것
     const read = (key, empty) => { try { return JSON.parse(storage.getItem(key)) || empty; } catch { return empty; } };
     const write = (key, value) => storage.setItem(key, JSON.stringify(value));
@@ -36,9 +36,17 @@
     };
     let rows = [];
 
+    /** 방금 저장한 줄. 오래된 것은 빼서, 노션에서 지운 도장이 이 기기에 남지 않게 한다 */
+    function recent() {
+      const saved = read(MINE, {});
+      // 2026-12-27까지는 때 없이 줄 이름만 배열로 적었다. 줄 이름 속 시각으로 읽는다
+      const list = Array.isArray(saved) ? saved.map(title => [title, Date.parse(`${parse(title)?.at}+09:00`)]) : Object.entries(saved);
+      return Object.fromEntries(list.filter(([, at]) => now() - at < LATE_MS));
+    }
+
     /** 같은 이름은 하나로 세고 시각 순서로 늘어놓는다 */
     function use(titles) {
-      rows = [...new Set([...titles, ...read(MINE, [])])].map(parse)
+      rows = [...new Set([...titles, ...Object.keys(recent())])].map(parse)
         .filter(row => row && row.name === name && (row.id === WISH || playIds.includes(row.id)))
         .sort((a, b) => (a.at + a.mark < b.at + b.mark ? -1 : 1));
     }
@@ -55,7 +63,7 @@
     async function save(id) {
       const add = async title => {
         await append(title, id);
-        write(MINE, [...read(MINE, []), title].slice(-60));
+        write(MINE, { ...recent(), [title]: now() });
         use(rows.map(row => row.title));
       };
       const fresh = () => `${prefix}${id}::${stamp()}::${random().toString(36).slice(2, 8).padEnd(6, '0')}`;
