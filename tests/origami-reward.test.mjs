@@ -68,7 +68,7 @@ test('화면을 열면 멈추지 않고 하트 단계 단추 5개와 제목이 �
 });
 
 test('접는 그림이 없는 작품은 고를 수 없고, 도안 없는 인쇄 단추는 숨겨 둔다', () => {
-  for (const key of ['frog', 'crane']) assert.match(html, new RegExp(`data-model="${key}" disabled`));
+  assert.match(html, /data-model="crane" disabled/);
   assert.match(html, /id="printPatternBtn"[^>]*display: none/);
 });
 
@@ -159,6 +159,30 @@ test('비행기를 고르면 접는 종이가 열리고, 마지막 날개를 펴
   await page.claim();
   assert.equal(page.patches[0]['미술 경험치'].number, 2);
   assert.equal(JSON.parse(page.store.get('origami_reward_minseo')).ids.airplane, 'done');
+});
+
+test('개구리: 13단계를 접어 세우면 보상이 나오고, 톡 누르면 뛰고 밀면 돌려 본다. 비행기와 따로 센다', async () => {
+  const page = open({ store: new Map([['origami_reward_minseo', JSON.stringify({ day: '2026-12-27', ids: { airplane: 'done' } })]]) });
+  const canvas = page.ids.get('foldCanvas'), btn = page.ids.get('foldPlayBtn'), move = (...list) => list.forEach(([type, x, y]) => canvas.handlers[type]({ type, pointerId: 1, clientX: x, clientY: y }));
+  page.pick('frog');
+  assert.match(page.window.spoken[0], /반으로 접기/);
+  for (let i = 1; i < 7; i++) page.ids.get('nextStepBtn').handlers.click();
+  page.wait(100); // 앞발: 두 점이 한곳에 모여 있어 오른쪽으로 끌어도 접힌다
+  move(['pointerdown', 180, 70], ['pointermove', 260, 90], ['pointerup', 260, 90]); page.wait(2500);
+  assert.equal(page.ids.get('foldScrub').value, 1000);
+  for (let i = 7; i < 13; i++) page.ids.get('nextStepBtn').handlers.click();
+  assert.equal(page.ids.get('stepProgressIndicator').textContent, '13 / 13 단계');
+  assert.equal(btn.textContent, '세워 보기');
+  btn.handlers.click(); page.wait(3000);
+  assert.equal(btn.textContent, '폴짝 뛰기');
+  move(['pointerdown', 180, 200], ['pointermove', 230, 200], ['pointerup', 230, 200]);
+  assert.equal(btn.disabled, false);
+  move(['pointerdown', 180, 200], ['pointermove', 183, 202], ['pointerup', 183, 202]);
+  assert.equal(btn.disabled, true);
+  page.wait(2500); assert.equal(btn.disabled, false);
+  await page.claim();
+  assert.equal(page.patches.length, 1);
+  assert.equal(JSON.parse(page.store.get('origami_reward_minseo')).ids.frog, 'done');
 });
 
 test('노란 점을 끌면 접히고, 조금만 끌면 되돌아간다. 하트로 돌아가면 영상 화면이 나온다', () => {

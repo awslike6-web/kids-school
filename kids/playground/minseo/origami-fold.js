@@ -5,7 +5,7 @@
   const PI = Math.PI, EYE = 7;            // EYE: 눈과 종이 사이 거리 (종이 반 변 = 1)
   const PLAIN = [252, 250, 244];          // 처음 위로 놓는 흰 면
   const COLORS = { red: [255, 90, 54], blue: [38, 104, 235], green: [24, 160, 98], purple: [138, 86, 226] };
-  const INK = '#0f2a3d', DOT = '#ffd23e', TILT = .42, GRAB = 64, GUIDE_MS = 8000;
+  const INK = '#0f2a3d', DOT = '#ffd23e', TILT = .42, GRAB = 64, TAP = 10, GUIDE_MS = 8000, SIDE = 1.92; // SIDE: 옆모습(살짝 앞쪽)으로 도는 각도
   const lerp = (a, b, t) => a + (b - a) * t, clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), ease = t => t * t * (3 - 2 * t);
   const mean = (list, value) => list.reduce((sum, x) => sum + value(x), 0) / list.length;
   const css = (rgb, k) => `rgb(${rgb.map(v => Math.round(clamp(v * k, 0, 255))).join()})`;
@@ -14,7 +14,7 @@
   function create(canvas, onChange) {
     const O = window.OrigamiEngine, ctx = canvas.getContext('2d'), calm = window.matchMedia('(prefers-reduced-motion: reduce)');
     let W = 0, H = 0, dpr = 1, frame = 0, cam = {}, steps = [], states = [], cuts = [], idx = 0, s = 0;
-    let play = null, fly = null, drag = null, orbit = [0, 0], color = COLORS.red, slow = false, guideFrom = null, standing = null;
+    let play = null, fly = null, drag = null, orbit = [0, 0], facing = -1, color = COLORS.red, slow = false, guideFrom = null, standing = null;
 
     // ---------- 눈으로 보는 자리 ----------
     function project(p) {
@@ -64,9 +64,30 @@
       });
     }
     const whole = (state, R) => [{ faces: state.faces, T: f => R ? O.mul3(R, O.lift(f.m)) : O.lift(f.m) }];
-    function folding({ pre, moving, line }, angle) {
-      const R = O.spin(line.p, [line.n[1], -line.n[0]], angle);
-      return [{ faces: pre.faces.filter(f => !moving.has(f.id)), T: f => O.lift(f.m) }, { faces: pre.faces.filter(f => moving.has(f.id)), T: f => O.mul3(R, O.lift(f.m)) }];
+    /** 접는 중: 가만히 있는 종이와 움직이는 묶음(좌우를 함께 접으면 둘). back이면 종이 뒤로 넘긴다. */
+    function folding({ pre, parts }, angle, back) {
+      const stay = { faces: pre.faces.filter(f => !parts.some(c => c.moving.has(f.id))), T: f => O.lift(f.m) };
+      const go = parts.map(({ moving, line }) => { const R = O.spin(line.p, [line.n[1], -line.n[0]], back ? -angle : angle); return { faces: pre.faces.filter(f => moving.has(f.id)), T: f => O.mul3(R, O.lift(f.m)) }; });
+      return back ? [...go, stay] : [stay, ...go];
+    }
+    /** 모아 접는 중: 여섯 부채꼴이 저마다 평면 하나다 */
+    function gathering(cut, turn) {
+      return inOrder(O.gatherPose(cut, turn).map((T, z) => ({ faces: cut.pre.faces.filter(f => cut.zone.get(f.id) === z), T: f => O.mul3(T, O.lift(f.m)) })));
+    }
+    /** 서로 기울어진 평면들을 먼 것부터 늘어놓는다. 한쪽이 다른 쪽 평면에서 눈이 있는 편(또는 반대편)에 통째로 있으면 앞뒤가 정해진다. */
+    function inOrder(groups) {
+      const st = Math.sin(cam.tilt), eye = [cam.c[0] - EYE * st * Math.sin(cam.yaw), cam.c[1] - EYE * st * Math.cos(cam.yaw), cam.c[2] + EYE * Math.cos(cam.tilt)];
+      const left = groups.filter(g => g.faces.length).map(g => {
+        const T = g.T(g.faces[0]), o = O.at3(T, ...g.faces[0].poly[0]), height = p => T[2] * (p[0] - o[0]) + T[5] * (p[1] - o[1]) + T[8] * (p[2] - o[2]), sign = Math.sign(height(eye));
+        return { g, side: p => height(p) * sign, pts: g.faces.flatMap(f => f.poly.map(p => O.at3(g.T(f), p[0], p[1]))) };
+      });
+      const whollyOn = (a, b, sign) => { const d = b.pts.map(p => a.side(p) * sign); return Math.min(...d) > -1e-6 && Math.max(...d) > 1e-6; };
+      const under = (a, b) => whollyOn(a, b, 1) || whollyOn(b, a, -1), out = [];
+      while (left.length) {
+        const i = left.findIndex(b => !left.some(a => a !== b && under(a, b) && !under(b, a)));
+        out.push(left.splice(Math.max(0, i), 1)[0].g);
+      }
+      return out;
     }
 
     // ---------- 안내 그림: 접는 선과 화살표 ----------
@@ -93,6 +114,8 @@
       ctx.restore();
     }
 
+    const arrows = time => ways().forEach(way => arrow(way.from, way.to, 1, time));
+
     // ---------- 한 단계 그리기 ----------
     function drawStep(time) {
       const step = steps[idx], state = states[idx], after = states[idx + 1], a = box(state), b = box(after), e = ease(s);
@@ -101,15 +124,16 @@
       if (s >= 1) return drawPaper(whole(after), after.hinges);
       if (step.t === 'flip') {
         drawPaper(whole(state, O.spin([0, 0], [0, 1], PI * s)), state.hinges, Math.sin(PI * s));
-        if (s <= 0 && !drag) { const way = path(); arrow(way.from, way.to, 1, time); }
+        if (s <= 0 && !drag) arrows(time);
         return;
       }
-      const cut = cuts[idx] ||= O.split(state, step, idx), angle = PI * (step.crease ? (s < .5 ? 2 * s : 2 - 2 * s) : s), fade = clamp(1 - s * 4);
-      if (s <= 0) drawPaper(whole(state), state.hinges); else drawPaper(folding(cut, angle), cut.pre.hinges, Math.sin(angle));
-      if (fade > 0) { foldMark(cut, fade); if (s <= 0 && !drag) arrow(step.from, step.to, 1, time); }
+      const all = step.t === 'gather', cut = cuts[idx] ||= all ? O.gatherCut(state, step, idx) : O.cut(state, step, idx), angle = PI * (step.crease ? (s < .5 ? 2 * s : 2 - 2 * s) : s), fade = clamp(1 - s * 4);
+      if (s <= 0) drawPaper(whole(state), state.hinges); else drawPaper(all ? gathering(cut, angle) : folding(cut, angle, step.back), cut.pre.hinges, all ? 0 : Math.sin(angle));
+      if (fade > 0) { (cut.parts ?? cut.guides).forEach(mark => foldMark(mark, fade)); if (s <= 0 && !drag) arrows(time); }
     }
     /** 마지막 자세: 접힌 자리를 벌리며 몸통을 세운다. 다 편 뒤에는 orbit만큼 돌려 보고, fly 동안 앞으로 날아간다. */
     function drawPose(state, step, e) {
+      if (step.hop) return drawHopper(state, step, e);
       const { T, group } = O.unfold(state, step.open, e), body = step.open[Object.keys(step.open)[0]];
       const stand = O.spin([0, 0], [0, 1], -(PI / 2 + (180 - body) / 2 * PI / 180 * standSide(state, step)) * e), sets = new Map();
       for (const f of state.faces) { const k = group.get(f.id); if (!sets.has(k)) sets.set(k, []); sets.get(k).push(f); }
@@ -131,6 +155,37 @@
       for (const g of groups) g.z = mean(g.faces, f => mean(f.poly, p => project(O.at3(g.T(f), p[0], p[1]))[2])) + mean(g.faces, f => order.get(f.id)) * .02 * (1 - e);
       drawPaper(groups.sort((x, y) => x.z - y.z), state.hinges);
     }
+    /** 폴짝 뛰는 작품: 몸 아래로 접힌 두 자리(open의 두 단계)가 벌어져 서고, 뛸 때는 납작해졌다가 튀어 오른다. 바닥은 z = 0. */
+    function drawHopper(state, step, e) {
+      const t = fly ? fly.t : 1, ramp = (a, b) => ease(clamp((t - a) / (b - a)));
+      const press = ramp(0, .24) - ramp(.24, .3) + (ramp(.76, .82) - ramp(.84, 1)) * .6, air = clamp((t - .27) / .5), up = 4 * air * (1 - air), stretch = clamp(up * 3);
+      const open = Object.fromEntries(Object.keys(step.open).map(k => [k, lerp(180, lerp(lerp(step.open[k], 177, press), step.hop[k], stretch), e)]));
+      const { T, group } = O.unfold(state, open, 1), sets = new Map();
+      for (const f of state.faces) { const k = group.get(f.id); if (!sets.has(k)) sets.set(k, []); sets.get(k).push(f); }
+      const points = place => state.faces.flatMap(f => { const M = place ? O.mul3(place, T.get(f.id)) : T.get(f.id); return f.poly.map(p => O.at3(M, p[0], p[1])); });
+      const { c, h } = box(state), nose = c[1] + h / 2, low = points().reduce((m, p) => p[2] < m[2] ? p : m); // 코와 발이 함께 바닥에 닿게 기울인다
+      const place = O.spin([c[0], nose], [1, 0], .5 * Math.cos(PI * air) * stretch - Math.atan2(-low[2], nose - low[1]));
+      place[11] += up * .7 - Math.min(...points(place).map(p => p[2]));
+      const groups = [...sets.values()].map(faces => ({ faces, T: f => O.mul3(place, T.get(f.id)) }));
+      // 옆모습으로 선다. 뛸 때마다 보는 이 쪽으로 돌아 반대편으로 뛰므로 화면 밖으로 나가지 않는다
+      const turn = fly ? ramp(0, .22) : 0, spot = facing * W * .16;
+      cam.c = [c[0], c[1], lerp(0, .2, e)]; cam.s = lerp(cam.s, Math.min(W, H) * .6, e);
+      cam.yaw = (orbit[0] - facing * lerp(SIDE, 2 * PI - SIDE, turn)) * e; cam.tilt = lerp(TILT, 1.02 + orbit[1], e);
+      cam.x = lerp(spot, -spot, fly ? air : 0) * e; cam.y = H * .1 * e;
+      ctx.save(); ctx.beginPath(); // 바닥 그림자: 높이 뜰수록 옅어진다
+      for (const g of groups) for (const f of g.faces) trace(ccw(f.poly.map(p => { const q = O.at3(g.T(f), p[0], p[1]); return project([q[0], q[1], 0]); })));
+      ctx.globalAlpha = (.22 - up * .12) * e; ctx.fillStyle = '#06263b'; ctx.fill(); ctx.restore();
+      drawPaper(inOrder(groups), state.hinges);
+      drawEyes(step.eyes ?? [], place, e);
+    }
+    function drawEyes(eyes, place, alpha) {
+      const on = (x, y) => project(O.at3(place, x, y)), [a, b, d] = [on(0, 0), on(1, 0), on(0, 1)];
+      if ((b[0] - a[0]) * (d[1] - a[1]) > (b[1] - a[1]) * (d[0] - a[0])) return; // 등이 안 보이는 쪽
+      const dot = (x, y, r, color) => { ctx.beginPath(); trace(Array.from({ length: 24 }, (_, i) => on(x + r * Math.cos(i * PI / 12), y + r * Math.sin(i * PI / 12)))); ctx.fillStyle = color; ctx.fill(); };
+      ctx.save(); ctx.globalAlpha = alpha;
+      for (const [x, y] of eyes) { dot(x, y, .062, '#fff'); dot(x, y + .012, .034, INK); }
+      ctx.restore();
+    }
     function standSide(state, step) { // 고정된 몸통 반쪽이 위 겹인지 아래 겹인지에 따라 세우는 쪽이 다르다
       if (standing?.state !== state) {
         const { T, group } = O.unfold(state, step.open, .5), moved = state.faces.filter(f => group.get(f.id) !== 0);
@@ -147,7 +202,7 @@
       if (!steps.length || !W) return;
       let changed = false;
       if (play) { const t = clamp((time - (play.start ??= time)) / play.ms); s = lerp(play.from, play.to, ease(t)); if (t >= 1) { s = play.to; play = null; } changed = true; }
-      if (fly) { fly.t = (time - (fly.start ??= time)) / 2600; if (fly.t >= 1) { fly = null; changed = true; } }
+      if (fly) { fly.t = (time - (fly.start ??= time)) / fly.ms; if (fly.t >= 1) { fly = null; facing = -facing; changed = true; } }
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
       drawStep(time);
       if (changed) report();
@@ -165,28 +220,29 @@
       play = { from: s, to, ms: Math.max(250, base * Math.abs(to - s) * (slow ? 2.4 : 1)) };
       report(); wake();
     }
-    function go(i) { idx = clamp(i, 0, steps.length - 1); s = 0; play = fly = drag = guideFrom = null; orbit = [0, 0]; report(); wake(); }
+    function go(i) { idx = clamp(i, 0, steps.length - 1); s = 0; play = fly = drag = guideFrom = null; orbit = [0, 0]; facing = -1; report(); wake(); }
+    function act() { if (steps[idx]?.t !== 'pose' || s < 1 || play || fly || drag) return; orbit = [0, 0]; fly = { t: 0, ms: steps[idx].hop ? 1900 : 2600 }; report(); wake(); }
 
     // ---------- 손으로 끌기 ----------
-    /** 끌어서 할 수 있는 단계의 시작점과 도착점 (뒤집기는 종이 양옆) */
-    function path() {
+    /** 끌어서 할 수 있는 길: 시작점과 도착점 (좌우를 함께 접으면 둘 중 아무 점이나, 뒤집기는 종이 양옆) */
+    function ways() {
       const step = steps[idx];
-      if (step.t === 'fold') return step;
-      if (step.t !== 'flip') return null;
+      if (step.t === 'fold' || step.t === 'gather') return O.sides(step);
+      if (step.t !== 'flip') return [];
       const { c, w } = box(states[idx]);
-      return { from: [c[0] + w / 2 + .12, c[1]], to: [c[0] - w / 2 - .12, c[1]] };
+      return [{ from: [c[0] + w / 2 + .12, c[1]], to: [c[0] - w / 2 - .12, c[1]] }];
     }
+    /** 손가락 가까이에 있는 노란 점의 길들. 두 점이 한곳에 모인 단계(발 만들기)는 어느 쪽으로 끌어도 접힌다. */
+    const waysAt = q => ways().filter(way => { const p = project([...way.from, 0]); return Math.hypot(p[0] - q[0], p[1] - q[1]) < GRAB; });
     function canGrab(q) {
       if (!steps.length || !W || play || fly) return false;
       if (s >= 1) return steps[idx].t === 'pose';
-      const way = s <= 0 && path(); if (!way) return false;
-      const p = project([...way.from, 0]);
-      return Math.hypot(p[0] - q[0], p[1] - q[1]) < GRAB;
+      return s <= 0 && waysAt(q).length > 0;
     }
     const spot = e => { const r = canvas.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
     canvas.addEventListener('pointerdown', e => {
       const q = spot(e); if (drag || !canGrab(q)) return;
-      drag = steps[idx].t === 'pose' ? { id: e.pointerId, q, orbit: [...orbit] } : { id: e.pointerId, way: path() };
+      drag = steps[idx].t === 'pose' ? { id: e.pointerId, q, orbit: [...orbit] } : { id: e.pointerId, ways: waysAt(q) };
       canvas.setPointerCapture(e.pointerId); wake();
     });
     // 종이를 잡았을 때만 화면 스크롤을 막는다. 빈 곳을 밀면 화면이 그대로 움직인다
@@ -195,16 +251,17 @@
     canvas.addEventListener('pointermove', e => {
       if (!drag || e.pointerId !== drag.id) return;
       const q = spot(e);
-      if (drag.way) {
-        const { from, to } = drag.way, p = unproject(q), d = [to[0] - from[0], to[1] - from[1]], t = clamp(((p[0] - from[0]) * d[0] + (p[1] - from[1]) * d[1]) / (d[0] ** 2 + d[1] ** 2));
+      if (drag.ways) {
+        const p = unproject(q), t = clamp(Math.max(...drag.ways.map(({ from, to }) => { const d = [to[0] - from[0], to[1] - from[1]]; return ((p[0] - from[0]) * d[0] + (p[1] - from[1]) * d[1]) / (d[0] ** 2 + d[1] ** 2); })));
         const turn = Math.acos(1 - 2 * t) / PI; s = Math.min(.999, steps[idx].crease ? turn / 2 : turn); report();
-      } else orbit = [drag.orbit[0] + (q[0] - drag.q[0]) * .01, clamp(drag.orbit[1] + (q[1] - drag.q[1]) * .008, -.9, .5)];
+      } else if (drag.turned ||= !steps[idx].hop || Math.hypot(q[0] - drag.q[0], q[1] - drag.q[1]) > TAP) orbit = [drag.orbit[0] + (q[0] - drag.q[0]) * .01, clamp(drag.orbit[1] + (q[1] - drag.q[1]) * .008, -.9, .5)];
       wake();
     });
     const drop = e => {
       if (!drag || e.pointerId !== drag.id) return;
-      const folded = drag.way; drag = null;
+      const folded = drag.ways, tapped = e.type === 'pointerup' && !folded && !drag.turned; drag = null;
       if (folded) run((steps[idx].crease ? s * 2 : s) > .35 ? 1 : 0); // 조금만 끌고 놓으면 되돌아간다
+      if (tapped && steps[idx].hop) act(); // 톡 누르면 뛰고, 밀면 돌려 본다
       wake();
     };
     canvas.addEventListener('pointerup', drop); canvas.addEventListener('pointercancel', drop);
@@ -217,7 +274,8 @@
       go,
       /** 끝까지 접는다. 이미 접었으면 처음부터 다시 */
       play() { if (!steps.length || play || fly || drag) return; if (s >= 1) s = 0; run(1); },
-      fly() { if (steps[idx]?.t !== 'pose' || s < 1 || play || fly || drag) return; orbit = [0, 0]; fly = { t: 0 }; report(); wake(); },
+      /** 다 접은 뒤의 움직임: 날리기, 뛰기 */
+      act,
       scrub(t) { if (!steps.length) return; play = fly = drag = null; s = clamp(t); report(); wake(); },
       setSlow(on) { slow = on; },
       setColor(name) { color = COLORS[name] || COLORS.red; wake(); },

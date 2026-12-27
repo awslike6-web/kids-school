@@ -1,4 +1,4 @@
-// 📐 단계별 종이접기 스튜디오 (origami.js): 하트는 영상, 비행기는 직접 끌어 접는 종이(origami-fold.js)
+// 📐 단계별 종이접기 스튜디오 (origami.js): 하트는 영상, 비행기·개구리는 직접 끌어 접는 종이(origami-fold.js)
 
 (function () {
   'use strict';
@@ -6,6 +6,12 @@
   // -------------------------------------------------------------
   // 1. 종이접기 모델 정의 (비디오 타임스탬프 & 단계별 텍스트)
   // -------------------------------------------------------------
+  /** 끌어 접는 작품: 접는 그림은 origami-fold.js, 순서 자료는 origami-folds.js */
+  function foldModel(key) {
+    const steps = (window.ORIGAMI_FOLDS?.[key] ?? []).map((st, i) => ({ step: i + 1, ...st }));
+    return { hasVideo: false, hasFold: true, totalSteps: steps.length, steps };
+  }
+
   const ORIGAMI_MODELS = {
     heart: {
       id: 'heart',
@@ -62,42 +68,12 @@
     frog: {
       id: 'frog',
       name: '🐸 폴짝 점핑 개구리',
-      tagline: '엉덩이를 톡 누르면 연잎으로 폴짝 뛰어오르는 개구리',
-      videoSrc: '',
-      hasVideo: false,
-      totalSteps: 5,
-      steps: [
-        {
-          step: 1,
-          title: '1단계: 반으로 접어 십자(+) 기준선 만들기',
-          desc: '네모 모양으로 가로와 세로를 반씩 접었다 펼쳐 십자 기준선을 만들어요.',
-          tip: '💡 모서리를 꼭짓점에 정확히 맞추고 다려주세요!'
-        },
-        {
-          step: 2,
-          title: '2단계: 위쪽 삼각 주머니 모으기',
-          desc: '위쪽 절반의 양옆을 안으로 오므려 넣어서 커다란 삼각 지붕을 만들어요.',
-          tip: '💡 대각선을 안으로 쏙 집어넣으면 삼각 주머니가 생겨요.'
-        },
-        {
-          step: 3,
-          title: '3단계: 앞다리 올리고 몸통 반 접기',
-          desc: '삼각형의 양 날개를 위로 꺾어 앞다리를 만들고, 아래쪽 종이를 올려 접어요.',
-          tip: '💡 앞다리를 비스듬히 꺾으면 개구리가 힘차게 서 있어요!'
-        },
-        {
-          step: 4,
-          title: '4단계: 뒷다리 Z자 계단 스프링 접기',
-          desc: '아래쪽 다리를 위로 반 접었다가, 다시 아래로 지그재그 계단 모양으로 접어요.',
-          tip: '💡 이 계단 접기가 개구리 점프력의 비밀 스프링이에요!'
-        },
-        {
-          step: 5,
-          title: '5단계: 🐸 완성! 엉덩이를 톡 누르면 점프!',
-          desc: '뒤집으면 귀여운 개구리 완성! 엉덩이 스프링을 톡 누르면 높이 점프해요!',
-          tip: '💡 손가락으로 등을 살짝 누르며 떼면 폴짝 뛰어올라요!'
-        }
-      ]
+      icon: '🐸',
+      claimText: '🐸 개구리 접기 성공! (보상 받기)',
+      tagline: '노란 점을 잡아 끌면 종이가 접혀요. 다 접고 톡 누르면 폴짝 뛰어요!',
+      color: 'green',
+      poseText: ['세워 보기', '폴짝 뛰기'],
+      ...foldModel('frog')
     },
     airplane: {
       id: 'airplane',
@@ -105,10 +81,9 @@
       icon: '🚀',
       claimText: '🚀 비행기 접기 성공! (보상 받기)',
       tagline: '노란 점을 잡아 끌면 종이가 접혀요. 색종이도 옆에 놓고 같이 접어요!',
-      hasVideo: false,
-      hasFold: true, // 접는 그림은 origami-fold.js, 순서 자료는 origami-folds.js
-      totalSteps: window.ORIGAMI_FOLDS?.airplane.length ?? 0,
-      steps: (window.ORIGAMI_FOLDS?.airplane ?? []).map((st, i) => ({ step: i + 1, ...st }))
+      color: 'red',
+      poseText: ['펼쳐 보기', '날려 보기'],
+      ...foldModel('airplane')
     },
     crane: {
       id: 'crane',
@@ -159,6 +134,7 @@
   let hasAwardedForCurrentRun = false;
 
   let folder = null; // 접는 화면 (처음 고를 때 만든다)
+  let pickedColor = ''; // 아이가 고른 색종이 색 (안 골랐으면 작품마다 정한 색)
   let foldView = { idx: 0, s: 0, busy: false, type: '' };
 
   const videoElem = document.getElementById('origamiMainVideo');
@@ -213,6 +189,7 @@
 
     if (model.hasFold) {
       folder ||= window.OrigamiFold.create(document.getElementById('foldCanvas'), onFoldChange);
+      useColor(pickedColor || model.color);
       folder.load(model.steps.map(st => st.fold));
       speakStep();
     }
@@ -225,7 +202,7 @@
     foldView = view;
     const done = view.s >= 1, pose = view.type === 'pose', last = view.idx === ORIGAMI_MODELS[currentModelKey].steps.length - 1;
     const btn = document.getElementById('foldPlayBtn');
-    btn.textContent = pose ? (done ? '날려 보기' : '펼쳐 보기') : done ? '다시 보기' : view.type === 'flip' ? '뒤집어 보기' : '접어 보기';
+    btn.textContent = pose ? ORIGAMI_MODELS[currentModelKey].poseText[done ? 1 : 0] : done ? '다시 보기' : view.type === 'flip' ? '뒤집어 보기' : '접어 보기';
     btn.disabled = view.busy;
     document.getElementById('foldScrub').value = Math.round(view.s * 1000);
     document.getElementById('origamiCompleteArea').style.display = last && done ? 'block' : 'none';
@@ -233,6 +210,11 @@
       hasAwardedForCurrentRun = true;
       window.fairyPraise?.();
     }
+  }
+
+  function useColor(name) {
+    document.querySelectorAll('.fold-color-btn').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.color === name)));
+    folder.setColor(name);
   }
 
   function speakStep() {
@@ -532,15 +514,12 @@
 
     // 끌어 접는 작품의 단추
     document.getElementById('foldPlayBtn')?.addEventListener('click', () => {
-      if (foldView.type === 'pose' && foldView.s >= 1) folder.fly(); else folder.play();
+      if (foldView.type === 'pose' && foldView.s >= 1) folder.act(); else folder.play();
     });
     document.getElementById('foldSpeakBtn')?.addEventListener('click', speakStep);
     document.getElementById('foldScrub')?.addEventListener('input', e => folder.scrub(e.target.value / 1000));
     document.getElementById('foldSlow')?.addEventListener('change', e => folder.setSlow(e.target.checked));
-    document.querySelectorAll('.fold-color-btn').forEach(btn => btn.addEventListener('click', () => {
-      document.querySelectorAll('.fold-color-btn').forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
-      folder.setColor(btn.dataset.color);
-    }));
+    document.querySelectorAll('.fold-color-btn').forEach(btn => btn.addEventListener('click', () => useColor(pickedColor = btn.dataset.color)));
 
     // 완성 보상 및 인쇄
     document.getElementById('claimOrigamiRewardBtn')?.addEventListener('click', completeAndClaimReward);
