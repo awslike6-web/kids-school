@@ -167,6 +167,16 @@
             });
         }
 
+        // 낱말이 없는 단원에 「모두 탐구했습니다」가 나오지 않게 한다
+        if (matchedRecords.length === 0 && innerBody) {
+            innerBody.innerHTML = `
+                <div style="text-align:center; padding:40px 20px;">
+                    <p style="font-size:1.2rem; line-height:1.6; margin-bottom:20px;">이 단원의 용어는 아직 준비하고 있어요.</p>
+                    <button class="back-to-lobby-btn" onclick="openMissionView('voca')">단원 다시 선택하기</button>
+                </div>`;
+            return;
+        }
+
         if (typeof window.startScienceMissionWithFilteredData === 'function') {
             window.startScienceMissionWithFilteredData(matchedRecords, innerBody, `${grade} - ${unitName === 'ALL' ? '전체 종합' : unitName}`);
         }

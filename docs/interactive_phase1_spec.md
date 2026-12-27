@@ -87,8 +87,10 @@ isCleared(labId) → bool · lockKey(labId)
 | cloud · wind · dew_fog · hygrometer | `u2_cloud` · `u2_wind` · `u2_dew_fog` · `u2_hygrometer` | 1 |
 | season_airmass | `u2_airmass` | 5 |
 | thermometer · conduction · liquid_convection · gas_convection · insulation | `thermometer` · `conduction` · `convection` · `gas_convection` · `insulation` | 5 |
+| acid_indicator · acid_reaction · acid_mix (6-1 1단원) | `u61_1_indicator` · `u61_1_reaction` · `u61_1_mix` | 5 |
 | wind_turbine · resource_finite · renewable_energy · energy_efficiency · eco_house | `u4_lab1`~`u4_lab5` | 5 |
 
+- 새 학기 단원의 이름표는 `u{학년}{학기}_{단원}_{이름}` 꼴로 짓는다(`u61_1_` = 6-1 1단원). 이 꼴과 `u2_`·`u4_`가 아닌 이름표는 예전처럼 `u3_`가 붙는다.
 - `science.html`의 2단원 카드에도 `doneKey`를 넣어 ✅가 보이게 한다.
 
 ## 3. 수학 탐험관 진도 (57곳)
