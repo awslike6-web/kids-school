@@ -81,7 +81,7 @@ graph TD
 | **가상 실험실** | `kids/js/science_lab.js` | 284줄 | `window.ScienceLab` | 1~6단원 노션 교재 DB 실시간 쿼리/캐싱(탐구보고서 확장 속성 보존 병합), 실험 퀴즈 UI |
 | **탐구 보고서** | `kids/js/science_report.js` | 743줄 | `window.ScienceReport` | 1~N단원 플러그앤플레이 실험연계 탐구 노트(개념표·SVG 도해·심화탐구) 및 서술형 빌더·순서 조립 미션 (+5💎) |
 | **3단원 공통엔진** | `kids/js/science_u3_engine.js` | 311줄 | `window.ScienceU3Engine` (별칭 `window.ScienceLabEngine`) | Retina DPI(숨김 탭 폴백), rAF 절전 루프, 퀴즈 보기 무작위 섞기. 지급·기록은 아래 부품이 맡음 |
-| **실험실 마침 부품** | `kids/subjects/science/js/science_lab_finish.js` | 199줄 | `window.ScienceLabFinish` | 실험실 15곳의 보석 지급(처음 한 번)·문항 기록·2단원 한 문장 퀴즈 (§5-7) |
+| **실험실 마침 부품** | `kids/subjects/science/js/science_lab_finish.js` | 199줄 | `window.ScienceLabFinish` | 실험실 18곳의 보석 지급(처음 한 번)·문항 기록·2단원 한 문장 퀴즈 (§5-7) |
 
 ---
 
@@ -130,6 +130,15 @@ graph TD
 - CSS는 각각 339·250·289줄, JS는 각각 418·344·304줄이다. 태그 내부 원문·나머지 DOM·전역 함수·기존 로드 순서를 보존하며, `design-system.css` → 개별 CSS, 개별 클래식 JS → `study-activity.js?v=20261023` 순서다.
 - (2026-12-18: 가짜 보석 숫자판 `gemCount`·`min_science_gems`는 없앴고, 퀴즈는 `ScienceLabFinish`가 맡는다. §5-7) 구름은 `cloudCanvas.getContext('2d')`도 즉시 실행하고, 계절·기단은 `DOMContentLoaded`에서 `selectAirmass('siberia')`를 호출한다. 뒤 스크립트 선언에는 의존하지 않는다.
 - 주요 전역 API: 계절·기단 `switchMode`·`selectAirmass`·`setSeason`·`highlightMatrix`, 구름 `setSmokeMode`·`pressPump`·`openCap`·`startSqueeze`·`endSqueeze`, 바람 `switchLabMode`·`toggleLamp`·`setWindTime`. 원문·마크업·초기 접근 계약 시험은 `tests/science-labs-split.test.mjs`, 분리 계약은 `docs/archive/science_labs_split_spec.md`를 따른다. 화면 비교는 해당 명세서 §6의 별도 확인이다.
+- **6-1 1단원: 산과 염기 (교과서가 나오기 전 미리 준비, 2026-12-27)**: 실험실 3곳이 `kids/js/science_acid_lab.js`(화면) + `kids/data/science_acid_data.js`(용액·지시약·색) + `kids/css/science_acid_lab.css`를 함께 쓴다.
+  - **지시약 (`science_acid_indicator_lab.html`)**: 용액 8개에 지시약 4가지를 써 보고 산성·염기성으로 나눈다.
+  - **용액의 성질 (`science_acid_reaction_lab.html`)**: 달걀 껍데기·대리석·삶은 달걀흰자·두부를 넣은 직후와 하루 뒤를 견주어 표를 채운다.
+  - **용액 섞기 (`science_acid_mix_lab.html`)**: 붉은 양배추 지시약을 넣은 용액에 반대쪽 용액을 한 칸씩 넣어 색 차례를 본다.
+  - **범위**: 2022 개정 [6과09-01]·[6과09-02]. 초등에서 다루지 않는 중성·pH·중화는 화면·낱말에 쓰지 않는다 (▶ `tests/science-acid-lab.test.mjs`).
+  - **근거**: 용액 분류·리트머스·페놀프탈레인·물질 변화는 미래엔 5-2(2015 개정) 단원 정리 자료, 섞을 때 색 차례(붉은색→분홍색→보라색→청록색, 노란색→청록색→보라색→붉은색)는 홈런 초등 글과 맞췄다. **용액별 양배추 색(예: 석회수 초록), 섞기의 푸른색·연두색 칸은 자료로 확인하지 못한 대표 색**이라 화면에 안내를 달았다. 교과서가 오면 맞춘다.
+  - **과학방 단원 자리**: `science.html` `SCIENCE_UNITS`는 순번으로 기억되므로 새 단원은 맨 뒤에 붙인다. `grade`(없으면 5-2)로 용어방 학기를 정하고, `storybook`이 없으면 동화 카드, `report: false`면 탐구 보고서 카드를 숨긴다.
+  - **낱말**: `scripts/data/voca/science_6-1_1.json` 12개 (2026-12-27 노션 등록).
+  - **책이 오면 할 일**: 단원 이름·용액·준비물 맞추기, 『실험관찰』 탐구 보고서, 단원 동화, 실험 영상, 낱말 쪽수.
 
 ### 3) 『실험관찰』 실험연계 디지털 탐구 보고서 (`renderLabReportUI`)
 - **단원별 완벽 분리 지원**:
@@ -181,9 +190,9 @@ graph TD
    - 실제 순수 공부 시간 10분 단위 올림 보정.
    - 당일 획득 보상 50개 달성 시 `[🎫 30분 자유 시간 추가권]` 1장 자동 발급.
    - 부모 대시보드(`parent_dashboard.html`)에서 실시간 조회 및 원클릭 승인 (`학습설정` 클라우드 연동).
-7. **가상 실험실 15곳 (2·3·4단원, 2026-12-18)** — 상세 계약 [`interactive_phase1_spec.md` §2](interactive_phase1_spec.md):
+7. **가상 실험실 18곳 (5-2 2·3·4단원 2026-12-18, 6-1 1단원 2026-12-27)** — 상세 계약 [`interactive_phase1_spec.md` §2](interactive_phase1_spec.md):
    - 퀴즈를 맞히면 `ScienceLabFinish.finish({ labId, gems })`가 진짜 지갑에 **실험실마다 처음 한 번** 지급한다. 금액: 구름·바람·이슬안개·습도 1, 나머지 5(기단은 5문제를 모두 맞혔을 때). 그 전까지는 기기 안 숫자만 올리고 지갑에는 들어가지 않았으며, 소급하지 않는다.
-   - 마침 열쇠 `minmin_sci_{u2_*|u3_*|u4_*}_cleared`(민서는 끝에 `_daughter`)를 `science.html`의 `doneKey`가 읽어 ✅를 붙인다. 부모 이름이면 열쇠도 지급도 없다.
+   - 마침 열쇠 `minmin_sci_{u2_*|u3_*|u4_*|u61_1_*}_cleared`(민서는 끝에 `_daughter`)를 `science.html`의 `doneKey`가 읽어 ✅를 붙인다. 부모 이름이면 열쇠도 지급도 없다.
    - 오답은 경고음·빨간색·정답 공개 없이 고른 보기만 흐리게 끄고 다시 고른다. 문항 기록 키는 `s:sci-lab-<labId>:<번호>`.
    - 새 실험실은 `config.js` → `science_lab_finish.js` → `notion-helper.js` → 요정 4개를 자기 스크립트보다 먼저 싣는다.
 

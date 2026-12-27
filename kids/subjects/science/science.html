@@ -312,7 +312,7 @@
 <script src="../../data/science_lab_data.js?v=e9f609f9"></script>
 <script src="../../js/science_safety.js?v=7f5dab25"></script>
 <script src="../../js/science_storybook.js?v=fbf9f45c"></script>
-<script src="../../js/science_voca.js?v=3eb0c027"></script>
+<script src="../../js/science_voca.js?v=09bc7518"></script>
 <script src="../../js/science_lab.js?v=fe87b527"></script>
 <script src="../../js/science_report.js?v=e28ebec3"></script>
 <script src="../../js/science_report_quiz.js?v=322ea769"></script> <!-- 보고서 실전 퀴즈 (묶음 D3) -->
@@ -358,6 +358,15 @@
         { label: '3. 신재생 에너지 실험실', href: 'science_renewable_energy_lab.html', doneKey: 'minmin_sci_u4_lab3_cleared' },
         { label: '4. 에너지 효율 실험실', href: 'science_energy_efficiency_lab.html', doneKey: 'minmin_sci_u4_lab4_cleared' },
         { label: '5. 에코 하우스 실험실', href: 'science_eco_house_lab.html', doneKey: 'minmin_sci_u4_lab5_cleared' }
+      ]
+    },
+    // 새 단원은 맨 뒤에 붙인다(고른 단원을 순번으로 기억함). grade가 없으면 5-2, storybook·report가 없으면 그 카드를 보이지 않는다
+    {
+      num: 1, key: '1단원', grade: '6-1', label: '6-1 1단원 · 산과 염기', report: false,
+      labs: [
+        { label: '1. 지시약 실험실', href: 'science_acid_indicator_lab.html', doneKey: 'minmin_sci_u61_1_indicator_cleared' },
+        { label: '2. 용액의 성질 실험실', href: 'science_acid_reaction_lab.html', doneKey: 'minmin_sci_u61_1_reaction_cleared' },
+        { label: '3. 용액 섞기 실험실', href: 'science_acid_mix_lab.html', doneKey: 'minmin_sci_u61_1_mix_cleared' }
       ]
     }
   ];
@@ -456,8 +465,8 @@
                     const trackedLabs = unit.labs.filter((lab) => lab.doneKey);
                     const allLabsCleared = trackedLabs.length > 0 && trackedLabs.every((lab) => localStorage.getItem(lab.doneKey) === 'true');
                     return [
-                    { label: '단원 동화', icon: 'book', tone: 'sky', href: unit.storybook },
-                    { label: '핵심 용어방', icon: 'bulb', tone: 'mint', onClick: () => openScienceVocaDirect('5-2', unit.key) },
+                    { label: '단원 동화', icon: 'book', tone: 'sky', href: unit.storybook, show: Boolean(unit.storybook) },
+                    { label: '핵심 용어방', icon: 'bulb', tone: 'mint', onClick: () => openScienceVocaDirect(unit.grade || '5-2', unit.key) },
                     {
                         label: '가상 실험실', icon: 'flask', tone: 'lavender', done: allLabsCleared,
                         onClick: () => {
@@ -480,9 +489,9 @@
                             });
                         }
                     },
-                    { label: '탐구 보고서', icon: 'pencil', tone: 'lemon', onClick: () => openScienceReport(unit.num) },
+                    { label: '탐구 보고서', icon: 'pencil', tone: 'lemon', onClick: () => openScienceReport(unit.num), show: unit.report !== false },
                     { label: '안전 시험', icon: 'shield', tone: 'peach', onClick: () => openMissionView('safety') }
-                ]; }
+                    ].filter((card) => card.show !== false); }
             });
         };
         renderScienceHub();

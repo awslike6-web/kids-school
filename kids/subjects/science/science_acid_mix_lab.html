@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>용액 섞기 실험실 🌈 | 김s 과학실험실</title>
+<link rel="stylesheet" href="../../css/science_lab_common.css?v=d5a74a9c">
+<link rel="stylesheet" href="../../css/science_acid_lab.css?v=626eaa92">
+</head>
+<body>
+
+<div class="top-bar">
+    <a href="science.html" class="btn-back">⬅ 과학 대기실</a>
+    <div class="page-title"><span>🌈</span><span>용액 섞기 실험실</span></div>
+</div>
+
+<div class="main-wrap">
+    <div class="header-banner">
+        <span class="banner-sub">초등 6학년 1학기 과학 1단원 · 산과 염기</span>
+        <h1 class="banner-title"><span>산성 용액과 염기성 용액 섞기</span></h1>
+        <p class="banner-desc">붉은 양배추 지시약을 넣은 용액에 성질이 다른 용액을 한 칸씩 넣어요. 색깔이 어떻게 바뀌는지 차례로 살펴봐요!</p>
+    </div>
+
+    <div class="section-card">
+        <div class="section-header">
+            <div class="section-tag"><span>🥽</span><span>[1단계] 실험 전에 알아보기</span></div>
+        </div>
+        <div class="summary-cards-grid">
+            <div class="summary-card">
+                <h4 class="summary-card-title">색깔이 성질을 알려 줘요</h4>
+                <p class="summary-card-desc">붉은 양배추 지시약은 산성에서 붉은색 계열, 염기성에서 푸른색이나 노란색 계열이 돼요.</p>
+            </div>
+            <div class="summary-card">
+                <h4 class="summary-card-title">한 칸씩 천천히</h4>
+                <p class="summary-card-desc">조금씩 넣어야 색깔이 바뀌는 차례를 볼 수 있어요.</p>
+            </div>
+            <div class="summary-card">
+                <h4 class="summary-card-title">거꾸로도 해 봐요</h4>
+                <p class="summary-card-desc">산성에서 시작할 때와 염기성에서 시작할 때 색깔 차례를 견주어 봐요.</p>
+            </div>
+        </div>
+        <p class="acid-note">진짜 실험에서는 보안경과 실험용 장갑을 쓰고, 용액을 맛보거나 손으로 만지지 않아요. 집에 있는 세제도 서로 섞으면 위험하니 섞지 않아요.</p>
+    </div>
+
+    <div class="section-card">
+        <div class="section-header">
+            <div class="section-tag"><span>🧪</span><span>[2단계] 가상 실험</span></div>
+        </div>
+        <div id="acidLab" data-lab="mix"></div>
+        <p class="acid-note">칸 수와 색깔은 차례를 보기 쉽게 정한 가상 값이에요. 진짜 실험에서는 용액의 진하기에 따라 넣는 양이 달라요.</p>
+    </div>
+
+    <div class="quiz-box">
+        <div class="quiz-header">
+            <div class="quiz-badge">💡 [3단계] 탐구 마스터 퀴즈 (+5💎)</div>
+        </div>
+        <div class="quiz-question">Q. 붉은 양배추 지시약을 넣은 묽은 염산에 묽은 수산화 나트륨 용액을 계속 넣으면 색깔은 어떻게 될까요?<br>"<span class="quiz-blank-slot" id="blankSlot">[ ❓ 정답 선택 ]</span> 변한다."</div>
+        <div class="quiz-choices-grid">
+            <button type="button" class="quiz-choice-btn" data-ans="1"><span>①</span><span>붉은색에서 보라색, 청록색을 거쳐 노란색으로</span></button>
+            <button type="button" class="quiz-choice-btn" data-ans="2"><span>②</span><span>노란색에서 청록색, 보라색을 거쳐 붉은색으로</span></button>
+            <button type="button" class="quiz-choice-btn" data-ans="3"><span>③</span><span>처음부터 끝까지 붉은색 그대로이고 양만</span></button>
+            <button type="button" class="quiz-choice-btn" data-ans="4"><span>④</span><span>한 칸만 넣어도 색깔이 없어져 투명하게</span></button>
+        </div>
+        <div class="quiz-feedback-box" id="quizFeedback"></div>
+    </div>
+</div>
+
+<script src="../../config.js?v=7a8f746e"></script>
+<script src="./js/science_lab_finish.js?v=c301a32e"></script>
+<script src="../../core/notion-helper.js?v=19e2ace8"></script>
+<script src="../../core/fairy-config.js?v=3af94293"></script>
+<script src="../../core/fairy-tts.js?v=d1e81be5"></script>
+<script src="../../core/fairy-settings-catalog.js?v=f4d0bb98"></script>
+<script src="../../core/fairy-engine.js?v=f5ff3e27"></script>
+<script src="../../js/science_u3_engine.js?v=8493d512"></script>
+<script src="../../data/science_acid_data.js"></script>
+<script src="../../js/science_acid_lab.js?v=d6a209e9"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        ScienceLabEngine.setupQuiz({
+            labId: 'u61_1_mix',
+            slotId: 'blankSlot',
+            feedbackId: 'quizFeedback',
+            answer: '1',
+            explanation: '염기성 용액을 넣을수록 용액의 산성이 점점 약해지다가 염기성으로 변해요. 지시약의 색깔이 그 변화를 보여 줘요.',
+            gemAmount: 5
+        });
+    });
+</script>
+</body>
+</html>

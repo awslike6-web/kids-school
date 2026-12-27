@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>지시약 실험실 🧪 | 김s 과학실험실</title>
+<link rel="stylesheet" href="../../css/science_lab_common.css?v=d5a74a9c">
+<link rel="stylesheet" href="../../css/science_acid_lab.css?v=626eaa92">
+</head>
+<body>
+
+<div class="top-bar">
+    <a href="science.html" class="btn-back">⬅ 과학 대기실</a>
+    <div class="page-title"><span>🧪</span><span>지시약 실험실</span></div>
+</div>
+
+<div class="main-wrap">
+    <div class="header-banner">
+        <span class="banner-sub">초등 6학년 1학기 과학 1단원 · 산과 염기</span>
+        <h1 class="banner-title"><span>지시약으로 용액 나누기</span></h1>
+        <p class="banner-desc">묽은 염산과 석회수는 둘 다 색깔이 없고 투명해요. 겉모습이 비슷한 용액을 어떻게 나눌 수 있을까요? 지시약을 넣어 색깔 변화를 살펴봐요!</p>
+    </div>
+
+    <div class="section-card">
+        <div class="section-header">
+            <div class="section-tag"><span>🥽</span><span>[1단계] 실험 전에 알아보기</span></div>
+        </div>
+        <div class="summary-cards-grid">
+            <div class="summary-card">
+                <h4 class="summary-card-title">겉모습만으로는 어려워요</h4>
+                <p class="summary-card-desc">색깔, 투명한 정도만 보면 전혀 다른 용액이 한데 묶이기도 해요.</p>
+            </div>
+            <div class="summary-card">
+                <h4 class="summary-card-title">지시약이 알려 줘요</h4>
+                <p class="summary-card-desc">지시약은 어떤 용액을 만났느냐에 따라 색깔이 달라지는 물질이에요.</p>
+            </div>
+            <div class="summary-card">
+                <h4 class="summary-card-title">두 무리로 나눠요</h4>
+                <p class="summary-card-desc">지시약의 색깔 변화를 보고 산성 용액과 염기성 용액으로 나눠요.</p>
+            </div>
+        </div>
+        <p class="acid-note">진짜 실험에서는 보안경과 실험용 장갑을 쓰고, 용액을 맛보거나 손으로 만지지 않아요. 집에 있는 세제도 서로 섞으면 위험하니 섞지 않아요.</p>
+    </div>
+
+    <div class="section-card">
+        <div class="section-header">
+            <div class="section-tag"><span>🧪</span><span>[2단계] 가상 실험</span></div>
+        </div>
+        <div id="acidLab" data-lab="indicator"></div>
+        <p class="acid-note">색깔은 학교 실험에서 자주 보이는 모습을 그린 거예요. 진짜 실험에서는 용액의 진하기에 따라 조금 다르게 보일 수 있어요.</p>
+    </div>
+
+    <div class="quiz-box">
+        <div class="quiz-header">
+            <div class="quiz-badge">💡 [3단계] 탐구 마스터 퀴즈 (+5💎)</div>
+        </div>
+        <div class="quiz-question">Q. 묽은 염산과 석회수는 둘 다 색깔이 없고 투명해요. 두 용액을 안전하게 나누는 방법은 무엇일까요?<br>"<span class="quiz-blank-slot" id="blankSlot">[ ❓ 정답 선택 ]</span> 나눈다."</div>
+        <div class="quiz-choices-grid">
+            <button type="button" class="quiz-choice-btn" data-ans="1"><span>①</span><span>지시약을 넣어 색깔 변화를 보고</span></button>
+            <button type="button" class="quiz-choice-btn" data-ans="2"><span>②</span><span>조금씩 맛을 보고</span></button>
+            <button type="button" class="quiz-choice-btn" data-ans="3"><span>③</span><span>투명한지 눈으로만 보고</span></button>
+            <button type="button" class="quiz-choice-btn" data-ans="4"><span>④</span><span>컵에 담아 무게를 재어 보고</span></button>
+        </div>
+        <div class="quiz-feedback-box" id="quizFeedback"></div>
+    </div>
+</div>
+
+<script src="../../config.js?v=7a8f746e"></script>
+<script src="./js/science_lab_finish.js?v=c301a32e"></script>
+<script src="../../core/notion-helper.js?v=19e2ace8"></script>
+<script src="../../core/fairy-config.js?v=3af94293"></script>
+<script src="../../core/fairy-tts.js?v=d1e81be5"></script>
+<script src="../../core/fairy-settings-catalog.js?v=f4d0bb98"></script>
+<script src="../../core/fairy-engine.js?v=f5ff3e27"></script>
+<script src="../../js/science_u3_engine.js?v=8493d512"></script>
+<script src="../../data/science_acid_data.js"></script>
+<script src="../../js/science_acid_lab.js?v=d6a209e9"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        ScienceLabEngine.setupQuiz({
+            labId: 'u61_1_indicator',
+            slotId: 'blankSlot',
+            feedbackId: 'quizFeedback',
+            answer: '1',
+            explanation: '지시약을 넣으면 산성 용액과 염기성 용액에서 색깔이 다르게 변해요. 용액은 위험할 수 있어서 절대 맛보지 않아요.',
+            gemAmount: 5
+        });
+    });
+</script>
+</body>
+</html>

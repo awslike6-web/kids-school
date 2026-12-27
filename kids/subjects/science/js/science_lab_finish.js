@@ -1,6 +1,6 @@
 /**
  * 🧪 과학 실험실 마침 부품 (science_lab_finish.js) — 전역 window.ScienceLabFinish
- * 실험실 15곳의 「맞힘 → 진짜 보석 지급(1회) → 문항 기록」을 한 벌로 모은다. 명세: docs/interactive_phase1_spec.md §2
+ * 실험실의 「맞힘 → 진짜 보석 지급(1회) → 문항 기록」을 한 벌로 모은다. 명세: docs/interactive_phase1_spec.md §2
  * - 지급은 notion-helper.js 파사드의 grantRewardAndShowUI, 기록은 LearningLog. 둘 다 늦게 실려도 된다.
  * - notion-helper.js보다 먼저 싣는다(과목 이름을 먼저 정함).
  */
@@ -21,7 +21,7 @@
   // 3·4단원 이름은 science.html의 ✅가 읽으므로 바꾸지 않는다. 민서가 눌러 본 것은 민수 몫을 잠그지 않게 따로 둔다.
   function lockKey(labId) {
     var id = String(labId || '');
-    var base = /^u[24]_/.test(id) ? id : 'u3_' + id;
+    var base = /^u(?:[24]|\d{2}_\d)_/.test(id) ? id : 'u3_' + id; // u61_1_ = 6-1 1단원
     return 'minmin_sci_' + base + '_cleared' + (read('currentUser') === 'daughter' ? '_daughter' : '');
   }
 

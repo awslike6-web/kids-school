@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>용액의 성질 실험실 🥚 | 김s 과학실험실</title>
+<link rel="stylesheet" href="../../css/science_lab_common.css?v=d5a74a9c">
+<link rel="stylesheet" href="../../css/science_acid_lab.css?v=626eaa92">
+</head>
+<body>
+
+<div class="top-bar">
+    <a href="science.html" class="btn-back">⬅ 과학 대기실</a>
+    <div class="page-title"><span>🥚</span><span>용액의 성질 실험실</span></div>
+</div>
+
+<div class="main-wrap">
+    <div class="header-banner">
+        <span class="banner-sub">초등 6학년 1학기 과학 1단원 · 산과 염기</span>
+        <h1 class="banner-title"><span>산성 용액과 염기성 용액의 성질</span></h1>
+        <p class="banner-desc">달걀 껍데기와 두부를 산성 용액과 염기성 용액에 넣으면 어떻게 될까요? 넣은 직후와 하루 뒤를 비교해 봐요!</p>
+    </div>
+
+    <div class="section-card">
+        <div class="section-header">
+            <div class="section-tag"><span>🥽</span><span>[1단계] 실험 전에 알아보기</span></div>
+        </div>
+        <div class="summary-cards-grid">
+            <div class="summary-card">
+                <h4 class="summary-card-title">딱딱한 두 물질</h4>
+                <p class="summary-card-desc">달걀 껍데기와 대리석에는 같은 성분이 들어 있어요. 탄산 칼슘이라고 해요.</p>
+            </div>
+            <div class="summary-card">
+                <h4 class="summary-card-title">말랑한 두 물질</h4>
+                <p class="summary-card-desc">삶은 달걀흰자와 두부에는 단백질이 많이 들어 있어요.</p>
+            </div>
+            <div class="summary-card">
+                <h4 class="summary-card-title">기다려야 보여요</h4>
+                <p class="summary-card-desc">바로 보이는 변화도 있고, 시간이 지나야 보이는 변화도 있어요.</p>
+            </div>
+        </div>
+        <p class="acid-note">진짜 실험에서는 보안경과 실험용 장갑을 쓰고, 용액을 맛보거나 손으로 만지지 않아요. 집에 있는 세제도 서로 섞으면 위험하니 섞지 않아요.</p>
+    </div>
+
+    <div class="section-card">
+        <div class="section-header">
+            <div class="section-tag"><span>🧪</span><span>[2단계] 가상 실험</span></div>
+        </div>
+        <div id="acidLab" data-lab="reaction"></div>
+        <p class="acid-note">「하루 뒤」는 기다리는 시간을 줄여서 보여 주는 가상 실험이에요. 진짜 실험에서는 용액의 진하기와 물질의 크기에 따라 걸리는 시간이 달라요.</p>
+    </div>
+
+    <div class="quiz-box">
+        <div class="quiz-header">
+            <div class="quiz-badge">💡 [3단계] 탐구 마스터 퀴즈 (+5💎)</div>
+        </div>
+        <div class="quiz-question">Q. 대리석으로 만든 문화유산은 산성비를 맞지 않게 지붕을 씌워 보호하기도 해요. 왜 그럴까요?<br>"<span class="quiz-blank-slot" id="blankSlot">[ ❓ 정답 선택 ]</span> 때문이다."</div>
+        <div class="quiz-choices-grid">
+            <button type="button" class="quiz-choice-btn" data-ans="1"><span>①</span><span>산성 용액이 대리석을 녹이기</span></button>
+            <button type="button" class="quiz-choice-btn" data-ans="2"><span>②</span><span>염기성 용액이 대리석을 녹이기</span></button>
+            <button type="button" class="quiz-choice-btn" data-ans="3"><span>③</span><span>대리석이 두부처럼 흐물흐물해지기</span></button>
+            <button type="button" class="quiz-choice-btn" data-ans="4"><span>④</span><span>대리석이 지시약처럼 색깔이 변하기</span></button>
+        </div>
+        <div class="quiz-feedback-box" id="quizFeedback"></div>
+    </div>
+</div>
+
+<script src="../../config.js?v=7a8f746e"></script>
+<script src="./js/science_lab_finish.js?v=c301a32e"></script>
+<script src="../../core/notion-helper.js?v=19e2ace8"></script>
+<script src="../../core/fairy-config.js?v=3af94293"></script>
+<script src="../../core/fairy-tts.js?v=d1e81be5"></script>
+<script src="../../core/fairy-settings-catalog.js?v=f4d0bb98"></script>
+<script src="../../core/fairy-engine.js?v=f5ff3e27"></script>
+<script src="../../js/science_u3_engine.js?v=8493d512"></script>
+<script src="../../data/science_acid_data.js"></script>
+<script src="../../js/science_acid_lab.js?v=d6a209e9"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        ScienceLabEngine.setupQuiz({
+            labId: 'u61_1_reaction',
+            slotId: 'blankSlot',
+            feedbackId: 'quizFeedback',
+            answer: '1',
+            explanation: '대리석은 산성 용액을 만나면 기포가 생기면서 녹아요. 그래서 산성비를 오래 맞으면 조금씩 깎여 나가요.',
+            gemAmount: 5
+        });
+    });
+</script>
+</body>
+</html>

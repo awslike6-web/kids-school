@@ -179,9 +179,9 @@ test('2단원 한 문장 퀴즈: 오답 보기만 끄고, 맞힌 뒤에는 지�
   assert.equal(msg.children[0].textContent, '이 실험실을 마쳤어요 ✅');
 });
 
-test('실험실 15곳: 싣는 순서·가짜 보석 없음·science.html의 마침 열쇠와 일치', () => {
+test('실험실 18곳: 싣는 순서·가짜 보석 없음·science.html의 마침 열쇠와 일치', () => {
   const pages = fs.readdirSync(new URL('../' + DIR, import.meta.url)).filter(f => /_lab\.html$/.test(f) && f !== 'science_virtual_lab.html');
-  assert.equal(pages.length, 15);
+  assert.equal(pages.length, 18);
   const list = read(DIR + 'science.html');
   const { F } = setup();
   const ids = new Set();
@@ -199,6 +199,6 @@ test('실험실 15곳: 싣는 순서·가짜 보석 없음·science.html의 마�
     ids.add(id);
     assert.ok(list.includes(`href: '${page}', doneKey: '${F.lockKey(id)}'`), `${page} ↔ ${F.lockKey(id)}`);
   }
-  assert.equal(ids.size, 15);
+  assert.equal(ids.size, 18);
   assert.doesNotMatch(ENGINE, /min_science_gems|minmin_gems|sawtooth/);
 });
