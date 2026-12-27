@@ -372,7 +372,7 @@ async function fetchAndBuildDynamicUI(type, innerBody) {
         if (type === 'voca' || type === 'dictation') {
             const subjectTag = type === 'voca' ? "국어" : "받아쓰기";
             let records = await fetchVocaFromNotion({ subject: subjectTag, filterByStudent: true, forceRefresh: false });
-            // 받아쓰기는 민서 전용이므로 3단계 핵심 용어방(voca)에서만 민서 5학년 미리보기 합류
+            // 받아쓰기는 민서 전용이므로 3단계 핵심 용어방(voca)에서만 민서의 오빠 학년 미리보기 합류
             if (type === 'voca' && getKoreanStudentName() === '민서' && koreanVocaUpperPreview) {
                 const minsuRows = await fetchVocaFromNotion({ subject: subjectTag, studentName: '민수', filterByStudent: true, forceRefresh: false });
                 const seen = new Set((records || []).map(r => r.pageId || r.id || r.word));
@@ -416,7 +416,7 @@ window.toggleKoreanVocaUpperPreview = function(forceState) {
 };
 function koreanUpperPreviewBtnHtml(missionType = currentMissionType) {
     if (missionType !== 'voca' || getKoreanStudentName() !== '민서') return '';
-    return `<button class="quiz-button" style="background:${koreanVocaUpperPreview ? '#0f766e' : '#6366f1'}; max-width:320px; width:100%; margin:0 auto 12px;" onclick="toggleKoreanVocaUpperPreview(${!koreanVocaUpperPreview})">${koreanVocaUpperPreview ? '🔭 5학년 용어 미리보기 ON (끄기)' : '🔭 5학년 용어 미리보기'}</button>`;
+    return `<button class="quiz-button" style="background:${koreanVocaUpperPreview ? '#0f766e' : '#6366f1'}; max-width:320px; width:100%; margin:0 auto 12px;" onclick="toggleKoreanVocaUpperPreview(${!koreanVocaUpperPreview})">${koreanVocaUpperPreview ? '🔭 오빠 학년 용어 미리보기 ON (끄기)' : '🔭 오빠 학년 용어 미리보기'}</button>`;
 }
 
 // ========================================================

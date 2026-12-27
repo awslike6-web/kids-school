@@ -52,8 +52,12 @@
         <label>🎓 학년 선택</label>
         <select id="gradeSelect" onchange="onFilterChange()">
           <option value="all">전체 학년</option>
+          <option value="6-2">6학년 2학기 (6-2)</option>
+          <option value="6-1">6학년 1학기 (6-1)</option>
           <option value="5-2" selected>5학년 2학기 (5-2)</option>
           <option value="5-1">5학년 1학기 (5-1)</option>
+          <option value="2-2">2학년 2학기 (2-2)</option>
+          <option value="2-1">2학년 1학기 (2-1)</option>
           <option value="1-2">1학년 2학기 (1-2)</option>
           <option value="1-1">1학년 1학기 (1-1)</option>
         </select>
@@ -139,8 +143,12 @@
         <div class="drawer-field" style="flex:1;">
           <label>학년</label>
           <select id="newGrade" style="background:#0d1117; border:1px solid var(--card-border); color:#fff; padding:6px; border-radius:6px;">
+            <option value="6-2">6-2</option>
+            <option value="6-1">6-1</option>
             <option value="5-2" selected>5-2</option>
             <option value="5-1">5-1</option>
+            <option value="2-2">2-2</option>
+            <option value="2-1">2-1</option>
             <option value="1-2">1-2</option>
             <option value="1-1">1-1</option>
           </select>
@@ -239,7 +247,7 @@
 
   <div class="toast" id="toastMsg">✅ 적용 완료!</div>
 
-  <script src="kids/config.js?v=347ed26c"></script>
+  <script src="kids/config.js?v=7a8f746e"></script>
   <script src="kids/js/admin_image_changer-core.js?v=1c4ff30c"></script>
 <script src="kids/js/admin_image_changer-main.js?v=377bd56c"></script>
 </body>

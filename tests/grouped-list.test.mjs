@@ -5,7 +5,7 @@ import vm from 'node:vm';
 
 // 국어 용어방 단원 목차 · 정밀 독해 · AI 지문 토론방이 같이 쓰는 「묶음 목록」의 계약 (2026-11-16)
 // - 용어방: 「단원」 ' | ' 결합 행은 회차마다 들어가고 결합 버튼이 생기지 않는다. 교과/센터 → 학기로 묶는다.
-// - 독해·토론: 트랙 → 학기 묶음, 센터는 순번이 곧 회차 번호, 민서는 5학년 지문을 미리보기로 모은다.
+// - 독해·토론: 트랙 → 학기 묶음, 센터는 순번이 곧 회차 번호, 민서는 오빠 지문을 미리보기로 모은다.
 // - 토론방은 정밀 독해와 같은 노션 지문을 읽는다(옛 로컬 파일을 먼저 보여 주지 않는다).
 
 const read = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
@@ -103,11 +103,11 @@ test('독해·토론: 트랙(교과서 → 센터) → 학기(최신 먼저), �
   assert.equal(textbook.children[0].items[0].section, '독서 단원. 여러 가지 형태의 책을 읽어요');
 });
 
-test('독해·토론: 민서는 자기 지문을 위에, 5학년 지문은 접힌 미리보기로', () => {
+test('독해·토론: 민서는 자기 지문을 위에, 오빠 지문은 접힌 미리보기로', () => {
   const groups = readingEngine().buildPassageGroups(PASSAGES.filter(p => !p.id.startsWith('e')), { student: '민서' });
   assert.equal(groups[0].title, '🌱 민서 미니 독해');
   const preview = groups[groups.length - 1];
-  assert.equal(preview.title, '5학년 미리보기');
+  assert.equal(preview.title, '오빠 학년 미리보기');
   assert.equal(preview.open, false);
   assert.equal(preview.children.flatMap(c => c.children.flatMap(s => s.items)).length, 3);
 });

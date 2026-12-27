@@ -144,7 +144,7 @@ test('불러오기: 통신이 안 되면 기억한 묶음, 기억도 없으면 n
   assert.equal(bad.from, 'none');
 });
 
-test('단원 목록: 아이가 볼 「사용」 카드가 4장 이상인 단원만, 민서 5학년 미리보기면 민수 단원도', async () => {
+test('단원 목록: 아이가 볼 「사용」 카드가 4장 이상인 단원만, 민서 오빠 학년 미리보기면 민수 단원도', async () => {
   const small = { grade: '5-2', unit: 'L12', student: '민수', cards: [1, 2, 3].map(no => ({ no, section: 1, en: 'a' + no, ko: 'b' })) };
   const pages = seedPages().concat(seedPages(small));
   const son = await deckSandbox({ store: { currentUser: 'son' }, fetchImpl: okJson(pages) }).Deck.listUnits();
@@ -350,7 +350,7 @@ test('단원 목록: 뜻이 빈 행 때문에 4장이 안 되는 단원은 칸�
   assert.deepEqual(plain(res.units ?? res), []);
 });
 
-test('기기 기억: 민서 5학년 미리보기 켬/끔은 서로 다른 키에 기억한다', async () => {
+test('기기 기억: 민서 오빠 학년 미리보기 켬/끔은 서로 다른 키에 기억한다', async () => {
   const store = { currentUser: 'daughter', english_upper_preview_daughter: '1' };
   const { Deck } = deckSandbox({ store, fetchImpl: okJson(seedPages()) });
   await Deck.load({ grade: '5-2', unit: 'L11' });

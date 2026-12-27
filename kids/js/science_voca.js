@@ -20,7 +20,19 @@
         return result;
     }
 
-    function renderScienceGradeUI(grades, container) {
+    // 학년 칸 표기 두 가지('5-2', '5학년 2학기')를 '5-2' 하나로 맞춘다
+    // 노션 학년 칸에 학기 없이 「5학년」만 적힌 옛 용어는 5-1로 본다
+    const semKey = g => String(g == null ? '' : g).trim().replace(/^5학년$/, '5-1').replace(/^(\d)학년 (\d)학기$/, '$1-$2');
+    const semLabel = g => { const m = semKey(g).match(/^(\d)-(\d)$/); return m ? `${m[1]}학년 ${m[2]}학기` : ''; };
+    const gradesOf = r => [r.grade, ...(r.grades || [])].map(semKey).filter(Boolean);
+    const inGrade = (r, grade) => gradesOf(r).includes(semKey(grade));
+    // 지금 받아 둔 용어의 학년 목록 (「학년 다시 고르기」)
+    function currentGrades() {
+        return [...new Set((window.allFetchedRecords || []).flatMap(gradesOf))].filter(g => g !== '공통').sort();
+    }
+
+    function renderScienceGradeUI(rawGrades, container) {
+        const grades = [...new Set((rawGrades || []).map(semKey).filter(Boolean))].sort(); // 같은 학기 버튼이 두 번 나오지 않게
         if (typeof speakFairyTTS === 'function') {
             speakFairyTTS("공부할 학년과 학기를 골라보세요! 🧚‍♀️");
         }
@@ -33,7 +45,7 @@
 
                 <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:14px;">
                     ${grades.map(g => {
-                        const label = (g === '5-1' || g === '5학년 1학기') ? '📖 5학년 1학기 (5-1)' : (g === '5-2' || g === '5학년 2학기') ? '📖 5학년 2학기 (5-2)' : `📖 ${g}`;
+                        const label = semLabel(g) ? `📖 ${semLabel(g)} (${semKey(g)})` : `📖 ${g}`;
                         return `
                         <button class="quiz-choice-btn" style="
                             padding:18px 14px; font-size:1.15rem; text-align:center; justify-content:center;
@@ -65,14 +77,7 @@
         if (grade === 'ALL') {
             matchedRecords = records;
         } else {
-            matchedRecords = records.filter(r => {
-                if (r.grade === grade || (r.grades && r.grades.includes(grade))) return true;
-                if (grade === '5-1' && (r.grade === '5학년 1학기' || (r.grades && r.grades.includes('5학년 1학기')))) return true;
-                if (grade === '5-2' && (r.grade === '5학년 2학기' || (r.grades && r.grades.includes('5학년 2학기')))) return true;
-                if (grade === '5학년 1학기' && (r.grade === '5-1' || (r.grades && r.grades.includes('5-1')))) return true;
-                if (grade === '5학년 2학기' && (r.grade === '5-2' || (r.grades && r.grades.includes('5-2')))) return true;
-                return false;
-            });
+            matchedRecords = records.filter(r => inGrade(r, grade));
         }
 
         // 단원 목록 추출
@@ -93,12 +98,12 @@
             unitCountMap[u] = matchedRecords.filter(r => String(r.level || r.stage || '').trim() === u).length;
         });
 
-        const gradeLabel = grade === 'ALL' ? '전체 학년·학기' : (grade === '5-1' || grade === '5학년 1학기') ? '5-1 (1학기)' : (grade === '5-2' || grade === '5학년 2학기') ? '5-2 (2학기)' : grade;
+        const gradeLabel = grade === 'ALL' ? '전체 학년·학기' : semLabel(grade) ? `${semKey(grade)} (${semKey(grade).slice(-1)}학기)` : grade;
 
         container.innerHTML = `
             <div style="text-align:center; padding:15px 10px; font-family:'Jua'; width:100%; max-width:620px; margin:0 auto;">
                 <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-                    <button class="back-to-lobby-btn" style="padding:6px 14px; font-size:0.9rem;" onclick="ScienceVoca.renderGradeUI(['5-1', '5-2'], document.getElementById('overlayInnerBody'))">
+                    <button class="back-to-lobby-btn" style="padding:6px 14px; font-size:0.9rem;" onclick="ScienceVoca.renderGradeUI(ScienceVoca.currentGrades(), document.getElementById('overlayInnerBody'))">
                         🔙 학년 다시 고르기
                     </button>
                     <span style="font-size:1.05rem; color:#0284c7; font-weight:bold; background:#e0f2fe; padding:4px 12px; border-radius:8px;">
@@ -144,16 +149,7 @@
         if (grade === 'ALL') {
             matchedRecords = records;
         } else {
-            matchedRecords = records.filter(r => {
-                const g = r.grade || '';
-                const gArr = r.grades || [];
-                if (g === grade || gArr.includes(grade)) return true;
-                if (grade === '5-1' && (g === '5학년 1학기' || g === '5학년' || gArr.includes('5학년 1학기') || gArr.includes('5-1'))) return true;
-                if (grade === '5-2' && (g === '5학년 2학기' || gArr.includes('5학년 2학기') || gArr.includes('5-2'))) return true;
-                if (grade === '5학년 1학기' && (g === '5-1' || gArr.includes('5-1'))) return true;
-                if (grade === '5학년 2학기' && (g === '5-2' || gArr.includes('5-2'))) return true;
-                return false;
-            });
+            matchedRecords = records.filter(r => inGrade(r, grade));
         }
 
         if (unitName !== 'ALL') {
@@ -208,7 +204,8 @@
             const unitNumMatch = cleanUnit.match(/^(\d+)/);
             const unitNum = unitNumMatch ? unitNumMatch[1] : cleanUnit;
 
-            const availableUnits = [...new Set(records.map(r => String(r.level || r.stage || '').trim()))].filter(Boolean);
+            // 1단원은 학기마다 있으므로 그 학기 용어 안에서만 찾는다
+            const availableUnits = [...new Set(records.filter(r => !targetGrade || targetGrade === 'ALL' || inGrade(r, targetGrade)).map(r => String(r.level || r.stage || '').trim()))].filter(Boolean);
             const found = availableUnits.find(u => {
                 if (u === targetUnit) return true;
                 if (u.includes(targetUnit)) return true;
@@ -339,6 +336,7 @@
     window.ScienceVoca = {
         getChosung,
         renderGradeUI: renderScienceGradeUI,
+        currentGrades,
         selectGrade: selectScienceGrade,
         renderUnitUI: renderScienceUnitUI,
         selectUnit: selectScienceUnit,
