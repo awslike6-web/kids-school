@@ -183,7 +183,7 @@ python -X utf8 scripts/sync_quick_upload.py --cat "특별한 날" --dry-run \
 - 시험 사진을 실제 `kids-archive`·`family-data`에 올리지 않는다. 도구 검증은 `--dry-run`과 임시 폴더·모의 노션으로 한다.
 
 ### 4) 미디어 폴더 계약
-- 특별한 날·하루방 사진은 비공개 `family-data/kids_media/media/{아이}/activities/`, 작품은 `kids-archive` 학년 폴더(`2026_elem_1` 등)에 둔다. 같은 파일을 작품과 특별한 날에 함께 등록하지 않는다. `tests/media-archive-paths.test.mjs`가 검사한다(2026-10-29 행사 사진 2건이 작품 폴더에 들어간 사고 재발 방지).
+- 특별한 날·하루방 사진은 비공개 `family-data/kids_media/media/{아이}/activities/`, 작품은 `kids-archive` 학년 폴더(`2026_elem_1` 등)에 둔다. 폴더와 학년은 `build_gallery.py school_info`가 **작품 날짜**로 정하고(3월 1일 기준), 이미 등록된 작품은 폴더를 옮기지 않는다. 같은 파일을 작품과 특별한 날에 함께 등록하지 않는다. `tests/media-archive-paths.test.mjs`가 검사한다(2026-10-29 행사 사진 2건이 작품 폴더에 들어간 사고 재발 방지).
 - **이름·학교가 보이는 작품 (2026-12-20)**: 수료증·서명·낙관처럼 성과 이름이나 학교가 보이면, 원본은 비공개 `family-data/kids_media/originals/works/`에 두고 공개 아카이브에는 그 부분을 가린 사진을 같은 이름으로 넣는다. 작품 제목·설명에도 성과 학교 이름을 쓰지 않는다. 글은 커밋 검사가 막지만 사진 속 글자는 막지 못하므로 눈으로 확인한다.
 
 ### 5) 한 해 책 넘겨보기 (`photobook.html?year=2026`, 2026-12-23)
