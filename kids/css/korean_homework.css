@@ -15,8 +15,8 @@ body.mx-theme-homework .mx-question, body.mx-theme-homework .mx-guide, .hw-round
 .hw-round-now { grid-column: 1; font-size: 0.88rem; font-weight: 500; color: #475569; }
 .hw-round-marks { grid-column: 2; grid-row: 1 / span 2; letter-spacing: 1px; white-space: nowrap; }
 
-/* 회차 안: 머리와 세 칸 */
-.hw-book { margin: 0 0 2px; font-size: 0.88rem; font-weight: 700; color: var(--mx-sub); }
+/* 회차 안: 머리와 세 칸 (오늘 칸의 책 이름도 같은 모양) */
+.hw-book, .hw-today-book { margin: 0 0 2px; font-size: 0.88rem; font-weight: 700; color: var(--mx-sub); }
 .hw-step-head { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
 .hw-step-head .mx-title { margin: 0; }
 .hw-step-icon { font-size: 1.4rem; line-height: 1; }

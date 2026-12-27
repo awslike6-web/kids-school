@@ -156,6 +156,20 @@
     return '../../../quest_runner.html?user=' + (child === 'minseo' ? 'minseo' : 'minsu') + '&subject=korean&unit=' + encodeURIComponent(unit);
   }
 
+  // 회차가 34개라 맨 위에 보여 줄 것만 고른다: 다시 만날 회차 하나 + 풀다 만 회차(없으면 책 순서대로 다음 회차) 하나
+  function pickToday(rounds, stateOf) {
+    var again = null;
+    var doing = null;
+    var next = null;
+    rounds.forEach(function (round) {
+      var s = stateOf(round);
+      if (!again && s.paperDone && s.again === 'open' && !s.met) again = round;
+      if (!doing && s.learnDone && !s.paperDone) doing = round;
+      if (!next && !s.paperDone) next = round;
+    });
+    return [again, doing || next].filter(Boolean);
+  }
+
   // 그 회차 낱말 중 한 번 이상 맞힌 수. 기기의 숙련도와 노션 숙련도 중 하나라도 있으면 센다
   function metCount(records, unit, mastery, parseMastery) {
     var items = (mastery && mastery.items) || {};
@@ -211,24 +225,37 @@
       return s.again === 'open' ? '👋 낱말을 다시 만나요' : '👋 내일 다시 만나요';
     }
 
+    function roundButton(round) {
+      var s = stateOf(round);
+      var btn = ui.button('', 'mx-btn hw-round', function () { showRound(round); });
+      btn.appendChild(el('span', 'hw-round-title', round.title));
+      btn.appendChild(el('span', 'hw-round-now', nowText(s)));
+      var marks = el('span', 'hw-round-marks', [s.learnDone, s.paperDone, s.met].map(function (d) { return d ? '✅' : '⬜'; }).join(''));
+      marks.setAttribute('aria-hidden', 'true');
+      btn.appendChild(marks);
+      return btn;
+    }
+
     function showList() {
       var nodes = [];
       var grade = null;
       var card = null;
+      var today = store.parent ? [] : pickToday(rounds, stateOf);
+      if (today.length) {
+        card = ui.card('⭐ 오늘은 여기부터');
+        today.forEach(function (round) {
+          card.appendChild(el('div', 'hw-today-book', '숙제 책 ' + round.grade));
+          card.appendChild(roundButton(round));
+        });
+        nodes.push(card);
+      }
       rounds.forEach(function (round) {
         if (round.grade !== grade) {
           grade = round.grade;
           card = ui.card('📗 숙제 책 ' + grade);
           nodes.push(card);
         }
-        var s = stateOf(round);
-        var btn = ui.button('', 'mx-btn hw-round', function () { showRound(round); });
-        btn.appendChild(el('span', 'hw-round-title', round.title));
-        btn.appendChild(el('span', 'hw-round-now', nowText(s)));
-        var marks = el('span', 'hw-round-marks', [s.learnDone, s.paperDone, s.met].map(function (d) { return d ? '✅' : '⬜'; }).join(''));
-        marks.setAttribute('aria-hidden', 'true');
-        btn.appendChild(marks);
-        card.appendChild(btn);
+        card.appendChild(roundButton(round));
       });
       show(nodes, showList);
     }
@@ -353,7 +380,7 @@
   var api = {
     UNIT_HEAD: UNIT_HEAD, MET_WORDS: MET_WORDS,
     buildQueryBody: buildQueryBody, loadRounds: loadRounds, groupRounds: groupRounds, titleOf: titleOf,
-    kstDate: kstDate, openStore: openStore, stepsOf: stepsOf, questUrl: questUrl, metCount: metCount, mount: mount
+    kstDate: kstDate, openStore: openStore, stepsOf: stepsOf, questUrl: questUrl, pickToday: pickToday, metCount: metCount, mount: mount
   };
   global.KoreanHomework = api;
 
