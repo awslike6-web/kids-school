@@ -146,7 +146,7 @@ var grantRewardAndShowUI = (function () {
         script.addEventListener('error', failed, { once: true });
       } else {
         script.onload = done; script.onerror = failed;
-        script.src = new URL('reward-grant.js?v=2d33a7a7', source).href;
+        script.src = new URL('reward-grant.js?v=15fb604c', source).href;
         script.async = false;
         document.head.appendChild(script);
       }

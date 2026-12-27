@@ -711,21 +711,24 @@
 </div>
 <!-- 스크립트 모듈 로드 -->
 <script src="../../config.js?v=7a8f746e"></script>
-<script src="../../core/core.js?v=0b482a0f"></script>
-<script src="../../core/notion-helper.js?v=166657b1"></script>
+<script src="../../core/core.js?v=4c5fff13"></script>
+<script src="../../core/notion-helper.js?v=99a28c54"></script>
 <script src="../../core/fairy-config.js?v=3af94293"></script>
 <script src="../../core/fairy-tts.js?v=d1e81be5"></script>
 <script src="../../core/fairy-settings-catalog.js?v=f4d0bb98"></script>
 <script src="../../core/fairy-settings-engine.js?v=20dad9fa"></script>
 <script src="../../core/fairy-engine.js?v=f5ff3e27"></script>
 <script src="../../core/daily-diary-base.js?v=ee986b3c"></script> <script src="../../core/daily-diary-forms.js?v=087c41a7"></script> <script src="../../core/daily-diary-sync.js?v=3a7c18b0"></script> <script src="../../core/daily-diary-submit.js?v=0bf77abb"></script>
+<script src="../../core/reward-grant.js?v=15fb604c"></script>
+<script src="../art/js/art-reward.js?v=c7fda287"></script>
+<script src="js/haru-reward.js?v=3619c9fb"></script>
 <script src="data/haru_data.js?v=736a8905"></script>
 <script src="../../core/family-media.js?v=310a392c"></script>
-<script src="js/haru-checkin-engine.js?v=45efccfe"></script>
-<script src="js/haru-timeline-engine.js?v=8cedc834"></script>
-<script src="js/haru-safety-quiz.js?v=3dc46753"></script>
-<script src="js/haru-special-days.js?v=38577031"></script>
-<script src="js/haru_common.js?v=b08443f8"></script>
+<script src="js/haru-checkin-engine.js?v=f380c43c"></script>
+<script src="js/haru-timeline-engine.js?v=ea3e200a"></script>
+<script src="js/haru-safety-quiz.js?v=2ecfce62"></script>
+<script src="js/haru-special-days.js?v=99e2f113"></script>
+<script src="js/haru_common.js?v=bc7722f6"></script>
 <script src="../../core/bgm-player.js?v=882192e8"></script>
 <script src="../../core/subject-room-hub.js?v=df2b70b1"></script>
 <script>
@@ -765,7 +768,8 @@
           { label: '자연·예술', icon: 'palette', tone: 'lavender', onClick: () => openHaruTabView('art') },
           { label: '특별한 날', icon: 'star', tone: 'lemon', onClick: () => openHaruTabView('special') },
           { label: '매직 시계', icon: 'clock', tone: 'sky', onClick: () => openHaruTabView('timeline') },
-          { label: '119 안전', icon: 'shield', tone: 'peach', onClick: () => openHaruTabView('safety') }
+          { label: '119 안전', icon: 'shield', tone: 'peach', onClick: () => openHaruTabView('safety') },
+          { label: '온가족 놀이', icon: 'puzzle', tone: 'mint', onClick: () => { location.href = `play_stamp.html?user=${currentChild}`; } }
         ]
       });
     }

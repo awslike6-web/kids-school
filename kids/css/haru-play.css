@@ -1,0 +1,55 @@
+/* 온가족 놀이 도장판 (kids/subjects/haru/play_stamp.html) */
+:root { --ink: #2f3542; --soft: #57606f; --green: #1e8e4f; --line: #cfeedd; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { min-height: 100vh; color: var(--ink); font-family: 'Nanum Gothic', sans-serif; line-height: 1.6;
+  background: linear-gradient(160deg, #e8f8f0 0%, #fffbe6 55%, #ffeaa7 100%); word-break: keep-all; }
+button { font: inherit; color: inherit; cursor: pointer; }
+h1, h2, strong, button, .play-back { font-family: 'Jua', 'Nanum Gothic', sans-serif; font-weight: 400; }
+[hidden] { display: none !important; }
+
+.play-page { max-width: 760px; margin: 0 auto; padding: 16px 16px 40px; }
+.play-head { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+.play-head h1 { font-size: 1.5rem; }
+.play-back { padding: 10px 14px; border: 2px solid #2ed573; border-radius: 999px; background: #fff; color: var(--ink); text-decoration: none; }
+
+.play-progress { padding: 14px 16px; border-radius: 20px; background: #fff; }
+.play-progress-top { display: flex; justify-content: space-between; font-family: 'Jua', sans-serif; font-size: 1.15rem; }
+.play-track { height: 14px; margin: 8px 0; border-radius: 999px; background: #e8f8f0; overflow: hidden; }
+.play-bar { width: 0; height: 100%; border-radius: inherit; background: #2ed573; transition: width .4s ease; }
+.play-notice { margin-top: 12px; padding: 10px 14px; border-radius: 14px; background: #fff7e0; }
+
+.play-filter { display: flex; gap: 8px; margin: 14px 0; }
+.play-filter button, .play-who button { flex: 1; min-height: 46px; border: 2px solid var(--line); border-radius: 14px; background: #fff; font-size: 1.05rem; }
+.play-filter button[aria-pressed="true"], .play-who button[aria-pressed="true"] { border-color: var(--green); background: var(--green); color: #fff; }
+
+.play-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.play-card { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+  min-height: 150px; padding: 14px 8px; border: 2px solid var(--line); border-radius: 20px; background: #fff; }
+.play-icon { font-size: 2.4rem; line-height: 1.2; }
+.play-name { font-size: 1.12rem; line-height: 1.3; }
+.play-place { color: var(--soft); font-size: .92rem; }
+.play-card.is-done { border-color: #ff9f43; background: #fff9ec; }
+.play-stamp { margin-top: 2px; padding: 2px 10px; border: 2px solid #d63031; border-radius: 10px; background: #fff;
+  color: #d63031; font-family: 'Jua', sans-serif; font-size: .85rem; transform: rotate(-4deg); }
+
+.play-dialog { width: min(560px, calc(100vw - 20px)); max-height: calc(100dvh - 20px); margin: auto; padding: 18px; overflow-y: auto;
+  border: 0; border-radius: 22px; color: var(--ink); }
+.play-dialog::backdrop { background: rgba(15, 23, 42, .55); }
+.play-dialog-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.play-dialog-head h2 { font-size: 1.4rem; }
+.play-close { width: 44px; height: 44px; flex-shrink: 0; border: 0; border-radius: 50%; background: #f1f2f6; font-size: 1.1rem; }
+.play-info { display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; margin: 10px 0; }
+.play-info dt { color: var(--soft); }
+.play-read { width: 100%; min-height: 46px; border: 2px solid #54a0ff; border-radius: 14px; background: #eef6ff; font-size: 1.05rem; }
+.play-steps { margin: 12px 0; padding-left: 1.5em; font-size: 1.08rem; }
+.play-steps li { margin-bottom: 8px; }
+.play-more, .play-care { margin-bottom: 10px; padding: 10px 12px; border-radius: 14px; background: #f1fbf6; }
+.play-care { background: #fff4e5; }
+.play-who-title { margin-top: 14px; font-family: 'Jua', sans-serif; font-size: 1.1rem; }
+.play-who { display: flex; gap: 8px; margin: 6px 0 10px; }
+.play-message { min-height: 1.6em; white-space: pre-line; }
+.play-message.is-error { color: #b71c1c; }
+.play-stamp-btn { width: 100%; min-height: 54px; margin-top: 8px; border: 0; border-radius: 16px; background: #d63031; color: #fff; font-size: 1.2rem; }
+.play-stamp-btn:disabled { background: #a4b0be; cursor: default; }
+@media (min-width: 620px) { .play-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (prefers-reduced-motion: reduce) { .play-bar { transition: none; } }

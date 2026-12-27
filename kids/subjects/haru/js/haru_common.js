@@ -29,8 +29,9 @@ document.addEventListener("DOMContentLoaded", () => {
   if (savedTts !== null) isTtsEnabled = savedTts === "true";
   updateTtsButtonUI();
 
-  // 지갑 잔액 표시
+  // 지갑 잔액 표시 · 지난번에 못 넣은 보상 마저 넣기
   updateCurrencyDisplay();
+  window.HaruReward?.retry();
 
   // 30초 하루 체크인 배너 상태 갱신
   if (typeof updateCheckInBannerStatus === "function") {
@@ -296,14 +297,12 @@ function updateCurrencyDisplay() {
   if (!curDisplay) return;
   const isMinsu = currentChild === "minsu";
   const curSymbol = isMinsu ? " 💎" : " 🍬";
-  const savedWallet = localStorage.getItem("kids_wallet_" + currentChild);
+  // 공용 보상(reward-grant.js)이 지급 뒤 갱신하는 지갑 사본을 읽는다
   let count = 0;
-  if (savedWallet) {
-    try { count = JSON.parse(savedWallet).balance || 0; }
-    catch(e) { count = parseInt(savedWallet, 10) || 0; }
-  } else {
-    count = parseInt(localStorage.getItem("rewardCount_" + currentChild) || "0", 10);
-  }
+  try {
+    const wallet = JSON.parse(localStorage.getItem(`MINMIN_INVENTORY_CACHE_${isMinsu ? "민수" : "민서"}`)) || {};
+    count = (isMinsu ? wallet.diamond : wallet.slime) || 0;
+  } catch(e) {}
   curDisplay.innerText = count + curSymbol;
 }
 
@@ -312,16 +311,9 @@ function isHaruParentPreview() {
   return ['아빠', '엄마', '어른'].includes(localStorage.getItem('currentUserName'));
 }
 
-function grantReward(amount, desc) {
-  if (isHaruParentPreview()) return;
-  if (window.NotionReward && typeof window.NotionReward.grantRewardDirectly === "function") {
-    window.NotionReward.grantRewardDirectly(currentChild, amount, desc);
-  } else {
-    let current = parseInt(localStorage.getItem("rewardCount_" + currentChild) || "0", 10);
-    current += amount;
-    localStorage.setItem("rewardCount_" + currentChild, current);
-  }
-  updateCurrencyDisplay();
+// 하루방 보상 입구: 받을 차례면 true, 오늘 이미 받았거나 부모 계정이면 false (docs/haru_spec.md §8)
+function grantReward(amount, kind, detail) {
+  return Boolean(window.HaruReward && window.HaruReward.give(amount, kind, detail));
 }
 
 function updateSpeakingCardUi() {
@@ -415,8 +407,8 @@ function saveTodaySkyNote() {
     return;
   }
   localStorage.setItem("haru_sky_note_" + currentChild, val);
-  grantReward(1, "오늘의 하늘 관찰 메모 작성");
-  alert("✨ 오늘 하늘 관찰 메모가 멋지게 기록되었어요! 보상 1개 획득!");
+  const rewarded = grantReward(1, "sky");
+  alert(`✨ 오늘 하늘 관찰 메모가 멋지게 기록되었어요!${rewarded ? " 보상 1개 획득!" : ""}`);
   speakText(`오늘의 하늘 관찰 기록 완료! "${val}" 참 멋진 관찰이에요!`);
 }
 

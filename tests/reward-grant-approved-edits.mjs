@@ -120,7 +120,15 @@ export function sharedSource() {
   // 동적 로더가 load 뒤 완료되어도 저장된 보상을 한 번 재시도한다.
   if (typeof document !== 'undefined' && document.readyState === 'complete') flushQueue();
 })(typeof window !== 'undefined' ? window : this);`);
-  return adultNamesEdit(familyKeyHeaderEdit(expCarryEdit(rewardToastEdit('// 보상 지급·오프라인 대기열의 단일 원천. 공개 전역은 MinminRewardGrant 하나입니다.\n' + body + '\n'))), { short: 1, chain: 0 });
+  return bonusTicketsEdit(adultNamesEdit(familyKeyHeaderEdit(expCarryEdit(rewardToastEdit('// 보상 지급·오프라인 대기열의 단일 원천. 공개 전역은 MinminRewardGrant 하나입니다.\n' + body + '\n'))), { short: 1, chain: 0 }));
+}
+
+// 2026-12-27 승인 변경: 지급 한 번에 소원권을 얹을 수 있게 context.bonusTickets를 받는다 (하루방 놀이 도장판 완주)
+export function bonusTicketsEdit(text) {
+  return replaceOnce(text, '    let newTickets = tickets + earnedTickets;\n',
+    '    // 한 번 지급에 소원권을 얹어 줄 때(놀이 도장판 완주 등) context.bonusTickets로 받는다. 화폐와 같은 PATCH라 따로 어긋나지 않는다\n'
+    + '    const bonusTickets = Math.max(0, Math.floor(Number(entry.bonusTickets)) || 0);\n'
+    + '    let newTickets = tickets + earnedTickets + bonusTickets;\n');
 }
 
 // 2026-11-06 승인 변경: 보상 알림 alert 창을 누를 필요 없는 작은 말풍선으로 바꿈 (공부 흐름 방해 방지)

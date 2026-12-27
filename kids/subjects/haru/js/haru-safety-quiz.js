@@ -130,11 +130,11 @@ function getKstTodayYMD(date = new Date()) {
     const childTitle = child === "minsu" ? "민수" : "민서";
     const rewardName = child === "minsu" ? "다이아 5개" : "젤리 5개";
 
+    const rewarded = typeof window.grantReward === "function" && window.grantReward(5, "license");
+    const rewardBadge = document.getElementById("licenseRewardBadge");
+    if (rewardBadge) rewardBadge.style.display = rewarded ? "" : "none";
     if (typeof window.speakText === "function") {
-      window.speakText(`축하합니다! ${childTitle} 어린이가 119 황금 안전 지킴이 면허증을 획득했어요! 보너스 ${rewardName}를 선물로 드립니다!`);
-    }
-    if (typeof window.grantReward === "function") {
-      window.grantReward(5, "119 안전 수호대 면허증 취득 보너스");
+      window.speakText(`축하합니다! ${childTitle} 어린이가 119 황금 안전 지킴이 면허증을 획득했어요!${rewarded ? ` 보너스 ${rewardName}를 선물로 드립니다!` : ""}`);
     }
 
     sendSafetyLicenseToNotion();
