@@ -11,6 +11,8 @@
   // 학생 ID 정규화와 부모 설정은 quest_engine.js의 전역을 호출할 때 찾는다 (로드 순서와 무관).
   const getNormalizedChildId = (child) => window.getNormalizedChildId(child);
   const getParentQuestSettings = (child) => window.getParentQuestSettings(child);
+  // 옛 저장값에 학기 칸이 없을 때
+  const defaultSemester = (child) => window.QUEST_DEFAULT_SETTINGS[getNormalizedChildId(child) === 'minseo' ? 'minseo' : 'minsu'].semester;
 
   // ========================================================
   // 5. 📚 [노션 어휘 연동 엔진] 노션 용어사전 캐시 기반 4지선다 자동 합성기
@@ -127,7 +129,10 @@
           return false;
         });
         if (matched.length >= 2) {
-          prioritized = matched;
+          // 단원 번호는 학년마다 겹친다(5-1 L1, 6-1 L1): 고른 학기 것이 있으면 그것만
+          const inSemester = matched.filter(item => (Array.isArray(item.grades) ? item.grades : [item.grade])
+            .some(g => String(g == null ? '' : g).trim() === (parentSettings.semester || defaultSemester(child))));
+          prioritized = inSemester.length >= 2 ? inSemester : matched;
         }
       }
 
@@ -237,7 +242,8 @@
       if (subj === 'society') {
         let historyPool = [];
         if (typeof SOCIETY_CURRICULUM_DATA !== 'undefined') {
-          const gradeKey = (u === 'minseo') ? '1학년 2학기' : '5학년 2학기';
+          // 부모 진도판의 학기('6-1') → 자료 열쇠('6학년 1학기'). 그 학기 자료가 없으면 비워 둔다 (지난 학년 사료를 섞지 않음)
+          const gradeKey = String((getParentQuestSettings(child) || {}).semester || defaultSemester(child)).replace(/^(\d)-(\d)$/, '$1학년 $2학기');
           const gradeData = SOCIETY_CURRICULUM_DATA[gradeKey] || {};
           for (const unitName in gradeData) {
             const uData = gradeData[unitName];

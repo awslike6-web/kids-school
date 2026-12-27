@@ -12,6 +12,9 @@
     fraction: '5-2 분수의 곱셈'
   };
 
+  // 저장된 학기가 없을 때의 학기: quest_engine.js 기본값 한 벌
+  const defaultSemester = () => (root.QUEST_DEFAULT_SETTINGS ? root.QUEST_DEFAULT_SETTINGS.minsu.semester : '5-2');
+
   let overlayEl = null;
   let state = {
     units: [],
@@ -20,7 +23,7 @@
     status: 'idle',
     pickOpen: false,
     parentUnit: '',
-    semester: '5-2',
+    semester: '',
     onLaunch: null
   };
 
@@ -317,7 +320,7 @@
     const o = opts || {};
     ensureOverlay();
     state.parentUnit = o.parentUnit || '';
-    state.semester = (typeof o.semester === 'string' && /^\d-\d$/.test(o.semester)) ? o.semester : '5-2';
+    state.semester = (typeof o.semester === 'string' && /^\d-\d$/.test(o.semester)) ? o.semester : defaultSemester();
     state.onLaunch = typeof o.onLaunch === 'function' ? o.onLaunch : null;
     state.pickOpen = Boolean(o.expandPick);
 
@@ -360,7 +363,7 @@
   function interceptSubject(isMinseo, subj, parentSettings, onLaunch) {
     if (isMinseo || subj !== 'math') return false;
     const minsu = (parentSettings && parentSettings.minsu) || {};
-    open({ parentUnit: minsu.math || '', semester: minsu.semester || '5-2', onLaunch });
+    open({ parentUnit: minsu.math || '', semester: minsu.semester || defaultSemester(), onLaunch });
     return true;
   }
 
