@@ -160,6 +160,40 @@
       background: linear-gradient(90deg, #00f2fe, #4facfe);
     }
 
+    /* 끌어 접는 종이 */
+    .fold-section, .fold-extra { width: 100%; max-width: 620px; flex-direction: column; gap: 12px; scroll-margin-top: 12px; }
+    .fold-extra { margin-top: 14px; }
+    /* 접고 바로 다음으로 넘어가게 이전·다음과 보상 단추를 종이 바로 아래에 둔다 */
+    .fold-mode .step-nav-row { order: 1; }
+    .fold-mode .complete-reward-box { order: 2; }
+    .fold-mode .step-info-card { order: 3; }
+    .fold-mode .step-pills-bar { order: 4; }
+    .fold-mode .fold-extra { order: 5; }
+    .fold-mode .step-nav-row { gap: 6px; }
+    .fold-mode .step-btn-nav { padding: 12px 10px; font-size: 1.05rem; white-space: nowrap; }
+    .fold-mode .step-indicator-badge { padding: 0; font-size: 0.95rem; white-space: nowrap; }
+    .fold-canvas {
+      width: 100%;
+      height: clamp(300px, 46vh, 460px);
+      display: block;
+      border-radius: 20px;
+      background: linear-gradient(#8fd3f7, #d8f1ff);
+      touch-action: manipulation;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+    body.theme--arcade .fold-canvas { background: linear-gradient(#12405f, #0c2b42); }
+    .fold-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; }
+    .fold-row .btn-video-control { min-height: 48px; }
+    .fold-row .btn-video-control:disabled { opacity: 0.5; }
+    .fold-row label { display: flex; align-items: center; gap: 8px; min-height: 44px; font-family: 'Jua', sans-serif; }
+    .fold-row input[type="checkbox"] { width: 22px; height: 22px; accent-color: #ff4081; }
+    .fold-scrub { flex: 1; min-width: 140px; height: 44px; margin: 0; accent-color: #ff4081; }
+    .fold-colors { display: flex; }
+    .fold-color-btn { width: 44px; height: 44px; padding: 8px; border: none; background: none; color: inherit; cursor: pointer; }
+    .fold-color-btn i { display: block; width: 28px; height: 28px; border-radius: 50%; border: 2px solid #fff; box-sizing: border-box; }
+    .fold-color-btn[aria-pressed="true"] i { outline: 3px solid currentColor; }
+
     /* 🎛️ 비디오 하단 컨트롤러 */
     .video-controls-row {
       display: flex;
@@ -404,9 +438,9 @@
               <span>🐸 폴짝 점핑 개구리</span>
               <span style="font-size: 0.8rem; opacity: 0.7;">준비 중</span>
             </button>
-            <button type="button" class="origami-model-btn" data-model="airplane" disabled>
+            <button type="button" class="origami-model-btn" data-model="airplane">
               <span>🚀 슈퍼 제트 비행기</span>
-              <span style="font-size: 0.8rem; opacity: 0.7;">준비 중</span>
+              <span class="video-tag">직접 접기</span>
             </button>
             <button type="button" class="origami-model-btn" data-model="crane" disabled>
               <span>🕊️ 전통 종이학</span>
@@ -465,6 +499,30 @@
           <canvas id="illustrationCanvas" style="width: 100%; max-width: 560px; height: auto; border-radius: 18px;"></canvas>
         </div>
 
+        <!-- 2-1. 끌어 접는 종이 (origami-fold.js) -->
+        <div id="foldSection" class="fold-section" style="display: none;">
+          <canvas id="foldCanvas" class="fold-canvas" role="img" aria-label="접는 종이. 아래 단추로도 접을 수 있어요"></canvas>
+          <div class="fold-row">
+            <button type="button" id="foldPlayBtn" class="btn-video-control">접어 보기</button>
+            <button type="button" id="foldSpeakBtn" class="btn-video-control" style="background: rgba(0,0,0,0.06); color: inherit;">🔊 설명 듣기</button>
+          </div>
+        </div>
+        <div id="foldExtra" class="fold-extra" style="display: none;">
+          <div class="fold-row">
+            <label for="foldScrub">천천히 보기</label>
+            <input type="range" id="foldScrub" class="fold-scrub" min="0" max="1000" value="0">
+          </div>
+          <div class="fold-row">
+            <label for="foldSlow"><input type="checkbox" id="foldSlow">느리게 접기</label>
+            <div class="fold-colors" role="group" aria-label="색종이 색">
+              <button type="button" class="fold-color-btn" data-color="red" aria-pressed="true" aria-label="빨강"><i style="background: rgb(255,90,54)"></i></button>
+              <button type="button" class="fold-color-btn" data-color="blue" aria-pressed="false" aria-label="파랑"><i style="background: rgb(38,104,235)"></i></button>
+              <button type="button" class="fold-color-btn" data-color="green" aria-pressed="false" aria-label="초록"><i style="background: rgb(24,160,98)"></i></button>
+              <button type="button" class="fold-color-btn" data-color="purple" aria-pressed="false" aria-label="보라"><i style="background: rgb(138,86,226)"></i></button>
+            </div>
+          </div>
+        </div>
+
         <!-- 3. 단계별 스텝 알약 버튼 바 (동적 생성) -->
         <div class="step-pills-bar" id="stepButtonsContainer"></div>
 
@@ -499,9 +557,16 @@
   <script src="../../core/reward-grant.js?v=15fb604c"></script>
   <script src="../../core/notion-helper.js?v=99a28c54"></script>
   <script src="../../core/core.js?v=4c5fff13"></script>
+  <script src="../../core/fairy-config.js?v=3af94293"></script>
+  <script src="../../core/fairy-tts.js?v=d1e81be5"></script>
+  <script src="../../core/fairy-settings-catalog.js?v=f4d0bb98"></script>
+  <script src="../../core/fairy-engine.js?v=f5ff3e27"></script>
   <script src="../starr_drop_engine.js?v=63d84bf3"></script>
   <script src="../../subjects/art/js/art-reward.js?v=c7fda287"></script>
-  <script src="origami.js?v=ddc09a18"></script>
+  <script src="origami-engine.js?v=e2a7d121"></script>
+  <script src="origami-folds.js?v=59e04030"></script>
+  <script src="origami-fold.js?v=ae400740"></script>
+  <script src="origami.js?v=c100559f"></script>
   <script>
     document.addEventListener('DOMContentLoaded', () => {
       const savedUser = localStorage.getItem('currentUser') || 'daughter';

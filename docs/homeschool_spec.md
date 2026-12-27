@@ -244,7 +244,7 @@ Worker/계측/부모 로컬49개 통과, 실제 모바일 보기/정답 버튼�
 ## 놀이터 보조 모듈 및 공부방 검증·유틸 스크립트 (조감도 등재)
 - **놀이터 모듈 (`kids/playground/`)**:
   - `kids/playground/minseo/coloring.js` — 민서 매직 컬러링 & 밑그림 공방 코어
-  - `kids/playground/minseo/origami.js` — 민서 종이접기 스튜디오 코어. 지금은 하트 영상만 열려 있고 개구리·비행기·종이학은 「준비 중」, 도안 인쇄는 도안이 없어 숨김. 완성 보상은 작품마다 하루 한 번(기기마다 셈) 젤리·다이아 2개와 미술 경험치 2, 트로피·스타 드롭도 그때만. 지급은 `ArtReward.createGiver`, 하루 장부는 `localStorage` `origami_reward_{아이}`. 시험 `tests/origami-reward.test.mjs`
+  - `kids/playground/minseo/origami.js` — 민서 종이접기 스튜디오 코어(하트 영상, 비행기 끌어 접기). 접는 부품 `origami-engine.js`·`origami-fold.js`·`origami-folds.js`와 보상 규칙은 [`docs/origami_spec.md`](origami_spec.md)
   - `kids/playground/minsu/brawl_dps.js` — 민수 브롤스타즈 DPS & 밸런스 연구소 코어
   - `kids/playground/starr_drop_engine.js` — 스타 드롭 & 트로피 로드 공통 보상 엔진
 - **공부방 검증·보조 스크립트 (`scripts/`)**:
