@@ -22,13 +22,13 @@
   const parseOf = (storage, key) => { try { return JSON.parse(storage.getItem(key)) || {}; } catch { return {}; } };
   const isParent = storage => { try { return PARENTS.includes(storage.getItem('currentUserName')); } catch { return false; } };
 
-  /** 보상 한 번 넣기: (번호, 개수) → 'paid' | 'queued'(끊겨서 대기열에 있음) | 'failed'. 같은 번호가 대기열에 있으면 또 넣지 않는다. */
-  function createGiver({ child, storage, grant, now = Date.now }) {
+  /** 보상 한 번 넣기: (번호, 개수, 덧붙일 값) → 'paid' | 'queued'(끊겨서 대기열에 있음) | 'failed'. 같은 번호가 대기열에 있으면 또 넣지 않는다. */
+  function createGiver({ child, storage, grant, now = Date.now, subject = '미술' }) {
     const who = CHILDREN[child], queued = entryId => Boolean(parseOf(storage, QUEUE_KEY)[entryId]);
-    return async (entryId, amount) => {
+    return async (entryId, amount, extra = {}) => {
       if (queued(entryId)) return 'queued';
       try {
-        if (await grant(amount, true, null, { id: entryId, childName: who.childName, currentTheme: who.currentTheme, subject: '미술', createdAt: now() })) return 'paid';
+        if (await grant(amount, true, null, { ...extra, id: entryId, childName: who.childName, currentTheme: who.currentTheme, subject, createdAt: now() })) return 'paid';
       } catch { /* 아래에서 못 넣은 것으로 본다 */ }
       return queued(entryId) ? 'queued' : 'failed';
     };

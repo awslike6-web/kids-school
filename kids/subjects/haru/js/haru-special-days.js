@@ -230,13 +230,11 @@ function splitLeadingEmoji(text, fallbackIcon) {
     localStorage.setItem(stampKey, JSON.stringify(stampData));
 
     if (!alreadyStamped) {
-      if (typeof window.grantReward === "function") {
-        window.grantReward(2, `특별한 하루 추억 도장: ${label}`);
-      }
+      const rewarded = typeof window.grantReward === "function" && window.grantReward(2, "stamp", storyId);
       if (typeof window.speakText === "function") {
-        window.speakText(`${childName}가 [${label}] 감정 도장을 쾅 찍었네요! 신나는 하루 추억을 완성해서 ${curWord}를 선물합니다!`);
+        window.speakText(`${childName}가 [${label}] 감정 도장을 쾅 찍었네요!${rewarded ? ` 신나는 하루 추억을 완성해서 ${curWord}를 선물합니다!` : ""}`);
       }
-      alert(`🎉 도장 쾅! [${emoji} ${label}] 도장이 찍혔습니다!\n추억을 완성해서 ${curSymbol}를 선물 받았어요!`);
+      alert(`🎉 도장 쾅! [${emoji} ${label}] 도장이 찍혔습니다!${rewarded ? `\n추억을 완성해서 ${curSymbol}를 선물 받았어요!` : ""}`);
     } else {
       if (typeof window.speakText === "function") {
         window.speakText(`${childName}의 마음이 [${label}] 도장으로 바뀌었어요!`);
@@ -558,13 +556,11 @@ function splitLeadingEmoji(text, fallbackIcon) {
     const isMinsu = child === "minsu";
     const curSymbol = isMinsu ? "다이아 2개(+💎💎)" : "젤리 2개(+🍬🍬)";
     const curWord = isMinsu ? "다이아몬드 2개" : "젤리 2개";
-    if (typeof window.grantReward === "function") {
-      window.grantReward(2, `특별한 하루 추억 작성: ${title}`);
-    }
+    const rewarded = typeof window.grantReward === "function" && window.grantReward(2, "story");
     if (typeof window.speakText === "function") {
-      window.speakText(`새로운 특별한 하루 이야기 [${title}]이 우리 게시판에 등록되었어요! ${curWord}를 선물합니다!`);
+      window.speakText(`새로운 특별한 하루 이야기 [${title}]이 우리 게시판에 등록되었어요!${rewarded ? ` ${curWord}를 선물합니다!` : ""}`);
     }
-    alert(`🎉 [${title}] 이야기가 추억 게시판에 등록되었습니다! ${curSymbol}를 받았어요!\n\n💡 팁: 학교 사진을 12년 성장 아카이브(kids-archive)에 영구 보존하려면 폰 퀵업로드에서 [특별한 날]로 올려 주세요!`);
+    alert(`🎉 [${title}] 이야기가 추억 게시판에 등록되었습니다!${rewarded ? ` ${curSymbol}를 받았어요!` : ""}\n\n💡 팁: 학교 사진을 12년 성장 아카이브(kids-archive)에 영구 보존하려면 폰 퀵업로드에서 [특별한 날]로 올려 주세요!`);
   }
 
   // 예전 화면이 기기에 통째로 저장해 둔 가족 사진 주소·글을 지운다 (직접 쓴 이야기와 고친 제목은 남는다)

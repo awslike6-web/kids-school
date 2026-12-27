@@ -692,11 +692,11 @@ function getKstTodayYMD(date = new Date()) {
 
     localStorage.setItem(completedKey, "true");
     const isMinsu = (window.currentChild || "minseo") === "minsu";
-    if (typeof window.grantReward === "function") window.grantReward(2, "하루 24시간 매직 시계판 일과 완성");
+    const rewarded = typeof window.grantReward === "function" && window.grantReward(2, "timeline");
 
     const childName = isMinsu ? "민수" : "민서";
     const rewardCur = isMinsu ? "다이아몬드 2개" : "캔디 2개";
-    if (typeof window.speakText === "function") window.speakText(`와아! 오늘 하루 일과를 멋지게 완성했구나! 규칙적인 멋진 하루를 보낸 ${childName}에게 ${rewardCur}를 선물할게!`);
+    if (typeof window.speakText === "function") window.speakText(`와아! 오늘 하루 일과를 멋지게 완성했구나! ${rewarded ? `규칙적인 멋진 하루를 보낸 ${childName}에게 ${rewardCur}를 선물할게!` : "참 잘했어!"}`);
 
     updateTimelineDateUI();
     await sendTimelineToNotion(items);

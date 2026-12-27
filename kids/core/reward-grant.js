@@ -232,7 +232,9 @@
 
     let earnedTickets = Math.floor(cumulativeWealth / 150) - Math.floor(prevCumulative / 150);
     earnedTickets = Math.max(0, earnedTickets);
-    let newTickets = tickets + earnedTickets;
+    // 한 번 지급에 소원권을 얹어 줄 때(놀이 도장판 완주 등) context.bonusTickets로 받는다. 화폐와 같은 PATCH라 따로 어긋나지 않는다
+    const bonusTickets = Math.max(0, Math.floor(Number(entry.bonusTickets)) || 0);
+    let newTickets = tickets + earnedTickets + bonusTickets;
 
     // 📦 5. 노션 업데이트 보따리 (기본 공통 칼럼)
     let updateProps = {

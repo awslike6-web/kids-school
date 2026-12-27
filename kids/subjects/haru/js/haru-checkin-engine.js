@@ -235,13 +235,11 @@
     logs[todayIdx] = icon;
     localStorage.setItem("haru_workout_logs_" + child, JSON.stringify(logs));
     renderWorkoutWidget();
-    if (typeof window.grantReward === "function") {
-      window.grantReward(1, `오늘의 건강 운동 실천: ${name}`);
-    }
+    const rewarded = typeof window.grantReward === "function" && window.grantReward(1, "workout");
     if (typeof window.speakText === "function") {
       window.speakText(`오늘의 튼튼 운동 [${name}] 실천 완료! 참 잘했어요!`);
     }
-    alert(`💪 [${name}] 실천 완료! 오늘 건강 스탬프가 찍히고 보상 1개를 받았어요!`);
+    alert(`💪 [${name}] 실천 완료! 오늘 건강 스탬프가 찍혔어요!${rewarded ? " 보상 1개도 받았어요!" : ""}`);
   }
 
   // =========================================================
@@ -471,7 +469,7 @@
 
     // 5) 보상 지급 (참여 격려 1개로 절제)
     if (typeof window.grantReward === "function") {
-      window.grantReward(1, "30초 하루 체크인 완료");
+      window.grantReward(1, "checkin");
     }
 
     // 6) 배너 및 하단 위젯 화면 갱신

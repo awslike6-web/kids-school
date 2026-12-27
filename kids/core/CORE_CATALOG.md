@@ -74,6 +74,8 @@
 | `kids/subjects/math/js/math_practice-tab.js` | `MathPracticeTab` | 수학 탐험관 「연습 먼저, 활동은 접힌 살펴보기」 관 만들기(`create(문제 부품).practiceTab`·`explore`)과 그림을 눌러 답하는 문제의 틀(`create(…).tapStep`), 그림을 고친 뒤 내고 확인하는 문제의 틀(`create(…).submitStep`). 5-2 소수의 곱셈·평균과 가능성·직육면체와 정육면체·합동과 대칭, 3-1 평면도형·나눗셈·길이와 시간·분수와 소수, 4-1 큰 수·각도·평면도형의 이동이 쓴다 | `docs/math_5-2_move_spec.md` §3·§11-8·§13-6, `docs/math_3-4_move_spec.md` §8-6·§9-6 |
 | `kids/subjects/math/js/math_choice-slots.js` | `MathSlots` | 수학 탐험관 오답 보기 둘을 「정답 자리 먼저 → 자연 오답 → 메움」으로 고르는 공용 부품(`pairs`·`bySlot`·`pickPair`·`pickNum`). 단원 계산 부품보다 먼저 싣는다 | `docs/math_spec.md` §18-7 |
 | `kids/subjects/art/art.html` · `art_studio.html` · `js/art-*.js` · `data/art-outlines.js` · `data/art-missions.js` | `ArtStudio`, `ArtMission`, `ArtReward`, `ArtSubmit`, `ArtStamp`, `ArtEngine`, `ArtFill`, `ArtHistory`, `ArtOutline`, `ArtStore` | 민수 미술방과 드로잉 스튜디오: 미션과 보상(하루 2개), 작품 내기와 부모님 도장(도장 화면 `kids/common_space/art_stamp.html`), 레이어·붓·페인트통·되돌리기, 사진→선 밑그림, PNG·A4 인쇄, 기기 저장(IndexedDB) | `docs/art_studio_spec.md` |
+| `kids/subjects/haru/js/haru-reward.js` | `HaruReward` (`give`, `retry`, `giverFor`) | 하루방 보상: 종류마다 하루 횟수를 지키며 공용 지갑에 넣기 | `docs/haru_spec.md` §8 |
+| `kids/subjects/haru/play_stamp.html` · `js/haru-play-store.js` · `js/haru-play.js` · `data/haru_plays.js` | `HaruPlayStore`, `HaruPlay`, `HARU_PLAYS` | 온가족 놀이 도장판: 놀이 8가지 방법과 아이별 도장(학습일지 한 줄씩), 완주 소원권 | `docs/haru_spec.md` §9 |
 
 ## 5. 로비·5분 퀘스트·가족 공간·월드
 | 파일 경로 | 전역 / 핵심 API | 한 줄 역할 | 상세 문서 |
