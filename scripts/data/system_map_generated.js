@@ -320,6 +320,7 @@ window.SYSTEM_MAP_GENERATED = {
       {"name": "math_factors_logic.js", "path": "kids-school-main/kids/js/math_factors_logic.js", "domain": ["math"], "docs": ["refactor_batches.md"]},
       {"name": "parent_dashboard.js", "path": "kids-school-main/kids/js/parent_dashboard.js", "domain": ["quest"], "docs": ["learning_settings_chunk_spec.md", "CORE_CATALOG.md", "core_catalog_archive.md"]},
       {"name": "parent_dashboard_render.js", "path": "kids-school-main/kids/js/parent_dashboard_render.js", "domain": ["quest"], "docs": ["learning_settings_chunk_spec.md", "CORE_CATALOG.md", "core_catalog_archive.md"]},
+      {"name": "science_acid_lab.js", "path": "kids-school-main/kids/js/science_acid_lab.js", "domain": ["science"], "docs": ["science_spec.md", "CORE_CATALOG.md"]},
       {"name": "science_common.js", "path": "kids-school-main/kids/js/science_common.js", "domain": ["science"], "docs": ["learning_record_spec.md", "science_spec.md", "core_catalog_archive.md"]},
       {"name": "science_lab.js", "path": "kids-school-main/kids/js/science_lab.js", "domain": ["science"], "docs": ["learning_record_spec.md", "quiz_choice_shuffle_spec.md", "science_spec.md"]},
       {"name": "science_report_quiz.js", "path": "kids-school-main/kids/js/science_report_quiz.js", "domain": ["science"], "docs": ["core_catalog_archive.md", "refactor_batches.md"]},
@@ -638,5 +639,5 @@ window.SYSTEM_MAP_GENERATED = {
       {"name": "THEATER_DB", "path": "notion:THEATER_DB", "domain": [], "docs": []}
     ]
   },
-  "hidden": {"source": 76, "skill": 9, "module": 0, "pipe": 0, "db": 8}
+  "hidden": {"source": 76, "skill": 10, "module": 0, "pipe": 0, "db": 8}
 };
