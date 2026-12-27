@@ -98,6 +98,9 @@
                 <p style="font-size:0.95rem; color:#666; margin-bottom:20px;">
                     0.85배속의 편안한 원어민 음성과 쉬운 우리말 해설로 재미있게 읽어요.
                 </p>
+                <button type="button" onclick="location.href='my_story.html'" style="display:block; width:100%; max-width:540px; min-height:60px; margin:0 auto 18px; padding:12px 16px; border:2.5px dashed #b45309; border-radius:16px; background:#fff7e6; color:#92400e; font-family:'Jua', sans-serif; font-size:1.15rem; cursor:pointer;">
+                    나만의 이야기책 만들기<br><span style="font-size:0.92rem;">낱말 블록으로 내 친구를 만들어요 (8단원)</span>
+                </button>
                 <div style="display:grid; grid-template-columns:1fr; gap:16px; max-width:540px; margin:0 auto;">
                     ${STORY_BOOKS.map(b => `
                         <div onclick="location.href='${b.url}'" style="background:#fff; border:2.5px solid ${b.color}; border-radius:16px; padding:18px 20px; cursor:pointer; text-align:left; box-shadow:0 4px 12px rgba(0,0,0,0.06); transition:transform 0.2s, box-shadow 0.2s;" onmouseover="this.style.transform='translateY(-3px)'" onmouseout="this.style.transform='none'">

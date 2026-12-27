@@ -4,6 +4,7 @@
 // ========================================================
 window.STORY_BOOK = {
   id: "english_5_2_l8",
+  makeLink: { url: "my_story.html", label: "나만의 이야기책 만들기" },
   title: "The Great Festival Mission (영어 5-2 8단원)",
   icon: "🔍",
   themeColor: "#f59e0b",

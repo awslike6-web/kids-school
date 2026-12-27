@@ -382,6 +382,19 @@ function getKstTodayYMD(date = new Date()) {
     container.innerHTML = cardsHtml + finishCardHtml;
     const questButton = createQuestLinkButton();
     if (questButton) container.querySelector('.webtoon-finish-card').append(questButton);
+    const makeButton = createMakeLinkButton();
+    if (makeButton) container.querySelector('.webtoon-finish-card').append(makeButton);
+  }
+
+  // 읽은 표현으로 직접 책을 만드는 화면이 있으면 완독 카드·완독 창에 단추를 붙인다. makeLink: { url, label }
+  function createMakeLinkButton() {
+    const link = STORY_BOOK.makeLink;
+    if (!link?.url) return null;
+    const button = document.createElement('button');
+    button.type = 'button'; button.className = 'btn-claim-reward';
+    button.textContent = link.label;
+    button.onclick = () => { location.href = link.url + location.search; };
+    return button;
   }
 
   // 연결이 확인된 책만 완독 카드·완독 창에 한입 레슨 버튼을 붙인다.
@@ -639,6 +652,8 @@ function getKstTodayYMD(date = new Date()) {
     `;
     const questButton = createQuestLinkButton();
     if (questButton) modal.querySelector('.completion-btn-row').before(questButton);
+    const makeButton = createMakeLinkButton();
+    if (makeButton) modal.querySelector('.completion-btn-row').before(makeButton);
     modal.style.display = 'flex';
   }
 
