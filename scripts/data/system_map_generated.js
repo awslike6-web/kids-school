@@ -3,6 +3,7 @@
 window.SYSTEM_MAP_GENERATED = {
   "edges": [
     ["doc_english_spec", "mod_quest_mastery"],
+    ["doc_english_spec", "mod_storybook"],
     ["doc_korean_spec", "mod_korean_mini"],
     ["doc_korean_spec", "mod_parent_chips"],
     ["doc_korean_spec", "mod_quest_mastery"],
@@ -300,6 +301,10 @@ window.SYSTEM_MAP_GENERATED = {
       {"name": "english_listen_place_dressup.js", "path": "kids-school-main/kids/js/english_listen_place_dressup.js", "domain": ["english"], "docs": ["english_listen_place_L10_spec.md", "english_listen_place_spec.md", "english_spec.md"]},
       {"name": "english_listen_place_map.js", "path": "kids-school-main/kids/js/english_listen_place_map.js", "domain": ["english"], "docs": ["english_listen_place_L11_spec.md", "english_spec.md", "core_catalog_archive.md"]},
       {"name": "english_listen_place_timeline.js", "path": "kids-school-main/kids/js/english_listen_place_timeline.js", "domain": ["english"], "docs": ["english_listen_place_L10_spec.md", "english_listen_place_L11_spec.md", "english_spec.md"]},
+      {"name": "english_my_story.js", "path": "kids-school-main/kids/js/english_my_story.js", "domain": ["english"], "docs": ["english_spec.md"]},
+      {"name": "english_my_story_figure.js", "path": "kids-school-main/kids/js/english_my_story_figure.js", "domain": ["english"], "docs": ["english_spec.md"]},
+      {"name": "english_my_story_store.js", "path": "kids-school-main/kids/js/english_my_story_store.js", "domain": ["english"], "docs": ["english_spec.md"]},
+      {"name": "english_my_story_text.js", "path": "kids-school-main/kids/js/english_my_story_text.js", "domain": ["english"], "docs": ["english_spec.md"]},
       {"name": "english_phonics.js", "path": "kids-school-main/kids/js/english_phonics.js", "domain": ["english"], "docs": ["english_spec.md", "quiz_choice_shuffle_spec.md", "core_catalog_archive.md"]},
       {"name": "english_qwerty.js", "path": "kids-school-main/kids/js/english_qwerty.js", "domain": ["english"], "docs": ["english_spec.md", "CORE_CATALOG.md", "core_catalog_archive.md"]},
       {"name": "english_spell_tiles.js", "path": "kids-school-main/kids/js/english_spell_tiles.js", "domain": ["english"], "docs": ["english_spec.md", "CORE_CATALOG.md"]},
@@ -406,6 +411,7 @@ window.SYSTEM_MAP_GENERATED = {
       {"name": "listen_place_5-2_L10.js", "path": "kids-school-main/kids/subjects/english/data/listen_place_5-2_L10.js", "domain": ["english"], "docs": ["english_listen_place_L10_spec.md", "english_spec.md", "core_catalog_archive.md"]},
       {"name": "listen_place_5-2_L11.js", "path": "kids-school-main/kids/subjects/english/data/listen_place_5-2_L11.js", "domain": ["english"], "docs": ["english_listen_place_L11_spec.md", "english_spec.md", "core_catalog_archive.md"]},
       {"name": "listen_place_5-2_L8.js", "path": "kids-school-main/kids/subjects/english/data/listen_place_5-2_L8.js", "domain": ["english"], "docs": ["english_listen_place_L10_spec.md", "english_listen_place_spec.md", "english_spec.md"]},
+      {"name": "my_story_l8.js", "path": "kids-school-main/kids/subjects/english/data/my_story_l8.js", "domain": ["english"], "docs": ["english_spec.md", "CORE_CATALOG.md"]},
       {"name": "haru_plays.js", "path": "kids-school-main/kids/subjects/haru/data/haru_plays.js", "domain": ["haru"], "docs": ["haru_spec.md", "CORE_CATALOG.md"]},
       {"name": "haru-play-store.js", "path": "kids-school-main/kids/subjects/haru/js/haru-play-store.js", "domain": ["haru"], "docs": ["haru_spec.md", "CORE_CATALOG.md"]},
       {"name": "haru-play.js", "path": "kids-school-main/kids/subjects/haru/js/haru-play.js", "domain": ["haru"], "docs": ["haru_spec.md", "CORE_CATALOG.md"]},
@@ -647,5 +653,5 @@ window.SYSTEM_MAP_GENERATED = {
       {"name": "THEATER_DB", "path": "notion:THEATER_DB", "domain": [], "docs": []}
     ]
   },
-  "hidden": {"source": 76, "skill": 10, "module": 0, "pipe": 0, "db": 8}
+  "hidden": {"source": 77, "skill": 10, "module": 0, "pipe": 0, "db": 8}
 };
