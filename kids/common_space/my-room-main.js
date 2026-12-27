@@ -475,10 +475,10 @@
         }
         window.addEventListener('DOMContentLoaded', () => {
             const requiredCores = [
-                'notion-helper.js',
+                'notion-helper.js?v=166657b1',
                 ...FAIRY_CORE_CHAIN, // 🧚 요정 묶음 순서는 config.js 한 벌 (묶음 C)
                 'fairy-chatbot.js?v=bb696a92',
-                'screentime-tracker.js'
+                'screentime-tracker.js?v=8ff321ea'
             ];
 
             if (typeof loadCoreScripts === 'function') {

@@ -34,7 +34,7 @@ for (const [file, arrayName] of [['kids/core/core.js', 'requiredCores'], ['kids/
     // 배열 안에 갈음 목록 [...]이 들어 있을 수 있어(core.js, 묶음 C) 닫는 `];`까지 읽는다
     const match = read(file).match(new RegExp(`\\b(?:const|let|var)\\s+${arrayName}\\s*=\\s*\\[([\\s\\S]*?)\\];`));
     assert.ok(match, '로더 배열 없음');
-    const entries = [...match[1].matchAll(/['"]([^'"]+)['"]/g)].map(item => item[1]);
+    const entries = [...match[1].matchAll(/['"]([^'"]+)['"]/g)].map(item => item[1].split('?')[0]); // 버전(?v=)은 loader-check 시험이 본다
     assert.deepEqual(entries.filter(name => name.startsWith('daily-diary')), names);
     const first = entries.indexOf(names[0]);
     assert.deepEqual(entries.slice(first, first + names.length), names);

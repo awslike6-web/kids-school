@@ -12,7 +12,7 @@ window.currentSubject = "수학"; // 전역 관제탑을 위한 기본 과목 �
 document.addEventListener("DOMContentLoaded", () => {
   // 🚀 노션 관제탑 파이프라인 탑재
   if (typeof loadCoreScripts === 'function') {
-      loadCoreScripts("../../core/", ["notion-helper.js"], () => {
+      loadCoreScripts("../../core/", ["notion-helper.js?v=166657b1"], () => {
           console.log("🚀 노션 관제탑(notion-helper) 파이프라인 연결 완료!");
       });
   }
