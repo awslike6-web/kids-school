@@ -1,0 +1,15 @@
+/* 영어 인쇄방 두 화면(print_cards.html · print_english.html)의 폰 배치. 화면에서만 쓰고 인쇄 크기는 건드리지 않는다. */
+@media screen and (max-width: 820px) {
+  .header-bar { flex-direction: column; align-items: stretch; gap: 10px; padding: 12px 14px; }
+  .header-left { flex-wrap: wrap; gap: 10px; }
+  .header-title { font-size: 1.25rem; }
+  .btn-back, .nav-tab-btn, .type-tag { white-space: nowrap; flex-shrink: 0; }
+  .nav-tabs { width: 100%; margin-left: 0; }
+  .nav-tab-btn { flex: 1 1 0; text-align: center; padding: 10px 6px; font-size: 0.9rem; }
+  .picker-header { flex-direction: column; align-items: flex-start; gap: 8px; }
+  .word-pool, .word-order { min-width: 0; flex-basis: 100%; }
+  .a4-page { zoom: 0.7; } /* 종이(794px) 미리보기를 화면 폭에 맞게 줄인다. 단위 나눗셈 calc는 사파리에서 무시될 수 있어 고정 비율 */
+}
+@media screen and (max-width: 600px) {
+  .a4-page { zoom: 0.44; }
+}

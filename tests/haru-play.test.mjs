@@ -54,7 +54,7 @@ function device(net, { child = 'minseo', name = '민서', store = new Map(), now
     },
     give: window.HaruReward.giverFor(who)
   });
-  return { window, store, clock, toasts, board, playIds, minute: (n = 1) => { clock.now += n * 60000; } };
+  return { window, context, store, clock, toasts, board, playIds, minute: (n = 1) => { clock.now += n * 60000; } };
 }
 const candy = (net, who) => net.wallet[who][who === '민수' ? '다이아몬드 개수' : '슬라임 파츠 개수']?.number || 0;
 const ticket = (net, who) => net.wallet[who]['소원권 개수']?.number || 0;
@@ -196,11 +196,60 @@ test('대기열에도 못 들어간 하루방 보상은 다시 열 때 한 번�
   assert.equal(candy(net, '민서'), 2);
 });
 
+/** 저금통 화면 코드를 같은 기기 위에 얹는다 */
+function piggy(phone) {
+  const context = phone.context, said = [];
+  phone.window.speakText = text => said.push(text);
+  phone.window.grantReward = (...args) => phone.window.HaruReward.give(...args);
+  phone.window.HARU_DATA = { dailyHabits: { piggyBank: { maxCoins: 20, habits: [] }, workout: { exercises: [] }, mind: { moodColors: [] } } };
+  Object.assign(context, { document: { getElementById: id => id === 'checkInModalInnerBody' ? {} : null, addEventListener() {}, querySelectorAll: () => [] },
+    saveLearningSettingsPatch: async () => ({ ok: true }) });
+  vm.runInContext(read('kids/subjects/haru/js/haru-checkin-engine.js'), context);
+  return { said, coins: () => phone.window.getPiggyCoins(), press: name => phone.window.recordHabitAction(name),
+    checkIn: name => { phone.window.selectCheckInHabit(name, ''); phone.window.selectCheckInWorkout('달리기', ''); phone.window.selectCheckInMood('맑음', '', '', ''); } };
+}
+
+test('저금통 20칸을 채우면 가족 소원권이 실제로 1장 들어가고 저금통은 비워진다', async () => {
+  const net = cloud(), phone = device(net), bank = piggy(phone);
+  phone.window.setPiggyCoins(19);
+  bank.press('책 읽기'); await settle();
+  assert.deepEqual([ticket(net, '민서'), candy(net, '민서'), bank.coins()], [1, 0, 0]);
+});
+
+test('같은 습관은 단추로든 체크인으로든 하루 한 번만 동전이 들어가고 다음 날은 다시 들어간다', async () => {
+  const net = cloud(), phone = device(net), bank = piggy(phone);
+  for (let i = 0; i < 25; i++) bank.press('책 읽기');
+  bank.checkIn('책 읽기');
+  assert.equal(bank.coins(), 1);
+  bank.press('정리하기'); bank.checkIn('신발 놓기'); bank.checkIn('신발 놓기'); await settle();
+  assert.deepEqual([bank.coins(), ticket(net, '민서'), candy(net, '민서')], [3, 0, 1]);
+  assert.match(bank.said.at(-1), /새로 적었어요/);
+  phone.minute(24 * 60); bank.press('책 읽기');
+  assert.equal(bank.coins(), 4);
+});
+
+test('저금통 소원권을 못 넣었으면 하루방을 다시 열 때 한 장만 들어간다', async () => {
+  const net = cloud(), phone = device(net), real = phone.window.MinminRewardGrant.grant, bank = piggy(phone);
+  phone.window.MinminRewardGrant.grant = async () => false;
+  phone.window.setPiggyCoins(19); bank.press('책 읽기'); await settle();
+  assert.equal(ticket(net, '민서'), 0);
+  phone.window.MinminRewardGrant.grant = real;
+  await phone.window.HaruReward.retry(); await phone.window.HaruReward.retry();
+  assert.equal(ticket(net, '민서'), 1);
+});
+
 test('부모 계정에서는 하루방 보상이 나가지 않는다', async () => {
   const net = cloud(), phone = device(net, { name: '아빠' });
   assert.equal(phone.window.HaruReward.give(5, 'license'), false);
   await settle();
   assert.equal(net.patches.length, 0);
+});
+
+test('주아 화면은 공용 부품과 같은 전역 이름을 선언하지 않는다 (겹치면 화면 코드 전체가 멈춘다)', () => {
+  const shared = ['kids/config.js', 'kids/core/notion-helper.js'].flatMap(f => [...read(f).matchAll(/^(?:var|const|let) (\w+)/gm)].map(m => m[1]));
+  assert.ok(shared.includes('INVENTORY_DB_ID'));
+  for (const page of ['math', 'gugudan'])
+    for (const [, name] of read(`multiverse/jua/${page}.html`).matchAll(/^(?:const|let) (\w+)/gm)) assert.ok(!shared.includes(name), `${page}: ${name}`);
 });
 
 test('놀이 자료와 화면이 서로 맞고, 하루방의 보상 호출은 정해진 종류만 쓴다', () => {
