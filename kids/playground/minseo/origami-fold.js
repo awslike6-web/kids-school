@@ -27,9 +27,17 @@
       const y = b * EYE / (cam.s * EYE * ct - b * st);
       return [a * (EYE + y * st) / (cam.s * EYE) + cam.c[0], y + cam.c[1]];
     }
-    function box(state) {
-      const P = state.faces.flatMap(O.placed), x = P.map(p => p[0]), y = P.map(p => p[1]), [l, r, b, t] = [Math.min(...x), Math.max(...x), Math.min(...y), Math.max(...y)];
+    function box(state, more = []) {
+      const P = [...state.faces.flatMap(O.placed), ...more], x = P.map(p => p[0]), y = P.map(p => p[1]), [l, r, b, t] = [Math.min(...x), Math.max(...x), Math.min(...y), Math.max(...y)];
       return { c: [(l + r) / 2, (b + t) / 2, 0], w: r - l, h: t - b };
+    }
+    /** 단계마다 보는 자리: 접기 전과 후의 종이가 다 들어오게 하고, 도중에 밖으로 나가는 접기는 그 자리까지 넣는다 */
+    function frameOf(step, state, after, e) {
+      const mix = (a, b, t) => ({ c: a.c.map((v, i) => lerp(v, b.c[i], t)), w: lerp(a.w, b.w, t), h: lerp(a.h, b.h, t) });
+      const view = mix(box(state, step.t === 'petal' ? [step.to] : []), box(after), e);
+      if (step.t !== 'tuck') return view;
+      const reach = [.2, .4, .6, .8].map(t => O.partway(step, t).to); // 끝이 허리를 돌며 지나는 자리
+      return mix(view, box(state, reach), ease(clamp(Math.sin(PI * s) * 1.7)));
     }
     function look(b) { cam = { c: b.c, s: Math.min(W * .78 / Math.max(b.w, .9), H * .8 / Math.max(b.h, .9)), yaw: 0, tilt: TILT, x: 0, y: 0 }; }
 
@@ -70,9 +78,9 @@
       const go = parts.map(({ moving, line }) => { const R = O.spin(line.p, [line.n[1], -line.n[0]], back ? -angle : angle); return { faces: pre.faces.filter(f => moving.has(f.id)), T: f => O.mul3(R, O.lift(f.m)) }; });
       return back ? [...go, stay] : [stay, ...go];
     }
-    /** 모아 접는 중: 여섯 부채꼴이 저마다 평면 하나다 */
-    function gathering(cut, turn) {
-      return inOrder(O.gatherPose(cut, turn).map((T, z) => ({ faces: cut.pre.faces.filter(f => cut.zone.get(f.id) === z), T: f => O.mul3(T, O.lift(f.m)) })));
+    /** 모아 접기·꽃잎 접기 중: 여섯 자리가 저마다 평면 하나다 */
+    function gathering(cut, pose) {
+      return inOrder(pose.map((T, z) => ({ faces: cut.pre.faces.filter(f => cut.zone.get(f.id) === z), T: f => O.mul3(T, O.lift(f.m)) })));
     }
     /** 서로 기울어진 평면들을 먼 것부터 늘어놓는다. 한쪽이 다른 쪽 평면에서 눈이 있는 편(또는 반대편)에 통째로 있으면 앞뒤가 정해진다. */
     function inOrder(groups) {
@@ -118,8 +126,8 @@
 
     // ---------- 한 단계 그리기 ----------
     function drawStep(time) {
-      const step = steps[idx], state = states[idx], after = states[idx + 1], a = box(state), b = box(after), e = ease(s);
-      look({ c: a.c.map((v, i) => lerp(v, b.c[i], e)), w: lerp(a.w, b.w, e), h: lerp(a.h, b.h, e) });
+      const step = steps[idx], state = states[idx], after = states[idx + 1], e = ease(s);
+      look(frameOf(step, state, after, e));
       if (step.t === 'pose') return drawPose(state, step, e);
       if (s >= 1) return drawPaper(whole(after), after.hinges);
       if (step.t === 'flip') {
@@ -127,13 +135,18 @@
         if (s <= 0 && !drag) arrows(time);
         return;
       }
-      const all = step.t === 'gather', cut = cuts[idx] ||= all ? O.gatherCut(state, step, idx) : O.cut(state, step, idx), angle = PI * (step.crease ? (s < .5 ? 2 * s : 2 - 2 * s) : s), fade = clamp(1 - s * 4);
-      if (s <= 0) drawPaper(whole(state), state.hinges); else drawPaper(all ? gathering(cut, angle) : folding(cut, angle, step.back), cut.pre.hinges, all ? 0 : Math.sin(angle));
+      const all = step.t === 'gather', petal = step.t === 'petal', tuck = step.t === 'tuck';
+      const cut = cuts[idx] ||= all ? O.gatherCut(state, step, idx) : petal ? O.petalCut(state, step) : tuck ? { guides: [O.tuckCut(state, step, idx)] } : O.cut(state, step, idx), angle = PI * (step.crease ? (s < .5 ? 2 * s : 2 - 2 * s) : s), fade = clamp(1 - s * 4);
+      if (s <= 0 || (tuck && s < .002)) drawPaper(whole(state), state.hinges); // 거의 안 돌았으면 접는 선이 등선과 겹친다
+      else if (tuck) { const now = O.apply(state, O.partway(step, s), idx); drawPaper(whole(now), now.hinges); }
+      else if (all || petal) drawPaper(gathering(cut, all ? O.gatherPose(cut, angle) : O.petalPose(cut, angle)), cut.pre.hinges);
+      else drawPaper(folding(cut, angle, step.back), cut.pre.hinges, Math.sin(angle));
       if (fade > 0) { (cut.parts ?? cut.guides).forEach(mark => foldMark(mark, fade)); if (s <= 0 && !drag) arrows(time); }
     }
     /** 마지막 자세: 접힌 자리를 벌리며 몸통을 세운다. 다 편 뒤에는 orbit만큼 돌려 보고, fly 동안 앞으로 날아간다. */
     function drawPose(state, step, e) {
       if (step.hop) return drawHopper(state, step, e);
+      if (step.flap) return drawFlapper(state, step, e);
       const { T, group } = O.unfold(state, step.open, e), body = step.open[Object.keys(step.open)[0]];
       const stand = O.spin([0, 0], [0, 1], -(PI / 2 + (180 - body) / 2 * PI / 180 * standSide(state, step)) * e), sets = new Map();
       for (const f of state.faces) { const k = group.get(f.id); if (!sets.has(k)) sets.set(k, []); sets.get(k).push(f); }
@@ -178,6 +191,21 @@
       drawPaper(inOrder(groups), state.hinges);
       drawEyes(step.eyes ?? [], place, e);
     }
+    /** 날갯짓하는 작품: 몸통을 세우고 두 날개(open의 두 단계)를 옆으로 편다. fly 동안 flap의 두 각도 사이를 오르내리며 살짝 떠오른다. */
+    function drawFlapper(state, step, e) {
+      const t = fly ? fly.t : 0, near = ease(clamp(Math.min(t, 1 - t) * 6)), beat = Math.sin(t * PI * 6), up = Math.sin(t * PI) ** 2 * .3 + beat * near * .03;
+      const [high, low] = step.flap, open = Object.fromEntries(Object.entries(step.open).map(([k, rest]) => [k, lerp(180, lerp(rest, lerp(high, low, (1 - beat) / 2), near), e)]));
+      const { T, group } = O.unfold(state, open, 1), sets = new Map(), { c, h } = box(state), place = O.spin([c[0], c[1] - h / 2], [1, 0], PI / 2 * e);
+      for (const f of state.faces) { const k = group.get(f.id); if (!sets.has(k)) sets.set(k, []); sets.get(k).push(f); }
+      place[11] += up;
+      const groups = [...sets.values()].map(faces => ({ faces, T: f => O.mul3(place, T.get(f.id)) }));
+      cam.c = [c[0], c[1] - h / 2 * e, h * .5 * e]; cam.s = lerp(cam.s, Math.min(W, H) * .62, e);
+      cam.yaw = (orbit[0] + .62) * e; cam.tilt = lerp(TILT, 1.02 + orbit[1], e); cam.y = H * .03 * e;
+      ctx.save(); ctx.beginPath(); // 바닥 그림자
+      for (const g of groups) for (const f of g.faces) trace(ccw(f.poly.map(p => { const q = O.at3(g.T(f), p[0], p[1]); return project([q[0], q[1], -.12]); })));
+      ctx.globalAlpha = (.18 - up * .2) * e; ctx.fillStyle = '#06263b'; ctx.fill(); ctx.restore();
+      drawPaper(inOrder(groups), state.hinges);
+    }
     function drawEyes(eyes, place, alpha) {
       const on = (x, y) => project(O.at3(place, x, y)), [a, b, d] = [on(0, 0), on(1, 0), on(0, 1)];
       if ((b[0] - a[0]) * (d[1] - a[1]) > (b[1] - a[1]) * (d[0] - a[0])) return; // 등이 안 보이는 쪽
@@ -221,13 +249,13 @@
       report(); wake();
     }
     function go(i) { idx = clamp(i, 0, steps.length - 1); s = 0; play = fly = drag = guideFrom = null; orbit = [0, 0]; facing = -1; report(); wake(); }
-    function act() { if (steps[idx]?.t !== 'pose' || s < 1 || play || fly || drag) return; orbit = [0, 0]; fly = { t: 0, ms: steps[idx].hop ? 1900 : 2600 }; report(); wake(); }
+    function act() { if (steps[idx]?.t !== 'pose' || s < 1 || play || fly || drag) return; orbit = [0, 0]; fly = { t: 0, ms: steps[idx].hop ? 1900 : steps[idx].flap ? 2800 : 2600 }; report(); wake(); }
 
     // ---------- 손으로 끌기 ----------
     /** 끌어서 할 수 있는 길: 시작점과 도착점 (좌우를 함께 접으면 둘 중 아무 점이나, 뒤집기는 종이 양옆) */
     function ways() {
       const step = steps[idx];
-      if (step.t === 'fold' || step.t === 'gather') return O.sides(step);
+      if (step.from) return O.sides(step);
       if (step.t !== 'flip') return [];
       const { c, w } = box(states[idx]);
       return [{ from: [c[0] + w / 2 + .12, c[1]], to: [c[0] - w / 2 - .12, c[1]] }];
@@ -239,6 +267,7 @@
       if (s >= 1) return steps[idx].t === 'pose';
       return s <= 0 && waysAt(q).length > 0;
     }
+    const tappable = () => !!(steps[idx].hop || steps[idx].flap);
     const spot = e => { const r = canvas.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
     canvas.addEventListener('pointerdown', e => {
       const q = spot(e); if (drag || !canGrab(q)) return;
@@ -253,15 +282,15 @@
       const q = spot(e);
       if (drag.ways) {
         const p = unproject(q), t = clamp(Math.max(...drag.ways.map(({ from, to }) => { const d = [to[0] - from[0], to[1] - from[1]]; return ((p[0] - from[0]) * d[0] + (p[1] - from[1]) * d[1]) / (d[0] ** 2 + d[1] ** 2); })));
-        const turn = Math.acos(1 - 2 * t) / PI; s = Math.min(.999, steps[idx].crease ? turn / 2 : turn); report();
-      } else if (drag.turned ||= !steps[idx].hop || Math.hypot(q[0] - drag.q[0], q[1] - drag.q[1]) > TAP) orbit = [drag.orbit[0] + (q[0] - drag.q[0]) * .01, clamp(drag.orbit[1] + (q[1] - drag.q[1]) * .008, -.9, .5)];
+        const half = (steps[idx].t === 'tuck' ? Math.abs(O.swing(steps[idx])) : PI) / 2, turn = .5 - Math.asin(Math.sin(half) * (1 - 2 * t)) / half / 2; s = Math.min(.999, steps[idx].crease ? turn / 2 : turn); report();
+      } else if (drag.turned ||= !tappable() || Math.hypot(q[0] - drag.q[0], q[1] - drag.q[1]) > TAP) orbit = [drag.orbit[0] + (q[0] - drag.q[0]) * .01, clamp(drag.orbit[1] + (q[1] - drag.q[1]) * .008, -.9, .5)];
       wake();
     });
     const drop = e => {
       if (!drag || e.pointerId !== drag.id) return;
       const folded = drag.ways, tapped = e.type === 'pointerup' && !folded && !drag.turned; drag = null;
       if (folded) run((steps[idx].crease ? s * 2 : s) > .35 ? 1 : 0); // 조금만 끌고 놓으면 되돌아간다
-      if (tapped && steps[idx].hop) act(); // 톡 누르면 뛰고, 밀면 돌려 본다
+      if (tapped && tappable()) act(); // 톡 누르면 뛰거나 날갯짓하고, 밀면 돌려 본다
       wake();
     };
     canvas.addEventListener('pointerup', drop); canvas.addEventListener('pointercancel', drop);
@@ -274,7 +303,7 @@
       go,
       /** 끝까지 접는다. 이미 접었으면 처음부터 다시 */
       play() { if (!steps.length || play || fly || drag) return; if (s >= 1) s = 0; run(1); },
-      /** 다 접은 뒤의 움직임: 날리기, 뛰기 */
+      /** 다 접은 뒤의 움직임: 날리기, 뛰기, 날갯짓 */
       act,
       scrub(t) { if (!steps.length) return; play = fly = drag = null; s = clamp(t); report(); wake(); },
       setSlow(on) { slow = on; },
