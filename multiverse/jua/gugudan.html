@@ -335,11 +335,11 @@ header p { color: var(--muted); font-size: 0.95rem; margin-top: 8px; }
   </div>
 </div>
 
+<script src="../../kids/config.js"></script>
 <script src="../../kids/core/notion-helper.js"></script>
 <script>
-// 🚀 주아 전용 노션 API 세팅 (새로운 DB ID를 넣어주세요)
-// const PROXY_URL = "https://minmin-notion.awslike6.workers.dev";
-const INVENTORY_DB_ID = "377a27115b688057b5fdcad645a6dfb0"; 
+// 주아 전용 지갑 DB. notion-helper.js의 INVENTORY_DB_ID(공부방 지갑)와 이름이 겹치면 이 스크립트 전체가 멈춘다
+const JUA_INVENTORY_DB_ID = "377a27115b688057b5fdcad645a6dfb0"; 
 
 document.querySelectorAll('.nav-btn').forEach(btn => {
   btn.addEventListener('click', () => {
@@ -605,7 +605,7 @@ function calculateLevelInfo(totalRewards) {
 async function saveRewardToNotion(earned) {
   const rewardArea = document.getElementById('rewardResultArea');
   
-  if (INVENTORY_DB_ID === "여기에_주아_노션_DB_ID를_넣어주세요" || !INVENTORY_DB_ID) {
+  if (JUA_INVENTORY_DB_ID === "여기에_주아_노션_DB_ID를_넣어주세요" || !JUA_INVENTORY_DB_ID) {
     rewardArea.innerHTML = `<span style="color:var(--pink); font-weight:bold;">✨ 보석 ${earned}개를 얻었어요! (노션 연결 대기중)</span>`;
     return;
   }
@@ -613,7 +613,7 @@ async function saveRewardToNotion(earned) {
   rewardArea.innerHTML = `<span id="notion-loading-msg" style="color:var(--cyan); font-weight:bold;">⏳ 보석(${earned}개) 지갑에 누적하는 중...</span>`;
 
   try {
-    const response = await fetch(`${PROXY_URL}/v1/databases/${INVENTORY_DB_ID}/query`, { 
+    const response = await fetch(`${PROXY_URL}/v1/databases/${JUA_INVENTORY_DB_ID}/query`, { 
       method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ filter: { property: "이름", title: { equals: '주아' } } }) 
     });
     const data = await response.json(); if (!data.results || data.results.length === 0) throw new Error("인벤토리 없음");

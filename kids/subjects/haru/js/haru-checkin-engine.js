@@ -48,6 +48,24 @@
     syncPiggyCoinsToCloud(child, val);
   }
 
+  // 오늘 동전을 넣은 습관 haru_piggy_today_{아이} = { day, names } — 다 채우면 진짜 소원권이 나가므로 같은 습관은 하루 한 번만 센다
+  function getTodayHabits() {
+    try {
+      const book = JSON.parse(localStorage.getItem("haru_piggy_today_" + (window.currentChild || "minseo")));
+      return book && book.day === getTodayDateStr() && Array.isArray(book.names) ? book.names : [];
+    } catch (e) { return []; }
+  }
+
+  /** 동전 한 개를 넣고 개수를 돌려준다. 오늘 이미 넣은 습관이면 null */
+  function addPiggyCoin(name) {
+    const names = getTodayHabits();
+    if (names.includes(name)) return null;
+    localStorage.setItem("haru_piggy_today_" + (window.currentChild || "minseo"), JSON.stringify({ day: getTodayDateStr(), names: [...names, name] }));
+    const coins = getPiggyCoins() + 1;
+    setPiggyCoins(coins);
+    return coins;
+  }
+
   // 🌐 [노션 클라우드 동기화] 인벤토리 DB 학습설정(piggyBank) 안전 Deep Merge 저장 (SSOT)
   async function syncPiggyCoinsToCloud(child, coinsVal) {
     try {
@@ -119,11 +137,12 @@
 
     const habitsList = document.getElementById("habitsActionList");
     if (habitsList) {
+      const doneToday = getTodayHabits();
       habitsList.innerHTML = piggy.habits.map(h => `
-        <button class="habit-action-btn" onclick="recordHabitAction('${h.name}')">
+        <button class="habit-action-btn${doneToday.includes(h.name) ? ' done' : ''}" onclick="recordHabitAction('${h.name}')">
           <span style="font-size:1.4rem;">${h.icon}</span>
           <div>
-            <span style="font-size:0.75rem; color:#888;">[${h.category}]</span><br/>
+            <span style="font-size:0.75rem; color:#888;">[${h.category}]${doneToday.includes(h.name) ? ' 오늘 넣었어요' : ''}</span><br/>
             <strong>${h.name}</strong>
           </div>
         </button>
@@ -133,11 +152,12 @@
 
   function recordHabitAction(habitName) {
     if (isParentPreview()) return;
-    let coins = getPiggyCoins();
     const max = window.HARU_DATA?.dailyHabits?.piggyBank?.maxCoins || 20;
-
-    coins++;
-    setPiggyCoins(coins);
+    const coins = addPiggyCoin(habitName);
+    if (coins === null) {
+      if (typeof window.speakText === "function") window.speakText("이 습관 동전은 오늘 이미 넣었어요. 내일 또 넣어요!");
+      return;
+    }
     if (typeof window.playCoinSound === "function") window.playCoinSound();
     renderPiggyBankWidget();
     if (typeof window.speakText === "function") {
@@ -156,6 +176,7 @@
   function triggerPiggyBankMilestone() {
     if (typeof window.playSuccessSound === "function") window.playSuccessSound();
     unlockMyRoomTrophy("trophy_golden_piggy");
+    window.HaruReward?.give("ticket", "piggy"); // 소원권 1장. 못 넣으면 하루방을 다시 열 때 넣는다
 
     const child = window.currentChild || "minseo";
     const childTitle = child === 'minseo' ? '민서' : '민수';
@@ -444,11 +465,9 @@
       return;
     }
 
-    // 1) 저금통 코인 +1 적립
-    let coins = getPiggyCoins();
+    // 1) 저금통 코인 +1 적립 (오늘 이미 넣은 습관이면 그대로)
     const max = window.HARU_DATA?.dailyHabits?.piggyBank?.maxCoins || 20;
-    coins++;
-    setPiggyCoins(coins);
+    const coins = addPiggyCoin(habit.name);
 
     // 1-1) 오늘 실천한 착한 습관 & 운동 명칭 저장 (부모 대시보드 코칭 연동)
     localStorage.setItem("haru_today_habit_" + child, habit.name);
@@ -468,9 +487,7 @@
     localStorage.setItem(getTodayCheckInKey(), "true");
 
     // 5) 보상 지급 (참여 격려 1개로 절제)
-    if (typeof window.grantReward === "function") {
-      window.grantReward(1, "checkin");
-    }
+    const rewarded = typeof window.grantReward === "function" && window.grantReward(1, "checkin");
 
     // 6) 배너 및 하단 위젯 화면 갱신
     updateCheckInBannerStatus();
@@ -481,7 +498,7 @@
 
     // 8) 20칸 저금통 완주 여부 확인
     let reachedMilestone = false;
-    if (coins >= max) {
+    if (coins !== null && coins >= max) {
       reachedMilestone = true;
       triggerPiggyBankMilestone();
       setPiggyCoins(0);
@@ -489,10 +506,10 @@
     }
 
     // 9) 완료 축하 뷰 표시
-    renderCheckInCompletionView(reachedMilestone);
+    renderCheckInCompletionView(reachedMilestone, false, rewarded);
   }
 
-  function renderCheckInCompletionView(reachedMilestone = false, preview = false) {
+  function renderCheckInCompletionView(reachedMilestone = false, preview = false, rewarded = true) {
     const body = document.getElementById("checkInModalInnerBody");
     if (!body) return;
 
@@ -514,6 +531,8 @@
             ? '부모님 미리보기예요. 기록·저금통·보상은 저장하지 않았어요.'
             : reachedMilestone
             ? '20일 동안 착한 습관을 실천하여 [황금 돼지 트로피]와 [주말 가족 소원권]을 얻었어요!' 
+            : !rewarded
+            ? '오늘 기록을 새로 적었어요. 체크인 보상은 하루에 한 번이에요.'
             : `기록들이 제자리에 쏙 들어가고 오늘의 참여 ${curName}(+${curSymbol})를 받았어요!`}
         </p>
 
@@ -548,7 +567,9 @@
     `;
 
     if (!preview && !reachedMilestone && typeof window.speakText === "function") {
-      window.speakText(`오늘 하루 체크인 완료! 저금통과 운동 달력에 쏙 들어가고 ${curWordSpoken}를 선물받았습니다!`);
+      window.speakText(rewarded
+        ? `오늘 하루 체크인 완료! 저금통과 운동 달력에 쏙 들어가고 ${curWordSpoken}를 선물받았습니다!`
+        : "오늘 기록을 새로 적었어요!");
     }
   }
 

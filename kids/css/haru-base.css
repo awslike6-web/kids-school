@@ -296,6 +296,12 @@ body {
   transform: translateX(3px);
 }
 
+/* 오늘 동전을 넣은 습관 */
+.habit-action-btn.done {
+  background: var(--haru-light-green);
+  border-color: var(--haru-green);
+}
+
 /* 운동 체크 달력 */
 .workout-days-row {
   display: grid;
