@@ -11,33 +11,37 @@ const js = read('kids/playground/minseo/origami.js');
 const settle = async () => { for (let i = 0; i < 30; i++) await new Promise(r => setImmediate(r)); };
 
 function open({ user = 'daughter', name = '민서', store = new Map(), online = true, now = Date.parse('2026-12-27T10:00:00+09:00') } = {}) {
-  const net = { online }, clock = { now }, patches = [], alerts = [], errors = [], ids = new Map(), ready = [];
+  const net = { online }, clock = { now }, patches = [], alerts = [], errors = [], ids = new Map(), ready = [], frames = [];
+  let time = 0;
   store.set('currentUser', user); store.set('currentUserName', name);
   const element = () => ({
     style: {}, dataset: {}, handlers: {}, children: [], disabled: false, paused: true, currentTime: 0, textContent: '', innerHTML: '',
-    classList: { add() {}, remove() {}, toggle() {} },
+    classList: { add() {}, remove() {}, toggle() {} }, parentElement: { classList: { toggle() {} } },
     addEventListener(type, fn) { this.handlers[type] = fn; },
     appendChild(child) { this.children.push(child); },
     getContext: () => new Proxy({}, { get: () => () => {}, set: () => true }),
+    getBoundingClientRect: () => ({ left: 0, top: 0, width: 360, height: 360 }), setAttribute() {}, setPointerCapture() {}, scrollIntoView() {},
     load() {}, play() { this.paused = false; }, pause() { this.paused = true; }
   });
   // origami.html에 실제로 있는 id만 돌려준다: 칸이 빠지면 화면과 똑같이 멈춘다
   for (const [, id] of html.matchAll(/\bid="([^"]+)"/g)) ids.set(id, element());
+  const modelBtns = [...html.matchAll(/data-model="(\w+)"( disabled)?/g)].filter(m => !m[2]).map(([, model]) => Object.assign(element(), { dataset: { model } }));
   class FakeDate extends Date {
     constructor(...args) { super(...(args.length ? args : [clock.now])); }
     static now() { return clock.now; }
   }
   const window = {
-    location: { href: '' }, addEventListener() {},
+    location: { href: '' }, addEventListener() {}, matchMedia: () => ({ matches: false }), spoken: [], speakFairyTTS(text) { this.spoken.push(text); },
     StarrDropEngine: { trophies: 0, drops: 0, addTrophies(n) { this.trophies += n; }, addDrop(n) { this.drops += n; } }
   };
   const context = vm.createContext({
     window, Date: FakeDate, Intl, setTimeout, clearTimeout, URL,
     console: { log() {}, warn() {}, error: (...args) => errors.push(args.join(' ')) },
     alert: text => alerts.push(text),
+    requestAnimationFrame: fn => frames.push(fn), ResizeObserver: class { constructor(fn) { this.fn = fn; } observe() { this.fn(); } },
     localStorage: { getItem: k => store.get(k) ?? null, setItem: (k, v) => store.set(k, String(v)), removeItem: k => store.delete(k) },
     document: {
-      readyState: 'loading', getElementById: id => ids.get(id) ?? null, querySelectorAll: () => [], createElement: element,
+      readyState: 'loading', getElementById: id => ids.get(id) ?? null, querySelectorAll: selector => selector === '.origami-model-btn' ? modelBtns : [], createElement: element,
       addEventListener: (type, fn) => type === 'DOMContentLoaded' && ready.push(fn)
     },
     calculateLevelInfo: () => ({ level: 1, remainingForNext: 1 }),
@@ -47,11 +51,14 @@ function open({ user = 'daughter', name = '민서', store = new Map(), online = 
       return { ok: true, json: async () => ({ results: [{ id: 'page', properties: {} }] }) };
     }
   });
-  for (const path of ['kids/core/reward-grant.js', 'kids/subjects/art/js/art-reward.js']) vm.runInContext(read(path), context);
+  const minseo = 'kids/playground/minseo/';
+  for (const path of ['kids/core/reward-grant.js', 'kids/subjects/art/js/art-reward.js', `${minseo}origami-engine.js`, `${minseo}origami-folds.js`, `${minseo}origami-fold.js`]) vm.runInContext(read(path), context);
   vm.runInContext(js, context);
   ready.forEach(fn => fn());
   const claim = async () => { ids.get('claimOrigamiRewardBtn').handlers.click(); await settle(); };
-  return { ids, store, net, clock, patches, alerts, window, claim, drop: window.StarrDropEngine };
+  const pick = model => { const btn = modelBtns.find(b => b.dataset.model === model); btn.handlers.click({ currentTarget: btn }); };
+  const wait = ms => { for (const end = time + ms; time < end;) { time += 50; frames.splice(0).forEach(fn => fn(time)); } }; // 화면 그리기를 시간만큼 돌린다
+  return { pick, wait, ids, store, net, clock, patches, alerts, window, claim, drop: window.StarrDropEngine };
 }
 
 test('화면을 열면 멈추지 않고 하트 단계 단추 5개와 제목이 나온다', () => {
@@ -61,7 +68,7 @@ test('화면을 열면 멈추지 않고 하트 단계 단추 5개와 제목이 �
 });
 
 test('접는 그림이 없는 작품은 고를 수 없고, 도안 없는 인쇄 단추는 숨겨 둔다', () => {
-  for (const key of ['frog', 'airplane', 'crane']) assert.match(html, new RegExp(`data-model="${key}" disabled`));
+  for (const key of ['frog', 'crane']) assert.match(html, new RegExp(`data-model="${key}" disabled`));
   assert.match(html, /id="printPatternBtn"[^>]*display: none/);
 });
 
@@ -130,4 +137,44 @@ test('넣는 중에 화면을 나가 끝을 못 봤으면 1분 뒤 다시 받을
   page.clock.now += 60000;
   await page.claim();
   assert.equal(page.patches.length, 1);
+});
+
+test('비행기를 고르면 접는 종이가 열리고, 마지막 날개를 펴야 보상 단추가 나온다', async () => {
+  const page = open(), show = id => page.ids.get(id).style.display, press = id => page.ids.get(id).handlers.click();
+  assert.equal(show('foldSection'), 'none');
+  assert.equal(page.window.spoken.length, 0);
+  page.pick('airplane');
+  assert.equal(show('foldSection'), 'flex');
+  assert.equal(show('videoPlayerSection'), 'none');
+  assert.match(page.window.spoken[0], /반으로 접었다/);
+  assert.match(page.ids.get('claimOrigamiRewardBtn').textContent, /비행기/);
+
+  for (let i = 1; i < 10; i++) press('nextStepBtn');
+  assert.equal(page.ids.get('stepProgressIndicator').textContent, '10 / 10 단계');
+  assert.equal(show('origamiCompleteArea'), 'none');
+  press('foldPlayBtn'); page.wait(3000);
+  assert.equal(show('origamiCompleteArea'), 'block');
+  assert.equal(page.ids.get('foldPlayBtn').textContent, '날려 보기');
+
+  await page.claim();
+  assert.equal(page.patches[0]['미술 경험치'].number, 2);
+  assert.equal(JSON.parse(page.store.get('origami_reward_minseo')).ids.airplane, 'done');
+});
+
+test('노란 점을 끌면 접히고, 조금만 끌면 되돌아간다. 하트로 돌아가면 영상 화면이 나온다', () => {
+  const page = open(), canvas = page.ids.get('foldCanvas'), scrub = page.ids.get('foldScrub');
+  page.pick('airplane'); page.ids.get('nextStepBtn').handlers.click(); page.wait(100);
+  const drag = (x, y) => { for (const [type, px, py] of [['pointerdown', 316, 58], ['pointermove', x, y], ['pointerup', x, y]]) canvas.handlers[type]({ pointerId: 1, clientX: px, clientY: py }); page.wait(2500); };
+  drag(305, 68); assert.equal(scrub.value, 0);
+  drag(180, 187); assert.equal(scrub.value, 1000);
+  assert.equal(page.ids.get('foldPlayBtn').textContent, '다시 보기');
+  for (let i = 2; i < 8; i++) page.ids.get('nextStepBtn').handlers.click();
+  assert.equal(page.ids.get('foldPlayBtn').textContent, '뒤집어 보기');
+  page.wait(100); // 뒤집기도 노란 점을 끌어서 한다
+  for (const [type, x] of [['pointerdown', 268], ['pointermove', 80], ['pointerup', 80]]) canvas.handlers[type]({ pointerId: 1, clientX: x, clientY: 187 });
+  page.wait(2500); assert.equal(scrub.value, 1000);
+  page.pick('heart');
+  assert.equal(page.ids.get('foldSection').style.display, 'none');
+  assert.equal(page.ids.get('videoPlayerSection').style.display, 'block');
+  assert.match(page.ids.get('claimOrigamiRewardBtn').textContent, /하트/);
 });

@@ -101,6 +101,7 @@
 | `kids/playground/family/janggi-engine.js` · `janggi-ui.js` · `janggi.html` · `janggi.css` | `JanggiEngine`, `JanggiUI` | 가족 한국 장기(9×10 교차점, 4차림, 빅장·×2 점수제, 한 기기/가족 방 `janggi` 2인) | `docs/family_janggi_spec.md` |
 | `kids/playground/family/chess-engine.js` · `chess-ui.js` · `chess.html` · `chess.css` | `ChessEngine`, `ChessUI` | 가족 체스(8×8 정식 규칙, 캐슬링·앙파상·승진·3회 반복·기물 부족, 한 기기/가족 방 `chess` 2인) | `docs/family_chess_spec.md` |
 | `kids/playground/family/family-guide.js` · `family-guide.css` | `FamilyGuide` | 가족 보드게임 7종 공용 저학년 눈높이 그림·소리 놀이 방법 도감(모달·3×3 도해·TTS 낭독) | `kids/playground/family/family-guide.js` |
+| `kids/playground/minseo/origami-engine.js` · `origami-fold.js` · `origami-folds.js` | `OrigamiEngine`, `OrigamiFold`, `ORIGAMI_FOLDS` | 종이접기: 접힌 모양 계산, 끌어 접는 캔버스, 작품별 접는 순서 | `docs/origami_spec.md` |
 | `kids/js/parent_dashboard.js` · `parent_dashboard_render.js` | `ParentDashboard` | 부모 대시보드(능력치 레이더·신호등·주간 리포트) | `docs/archive/parent_dashboard_split_spec.md` |
 | `kids/js/timetable_controller.js` · `timetable_grid.js` · `timetable_notices.js` | `TimetableController` | 주간 시간표 그리드·동적 알림장 오버레이 화면 | `docs/archive/timetable_controller_split_spec.md` |
 

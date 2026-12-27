@@ -80,7 +80,7 @@ const PLAYGROUND_ITEMS = {
     { icon: '🧩', title: '우리 작품 퍼즐', desc: '내가 만든 작품이 퍼즐이 됐어요! 조각을 톡톡 놓아 맞춰요', href: 'kids/common_space/gallery.html?play=puzzle', badge: 'NEW' },
     { icon: '🧸', title: '촉감 공방', desc: '바풍, 슬라임, 키캡 빙고, 칼림바! 말랑하고 딸깍하는 장난감', href: 'kids/playground/tactile/index.html', badge: 'NEW' },
     { icon: '🎨', title: '매직 컬러링 스튜디오', desc: '사진을 넣으면 밑그림으로 변신! 웹 색칠 & A4 도안 출력', href: 'kids/playground/minseo/coloring.html', badge: '미술' },
-    { icon: '📐', title: '종이접기 스튜디오', desc: '하트 접기를 5단계 영상으로 천천히! 비행기·개구리·종이학은 준비 중', href: 'kids/playground/minseo/origami.html', badge: '공예' },
+    { icon: '📐', title: '종이접기 스튜디오', desc: '비행기는 종이를 직접 끌어 접고, 하트는 영상으로! 개구리·종이학은 준비 중', href: 'kids/playground/minseo/origami.html', badge: '공예' },
     { icon: '🎁', title: '스타 드롭 & 트로피 보관소', desc: '톡톡 탭해서 신나는 스타 드롭 개봉!', href: 'kids/playground/minsu/starr_drop.html', badge: '보상' },
     { icon: '🔬', title: '3학년 과학 실험실 (미리보기)', desc: '동물, 곤충, 별자리 요정들의 비밀을 알아보는 과학방', href: 'kids/subjects/science/science.html?user=minseo', badge: '예습' },
     { icon: '🏛️', title: '3학년 사회 역사방 (미리보기)', desc: '우리 동네 지도와 옛날 위인 동화 속으로 떠나는 모험', href: 'kids/subjects/society/society.html?user=minseo', badge: '예습' },

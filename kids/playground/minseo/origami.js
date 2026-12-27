@@ -1,4 +1,4 @@
-// 📐 고화질 마법 3D 비디오 & 단계별 종이접기 연구소 (origami.js)
+// 📐 단계별 종이접기 스튜디오 (origami.js): 하트는 영상, 비행기는 직접 끌어 접는 종이(origami-fold.js)
 
 (function () {
   'use strict';
@@ -10,6 +10,8 @@
     heart: {
       id: 'heart',
       name: '💖 마법의 반짝 사랑 하트',
+      icon: '💖',
+      claimText: '💖 마법 하트 접기 성공! (보상 받기)',
       tagline: '구글 플로우 3D 비디오로 배우는 반짝이는 입체 하트',
       videoSrc: '../assets/videos/heart_origami.mp4',
       hasVideo: true,
@@ -100,42 +102,13 @@
     airplane: {
       id: 'airplane',
       name: '🚀 슈퍼 제트 비행기',
-      tagline: '바람을 가르고 가장 멀리 날아가는 초고속 제트기',
-      videoSrc: '',
+      icon: '🚀',
+      claimText: '🚀 비행기 접기 성공! (보상 받기)',
+      tagline: '노란 점을 잡아 끌면 종이가 접혀요. 색종이도 옆에 놓고 같이 접어요!',
       hasVideo: false,
-      totalSteps: 5,
-      steps: [
-        {
-          step: 1,
-          title: '1단계: 세로 중심 기준선 만들기',
-          desc: '색종이를 세로로 길게 반 접었다 펼쳐서 가운데 중심 기준선을 만들어요.',
-          tip: '💡 긴 세로선이 똑바를수록 비행기가 곧게 날아가요.'
-        },
-        {
-          step: 2,
-          title: '2단계: 위쪽 양 모서리 삼각 접기',
-          desc: '위쪽 양 모서리를 가운데 기준선에 딱 맞춰 세모 모양으로 접어요.',
-          tip: '💡 꼭짓점이 가운데 선에 딱 닿도록 반듯하게 접어주세요.'
-        },
-        {
-          step: 3,
-          title: '3단계: 삼각형 머리를 아래로 푹 숙이기',
-          desc: '접힌 위쪽 삼각형을 아래로 덮듯이 푹 숙여서 편지 봉투 모양으로 만들어요.',
-          tip: '💡 편지 봉투처럼 접힌 머리가 비행기의 무게중심을 잡아줘요.'
-        },
-        {
-          step: 4,
-          title: '4단계: 양 모서리 모으고 삼각 탭 잠그기',
-          desc: '위쪽 모서리를 다시 중심선으로 모아 접은 뒤, 아래 삼각 탭을 올려 잠궈요.',
-          tip: '💡 아래 작은 세모 탭을 올리면 날개가 풀리지 않아요.'
-        },
-        {
-          step: 5,
-          title: '5단계: 🚀 반으로 접어 양 날개 쫙 펼치기!',
-          desc: '몸통을 반으로 접은 뒤, 양쪽 날개를 좌우로 수평하게 꺾어 펼치면 완성!',
-          tip: '💡 날개 끝을 살짝 위로 올려주면 훨씬 멀리 활공해요!'
-        }
-      ]
+      hasFold: true, // 접는 그림은 origami-fold.js, 순서 자료는 origami-folds.js
+      totalSteps: window.ORIGAMI_FOLDS?.airplane.length ?? 0,
+      steps: (window.ORIGAMI_FOLDS?.airplane ?? []).map((st, i) => ({ step: i + 1, ...st }))
     },
     crane: {
       id: 'crane',
@@ -185,6 +158,9 @@
   let targetStepEndTime = null;
   let hasAwardedForCurrentRun = false;
 
+  let folder = null; // 접는 화면 (처음 고를 때 만든다)
+  let foldView = { idx: 0, s: 0, busy: false, type: '' };
+
   const videoElem = document.getElementById('origamiMainVideo');
 
   // -------------------------------------------------------------
@@ -203,7 +179,16 @@
     // 비디오 지원 여부에 따른 UI 분기
     const videoSection = document.getElementById('videoPlayerSection');
     const illustrationSection = document.getElementById('illustrationSection');
+    const foldSection = document.getElementById('foldSection');
     const stepTabsContainer = document.getElementById('stepButtonsContainer');
+
+    videoElem.pause();
+    updatePlayPauseBtn(false);
+    window.stopFairyTTS?.();
+    folder?.stop();
+    foldSection.style.display = document.getElementById('foldExtra').style.display = model.hasFold ? 'flex' : 'none';
+    foldSection.parentElement.classList.toggle('fold-mode', !!model.hasFold);
+    document.getElementById('claimOrigamiRewardBtn').textContent = model.claimText || '';
 
     if (model.hasVideo) {
       videoSection.style.display = 'block';
@@ -213,6 +198,9 @@
       videoElem.src = model.videoSrc;
       videoElem.load();
       videoElem.playbackRate = currentPlaybackRate;
+    } else if (model.hasFold) {
+      videoSection.style.display = 'none';
+      illustrationSection.style.display = 'none';
     } else {
       videoSection.style.display = 'none';
       illustrationSection.style.display = 'block';
@@ -222,6 +210,34 @@
     // 단계별 버튼 렌더링
     renderStepButtons(model);
     updateStepText(0);
+
+    if (model.hasFold) {
+      folder ||= window.OrigamiFold.create(document.getElementById('foldCanvas'), onFoldChange);
+      folder.load(model.steps.map(st => st.fold));
+      speakStep();
+    }
+  }
+
+  // -------------------------------------------------------------
+  // 2-1. 끌어 접는 작품: 접힌 정도에 맞춰 단추·막대·보상 칸을 바꾸고, 단계 설명을 요정 목소리로 읽는다
+  // -------------------------------------------------------------
+  function onFoldChange(view) {
+    foldView = view;
+    const done = view.s >= 1, pose = view.type === 'pose', last = view.idx === ORIGAMI_MODELS[currentModelKey].steps.length - 1;
+    const btn = document.getElementById('foldPlayBtn');
+    btn.textContent = pose ? (done ? '날려 보기' : '펼쳐 보기') : done ? '다시 보기' : view.type === 'flip' ? '뒤집어 보기' : '접어 보기';
+    btn.disabled = view.busy;
+    document.getElementById('foldScrub').value = Math.round(view.s * 1000);
+    document.getElementById('origamiCompleteArea').style.display = last && done ? 'block' : 'none';
+    if (last && done && !hasAwardedForCurrentRun) {
+      hasAwardedForCurrentRun = true;
+      window.fairyPraise?.();
+    }
+  }
+
+  function speakStep() {
+    const st = ORIGAMI_MODELS[currentModelKey].steps[currentStepIdx];
+    window.speakFairyTTS?.(`${st.title}. ${st.desc}`, null, { skipPreset: true });
   }
 
   // -------------------------------------------------------------
@@ -236,7 +252,7 @@
       btn.type = 'button';
       btn.className = `step-pill-btn ${idx === 0 ? 'active' : ''}`;
       btn.dataset.stepIdx = idx;
-      btn.innerHTML = `<span>${idx === model.steps.length - 1 ? '💖' : '👉'}</span> <b>${st.step}단계</b>`;
+      btn.innerHTML = `<span>${idx === model.steps.length - 1 ? model.icon || '⭐' : '👉'}</span> <b>${st.step}단계</b>`;
       
       btn.addEventListener('click', () => {
         jumpToStep(idx);
@@ -267,6 +283,9 @@
       if (window.StarrDropEngine && window.StarrDropEngine.AudioEngine) {
         window.StarrDropEngine.AudioEngine.playTap(1.1 + idx * 0.15);
       }
+    } else if (model.hasFold) {
+      folder.go(idx);
+      speakStep();
     } else {
       renderIllustratedStep();
     }
@@ -294,10 +313,10 @@
     document.getElementById('prevStepBtn').disabled = (idx === 0);
     document.getElementById('nextStepBtn').disabled = (idx === model.totalSteps - 1);
 
-    // 마지막 단계일 경우 완성 보상 영역 표시
+    // 마지막 단계일 경우 완성 보상 영역 표시 (끌어 접는 작품은 onFoldChange가 다 접은 뒤에 연다)
     const completeArea = document.getElementById('origamiCompleteArea');
     if (completeArea) {
-      completeArea.style.display = (idx === model.totalSteps - 1) ? 'block' : 'none';
+      completeArea.style.display = (idx === model.totalSteps - 1 && !model.hasFold) ? 'block' : 'none';
     }
   }
 
@@ -469,6 +488,8 @@
         document.querySelectorAll('.origami-model-btn').forEach(b => b.classList.remove('active'));
         e.currentTarget.classList.add('active');
         loadModel(e.currentTarget.dataset.model);
+        // 폰에서는 작품 목록 아래에 접는 칸이 있어 그리로 내려 준다
+        if (ORIGAMI_MODELS[currentModelKey].hasFold) document.getElementById('foldSection').scrollIntoView({ block: 'start', behavior: 'smooth' });
       });
     });
 
@@ -508,6 +529,18 @@
       const model = ORIGAMI_MODELS[currentModelKey];
       if (currentStepIdx < model.steps.length - 1) jumpToStep(currentStepIdx + 1);
     });
+
+    // 끌어 접는 작품의 단추
+    document.getElementById('foldPlayBtn')?.addEventListener('click', () => {
+      if (foldView.type === 'pose' && foldView.s >= 1) folder.fly(); else folder.play();
+    });
+    document.getElementById('foldSpeakBtn')?.addEventListener('click', speakStep);
+    document.getElementById('foldScrub')?.addEventListener('input', e => folder.scrub(e.target.value / 1000));
+    document.getElementById('foldSlow')?.addEventListener('change', e => folder.setSlow(e.target.checked));
+    document.querySelectorAll('.fold-color-btn').forEach(btn => btn.addEventListener('click', () => {
+      document.querySelectorAll('.fold-color-btn').forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
+      folder.setColor(btn.dataset.color);
+    }));
 
     // 완성 보상 및 인쇄
     document.getElementById('claimOrigamiRewardBtn')?.addEventListener('click', completeAndClaimReward);
