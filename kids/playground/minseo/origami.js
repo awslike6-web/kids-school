@@ -1,4 +1,4 @@
-// 📐 단계별 종이접기 스튜디오 (origami.js): 하트는 영상, 비행기·개구리·종이학은 직접 끌어 접는 종이(origami-fold.js)
+// 📐 단계별 종이접기 스튜디오 (origami.js): 하트는 영상, 나머지 작품은 직접 끌어 접는 종이(origami-fold.js)
 
 (function () {
   'use strict';
@@ -65,6 +65,36 @@
         }
       ]
     },
+    dog: {
+      id: 'dog',
+      name: '🐶 복슬복슬 강아지',
+      icon: '🐶',
+      claimText: '🐶 강아지 접기 성공! (보상 받기)',
+      tagline: '노란 점을 잡아 끌면 종이가 접혀요. 다 접고 얼굴을 그려 주세요!',
+      color: 'blue',
+      poseText: ['얼굴 보기', '지우고 다시 그리기'],
+      ...foldModel('dog')
+    },
+    fortune: {
+      id: 'fortune',
+      name: '🧭 동서남북 점치기',
+      icon: '🧭',
+      claimText: '🧭 동서남북 접기 성공! (보상 받기)',
+      tagline: '노란 점을 잡아 끌면 종이가 접혀요. 다 접고 톡 누르면 입을 벌려요!',
+      color: 'red',
+      poseText: ['입체로 모으기', '몇 번 움직일까?'],
+      ...foldModel('fortune')
+    },
+    boat: {
+      id: 'boat',
+      name: '⛵ 둥실둥실 종이배',
+      icon: '⛵',
+      claimText: '⛵ 종이배 접기 성공! (보상 받기)',
+      tagline: '노란 점을 잡아 끌면 종이가 접혀요. 다 접으면 물에 띄워요!',
+      color: 'blue',
+      poseText: ['물에 띄우기', '한 바퀴 돌기'],
+      ...foldModel('boat')
+    },
     frog: {
       id: 'frog',
       name: '🐸 폴짝 점핑 개구리',
@@ -105,7 +135,7 @@
 
   let folder = null; // 접는 화면 (처음 고를 때 만든다)
   let pickedColor = ''; // 아이가 고른 색종이 색 (안 골랐으면 작품마다 정한 색)
-  let foldView = { idx: 0, s: 0, busy: false, type: '' };
+  let foldView = { idx: 0, s: 0, busy: false, type: '', say: '', said: 0 };
 
   const videoElem = document.getElementById('origamiMainVideo');
 
@@ -162,6 +192,10 @@
   // 2-1. 끌어 접는 작품: 접힌 정도에 맞춰 단추·막대·보상 칸을 바꾸고, 단계 설명을 요정 목소리로 읽는다
   // -------------------------------------------------------------
   function onFoldChange(view) {
+    if (view.say !== foldView.say || view.said > foldView.said) { // 마지막 놀이가 하는 말(동서남북의 할 일)은 설명 자리에 보이고 읽어 준다
+      document.getElementById('stepDescText').textContent = view.say || ORIGAMI_MODELS[currentModelKey].steps[view.idx].desc;
+      if (view.say) window.speakFairyTTS?.(view.say, null, { skipPreset: true });
+    }
     foldView = view;
     const done = view.s >= 1, pose = view.type === 'pose', last = view.idx === ORIGAMI_MODELS[currentModelKey].steps.length - 1;
     const btn = document.getElementById('foldPlayBtn');

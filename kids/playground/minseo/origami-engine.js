@@ -52,10 +52,10 @@
     return inside ? 0 : best;
   }
 
-  /** 새 종이. diamond면 꼭짓점이 위로 오게 마름모로 놓는다. */
-  function sheet(diamond) {
+  /** 새 종이. diamond면 꼭짓점이 위로 오게 마름모로 놓는다. half는 가로·세로 길이의 절반(긴 종이). */
+  function sheet(diamond, [w, h] = [1, 1]) {
     const k = Math.SQRT1_2;
-    return { faces: [{ id: 1, poly: [[-1, -1], [1, -1], [1, 1], [-1, 1]], m: diamond ? [k, k, -k, k, 0, 0] : [1, 0, 0, 1, 0, 0], up: true }], hinges: [], next: 2 };
+    return { faces: [{ id: 1, poly: [[-w, -h], [w, -h], [w, h], [-w, h]], m: diamond ? [k, k, -k, k, 0, 0] : [1, 0, 0, 1, 0, 0], up: true }], hinges: [], next: 2 };
   }
 
   /**
@@ -106,10 +106,10 @@
     return { pre: { faces, hinges, next }, moving, line, marks };
   }
 
-  /** 좌우를 한 번에 접는 단계(pair = 가운데 선의 x)의 반대쪽. pair가 없으면 그 단계 하나뿐이다. */
+  /** 양쪽을 한 번에 접는 단계의 반대쪽 (pair = 세로 가운데 선의 x, level = 가로 가운데 선의 y). 둘 다 없으면 그 단계 하나뿐이다. */
   function sides(step) {
-    if (step.pair == null) return [step];
-    const flip = p => p && [2 * step.pair - p[0], p[1]];
+    if (step.pair == null && step.level == null) return [step];
+    const flip = p => p && (step.pair != null ? [2 * step.pair - p[0], p[1]] : [p[0], 2 * step.level - p[1]]);
     return [step, { ...step, from: flip(step.from), to: flip(step.to), grab: flip(step.grab) }];
   }
   /** 접는 화면용: 나눠 놓은 종이(pre)와 함께 움직일 묶음들(parts) */
@@ -126,8 +126,8 @@
     const gone = pre.faces.filter(f => moving.has(f.id)).map(f => ({ ...f, m: mul(R, f.m), up: !f.up })).reverse();
     const upOf = new Map(pre.faces.map(f => [f.id, f.up]));
     const hinges = pre.hinges.map(h => moving.has(h.a) === moving.has(h.b) ? h
-      : h.ang ? { ...h, ang: 0, op } : { ...h, ang: upOf.get(moving.has(h.a) ? h.b : h.a) ? 1 : -1, op }); // 1 = 색 있는 면끼리 마주 봄
-    return { faces: [...stay, ...gone], hinges, next: pre.next };
+      : h.ang ? { ...h, ang: 0, op } : { ...h, ang: upOf.get(moving.has(h.a) ? h.b : h.a) === !step.back ? 1 : -1, op }); // 1 = 색 있는 면끼리 마주 봄
+    return { faces: step.back ? [...gone, ...stay] : [...stay, ...gone], hinges, next: pre.next };
   }
 
   // ---------- 모아 접기: 위쪽을 끌어내리면 양옆이 안으로 오므라들어 주머니가 된다 ----------
@@ -248,16 +248,80 @@
     return { faces, hinges: refold(faces, pre.hinges, op), next: pre.next };
   }
 
+  // ---------- 벌려 펴기: 아래가 벌어진 세모(모자)의 앞뒤를 벌리고 양 끝을 모아 네모로 눕힌다 ----------
+  // apex가 막힌 꼭대기, from이 오른쪽 끝, to가 두 끝이 만나는 자리. 접고 나면 보는 쪽이 옆으로 90도 돌아 오른쪽 반이 앞면이 된다.
+  /** 앞 주머니와 뒤 주머니의 경계: 꼭대기에서 비스듬히 내려오는 두 변으로만 이어진 자리 */
+  function pocket(state, apex) {
+    const byId = new Map(state.faces.map((f, i) => [f.id, i])), n = state.faces.length, open = new Array(n + 1).fill(true);
+    for (const h of state.hinges) {
+      const i = byId.get(h.a), j = byId.get(h.b), m = state.faces[i].m;
+      if ([h.p, h.q].every(p => { const [x, y] = at(m, p); return Math.abs(Math.abs(x - apex[0]) - (apex[1] - y)) < 1e-5; })) continue;
+      for (let k = Math.min(i, j) + 1; k <= Math.max(i, j); k++) open[k] = false;
+    }
+    let best = 0;
+    for (let k = 1; k < n; k++) if (open[k] && Math.abs(k - n / 2) < Math.abs(best - n / 2)) best = k;
+    return best;
+  }
+  const middleX = f => { const P = placed(f); return P.reduce((sum, p) => sum + p[0], 0) / P.length; };
+  /** 자리 넷: 0 뒤 왼쪽 · 1 뒤 오른쪽 · 2 앞 왼쪽 · 3 앞 오른쪽. 가운데 세로선이 새로 접힌다. */
+  function openCut(state, step, op) {
+    const { apex } = step, pre = split(state, { from: [apex[0] + 1, apex[1]], to: [apex[0] - 1, apex[1]], all: true }, op).pre, k = pocket(pre, apex);
+    return { pre, step, guides: [], zone: new Map(pre.faces.map((f, i) => [f.id, (i < k ? 0 : 2) + (middleX(f) > apex[0] ? 1 : 0)])) };
+  }
+  function open(state, step, op) {
+    const { pre, zone } = openCut(state, step, op), [x, y] = step.apex, k = Math.SQRT1_2, flip = [-1, 0, 0, 1, 2 * x, 0];
+    const turn = [k, -k, k, k, x - k * x - k * y, y + k * x - k * y], move = [mul(flip, mul(turn, flip)), mul(flip, turn), mul(turn, flip), turn];
+    const group = z => pre.faces.filter(f => zone.get(f.id) === z).map(f => ({ ...f, m: mul(move[z], f.m), up: z === 0 || z === 3 ? f.up : !f.up }));
+    const over = f => { const X = placed(f).map(p => p[0] - x); return Math.min(...X) < -EPS && Math.max(...X) > EPS; }; // 반대쪽으로 넘어온 겉자락은 맨 바깥
+    const stack = list => [...list.filter(f => !over(f)), ...list.filter(over)]; // 안쪽 → 바깥쪽
+    const faces = [...stack([...group(2), ...group(0).reverse()]).reverse(), ...stack([...group(3), ...group(1).reverse()])];
+    return { faces, hinges: refold(faces, pre.hinges, op), next: pre.next };
+  }
+  /** 벌리는 도중(turn: 0~π) 네 자리. 꼭대기에서 만나는 네 변의 길이와 각도가 그대로라 종이가 휘지 않는다. */
+  function openPose({ step: { apex: [x, y], from } }, turn) {
+    const t = turn / 2, s = Math.sin(t), r = y - from[1], sp = Math.SQRT1_2 * s, cp = Math.sqrt(1 - sp * sp), sq = Math.SQRT1_2 * Math.cos(t) / cp, cq = Math.sqrt(1 - sq * sq);
+    const view = spin([x, y], [0, 1], -t), long = r * Math.SQRT2;
+    return [[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([side, front]) => mul3(view, carry([[x, y], [x, y - r], [x + side * r, y - r]], [[x, y, 0], [x, y - r * cp, front * r * sp], [x + side * long * sq, y - long * cq, 0]])));
+  }
+
+  // ---------- 양 끝 당기기: 꼭대기에 모인 두 끝을 양옆으로 끌어내려 뱃머리와 뱃꼬리를 만든다 ----------
+  // hip이 배 밑바닥 가운데, from이 두 끝이 모인 꼭대기, to가 오른쪽 끝이 갈 자리. 끝을 다 편 모양(모자)을 구한 뒤 hip을 지나는 선에서 바깥으로 접어 올린다.
+  // 돌려주는 parts는 조각마다 자리 번호: 앞이면 +4, 끝자락이면 +2, 오른쪽이면 +1 (마지막 자세에서 배를 세울 때 쓴다)
+  function pull(state, step, op) {
+    const { from, to, hip } = step, [x, y] = hip, r = from[1] - y, k = pocket(state, from), byId = new Map(state.faces.map(f => [f.id, f]));
+    const crease = h => h.ang && [h.p, h.q].every(p => { const q = at(byId.get(h.a).m, p); return Math.abs(Math.abs(q[0] - x) - (q[1] - y)) < 1e-5; });
+    const tip = new Map(), body = state.faces.find(f => f.poly.some(p => Math.hypot(...p) < 1e-5)), todo = [[body.id, false]]; // 종이 한가운데가 돛의 꼭대기다
+    while (todo.length) {
+      const [id, out] = todo.pop(); if (tip.has(id)) continue; tip.set(id, out);
+      for (const h of state.hinges) if (h.a === id || h.b === id) todo.push([h.a === id ? h.b : h.a, crease(h) ? !out : out]);
+    }
+    const down = [-1, 1].map(v => mirror({ p: hip, n: [Math.SQRT1_2 * v, -Math.SQRT1_2] })), right = f => middleX(f) > x ? 1 : 0;
+    const flat = list => [list.filter(f => !tip.get(f.id)), list.filter(f => tip.get(f.id)).map(f => ({ ...f, m: mul(down[right(f)], f.m), up: !f.up })).reverse()];
+    const [backBody, backTips] = flat(state.faces.slice(0, k)), [frontBody, frontTips] = flat(state.faces.slice(k)), front = (frontBody[0] ?? frontTips[0]).id;
+    let pre = { faces: [...backTips, ...backBody, ...frontBody, ...frontTips], hinges: state.hinges, next: state.next };
+    const parts = new Map();
+    for (const v of [-1, 1]) {
+      const cut = split(pre, { from: [x + v * r, y], to: [x + v * Math.abs(to[0] - x), to[1]], all: true }, op), R = mirror(cut.line); pre = cut.pre;
+      for (const id of cut.moving) parts.set(id, R);
+    }
+    const first = pre.faces.findIndex(f => f.id === front), raise = f => ({ ...f, m: mul(parts.get(f.id), f.m), up: !f.up });
+    const [back, fore] = [pre.faces.slice(0, first), pre.faces.slice(first)], stay = f => !parts.has(f.id), go = f => parts.has(f.id);
+    const faces = [...back.filter(go).map(raise).reverse(), ...back.filter(stay), ...fore.filter(stay), ...fore.filter(go).map(raise).reverse()], half = back.length;
+    return { faces, hinges: refold(faces, pre.hinges, op), next: pre.next, parts: new Map(faces.map((f, i) => [f.id, (i < half ? 0 : 4) + (parts.has(f.id) ? 2 : 0) + right(f)])) };
+  }
+
   function apply(state, step, op) {
     if (step.t === 'fold') return sides(step).reduce((s, one) => finish(split(s, one, op), one, op), state);
     if (step.t === 'gather') return gather(state, step, op);
     if (step.t === 'petal') return petal(state, step, op);
     if (step.t === 'tuck') return tuck(state, step, op);
+    if (step.t === 'open') return open(state, step, op);
+    if (step.t === 'pull') return pull(state, step, op);
     if (step.t === 'flip') return { ...state, faces: [...state.faces].reverse().map(f => ({ ...f, m: mul([-1, 0, 0, 1, 0, 0], f.m), up: !f.up })) };
     return state;
   }
   /** 단계마다의 상태: 결과[i] = i번째 단계를 하기 전 */
-  function run(steps) { const out = [sheet(steps[0]?.diamond)]; steps.forEach((s, i) => out.push(apply(out[i], s, i))); return out; }
+  function run(steps) { const out = [sheet(steps[0]?.diamond, steps[0]?.half)]; steps.forEach((s, i) => out.push(apply(out[i], s, i))); return out; }
 
   // ---------- 3차원 (12칸: 회전 9 + 이동 3, 행 우선) ----------
   const at3 = (T, x, y, z = 0) => [T[0] * x + T[1] * y + T[2] * z + T[9], T[3] * x + T[4] * y + T[5] * z + T[10], T[6] * x + T[7] * y + T[8] * z + T[11]];
@@ -273,6 +337,12 @@
     const R = [t * x * x + c, t * x * y, s * y, t * x * y, t * y * y + c, -s * x, -s * y, s * x, c, 0, 0, 0];
     const q = at3(R, p[0], p[1]); R[9] = p[0] - q[0]; R[10] = p[1] - q[1]; R[11] = -q[2];
     return R;
+  }
+  /** 납작한 세모(점 셋)를 공간의 세모로 옮기는 자리. 두 세모는 크기와 모양이 같아야 한다. */
+  function carry([a, b, c], [A, B, C]) {
+    const u = [b[0] - a[0], b[1] - a[1]], v = [c[0] - a[0], c[1] - a[1]], d = u[0] * v[1] - u[1] * v[0], U = B.map((q, i) => q - A[i]), V = C.map((q, i) => q - A[i]);
+    const X = U.map((q, i) => (q * v[1] - V[i] * u[1]) / d), Y = V.map((q, i) => (q * u[0] - U[i] * v[0]) / d), Z = [X[1] * Y[2] - X[2] * Y[1], X[2] * Y[0] - X[0] * Y[2], X[0] * Y[1] - X[1] * Y[0]];
+    return [X[0], Y[0], Z[0], X[1], Y[1], Z[1], X[2], Y[2], Z[2], ...A.map((q, i) => q - X[i] * a[0] - Y[i] * a[1])];
   }
   /** 접힌 자리를 open[단계] 각도(180 = 다 접힘)로 벌린 모습. 조각마다 놓이는 자리와, 함께 움직이는 묶음 번호를 돌려준다. */
   function unfold(state, open, t) {
@@ -301,5 +371,5 @@
     return { T, group };
   }
 
-  window.OrigamiEngine = { sheet, split, cut, sides, gatherCut, gatherPose, petalCut, petalPose, tuckCut, swing, partway, apply, run, placed, at, at3, mul3, lift, spin, unfold, area, dist };
+  window.OrigamiEngine = { sheet, split, cut, sides, gatherCut, gatherPose, petalCut, petalPose, tuckCut, openCut, openPose, swing, partway, apply, run, placed, at, at3, mul3, lift, spin, carry, unfold, area, dist };
 })();

@@ -52,7 +52,7 @@ function open({ user = 'daughter', name = '민서', store = new Map(), online = 
     }
   });
   const minseo = 'kids/playground/minseo/';
-  for (const path of ['kids/core/reward-grant.js', 'kids/subjects/art/js/art-reward.js', `${minseo}origami-engine.js`, `${minseo}origami-folds.js`, `${minseo}origami-fold.js`]) vm.runInContext(read(path), context);
+  for (const path of ['kids/core/reward-grant.js', 'kids/subjects/art/js/art-reward.js', `${minseo}origami-engine.js`, `${minseo}origami-folds.js`, `${minseo}origami-play.js`, `${minseo}origami-fold.js`]) vm.runInContext(read(path), context);
   vm.runInContext(js, context);
   ready.forEach(fn => fn());
   const claim = async () => { ids.get('claimOrigamiRewardBtn').handlers.click(); await settle(); };
@@ -67,8 +67,8 @@ test('화면을 열면 멈추지 않고 하트 단계 단추 5개와 제목이 �
   assert.match(page.ids.get('currentOrigamiTitle').textContent, /하트/);
 });
 
-test('네 작품을 모두 고를 수 있고, 도안 없는 인쇄 단추는 숨겨 둔다', () => {
-  assert.deepEqual([...html.matchAll(/data-model="(\w+)"( disabled)?/g)].map(m => [m[1], !!m[2]]), ['heart', 'frog', 'airplane', 'crane'].map(key => [key, false]));
+test('일곱 작품을 모두 고를 수 있고, 도안 없는 인쇄 단추는 숨겨 둔다', () => {
+  assert.deepEqual([...html.matchAll(/data-model="(\w+)"( disabled)?/g)].map(m => [m[1], !!m[2]]), ['heart', 'dog', 'fortune', 'boat', 'frog', 'airplane', 'crane'].map(key => [key, false]));
   assert.match(html, /id="printPatternBtn"[^>]*display: none/);
 });
 
@@ -202,6 +202,61 @@ test('종이학: 20단계를 접어 날개를 펴면 보상이 나오고, 톡 �
   await page.claim();
   assert.equal(page.patches.length, 1);
   assert.equal(JSON.parse(page.store.get('origami_reward_minseo')).ids.crane, 'done');
+});
+
+/** 처음부터 단추로 끝까지 접는다. 마지막 단계는 세우기만 하고 보상은 받지 않는다. */
+function foldAll(page, model, count) {
+  const btn = page.ids.get('foldPlayBtn'), scrub = page.ids.get('foldScrub'), area = page.ids.get('origamiCompleteArea');
+  page.pick(model);
+  for (let i = 1; i < count; i++) { btn.handlers.click(); page.wait(3500); assert.equal(scrub.value, 1000, `${i}단계`); page.ids.get('nextStepBtn').handlers.click(); }
+  assert.equal(page.ids.get('stepProgressIndicator').textContent, `${count} / ${count} 단계`);
+  assert.equal(area.style.display, 'none');
+  btn.handlers.click(); page.wait(3000);
+  assert.equal(area.style.display, 'block');
+  const canvas = page.ids.get('foldCanvas'), send = (type, x, y) => canvas.handlers[type]({ type, pointerId: 1, clientX: x, clientY: y });
+  return { btn, desc: () => page.ids.get('stepDescText').textContent, send, tap(x, y) { send('pointerdown', x, y); send('pointerup', x, y); } };
+}
+
+test('동서남북: 10단계를 접으면 보상이 나오고, 톡 누르면 움직인 뒤 숫자를 골라 할 일을 듣는다', async () => {
+  const page = open(), { btn, desc, tap } = foldAll(page, 'fortune', 10), missions = page.window.ORIGAMI_FOLDS.fortune.at(-1).fold.missions;
+  assert.equal(btn.textContent, '몇 번 움직일까?');
+  tap(180, 180); assert.equal(btn.disabled, true, '움직이는 중');
+  page.wait(5200); assert.equal(btn.disabled, false);
+  assert.match(desc(), /^[3-8]번 움직였어요/);
+  let told = ''; // 벌어진 입 안쪽을 훑어 숫자를 찾는다
+  for (let y = 90; y < 260 && !told; y += 10) { tap(180, y); if (/^[1-8]번! /.test(desc())) { told = desc(); const before = page.window.spoken.length; tap(180, y); assert.equal(page.window.spoken.length, before + 1, '같은 숫자도 다시 읽는다'); } else page.wait(5200); }
+  assert.equal(told.slice(4), missions[told[0] - 1]);
+  assert.equal(page.window.spoken.at(-1), told);
+  page.ids.get('prevStepBtn').handlers.click();
+  assert.doesNotMatch(desc(), /번!/, '단계를 옮기면 원래 설명으로 돌아온다');
+  await page.claim();
+  assert.equal(JSON.parse(page.store.get('origami_reward_minseo')).ids.fortune, 'done');
+});
+
+test('강아지: 7단계를 접으면 종이 위에만 그림이 그려지고, 단추로 지운다', async () => {
+  const page = open(), { btn, send, tap } = foldAll(page, 'dog', 7);
+  assert.equal(btn.textContent, '지우고 다시 그리기');
+  const touch = (x, y) => { let kept = true; page.ids.get('foldCanvas').handlers.touchstart({ changedTouches: [{ clientX: x, clientY: y }], preventDefault() { kept = false; } }); return !kept; };
+  assert.equal(touch(180, 180), true, '종이 위에서는 화면이 밀리지 않는다');
+  assert.equal(touch(180, 20), false, '종이 밖을 밀면 화면이 움직인다');
+  tap(150, 170); send('pointerdown', 160, 200); send('pointermove', 180, 210); send('pointermove', 200, 200); send('pointerup', 200, 200); page.wait(100);
+  assert.equal(btn.disabled, false);
+  let lines; const { face } = page.window.OrigamiPlay, draw = face.draw; face.draw = (v, ...rest) => { lines = v.toy.lines?.length ?? 0; draw(v, ...rest); };
+  for (const value of [700, 1000]) page.ids.get('foldScrub').handlers.input({ target: { value } });
+  page.wait(100); assert.equal(lines, 2, '막대를 끌어도 그림이 남는다');
+  btn.handlers.click(); page.wait(100); assert.equal(lines, 0);
+  assert.equal(btn.disabled, false, '지우기는 기다리지 않는다');
+  await page.claim();
+  assert.equal(JSON.parse(page.store.get('origami_reward_minseo')).ids.dog, 'done');
+});
+
+test('종이배: 13단계를 접으면 보상이 나오고, 톡 누르면 한 바퀴 돌고 돌아온다', async () => {
+  const page = open(), { btn, tap } = foldAll(page, 'boat', 13);
+  assert.equal(btn.textContent, '한 바퀴 돌기');
+  tap(180, 200); assert.equal(btn.disabled, true);
+  page.wait(6600); assert.equal(btn.disabled, false);
+  await page.claim();
+  assert.equal(JSON.parse(page.store.get('origami_reward_minseo')).ids.boat, 'done');
 });
 
 test('노란 점을 끌면 접히고, 조금만 끌면 되돌아간다. 하트로 돌아가면 영상 화면이 나온다', () => {
