@@ -58,7 +58,7 @@
     /**
      * 지문 목록 → 묶음 목록 부품(GroupedList) 입력. 정밀 독해·AI 지문 토론방이 같이 쓴다.
      * - 대분류 트랙(교과서/센터/미니), 소분류 학기. 지금 학기 묶음만 펼친다.
-     * - 민서(초1)는 자기 지문만 위에 두고, 5학년 지문은 「🔭 5학년 미리보기」(접힘)로 모은다.
+     * - 민서는 자기 지문만 위에 두고, 오빠 지문은 「🔭 오빠 학년 미리보기」(접힘)로 모은다.
      * - highlight {grade, unit}: 영어 로비 단원 칩에서 고른 단원. 「회차/단원」이 글자까지 같은 지문을 맨 위
      *   「⭐ 고른 단원」에 모으고, 없으면 "준비 중" 안내만 띄운다(거르지 않음: 단원당 1~2편이라 빈 화면이 되기 쉽다).
      */
@@ -112,7 +112,7 @@
         }
         groups.push(...trackGroups(own, 'own-', true));
         if (others.length) {
-            groups.push({ id: 'preview', title: student === '민서' ? '5학년 미리보기' : '다른 학년 지문', icon: '🔭', open: false, children: trackGroups(others, 'preview-', false) });
+            groups.push({ id: 'preview', title: student === '민서' ? '오빠 학년 미리보기' : '다른 학년 지문', icon: '🔭', open: false, children: trackGroups(others, 'preview-', false) });
         }
         return groups;
     }

@@ -39,27 +39,8 @@
     }
   };
 
-  // 2. 기본값 규격 (2학기 집중 및 복습 옵션 기본값)
-  const DEFAULT_PARENT_SETTINGS = {
-    minseo: {
-      semester: '1-2',
-      korean: '1단원 (1. 기분을 말해요)', // 노션 단원명 그대로 ('1'은 1-1 받아쓰기 단원 "1"과 겹친다)
-      unitSchema: 2,
-      math: '100num',
-      english: 'L1',      // 노션 VOCA 영어 L1~L10 (학년 '기초')
-      includeReviewSem1: false
-    },
-    minsu: {
-      semester: '5-2',
-      math: 'division',
-      english: 'L9',
-      korean: '1',
-      science: '3',
-      society: '1',
-      includeReviewSem1: false,
-      includeJihye: false
-    }
-  };
+  // 2. 기본값은 quest_engine.js QUEST_DEFAULT_SETTINGS 한 벌 (퀘스트가 내는 단원 = 진도판에 보이는 단원)
+  const DEFAULT_PARENT_SETTINGS = window.QUEST_DEFAULT_SETTINGS || { minseo: {}, minsu: {} };
 
   // 3. 단원 번호 정규화 및 동일 단원 판별기 (L9 == 9단원 단일화)
   function getUnitNumber(unitStr) {
@@ -264,11 +245,15 @@
   function renderChildProgressSection(cfg) {
     const Chips = window.ParentUnitChips;
     const sets = currentParentSettings[cfg.child] || DEFAULT_PARENT_SETTINGS[cfg.child];
-    const savedSem = sets.semester || cfg.defaultSem;
+    const savedSem = sets.semester || DEFAULT_PARENT_SETTINGS[cfg.child].semester;
     const chipNodes = [...document.querySelectorAll(`#parent${cfg.cap}Settings .parent-chip`)];
     const ownLists = chipNodes.map(b => b.getAttribute('data-sem-own') || '');
     // 민서는 새 학기 어휘가 등록되기 전에도 2-1을 고를 수 있게 수학 단원의 학기로도 버튼을 만든다
     if (cfg.child === 'minseo') mathUnitsOf('minseo').forEach(u => ownLists.push(u.grade));
+    // 두 아이 모두 지금 학기와 다음 학기는 어휘가 없어도 고를 수 있다 (새 학기 준비)
+    const CG = window.ChildGrade;
+    const nowSem = CG ? CG.semester(cfg.child) : null;
+    if (nowSem) ownLists.push(nowSem, CG.nextSemester(nowSem) || '');
     const tabs = Chips ? Chips.semesterTabs(cfg.child, ownLists, savedSem) : [];
     const activeSem = Chips ? Chips.effectiveSemester(tabs, savedSem) : savedSem;
 
@@ -324,7 +309,7 @@
     });
 
     renderChildProgressSection({
-      child: 'minseo', cap: 'Minseo', defaultSem: '1-2',
+      child: 'minseo', cap: 'Minseo',
       // 민서 설정값은 노션 단원명·정적 키 그대로라 정확히 일치할 때만 선택
       isSelected: (setting, unit) => toUnitList(setting).includes(unit),
       onCls: 'bg-[#ff85a2] text-white border-[#ff85a2] shadow-sm',
@@ -335,7 +320,7 @@
     });
 
     renderChildProgressSection({
-      child: 'minsu', cap: 'Minsu', defaultSem: '5-2',
+      child: 'minsu', cap: 'Minsu',
       isSelected: isUnitSelected,
       onCls: 'bg-neon-green text-[#023300] border-neon-green shadow-sm',
       offCls: 'bg-lab-card/80 text-gray-300 border-lab-card-border hover:border-neon-green/40',

@@ -56,6 +56,7 @@
 
 - `ownLists`: 그 아이 설정 영역 안 `.parent-chip`들의 **`data-sem-own`** 배열(숨겨진 칩 포함). 학생칸이 빈 행·`공통` 행·민수 수학 칩은 버튼을 만들지 못한다 → 아이2 판에 5학년 버튼이 생기지 않고(그 칩은 「전체」에서만 보임), 민수 수학 칩이 1~6학년 버튼을 만들거나 6학년 뒤에도 5-2 버튼을 붙잡지 않는다.
 - 결과 `[{ sem, label }]` 순서: ① 학기 값(`ownLists`에 있거나 `current`가 학기 값이면 포함) 문자열 오름차순 → ② 특별: 아이1 `jihye`(라벨 `지혜반`), 아이2 `basic`(라벨 `기초`) — `ownLists`에 있거나 `current`가 그 값일 때 → ③ `{ sem: 'all', label: '전체' }` 항상.
+- **지금 학기와 다음 학기 (2026-12-27)**: 진도판이 `ownLists`에 `ChildGrade.semester(아이)`와 그다음 학기를 더해 넘긴다 → 6-1·2-1 어휘를 등록하기 전에도 버튼이 있다.
 - `*`·빈 값·다른 아이의 특별 값(아이2의 `jihye`, 아이1의 `basic`)은 버튼이 아니다.
 
 ### 2-3a. 실제로 쓰는 학기 `effectiveSemester(tabs, current)`
@@ -106,7 +107,7 @@
 ## 3. 바꾸지 않는 것
 
 - 설정 저장 모양(`semester` 문자열, `includeReviewSem1`·`includeJihye`), 기본값(민수 `5-2`, 민서 `1-2`).
-- `quest-mastery.js selectUnitItems`의 학기 거르기(이미 `학년` 원소 일치, 3개 미만이면 거르지 않음).
+- `quest-mastery.js selectUnitItems`의 학기 거르기(이미 `학년` 원소 일치, 3개 미만이면 거르지 않음). 2026-12-27부터 여러 단원 묶음도 단원마다 같은 기준으로 거른다(5-1 L1과 6-1 L1 섞임 방지). 4+1 판 `buildVocaQuestionsFromNotion`의 단원 낱말도 고른 학기 것이 2개 이상이면 그것만 쓴다.
 - 수학 피커(`renderMathUnitPicker`)와 민수 수학 정적 칩.
 - 노션 스키마·자료.
 

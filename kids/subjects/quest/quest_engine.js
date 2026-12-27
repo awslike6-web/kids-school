@@ -212,6 +212,16 @@
     return localNewer ? { ...(c || {}), ...l } : { ...(l || {}), ...(c || {}) };
   }
 
+  // 저장값이 하나도 없는 기기에서 쓰는 기본 학기·단원 (한 벌, 부모 진도판도 이 값을 쓴다).
+  // 학기와 단원은 짝이라 날짜로 저절로 바꾸지 않는다. 새 학기 첫 단원이 정해지면 여기만 고친다.
+  const QUEST_DEFAULT_SETTINGS = {
+    minseo: {
+      semester: '1-2', korean: '1단원 (1. 기분을 말해요)', // 노션 단원명 그대로 ('1'은 1-1 받아쓰기 단원 "1"과 겹친다)
+      math: '100num', english: 'L1', includeReviewSem1: false, unitSchema: 2
+    },
+    minsu: { semester: '5-2', math: 'division', english: 'L9', korean: '1', science: '3', society: '1', includeReviewSem1: false, includeJihye: false }
+  };
+
   // 다른 기기(아빠 폰)에서 고친 단원도 노션을 거쳐 이 기기 퀘스트에 닿는다 (2026-12-22, 민서 폰 국어가 1단원으로 나오던 문제).
   function getParentQuestSettings(child) {
     const localAll = plainObj(readJson('MINMIN_QUEST_SETTINGS'));
@@ -219,9 +229,7 @@
     const merged = mergeParentQuestSettings(child, localAll && localAll[child],
       readJson(`MINMIN_CLOUD_SETTINGS_${child === 'minseo' ? '민서' : '민수'}`), savedAll && savedAll[child]);
     if (merged) return merged;
-    return child === 'minseo'
-      ? { semester: '1-2', korean: '1단원 (1. 기분을 말해요)', math: '100num', english: 'L1', includeReviewSem1: false, unitSchema: 2 }
-      : { semester: '5-2', math: 'division', english: 'L9', korean: '1', science: '3', society: '1', includeReviewSem1: false, includeJihye: false };
+    return { ...QUEST_DEFAULT_SETTINGS[child === 'minseo' ? 'minseo' : 'minsu'] };
   }
 
   const NEXT_UNIT_MAP = {
@@ -406,7 +414,7 @@
       }
 
       // 오답 큐가 비어있을 때, 부모 복습 풀 확장 옵션(직전 학기 복습 풀) 연동
-      const prevSem = prevQuestSemester(parentSettings.semester || '1-2'); // 저장값 없으면 화면과 같은 기본 학기
+      const prevSem = prevQuestSemester(parentSettings.semester || QUEST_DEFAULT_SETTINGS.minseo.semester); // 저장값 없으면 화면과 같은 기본 학기
       if (!reviewQuestion && parentSettings.includeReviewSem1 && prevSem) {
         const revVoca = buildVocaQuestionsFromNotion('minseo', subj, '', { semesterScope: prevSem, strictScope: true });
         if (revVoca.length > 0) {
@@ -519,7 +527,7 @@
 
     // 오답 큐가 비어있을 때, 부모 복습 풀 확장 옵션(직전 학기 복습 또는 지혜반 어휘) 연동
     if (!reviewQuestion) {
-      const prevSem = prevQuestSemester(parentSettings.semester || '5-2'); // 저장값 없으면 화면과 같은 기본 학기
+      const prevSem = prevQuestSemester(parentSettings.semester || QUEST_DEFAULT_SETTINGS.minsu.semester); // 저장값 없으면 화면과 같은 기본 학기
       if (parentSettings.includeReviewSem1 && prevSem) {
         const prevVoca = buildVocaQuestionsFromNotion('minsu', subj, '', { semesterScope: prevSem, strictScope: true });
         if (prevVoca.length > 0) {
@@ -644,6 +652,7 @@
   window.isValidQuestionForChild = isValidQuestionForChild;
   window.prevQuestSemester = prevQuestSemester;
   window.getParentQuestSettings = getParentQuestSettings;
+  window.QUEST_DEFAULT_SETTINGS = QUEST_DEFAULT_SETTINGS;
   window.mergeParentQuestSettings = mergeParentQuestSettings;
   window.QUEST_SAVED_AT_KEY = QUEST_SAVED_AT_KEY;
   window.NEXT_UNIT_MAP = NEXT_UNIT_MAP;

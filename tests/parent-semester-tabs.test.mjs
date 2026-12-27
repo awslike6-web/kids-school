@@ -194,7 +194,7 @@ test('8. 엔진 소스: 고정 학기 호출 없음, 복습 분기는 includeRev
   assert.ok(!/semesterScope:\s*'5-1'/.test(src) && !/semesterScope:\s*'1-1'/.test(src));
   assert.ok((src.match(/includeReviewSem1\s*&&\s*\w+/g) || []).length >= 2, '아이1·아이2 둘 다');
   assert.ok((src.match(/strictScope:\s*true/g) || []).length >= 2);
-  assert.ok(/prevQuestSemester\(parentSettings\.semester \|\| '1-2'\)/.test(src) && /prevQuestSemester\(parentSettings\.semester \|\| '5-2'\)/.test(src), '저장 학기 없으면 화면과 같은 기본 학기');
+  assert.ok(['minseo', 'minsu'].every(c => src.includes(`prevQuestSemester(parentSettings.semester || QUEST_DEFAULT_SETTINGS.${c}.semester)`)), '저장 학기 없으면 화면과 같은 기본 학기');
 });
 
 test('9. HTML·컨트롤러: 박힌 학기 버튼 없음, 복습 스위치 id, 줄 수, 숫자 추정 없음', () => {

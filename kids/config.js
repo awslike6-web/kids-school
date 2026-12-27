@@ -48,12 +48,14 @@ var APP_CONFIG = {
             name: '민수', 
             id: 'son', 
             age: 10,                 // 나이 추가 (향후 난이도 분배 등에 활용)
+            schoolStartYear: 2022,   // 초등학교 1학년 3월의 연도 (학년은 아래 ChildGrade가 날짜로 계산)
             defaultTheme: '마인크래프트' // 기본 화면 테마
         },
         second: { 
             name: '민서', 
             id: 'daughter', 
             age: 8, 
+            schoolStartYear: 2026,
             defaultTheme: '슬라임' 
         }
     },
@@ -76,6 +78,73 @@ var APP_CONFIG = {
         }
     }
 };
+
+// ============================================================================
+// 🎒 아이 학년 계산 (window.ChildGrade, docs/homeschool_spec.md 「학년 계산」)
+// 학년은 매년 3월 1일(한국 시각)에 저절로 오른다. 화면·코드에 「5학년」을 적지 말고 이 함수를 쓴다.
+// 지난 작품처럼 날짜가 있는 기록은 그 날짜('YYYY-MM-DD')를 넘겨 그때의 학년을 얻는다.
+// 퀘스트의 학기·단원은 여기서 자동으로 바꾸지 않는다 (부모 진도판에서 고른 값이 기준).
+// ============================================================================
+var ChildGrade = (function () {
+    const SECOND_KEYS = ['minseo', 'daughter', 'second', '민서'];
+
+    function yearMonth(date) {
+        const m = typeof date === 'string' ? date.match(/^(\d{4})-(\d{2})-\d{2}$/) : null;
+        if (m) return { year: Number(m[1]), month: Number(m[2]) };
+        const t = date ? new Date(date).getTime() : NaN; // 시각까지 있는 값은 한국 시각으로 바꿔 본다
+        const kst = new Date((Number.isNaN(t) ? Date.now() : t) + 9 * 60 * 60 * 1000);
+        return { year: kst.getUTCFullYear(), month: kst.getUTCMonth() + 1 };
+    }
+
+    // { grade: 초1부터 센 햇수(중1 = 7), term: 1(3~8월)·2(9~2월) }
+    function of(child, date) {
+        const cfg = SECOND_KEYS.includes(child) ? APP_CONFIG.CHILDREN.second : APP_CONFIG.CHILDREN.first;
+        const { year, month } = yearMonth(date);
+        const schoolYear = month >= 3 ? year : year - 1;
+        return { grade: schoolYear - cfg.schoolStartYear + 1, term: month >= 3 && month <= 8 ? 1 : 2 };
+    }
+
+    function parts(child, date) {
+        const { grade } = of(child, date);
+        if (grade > 9) return { school: '고등학교', short: '고', n: grade - 9 };
+        if (grade > 6) return { school: '중학교', short: '중', n: grade - 6 };
+        return { school: '초등학교', short: '초', n: Math.max(1, grade) };
+    }
+
+    const label = (child, date) => `${parts(child, date).n}학년`;                                       // 5학년
+    const short = (child, date) => { const p = parts(child, date); return `${p.short}${p.n}`; };           // 초5
+    const school = (child, date) => { const p = parts(child, date); return `${p.school} ${p.n}학년`; };    // 초등학교 5학년
+
+    // 지금 학기 '5-2'. 초등 범위 밖이면 null
+    function semester(child, date) {
+        const { grade, term } = of(child, date);
+        return grade >= 1 && grade <= 6 ? `${grade}-${term}` : null;
+    }
+
+    // 다음 학기 '5-2' → '6-1'. 6-2 다음은 null
+    function nextSemester(sem) {
+        const m = String(sem || '').match(/^([1-6])-([12])$/);
+        if (!m) return null;
+        if (m[2] === '1') return `${m[1]}-2`;
+        return m[1] === '6' ? null : `${Number(m[1]) + 1}-1`;
+    }
+
+    // HTML 글자 채우기: <span data-child-grade="minsu" data-grade-text="민수 ({초5})">민수</span>
+    // 채움말: {5학년} {초5} {초등학교 5학년} (글자 그대로가 아니라 지금 학년으로 바뀐다)
+    function fill(root) {
+        (root || document).querySelectorAll('[data-child-grade]').forEach(el => {
+            const child = el.getAttribute('data-child-grade');
+            el.textContent = (el.getAttribute('data-grade-text') || '{5학년}')
+                .replace('{초등학교 5학년}', school(child)).replace('{5학년}', label(child)).replace('{초5}', short(child));
+        });
+    }
+
+    if (typeof document !== 'undefined' && document.addEventListener) {
+        document.addEventListener('DOMContentLoaded', () => { if (document.querySelectorAll) fill(); });
+    }
+    return { of, label, short, school, semester, nextSemester, fill };
+})();
+if (typeof window !== 'undefined') window.ChildGrade = ChildGrade;
 
 function getRewardConfigByTheme(theme) {
     return theme === APP_CONFIG.REWARD.son.theme ? APP_CONFIG.REWARD.son : APP_CONFIG.REWARD.daughter;
@@ -139,7 +208,7 @@ function getRewardWealthHtml(theme, count, imageBasePath) {
 // 시험: tests/fairy-chain.test.mjs
 // ============================================================================
 var FAIRY_CORE_CHAIN = [
-    'fairy-config.js?v=556cfe19',
+    'fairy-config.js?v=3af94293',
     'fairy-tts.js?v=d1e81be5',
     'fairy-settings-catalog.js?v=f4d0bb98',
     'fairy-engine.js?v=f5ff3e27'

@@ -36,11 +36,16 @@
 
 ## 3. 자녀별 프로필 & 보상 시스템 철칙
 
-| 자녀 구분 | 학년 | 기본 테마 클래스 | 보상 재화 | 노션 인벤토리 컬럼 |
+| 자녀 구분 | 초등 입학 | 기본 테마 클래스 | 보상 재화 | 노션 인벤토리 컬럼 |
 | :--- | :---: | :--- | :--- | :--- |
-| **👦 민수 (son)** | 5학년 | theme--arcade (theme--minecraft) | 💎 **다이아몬드 (DIA)** | 다이아몬드 개수 |
-| **👧 민서 (daughter)** | 1학년 | theme--slime | 🍬 **하리보 젤리 (Haribo)** | 하리보 젤리 개수 / 슬라임 파츠 개수 |
+| **👦 민수 (son)** | 2022년 | theme--arcade (theme--minecraft) | 💎 **다이아몬드 (DIA)** | 다이아몬드 개수 |
+| **👧 민서 (daughter)** | 2026년 | theme--slime | 🍬 **하리보 젤리 (Haribo)** | 하리보 젤리 개수 / 슬라임 파츠 개수 |
 
+* **학년 계산 (2026-12-27)**: 학년은 `kids/config.js`의 입학 연도(`CHILDREN.*.schoolStartYear`)로 `window.ChildGrade`가 계산하고, 매년 3월 1일(한국 시각)에 저절로 오른다. **화면·코드에 지금 학년을 글자로 적지 않는다** (▶ `tests/child-grade.test.mjs`).
+  - 코드: `ChildGrade.label('minsu')` 5학년 · `short` 초5 · `school` 초등학교 5학년 · `semester` 5-2 · `nextSemester('5-2')` 6-1. 둘째 인수로 `'YYYY-MM-DD'`를 넘기면 그날의 학년(작품·기록용). `kids/core` 파일은 `ChildGrade`가 없어도 돌아야 한다.
+  - HTML: `<span data-child-grade="minsu" data-grade-text="첫째 · {5학년}">첫째</span>` (채움말 `{5학년}`·`{초5}`·`{초등학교 5학년}`이 지금 학년으로 바뀐다).
+  - 자동으로 바꾸지 않는 것: 5분 퀘스트의 학기·단원(부모 진도판에서 고름, 저장값 없는 기기의 기본값은 `quest_engine.js QUEST_DEFAULT_SETTINGS` 한 벌), 시간표, 하루방 통합교과 내용, 단원 자체의 학년(「5학년 2학기 1단원」).
+  - **3월에 할 일**: ① 진도판에서 두 아이 학기·첫 단원 고르기 ② `QUEST_DEFAULT_SETTINGS`를 새 학기 첫 단원으로 ③ 새 시간표를 노션과 `timetable-boost.js`·`timetable_controller.js` 기본값에 ④ `haru.html` 제목·머리말의 「1학년 2학기」.
 * **데이터 격리**: localStorage.getItem('currentUser')를 기준으로 자녀 데이터를 엄격히 분리 보존한다.
 * **보상 지급**: 미션/퀴즈 완료 시 grantRewardAndShowUI(amount, type, reason)를 호출하여 즉시 노션 DB와 로컬 화면에 반영한다.
 * **부모 이름 목록 한 벌 (2026-12-11)**: `kids/core`가 「부모 로그인인가」(학습일지·보상·숙련도·대화 기억을 남기지 않음, 검수 화면)를 판정할 때는 모두 `['아빠', '엄마', '어른', 'admin'].includes(이름)` 한 가지 글자를 쓴다. 첫 화면(`index.html`)이 `currentUserName`에 저장하는 부모 이름은 아빠·엄마뿐이고, 어른·admin은 예전 화면 호환용이다. 공통 코어는 `config.js` 없이도 돌아야 해서 함수 하나로 모으지 않고 `tests/adult-names.test.mjs`가 공식 목록 밖에서 따옴표로 감싼 부모 이름이 나오는 줄을 모두 찾아 막는다(큰따옴표·`!==`·여러 줄 배열 포함, 로그인 이름과 `'admin'` 직접 비교도 금지). 일기·갤러리 작성자 구분, 우체통 받는 사람 목록 줄은 파일별 줄 수로 허용하되 그 줄에 로그인 값(`savedName`·`currentUserName` 등)이 섞이면 실패. 목록을 바꿀 때는 `kids/core` 전체와 이 시험의 공식 목록을 함께 바꾼다. `kids/common_space`·`kids/js` 화면 쪽 판정은 아직 각자 목록을 쓴다(2단계 미정).

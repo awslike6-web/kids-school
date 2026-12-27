@@ -73,7 +73,7 @@ function setupChildProfileUI() {
   // 헤더 배너
   const headerBadge = document.querySelector(".haru-header-badge");
   if (headerBadge && isMinsu) {
-    headerBadge.innerText = "초등 5학년 데일리 라이프 (착한 습관 & 건강 운동 루틴)";
+    headerBadge.innerText = `${ChildGrade.school('minsu')} 데일리 라이프 (착한 습관 & 건강 운동 루틴)`;
   }
 
   const headerDesc = document.querySelector(".haru-header-desc");
@@ -118,7 +118,7 @@ function setupChildProfileUI() {
   const licName = document.getElementById("licenseChildName");
   if (licName) licName.innerText = childName;
   const licGrade = document.getElementById("licenseChildGrade");
-  if (licGrade) licGrade.innerText = isMinsu ? "초등학교 5학년" : "초등학교 1학년";
+  if (licGrade) licGrade.innerText = ChildGrade.school(isMinsu ? 'minsu' : 'minseo');
   const licPhoto = document.getElementById("licensePhotoFrame");
   if (licPhoto) licPhoto.innerText = isMinsu ? "👦" : "👧";
   const licReward = document.getElementById("licenseRewardBadge");

@@ -43,7 +43,7 @@
         const on = isUpperPreview();
         return `<div class="english-preview-toggle-bar" style="margin-top:8px; display:flex; justify-content:flex-end;">
             <button type="button" class="unit-chip${on ? ' active' : ''}" onclick="EnglishUnitBar.toggleUpperPreview()">
-                ${on ? '🎀 내 기초 단원만 보기' : '🔭 5학년 단원·특별활동 미리보기'}
+                ${on ? '🎀 내 기초 단원만 보기' : '🔭 오빠 학년 단원·특별활동 미리보기'}
             </button>
         </div>`;
     }
@@ -108,7 +108,7 @@
     async function toggleUpperPreview(forceState) {
         const next = typeof forceState === 'boolean' ? forceState : !isUpperPreview();
         try { localStorage.setItem(PREVIEW_KEY, next ? '1' : '0'); } catch (e) { /* 저장 불가 시 무시 */ }
-        if (!next && bar.getPick().grade.startsWith('5-')) bar.selectGrade(-1);
+        if (!next && /^[56]-/.test(bar.getPick().grade)) bar.selectGrade(-1); // 오빠 학년(5·6학년) 단원을 보던 중이면 처음으로
         await bar.init();
         loadClasscardUnits();  // 민서 미리보기를 켜고 끄면 보이는 단원이 달라진다
         return next;

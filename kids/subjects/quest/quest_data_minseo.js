@@ -31,7 +31,7 @@
       ]
     },
     korean: {
-      title: "낱말 베이커리 · 초1 국어",
+      title: "낱말 베이커리 · 국어",
       icon: "📖",
       voca: [
         { id: "v_1", q: "둘을 하나로 합칠 때 쓰는 '+' 기호의 이름은 무엇일까요?", formula: "'+' 기호의 이름 = [ ? ]", audioText: "더하기", audioLang: "ko", options: ["더하기 (덧셈)", "빼기 (뺄셈)", "곱하기", "나누기"], answer: 0, hint: "수를 보태고 합치는 것은 '더하기'예요! ➕" },
@@ -54,7 +54,7 @@
       ]
     },
     english: {
-      title: "파닉스 스피킹 · 초1 영어",
+      title: "파닉스 스피킹 · 영어",
       icon: "🔤",
       phonics: [
         { id: "e_pho_1", q: "알파벳 'A'로 시작하는 맛있는 빨간 과일은?", formula: "🍎 A a /æ/", audioText: "Apple", options: ["Apple", "Banana", "Cat", "Dog"], answer: 0, hint: "A is for Apple! /애, 애, 애플/! 🍎" },

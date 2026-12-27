@@ -16,6 +16,7 @@ import json
 import re
 import shutil
 import math
+from datetime import datetime
 from pathlib import Path
 from PIL import Image, ImageOps
 
@@ -191,6 +192,41 @@ def normalize_category(raw_cat):
     return "그림/미술", "🎨"
 
 
+def school_start_years(config_path=None):
+    """초등 1학년이 된 해. 화면과 같은 값을 쓰도록 kids/config.js의 schoolStartYear를 읽는다."""
+    path = Path(config_path) if config_path else Path(__file__).resolve().parent.parent / 'kids' / 'config.js'
+    found = re.findall(r"id:\s*'(son|daughter)'.*?schoolStartYear:\s*(\d{4})", path.read_text(encoding='utf-8'), re.S)
+    years = {{'son': 'minsu', 'daughter': 'minseo'}[key]: int(year) for key, year in found}
+    if set(years) != {'minsu', 'minseo'}:
+        raise ValueError(f'kids/config.js에서 두 아이의 schoolStartYear를 찾지 못했습니다: {years}')
+    return years
+
+
+def school_info(sub_dir, date_ymd, start_years=None):
+    """작품 날짜(YYYY-MM-DD) → 그때의 학년·학기·보관 폴더. 학년은 3월 1일에 바뀐다 (kids/config.js ChildGrade와 같은 규칙)."""
+    year, month = int(date_ymd[:4]), int(date_ymd[5:7])
+    school_year = year if month >= 3 else year - 1
+    semester = '1학기' if 3 <= month <= 8 else '2학기'
+    if sub_dir == 'together':
+        return {'grade': '민수 & 민서 합작', 'stage': '초등', 'stage_name': '민수 & 민서 합작',
+                'semester': semester, 'sub_path': f'{school_year}_elem'}
+    grade = school_year - (start_years or school_start_years())[sub_dir] + 1
+    if grade > 9:
+        stage, school, code, n = '고등', '고등학교', 'high', grade - 9
+    elif grade > 6:
+        stage, school, code, n = '중등', '중학교', 'mid', grade - 6
+    else:
+        stage, school, code, n = '초등', '초등학교', 'elem', max(1, grade)
+    return {'grade': f'{n}학년', 'stage': stage, 'stage_name': f'{school} {n}학년',
+            'semester': semester, 'sub_path': f'{school_year}_{code}_{n}'}
+
+
+def registered_sub_path(item, sub_dir):
+    """이미 갤러리에 있는 작품의 보관 폴더 이름. 새 작품이면 None."""
+    m = re.search(rf"/assets/media/{sub_dir}/([^/]+)/", str((item or {}).get('imageUrl') or ''))
+    return m.group(1) if m else None
+
+
 def run():
     script_dir = os.path.dirname(os.path.abspath(__file__))
     project_root = os.path.dirname(script_dir)
@@ -210,15 +246,6 @@ def run():
         print(f"❌ 업로드 경로가 존재하지 않습니다: {upload_base}")
         return
 
-    # kids-archive 대상 폴더 확인/생성
-    target_dirs = {
-        'minsu': os.path.join(archive_media_base, 'minsu', '2026_elem_5'),
-        'minseo': os.path.join(archive_media_base, 'minseo', '2026_elem_1'),
-        'together': os.path.join(archive_media_base, 'together', '2026_elem')
-    }
-    for d in target_dirs.values():
-        os.makedirs(d, exist_ok=True)
-        
     # 🧹 아카이브 내 오등록된 일기/비작품 파일 자동 정화
     for wrong_file in ['minsu_20260908_민수일기_보건수업.jpg', 'minsu_20260909_민수일기_반려동물체험.jpg']:
         wf_path = os.path.join(archive_media_base, 'minsu', '2026_elem_5', wrong_file)
@@ -284,14 +311,15 @@ def run():
     items = []
     archive_entries = []
     
-    # 폴더 스캔: (폴더 상대경로, 작가명, 작가키, 서브폴더명, 학년정보)
+    start_years = school_start_years()
+    # 폴더 스캔: (폴더 상대경로, 작가명, 작가키, 서브폴더명). 학년·보관 폴더는 작품마다 날짜로 정한다 (school_info)
     scan_configs = [
-        ('민수', '민수', 'son', 'minsu', '초등', '초등학교 5학년', '2026_elem_5'),
-        ('민서', '민서', 'daughter', 'minseo', '초등', '초등학교 1학년', '2026_elem_1'),
-        ('.', '공동', 'together', 'together', '초등', '민수 & 민서 합작', '2026_elem')
+        ('민수', '민수', 'son', 'minsu'),
+        ('민서', '민서', 'daughter', 'minseo'),
+        ('.', '공동', 'together', 'together')
     ]
     
-    for folder_rel, author_name, author_key, sub_dir, stage, stage_name, sub_path in scan_configs:
+    for folder_rel, author_name, author_key, sub_dir in scan_configs:
         folder_full = os.path.normpath(os.path.join(upload_base, folder_rel))
         if not os.path.exists(folder_full):
             continue
@@ -350,8 +378,22 @@ def run():
                 target_ext = '.png' if has_cutout else '.jpg'
                 dest_filename = f'{sub_dir}_{base_name}{target_ext}'
                 
+            # 작품 날짜: 메타데이터 → 파일 이름 앞 8자리 → (이미 등록된 작품) 등록된 날짜 → 파일을 고친 날
+            meta = meta_dict.get(art_id, {})
+            registered = existing_items_map.get(art_id) or {}
+            if len(base_name) >= 8 and base_name[:8].isdigit():
+                date_str = f"{base_name[:4]}-{base_name[4:6]}-{base_name[6:8]}"
+            else:
+                date_str = registered.get('date') or f"{datetime.fromtimestamp(os.path.getmtime(full_source)):%Y-%m-%d}"
+            art_date = meta.get("date") or date_str
+            info = school_info(sub_dir, art_date, start_years)
+            # 이미 등록된 작품은 날짜를 고쳐도 사진 주소(폴더)를 옮기지 않는다
+            sub_path = registered_sub_path(registered, sub_dir) or info['sub_path']
+            target_dir = os.path.join(archive_media_base, sub_dir, sub_path)
+            os.makedirs(target_dir, exist_ok=True)
+
             rel_archive_media = f"assets/media/{sub_dir}/{sub_path}/{dest_filename}"
-            dest_full = os.path.join(target_dirs[sub_dir], dest_filename)
+            dest_full = os.path.join(target_dir, dest_filename)
             cdn_url = f"{CDN_BASE}/{rel_archive_media}"
             
             # 대상 파일이 없거나 소스가 더 최신인 경우 리사이즈 및 변환 후 kids-archive에 저장
@@ -378,13 +420,7 @@ def run():
                     print(f"⚠️ 변환 실패 ({chosen_source}): {e}")
                     continue
                     
-            # 날짜 파싱
-            date_str = '2026-09-06'
-            if len(base_name) >= 8 and base_name[:8].isdigit():
-                date_str = f"{base_name[:4]}-{base_name[4:6]}-{base_name[6:8]}"
-                
             # 메타데이터 매핑
-            meta = meta_dict.get(art_id, {})
             num_str = base_name[-4:] if len(base_name) >= 4 else base_name
             default_title = f"{author_name}의 창의 예술 작품 ({num_str})"
             default_cat = "만들기/공예" if has_cutout else "그림/미술"
@@ -400,7 +436,7 @@ def run():
             likes = meta.get("likes", 0)
             stickers = meta.get("stickers", { "heart": 0, "thumb": 0, "star": 0, "trophy": 0 })
             comments = meta.get("comments", [])
-            grade_str = meta.get("grade", "5학년" if author_name == "민수" else ("1학년" if author_name == "민서" else "민수 & 민서 합작"))
+            grade_str = meta.get("grade", info['grade'])
 
             # 🖼️ 다중 이미지(galleryImages) 묶음 구성
             gallery_images = [cdn_url]
@@ -413,7 +449,7 @@ def run():
                 sub_cdn = f"{CDN_BASE}/{sub_rel_archive}"
                 
                 sub_full_source = os.path.join(folder_full, sub_f)
-                sub_dest_full = os.path.join(target_dirs[sub_dir], sub_dest_filename)
+                sub_dest_full = os.path.join(target_dir, sub_dest_filename)
                 if os.path.exists(sub_full_source):
                     if not os.path.exists(sub_dest_full) or os.path.getmtime(sub_full_source) > os.path.getmtime(sub_dest_full):
                         try:
@@ -444,7 +480,7 @@ def run():
                 "title": title,
                 "category": category,
                 "categoryIcon": category_icon,
-                "date": meta.get("date", date_str),
+                "date": art_date,
                 "grade": grade_str,
                 "imageUrl": cdn_url,
                 "galleryImages": gallery_images,
@@ -460,10 +496,10 @@ def run():
                 item_obj["videoBtnText"] = meta["videoBtnText"]
             if 'spotDiff' in meta:
                 diff = build_spot_diff(meta['spotDiff'], art_id, has_cutout, folder_full,
-                                       dest_full, target_dirs[sub_dir], sub_dir, sub_path)
+                                       dest_full, target_dir, sub_dir, sub_path)
                 if diff:
                     item_obj['spotDiff'] = diff
-            characters = build_characters(meta, art_id, folder_full, target_dirs[sub_dir], sub_dir, sub_path)
+            characters = build_characters(meta, art_id, folder_full, target_dir, sub_dir, sub_path)
             if characters:
                 item_obj['characters'] = characters
             items.append(item_obj)
@@ -487,11 +523,11 @@ def run():
                 "id": art_id,
                 "student": author_name,
                 "studentKey": 'minsu' if author_name == '민수' else ('minseo' if author_name == '민서' else 'together'),
-                "stage": stage,
-                "stageName": stage_name,
-                "year": 2026,
-                "semester": "2학기" if date_str >= "2026-09-01" else "1학기",
-                "date": meta.get("date", date_str),
+                "stage": info['stage'],
+                "stageName": info['stage_name'],
+                "year": int(art_date[:4]),
+                "semester": info['semester'],
+                "date": art_date,
                 "category": category,
                 "categoryIcon": category_icon,
                 "title": title,

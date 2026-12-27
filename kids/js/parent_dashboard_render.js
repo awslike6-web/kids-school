@@ -365,11 +365,11 @@ function renderHaruParentCoaching(studyLogs = [], childName = "민서") {
     // 💡 맞춤형 칭찬 큐시트 생성
     let habitPraise = "";
     if (isMinsu) {
-      // 👦 민수 전용: 의젓한 5학년 자기주도성 & 배려심 강화 칭찬
+      // 👦 민수 전용: 의젓한 자기주도성 & 배려심 강화 칭찬
       if (habitName.includes("신발")) {
-        habitPraise = "👟 <b>[현관 신발 정리]:</b> \"현관 신발을 가지런히 정돈해 둔 민수의 멋진 배려심을 칭찬해 주세요! 든든한 5학년 형아의 품격이 느껴져요.\"";
+        habitPraise = `👟 <b>[현관 신발 정리]:</b> "현관 신발을 가지런히 정돈해 둔 민수의 멋진 배려심을 칭찬해 주세요! 든든한 ${ChildGrade.label('minsu')} 형아의 품격이 느껴져요."`;
       } else if (habitName.includes("가방") || habitName.includes("알림장") || habitName.includes("준비물") || habitName.includes("책")) {
-        habitPraise = "🎒 <b>[수업 준비물 스스로 챙기기]:</b> \"5학년 수업 준비물과 책가방을 스스로 꼼꼼히 챙기다니 정말 자기주도적인 멋진 모습입니다!\"";
+        habitPraise = `🎒 <b>[수업 준비물 스스로 챙기기]:</b> "${ChildGrade.label('minsu')} 수업 준비물과 책가방을 스스로 꼼꼼히 챙기다니 정말 자기주도적인 멋진 모습입니다!"`;
       } else if (habitName.includes("손") || habitName.includes("양치")) {
         habitPraise = "🫧 <b>[청결 & 위생 관리]:</b> \"위생 습관을 잊지 않고 스스로 깔끔하게 실천하는 민수의 관리 태도가 아주 훌륭해요!\"";
       } else if (habitName.includes("정리") || habitName.includes("방") || habitName.includes("책상")) {
@@ -382,11 +382,11 @@ function renderHaruParentCoaching(studyLogs = [], childName = "민서") {
         habitPraise = `✨ <b>[자기주도 실천]:</b> \"오늘 스스로 <b>[${habitName || '착한 습관'}]</b>을(를) 멋지게 실천한 민수의 노력을 인정하고 하이파이브를 나눠주세요!\"`;
       }
     } else {
-      // 👧 민서 전용: 아기자기 1학년 자신감 & 사랑 듬뿍 칭찬
+      // 👧 민서 전용: 아기자기 자신감 & 사랑 듬뿍 칭찬
       if (habitName.includes("신발")) {
         habitPraise = "👟 <b>[신발 정리]:</b> \"현관에 신발을 예쁘게 정리해 줘서 집이 훨씬 밝아졌네! 민서의 배려 덕분에 엄마·아빠 기분이 참 좋다!\"";
       } else if (habitName.includes("가방") || habitName.includes("알림장")) {
-        habitPraise = "🎒 <b>[스스로 챙기기]:</b> \"학교 가방과 알림장을 똑소리 나게 스스로 챙기다니 정말 의젓한 1학년 언니가 다 됐네!\"";
+        habitPraise = `🎒 <b>[스스로 챙기기]:</b> "학교 가방과 알림장을 똑소리 나게 스스로 챙기다니 정말 의젓한 ${ChildGrade.label('minseo')} 언니가 다 됐네!"`;
       } else if (habitName.includes("손") || habitName.includes("양치")) {
         habitPraise = "🫧 <b>[청결 습관]:</b> \"스스로 깨끗하게 손 씻고 양치질하는 민서 모습이 반짝반짝 빛나고 정말 멋져!\"";
       } else if (habitName.includes("장난감") || habitName.includes("방") || habitName.includes("정리")) {

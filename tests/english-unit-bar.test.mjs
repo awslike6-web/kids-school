@@ -122,7 +122,7 @@ test('🃏 클래스카드는 등록표 없이 노션 단원 목록(Deck.listUni
   assert.doesNotMatch(none.box.innerHTML, /클래스카드/);
 });
 
-test('민서(daughter)는 기본에서 5-2를 숨기고, 5학년 미리보기를 켜면 민수 5-2 단원을 합류시킨다', async () => {
+test('민서(daughter)는 기본에서 5-2를 숨기고, 오빠 학년 미리보기를 켜면 민수 5-2 단원을 합류시킨다', async () => {
   const fetchCalls = [];
   const minseoOnly = [{ grades: ['1-2'], level: 'L1', word: 'apple', wordType: '단어' }];
   const t = load({
@@ -134,7 +134,7 @@ test('민서(daughter)는 기본에서 5-2를 숨기고, 5학년 미리보기를
   });
   await t.bar.init();
   assert.deepEqual(plain(t.bar._state().grades), ['1-2']);
-  assert.match(t.box.innerHTML, /🔭 5학년 단원·특별활동 미리보기/);
+  assert.match(t.box.innerHTML, /🔭 오빠 학년 단원·특별활동 미리보기/);
 
   await t.bar.toggleUpperPreview();
   assert.equal(t.bar.isUpperPreview(), true);

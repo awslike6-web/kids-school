@@ -211,12 +211,15 @@
     });
     const keys = parseUnitList(opts.unit).map(u => u.toLowerCase());
     if (keys.length === 0) return []; const matchStage = (r, fn) => parseUnitList(r.stage).find(s => fn(s.toLowerCase()));
-    // 다중 단원 묶음: 고른 단원명과 정확히 일치하는 항목만 합친다 (번호 느슨 매칭·학기 필터 없음 — 부모가 명시적으로 고른 단원)
+    // 다중 단원 묶음: 고른 단원명과 정확히 일치하는 항목만 합친다 (번호 느슨 매칭 없음 — 부모가 명시적으로 고른 단원)
     if (keys.length > 1) {
       const wanted = new Set(keys);
       const seenIds = new Set();
-      return base.filter(r => matchStage(r, s => wanted.has(s)))
-        .map(r => toItem({ ...r, stage: matchStage(r, s => wanted.has(s)) })).filter(it => !seenIds.has(it.id) && seenIds.add(it.id));
+      // 단원 이름은 학년마다 겹친다(5-1 L1, 6-1 L1): 단원마다 고른 학기 항목이 3개 이상이면 그 단원은 그 학기 것만
+      const inSem = r => (Array.isArray(r.grades) ? r.grades : [r.grade]).some(g => String(g == null ? '' : g).trim() === String(opts.semester || '').trim());
+      const semOnly = new Set(keys.filter(k => opts.semester && base.filter(r => inSem(r) && matchStage(r, s => s === k)).length >= 3));
+      const stageIn = r => matchStage(r, s => wanted.has(s) && (!semOnly.has(s) || inSem(r)));
+      return base.filter(stageIn).map(r => toItem({ ...r, stage: stageIn(r) })).filter(it => !seenIds.has(it.id) && seenIds.add(it.id));
     }
     const key = keys[0];
     let pick = r => matchStage(r, s => s === key), matched = base.filter(pick);

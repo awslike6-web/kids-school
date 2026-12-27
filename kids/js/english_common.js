@@ -333,7 +333,7 @@ window.selectDynamicGrade = function(grade) {
 
 window.toggleEnglishModalUpperPreview = async (next) => {
     const bar = window.EnglishUnitBar;
-    if (next && bar?.getPick && bar.getPick().grade && !bar.getPick().grade.startsWith('5-')) bar.selectGrade(-1);
+    if (next && bar?.getPick && bar.getPick().grade && !/^[56]-/.test(bar.getPick().grade)) bar.selectGrade(-1);
     if (bar?.toggleUpperPreview) await bar.toggleUpperPreview(next);
     else { try { localStorage.setItem('english_upper_preview_daughter', next ? '1' : '0'); } catch (_) {} }
     if (currentMissionType) openMissionView(currentMissionType);
@@ -343,7 +343,7 @@ function renderDynamicUnitUI(units, container) {
     window._currentDynamicUnits = units;
     const isDaughter = localStorage.getItem('currentUser') === 'daughter' || localStorage.getItem('currentUserName') === '민서';
     const isPreview = Boolean(window.EnglishUnitBar?.isUpperPreview?.());
-    const previewBtn = isDaughter ? `<button class="quiz-button" style="background:${isPreview ? '#0f766e' : '#6366f1'}; width:100%; margin-bottom:10px;" onclick="toggleEnglishModalUpperPreview(${!isPreview})">${isPreview ? '🔭 5학년 단원 미리보기 ON (끄기)' : '🔭 5학년 단원·특별활동 미리보기'}</button>` : '';
+    const previewBtn = isDaughter ? `<button class="quiz-button" style="background:${isPreview ? '#0f766e' : '#6366f1'}; width:100%; margin-bottom:10px;" onclick="toggleEnglishModalUpperPreview(${!isPreview})">${isPreview ? '🔭 오빠 학년 단원 미리보기 ON (끄기)' : '🔭 오빠 학년 단원·특별활동 미리보기'}</button>` : '';
     const unitBtns = units.map((u, idx) => {
         const label = /^L\d+$/i.test(u) ? `${u} (${u.replace(/\D/g, '')}단원)` : u;
         return `<button class="quiz-choice-btn" style="padding:15px 5px; font-size:1.15rem; font-weight:bold;" onclick="selectDynamicUnitByIndex(${idx})">${label}</button>`;
@@ -431,7 +431,7 @@ function startMissionWithFilteredData(records, innerBody) {
 
     if (activeSectionData.length === 0) {
         const canPreview = (localStorage.getItem('currentUser') === 'daughter' || localStorage.getItem('currentUserName') === '민서') && !window.EnglishUnitBar?.isUpperPreview?.();
-        innerBody.innerHTML = `<div style="text-align:center; padding:40px;">해당 조건의 문제가 없습니다.${canPreview ? '<div style="margin-top:14px;"><button class="quiz-button" style="background:#6366f1;" onclick="toggleEnglishModalUpperPreview(true)">🔭 5학년 단원·특별활동 미리보기</button></div>' : ''}</div>`;
+        innerBody.innerHTML = `<div style="text-align:center; padding:40px;">해당 조건의 문제가 없습니다.${canPreview ? '<div style="margin-top:14px;"><button class="quiz-button" style="background:#6366f1;" onclick="toggleEnglishModalUpperPreview(true)">🔭 오빠 학년 단원·특별활동 미리보기</button></div>' : ''}</div>`;
         return;
     }
     if (currentMissionType === 'stage3') {

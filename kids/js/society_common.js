@@ -253,9 +253,8 @@ function getCurriculumRecords(type) {
 function normalizeSocietyGrade(g) {
     if (!g) return "";
     const str = String(g).trim();
-    if (str === "5-1" || str === "5학년 1학기" || str === "5-1 (5학년 1학기)") return "5-1 (5학년 1학기)";
-    if (str === "5-2" || str === "5학년 2학기" || str === "5-2 (5학년 2학기)") return "5-2 (5학년 2학기)";
-    return str;
+    const m = str.match(/^(\d)-(\d)(?: \(\d학년 \d학기\))?$/) || str.match(/^(\d)학년 (\d)학기$/);
+    return m ? `${m[1]}-${m[2]} (${m[1]}학년 ${m[2]}학기)` : str;
 }
 
 /**

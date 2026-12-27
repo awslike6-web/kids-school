@@ -487,6 +487,8 @@ with tempfile.TemporaryDirectory() as tmp:
     scripts = school / 'scripts'
     scripts.mkdir(parents=True)
     shutil.copy2(source, scripts / source.name)
+    (scripts.parent / 'kids').mkdir(exist_ok=True)
+    shutil.copy2(source.parent.parent / 'kids/config.js', scripts.parent / 'kids/config.js')  # 학년 계산(schoolStartYear)
     uploads = school / 'uploads/ex/갤러리/민수'
     uploads.mkdir(parents=True)
     data = school / 'kids/data'

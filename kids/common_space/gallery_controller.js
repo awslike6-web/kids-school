@@ -421,7 +421,7 @@ function saveNewArtwork() {
         category: category,
         categoryIcon: getCategoryIcon(category),
         date: date,
-        grade: author === '민수' ? '5학년' : '1학년',
+        grade: window.ChildGrade ? window.ChildGrade.label(author, date) : '', // 작품 날짜의 학년
         imageUrl: imgUrl,
         artistNote: note || "정성스럽게 완성한 멋진 작품입니다!",
         likes: 1,
