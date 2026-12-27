@@ -200,7 +200,7 @@ function getKstTodayYMD(date = new Date()) {
                     return fallback.filter(record => _matchesVocaRecord(record, queryOptions));
                 }
             }
-            return [];
+            return Object.assign([], { loadFailed: true }); // 「없음」과 「못 받음」을 화면이 나눠 말할 수 있게 (묶음 L)
         }
     }
 

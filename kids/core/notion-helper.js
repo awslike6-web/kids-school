@@ -26,7 +26,7 @@ window.roomStartTime = window.roomStartTime || new Date();
     const submodules = [
         'study-activity.js?v=8832ec91', // foreground, idle, interval ledger
         'notion-cache-manager.js?v=4fa80582', // ⚡ 캐시 & 프리패치 & syncAllNotionData
-        'notion-api-client.js?v=d0af3de3',      // 🌐 Worker 통신 & VOCA/독해 쿼리·파서, 노션 페이지 본문 읽기
+        'notion-api-client.js?v=b46089c9',      // 🌐 Worker 통신 & VOCA/독해 쿼리·파서, 노션 페이지 본문 읽기
         'notion-timetable.js?v=bd83cfdf',      // ⏰ 시간표 파서·조회·캐시 (한 벌, 2026-11-27 묶음 D — 예전엔 api-client 안에 사본이 있었음)
         'study-log-store.js?v=80cfe205', // 📒 학습일지 일일 Upsert & 연속 학습 스트릭 단일 원천
         'learning-log.js?v=5bd6036a', // 📒 문항 단위 학습 기록 (학습일지 행의 '문항기록' 칸)
@@ -39,6 +39,9 @@ window.roomStartTime = window.roomStartTime || new Date();
         'gemini-chat.js?v=d68ecb1a',        // 🧚 AI 요정 대화 (Worker 프록시 호출·재시도·안내 문구)
         'chat-memory.js?v=ffe980a6' // 🧠 AI 대화 기억 보관소 저장 (창 닫을 때 요약 1줄)
     ];
+
+    // 실렸거나 실패한 파일 이름 — _waitForModule이 더 기다릴지 정한다 (2026-12-27 묶음 L)
+    const settled = window.__notionPartsSettled = window.__notionPartsSettled || new Set();
 
     let basePath = '';
     const scripts = document.getElementsByTagName('script');
@@ -55,11 +58,18 @@ window.roomStartTime = window.roomStartTime || new Date();
             // 같은 파일이면 버전(내용 해시, scripts/stamp_versions.mjs)도 같으므로 쿼리는 빼고 「이 폴더의 그 파일」인지만 본다 —
             // 로비 코어 로더처럼 다른 버전 글자로 먼저 실린 경우에도 두 번 싣지 않게, 다른 폴더의 같은 이름 파일과는 구분 (2026-11-24)
             const target = basePath + mod.split('?')[0];
-            const alreadyLoaded = Array.from(document.scripts).some(s => (s.src || '').split(/[?#]/)[0] === target);
-            if (!alreadyLoaded) {
+            const existing = Array.from(document.scripts).find(s => (s.src || '').split(/[?#]/)[0] === target);
+            const settle = () => settled.add(mod.split('?')[0]);
+            if (existing) {
+                // 다른 태그가 먼저 실었으면 그 태그의 결과를 본다. 이미 끝난 태그는 신호를 못 받으므로 화면이 다 열렸을 때 끝난 것으로 친다
+                existing.addEventListener?.('load', settle);
+                existing.addEventListener?.('error', settle);
+                if (document.readyState !== 'complete') window.addEventListener?.('load', settle);
+            } else {
                 const s = document.createElement('script');
                 s.src = basePath + mod;
                 s.async = false; // 실행 순서 보장
+                s.onload = s.onerror = settle;
                 document.head.appendChild(s);
             }
         });
@@ -75,12 +85,11 @@ async function fetchVocaFromNotion(options = {}) {
     if (window.NotionApiClient && typeof window.NotionApiClient.fetchVocaFromNotion === 'function') {
         return window.NotionApiClient.fetchVocaFromNotion(options);
     }
-    // 서브모듈 로드 대기 (최대 1.5초)
     await _waitForModule('NotionApiClient');
     if (window.NotionApiClient?.fetchVocaFromNotion) {
         return window.NotionApiClient.fetchVocaFromNotion(options);
     }
-    return [];
+    return _loadFailed([]);
 }
 
 // ⚡ 백그라운드 프리패치
@@ -128,7 +137,8 @@ async function fetchLibraryBooksFromNotion(options = {}) {
         return window.NotionApiClient.fetchLibraryBooksFromNotion(options);
     }
     await _waitForModule('NotionApiClient');
-    return window.NotionApiClient?.fetchLibraryBooksFromNotion?.(options) || [];
+    if (!window.NotionApiClient) return _loadFailed([]);
+    return window.NotionApiClient.fetchLibraryBooksFromNotion?.(options) || [];
 }
 
 async function fetchReadingPassagesFromNotion(options = {}) {
@@ -136,7 +146,8 @@ async function fetchReadingPassagesFromNotion(options = {}) {
         return window.NotionApiClient.fetchReadingPassagesFromNotion(options);
     }
     await _waitForModule('NotionApiClient');
-    return window.NotionApiClient?.fetchReadingPassagesFromNotion?.(options) || [];
+    if (!window.NotionApiClient) return _loadFailed([]);
+    return window.NotionApiClient.fetchReadingPassagesFromNotion?.(options) || [];
 }
 
 // ⏰ 시간표
@@ -145,7 +156,8 @@ async function fetchTimetableFromNotion(options = {}) {
         return window.NotionTimetable.fetchTimetableFromNotion(options);
     }
     await _waitForModule('NotionTimetable');
-    return window.NotionTimetable?.fetchTimetableFromNotion?.(options) || [];
+    if (!window.NotionTimetable) return _loadFailed([]);
+    return window.NotionTimetable.fetchTimetableFromNotion?.(options) || [];
 }
 
 async function fetchDualTimetableFromNotion() {
@@ -153,7 +165,8 @@ async function fetchDualTimetableFromNotion() {
         return window.NotionTimetable.fetchDualTimetableFromNotion();
     }
     await _waitForModule('NotionTimetable');
-    return window.NotionTimetable?.fetchDualTimetableFromNotion?.() || { staticRows: [], overlayRows: [], allRows: [] };
+    if (!window.NotionTimetable) return _loadFailed({ staticRows: [], overlayRows: [], allRows: [] });
+    return window.NotionTimetable.fetchDualTimetableFromNotion?.() || { staticRows: [], overlayRows: [], allRows: [] };
 }
 
 async function updateTimetableItemComplete(pageId, isCompleted) {
@@ -200,18 +213,39 @@ async function updateVocaMasteryStatus(pageId, isMastered) {
     return window.NotionApiClient?.updateVocaMasteryStatus?.(pageId, isMastered) || false;
 }
 
-// 헬퍼: 서브모듈 비동기 로드 대기기
-function _waitForModule(moduleName, maxTimeout = 1500) {
+// 헬퍼: 부품이 실릴 때까지 기다린다. 파일이 실렸거나 실패한 것이 확인되면 바로 끝내고, 응답이 없을 때만 15초까지 기다린다.
+// (예전엔 1.5초만 기다려, 느린 통신에서 노션에 묻지도 않고 「자료 없음」이 되었다 — 2026-12-27 묶음 L)
+function _waitForModule(moduleName, maxTimeout = 15000) {
+    // NotionApiClient → notion-api-client.js
+    const file = moduleName.replace(/([a-z])([A-Z])/g, '$1-$2').toLowerCase() + '.js';
     return new Promise(resolve => {
         if (window[moduleName]) return resolve();
         const start = Date.now();
         const timer = setInterval(() => {
-            if (window[moduleName] || (Date.now() - start > maxTimeout)) {
+            if (window[moduleName] || window.__notionPartsSettled?.has(file) || (Date.now() - start > maxTimeout)) {
                 clearInterval(timer);
                 resolve();
             }
         }, 30);
     });
+}
+
+// 헬퍼: 부품을 못 실어 자료를 못 받았을 때 — 빈 결과에 loadFailed 표시를 달고 화면 위에 한 번만 알린다
+function _loadFailed(empty) {
+    console.error('[notion-helper] 노션 부품을 싣지 못해 자료를 받지 못했습니다.');
+    const id = 'notionLoadFailedNotice';
+    if (document.body && !document.getElementById(id)) {
+        const box = document.createElement('div');
+        box.id = id;
+        box.setAttribute('role', 'alert');
+        box.textContent = '자료를 불러오지 못했어요. 인터넷을 확인하고 새로 고침해 주세요. (누르면 닫혀요)';
+        box.style.cssText = 'position:fixed;left:12px;right:12px;top:12px;z-index:99999;padding:12px 16px;border-radius:12px;'
+            + 'background:#7f1d1d;color:#fff;font-size:1rem;line-height:1.5;text-align:center;box-shadow:0 4px 16px rgba(0,0,0,.3);cursor:pointer';
+        box.onclick = () => box.remove();
+        document.body.appendChild(box);
+    }
+    empty.loadFailed = true;
+    return empty;
 }
 
 // ----------------------------------------------------
