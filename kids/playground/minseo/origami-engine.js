@@ -66,9 +66,8 @@
     const move = new Set();
     if (step.all) F.forEach((f, i) => pos[i] && move.add(i));
     else {
-      let seed = -1, best = Infinity;
-      for (let i = F.length - 1; i >= 0; i--) if (pos[i]) { const d = near(posNow[i], step.from); if (d < best - 1e-4) { best = d; seed = i; } }
-      const todo = seed < 0 ? [] : [seed];
+      const grab = step.grab ?? step.from, gap = posNow.map(P => P ? near(P, grab) : Infinity), best = Math.min(...gap), todo = [];
+      for (let i = F.length - 1; i >= 0 && todo.length < (step.ply ?? 1); i--) if (gap[i] <= best + 1e-4) todo.push(i); // 맨 위에서 ply겹
       while (todo.length) {
         const i = todo.pop(); if (move.has(i) || !pos[i]) continue; move.add(i);
         for (const h of state.hinges) {
@@ -103,6 +102,19 @@
     return { pre: { faces, hinges, next }, moving, line, marks };
   }
 
+  /** 좌우를 한 번에 접는 단계(pair = 가운데 선의 x)의 반대쪽. pair가 없으면 그 단계 하나뿐이다. */
+  function sides(step) {
+    if (step.pair == null) return [step];
+    const flip = p => p && [2 * step.pair - p[0], p[1]];
+    return [step, { ...step, from: flip(step.from), to: flip(step.to), grab: flip(step.grab) }];
+  }
+  /** 접는 화면용: 나눠 놓은 종이(pre)와 함께 움직일 묶음들(parts) */
+  function cut(state, step, op) {
+    const parts = []; let pre = state;
+    for (const one of sides(step)) { const c = split(pre, one, op); pre = c.pre; parts.push({ moving: c.moving, line: c.line, marks: c.marks }); }
+    return { pre, parts };
+  }
+
   /** 접고 난 상태. crease면 접은 자국만 남긴다. */
   function finish({ pre, moving, line }, step, op) {
     if (step.crease) return pre;
@@ -114,8 +126,50 @@
     return { faces: [...stay, ...gone], hinges, next: pre.next };
   }
 
+  // ---------- 모아 접기: 위쪽을 끌어내리면 양옆이 안으로 오므라들어 주머니가 된다 ----------
+  // from·to의 가운데 c에서 종이를 여섯 부채꼴로 본다. 0 아래(그대로) · 1,2 아래 옆(왼·오) · 3,4 위 옆(왼·오) · 5 위(내려오는 쪽).
+  // 번호 순서가 접고 난 뒤의 아래→위 순서다. 아래쪽 부채꼴 밖으로 나온 종이가 없는 자리에서만 쓴다.
+  function gatherCut(state, step, op) {
+    const { p: c, n } = foldLine(step.from, step.to), u = [n[1], -n[0]], k = Math.SQRT1_2, side3 = v => [n[0] * k + u[0] * k * v, n[1] * k + u[1] * k * v];
+    let pre = state;
+    for (const l of [n, side3(1), side3(-1)]) pre = split(pre, { from: [c[0] + l[0], c[1] + l[1]], to: [c[0] - l[0], c[1] - l[1]], all: true }, op).pre;
+    const zone = new Map(pre.faces.map(f => {
+      const P = placed(f), g = [0, 1].map(i => P.reduce((sum, p) => sum + p[i], 0) / P.length - c[i]), a = g[0] * n[0] + g[1] * n[1], b = g[0] * u[0] + g[1] * u[1], r = b > 0 ? 1 : 0;
+      return [f.id, a >= Math.abs(b) ? 5 : -a >= Math.abs(b) ? 0 : (a > 0 ? 3 : 1) + r];
+    }));
+    const byId = new Map(pre.faces.map(f => [f.id, f])), lines = new Map();
+    for (const h of pre.hinges) {
+      const [a, b] = [zone.get(h.a), zone.get(h.b)].sort(); if (a === b) continue;
+      const name = a && b < 5 ? '가로' : (a + b) % 2 ? '왼쪽 아래' : '오른쪽 아래', m = byId.get(h.a).m; // 접는 선 셋: 가로, 두 대각선
+      if (!lines.has(name)) lines.set(name, []);
+      lines.get(name).push(at(m, h.p), at(m, h.q));
+    }
+    const guides = [...lines.values()].map(marks => { const far = marks.reduce((x, y) => dist(y, marks[0]) > dist(x, marks[0]) ? y : x), d = dist(far, marks[0]); return { marks, line: { p: marks[0], n: [(marks[0][1] - far[1]) / d, (far[0] - marks[0][0]) / d] } }; });
+    return { pre, zone, c, n, u, guides };
+  }
+  function gather(state, step, op) {
+    const { pre, zone, c, n, u } = gatherCut(state, step, op), k = Math.SQRT1_2, flat = v => mirror({ p: c, n: [(n[0] + v * u[0]) * k, (n[1] + v * u[1]) * k] });
+    const top = mirror({ p: c, n }), move = [null, flat(-1), flat(1), mul(top, flat(1)), mul(top, flat(-1)), top], stack = [[], [], [], [], [], []];
+    for (const f of pre.faces) { const z = zone.get(f.id); stack[z].push(move[z] ? { ...f, m: mul(move[z], f.m), up: z === 3 || z === 4 ? f.up : !f.up } : f); }
+    for (const z of [1, 2, 5]) stack[z].reverse();
+    const upOf = new Map(pre.faces.map(f => [f.id, f.up]));
+    const hinges = pre.hinges.map(h => {
+      const a = zone.get(h.a), b = zone.get(h.b); if (a === b) return h;
+      const valley = !a || !b || a === 5 || b === 5; // 대각선은 골, 가로선은 산
+      return { ...h, ang: upOf.get(h.a) === valley ? 1 : -1, op };
+    });
+    return { faces: stack.flat(), hinges, next: pre.next };
+  }
+  /** 모아 접는 도중(turn: 0~π) 여섯 부채꼴이 놓이는 자리. 종이가 늘어나거나 휘지 않는 움직임이다. */
+  function gatherPose({ c, n, u }, turn) {
+    const s2 = Math.sin(turn / 2) ** 2, phi = Math.atan2(Math.SQRT2 * Math.sin(turn), 1 - 3 * s2), top = spin(c, u, turn);
+    const low = v => spin(c, [v * u[0] - n[0], v * u[1] - n[1]], v * phi), high = v => mul3(top, spin(c, [v * u[0] + n[0], v * u[1] + n[1]], -v * phi));
+    return [spin(c, u, 0), low(-1), low(1), high(-1), high(1), top];
+  }
+
   function apply(state, step, op) {
-    if (step.t === 'fold') return finish(split(state, step, op), step, op);
+    if (step.t === 'fold') return sides(step).reduce((s, one) => finish(split(s, one, op), one, op), state);
+    if (step.t === 'gather') return gather(state, step, op);
     if (step.t === 'flip') return { ...state, faces: [...state.faces].reverse().map(f => ({ ...f, m: mul([-1, 0, 0, 1, 0, 0], f.m), up: !f.up })) };
     return state;
   }
@@ -164,5 +218,5 @@
     return { T, group };
   }
 
-  window.OrigamiEngine = { sheet, split, apply, run, placed, at, at3, mul3, lift, spin, unfold, area, dist };
+  window.OrigamiEngine = { sheet, split, cut, sides, gatherCut, gatherPose, apply, run, placed, at, at3, mul3, lift, spin, unfold, area, dist };
 })();
