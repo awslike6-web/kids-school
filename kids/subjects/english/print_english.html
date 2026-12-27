@@ -190,22 +190,9 @@
 <script src="../../config.js?v=7a8f746e"></script>
 <script src="../../js/four_line_print.js?v=fdd75ec8"></script>
 <script>
-    const requiredCores = ["notion-helper.js"];
+    const requiredCores = ["notion-helper.js?v=166657b1"];
     let allWords = [];
     let selectedPrintOrder = [];  // { key, word, meaning }
-
-    function loadCoreScripts(basePath, scripts, callback) {
-        let loadedCount = 0;
-        scripts.forEach(script => {
-            const s = document.createElement('script');
-            s.src = basePath + script;
-            s.onload = () => {
-                loadedCount++;
-                if (loadedCount === scripts.length && callback) callback();
-            };
-            document.body.appendChild(s);
-        });
-    }
 
     loadCoreScripts("../../core/", requiredCores, async () => {
         try {
@@ -213,7 +200,9 @@
             
             const container = document.getElementById('print-container');
             
-            if (!allWords || allWords.length === 0) {
+            if (!allWords || allWords.loadFailed) throw new Error('영단어를 받지 못함');
+
+            if (allWords.length === 0) {
                 container.innerHTML = '<div class="loading">등록된 영단어가 없습니다. 노션 DB를 확인해주세요!</div>';
                 return;
             }
@@ -230,7 +219,7 @@
 
         } catch (error) {
             console.error(error);
-            document.getElementById('print-container').innerHTML = '<div class="loading" style="color:red;">데이터를 불러오는데 실패했습니다.</div>';
+            document.getElementById('print-container').innerHTML = '<div class="loading" style="color:red;">영단어를 불러오지 못했습니다. 인터넷을 확인하고 새로 고침해 주세요.</div>';
         }
     });
 
