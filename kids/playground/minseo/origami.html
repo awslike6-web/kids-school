@@ -89,6 +89,11 @@
       color: var(--cyan-neon);
       box-shadow: 0 4px 14px rgba(0, 242, 254, 0.35);
     }
+    .origami-model-btn:disabled {
+      opacity: 0.75;
+      color: #475569;
+      cursor: not-allowed;
+    }
     .video-tag {
       font-size: 0.75rem;
       padding: 2px 8px;
@@ -379,6 +384,7 @@
       <h1 class="pg-title">
         <span class="neon-text">✨ 마법 3D 영상</span> <span class="accent-text">종이접기</span>
       </h1>
+      <div class="step-title-badge" id="currentOrigamiTitle">💖 마법의 반짝 사랑 하트</div>
       <p class="pg-subtitle" id="currentOrigamiTagline">구글 플로우 3D 비디오로 배우는 반짝이는 입체 종이접기!</p>
     </div>
 
@@ -394,23 +400,23 @@
               <span>💖 마법의 사랑 하트</span>
               <span class="video-tag">✨ 3D 비디오</span>
             </button>
-            <button type="button" class="origami-model-btn" data-model="frog">
+            <button type="button" class="origami-model-btn" data-model="frog" disabled>
               <span>🐸 폴짝 점핑 개구리</span>
-              <span style="font-size: 0.8rem; opacity: 0.7;">도안 교재</span>
+              <span style="font-size: 0.8rem; opacity: 0.7;">준비 중</span>
             </button>
-            <button type="button" class="origami-model-btn" data-model="airplane">
+            <button type="button" class="origami-model-btn" data-model="airplane" disabled>
               <span>🚀 슈퍼 제트 비행기</span>
-              <span style="font-size: 0.8rem; opacity: 0.7;">도안 교재</span>
+              <span style="font-size: 0.8rem; opacity: 0.7;">준비 중</span>
             </button>
-            <button type="button" class="origami-model-btn" data-model="crane">
+            <button type="button" class="origami-model-btn" data-model="crane" disabled>
               <span>🕊️ 전통 종이학</span>
-              <span style="font-size: 0.8rem; opacity: 0.7;">도안 교재</span>
+              <span style="font-size: 0.8rem; opacity: 0.7;">준비 중</span>
             </button>
           </div>
         </div>
 
-        <!-- A4 도안 인쇄 버튼 -->
-        <button type="button" id="printPatternBtn" class="pg-card-btn" style="cursor: pointer; width: 100%; border: none; padding: 12px; margin-top: auto;">
+        <!-- A4 도안 인쇄 버튼: 인쇄할 도안이 아직 없어 숨겨 둔다 (도안을 만들면 display: none만 지운다) -->
+        <button type="button" id="printPatternBtn" class="pg-card-btn" style="display: none; cursor: pointer; width: 100%; border: none; padding: 12px; margin-top: auto;">
           🖨️ A4 전용 색종이 도안 인쇄
         </button>
       </div>
@@ -424,7 +430,6 @@
           <div class="video-viewport-wrapper">
             <video id="origamiMainVideo" class="main-origami-video" playsinline preload="auto" poster="">
               <source src="../assets/videos/heart_origami.mp4" type="video/mp4">
-              <source src="../../../uploads/ex/origami/Origami_paper_folding_into_heart_202608310525.mp4" type="video/mp4">
               동영상을 지원하지 않는 브라우저입니다.
             </video>
           </div>
@@ -480,7 +485,7 @@
         <!-- 6. 🎉 5단계 마법 피날레 완성 보상 -->
         <div class="complete-reward-box" id="origamiCompleteArea">
           <button type="button" id="claimOrigamiRewardBtn" class="btn-reward-jackpot">
-            💖 마법 하트 접기 성공! (💎 노션 보상 받기)
+            💖 마법 하트 접기 성공! (보상 받기)
           </button>
         </div>
 
@@ -491,10 +496,12 @@
 
   <!-- 🏰 노션 코어 및 보상 엔진 -->
   <script src="../../config.js?v=7a8f746e"></script>
+  <script src="../../core/reward-grant.js?v=2d33a7a7"></script>
   <script src="../../core/notion-helper.js?v=166657b1"></script>
   <script src="../../core/core.js?v=0b482a0f"></script>
   <script src="../starr_drop_engine.js?v=63d84bf3"></script>
-  <script src="origami.js?v=167e907b"></script>
+  <script src="../../subjects/art/js/art-reward.js?v=d6402c92"></script>
+  <script src="origami.js?v=ddc09a18"></script>
   <script>
     document.addEventListener('DOMContentLoaded', () => {
       const savedUser = localStorage.getItem('currentUser') || 'daughter';
