@@ -278,7 +278,7 @@
   // ========================================================
   const minsuMasterBank = {
     math: {
-      title: "수학 분쇄 던전 · 초5 수학",
+      title: "수학 분쇄 던전 · 수학",
       icon: "🧮",
       // 정적 문제은행 단원 이름 (노션에 없는 단원이라 은행 데이터와 함께 둔다)
       unitTitles: { division: '두 자릿수 나눗셈', fraction: '5-2 분수의 곱셈 (심화)' },
@@ -286,13 +286,13 @@
       fraction: mathFractionBank
     },
     english: {
-      title: "스피킹 콜로세움 · 초5 영어",
+      title: "스피킹 콜로세움 · 영어",
       icon: "🔤",
       '8': [...englishMasterBank.unit8.words, ...englishMasterBank.unit8.sentences],
       '7': [...englishMasterBank.unit7.words, ...englishMasterBank.unit7.sentences]
     },
     korean: {
-      title: "어휘 배틀 아레나 · 초5 국어",
+      title: "어휘 배틀 아레나 · 국어",
       icon: "📖",
       '1': [
         { id: "kor_u1_1", q: "‘가는 말이 고와야 ( ? )’ 속담의 빈칸은?", formula: "가는 말이 고와야 [ ? ]", options: ["오는 말이 곱다", "발 없는 말이 천 리 간다", "입이 무겁다", "말 한마디에 천 냥 빚 갚는다"], answer: 0, hint: "내가 남에게 곱게 말해야 상대방도 나에게 곱게 말해요! 🗣️" },

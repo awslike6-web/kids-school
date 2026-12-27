@@ -95,7 +95,7 @@
       if (subj === 'english') return [`🔤 파닉스 영어 기억방 가기 ➔`, `🔤 파닉스 영어 기억방으로`];
       return [`📚 달콤 그림 낱말 사전관 가기 ➔`, `📚 달콤 그림 낱말 사전관으로`];
     }
-    if (subj === 'english') return [`🔤 초5 영어 원어민 스피킹관(english.html) 가기 ➔`, `🔤 초5 영어 원어민 스피킹관으로`];
+    if (subj === 'english') return [`🔤 영어 원어민 스피킹관(english.html) 가기 ➔`, `🔤 영어 원어민 스피킹관으로`];
     if (subj === 'math') return [`🧮 5-2 분수 실전 훈련관(fractions_training) 가기 ➔`, `🧮 5-2 분수 실전 훈련관으로`];
     return [`${quest.icon} ${quest.title} 심화관 가기 ➔`, `${quest.icon} 과목 심화관으로`];
   }

@@ -23,9 +23,9 @@
   ],
   "shortcuts": [
     {
-      "name": "👦 민수 공부방 (초5)",
+      "name": "👦 민수 공부방",
       "short_name": "민수 공부방",
-      "description": "민수(초5) 전용 아케이드 테마 공부방으로 0초 만에 직행합니다.",
+      "description": "민수 전용 아케이드 테마 공부방으로 0초 만에 직행합니다.",
       "url": "./lobby.html?user=minsu",
       "icons": [
         {
@@ -36,9 +36,9 @@
       ]
     },
     {
-      "name": "👧 민서 공부방 (초1)",
+      "name": "👧 민서 공부방",
       "short_name": "민서 공부방",
-      "description": "민서(초1) 전용 아지트 테마 공부방으로 0초 만에 직행합니다.",
+      "description": "민서 전용 아지트 테마 공부방으로 0초 만에 직행합니다.",
       "url": "./lobby.html?user=minseo",
       "icons": [
         {

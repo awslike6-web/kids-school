@@ -39,7 +39,7 @@
     
     <!-- 👦 민수 카드 -->
     <div class="child-card minsu" id="card-minsu">
-      <div class="badge">첫째 · 5학년</div>
+      <div class="badge" data-child-grade="minsu" data-grade-text="첫째 · {5학년}">첫째</div>
       
       <div class="profile-section">
         <div class="avatar">👦</div>
@@ -264,7 +264,7 @@
 
     <!-- 👧 민서 카드 -->
     <div class="child-card minseo" id="card-minseo">
-      <div class="badge">둘째 · 1학년</div>
+      <div class="badge" data-child-grade="minseo" data-grade-text="둘째 · {5학년}">둘째</div>
       
       <div class="profile-section">
         <div class="avatar">👧</div>
@@ -288,10 +288,10 @@
         <p class="today-study-note">공부방 활동측정 기준 · 가디언 공부 앱 시간은 가디언에서 합산</p>
       </div>
 
-      <!-- 📊 초1 맞춤 성장 마스터 (3대 교과 + 3대 활동 루틴) -->
+      <!-- 📊 민서 맞춤 성장 마스터 (3대 교과 + 3대 활동 루틴) -->
       <div class="status-block">
         <div class="status-title">
-          <span>📚 초1 맞춤 성장 마스터</span>
+          <span data-child-grade="minseo" data-grade-text="📚 {초5} 맞춤 성장 마스터">📚 맞춤 성장 마스터</span>
           <span class="status-title-sub">3대 교과 + 3대 활동 루틴</span>
         </div>
         <div class="subject-level-grid">
@@ -316,7 +316,7 @@
             <span id="ds-habit" class="sub-val loading-shimmer">--코인</span>
           </div>
           <div class="sub-level-item">
-            <span class="sub-name">🦖 초1 어휘</span>
+            <span class="sub-name" data-child-grade="minseo" data-grade-text="🦖 {초5} 어휘">🦖 어휘</span>
             <span id="ds-kor" class="sub-val loading-shimmer">Lv.--</span>
           </div>
         </div>
@@ -353,7 +353,7 @@
       <!-- 📊 과목별 취약점 & 밸런스 레이더 차트 -->
       <div class="status-block">
         <div class="status-title">
-          <span>📊 초1 맞춤 성장 레이더</span>
+          <span data-child-grade="minseo" data-grade-text="📊 {초5} 맞춤 성장 레이더">📊 맞춤 성장 레이더</span>
           <span class="status-title-sub">국어·수학·영어·하루·습관</span>
         </div>
         <div class="radar-wrap">
@@ -558,7 +558,7 @@
         </div>
         <ul style="margin: 0; padding-left: 20px; font-size: 0.9rem; color: #475569; line-height: 1.6;">
           <li><b>10분 단위 쿨한 올림</b>: 순수 공부 시간은 10분 단위로 무조건 올림 보정 (예: 29분 ➔ 30분, 36분 ➔ 40분).</li>
-          <li><b>30분권 분할</b>: 초1 민서 눈높이에 맞게 30분 단위(`⏰ 시계 반 바퀴`) 티켓과 10분 자투리 티켓으로 분할.</li>
+          <li><b>30분권 분할</b>: 민서 눈높이에 맞게 30분 단위(`⏰ 시계 반 바퀴`) 티켓과 10분 자투리 티켓으로 분할.</li>
           <li><b>당일 50개 보너스</b>: 오늘 보상 50개 달성 시 <b>[🎫 30분 자유 시간 추가권]</b> 1장 자동 추가 발급!</li>
         </ul>
       </div>
@@ -619,7 +619,7 @@
       <div>
         <h4 style="margin:0 0 6px; color:#059669; font-family:'Jua', sans-serif; font-size:1.15rem;">6. 스크린타임 스마트 정산소 & 차액 정산 (0분 초기화 시스템)</h4>
         <p style="margin:0;">• <b>쿨한 10분 올림</b>: 공부방 이용으로 아이의 폰 스크린타임이 닳는 억울함을 해소하기 위해, 실제 순수 공부 시간을 10분 단위로 무조건 올려서 정산합니다 (예: 21분 ➔ 30분, 36분 ➔ 40분).<br>
-        • <b>30분권 단위 분할</b>: 시계 보기를 배우는 초1 민서의 눈높이에 맞춰 30분 단위(<code>⏰ 시계 반 바퀴</code>) 티켓과 10분 자투리 티켓으로 분할 발급합니다.<br>
+        • <b>30분권 단위 분할</b>: 시계 보기를 배우는 민서의 눈높이에 맞춰 30분 단위(<code>⏰ 시계 반 바퀴</code>) 티켓과 10분 자투리 티켓으로 분할 발급합니다.<br>
         • <b>오늘 보상 50개 달성 보너스</b>: 하루 보상 50개(오늘 복습 2회+예습 1회+스토리북 1권 수준)를 모으면 <b>[🎫 30분 자유 시간 추가권]</b> 1장이 자동으로 추가 보너스 지급됩니다.<br>
         • <b>차액 정산 & 대기 시간 0분 초기화</b>: 부모님이 [✅ 지금 N분 연장 완료 승인] 버튼을 누르면 대기 시간이 <b>0분으로 즉시 초기화</b>되며, 노션 클라우드에 영구 저장되어 엄마/아빠 어느 기기에서 접속하든 지금 추가로 연장해 줄 시간만 깔끔하게 계산되어 보입니다.</p>
       </div>
@@ -644,12 +644,12 @@ function closeRewardSystemGuide() {
 }
 </script>
 
-<script src="kids/config.js?v=347ed26c"></script>
+<script src="kids/config.js?v=7a8f746e"></script>
 <script src="kids/data/gallery-data.js?v=1cecd3cb"></script>
 <script src="kids/core/screentime-tracker.js?v=8ff321ea"></script>
 <script src="kids/core/learning-stats.js?v=7ba00c8f"></script>
 <script src="kids/js/parent_dashboard.js?v=398eadc5"></script>
-<script src="kids/js/parent_dashboard_render.js?v=bab41ff5"></script>
+<script src="kids/js/parent_dashboard_render.js?v=e9c80215"></script>
 </body>
 </html>
 

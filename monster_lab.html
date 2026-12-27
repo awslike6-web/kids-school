@@ -404,13 +404,13 @@
         </button>
       </div>
 
-      <!-- 탭: 👧 민서(초1) / 👦 민수(초5) / 📖 원리·활용 가이드 (고정) -->
+      <!-- 탭: 👧 민서 / 👦 민수 / 📖 원리·활용 가이드 (고정) -->
       <div class="flex rounded-2xl bg-lab-bg p-1 border border-lab-card-border gap-1 shrink-0">
         <button id="parentTabMinseo" type="button" class="flex-1 py-2 text-xs font-bold rounded-xl transition-all flex items-center justify-center gap-1" onclick="switchParentTab('minseo')">
-          <span>👧</span><span>민서 (초1)</span>
+          <span>👧</span><span data-child-grade="minseo" data-grade-text="민서 ({초5})">민서</span>
         </button>
         <button id="parentTabMinsu" type="button" class="flex-1 py-2 text-xs font-bold rounded-xl transition-all flex items-center justify-center gap-1" onclick="switchParentTab('minsu')">
-          <span>👦</span><span>민수 (초5)</span>
+          <span>👦</span><span data-child-grade="minsu" data-grade-text="민수 ({초5})">민수</span>
         </button>
         <button id="parentTabGuide" type="button" class="flex-1 py-2 text-xs font-bold rounded-xl transition-all flex items-center justify-center gap-1" onclick="switchParentTab('guide')">
           <span>📖</span><span>활용 설명서</span>
@@ -682,7 +682,7 @@
           <!-- 철벽 학년 분리 가드 -->
           <div class="bg-teal-500/10 border border-teal-500/30 rounded-xl p-2.5 text-[11px] text-teal-200">
             <span class="font-bold block mb-0.5">🛡️ 타 학년 침투 차단 철벽 가드</span>
-            <span>초1 민서와 초5 민수의 문제 은행 및 오답 큐가 100% 완전 분리되어 있어, 민서에게 오빠의 분수나 나눗셈 문제가 섞여 들어가지 않습니다.</span>
+            <span>민서와 민수의 문제 은행 및 오답 큐가 100% 완전 분리되어 있어, 민서에게 오빠의 분수나 나눗셈 문제가 섞여 들어가지 않습니다.</span>
           </div>
         </div>
 
@@ -755,26 +755,26 @@
 
 
   <!-- ================= 6. 요정 코어 & 음성/설정 엔진 모듈 로드 ================= -->
-  <script src="./kids/config.js?v=347ed26c"></script>
+  <script src="./kids/config.js?v=7a8f746e"></script>
   <script src="./kids/core/notion-helper.js?v=19e2ace8"></script>
-  <script src="./kids/core/fairy-config.js?v=556cfe19"></script>
+  <script src="./kids/core/fairy-config.js?v=3af94293"></script>
   <script src="./kids/core/fairy-tts.js?v=d1e81be5"></script>
   <script src="./kids/core/fairy-settings-catalog.js?v=f4d0bb98"></script>
   <script src="./kids/core/fairy-settings-engine.js?v=20dad9fa"></script>
   <script src="./kids/core/fairy-engine.js?v=f5ff3e27"></script>
-  <script src="./kids/subjects/quest/quest_data_minsu.js?v=8004a533"></script>
-  <script src="./kids/subjects/quest/quest_data_minseo.js?v=2d42b905"></script>
-  <script src="./kids/subjects/quest/quest_engine.js?v=3bdc2c2c"></script>
-  <script src="./kids/subjects/quest/quest_notion_synth.js?v=872a988e"></script>
+  <script src="./kids/subjects/quest/quest_data_minsu.js?v=2315db8f"></script>
+  <script src="./kids/subjects/quest/quest_data_minseo.js?v=b05418b2"></script>
+  <script src="./kids/subjects/quest/quest_engine.js?v=d3fd868c"></script>
+  <script src="./kids/subjects/quest/quest_notion_synth.js?v=db137e82"></script>
   <script src="./kids/subjects/math/js/math_explorer-quiz.js?v=f245d24d"></script>
   <script src="./kids/subjects/quest/quest-unit-mastery.js?v=fceefdbb"></script>
   <script src="./kids/subjects/quest/quest-math-units.js?v=203aca8e"></script>
   <script src="./kids/subjects/quest/parent_unit_chips.js?v=78965482"></script>
-  <script src="./kids/subjects/quest/quest-math-picker.js?v=9cf0a229"></script>
+  <script src="./kids/subjects/quest/quest-math-picker.js?v=8b907ca1"></script>
   <script src="./kids/subjects/quest/parent_guided_toggle.js?v=0abf689f"></script>
-  <script src="./kids/subjects/quest/parent_progress_controller.js?v=8089b33a"></script>
+  <script src="./kids/subjects/quest/parent_progress_controller.js?v=27693082"></script>
   <script src="./kids/common_space/gallery-runner-rewards.js?v=d5a38a06"></script>
   <script src="./kids/subjects/quest/monster_roster.js?v=0c234517"></script>
-  <script src="./kids/subjects/quest/monster_lab_controller.js?v=e441c308"></script>
+  <script src="./kids/subjects/quest/monster_lab_controller.js?v=4f79a45a"></script>
 </body>
 </html>

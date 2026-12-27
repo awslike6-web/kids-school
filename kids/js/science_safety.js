@@ -155,7 +155,7 @@
                         </div>
                         <div style="flex: 1; display: flex; flex-direction: column; gap: 6px;">
                             <div style="font-size: 1.15rem; color: #1e293b;"><b>연구원 성명</b> : <span style="color: #047857; font-size: 1.25rem;">${studentName}</span></div>
-                            <div style="font-size: 0.95rem; color: #334155;"><b>인증 등급</b> : 5학년 과학 탐구 마스터 (1급)</div>
+                            <div style="font-size: 0.95rem; color: #334155;"><b>인증 등급</b> : 과학 탐구 마스터 (1급)</div>
                             <div style="font-size: 0.95rem; color: #334155;"><b>발급 번호</b> : SCI-2026-SAFE-0501</div>
                             <div style="font-size: 0.85rem; color: #64748b;"><b>발급 일자</b> : ${dateStr}</div>
                         </div>

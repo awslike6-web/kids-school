@@ -10,7 +10,7 @@
 ## 1. 설정·인증·코어 부팅
 | 파일 경로 | 전역 / 핵심 API | 한 줄 역할 | 상세 문서 |
 | :--- | :--- | :--- | :--- |
-| `kids/config.js` | `APP_CONFIG`, `FAIRY_CORE_CHAIN`, `loadCoreScripts`, `window.FamilyAuth` | DB ID·보상 재화 설정, 요정 로드 순서 SSOT, `X-Family-Key` fetch 래퍼·인앱 비밀번호 모달·설정창 키 입력 | `docs/refactor_C_fairy_chain_spec.md` |
+| `kids/config.js` | `APP_CONFIG`, `FAIRY_CORE_CHAIN`, `loadCoreScripts`, `window.FamilyAuth`, `window.ChildGrade` | DB ID·보상 재화 설정, 날짜로 아이 학년 계산(`docs/homeschool_spec.md` §3), 요정 로드 순서 SSOT, `X-Family-Key` fetch 래퍼·인앱 비밀번호 모달·설정창 키 입력 | `docs/refactor_C_fairy_chain_spec.md` |
 | `kids/core/core.js` | `requiredCores` | 교과 화면 공통 부팅 파사드 (요정·노션·활동계측 일괄 로드) | `docs/homeschool_spec.md` |
 
 ## 2. 오디오·요정·설정·AI 챗봇
