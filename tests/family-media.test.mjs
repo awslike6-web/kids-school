@@ -29,6 +29,20 @@ test('가족 키가 없으면 서버에 묻지 않고 no-key, 목록은 비어 �
   assert.equal(seen.length, 0);
 });
 
+test('CHANGE를 받은 화면이 다시 load를 불러도 되풀이하지 않는다 (키가 없을 때 한 해 책, 2026-12-27)', async () => {
+  const { sandbox, media, seen } = open({ key: '' });
+  let signals = 0;
+  const inner = [];
+  sandbox.CustomEvent = class { constructor(type, init) { this.type = type; this.detail = init.detail; } };
+  sandbox.dispatchEvent = () => { signals += 1; if (signals < 50) inner.push(media.load()); };
+  assert.equal(await media.load(), 'no-key');
+  assert.deepEqual(await Promise.all(inner), ['no-key']);
+  assert.equal(signals, 1);
+  assert.equal(await media.load(), 'no-key', '끝난 뒤에는 다시 부를 수 있다');
+  assert.equal(signals, 2);
+  assert.equal(seen.length, 0);
+});
+
 test('가족 키를 머리말로 보내고, 동시에 불러도 요청은 하나다', async () => {
   const { media, seen } = open();
   assert.deepEqual(await Promise.all([media.load(), media.load()]), ['ready', 'ready']);

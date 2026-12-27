@@ -72,7 +72,9 @@
 
   /** 목록을 받는다. 동시에 여러 번 불러도 요청은 하나다. 끝나면 상태 글자를 돌려준다. */
   function load() {
-    if (!pending) pending = fetchList().then(() => { pending = null; return state; });
+    // 키가 없으면 fetchList가 기다림 없이 CHANGE를 보내고, 그 신호를 받은 화면이 다시 load를 부른다.
+    // pending을 먼저 채워 두어야 그 부름이 새 요청이 되지 않는다 (안 그러면 끝없이 서로 부름)
+    if (!pending) pending = Promise.resolve().then(fetchList).then(() => { pending = null; return state; });
     return pending;
   }
 
