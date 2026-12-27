@@ -76,6 +76,7 @@
 | `kids/subjects/art/art.html` · `art_studio.html` · `js/art-*.js` · `data/art-outlines.js` · `data/art-missions.js` | `ArtStudio`, `ArtMission`, `ArtReward`, `ArtSubmit`, `ArtStamp`, `ArtEngine`, `ArtFill`, `ArtHistory`, `ArtOutline`, `ArtStore` | 민수 미술방과 드로잉 스튜디오: 미션과 보상(하루 2개), 작품 내기와 부모님 도장(도장 화면 `kids/common_space/art_stamp.html`), 레이어·붓·페인트통·되돌리기, 사진→선 밑그림, PNG·A4 인쇄, 기기 저장(IndexedDB) | `docs/art_studio_spec.md` |
 | `kids/subjects/haru/js/haru-reward.js` | `HaruReward` (`give`, `retry`, `giverFor`) | 하루방 보상: 종류마다 하루 횟수를 지키며 공용 지갑에 넣기 | `docs/haru_spec.md` §8 |
 | `kids/subjects/haru/play_stamp.html` · `js/haru-play-store.js` · `js/haru-play.js` · `data/haru_plays.js` | `HaruPlayStore`, `HaruPlay`, `HARU_PLAYS` | 온가족 놀이 도장판: 놀이 8가지 방법과 아이별 도장(학습일지 한 줄씩), 완주 소원권 | `docs/haru_spec.md` §9 |
+| `kids/subjects/english/my_story.html` · `kids/js/english_my_story*.js` · `kids/subjects/english/data/my_story_l8.js` | `MyStoryText`, `MyStoryFigure`, `MyStoryStore`, `MyStory`, `MY_STORY_L8` | 나만의 이야기책: 낱말 블록으로 그림·문장을 만들어 책장(학습일지 한 줄씩)에 모으기 | `docs/english_spec.md` §10 |
 
 ## 5. 로비·5분 퀘스트·가족 공간·월드
 | 파일 경로 | 전역 / 핵심 API | 한 줄 역할 | 상세 문서 |

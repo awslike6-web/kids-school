@@ -436,3 +436,22 @@ graph TD
 * **4선지 쓰기 인쇄 도우미**: `kids/js/four_line_print.js` — 영어 단어·문장 4선지 연습지 인쇄(`print_english.html`·`print_cards.html`)의 공통 규격·줄맞춤 헬퍼.
 * **인쇄방 폰 배치**: `kids/css/english-print-phone.css` — 두 인쇄 화면의 머리글을 줄바꿈하고 종이 미리보기를 화면 폭에 맞게 줄인다. 화면에서만 쓰며 인쇄 크기는 그대로다.
 
+---
+
+## 10. 나만의 이야기책 (`kids/subjects/english/my_story.html`, 5-2 8단원, 2026-12-27)
+* **흐름**: 책장 → 블록 고르기 4단계(이름·he/she → 머리·눈 → 옷 → 안경·모자) → 책 네 쪽(표지 · 생김새 · 옷차림 · 친구 찾기). 고를 때마다 그림과 영어 문장이 바뀌고 그 낱말을 들려준다. 틀리면 경고 없이 어디가 다른지 말해 준다.
+* **입구**: 영어 방 「단원 동화」 서가 맨 위, 8단원 동화를 다 읽은 창(`STORY_BOOK.makeLink = { url, label }`, `storybook_engine.js`).
+* **부품**
+
+| 파일 | 전역 | 하는 일 |
+| :--- | :--- | :--- |
+| `kids/subjects/english/data/my_story_l8.js` | `MY_STORY_L8` | 낱말 블록(영어·한글·색·보기에서 바꿔 낼 값 `far`). 그림과 짝이라 노션 대신 파일에 둔 예외(사용자 승인 2026-12-27) |
+| `kids/js/english_my_story_text.js` | `MyStoryText` | 문장·한글 조사·저장 글자·친구 찾기 보기 (순수 계산) |
+| `kids/js/english_my_story_figure.js` | `MyStoryFigure` | 고른 대로 그리는 SVG. 그림 파일 없음 |
+| `kids/js/english_my_story_store.js` | `MyStoryStore` | 책장 저장과 하루 첫 책 보상 |
+| `kids/js/english_my_story.js` · `kids/css/english-my-story.css` | `MyStory` | 화면 |
+
+* **저장**: 노션 STUDY_LOG_DB에 책 한 권이 한 줄. 줄 이름(`ID`) = `이야기책::{민서|민수}::L8::{YYYY-MM-DDTHH:mm:ss KST}::{고른 블록 id를 점으로 이은 글자}::{여섯 글자 표}`. 영어 문장은 `오답리포트`에 사람이 읽으라고 함께 적는다. 노션에서 줄을 지우면 책장에서도 사라진다(방금 만든 기기는 10분 뒤). **블록 id와 `steps`의 차례·개수를 바꾸면 옛 책을 못 읽는다.** 같은 칸에 블록을 더하는 것은 괜찮다.
+* **기기 안 기록** `my_story_{아이}`: 아직 못 올린 책, 방금 올린 책, 못 끝낸 보상. 인터넷이 없을 때 만든 책은 다음에 열 때 올라간다.
+* **보상**: 하루 첫 책에 +3 (번호 `english-story-{아이}-{날짜}`, `ArtReward.createGiver({ subject: '영어' })`). 노션에 올릴 때 그날 다른 책이 이미 있으면 받지 않으며, 단원이 늘어도 하루 한 번이다. 똑같은 책은 다시 넣지 않는다. 부모 계정은 만들고 읽기만 되고 저장·보상이 없다.
+* **시험**: `tests/my-story.test.mjs`

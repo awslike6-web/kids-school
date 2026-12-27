@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>김s 공부방 - 나만의 이야기책</title>
+  <link href="https://fonts.googleapis.com/css2?family=Nanum+Gothic:wght@400;700&family=Jua&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../css/english-my-story.css?v=cd77cd35">
+</head>
+<body>
+<main class="story-app">
+  <section id="storyShelf">
+    <header class="story-head">
+      <a class="story-back" href="english.html">← 영어 방</a>
+      <h1>나만의 이야기책</h1>
+    </header>
+    <p class="story-notice" id="storyNotice" role="status" hidden></p>
+    <button type="button" class="story-main" id="storyNew">새 책 만들기</button>
+    <h2><span id="storyOwner"></span> <span id="storyCount"></span></h2>
+    <p class="story-empty" id="storyEmpty">아직 책이 없어요. 낱말 블록을 골라 내 친구를 만들어 봐요!</p>
+    <div class="story-books" id="storyBooks"></div>
+  </section>
+  <section id="storyMake" hidden>
+    <div class="make-top">
+      <div id="makeFigure"></div>
+      <div class="make-text">
+        <h2 id="makeStep"></h2>
+        <div id="makeLines" aria-live="polite"></div>
+        <button type="button" class="story-listen" id="makeListen">영어로 듣기</button>
+      </div>
+    </div>
+    <div id="makeBlocks"></div>
+    <nav class="story-nav" aria-label="만들기 차례">
+      <button type="button" id="makePrev"></button>
+      <button type="button" class="is-main" id="makeNext"></button>
+    </nav>
+  </section>
+  <section id="storyRead" hidden>
+    <header class="story-head">
+      <button type="button" class="story-back" id="readShelf">← 책장</button>
+      <span class="read-page" id="readPage"></span>
+    </header>
+    <article class="read-paper">
+      <h2 id="readTitle"></h2>
+      <p class="read-message" id="readMessage" role="status"></p>
+      <div id="readPic"></div>
+      <div id="readLines" aria-live="polite"></div>
+      <button type="button" class="story-listen" id="readListen">영어로 듣기</button>
+    </article>
+    <nav class="story-nav" aria-label="책 넘기기">
+      <button type="button" id="readPrev">이전 쪽</button>
+      <button type="button" class="is-main" id="readNext"></button>
+    </nav>
+  </section>
+</main>
+<script src="../../config.js?v=7a8f746e"></script>
+<script src="../../core/core.js?v=4c5fff13"></script>
+<script src="../../core/notion-helper.js?v=99a28c54"></script>
+<script src="../../core/reward-grant.js?v=15fb604c"></script>
+<script src="../../core/fairy-config.js?v=3af94293"></script>
+<script src="../../core/fairy-tts.js?v=d1e81be5"></script>
+<script src="../../core/fairy-settings-catalog.js?v=f4d0bb98"></script>
+<script src="../../core/fairy-settings-engine.js?v=20dad9fa"></script>
+<script src="../../core/fairy-engine.js?v=f5ff3e27"></script>
+<script src="../art/js/art-reward.js?v=c7fda287"></script>
+<script src="data/my_story_l8.js?v=28760376"></script>
+<script src="../../js/english_my_story_text.js?v=7ba27ae0"></script>
+<script src="../../js/english_my_story_figure.js?v=b3da9065"></script>
+<script src="../../js/english_my_story_store.js?v=c22c97bc"></script>
+<script src="../../js/english_my_story.js?v=d055e3c7"></script>
+</body>
+</html>
