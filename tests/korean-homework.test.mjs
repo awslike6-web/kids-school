@@ -110,11 +110,19 @@ test('다시 만나기 ✅: 그 회차 낱말만, 기기나 노션 숙련도가 
   assert.equal(H.questUrl(U1, 'minsu').split('unit=')[1], encodeURIComponent(U1));
 });
 
+test('오늘은 여기부터: 다시 만날 회차 하나와 풀다 만 회차(없으면 다음 회차) 하나', () => {
+  const st = (learnDone, paperDone, again, met = false) => ({ learnDone, paperDone, again, met });
+  const pick = (states) => plain(H.pickToday(states.map((_, i) => i + 1), (r) => states[r - 1]));
+  assert.deepEqual(pick([st(false, false, 'closed'), st(false, false, 'closed')]), [1], '처음에는 첫 회차');
+  assert.deepEqual(pick([st(true, true, 'tomorrow'), st(false, false, 'closed')]), [2], '내일 열리는 회차는 아직');
+  assert.deepEqual(pick([st(true, true, 'open'), st(true, true, 'open'), st(false, false, 'closed'), st(true, false, 'closed')]), [1, 4], '풀다 만 회차가 먼저');
+  assert.deepEqual(pick([st(true, true, 'open', true)]), [], '다 마치면 비운다');
+});
+
 const files = (dir) => readdirSync(`scripts/data/${dir}`).filter((f) => /^korean_.*_hw\d+\.json$/.test(f)).sort();
 const json = (dir, f) => JSON.parse(readFileSync(`scripts/data/${dir}/${f}`, 'utf8'));
 
 test('등록 자료: 문항과 낱말의 단원 이름이 글자까지 같다', () => {
-  assert.ok(files('curriculum').length >= 3);
   assert.deepEqual(files('curriculum'), files('voca'));
   for (const f of files('curriculum')) {
     const q = json('curriculum', f), v = json('voca', f);
@@ -122,6 +130,49 @@ test('등록 자료: 문항과 낱말의 단원 이름이 글자까지 같다', 
     assert.equal(q.grade, v.grade, f);
     assert.ok(q.unit.startsWith(`${H.UNIT_HEAD}${q.grade}] `), q.unit);
     assert.ok(v.voca.length >= 9, '3단계 레슨은 9개부터');
+    assert.ok(q.items.length >= 8, f);
+  }
+});
+
+test('등록 자료: 두 책의 17회차가 빠짐없이 책 순서대로 있다', () => {
+  for (const g of ['5-1', '5-2']) {
+    const units = files('curriculum').map((f) => json('curriculum', f)).filter((q) => q.grade === g).map((q) => q.unit);
+    const nums = units.map((u) => Number(u.match(/\] (\d+)회\. /)[1])).sort((a, b) => a - b);
+    assert.deepEqual(nums, Array.from({ length: 17 }, (_, i) => i + 1), g);
+    assert.equal(new Set(units.map((u) => u.split('회. ')[1])).size, 17, '제목이 겹치지 않는다');
+  }
+});
+
+test('등록 자료: 빈칸 앞뒤 조사가 낱말의 받침과 맞는다', () => {
+  const needs = { 이에요: true, 예요: false, 을: true, 를: false, 이: true, 가: false, 은: true, 는: false };
+  for (const f of files('voca')) for (const v of json('voca', f).voca) {
+    const m = v.detail.match(/\( \)(이에요|예요|을|를|이|가|은|는)(?=[\s.,]|$)/);
+    if (m) assert.equal((v.word.charCodeAt(v.word.length - 1) - 0xAC00) % 28 > 0, needs[m[1]], `${f} ${v.word}: ${v.detail}`);
+  }
+});
+
+test('다시 만나기: 모든 낱말이 5분 퀘스트에서 보기 셋과 하나뿐인 정답으로 나온다', () => {
+  const sb = { window: {}, localStorage: memoryStorage(), console };
+  vm.createContext(sb);
+  for (const f of ['kids/subjects/quest/quest-questions.js', 'kids/subjects/quest/quest-mastery.js']) vm.runInContext(read(f), sb, { filename: f });
+  const M = sb.window.QuestMastery;
+  for (const f of files('voca')) {
+    const all = json('voca', f).voca.map((v, i) => ({ id: `w${i}`, word: v.word, meaning: v.meaning, detail: v.detail, wordType: v.type, isDictation: false }))
+      .map((v) => ({ ...v, kind: M.classify(v) }));
+    for (const item of all) {
+      assert.equal(item.kind, 'word', item.word);
+      if (/\( \)/.test(item.detail)) {
+        const fill = M.buildFillBlank(item, all, 'ko', Math.random);
+        assert.equal(fill.mode, 'choice', item.word);
+        assert.equal(new Set(fill.options).size, 3, item.word);
+        assert.equal(fill.options[fill.answer], item.word);
+      }
+      for (const level of [1, 2, 3]) {
+        const q = M.buildQuestion(item, level, all, { rng: () => 0.9, lang: 'ko', subj: 'korean', maxChunks: 5 }, {});
+        assert.ok(q.q && !/undefined/.test(q.q), item.word);
+        if (level < 3) assert.equal(new Set(q.options).size, 3, item.word);
+      }
+    }
   }
 });
 
