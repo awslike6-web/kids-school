@@ -52,7 +52,11 @@
     return inside ? 0 : best;
   }
 
-  const sheet = () => ({ faces: [{ id: 1, poly: [[-1, -1], [1, -1], [1, 1], [-1, 1]], m: [1, 0, 0, 1, 0, 0], up: true }], hinges: [], next: 2 });
+  /** 새 종이. diamond면 꼭짓점이 위로 오게 마름모로 놓는다. */
+  function sheet(diamond) {
+    const k = Math.SQRT1_2;
+    return { faces: [{ id: 1, poly: [[-1, -1], [1, -1], [1, 1], [-1, 1]], m: diamond ? [k, k, -k, k, 0, 0] : [1, 0, 0, 1, 0, 0], up: true }], hinges: [], next: 2 };
+  }
 
   /**
    * 접는 선으로 조각을 나누고 움직일 조각을 고른다. 아직 움직이지 않은 상태(pre)를 돌려준다.
@@ -167,14 +171,93 @@
     return [spin(c, u, 0), low(-1), low(1), high(-1), high(1), top];
   }
 
+  /** 겹친 순서로 산·골을 다시 정한다: 어긋나 있으면 아래에 깔린 조각의 어느 면이 맞닿는지가 방향이다. */
+  function refold(faces, hinges, op) {
+    const place = new Map(faces.map((f, i) => [f.id, i]));
+    return hinges.map(h => {
+      const a = place.get(h.a), b = place.get(h.b), ang = faces[a].up === faces[b].up ? 0 : faces[Math.min(a, b)].up ? 1 : -1;
+      return ang === h.ang ? h : { ...h, ang, op };
+    });
+  }
+
+  // ---------- 꽃잎 접기: 맨 앞 한 겹의 끝을 들어 올리면 양옆이 가운데로 모인다 ----------
+  // from(끝)을 to로 올린다. side는 왼쪽 옆 모서리, 오른쪽은 거울로 구한다. 옆 모서리를 가운데로 접은 선과 가로선은 앞 단계에서 접어 둔 것을 쓴다.
+  // 움직이는 곳: 1,2 아래 겹의 옆 세모(왼·오) · 3 가운데 세모 · 4,5 앞 겹의 옆 세모(왼·오, 들린 끝의 앞을 덮는다). 0은 그대로. 번호 순서가 접고 난 뒤의 아래→위 순서다.
+  function petalCut(state, step) {
+    const { p: c, n } = foldLine(step.from, step.to), corners = [step.side, at(mirror({ p: c, n: [n[1], -n[0]] }), step.side)], kites = corners.map(p => foldLine(p, c));
+    const spot = new Map(state.faces.map(f => {
+      const P = placed(f), g = [0, 1].map(i => P.reduce((sum, p) => sum + p[i], 0) / P.length);
+      return [f.id, side({ p: c, n }, g) < 0 ? 0 : side(kites[0], g) > 0 ? 1 : side(kites[1], g) > 0 ? 2 : 3];
+    }));
+    const zone = new Map(state.faces.map(f => [f.id, 0])), first = state.faces.findLast(f => spot.get(f.id) === 3), todo = [[first.id, 3]];
+    while (todo.length) {
+      const [id, z] = todo.pop(); if (zone.get(id)) continue; zone.set(id, z);
+      for (const h of state.hinges) {
+        const other = h.a === id ? h.b : h.b === id ? h.a : 0, s = spot.get(other); if (!s) continue;
+        if (z === 3) { if (!h.ang) todo.push([other, s === 3 ? 3 : s + 3]); }
+        else if (s === spot.get(id)) todo.push([other, h.ang && z > 3 ? z - 3 : z]);
+      }
+    }
+    const pivots = kites.map(k => { const t = -side({ p: c, n }, step.from) / (k.n[1] * n[0] - k.n[0] * n[1]); return [step.from[0] + k.n[1] * t, step.from[1] - k.n[0] * t]; }); // 옆 접는 선과 가로선이 만나는 곳
+    const guides = [[pivots[0], pivots[1]], [step.from, pivots[0]], [step.from, pivots[1]]].map(([a, b]) => { const d = dist(a, b); return { marks: [a, b], line: { p: a, n: [(a[1] - b[1]) / d, (b[0] - a[0]) / d] } }; });
+    return { pre: state, zone, c, n, kites, pivots, corners, tip: step.from, guides };
+  }
+  function petal(state, step, op) {
+    const { zone, c, n, kites } = petalCut(state, step), top = mirror({ p: c, n }), low = kites.map(mirror), move = [null, ...low, top, ...low.map(m => mul(top, m))], stack = [[], [], [], [], [], []];
+    for (const f of state.faces) { const z = zone.get(f.id); stack[z].push(z ? { ...f, m: mul(move[z], f.m), up: z > 3 ? f.up : !f.up } : f); }
+    for (const z of [1, 2, 3]) stack[z].reverse();
+    const faces = stack.flat();
+    return { faces, hinges: refold(faces, state.hinges, op), next: state.next };
+  }
+  /** 꽃잎을 올리는 도중(turn: 0~π) 여섯 자리. 옆 세모 둘은 옆 모서리 선에서 늘 붙어 있고 종이가 휘지 않는다. */
+  function petalPose({ c, n, pivots, corners, tip }, turn) {
+    const top = spin(c, [n[1], -n[0]], turn), h = turn / 2, out = [spin(c, n, 0), 0, 0, top, 0, 0];
+    corners.forEach((corner, i) => {
+      const A = pivots[i], unit = p => { const d = dist(p, A); return [(p[0] - A[0]) / d, (p[1] - A[1]) / d]; }, inward = unit(c), a = unit(tip), e = unit(corner);
+      const cb = a[0] * inward[0] + a[1] * inward[1], sb = a[0] * n[0] + a[1] * n[1], N = [sb * Math.cos(h), -cb * Math.cos(h), -cb * Math.sin(h)], k = 2 * N[0] / (N[0] ** 2 + N[1] ** 2 + N[2] ** 2);
+      const edge = [1 - k * N[0], -k * N[1], -k * N[2]], ea = e[0] * a[0] + e[1] * a[1], q = [e[0] - ea * a[0], e[1] - ea * a[1]], flat = [edge[0] * inward[0] + edge[1] * n[0], edge[0] * inward[1] + edge[1] * n[1]];
+      const phi = Math.atan2(edge[2] * Math.hypot(...q), flat[0] * q[0] + flat[1] * q[1]) * Math.sign(a[0] * e[1] - a[1] * e[0]);
+      out[1 + i] = spin(A, a, phi); out[4 + i] = mul3(top, spin(A, a, -phi));
+    });
+    return out;
+  }
+
+  // ---------- 안으로 넣어 접기: 두 겹 사이로 끝을 밀어 넣어 다른 쪽으로 뺀다 (목·꼬리·머리) ----------
+  // hip을 축으로 끝을 from에서 to까지 돌린다. 도중에 멈춘 모습도 접는 선만 다른 같은 접기라서, 어느 순간이나 진짜로 접히는 모양이다.
+  const turned = ([x, y], [cx, cy], a) => [cx + (x - cx) * Math.cos(a) - (y - cy) * Math.sin(a), cy + (x - cx) * Math.sin(a) + (y - cy) * Math.cos(a)];
+  function swing({ from, to, hip }) { const a = [from[0] - hip[0], from[1] - hip[1]], b = [to[0] - hip[0], to[1] - hip[1]]; return Math.atan2(a[0] * b[1] - a[1] * b[0], a[0] * b[0] + a[1] * b[1]); }
+  /** 끝을 t(0~1)만큼만 돌린 단계 */
+  const partway = (step, t) => ({ ...step, to: turned(step.from, step.hip, swing(step) * t) });
+  function tuckCut(state, step, op) {
+    const { from, hip } = step, a = swing(step), mid = [(from[0] + hip[0]) / 2, (from[1] + hip[1]) / 2];
+    const grab = turned(mid, hip, Math.sign(a) * Math.min(Math.abs(a) / 4, .026)); // 등선 바로 안쪽: 끝의 모든 겹이 있는 자리
+    const cut = split(state, { ...step, grab, ply: Infinity }, op), order = cut.pre.faces.map(f => f.id), leg = order.filter(id => cut.moving.has(id)), half = leg.length / 2;
+    const back = new Set(leg.slice(0, half)), rest = order.filter(id => !cut.moving.has(id));
+    // 끼울 자리: 끝이 붙어 있던 뒤쪽 종이(접히지 않고 이어진 조각까지) 바로 위
+    const behind = new Set(), todo = [...back];
+    while (todo.length) {
+      const id = todo.pop();
+      for (const h of cut.pre.hinges) { const other = h.a === id ? h.b : h.b === id ? h.a : 0; if (other && !h.ang && !cut.moving.has(other) && !behind.has(other)) { behind.add(other); todo.push(other); } }
+    }
+    const slot = Math.max(...[...behind].map(id => rest.indexOf(id))) + 1;
+    return { ...cut, below: new Set(rest.slice(0, slot)), back };
+  }
+  function tuck(state, step, op) {
+    const { pre, moving, line, below, back } = tuckCut(state, step, op), R = mirror(line), fold = f => ({ ...f, m: mul(R, f.m), up: !f.up });
+    const pick = test => pre.faces.filter(test), faces = [...pick(f => below.has(f.id)), ...pick(f => back.has(f.id)).map(fold).reverse(), ...pick(f => moving.has(f.id) && !back.has(f.id)).map(fold).reverse(), ...pick(f => !moving.has(f.id) && !below.has(f.id))];
+    return { faces, hinges: refold(faces, pre.hinges, op), next: pre.next };
+  }
+
   function apply(state, step, op) {
     if (step.t === 'fold') return sides(step).reduce((s, one) => finish(split(s, one, op), one, op), state);
     if (step.t === 'gather') return gather(state, step, op);
+    if (step.t === 'petal') return petal(state, step, op);
+    if (step.t === 'tuck') return tuck(state, step, op);
     if (step.t === 'flip') return { ...state, faces: [...state.faces].reverse().map(f => ({ ...f, m: mul([-1, 0, 0, 1, 0, 0], f.m), up: !f.up })) };
     return state;
   }
   /** 단계마다의 상태: 결과[i] = i번째 단계를 하기 전 */
-  function run(steps) { const out = [sheet()]; steps.forEach((s, i) => out.push(apply(out[i], s, i))); return out; }
+  function run(steps) { const out = [sheet(steps[0]?.diamond)]; steps.forEach((s, i) => out.push(apply(out[i], s, i))); return out; }
 
   // ---------- 3차원 (12칸: 회전 9 + 이동 3, 행 우선) ----------
   const at3 = (T, x, y, z = 0) => [T[0] * x + T[1] * y + T[2] * z + T[9], T[3] * x + T[4] * y + T[5] * z + T[10], T[6] * x + T[7] * y + T[8] * z + T[11]];
@@ -218,5 +301,5 @@
     return { T, group };
   }
 
-  window.OrigamiEngine = { sheet, split, cut, sides, gatherCut, gatherPose, apply, run, placed, at, at3, mul3, lift, spin, unfold, area, dist };
+  window.OrigamiEngine = { sheet, split, cut, sides, gatherCut, gatherPose, petalCut, petalPose, tuckCut, swing, partway, apply, run, placed, at, at3, mul3, lift, spin, unfold, area, dist };
 })();

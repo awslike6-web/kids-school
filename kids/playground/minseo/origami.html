@@ -442,9 +442,9 @@
               <span>🚀 슈퍼 제트 비행기</span>
               <span class="video-tag">직접 접기</span>
             </button>
-            <button type="button" class="origami-model-btn" data-model="crane" disabled>
+            <button type="button" class="origami-model-btn" data-model="crane">
               <span>🕊️ 전통 종이학</span>
-              <span style="font-size: 0.8rem; opacity: 0.7;">준비 중</span>
+              <span class="video-tag">직접 접기</span>
             </button>
           </div>
         </div>
@@ -494,12 +494,7 @@
 
         </div>
 
-        <!-- 2. 비디오가 없는 모델용 일러스트 캔버스 (대체용) -->
-        <div id="illustrationSection" style="width: 100%; display: none; flex-direction: column; align-items: center;">
-          <canvas id="illustrationCanvas" style="width: 100%; max-width: 560px; height: auto; border-radius: 18px;"></canvas>
-        </div>
-
-        <!-- 2-1. 끌어 접는 종이 (origami-fold.js) -->
+        <!-- 2. 끌어 접는 종이 (origami-fold.js) -->
         <div id="foldSection" class="fold-section" style="display: none;">
           <canvas id="foldCanvas" class="fold-canvas" role="img" aria-label="접는 종이. 아래 단추로도 접을 수 있어요"></canvas>
           <div class="fold-row">
@@ -563,10 +558,10 @@
   <script src="../../core/fairy-engine.js?v=f5ff3e27"></script>
   <script src="../starr_drop_engine.js?v=63d84bf3"></script>
   <script src="../../subjects/art/js/art-reward.js?v=c7fda287"></script>
-  <script src="origami-engine.js?v=ce97b4da"></script>
-  <script src="origami-folds.js?v=bae5a755"></script>
-  <script src="origami-fold.js?v=a90d724c"></script>
-  <script src="origami.js?v=4369dfc0"></script>
+  <script src="origami-engine.js?v=252b5f34"></script>
+  <script src="origami-folds.js?v=53c71f8e"></script>
+  <script src="origami-fold.js?v=685ef8b0"></script>
+  <script src="origami.js?v=8a11cafc"></script>
   <script>
     document.addEventListener('DOMContentLoaded', () => {
       const savedUser = localStorage.getItem('currentUser') || 'daughter';

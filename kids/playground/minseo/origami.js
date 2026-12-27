@@ -1,4 +1,4 @@
-// 📐 단계별 종이접기 스튜디오 (origami.js): 하트는 영상, 비행기·개구리는 직접 끌어 접는 종이(origami-fold.js)
+// 📐 단계별 종이접기 스튜디오 (origami.js): 하트는 영상, 비행기·개구리·종이학은 직접 끌어 접는 종이(origami-fold.js)
 
 (function () {
   'use strict';
@@ -88,42 +88,12 @@
     crane: {
       id: 'crane',
       name: '🕊️ 전통 종이학',
-      tagline: '종이접기의 정석! 날개가 펄럭이는 전통 학',
-      videoSrc: '',
-      hasVideo: false,
-      totalSteps: 5,
-      steps: [
-        {
-          step: 1,
-          title: '1단계: 사각 주머니 기본 접기',
-          desc: '십자(+)와 X자로 접은 뒤 네 모서리를 모아 마름모 사각 주머니를 만들어요.',
-          tip: '💡 중심선을 선명하게 다린 후 모아주세요.'
-        },
-        {
-          step: 2,
-          title: '2단계: 아이스크림 접기 후 위로 벌리기',
-          desc: '양 모서리를 중심선으로 접고 윗 뚜껑을 들어 올려 길쭉한 날개 틀을 만들어요.',
-          tip: '💡 양 날개를 가운데 선에 맞춘 뒤 펴 올려요.'
-        },
-        {
-          step: 3,
-          title: '3단계: 뒤집어서 반대쪽도 똑같이 올리기',
-          desc: '종이를 뒤집어 뒤쪽도 똑같이 아이스크림 모양으로 접어 올려요.',
-          tip: '💡 앞뒷면이 똑같은 다이아몬드 모양이 되도록 접어요.'
-        },
-        {
-          step: 4,
-          title: '4단계: 머리와 꼬리를 안쪽으로 올려 접기',
-          desc: '양쪽 얇은 다리를 몸통 안쪽으로 꺾어 올려 머리와 꼬리를 만들어요.',
-          tip: '💡 안쪽 접기로 목과 꼬리를 세워요.'
-        },
-        {
-          step: 5,
-          title: '5단계: 🕊️ 머리 부리를 꺾고 양 날개 펼치기!',
-          desc: '한쪽 끝을 꺾어 부리를 만들고, 양 날개를 부드럽게 당겨 몸통을 부풀리면 완성!',
-          tip: '💡 날개 아래쪽을 살살 당기면 학이 입체로 부풀어 올라요!'
-        }
-      ]
+      icon: '🕊️',
+      claimText: '🕊️ 종이학 접기 성공! (보상 받기)',
+      tagline: '노란 점을 잡아 끌면 종이가 접혀요. 다 접고 톡 누르면 날갯짓을 해요!',
+      color: 'purple',
+      poseText: ['날개 펴기', '날갯짓하기'],
+      ...foldModel('crane')
     }
   };
 
@@ -154,7 +124,6 @@
 
     // 비디오 지원 여부에 따른 UI 분기
     const videoSection = document.getElementById('videoPlayerSection');
-    const illustrationSection = document.getElementById('illustrationSection');
     const foldSection = document.getElementById('foldSection');
     const stepTabsContainer = document.getElementById('stepButtonsContainer');
 
@@ -168,19 +137,13 @@
 
     if (model.hasVideo) {
       videoSection.style.display = 'block';
-      illustrationSection.style.display = 'none';
 
       // 비디오 소스 설정
       videoElem.src = model.videoSrc;
       videoElem.load();
       videoElem.playbackRate = currentPlaybackRate;
-    } else if (model.hasFold) {
-      videoSection.style.display = 'none';
-      illustrationSection.style.display = 'none';
     } else {
       videoSection.style.display = 'none';
-      illustrationSection.style.display = 'block';
-      renderIllustratedStep();
     }
 
     // 단계별 버튼 렌더링
@@ -268,8 +231,6 @@
     } else if (model.hasFold) {
       folder.go(idx);
       speakStep();
-    } else {
-      renderIllustratedStep();
     }
   }
 
@@ -431,37 +392,7 @@
   }
 
   // -------------------------------------------------------------
-  // 7. 기타 비디오 없는 모델용 일러스트 렌더러
-  // -------------------------------------------------------------
-  function renderIllustratedStep() {
-    const canvas = document.getElementById('illustrationCanvas');
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d');
-    const w = canvas.width = 560;
-    const h = canvas.height = 380;
-
-    ctx.clearRect(0, 0, w, h);
-    ctx.fillStyle = '#fafafa';
-    ctx.fillRect(0, 0, w, h);
-
-    // 안내 카드
-    ctx.fillStyle = '#22c55e';
-    ctx.beginPath();
-    ctx.arc(w / 2, h / 2 - 20, 80, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.fillStyle = '#ffffff';
-    ctx.font = 'bold 36px Jua';
-    ctx.textAlign = 'center';
-    ctx.fillText('🐸', w / 2, h / 2 - 10);
-
-    ctx.fillStyle = '#1e293b';
-    ctx.font = 'bold 20px Jua';
-    ctx.fillText(`${currentStepIdx + 1}단계 도안을 따라 접어보세요!`, w / 2, h / 2 + 80);
-  }
-
-  // -------------------------------------------------------------
-  // 8. 이벤트 바인딩
+  // 7. 이벤트 바인딩
   // -------------------------------------------------------------
   document.addEventListener('DOMContentLoaded', () => {
     // 모델 선택 버튼
