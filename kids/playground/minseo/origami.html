@@ -485,7 +485,7 @@
         <!-- 6. 🎉 5단계 마법 피날레 완성 보상 -->
         <div class="complete-reward-box" id="origamiCompleteArea">
           <button type="button" id="claimOrigamiRewardBtn" class="btn-reward-jackpot">
-            💖 마법 하트 접기 성공! (💎 노션 보상 받기)
+            💖 마법 하트 접기 성공! (보상 받기)
           </button>
         </div>
 
@@ -496,10 +496,12 @@
 
   <!-- 🏰 노션 코어 및 보상 엔진 -->
   <script src="../../config.js?v=7a8f746e"></script>
+  <script src="../../core/reward-grant.js?v=2d33a7a7"></script>
   <script src="../../core/notion-helper.js?v=166657b1"></script>
   <script src="../../core/core.js?v=0b482a0f"></script>
   <script src="../starr_drop_engine.js?v=63d84bf3"></script>
-  <script src="origami.js?v=2c29698c"></script>
+  <script src="../../subjects/art/js/art-reward.js?v=d6402c92"></script>
+  <script src="origami.js?v=ddc09a18"></script>
   <script>
     document.addEventListener('DOMContentLoaded', () => {
       const savedUser = localStorage.getItem('currentUser') || 'daughter';

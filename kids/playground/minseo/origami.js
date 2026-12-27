@@ -364,34 +364,69 @@
   }
 
   // -------------------------------------------------------------
-  // 6. 노션 보상 실시간 연동 (하리보 젤리/다이아 +2개)
+  // 6. 완성 보상: 작품마다 하루 한 번 (민수 다이아몬드·민서 하리보 젤리 2개 + 미술 경험치 2)
+  //    지급은 미술방과 같은 ArtReward.createGiver가 하고, 여기서는 하루 장부만 맡는다.
+  //    장부 origami_reward_{아이} = { day, ids: { 작품: 시작한 시각(넣는 중) | 'done' } } — 이 기기의 오늘 것만 본다.
   // -------------------------------------------------------------
+  const REWARD_AMOUNT = 2;
+  const kstDay = () => new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Seoul' }).format(new Date()); // YYYY-MM-DD
+
+  function readRewardBook(key, day) {
+    try {
+      const book = JSON.parse(localStorage.getItem(key));
+      return book && book.day === day && book.ids ? book.ids : {};
+    } catch { return {}; }
+  }
+  function saveRewardBook(key, day, ids) {
+    try { localStorage.setItem(key, JSON.stringify({ day, ids })); return true; } catch { return false; }
+  }
+
+  /** 보상을 넣고 { given: 받았는지, text: 아이에게 보일 글 }을 돌려준다. */
+  async function giveOrigamiReward(modelKey) {
+    const { ArtReward } = window;
+    if (!ArtReward) return { given: false, text: '지금은 보상을 넣지 못했어요. 화면을 새로 고쳐 주세요.' };
+    if (ArtReward.isParent(localStorage)) return { given: false, text: '부모님 계정이라 보상은 넣지 않았어요.' };
+    const child = localStorage.getItem('currentUser') === 'son' ? 'minsu' : 'minseo';
+    const key = `origami_reward_${child}`, day = kstDay(), ids = readRewardBook(key, day), state = ids[modelKey];
+    // 넣는 중에 화면을 나가 끝을 못 본 것은 LEFT_MS가 지나면 다시 받을 수 있다
+    if (state === 'done' || (state && Date.now() - state < ArtReward.LEFT_MS)) {
+      return { given: false, text: '이 작품의 보상은 오늘 이미 받았어요. 내일 또 받을 수 있어요!' };
+    }
+    // 기다리기 전에 장부부터 적는다. 장부를 못 적으면 거듭 받을 수 있으므로 지급하지 않는다
+    if (!saveRewardBook(key, day, { ...ids, [modelKey]: Date.now() })) return { given: false, text: '지금은 보상을 넣지 못했어요.' };
+
+    const give = ArtReward.createGiver({ child, storage: localStorage, grant: (...args) => window.MinminRewardGrant.grant(...args) });
+    const result = await give(`origami-${child}-${day}-${modelKey}`, REWARD_AMOUNT);
+    const latest = readRewardBook(key, day);
+    if (result === 'failed') delete latest[modelKey]; else latest[modelKey] = 'done';
+    if (kstDay() === day) saveRewardBook(key, day, latest); // 자정을 넘겨 끝난 지급이 새날 장부를 건드리지 않게
+    if (result === 'failed') return { given: false, text: '지금은 보상을 넣지 못했어요. 조금 뒤에 다시 눌러 주세요.' };
+    const prize = `${ArtReward.CHILDREN[child].prize} ${REWARD_AMOUNT}개`;
+    return { given: true, text: result === 'paid' ? `${prize}를 받았어요!` : `${prize}는 인터넷이 연결되면 들어가요.` };
+  }
+
   async function completeAndClaimReward() {
-    const isSon = localStorage.getItem('currentUser') === 'son';
-    const rewardName = isSon ? '💎 다이아몬드 +2개' : '🍬 하리보 젤리 +2개';
+    const btn = document.getElementById('claimOrigamiRewardBtn');
+    if (btn.disabled) return;
+    btn.disabled = true;
+    const modelName = ORIGAMI_MODELS[currentModelKey].name;
+    try {
+      const { given, text } = await giveOrigamiReward(currentModelKey);
+      if (!given) { alert(text); return; }
 
-    // 1. 노션 인벤토리 DB 연동 호출
-    if (typeof window.grantRewardAndShowUI === 'function') {
-      try {
-        await window.grantRewardAndShowUI(2, false, 'origami');
-      } catch (err) {
-        console.warn('노션 보상 우회:', err);
+      // 스타 드롭에서도 젤리가 나오므로 트로피·스타 드롭도 보상을 받은 때만 준다
+      let bonus = '';
+      if (window.StarrDropEngine) {
+        window.StarrDropEngine.addTrophies(50);
+        window.StarrDropEngine.addDrop(1);
+        window.StarrDropEngine.AudioEngine?.playFanfare(4);
+        bonus = '\n🏆 트로피 +50점 & 🎁 스타 드롭 1개도 받았어요!';
       }
-    } else if (typeof window.triggerAwardDispense === 'function') {
-      await window.triggerAwardDispense(2);
+      alert(`🎉 와아! [${modelName}] 접기를 끝까지 해냈어요!\n\n${text}${bonus}`);
+      window.location.href = '../minsu/starr_drop.html';
+    } finally {
+      btn.disabled = false;
     }
-
-    // 2. 스타드롭 및 트로피 추가
-    if (window.StarrDropEngine) {
-      window.StarrDropEngine.addTrophies(50);
-      window.StarrDropEngine.addDrop(1);
-      if (window.StarrDropEngine.AudioEngine) {
-        window.StarrDropEngine.AudioEngine.playFanfare(4);
-      }
-    }
-
-    alert(`🎉 와아! [${ORIGAMI_MODELS[currentModelKey].name}] 접기를 완벽하게 성공했어!\n\n노션 보상: ${rewardName} 획득!\n🏆 트로피 +50점 & 🎁 스타 드롭 1개 충전 완료!`);
-    window.location.href = '../minsu/starr_drop.html';
   }
 
   // -------------------------------------------------------------
