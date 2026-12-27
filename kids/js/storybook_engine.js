@@ -42,6 +42,7 @@ function getKstTodayYMD(date = new Date()) {
   }
 
   function initStorybook(bookData) {
+    ensureTimetableBoost(); // 완독 때 기다리지 않게 책을 펼칠 때 미리 싣는다
     if (!bookData) {
       console.error('[Storybook] 도서 데이터(STORY_BOOK)가 제공되지 않았습니다.');
       return;
@@ -518,9 +519,18 @@ function getKstTodayYMD(date = new Date()) {
       script.src = new URL(relPath, STORYBOOK_ENGINE_SRC).href;
       script.async = false;
       script.onload = () => { script.dataset.loaded = '1'; resolve(true); };
-      script.onerror = () => resolve(false);
+      script.onerror = () => { script.remove?.(); resolve(false); }; // 실패한 태그를 남기면 다음에 다시 실어 볼 수 없다
       document.head.appendChild(script);
     });
+  }
+
+  /** 시간표 부스트(오늘 배운 과목 경험치 1.2배·한도 150). 지급 부품이 있으면 스스로 쓴다. 못 실어도 보상은 막지 않는다. */
+  async function ensureTimetableBoost() {
+    if (window.TimetableBoost) return;
+    await Promise.race([
+      loadScriptOnce('../core/timetable-boost.js?v=82713b6c', 'timetable-boost.js'),
+      new Promise(resolve => setTimeout(resolve, 3000))
+    ]);
   }
 
   async function ensureRewardGrant() {
@@ -541,7 +551,7 @@ function getKstTodayYMD(date = new Date()) {
 
   async function dispenseStorybookReward(childName, subject, currencyAmount = 3) {
     try {
-      const grantMod = await ensureRewardGrant();
+      const [grantMod] = await Promise.all([ensureRewardGrant(), ensureTimetableBoost()]);
       if (!grantMod || typeof grantMod.grant !== 'function') {
         console.warn('[Storybook Reward] MinminRewardGrant를 불러오지 못했습니다.');
         return false;
