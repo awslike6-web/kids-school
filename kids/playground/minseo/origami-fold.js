@@ -14,7 +14,7 @@
   function create(canvas, onChange) {
     const O = window.OrigamiEngine, ctx = canvas.getContext('2d'), calm = window.matchMedia('(prefers-reduced-motion: reduce)');
     let W = 0, H = 0, dpr = 1, frame = 0, cam = {}, steps = [], states = [], cuts = [], idx = 0, s = 0;
-    let play = null, fly = null, drag = null, orbit = [0, 0], facing = -1, color = COLORS.red, slow = false, guideFrom = null, standing = null;
+    let play = null, fly = null, drag = null, toy = {}, orbit = [0, 0], facing = -1, color = COLORS.red, slow = false, guideFrom = null, standing = null;
 
     // ---------- 눈으로 보는 자리 ----------
     function project(p) {
@@ -34,9 +34,9 @@
     /** 단계마다 보는 자리: 접기 전과 후의 종이가 다 들어오게 하고, 도중에 밖으로 나가는 접기는 그 자리까지 넣는다 */
     function frameOf(step, state, after, e) {
       const mix = (a, b, t) => ({ c: a.c.map((v, i) => lerp(v, b.c[i], t)), w: lerp(a.w, b.w, t), h: lerp(a.h, b.h, t) });
-      const view = mix(box(state, step.t === 'petal' ? [step.to] : []), box(after), e);
-      if (step.t !== 'tuck') return view;
-      const reach = [.2, .4, .6, .8].map(t => O.partway(step, t).to); // 끝이 허리를 돌며 지나는 자리
+      const ends = t => O.sides(O.partway(step, t)).map(way => way.to), view = mix(box(state, step.t === 'petal' ? [step.to] : step.t === 'pull' ? ends(1) : []), box(after), e);
+      if (step.t !== 'tuck' && step.t !== 'pull') return view;
+      const reach = [.2, .4, .6, .8].flatMap(ends); // 끝이 허리를 돌며 지나는 자리
       return mix(view, box(state, reach), ease(clamp(Math.sin(PI * s) * 1.7)));
     }
     function look(b) { cam = { c: b.c, s: Math.min(W * .78 / Math.max(b.w, .9), H * .8 / Math.max(b.h, .9)), yaw: 0, tilt: TILT, x: 0, y: 0 }; }
@@ -135,16 +135,17 @@
         if (s <= 0 && !drag) arrows(time);
         return;
       }
-      const all = step.t === 'gather', petal = step.t === 'petal', tuck = step.t === 'tuck';
-      const cut = cuts[idx] ||= all ? O.gatherCut(state, step, idx) : petal ? O.petalCut(state, step) : tuck ? { guides: [O.tuckCut(state, step, idx)] } : O.cut(state, step, idx), angle = PI * (step.crease ? (s < .5 ? 2 * s : 2 - 2 * s) : s), fade = clamp(1 - s * 4);
+      const all = step.t === 'gather', petal = step.t === 'petal', opening = step.t === 'open', tuck = step.t === 'tuck' || step.t === 'pull';
+      const cut = cuts[idx] ||= opening ? O.openCut(state, step, idx) : step.t === 'pull' ? { guides: [] } : all ? O.gatherCut(state, step, idx) : petal ? O.petalCut(state, step) : tuck ? { guides: [O.tuckCut(state, step, idx)] } : O.cut(state, step, idx), angle = PI * (step.crease ? (s < .5 ? 2 * s : 2 - 2 * s) : s), fade = clamp(1 - s * 4);
       if (s <= 0 || (tuck && s < .002)) drawPaper(whole(state), state.hinges); // 거의 안 돌았으면 접는 선이 등선과 겹친다
       else if (tuck) { const now = O.apply(state, O.partway(step, s), idx); drawPaper(whole(now), now.hinges); }
-      else if (all || petal) drawPaper(gathering(cut, all ? O.gatherPose(cut, angle) : O.petalPose(cut, angle)), cut.pre.hinges);
+      else if (all || petal || opening) drawPaper(gathering(cut, (all ? O.gatherPose : petal ? O.petalPose : O.openPose)(cut, angle)), cut.pre.hinges);
       else drawPaper(folding(cut, angle, step.back), cut.pre.hinges, Math.sin(angle));
       if (fade > 0) { (cut.parts ?? cut.guides).forEach(mark => foldMark(mark, fade)); if (s <= 0 && !drag) arrows(time); }
     }
     /** 마지막 자세: 접힌 자리를 벌리며 몸통을 세운다. 다 편 뒤에는 orbit만큼 돌려 보고, fly 동안 앞으로 날아간다. */
     function drawPose(state, step, e) {
+      if (step.play) return scene().draw(playView(), state, step, e);
       if (step.hop) return drawHopper(state, step, e);
       if (step.flap) return drawFlapper(state, step, e);
       const { T, group } = O.unfold(state, step.open, e), body = step.open[Object.keys(step.open)[0]];
@@ -206,6 +207,9 @@
       ctx.globalAlpha = (.18 - up * .2) * e; ctx.fillStyle = '#06263b'; ctx.fill(); ctx.restore();
       drawPaper(inOrder(groups), state.hinges);
     }
+    /** 마지막 놀이(origami-play.js)에 넘기는 것들 */
+    const scene = () => window.OrigamiPlay?.[steps[idx]?.play];
+    const playView = () => ({ ctx, cam, W, H, orbit, fly, toy, project, unproject, box, drawPaper, inOrder, whole });
     function drawEyes(eyes, place, alpha) {
       const on = (x, y) => project(O.at3(place, x, y)), [a, b, d] = [on(0, 0), on(1, 0), on(0, 1)];
       if ((b[0] - a[0]) * (d[1] - a[1]) > (b[1] - a[1]) * (d[0] - a[0])) return; // 등이 안 보이는 쪽
@@ -223,14 +227,14 @@
     }
 
     // ---------- 그리기 반복 ----------
-    const report = () => onChange({ idx, s, busy: !!play || !!fly, type: steps[idx]?.t });
+    const report = () => onChange({ idx, s, busy: !!play || !!fly, type: steps[idx]?.t, say: toy.say || '', said: toy.said || 0 });
     const wake = () => { if (steps.length && W) frame ||= requestAnimationFrame(draw); };
     function draw(time) {
       frame = 0;
       if (!steps.length || !W) return;
       let changed = false;
       if (play) { const t = clamp((time - (play.start ??= time)) / play.ms); s = lerp(play.from, play.to, ease(t)); if (t >= 1) { s = play.to; play = null; } changed = true; }
-      if (fly) { fly.t = (time - (fly.start ??= time)) / fly.ms; if (fly.t >= 1) { fly = null; facing = -facing; changed = true; } }
+      if (fly) { fly.t = (time - (fly.start ??= time)) / fly.ms; if (fly.t >= 1) { fly = null; facing = -facing; scene()?.land?.(playView()); changed = true; } }
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
       drawStep(time);
       if (changed) report();
@@ -248,8 +252,8 @@
       play = { from: s, to, ms: Math.max(250, base * Math.abs(to - s) * (slow ? 2.4 : 1)) };
       report(); wake();
     }
-    function go(i) { idx = clamp(i, 0, steps.length - 1); s = 0; play = fly = drag = guideFrom = null; orbit = [0, 0]; facing = -1; report(); wake(); }
-    function act() { if (steps[idx]?.t !== 'pose' || s < 1 || play || fly || drag) return; orbit = [0, 0]; fly = { t: 0, ms: steps[idx].hop ? 1900 : steps[idx].flap ? 2800 : 2600 }; report(); wake(); }
+    function go(i) { idx = clamp(i, 0, steps.length - 1); s = 0; play = fly = drag = guideFrom = null; toy = {}; orbit = [0, 0]; facing = -1; report(); wake(); }
+    function act() { if (steps[idx]?.t !== 'pose' || s < 1 || play || fly || drag) return; orbit = [0, 0]; const ms = scene() ? scene().act(playView(), steps[idx]) : steps[idx].hop ? 1900 : steps[idx].flap ? 2800 : 2600; if (ms) fly = { t: 0, ms }; report(); wake(); }
 
     // ---------- 손으로 끌기 ----------
     /** 끌어서 할 수 있는 길: 시작점과 도착점 (좌우를 함께 접으면 둘 중 아무 점이나, 뒤집기는 종이 양옆) */
@@ -258,20 +262,23 @@
       if (step.from) return O.sides(step);
       if (step.t !== 'flip') return [];
       const { c, w } = box(states[idx]);
-      return [{ from: [c[0] + w / 2 + .12, c[1]], to: [c[0] - w / 2 - .12, c[1]] }];
+      const off = Math.min(.12, (W / 2 - 22) / cam.s - w / 2); // 노란 점이 화면 밖으로 나가지 않게
+      return [{ from: [c[0] + w / 2 + off, c[1]], to: [c[0] - w / 2 - off, c[1]] }];
     }
     /** 손가락 가까이에 있는 노란 점의 길들. 두 점이 한곳에 모인 단계(발 만들기)는 어느 쪽으로 끌어도 접힌다. */
     const waysAt = q => ways().filter(way => { const p = project([...way.from, 0]); return Math.hypot(p[0] - q[0], p[1] - q[1]) < GRAB; });
     function canGrab(q) {
       if (!steps.length || !W || play || fly) return false;
-      if (s >= 1) return steps[idx].t === 'pose';
+      if (s >= 1) return steps[idx].t === 'pose' && (!scene()?.pen || onPaper(unproject(q)));
       return s <= 0 && waysAt(q).length > 0;
     }
-    const tappable = () => !!(steps[idx].hop || steps[idx].flap);
+    const onPaper = p => { const { c, w, h } = box(states[idx]); return Math.abs(p[0] - c[0]) < w / 2 && Math.abs(p[1] - c[1]) < h / 2; }; // 그리는 장면: 종이 밖을 밀면 화면이 움직인다
+    const tappable = () => !!(steps[idx].hop || steps[idx].flap || steps[idx].play);
     const spot = e => { const r = canvas.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
     canvas.addEventListener('pointerdown', e => {
       const q = spot(e); if (drag || !canGrab(q)) return;
-      drag = steps[idx].t === 'pose' ? { id: e.pointerId, q, orbit: [...orbit] } : { id: e.pointerId, ways: waysAt(q) };
+      drag = steps[idx].t !== 'pose' ? { id: e.pointerId, ways: waysAt(q) } : { id: e.pointerId, q, orbit: [...orbit], pen: scene()?.pen };
+      if (drag.pen) scene().line(playView(), q, true);
       canvas.setPointerCapture(e.pointerId); wake();
     });
     // 종이를 잡았을 때만 화면 스크롤을 막는다. 빈 곳을 밀면 화면이 그대로 움직인다
@@ -282,15 +289,16 @@
       const q = spot(e);
       if (drag.ways) {
         const p = unproject(q), t = clamp(Math.max(...drag.ways.map(({ from, to }) => { const d = [to[0] - from[0], to[1] - from[1]]; return ((p[0] - from[0]) * d[0] + (p[1] - from[1]) * d[1]) / (d[0] ** 2 + d[1] ** 2); })));
-        const half = (steps[idx].t === 'tuck' ? Math.abs(O.swing(steps[idx])) : PI) / 2, turn = .5 - Math.asin(Math.sin(half) * (1 - 2 * t)) / half / 2; s = Math.min(.999, steps[idx].crease ? turn / 2 : turn); report();
-      } else if (drag.turned ||= !tappable() || Math.hypot(q[0] - drag.q[0], q[1] - drag.q[1]) > TAP) orbit = [drag.orbit[0] + (q[0] - drag.q[0]) * .01, clamp(drag.orbit[1] + (q[1] - drag.q[1]) * .008, -.9, .5)];
+        const half = (steps[idx].hip && steps[idx].from ? Math.abs(O.swing(steps[idx])) : PI) / 2, turn = .5 - Math.asin(Math.sin(half) * (1 - 2 * t)) / half / 2; s = Math.min(.999, steps[idx].crease ? turn / 2 : turn); report();
+      } else if (drag.pen) scene().line(playView(), q);
+      else if (drag.turned ||= !tappable() || Math.hypot(q[0] - drag.q[0], q[1] - drag.q[1]) > TAP) orbit = [drag.orbit[0] + (q[0] - drag.q[0]) * .01, clamp(drag.orbit[1] + (q[1] - drag.q[1]) * .008, -.9, .5)];
       wake();
     });
     const drop = e => {
       if (!drag || e.pointerId !== drag.id) return;
-      const folded = drag.ways, tapped = e.type === 'pointerup' && !folded && !drag.turned; drag = null;
+      const folded = drag.ways, tapped = e.type === 'pointerup' && !folded && !drag.pen && !drag.turned; drag = null;
       if (folded) run((steps[idx].crease ? s * 2 : s) > .35 ? 1 : 0); // 조금만 끌고 놓으면 되돌아간다
-      if (tapped && tappable()) act(); // 톡 누르면 뛰거나 날갯짓하고, 밀면 돌려 본다
+      if (tapped && tappable()) { if (scene()?.tap?.(playView(), steps[idx], spot(e))) report(); else act(); } // 톡 누르면 뛰거나 날갯짓하고, 밀면 돌려 본다
       wake();
     };
     canvas.addEventListener('pointerup', drop); canvas.addEventListener('pointercancel', drop);
@@ -302,10 +310,10 @@
       stop() { steps = []; play = fly = drag = null; },
       go,
       /** 끝까지 접는다. 이미 접었으면 처음부터 다시 */
-      play() { if (!steps.length || play || fly || drag) return; if (s >= 1) s = 0; run(1); },
+      play() { if (!steps.length || play || fly || drag) return; if (s >= 1) s = 0; toy = {}; run(1); },
       /** 다 접은 뒤의 움직임: 날리기, 뛰기, 날갯짓 */
       act,
-      scrub(t) { if (!steps.length) return; play = fly = drag = null; s = clamp(t); report(); wake(); },
+      scrub(t) { if (!steps.length) return; play = fly = drag = null; if (!scene()?.pen) toy = {}; s = clamp(t); report(); wake(); },
       setSlow(on) { slow = on; },
       setColor(name) { color = COLORS[name] || COLORS.red; wake(); },
       /** 종이 위 자리가 캔버스의 어디인지 (화면 점검용) */
