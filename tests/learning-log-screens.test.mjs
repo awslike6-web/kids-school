@@ -154,3 +154,31 @@ test('정밀 독해: 빈칸 안내는 화면 안에 띄우고, 맞힌 뒤 또 �
   input.value = '해'; sb.ReadingEngine.submitShortAnswer();
   assert.equal(awards.length, 4);
 });
+
+test('정밀 독해: 틀리면 격려 음성은 하나만 나오고, 저절로 열린 단서에 단추 글자도 맞춘다', async () => {
+  const byId = {}, voices = [];
+  const sb = quizSandbox({ fairyEncourage: () => voices.push('격려'), speakFairyTTS: (t) => voices.push(t) });
+  sb.setTimeout = () => 0;
+  sb.document.getElementById = (id) => byId[id] || null;
+  vm.runInContext(read('kids/core/quiz-flow-controller.js'), sb);
+  vm.runInContext(read('kids/core/reading_engine.js'), sb);
+  const clue = '첫 문장을 보세요.';
+  const questions = [{ type: 'short', question: '하나?', answer: '해', clue }, { question: '고르세요.', choices: ['가', '나', '다', '라'], answer: '가', clue }];
+  sb.fetchReadingPassagesFromNotion = async () => questions.map((q, i) => ({ id: `p${i}`, title: `글${i}`, track: '🏥 센터 독해', grade: '5-2', unit: '1단원', fullText: '한 줄.', questions: [q] }));
+  await sb.ReadingEngine.renderLobby(makeMiniEl('div'), { subject: '국어', grade: '5-2' });
+  for (const [id, wrong] of [['p0', () => sb.ReadingEngine.submitShortAnswer()], ['p1', () => sb.ReadingEngine.chooseAnswer(2)]]) {
+    sb.ReadingEngine.startMission(id); sb.ReadingEngine.startQuestions();
+    byId.readingShortInput = Object.assign(makeMiniEl('input'), { value: '달', focus() {} });
+    const box = byId.readingHintBox = makeMiniEl('div');
+    const btn = byId.readingHintToggleBtn = makeMiniEl('button');
+    btn.classList.toggle = () => {};
+    voices.length = 0;
+    wrong();
+    assert.deepEqual(voices, ['격려'], id);
+    assert.equal(box.style.display, 'block', id);
+    assert.match(btn.textContent, /단서 접기/, id);
+    sb.ReadingEngine.toggleHint();
+    assert.equal(box.style.display, 'none', id);
+    assert.match(btn.textContent, /단서 보기/, id);
+  }
+});
