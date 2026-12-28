@@ -1,15 +1,15 @@
-// 📐 단계별 종이접기 스튜디오 (origami.js): 하트는 영상, 나머지 작품은 직접 끌어 접는 종이(origami-fold.js)
+// 📐 단계별 종이접기 스튜디오 (origami.js): 작품은 모두 직접 끌어 접는 종이(origami-fold.js). 하트에만 예전 영상을 볼 수 있는 단추가 있다
 
 (function () {
   'use strict';
 
   // -------------------------------------------------------------
-  // 1. 종이접기 모델 정의 (비디오 타임스탬프 & 단계별 텍스트)
+  // 1. 종이접기 모델 정의
   // -------------------------------------------------------------
   /** 끌어 접는 작품: 접는 그림은 origami-fold.js, 순서 자료는 origami-folds.js */
   function foldModel(key) {
     const steps = (window.ORIGAMI_FOLDS?.[key] ?? []).map((st, i) => ({ step: i + 1, ...st }));
-    return { hasVideo: false, hasFold: true, totalSteps: steps.length, steps };
+    return { totalSteps: steps.length, steps };
   }
 
   const ORIGAMI_MODELS = {
@@ -18,52 +18,21 @@
       name: '💖 마법의 반짝 사랑 하트',
       icon: '💖',
       claimText: '💖 마법 하트 접기 성공! (보상 받기)',
-      tagline: '구글 플로우 3D 비디오로 배우는 반짝이는 입체 하트',
+      tagline: '노란 점을 잡아 끌면 종이가 접혀요. 다 접고 톡 누르면 마음을 전해요!',
       videoSrc: '../assets/videos/heart_origami.mp4',
-      hasVideo: true,
-      totalSteps: 5,
-      steps: [
-        {
-          step: 1,
-          startTime: 0.0,
-          endTime: 1.5,
-          title: '1단계: 가운데 중심 십자선 만들기',
-          desc: '색종이를 반으로 반듯하게 접었다가 펼쳐서 가운데 기준선을 만들어요.',
-          tip: '💡 손톱으로 꾹꾹 눌러주면 다음 단계가 훨씬 쉬워져요!'
-        },
-        {
-          step: 2,
-          startTime: 1.5,
-          endTime: 3.2,
-          title: '2단계: 위쪽 모서리 삼각 접기',
-          desc: '위쪽 모서리를 가운데 중심선에 맞춰 세모 모양으로 반듯하게 접어 내려요.',
-          tip: '💡 꼭짓점이 중심선에 딱 닿도록 각도를 맞춰주세요.'
-        },
-        {
-          step: 3,
-          startTime: 3.2,
-          endTime: 5.0,
-          title: '3단계: 양쪽 날개 중심선으로 모으기',
-          desc: '양쪽 날개를 가운데 선을 향해 안쪽으로 접어 하트의 기본 뼈대를 잡아요.',
-          tip: '💡 양쪽 날개의 높이가 똑같은지 확인해 보세요!'
-        },
-        {
-          step: 4,
-          startTime: 5.0,
-          endTime: 6.5,
-          title: '4단계: 뾰족한 모서리 뒤로 넘겨 하트 완성!',
-          desc: '위쪽과 양옆의 뾰족한 모서리를 뒤로 살짝 접어 넘겨 부드러운 하트를 만들어요.',
-          tip: '💡 모서리를 살짝만 접어주면 귀여운 둥근 하트가 완성돼요!'
-        },
-        {
-          step: 5,
-          startTime: 6.5,
-          endTime: 9.5,
-          title: '5단계: ✨ 반짝이는 마법 하트 피날레!',
-          desc: '완성된 하트가 반짝이는 별빛과 함께 공중으로 둥실 떠올라요!',
-          tip: '💡 완성된 하트를 부모님이나 친구에게 선물해 보세요!'
-        }
-      ]
+      color: 'red',
+      poseText: ['하트 세우기', '마음 전하기'],
+      ...foldModel('heart')
+    },
+    tulip: {
+      id: 'tulip',
+      name: '🌷 봄바람 튤립',
+      icon: '🌷',
+      claimText: '🌷 튤립 접기 성공! (보상 받기)',
+      tagline: '색종이 두 장으로 꽃과 줄기를 접어요. 다 접으면 꽃밭을 만들어요!',
+      color: 'purple',
+      poseText: ['꽃 달기', '한 송이 더!'],
+      ...foldModel('tulip')
     },
     dog: {
       id: 'dog',
@@ -190,7 +159,6 @@
   let currentModelKey = 'heart';
   let currentStepIdx = 0; // 0-based
   let currentPlaybackRate = 1.0;
-  let targetStepEndTime = null;
   let hasAwardedForCurrentRun = false;
 
   let folder = null; // 접는 화면 (처음 고를 때 만든다)
@@ -202,51 +170,42 @@
   // -------------------------------------------------------------
   // 2. 모델 선택 및 뷰 초기화
   // -------------------------------------------------------------
-  function loadModel(modelKey) {
+  function loadModel(modelKey, picked = true) {
     currentModelKey = modelKey;
     currentStepIdx = 0;
-    targetStepEndTime = null;
     hasAwardedForCurrentRun = false;
 
     const model = ORIGAMI_MODELS[modelKey];
     document.getElementById('currentOrigamiTitle').textContent = model.name;
     document.getElementById('currentOrigamiTagline').textContent = model.tagline;
 
-    // 비디오 지원 여부에 따른 UI 분기
-    const videoSection = document.getElementById('videoPlayerSection');
-    const foldSection = document.getElementById('foldSection');
-    const stepTabsContainer = document.getElementById('stepButtonsContainer');
-
-    videoElem.pause();
-    updatePlayPauseBtn(false);
+    showVideo(false);
+    document.getElementById('foldVideoBtn').style.display = model.videoSrc ? 'block' : 'none';
     window.stopFairyTTS?.();
     folder?.stop();
-    foldSection.style.display = document.getElementById('foldExtra').style.display = model.hasFold ? 'flex' : 'none';
-    foldSection.parentElement.classList.toggle('fold-mode', !!model.hasFold);
     document.getElementById('claimOrigamiRewardBtn').textContent = model.claimText || '';
-
-    if (model.hasVideo) {
-      videoSection.style.display = 'block';
-
-      // 비디오 소스 설정
-      videoElem.src = model.videoSrc;
-      videoElem.load();
-      videoElem.playbackRate = currentPlaybackRate;
-    } else {
-      videoSection.style.display = 'none';
-    }
 
     // 단계별 버튼 렌더링
     renderStepButtons(model);
     updateStepText(0);
 
-    if (model.hasFold) {
-      folder ||= window.OrigamiFold.create(document.getElementById('foldCanvas'), onFoldChange);
-      useColor(pickedColor || model.color);
-      folder.load(model.steps.map(st => st.fold));
-      speakStep();
-    }
+    folder ||= window.OrigamiFold.create(document.getElementById('foldCanvas'), onFoldChange);
+    useColor(pickedColor || model.color);
+    folder.load(model.steps.map(st => st.fold));
+    if (picked) speakStep(); // 화면을 막 열었을 때는 갑자기 말하지 않는다
   }
+
+  /** 하트의 예전 영상: 단추를 눌렀을 때만 불러와 튼다 */
+  function showVideo(open) {
+    document.getElementById('videoPlayerSection').style.display = open ? 'block' : 'none';
+    document.getElementById('foldVideoBtn').textContent = open ? '하트 영상 닫기' : '하트 영상 보기';
+    if (!open) { videoElem.pause(); updatePlayPauseBtn(false); return; }
+    if (!videoElem.src) videoElem.src = ORIGAMI_MODELS[currentModelKey].videoSrc;
+    videoElem.playbackRate = currentPlaybackRate;
+    videoElem.currentTime = 0;
+    playVideo();
+  }
+  function playVideo() { window.stopFairyTTS?.(); videoElem.play()?.catch?.(() => updatePlayPauseBtn(false)); updatePlayPauseBtn(true); }
 
   // -------------------------------------------------------------
   // 2-1. 끌어 접는 작품: 접힌 정도에 맞춰 단추·막대·보상 칸을 바꾸고, 단계 설명을 요정 목소리로 읽는다
@@ -254,7 +213,7 @@
   function onFoldChange(view) {
     if (view.say !== foldView.say || view.said > foldView.said) { // 마지막 놀이가 하는 말(동서남북의 할 일)은 설명 자리에 보이고 읽어 준다
       document.getElementById('stepDescText').textContent = view.say || ORIGAMI_MODELS[currentModelKey].steps[view.idx].desc;
-      if (view.say) window.speakFairyTTS?.(view.say, null, { skipPreset: true });
+      if (view.say) speak(view.say);
     }
     foldView = view;
     const done = view.s >= 1, pose = view.type === 'pose', last = view.idx === ORIGAMI_MODELS[currentModelKey].steps.length - 1;
@@ -276,8 +235,10 @@
 
   function speakStep() {
     const st = ORIGAMI_MODELS[currentModelKey].steps[currentStepIdx];
-    window.speakFairyTTS?.(`${st.title}. ${st.desc}`, null, { skipPreset: true });
+    speak(`${st.title}. ${st.desc}`);
   }
+  /** 영상 소리와 요정 목소리는 한쪽만 나온다 */
+  function speak(text) { videoElem.pause(); updatePlayPauseBtn(false); window.speakFairyTTS?.(text, null, { skipPreset: true }); }
 
   // -------------------------------------------------------------
   // 3. 단계별 버튼 UI 렌더링
@@ -302,7 +263,7 @@
   }
 
   // -------------------------------------------------------------
-  // 4. 비디오 스텝 점프 및 타임스탬프 동기화
+  // 4. 단계 옮기기
   // -------------------------------------------------------------
   function jumpToStep(idx) {
     const model = ORIGAMI_MODELS[currentModelKey];
@@ -312,20 +273,8 @@
     updateStepActiveBtn(idx);
     updateStepText(idx);
 
-    if (model.hasVideo && videoElem) {
-      const step = model.steps[idx];
-      videoElem.currentTime = step.startTime;
-      targetStepEndTime = step.endTime;
-      videoElem.play();
-      updatePlayPauseBtn(true);
-
-      if (window.StarrDropEngine && window.StarrDropEngine.AudioEngine) {
-        window.StarrDropEngine.AudioEngine.playTap(1.1 + idx * 0.15);
-      }
-    } else if (model.hasFold) {
-      folder.go(idx);
-      speakStep();
-    }
+    folder.go(idx);
+    speakStep();
   }
 
   function updateStepActiveBtn(idx) {
@@ -350,67 +299,15 @@
     document.getElementById('prevStepBtn').disabled = (idx === 0);
     document.getElementById('nextStepBtn').disabled = (idx === model.totalSteps - 1);
 
-    // 마지막 단계일 경우 완성 보상 영역 표시 (끌어 접는 작품은 onFoldChange가 다 접은 뒤에 연다)
-    const completeArea = document.getElementById('origamiCompleteArea');
-    if (completeArea) {
-      completeArea.style.display = (idx === model.totalSteps - 1 && !model.hasFold) ? 'block' : 'none';
-    }
   }
 
   // -------------------------------------------------------------
-  // 5. 비디오 타임스탬프 리스너 & 피날레 잭팟 연동
+  // 5. 하트 영상의 진행 막대와 재생 단추
   // -------------------------------------------------------------
-  if (videoElem) {
-    videoElem.addEventListener('timeupdate', () => {
-      const model = ORIGAMI_MODELS[currentModelKey];
-      if (!model || !model.hasVideo) return;
-
-      const curTime = videoElem.currentTime;
-
-      // 1. 프로그레스 바 갱신
-      if (videoElem.duration) {
-        const pct = (curTime / videoElem.duration) * 100;
-        document.getElementById('videoProgressBar').style.width = `${pct}%`;
-      }
-
-      // 2. 단계별 자동 일시정지 (Step-by-Step Stop & Boundary Clamp)
-      if (targetStepEndTime !== null && curTime >= targetStepEndTime - 0.05) {
-        videoElem.pause();
-        videoElem.currentTime = Math.max(0, targetStepEndTime - 0.02); // 경계선 안쪽에 안전하게 고정
-        targetStepEndTime = null;
-        updatePlayPauseBtn(false);
-        updateStepActiveBtn(currentStepIdx);
-        updateStepText(currentStepIdx);
-        return;
-      }
-
-      // 3. 자유 연속 재생 중에만 현재 시간에 맞춰 활성 스텝 업데이트
-      if (targetStepEndTime === null && !videoElem.paused) {
-        model.steps.forEach((st, idx) => {
-          if (curTime >= st.startTime && curTime < st.endTime) {
-            if (currentStepIdx !== idx) {
-              currentStepIdx = idx;
-              updateStepActiveBtn(idx);
-              updateStepText(idx);
-            }
-          }
-        });
-      }
-
-      // 4. 마법 피날레 (6.8초 이후 마법 하트 등장 시 효과음 & 보상 활성화)
-      if (curTime >= 6.8 && !hasAwardedForCurrentRun) {
-        hasAwardedForCurrentRun = true;
-        if (window.StarrDropEngine && window.StarrDropEngine.AudioEngine) {
-          window.StarrDropEngine.AudioEngine.playFanfare(4);
-        }
-      }
-    });
-
-    videoElem.addEventListener('ended', () => {
-      updatePlayPauseBtn(false);
-      targetStepEndTime = null;
-    });
-  }
+  videoElem.addEventListener('timeupdate', () => {
+    if (videoElem.duration) document.getElementById('videoProgressBar').style.width = `${videoElem.currentTime / videoElem.duration * 100}%`;
+  });
+  videoElem.addEventListener('ended', () => updatePlayPauseBtn(false));
 
   function updatePlayPauseBtn(isPlaying) {
     const btn = document.getElementById('playPauseVideoBtn');
@@ -501,16 +398,14 @@
         e.currentTarget.classList.add('active');
         loadModel(e.currentTarget.dataset.model);
         // 폰에서는 작품 목록 아래에 접는 칸이 있어 그리로 내려 준다
-        if (ORIGAMI_MODELS[currentModelKey].hasFold) document.getElementById('foldSection').scrollIntoView({ block: 'start', behavior: 'smooth' });
+        document.getElementById('foldSection').scrollIntoView({ block: 'start', behavior: 'smooth' });
       });
     });
 
     // 비디오 전체 재생/일시정지 버튼
     document.getElementById('playPauseVideoBtn')?.addEventListener('click', () => {
       if (videoElem.paused) {
-        targetStepEndTime = null;
-        videoElem.play();
-        updatePlayPauseBtn(true);
+        playVideo();
       } else {
         videoElem.pause();
         updatePlayPauseBtn(false);
@@ -519,8 +414,10 @@
 
     // 비디오 처음부터 다시보기
     document.getElementById('replayVideoBtn')?.addEventListener('click', () => {
-      jumpToStep(0);
+      videoElem.currentTime = 0;
+      playVideo();
     });
+    document.getElementById('foldVideoBtn')?.addEventListener('click', () => showVideo(document.getElementById('videoPlayerSection').style.display !== 'block'));
 
     // 배속 조절 (0.75x, 1.0x, 1.25x)
     document.querySelectorAll('.speed-pill-btn').forEach(btn => {
@@ -556,7 +453,7 @@
     document.getElementById('printPatternBtn')?.addEventListener('click', () => window.print());
 
     // 초기 하트 모델 로드
-    loadModel('heart');
+    loadModel('heart', false);
   });
 
 })();

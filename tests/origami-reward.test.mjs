@@ -61,14 +61,15 @@ function open({ user = 'daughter', name = '민서', store = new Map(), online = 
   return { pick, wait, ids, store, net, clock, patches, alerts, window, claim, drop: window.StarrDropEngine };
 }
 
-test('화면을 열면 멈추지 않고 하트 단계 단추 5개와 제목이 나온다', () => {
+test('화면을 열면 멈추지 않고 하트를 접을 종이와 단계 단추 8개가 나오고, 갑자기 말하지 않는다', () => {
   const page = open();
-  assert.equal(page.ids.get('stepButtonsContainer').children.length, 5);
+  assert.equal(page.ids.get('stepButtonsContainer').children.length, 8);
   assert.match(page.ids.get('currentOrigamiTitle').textContent, /하트/);
+  assert.equal(page.window.spoken.length, 0);
 });
 
-test('열세 작품을 모두 고를 수 있고, 도안 없는 인쇄 단추는 숨겨 둔다', () => {
-  assert.deepEqual([...html.matchAll(/data-model="(\w+)"( disabled)?/g)].map(m => [m[1], !!m[2]]), ['heart', 'dog', 'fortune', 'ttakji', 'top', 'star', 'balloon', 'hippo', 'hat', 'boat', 'frog', 'airplane', 'crane'].map(key => [key, false]));
+test('열네 작품을 모두 고를 수 있고, 도안 없는 인쇄 단추는 숨겨 둔다', () => {
+  assert.deepEqual([...html.matchAll(/data-model="(\w+)"( disabled)?/g)].map(m => [m[1], !!m[2]]), ['heart', 'tulip', 'dog', 'fortune', 'ttakji', 'top', 'star', 'balloon', 'hippo', 'hat', 'boat', 'frog', 'airplane', 'crane'].map(key => [key, false]));
   assert.match(html, /id="printPatternBtn"[^>]*display: none/);
 });
 
@@ -174,10 +175,7 @@ test('넣는 중에 화면을 나가 끝을 못 봤으면 1분 뒤 다시 받을
 
 test('비행기를 고르면 접는 종이가 열리고, 마지막 날개를 펴야 보상 단추가 나온다', async () => {
   const page = open(), show = id => page.ids.get(id).style.display, press = id => page.ids.get(id).handlers.click();
-  assert.equal(show('foldSection'), 'none');
-  assert.equal(page.window.spoken.length, 0);
   page.pick('airplane');
-  assert.equal(show('foldSection'), 'flex');
   assert.equal(show('videoPlayerSection'), 'none');
   assert.match(page.window.spoken[0], /반으로 접었다/);
   assert.match(page.ids.get('claimOrigamiRewardBtn').textContent, /비행기/);
@@ -305,6 +303,21 @@ test('표창: 14단계를 접으면 보상이 나오고, 날릴 때마다 풍선
   assert.equal(JSON.parse(page.store.get('origami_reward_minseo')).ids.star, 'done');
 });
 
+test('하트: 8단계를 접으면 보상이 나오고, 누를 때마다 다른 말로 마음을 전한다', async () => {
+  const page = open(), { btn, desc, tap } = foldAll(page, 'heart', 8), lines = page.window.ORIGAMI_FOLDS.heart.at(-1).fold.lines;
+  assert.equal(btn.textContent, '마음 전하기');
+  for (const [, say] of [...lines, lines[0]]) { tap(180, 180); assert.equal(btn.disabled, true); assert.equal(desc(), say); assert.equal(page.window.spoken.at(-1), say); page.wait(2600); assert.equal(btn.disabled, false); }
+  await page.claim();
+  assert.equal(JSON.parse(page.store.get('origami_reward_minseo')).ids.heart, 'done');
+});
+
+test('튤립: 8단계를 접으면 보상이 나오고, 다섯 송이까지 한 송이씩 피고 나면 함께 춤춘다', async () => {
+  const page = open(), { btn, desc } = foldAll(page, 'tulip', 8), go = () => { btn.handlers.click(); page.wait(2800); assert.equal(btn.disabled, false); return desc(); };
+  for (const word of [/두 송이/, /세 송이/, /네 송이/, /꽃밭 완성/, /춤을 춰요/, /춤을 춰요/]) assert.match(go(), word);
+  await page.claim();
+  assert.equal(JSON.parse(page.store.get('origami_reward_minseo')).ids.tulip, 'done');
+});
+
 test('풍선: 15단계를 접으면 보상이 나오고, 누르면 튀긴 횟수를 말한다', async () => {
   const page = open(), { btn, desc, tap } = foldAll(page, 'balloon', 15);
   assert.equal(btn.textContent, '통통 튀기기');
@@ -357,7 +370,7 @@ test('종이배: 13단계를 접으면 보상이 나오고, 톡 누르면 한 �
   assert.equal(JSON.parse(page.store.get('origami_reward_minseo')).ids.boat, 'done');
 });
 
-test('노란 점을 끌면 접히고, 조금만 끌면 되돌아간다. 하트로 돌아가면 영상 화면이 나온다', () => {
+test('노란 점을 끌면 접히고, 조금만 끌면 되돌아간다. 하트에서만 영상을 열고 닫을 수 있다', () => {
   const page = open(), canvas = page.ids.get('foldCanvas'), scrub = page.ids.get('foldScrub');
   page.pick('airplane'); page.ids.get('nextStepBtn').handlers.click(); page.wait(100);
   const drag = (x, y) => { for (const [type, px, py] of [['pointerdown', 316, 58], ['pointermove', x, y], ['pointerup', x, y]]) canvas.handlers[type]({ pointerId: 1, clientX: px, clientY: py }); page.wait(2500); };
@@ -369,8 +382,15 @@ test('노란 점을 끌면 접히고, 조금만 끌면 되돌아간다. 하트�
   page.wait(100); // 뒤집기도 노란 점을 끌어서 한다
   for (const [type, x] of [['pointerdown', 268], ['pointermove', 80], ['pointerup', 80]]) canvas.handlers[type]({ pointerId: 1, clientX: x, clientY: 187 });
   page.wait(2500); assert.equal(scrub.value, 1000);
+  const video = page.ids.get('origamiMainVideo'), show = id => page.ids.get(id).style.display, press = () => page.ids.get('foldVideoBtn').handlers.click();
+  assert.equal(show('foldVideoBtn'), 'none');
   page.pick('heart');
-  assert.equal(page.ids.get('foldSection').style.display, 'none');
-  assert.equal(page.ids.get('videoPlayerSection').style.display, 'block');
+  assert.equal(show('foldVideoBtn'), 'block'); assert.equal(show('videoPlayerSection'), 'none'); assert.equal(video.src, undefined); // 누르기 전에는 영상을 받지 않는다
+  press(); assert.equal(show('videoPlayerSection'), 'block'); assert.match(video.src, /heart_origami/); assert.equal(video.paused, false);
+  press(); assert.equal(show('videoPlayerSection'), 'none'); assert.equal(video.paused, true);
+  press(); page.ids.get('foldSpeakBtn').handlers.click(); assert.equal(video.paused, true); press(); // 설명을 들으면 영상이 멈춘다
+  let hushed = 0; page.window.stopFairyTTS = () => hushed++; video.currentTime = 4;
+  press(); assert.equal(hushed, 1); assert.equal(video.currentTime, 0); page.pick('airplane'); assert.equal(show('videoPlayerSection'), 'none'); assert.equal(video.paused, true);
+  page.pick('heart');
   assert.match(page.ids.get('claimOrigamiRewardBtn').textContent, /하트/);
 });

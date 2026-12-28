@@ -26,7 +26,45 @@
   const left = [-.25, 0], right = [.25, 0], off = ([cx, cy], x, y) => [cx + x / 2, cy + y / 2];
   const tab = (c, slit) => ({ from: c, to: off(c, -.5, -.5), grab: off(c, -.12, -.12), ply: 4, slit }); // 끝이 들어갈 주머니의 입구
 
+  const D = Math.SQRT2, LEAF = [52, 168, 83]; // 마름모로 놓은 종이의 꼭짓점까지 거리, 튤립 줄기 색(고른 색과 상관없이 초록)
+
   window.ORIGAMI_FOLDS = {
+    heart: [
+      { title: '세모로 접었다 펴기', desc: '흰 면이 보이게 마름모로 놓아요. 오른쪽 귀퉁이를 왼쪽 귀퉁이에 맞춰 접었다가 다시 펴요.', tip: '편지를 넣고 싶으면 접기 전에 흰 면에 써요.',
+        fold: { t: 'fold', diamond: true, from: [D, 0], to: [-D, 0], crease: true } },
+      { title: '반대로 접었다 펴기', desc: '위쪽 귀퉁이도 아래쪽 귀퉁이에 맞춰 접었다가 다시 펴요. 십자 모양 선이 생겨요.', tip: '두 선이 만나는 곳이 한가운데예요.',
+        fold: { t: 'fold', from: [0, D], to: [0, -D], crease: true, all: true } },
+      { title: '위쪽 귀퉁이 내리기', desc: '위쪽 귀퉁이를 한가운데까지 접어 내려요.', tip: '뾰족한 끝이 십자 한가운데에 오면 맞아요.',
+        fold: { t: 'fold', from: [0, D], to: [0, 0] } },
+      { title: '아래쪽 귀퉁이 올리기', desc: '아래쪽 귀퉁이를 맨 위 변까지 접어 올려요.', tip: '뾰족한 끝이 위쪽 변에 딱 닿게 해요.',
+        fold: { t: 'fold', from: [0, -D], to: [0, D / 2] } },
+      { title: '양 날개 올리기', desc: '아래쪽 변을 가운데 선에 맞춰, 양쪽 날개를 위로 접어 올려요. 벌써 하트 같아요!', tip: '두 날개가 한가운데에서 나란히 만나요.',
+        fold: { t: 'fold', from: [D * 3 / 4, -D / 4], to: [0, D / 2], pair: 0, all: true } },
+      { title: '위쪽 끝 뒤로 접기', desc: '위로 솟은 뾰족한 끝 두 개를 한 번에 뒤로 조금 접어요.', tip: '두 끝을 똑같은 크기로 접어야 예뻐요.',
+        fold: { t: 'fold', from: [D / 4, D * 3 / 4], to: [D / 4, D / 2], all: true, back: true } },
+      { title: '양옆 끝 뒤로 접기', desc: '양옆의 뾰족한 끝도 뒤로 조금 접어요. 하트가 동글동글해져요.', tip: '어려우면 뒤집어 놓고 접어도 돼요.',
+        fold: { t: 'fold', from: [D * 5 / 8, D * 3 / 8], to: [D / 2, D * 3 / 8], pair: 0, all: true, back: true } },
+      { title: '사랑 하트 완성!', desc: '하트를 톡 누르면 두근두근하며 마음을 전해요!', tip: '가족에게 하트를 주면서 하고 싶은 말을 해 봐요.',
+        fold: { t: 'pose', play: 'heart', lines: [['사랑해', '사랑해요!'], ['고마워', '늘 고마워요!'], ['최고야', '우리 가족이 최고예요!'], ['힘내', '힘내요, 내가 응원할게요!'], ['안아 줘', '꼭 안아 주세요!'], ['행복해', '같이 있어서 행복해요!']] } }
+    ],
+    tulip: [
+      { title: '세모로 접기', desc: '꽃을 만들 종이예요. 흰 면이 보이게 마름모로 놓고, 아래쪽 귀퉁이를 위쪽 귀퉁이에 맞춰 접어요.', tip: '이번에는 펴지 않고 접은 채로 두어요.',
+        fold: { t: 'fold', diamond: true, from: [0, -D], to: [0, D] } },
+      { title: '꽃잎 접기', desc: '양쪽 끝을 비스듬히 위로 접어 올려요. 가운데 꼭대기까지 뾰족한 끝이 세 개가 되게 해요.', tip: '세 끝이 서로 겹치지 않게 조금씩 벌려요.',
+        fold: { t: 'fold', from: [D, 0], to: [D * .2563, D * .8863], pair: 0, all: true } },
+      { title: '줄기 종이 접었다 펴기', desc: '꽃이 끝났어요! 이제 초록 종이를 마름모로 놓고, 오른쪽 귀퉁이를 왼쪽에 맞춰 접었다가 펴요.', tip: '세로로 선이 생겨요.',
+        fold: { t: 'fold', fresh: true, diamond: true, tint: LEAF, from: [D, 0], to: [-D, 0], crease: true } },
+      { title: '양옆 모으기', desc: '위쪽의 두 변을 가운데 선에 딱 맞춰 접어요. 위가 뾰족한 연 모양이 돼요.', tip: '귀퉁이가 아니라 변 전체를 선에 맞춰요.',
+        fold: { t: 'fold', from: [D, 0], to: [0, D - 2], pair: 0, all: true } },
+      { title: '아래쪽도 모으기', desc: '아래쪽의 짧은 변도 가운데 선에 맞춰 접어요. 길쭉한 마름모가 돼요.', tip: '양쪽이 가운데에서 딱 만나면 맞아요.',
+        fold: { t: 'fold', from: [2 * D - 2, D - 2], to: [0, 2 * (D - 1) * Math.SQRT2 - D], pair: 0, all: true } },
+      { title: '반으로 접기', desc: '오른쪽을 왼쪽에 겹쳐 길쭉하게 반으로 접어요.', tip: '두꺼우니까 꾹꾹 눌러 접어요.',
+        fold: { t: 'fold', from: [2 - D, 0], to: [D - 2, 0], all: true } },
+      { title: '잎 만들기', desc: '아래쪽 끝을 비스듬히 오른쪽 위로 접어 올려요. 줄기 옆에 잎이 생겨요.', tip: '비스듬한 정도는 마음대로 해도 돼요.',
+        fold: { t: 'fold', from: [0, -D], to: [.85, .15], all: true } },
+      { title: '꽃을 달면 튤립 완성!', desc: '줄기 끝을 꽃에 풀이나 테이프로 붙여요. 톡 누르면 꽃밭에 튤립이 한 송이씩 피어나요!', tip: '여러 색으로 접어서 꽃다발을 만들어 봐요.',
+        fold: { t: 'pose', play: 'garden' } }
+    ],
     star: [
       { title: '대문 접기', desc: '흰 면이 보이게 놓고, 양옆을 가운데 선에 맞춰 접어요.', tip: '먼저 반으로 접었다 펴면 가운데 선이 생겨요.',
         fold: { t: 'fold', from: [1, 0], to: [0, 0], pair: 0 } },
