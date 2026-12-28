@@ -129,7 +129,7 @@
     function drawStep(time) {
       const step = steps[idx], state = states[idx], after = O.done(steps, states, idx), e = ease(s);
       look(frameOf(step, state, after, e));
-      if (step.t === 'pose' || step.play) return drawPose(state, step, e);
+      if (step.t === 'pose' || step.play) { drawPose(state, step, e); if (step.from && s <= 0 && !drag) arrows(time); return; }
       if (s >= 1) return drawPaper(whole(after), after.hinges);
       if (step.t === 'flip') {
         drawPaper(whole(state, O.spin([0, 0], [0, 1], PI * s)), state.hinges, Math.sin(PI * s));

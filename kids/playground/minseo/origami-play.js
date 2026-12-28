@@ -1,4 +1,4 @@
-// 종이접기 마지막 놀이 (window.OrigamiPlay): 동서남북 벌리기, 강아지 얼굴 그리기, 종이배 띄우기, 모자 쓰기, 하마 말하기, 딱지치기, 표창 날리기, 팽이 돌리기, 풍선 불기, 하트로 마음 전하기, 튤립 꽃밭.
+// 종이접기 마지막 놀이 (window.OrigamiPlay): 동서남북 벌리기, 강아지 얼굴 그리기, 종이배 띄우기, 모자 쓰기, 하마 말하기, 딱지치기, 표창 날리기, 팽이 돌리기, 풍선 불기, 하트로 마음 전하기, 튤립 꽃밭, 상자 벽 세우기와 사탕 담기.
 // 다 접은 종이를 입체로 세워 그리는 장면만 맡는다. 손가락·시간·단추는 origami-fold.js가 넘겨 준다. 약속은 docs/origami_spec.md §3.
 // 장면 하나 = { draw(v, state, step, e), act(v, step) → 움직이는 시간(ms), land(v), tap(v, step, q) → 처리했는지, pen: 손가락으로 그리는 장면인지 }
 // v = { ctx, cam, W, H, orbit, fly, toy(장면이 쓰는 기억. 단계를 옮기면 비워진다), project, unproject, drawPaper, inOrder, whole }
@@ -507,7 +507,7 @@
       for (const plot of PLOTS.slice(0, count).sort((a, b) => b.y - a.y)) { // 먼 꽃부터
         const { x, y, k, tint } = plot, i = PLOTS.indexOf(plot), born = fly && toy.fresh && i === count - 1 ? clamp(t * 1.5) : 1, grow = k * (1 - (1 - born) ** 3) * (1 + Math.sin(born * PI) * .1); if (grow < .01) continue;
         const sway = (fly ? Math.sin(t * PI * (toy.fresh ? 4 : 6) + i) * Math.sin(t * PI) * (toy.fresh ? .05 : .16) : 0) * e, c = Math.cos(sway), s = Math.sin(sway), size = lerp(1, grow, e), turn = O.spin([0, 0], [0, 1], Math.sin(orbit[0]) * 1.1 * e);
-        const M = O.mul3([size * c, size * s, 0, -size * s, size * c, 0, 0, 0, size, x * e + size * s * low, lerp(0, y, e) - size * c * low + low * (1 - e), 0], turn), drop = (1 - ease(clamp(e / .75))) * 2.6;
+        const M = O.mul3([size * c, size * s, 0, -size * s, size * c, 0, 0, 0, size, x * e - size * s * low, lerp(0, y, e) - size * c * low + low * (1 - e), 0], turn), drop = (1 - ease(clamp(e / .75))) * 2.6;
         const up = O.mul3(M, [1, 0, 0, 0, 1, 0, 0, 0, 1, 0, stem.c[1] + stem.h / 2 - .32 - (bloom.c[1] - bloom.h / 2) + drop, 0]);
         v.drawPaper([{ faces: state.faces, T: f => O.mul3(M, O.lift(f.m)) }], state.hinges);
         if (e > 0) v.drawPaper([{ faces: tint ? flower.faces.map(f => ({ ...f, tint })) : flower.faces, T: f => O.mul3(up, O.lift(f.m)) }], flower.hinges);
@@ -517,5 +517,85 @@
     land({ toy }) { toy.say = !toy.fresh ? '살랑살랑, 튤립 다섯 송이가 춤을 춰요!' : toy.count === PLOTS.length ? '다섯 송이가 모두 피었어요! 꽃밭 완성!' : `튤립이 ${COUNT[toy.count - 1]} 송이가 되었어요!`; toy.said = (toy.said || 0) + 1; }
   };
 
-  window.OrigamiPlay = { heart, garden, balloon, puff, bounce, star, top, cross: stand, pinch, wings: cross, pocket, ttakji, fortune, face, boat, hat, hippo, mouth, petals, hull, boatParts, hatParts, jaws };
+  // ---------- 상자 ----------
+  // 양옆 귀퉁이만 접은 종이를 한 칸(√2/4)짜리 자리로 나눠, 종이를 늘리지 않고 벽을 세운다. 바닥은 -1~1칸, 벽 높이는 한 칸이다.
+  // 끝 하나에는 겉벽(end) → 안벽(inner) → 바닥에 눕는 끝(tip)이 이어지고, 양 모서리는 세모 세 장(lean·tuck·tail)으로 접혀 겉벽과 안벽 사이에 들어간다.
+  const CELL = Math.SQRT2 / 4, laid = new WeakMap();
+  const CORNER = { lean: [[1, 1], [2, 1], [2, 2]], tuck: [[1, 1], [2, 2], [1, 2]], tail: [[1, 2], [2, 2], [1, 3]] }, END = { end: [[-1, 1], [1, 1], [1, 2], [-1, 2]], inner: [[-1, 2], [1, 2], [1, 3], [-1, 3]], tip: [[-1, 3], [1, 3], [0, 4]] };
+  /** 볼록한 자리 R 안에 든 조각만 남긴다 */
+  function clip(P, R) {
+    const way = Math.sign(window.OrigamiEngine.area(R));
+    return R.reduce((list, a, i) => {
+      const b = R[(i + 1) % R.length], far = p => ((b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0])) * way;
+      return list.flatMap((p, k) => { const q = list[(k + 1) % list.length], u = far(p), w = far(q), cross = u * w < -1e-12 ? [p.map((n, j) => n + (q[j] - n) * u / (u - w))] : []; return u >= -1e-9 ? [p, ...cross] : cross; });
+    }, P);
+  }
+  /** 자리마다 조각을 나눠 담는다. 아직 누워 있는 끝(ends가 0)은 나누지 않고 바닥·옆벽과 한 장으로 둔다. */
+  function panels(state, ends) {
+    if (!laid.has(state)) laid.set(state, new Map());
+    const known = laid.get(state), [north, south] = ends.map(end => !end), key = `${north},${south}`; if (known.has(key)) return known.get(key);
+    const O = window.OrigamiEngine, floor = [...(south ? [[-1, -3], [0, -4], [1, -3]] : [[-1, -1], [1, -1]]), ...(north ? [[1, 3], [0, 4], [-1, 3]] : [[1, 1], [-1, 1]])], wall = [...(south ? [[1, -3], [2, -2]] : [[1, -1], [2, -1]]), ...(north ? [[2, 2], [1, 3]] : [[2, 1], [1, 1]])];
+    const spots = [{ part: 'floor', x: 1, y: 1, flat: floor }], add = (set, x, y) => Object.entries(set).forEach(([part, flat]) => spots.push({ part, x, y, flat }));
+    for (const x of [1, -1]) { add({ wall }, x, 1); for (const y of [1, -1]) if (!(y > 0 ? north : south)) add(CORNER, x, y); }
+    for (const y of [1, -1]) if (!(y > 0 ? north : south)) add(END, 1, y);
+    for (const spot of spots) {
+      const R = spot.flat.map(([x, y]) => [x * spot.x * CELL, y * spot.y * CELL]);
+      spot.faces = state.faces.flatMap(f => { const P = clip(O.placed(f), R), [a, b, c, d, e, g] = f.m; return P.length > 2 && Math.abs(O.area(P)) > 1e-6 ? [{ ...f, poly: P.map(([x, y]) => [a * (x - e) + b * (y - g), c * (x - e) + d * (y - g)]) }] : []; });
+    }
+    known.set(key, spots); return spots;
+  }
+  /** side: 옆벽이 선 정도(0~1). ends: 위쪽·아래쪽 끝(0 눕기 → 1 겉벽이 서고 모서리가 접힘 → 2 안으로 넘겨 바닥에 눕힘). 끝은 옆벽이 다 선 뒤에만 움직인다. */
+  function boxed(state, side, ends) {
+    const O = window.OrigamiEngine, plus = (...list) => [0, 1, 2].map(i => list.reduce((sum, v) => sum + v[i], 0)), by = (v, k) => v.map(n => n * k);
+    const a = side * PI / 2, A = [Math.cos(a), 0, Math.sin(a)], P = [1, 1, 0], left = v => plus(v, [-2, 0, 0]);
+    return panels(state, ends).filter(spot => spot.faces.length).map(({ part, x, y, flat, faces }) => {
+      const end = y > 0 ? ends[0] : ends[1], up = Math.min(end, 1), over = Math.max(0, end - 1), b = up * PI / 2, g = over * PI, B = [0, Math.cos(b), Math.sin(b)], half = (PI / 2 - b) / 2, k = Math.SQRT1_2 / Math.cos(half);
+      const ridge = end ? plus(by(plus(A, B), k * Math.SQRT2 / Math.hypot(...plus(A, B))), [-Math.SQRT2 * Math.sqrt(Math.max(0, 1 - k * k)), 0, 0]) : plus(A, B); // 모서리 대각선: 두 벽과 늘 45도
+      const Q = plus(P, B), R = plus(P, ridge), I = over ? [0, -Math.sin(g), Math.cos(g)] : B, C = over ? [0, -Math.sin(g / 2), Math.cos(g / 2)] : B, E = plus(Q, I);
+      const thick = { lean: [.024 * up, 0], tuck: [.012 * up, 0], tail: [.048 * over + .012 * up * Math.cos(g), -.012 * up * Math.sin(g)], inner: [.048 * over, 0], tip: [.048 * over, .03 * over] }[part] ?? [0, 0]; // 겹친 순서가 보이게 하는 얇은 틈
+      const solid = { floor: [[-1, -1, 0], [1, -1, 0], [1, 1, 0]], wall: [[1, -1, 0], plus([1, -1, 0], A), plus(P, A)], lean: [P, plus(P, A), R], tuck: [P, R, Q], tail: [Q, R, E], end: [left(P), P, Q], inner: [left(Q), Q, E], tip: [left(E), E, plus(E, [-1, 0, 0], C)] }[part];
+      const base = { floor: [[-1, -1], [1, -1], [1, 1]], wall: [[1, -1], [2, -1], [2, 1]] }[part] ?? flat;
+      const place = O.carry(base.slice(0, 3).map(p => [p[0] * x * CELL, p[1] * y * CELL]), solid.map(p => [p[0] * x * CELL, (p[1] - thick[0]) * y * CELL, (p[2] + thick[1]) * CELL]));
+      return { part, x, y, faces, place, wall: part === 'floor' || part === 'tip' ? null : part === 'wall' ? [x, 0] : [0, y] };
+    });
+  }
+  const NUM = ['', '한', '두', '세', '네', '다섯', '여섯', '일곱', '여덟', '아홉', '열'], CANDY = ['#ff5d7d', '#ffc22e', '#3fbf6f', '#4a90ff', '#b06cff'], SWEET = .092; // 사탕 반지름
+  const PILE = [[.2, .2, 0], [-.2, .2, 0], [0, 0, 0], [.2, -.2, 0], [-.2, -.2, 0], [0, .2, 1], [.2, 0, 1], [-.2, 0, 1], [0, -.2, 1], [0, 0, 2]].map(([x, y, floor]) => [x, y, .1 + floor * .135]);
+  function sweet({ ctx, cam, project }, p, i, alpha) {
+    const [x, y] = project(p), r = SWEET * cam.s, turn = i * 1.3;
+    ctx.save(); ctx.globalAlpha = alpha; ctx.translate(x, y); ctx.rotate(turn); ctx.fillStyle = CANDY[i % CANDY.length]; ctx.strokeStyle = 'rgba(8,30,48,.25)'; ctx.lineWidth = 1;
+    for (const s of [1, -1]) { ctx.beginPath(); trace(ctx, [[s * r * .8, 0], [s * r * 1.5, -r * .5], [s * r * 1.5, r * .5]]); ctx.fill(); ctx.stroke(); }
+    ctx.beginPath(); ctx.arc(0, 0, r, 0, PI * 2); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.lineWidth = r * .2; ctx.lineCap = 'round'; // 소용돌이 줄무늬
+    for (let k = 0; k < 4; k++) { const a = k * PI / 2; ctx.beginPath(); ctx.moveTo(0, 0); ctx.quadraticCurveTo(r * .55 * Math.cos(a), r * .55 * Math.sin(a), r * .82 * Math.cos(a + .8), r * .82 * Math.sin(a + .8)); ctx.stroke(); }
+    ctx.restore();
+  }
+  const VIEW = [{ s: .42, y: 0 }, { s: .5, y: -.36 }, { s: .64, y: 0 }]; // 벽 하나를 세울 때마다 조금씩 다가간다
+  const box = {
+    draw(v, state, step, e) {
+      const O = window.OrigamiEngine, { ctx, cam, fly, toy, W, H, orbit } = v, t = fly ? fly.t : 0, stage = step.stage ?? 3, size = Math.min(W, H), from = stage ? VIEW[stage - 1] : null, to = VIEW[stage] ?? { s: .74, y: 0 };
+      const groups = boxed(state, stage ? 1 : e, [stage > 1 ? 2 : stage ? e * 2 : 0, stage > 2 ? 2 : stage === 2 ? e * 2 : 0]), pose = stage === 3 ? e : 0;
+      cam.c = [0, from ? lerp(from.y, to.y, e) : lerp(cam.c[1], 0, e), .16 * pose]; cam.s = lerp(from ? from.s * size : cam.s, to.s * size, e) * (stage === 1 || stage === 2 ? 1 - Math.sin(e * PI) * .2 : 1); cam.yaw = (.5 + orbit[0]) * pose; cam.tilt = lerp(stage ? .95 : TILT, stage === 3 ? .74 + orbit[1] * .7 : .95, e);
+      const hop = toy.spill ? Math.abs(Math.sin(t * PI * 4)) * .12 * (1 - t) : 0, lifted = [1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, hop], put = list => v.inOrder(list.map(g => ({ faces: g.faces, T: f => O.mul3(lifted, O.mul3(g.place, O.lift(f.m))) })));
+      const foot = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(p => v.project([p[0] * CELL * 1.1, p[1] * CELL * 1.1, -.02]));
+      ctx.save(); ctx.beginPath(); trace(ctx, foot); ctx.globalAlpha = .16 * (stage ? 1 : e); ctx.fillStyle = '#06263b'; ctx.shadowColor = '#06263b'; ctx.shadowBlur = 14; ctx.fill(); ctx.restore();
+      const count = toy.count ?? 0;
+      if (stage < 3 || !count) return v.drawPaper(put(groups), state.hinges);
+      // 사탕은 안쪽이 보이는 벽 앞에, 등을 돌린 벽 뒤에 그린다. 벽보다 높이 뜬 사탕은 맨 앞이다
+      const seen = ([x, y]) => faces([[x - y, y + x, 0], [x + y, y - x, 0], [x + y, y - x, 1]].map(p => v.project(p.map(n => n * CELL)))), near = groups.filter(g => g.wall && !seen(g.wall));
+      const sweets = PILE.slice(0, count).map((p, i) => {
+        if (toy.spill) { const k = clamp((t - i * .035) / .62), far = 1 + k * 3.4; return { i, p: k ? [p[0] * far + Math.cos(i * 2.4) * .3 * k, p[1] * far + Math.sin(i * 2.4) * .3 * k, lerp(p[2] + hop, CELL, k) + 2.6 * k * (1 - k)] : [p[0], p[1], p[2] + hop], alpha: 1 - ease(clamp((k - .6) / .4)) }; }
+        const k = fly && i === count - 1 ? clamp(t * 1.3) : 1, bounce = k < .7 ? (1 - (k / .7) ** 2) * 1.1 : Math.sin((k - .7) / .3 * PI) * .06; return { i, p: [p[0], p[1], p[2] + bounce], alpha: 1 };
+      }).sort((a, b) => v.project(a.p)[2] - v.project(b.p)[2]), high = c => c.p[2] > CELL + hop, show = list => list.forEach(c => sweet(v, c.p, c.i, c.alpha));
+      v.drawPaper(put(groups.filter(g => !near.includes(g))), state.hinges); show(sweets.filter(c => !high(c)));
+      v.drawPaper(put(near), state.hinges); show(sweets.filter(high));
+    },
+    act({ toy }) { toy.say = ''; toy.spill = toy.count === PILE.length; if (toy.spill) return 1900; toy.count = (toy.count ?? 0) + 1; return 950; },
+    land({ toy }) {
+      if (toy.spill) { toy.spill = false; toy.count = 0; toy.say = '와르르! 상자가 비었어요. 다시 담아 봐요!'; } else toy.say = toy.count === PILE.length ? '사탕 열 개! 상자가 가득 찼어요!' : `사탕 ${NUM[toy.count]} 개! ${NUM[PILE.length - toy.count]} 개 더 담으면 열 개예요.`;
+      toy.said = (toy.said || 0) + 1;
+    }
+  };
+
+  window.OrigamiPlay = { box, boxed, heart, garden, balloon, puff, bounce, star, top, cross: stand, pinch, wings: cross, pocket, ttakji, fortune, face, boat, hat, hippo, mouth, petals, hull, boatParts, hatParts, jaws };
 })();
