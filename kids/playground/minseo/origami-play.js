@@ -1,4 +1,4 @@
-// 종이접기 마지막 놀이 (window.OrigamiPlay): 동서남북 벌리기, 강아지 얼굴 그리기, 종이배 띄우기, 모자 쓰기, 하마 말하기, 딱지치기, 표창 날리기, 팽이 돌리기, 풍선 불기.
+// 종이접기 마지막 놀이 (window.OrigamiPlay): 동서남북 벌리기, 강아지 얼굴 그리기, 종이배 띄우기, 모자 쓰기, 하마 말하기, 딱지치기, 표창 날리기, 팽이 돌리기, 풍선 불기, 하트로 마음 전하기, 튤립 꽃밭.
 // 다 접은 종이를 입체로 세워 그리는 장면만 맡는다. 손가락·시간·단추는 origami-fold.js가 넘겨 준다. 약속은 docs/origami_spec.md §3.
 // 장면 하나 = { draw(v, state, step, e), act(v, step) → 움직이는 시간(ms), land(v), tap(v, step, q) → 처리했는지, pen: 손가락으로 그리는 장면인지 }
 // v = { ctx, cam, W, H, orbit, fly, toy(장면이 쓰는 기억. 단계를 옮기면 비워진다), project, unproject, drawPaper, inOrder, whole }
@@ -475,5 +475,47 @@
     land({ toy }) { toy.say = `통통! ${toy.n}번 튀었어요!${toy.best && toy.n > toy.best ? ' 신기록이에요!' : ''}`; toy.best = Math.max(toy.best ?? 0, toy.n); toy.said = (toy.said || 0) + 1; }
   };
 
-  window.OrigamiPlay = { balloon, puff, bounce, star, top, cross: stand, pinch, wings: cross, pocket, ttakji, fortune, face, boat, hat, hippo, mouth, petals, hull, boatParts, hatParts, jaws };
+  // ---------- 하트 ----------
+  const thump = t => [.06, .15, .48, .57].reduce((sum, at) => sum + Math.exp(-(((t - at) / .03) ** 2)), 0); // 두근두근, 두 번
+  const love = (ctx, x, y, r, color) => { ctx.beginPath(); ctx.moveTo(x, y + r * .9); ctx.bezierCurveTo(x - r * 1.7, y - r * .2, x - r * .8, y - r * 1.3, x, y - r * .45); ctx.bezierCurveTo(x + r * .8, y - r * 1.3, x + r * 1.7, y - r * .2, x, y + r * .9); ctx.fillStyle = color; ctx.fill(); };
+  const heart = {
+    draw(v, state, step, e) {
+      const O = window.OrigamiEngine, { ctx, cam, fly, toy, W, H, orbit } = v, t = fly ? fly.t : 0, { c, w, h } = v.box(state), big = 1 + (fly ? thump(t) * .1 : 0), z = Math.min(W, H) / 360;
+      cam.s = lerp(cam.s, Math.min(W * .66 / w, H * .58 / h), e); cam.tilt = lerp(TILT, .05, e);
+      const M = O.mul3(O.spin(c, [0, 1], (.22 + orbit[0]) * e), O.spin(c, [1, 0], orbit[1] * e)), place = [...M.slice(0, 9).map(n => n * big), ...c.map((n, i) => n - (n - M[9 + i]) * big)];
+      const on = p => v.project(O.at3(place, ...p)), foot = v.project([c[0], c[1] - h * .72, 0]);
+      ctx.save(); ctx.globalAlpha = .15 * e; ctx.fillStyle = '#06263b'; ctx.beginPath(); ctx.ellipse(foot[0], foot[1], w * .33 * cam.s * big, 9 * z, 0, 0, PI * 2); ctx.fill(); ctx.restore();
+      if (fly) for (let i = 0; i < 10; i++) { // 하트 뒤에서 떠오르는 작은 하트
+        const k = clamp((t - .05 - i * .045) / .5), side = i % 2 ? 1 : -1; if (!k || k === 1) continue;
+        ctx.save(); ctx.globalAlpha = Math.sin(k * PI); love(ctx, W / 2 + side * (W * (.16 + i % 5 * .055) + Math.sin(k * 7 + i) * 7 * z), H * (.8 - k * .68), (9 + i % 3 * 4) * z, i % 3 ? '#ff6f91' : '#fff'); ctx.restore();
+      }
+      v.drawPaper(v.whole(state, place), state.hinges);
+      if (toy.word && faces([on([0, 0]), on([1, 0]), on([0, 1])])) { ctx.save(); ctx.globalAlpha = fly ? ease(clamp(t * 8)) : 1; ctx.fillStyle = '#fff'; write(v, on, [c[0], c[1] + h * .08], [0, 1], .3, toy.word); ctx.restore(); }
+    },
+    act({ toy }, { lines }) { toy.n = ((toy.n ?? -1) + 1) % lines.length; [toy.word, toy.say] = lines[toy.n]; toy.said = (toy.said || 0) + 1; return 2400; }
+  };
+
+  // ---------- 튤립 ----------
+  // 꽃은 옆에 둔 첫 종이(aside), 줄기는 둘째 종이다. 꽃 밑을 줄기 끝에 겹쳐 달고, 누를 때마다 둘레에 한 송이씩 더 핀다.
+  const PLOTS = [{ x: 0, y: -.55, k: .85 }, { x: -1.12, y: -.36, k: .62, tint: [255, 122, 162] }, { x: 1.14, y: -.36, k: .62, tint: [255, 196, 37] }, { x: -.7, y: -1.05, k: .44, tint: [255, 90, 54] }, { x: .66, y: -1.05, k: .44, tint: [138, 86, 226] }], COUNT = ['한', '두', '세', '네', '다섯'];
+  const garden = {
+    draw(v, state, step, e) {
+      const O = window.OrigamiEngine, { ctx, cam, fly, toy, W, H, orbit } = v, t = fly ? fly.t : 0, count = toy.count ?? 1, flower = state.aside, stem = v.box(state), low = stem.c[1] - stem.h / 2, bloom = v.box(flower);
+      cam.c = [lerp(stem.c[0], .04, e), lerp(stem.c[1], .42, e), 0]; cam.s = lerp(cam.s, Math.min(W / 3.45, H / 3.45), e); cam.tilt = lerp(TILT, .04, e);
+      const land = v.project([0, -.2, 0]);
+      ctx.save(); ctx.globalAlpha = e; ctx.fillStyle = '#8fce7e'; ctx.beginPath(); ctx.ellipse(W / 2, land[1] + cam.s * 1.4, Math.max(W * .8, cam.s * 2.8), cam.s * 1.4, 0, 0, PI * 2); ctx.fill(); ctx.restore();
+      for (const plot of PLOTS.slice(0, count).sort((a, b) => b.y - a.y)) { // 먼 꽃부터
+        const { x, y, k, tint } = plot, i = PLOTS.indexOf(plot), born = fly && toy.fresh && i === count - 1 ? clamp(t * 1.5) : 1, grow = k * (1 - (1 - born) ** 3) * (1 + Math.sin(born * PI) * .1); if (grow < .01) continue;
+        const sway = (fly ? Math.sin(t * PI * (toy.fresh ? 4 : 6) + i) * Math.sin(t * PI) * (toy.fresh ? .05 : .16) : 0) * e, c = Math.cos(sway), s = Math.sin(sway), size = lerp(1, grow, e), turn = O.spin([0, 0], [0, 1], Math.sin(orbit[0]) * 1.1 * e);
+        const M = O.mul3([size * c, size * s, 0, -size * s, size * c, 0, 0, 0, size, x * e + size * s * low, lerp(0, y, e) - size * c * low + low * (1 - e), 0], turn), drop = (1 - ease(clamp(e / .75))) * 2.6;
+        const up = O.mul3(M, [1, 0, 0, 0, 1, 0, 0, 0, 1, 0, stem.c[1] + stem.h / 2 - .32 - (bloom.c[1] - bloom.h / 2) + drop, 0]);
+        v.drawPaper([{ faces: state.faces, T: f => O.mul3(M, O.lift(f.m)) }], state.hinges);
+        if (e > 0) v.drawPaper([{ faces: tint ? flower.faces.map(f => ({ ...f, tint })) : flower.faces, T: f => O.mul3(up, O.lift(f.m)) }], flower.hinges);
+      }
+    },
+    act({ toy }) { toy.fresh = (toy.count ?? 1) < PLOTS.length; if (toy.fresh) toy.count = (toy.count ?? 1) + 1; toy.say = ''; return toy.fresh ? 1700 : 2600; },
+    land({ toy }) { toy.say = !toy.fresh ? '살랑살랑, 튤립 다섯 송이가 춤을 춰요!' : toy.count === PLOTS.length ? '다섯 송이가 모두 피었어요! 꽃밭 완성!' : `튤립이 ${COUNT[toy.count - 1]} 송이가 되었어요!`; toy.said = (toy.said || 0) + 1; }
+  };
+
+  window.OrigamiPlay = { heart, garden, balloon, puff, bounce, star, top, cross: stand, pinch, wings: cross, pocket, ttakji, fortune, face, boat, hat, hippo, mouth, petals, hull, boatParts, hatParts, jaws };
 })();

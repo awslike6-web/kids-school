@@ -325,7 +325,7 @@
     return { faces: [...under.faces, ...over], hinges: [...under.hinges, ...state.hinges.map(h => ({ ...h, a: h.a + k, b: h.b + k }))], next: state.next + k };
   }
   /** 지금까지 접은 종이를 옆에 두고(aside) 둘째 종이를 새로 꺼낸다 */
-  const fresh = state => ({ faces: sheet().faces.map(f => ({ ...f, id: state.next, sheet: 2 })), hinges: [], next: state.next + 1, aside: state });
+  const fresh = (state, { diamond, half, tint }) => ({ faces: sheet(diamond, half).faces.map(f => ({ ...f, id: state.next, sheet: 2, ...(tint && { tint }) })), hinges: [], next: state.next + 1, aside: state });
   /** 들어 올릴 끝. slit이 있으면 붙어 있는 겹의 한쪽만 휘어 드는 것이라, 그 선에서 나눈 n 쪽만 고른다(진짜 종이가 휘는 것을 납작한 조각으로 흉내 낸다). */
   function liftCut(state, lift, op) {
     if (!lift.slit) return split(state, lift, op);
@@ -373,7 +373,7 @@
     return state;
   }
   /** 단계마다의 상태: 결과[i] = i번째 단계를 하기 전. fresh인 단계는 새 종이로 시작하고, 앞 단계를 마친 모습은 그 aside에 있다(done으로 꺼낸다). */
-  function run(steps) { const out = [sheet(steps[0]?.diamond, steps[0]?.half)]; steps.forEach((s, i) => { if (s.fresh) out[i] = fresh(out[i]); out.push(apply(out[i], s, i)); }); return out; }
+  function run(steps) { const out = [sheet(steps[0]?.diamond, steps[0]?.half)]; steps.forEach((s, i) => { if (s.fresh) out[i] = fresh(out[i], s); out.push(apply(out[i], s, i)); }); return out; }
   const done = (steps, states, i) => steps[i + 1]?.fresh ? states[i + 1].aside : states[i + 1];
 
   // ---------- 3차원 (12칸: 회전 9 + 이동 3, 행 우선) ----------

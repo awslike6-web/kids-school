@@ -87,9 +87,9 @@ const inside = (P, p) => { const sign = Math.sign(O.area(P)); return P.every((a,
 
 const crane = window.ORIGAMI_FOLDS.crane, craneFolds = crane.map(st => st.fold), cranes = O.run(craneFolds);
 
-const [fortunes, dogs, boats, hats, hippos, ttakjis, stars, tops, balloons] = ['fortune', 'dog', 'boat', 'hat', 'hippo', 'ttakji', 'star', 'top', 'balloon'].map(key => O.run(window.ORIGAMI_FOLDS[key].map(st => st.fold)));
+const [fortunes, dogs, boats, hats, hippos, ttakjis, stars, tops, balloons, hearts, tulips] = ['fortune', 'dog', 'boat', 'hat', 'hippo', 'ttakji', 'star', 'top', 'balloon', 'heart', 'tulip'].map(key => O.run(window.ORIGAMI_FOLDS[key].map(st => st.fold)));
 
-for (const [name, list, made, count] of [['개구리', frog, frogs, 14], ['종이학', crane, cranes, 21], ['동서남북', window.ORIGAMI_FOLDS.fortune, fortunes, 11], ['강아지', window.ORIGAMI_FOLDS.dog, dogs, 8], ['종이배', window.ORIGAMI_FOLDS.boat, boats, 14], ['모자', window.ORIGAMI_FOLDS.hat, hats, 9], ['하마', window.ORIGAMI_FOLDS.hippo, hippos, 8], ['딱지', window.ORIGAMI_FOLDS.ttakji, ttakjis, 10], ['표창', window.ORIGAMI_FOLDS.star, stars, 15], ['팽이', window.ORIGAMI_FOLDS.top, tops, 13], ['풍선', window.ORIGAMI_FOLDS.balloon, balloons, 16]]) test(`${name}: 단계마다 넓이가 그대로이고 찢어지지 않으며, 설명이 있고 잡는 점이 종이 가장자리에 있다`, () => {
+for (const [name, list, made, count] of [['개구리', frog, frogs, 14], ['종이학', crane, cranes, 21], ['동서남북', window.ORIGAMI_FOLDS.fortune, fortunes, 11], ['강아지', window.ORIGAMI_FOLDS.dog, dogs, 8], ['종이배', window.ORIGAMI_FOLDS.boat, boats, 14], ['모자', window.ORIGAMI_FOLDS.hat, hats, 9], ['하마', window.ORIGAMI_FOLDS.hippo, hippos, 8], ['딱지', window.ORIGAMI_FOLDS.ttakji, ttakjis, 10], ['표창', window.ORIGAMI_FOLDS.star, stars, 15], ['팽이', window.ORIGAMI_FOLDS.top, tops, 13], ['풍선', window.ORIGAMI_FOLDS.balloon, balloons, 16], ['하트', window.ORIGAMI_FOLDS.heart, hearts, 9], ['튤립', window.ORIGAMI_FOLDS.tulip, tulips, 9]]) test(`${name}: 단계마다 넓이가 그대로이고 찢어지지 않으며, 설명이 있고 잡는 점이 종이 가장자리에 있다`, () => {
   assert.equal(made.length, count);
   made.forEach((s, i) => { for (const sheet of new Set(s.faces.map(f => f.sheet))) sound(only(s, sheet), `${i}단계 뒤`, paper(made[0])); }); // 두 장이면 장마다
   const edge = (s, p) => s.faces.map(O.placed).some(P => P.some((a, i) => { const b = P[(i + 1) % P.length]; return Math.abs(O.dist(a, p) + O.dist(p, b) - O.dist(a, b)) < 1e-6; }));
@@ -100,7 +100,7 @@ for (const [name, list, made, count] of [['개구리', frog, frogs, 14], ['종�
 });
 
 test('모든 작품: 어느 단계에서도 종이가 접힌 자리를 뚫고 지나가지 않는다', () => {
-  for (const [name, list] of [['비행기', states], ['개구리', frogs], ['종이학', cranes], ['동서남북', fortunes], ['강아지', dogs], ['종이배', boats], ['모자', hats], ['하마', hippos], ['딱지', ttakjis], ['표창', stars], ['팽이', tops], ['풍선', balloons]]) [...list, ...list.flatMap(s => s.aside ?? [])].forEach((s, i) => assert.deepEqual(crossings(s), [], `${name} ${i}단계 뒤`));
+  for (const [name, list] of [['비행기', states], ['개구리', frogs], ['종이학', cranes], ['동서남북', fortunes], ['강아지', dogs], ['종이배', boats], ['모자', hats], ['하마', hippos], ['딱지', ttakjis], ['표창', stars], ['팽이', tops], ['풍선', balloons], ['하트', hearts], ['튤립', tulips]]) [...list, ...list.flatMap(s => s.aside ?? [])].forEach((s, i) => assert.deepEqual(crossings(s), [], `${name} ${i}단계 뒤`));
   const s = cranes[7], swapped = [...s.faces.slice(0, -3), ...s.faces.slice(-2), s.faces.at(-3)]; // 들린 세모를 옆 세모 앞으로 옮기면 뚫린다
   assert.ok(crossings({ ...s, faces: swapped }).length, '잘못된 겹침을 잡아낸다');
 });
@@ -181,7 +181,7 @@ test('종이학 날개: 두 날개만 움직이고 몸통 양쪽으로 똑같이
 });
 
 test('양쪽을 함께 접는 단계: 화면이 움직이는 묶음이 접고 난 모습과 같고, 양쪽이 겹치지 않는다', () => {
-  for (const [folds, made] of [[frogFolds, frogs], [craneFolds, cranes], ...[['fortune', fortunes], ['dog', dogs], ['boat', boats], ['hat', hats], ['hippo', hippos], ['ttakji', ttakjis], ['star', stars], ['top', tops], ['balloon', balloons]].map(([key, made]) => [window.ORIGAMI_FOLDS[key].map(st => st.fold), made])]) folds.forEach((fold, i) => {
+  for (const [folds, made] of [[frogFolds, frogs], [craneFolds, cranes], ...[['fortune', fortunes], ['dog', dogs], ['boat', boats], ['hat', hats], ['hippo', hippos], ['ttakji', ttakjis], ['star', stars], ['top', tops], ['balloon', balloons], ['heart', hearts], ['tulip', tulips]].map(([key, made]) => [window.ORIGAMI_FOLDS[key].map(st => st.fold), made])]) folds.forEach((fold, i) => {
     if (fold.t !== 'fold' || ((fold.pair ?? fold.level) == null && !fold.turn && !fold.four)) return;
     const { pre, parts } = O.cut(made[i], fold, i), after = fold.crease ? null : O.done(folds, made, i);
     assert.equal(parts.length, fold.four ? 4 : 2);
@@ -316,6 +316,22 @@ test('표창: 둘째 짝은 첫째 짝을 뒤집은 것과 윤곽이 같고, 다
     assert.deepEqual(seen, [seen[0], 3 - seen[0], seen[0], 3 - seen[0]]);
   }
   for (const [x, y] of [[0, .5], [-.5, -.5], [-.75, .25], [.25, -.25]]) assert.ok([...key(s)].includes(`${x},${y}`), `뿔 ${x},${y}`);
+});
+
+test('하트: 다 접으면 앞에는 색만 보이고 좌우가 똑같으며, 가운데가 들어가고 아래가 뾰족하다', () => {
+  const s = hearts.at(-1), at = (x, y) => s.faces.findLast(f => inside(O.placed(f), [x, y])), P = s.faces.flatMap(O.placed), top = Math.max(...P.map(p => p[1]));
+  for (let x = .013; x < 1; x += .031) for (let y = -.5; y < 1; y += .0317) {
+    assert.equal(!!at(x, y), !!at(-x, y), `좌우 ${x.toFixed(2)}, ${y.toFixed(2)}`);
+    if (at(x, y)) assert.equal(at(x, y).up, false, '흰 면이 보임');
+  }
+  assert.ok(!at(.004, top - .05) && at(.35, top - .05), '윗변 가운데가 들어감'); assert.ok(Math.min(...P.map(p => p[1])) < -.35);
+});
+
+test('튤립: 꽃은 첫 종이로 끝이 세 개, 줄기는 고른 색과 상관없는 초록 종이로 접고, 앞 종이는 그대로 남는다', () => {
+  const s = tulips.at(-1), flower = s.aside, top = x => Math.max(...flower.faces.map(O.placed).flat().filter(p => Math.abs(p[0] - x) < 1e-3).map(p => p[1])), D = Math.SQRT2;
+  assert.ok(flower.faces.every(f => !f.sheet && !f.tint)); assert.ok(s.faces.every(f => f.sheet === 2 && f.tint?.length === 3));
+  assert.deepEqual(flower.faces, O.done(window.ORIGAMI_FOLDS.tulip.map(st => st.fold), tulips, 1).faces);
+  assert.ok(Math.abs(top(0) - D) < 1e-9); for (const x of [.2563 * D, -.2563 * D]) assert.ok(top(x) > D - Math.abs(x) + .1, '옆 꽃잎 끝이 가운데 꽃잎 밖으로 솟는다');
 });
 
 test('풍선: 다 접으면 앞뒤가 같은 육각형이고, 네 끝이 저마다 주머니의 두 겹 밑에 끼워진다', () => {
