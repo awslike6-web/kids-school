@@ -67,8 +67,8 @@ test('화면을 열면 멈추지 않고 하트 단계 단추 5개와 제목이 �
   assert.match(page.ids.get('currentOrigamiTitle').textContent, /하트/);
 });
 
-test('일곱 작품을 모두 고를 수 있고, 도안 없는 인쇄 단추는 숨겨 둔다', () => {
-  assert.deepEqual([...html.matchAll(/data-model="(\w+)"( disabled)?/g)].map(m => [m[1], !!m[2]]), ['heart', 'dog', 'fortune', 'boat', 'frog', 'airplane', 'crane'].map(key => [key, false]));
+test('아홉 작품을 모두 고를 수 있고, 도안 없는 인쇄 단추는 숨겨 둔다', () => {
+  assert.deepEqual([...html.matchAll(/data-model="(\w+)"( disabled)?/g)].map(m => [m[1], !!m[2]]), ['heart', 'dog', 'fortune', 'hippo', 'hat', 'boat', 'frog', 'airplane', 'crane'].map(key => [key, false]));
   assert.match(html, /id="printPatternBtn"[^>]*display: none/);
 });
 
@@ -281,6 +281,31 @@ test('강아지: 7단계를 접으면 종이 위에만 그림이 그려지고, �
   assert.equal(btn.disabled, false, '지우기는 기다리지 않는다');
   await page.claim();
   assert.equal(JSON.parse(page.store.get('origami_reward_minseo')).ids.dog, 'done');
+});
+
+test('하마: 7단계를 접으면 보상이 나오고, 톡 누를 때마다 다른 말을 읽어 준다', async () => {
+  const page = open(), { btn, desc, tap } = foldAll(page, 'hippo', 7), heard = [];
+  assert.equal(btn.textContent, '하마야, 말해 줘');
+  for (let i = 0; i < 2; i++) {
+    const before = page.window.spoken.length;
+    tap(180, 200); assert.equal(btn.disabled, true);
+    assert.equal(page.window.spoken.length, before + 1, '입을 움직이는 동안 한 번만 말한다');
+    heard.push(desc()); page.wait(6000); assert.equal(btn.disabled, false);
+    assert.equal(page.window.spoken.length, before + 1);
+  }
+  assert.match(heard[0], /수다쟁이 하마/); assert.notEqual(heard[0], heard[1]);
+  await page.claim();
+  assert.equal(JSON.parse(page.store.get('origami_reward_minseo')).ids.hippo, 'done');
+});
+
+test('모자: 8단계를 접으면 보상이 나오고, 톡 누르면 다른 친구가 쓰고 말한다', async () => {
+  const page = open(), { btn, desc, tap } = foldAll(page, 'hat', 8);
+  assert.equal(btn.textContent, '다른 친구 씌우기');
+  tap(180, 200); assert.equal(btn.disabled, true);
+  page.wait(1900); assert.equal(btn.disabled, false);
+  assert.match(desc(), /곰돌이/); assert.match(page.window.spoken.at(-1), /곰돌이/);
+  await page.claim();
+  assert.equal(JSON.parse(page.store.get('origami_reward_minseo')).ids.hat, 'done');
 });
 
 test('종이배: 13단계를 접으면 보상이 나오고, 톡 누르면 한 바퀴 돌고 돌아온다', async () => {

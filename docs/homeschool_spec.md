@@ -244,7 +244,7 @@ Worker/계측/부모 로컬49개 통과, 실제 모바일 보기/정답 버튼�
 ## 놀이터 보조 모듈 및 공부방 검증·유틸 스크립트 (조감도 등재)
 - **놀이터 모듈 (`kids/playground/`)**:
   - `kids/playground/minseo/coloring.js` — 민서 매직 컬러링 & 밑그림 공방 코어
-  - `kids/playground/minseo/origami.js` — 민서 종이접기 스튜디오 코어(하트 영상, 강아지·동서남북·종이배·개구리·비행기·종이학 끌어 접기). 접는 부품 `origami-engine.js`·`origami-fold.js`·`origami-folds.js`·`origami-play.js`와 보상 규칙은 [`docs/origami_spec.md`](origami_spec.md)
+  - `kids/playground/minseo/origami.js` — 민서 종이접기 스튜디오 코어(하트 영상, 강아지·동서남북·하마·모자·종이배·개구리·비행기·종이학 끌어 접기). 접는 부품 `origami-engine.js`·`origami-fold.js`·`origami-folds.js`·`origami-play.js`와 보상 규칙은 [`docs/origami_spec.md`](origami_spec.md)
   - `kids/playground/minsu/brawl_dps.js` — 민수 브롤스타즈 DPS & 밸런스 연구소 코어
   - `kids/playground/starr_drop_engine.js` — 스타 드롭 & 트로피 로드 공통 보상 엔진
 - **공부방 검증·보조 스크립트 (`scripts/`)**:

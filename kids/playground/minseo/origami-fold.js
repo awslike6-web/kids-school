@@ -140,7 +140,7 @@
       if (s <= 0 || (tuck && s < .002)) drawPaper(whole(state), state.hinges); // 거의 안 돌았으면 접는 선이 등선과 겹친다
       else if (tuck) { const now = O.apply(state, O.partway(step, s), idx); drawPaper(whole(now), now.hinges); }
       else if (all || petal || opening) drawPaper(gathering(cut, (all ? O.gatherPose : petal ? O.petalPose : O.openPose)(cut, angle)), cut.pre.hinges);
-      else drawPaper(folding(cut, angle, step.back), cut.pre.hinges, Math.sin(angle));
+      else drawPaper(folding(cut, angle, step.back), cut.pre.hinges, step.back ? 0 : Math.sin(angle)); // 뒤로 접을 때 맨 위는 가만히 있는 종이다
       if (fade > 0) { (cut.parts ?? cut.guides).forEach(mark => foldMark(mark, fade)); if (s <= 0 && !drag) arrows(time); }
     }
     /** 마지막 자세: 접힌 자리를 벌리며 몸통을 세운다. 다 편 뒤에는 orbit만큼 돌려 보고, fly 동안 앞으로 날아간다. */
