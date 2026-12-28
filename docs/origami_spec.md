@@ -49,4 +49,4 @@
 - 폰에서는 이전·다음과 보상 단추를 종이 바로 아래에 둔다(`.fold-mode`).
 
 ## 4. 완성 보상
-작품마다 하루 한 번(기기마다 셈) 젤리·다이아 2개와 미술 경험치 2, 트로피 50·스타 드롭 1. 끌어 접는 작품은 마지막 단계(날개 펴기, 세우기)를 끝내야 보상 단추가 나온다. 지급은 `ArtReward.createGiver`, 하루 장부는 `localStorage` `origami_reward_{minsu|minseo}`.
+작품마다 하루 한 번, 모두 합쳐 **하루 세 작품까지**(기기마다 셈, `origami.js`의 `DAILY_MODELS`) 젤리·다이아 2개와 미술 경험치 2, 트로피 50·스타 드롭 1. 끌어 접는 작품은 마지막 단계(날개 펴기, 세우기)를 끝내야 보상 단추가 나온다. 지급은 `ArtReward.createGiver`, 상한을 채워도 접기와 놀이는 그대로 할 수 있다. 하루 장부는 `localStorage` `origami_reward_{minsu|minseo}`.
