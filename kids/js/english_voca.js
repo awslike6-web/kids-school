@@ -451,6 +451,7 @@
                     if (typeof window.speakFairyTTS === 'function') window.speakFairyTTS("정답이에요! 아주 훌륭해요!");
                     if (mode !== 'toKorean' && typeof window.speakEnglish === 'function') window.speakEnglish(answerWord);
                     inputEl.classList.add('correct');
+                    window.AnswerFocus?.hold();
                     if (typeof helpers.advanceQuiz === 'function') helpers.advanceQuiz(1000);
                 } else {
                     if (typeof helpers.recordWrong === 'function') helpers.recordWrong(currentItem, inputVal || '오답');
@@ -467,7 +468,7 @@
 
             interactiveHtml = `
                 <div class="interactive-input-group" style="margin-bottom: 20px;">
-                    <input id="stage3Input" class="text-input-field" type="text" autocomplete="off" placeholder="${modeMeta.placeholder}" onkeypress="if(event.key === 'Enter') verifyStage3Typing()" style="width:100%;">
+                    <input id="stage3Input" data-answer-input class="text-input-field" type="text" autocomplete="off" placeholder="${modeMeta.placeholder}" onkeypress="if(event.key === 'Enter') verifyStage3Typing()" style="width:100%;">
                 </div>
                 <div style="display:flex; gap:10px; justify-content:center; margin-top:20px;">
                     <button class="quiz-button" onclick="verifyStage3Typing()">정답 확인</button>

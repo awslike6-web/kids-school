@@ -233,6 +233,7 @@ function renderDynamicGrid(mode, q, isPrint = false) {
 }
 
 function nextQuestion() {
+  gameState.isAdvancing = false;
   if (gameState.current >= gameState.questions.length) {
     showResult();
     return;
@@ -291,6 +292,7 @@ function verticalMathTrack(q) {
 }
 
 window.submitAnswer = function() {
+  if (gameState.isAdvancing) return; // 정답 뒤 다음 문제를 기다리는 동안 다시 채점하지 않는다
   const q = gameState.questions[gameState.current];
   let isCorrect = false;
   let userAnsText = "";
@@ -326,6 +328,7 @@ window.submitAnswer = function() {
 
   const msgBox = document.getElementById('v-feedbackMsg');
   if (isCorrect) {
+      gameState.isAdvancing = true;
       // 🎵 딩동댕 연출
       document.querySelectorAll('.cell-ans').forEach(c => {
           c.style.borderColor = 'var(--green)';

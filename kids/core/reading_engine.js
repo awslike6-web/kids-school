@@ -334,7 +334,7 @@
             inputHtml = `
                 <div style="margin: 20px 0;">
                     ${chosungText ? `<div class="quiz-hint-box" style="margin-bottom:12px;">초성 힌트: ${chosungText}</div>` : ''}
-                    <input type="text" id="readingShortInput" class="text-input-field" placeholder="정답을 입력하세요" style="width:100%; max-width:360px;" onkeypress="if(event.key==='Enter')window.ReadingEngine.submitShortAnswer()">
+                    <input type="text" id="readingShortInput" data-answer-input class="text-input-field" placeholder="정답을 입력하세요" style="width:100%; max-width:360px;" onkeypress="if(event.key==='Enter')window.ReadingEngine.submitShortAnswer()">
                     <div style="margin-top:14px;">
                         <button class="reading-btn-primary" onclick="window.ReadingEngine.submitShortAnswer()">✅ 정답 확인</button>
                     </div>
@@ -575,6 +575,7 @@
 
         if (isMatch) {
             inputEl.classList.add('correct');
+            window.AnswerFocus?.hold();
             if (typeof window.fairyPraise === 'function') {
                 window.fairyPraise();
             } else if (typeof window.speakFairyTTS === 'function') {

@@ -295,6 +295,7 @@
     }
 
     function handleCorrect(item) {
+        if (!session.sawAnswer[item.id]) window.AnswerFocus?.hold(); // 다음 문장까지 커서·자판 유지
         lockInput();
         stopDictationAudio();
         const input = document.getElementById('dictationInput');
@@ -416,7 +417,7 @@
         if (writeMode === 'notebook') {
             return `${toggle}<p class="dictation-notebook-guide">소리를 듣고 공책에 쓴 다음, 아래 버튼을 눌러 정답과 비교해 봐요.</p>`;
         }
-        return `${toggle}<input id="dictationInput" class="text-input-field dictation-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="들은 문장을 그대로 써 봐요" onkeydown="if(event.key === 'Enter' && !event.isComposing) window.KoreanDictation.verify()">`;
+        return `${toggle}<input id="dictationInput" data-answer-input class="text-input-field dictation-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="들은 문장을 그대로 써 봐요" onkeydown="if(event.key === 'Enter' && !event.isComposing) window.KoreanDictation.verify()">`;
     }
 
     function renderDictationUI(container) {

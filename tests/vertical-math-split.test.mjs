@@ -13,7 +13,8 @@ const sources = files.map(read);
 const htmlPath = 'kids/subjects/math/vertical_math.html';
 const html = read(htmlPath);
 const header = '// kids/js/vertical_math_grid.js - vertical_math_logic.js 분리 2/2: 나눗셈 시뮬레이터·격자 그리기·채점·결과·인쇄 (vertical_math_logic.js 다음에 로드)';
-const events = [{ target: 'document', type: 'DOMContentLoaded', callback: '' }];
+const events = [{ target: 'document', type: 'DOMContentLoaded', callback: '' },
+    { target: 'document', type: 'keydown', callback: '' }]; // PC 자판으로 칸 채우기 (2026-12-28)
 // 공개 함수(추가는 자유, 이름 변경·삭제만 실패). 앞 둘은 첫 파일, 뒤 둘은 둘째 파일에 있어야 한다.
 const globalFunctions = ['generateQuestions', 'getMemoCanvasPoint', 'initMemoPad',
     'isVerticalMathInProgress', 'resizeMemoCanvas', 'setFocus'];

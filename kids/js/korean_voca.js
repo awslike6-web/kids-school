@@ -216,6 +216,7 @@
                     if (inputVal === correctTarget) {
                         if (typeof window.speakFairyTTS === 'function') window.speakFairyTTS("정답이에요! 아주 훌륭해요!");
                         inputEl.classList.add('correct');
+                        window.AnswerFocus?.hold();
                         advanceQuiz(1000);
                     } else {
                         inputEl.classList.add('wrong');
@@ -232,7 +233,7 @@
 
                 interactiveHtml = `
                     <div class="interactive-input-group" style="margin-bottom: 20px;">
-                        <input id="vocaSubjectiveInput" class="text-input-field" type="text" autocomplete="off" placeholder="정답 단어를 입력하세요!" onkeypress="if(event.key === 'Enter') verifyKoreanVocaSubjective()" style="width:100%;">
+                        <input id="vocaSubjectiveInput" data-answer-input class="text-input-field" type="text" autocomplete="off" placeholder="정답 단어를 입력하세요!" onkeypress="if(event.key === 'Enter') verifyKoreanVocaSubjective()" style="width:100%;">
                     </div>
                     
                     <div style="display:flex; gap:10px; justify-content:center; margin-top:20px;">

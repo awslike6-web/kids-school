@@ -14,6 +14,7 @@ var requiredCores = [
     "daily-diary-sync.js?v=3a7c18b0",
     "daily-diary-submit.js?v=0bf77abb",
     "quiz-flow-controller.js?v=d62cde44",
+    "answer-focus.js?v=4da2e61e",
     "screentime-tracker.js?v=8ff321ea"
 ];
 

@@ -96,6 +96,7 @@
             window.resetGeminiChatErrorState();
         }
         inputEl.value = '';
+        window.AnswerFocus?.to(inputEl); // [전송] 단추로 보내도 이어서 쓸 수 있게
         appendSentenceMsg('user', text);
         
         const loadingId = appendSentenceMsg('ai', "⏳ 코코가 생각 중이에요...");
@@ -213,7 +214,7 @@
             </div>
             <div class="chat-box" id="sentenceChatBox" style="height:250px;"></div>
             <div class="interactive-input-group">
-                <input type="text" class="text-input-field" id="sentenceInput" placeholder="여기에 생각을 입력하세요!" onfocus="if(typeof resetGeminiChatErrorState==='function')resetGeminiChatErrorState()" onkeypress="if(event.key==='Enter') processSentenceInput()">
+                <input type="text" class="text-input-field" id="sentenceInput" data-answer-input placeholder="여기에 생각을 입력하세요!" onfocus="if(typeof resetGeminiChatErrorState==='function')resetGeminiChatErrorState()" onkeypress="if(event.key==='Enter') processSentenceInput()">
                 <button class="quiz-button" onclick="processSentenceInput()">전송</button>
             </div>
         `;

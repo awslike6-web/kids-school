@@ -427,8 +427,10 @@
   ];
 
   let currentQuizIdx = 0;
+  let isQuizAdvancing = false; // 정답 뒤 다음 문제를 기다리는 동안 다시 채점·보상하지 않는다
 
   function loadQuiz() {
+    isQuizAdvancing = false;
     const q = MATH_QUIZZES[currentQuizIdx];
     document.getElementById('quizQuestion').textContent = q.question;
     document.getElementById('quizAnswerInput').value = '';
@@ -436,11 +438,14 @@
   }
 
   async function checkQuizAnswer() {
+    if (isQuizAdvancing) return;
     const inputVal = parseInt(document.getElementById('quizAnswerInput').value, 10);
     const q = MATH_QUIZZES[currentQuizIdx];
     const msg = document.getElementById('quizResultMsg');
 
     if (inputVal === q.answer) {
+      isQuizAdvancing = true;
+      window.AnswerFocus?.hold();
       msg.innerHTML = '🎉 <b>정답입니다!</b> 💎 다이아 +2개(노션), 트로피 +30개, 스타 드롭 충전 완료!';
       msg.style.color = '#4ade80';
 
@@ -467,6 +472,7 @@
       setTimeout(() => {
         currentQuizIdx = (currentQuizIdx + 1) % MATH_QUIZZES.length;
         loadQuiz();
+        window.AnswerFocus?.to(document.getElementById('quizAnswerInput'));
       }, 2000);
     } else {
       msg.innerHTML = `❌ 아쉬워요! 다시 계산해볼까요? (힌트: ${q.hint})`;
@@ -527,6 +533,7 @@
     // 시뮬레이션 및 퀴즈
     document.getElementById('startSimBtn')?.addEventListener('click', runBattleSimulation);
     document.getElementById('submitQuizBtn')?.addEventListener('click', checkQuizAnswer);
+    document.getElementById('quizAnswerInput')?.addEventListener('keydown', e => { if (e.key === 'Enter') checkQuizAnswer(); });
 
     loadQuiz();
     calculateStats();

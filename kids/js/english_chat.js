@@ -96,6 +96,7 @@
                 window.resetGeminiChatErrorState();
             }
             inputEl.value = '';
+            window.AnswerFocus?.to(inputEl); // [전송] 단추로 보내도 이어서 쓸 수 있게
             appendSentenceMsg('user', text);
             
             const loadingId = appendSentenceMsg('ai', "⏳ 코코가 생각 중이에요...");
@@ -201,7 +202,7 @@
             </div>
             <div class="chat-box" id="sentenceChatBox" style="height:250px;"></div>
             <div class="interactive-input-group">
-                <input type="text" class="text-input-field" id="sentenceInput" placeholder="영어로 짧게 적어봐요! (예: I think..., I like...)" onfocus="if(typeof resetGeminiChatErrorState==='function')resetGeminiChatErrorState()" onkeypress="if(event.key==='Enter') processSentenceInput()">
+                <input type="text" class="text-input-field" id="sentenceInput" data-answer-input placeholder="영어로 짧게 적어봐요! (예: I think..., I like...)" onfocus="if(typeof resetGeminiChatErrorState==='function')resetGeminiChatErrorState()" onkeypress="if(event.key==='Enter') processSentenceInput()">
                 <button class="quiz-button" onclick="processSentenceInput()">Send</button>
             </div>
             <div style="font-size: 0.8rem; color: #888; text-align: center; margin-top: 5px;">💡 Tip: 단어 하나만 적거나 한글로 모르는 걸 물어봐도 코코가 친절하게 알려줘요!</div>

@@ -53,6 +53,7 @@
 | `kids/core/subject-room-hub.js` | `window.SubjectRoomHub` | 전 과목(6개 방) 공통 1줄 미니 헤더·2×2~2×3 가변 카드 그리드·설정 바텀시트 | `kids/css/subject-room-hub.css` |
 | `kids/core/subject_engine.js` | `SubjectEngine` | 교과 공통 초기화·학생 프로필 감지 헬퍼 | `docs/homeschool_spec.md` |
 | `kids/core/quiz-flow-controller.js` | `window.QuizChoices`, `triggerQuizAdvance`, `setQuizFlowMode` | 객관식 보기 자동 섞기(`arrange`/`shuffle`) + 아이별 스피드/탐구 템포 제어 | `docs/quiz_choice_shuffle_spec.md` |
+| `kids/core/answer-focus.js` | `window.AnswerFocus` (`hold`, `to`, `retryIfWrongOpen`) | 문제가 바뀌어도 글자·숫자 답 칸에 커서(폰은 자판) 유지. 답 칸에 `data-answer-input`, 정답 처리 첫 줄에 `hold()` | `docs/korean_spec.md` §5-3-2 |
 | `kids/core/quiz-feedback-overlay.js` | `promptQuizRetryOrSkip`, `getVocaCommonUrl`, `__quizLeaveGuard` | 오답 다시풀기·뜻풀이·보카사전 딥링크 모달·이탈 방지 가드 | `docs/core_catalog_archive.md` |
 | `kids/core/reading_engine.js` | `ReadingEngine` | 모바일 핀포인트 독해 뷰어·힌트·3단계 문제 엔진 | `docs/korean_spec.md` |
 | `kids/js/korean_homework.js` | `KoreanHomework` | 🎒 방학숙제 디딤돌: 회차별 먼저 배우기·숙제 책·다음 날 다시 만나기 화면 (민수 국어방) | `docs/korean_homework_vocab_spec.md` |
