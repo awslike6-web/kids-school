@@ -128,6 +128,8 @@
 }
 
 /* 2단계 문항 풀이 화면 */
+/* 영어방에는 전역 border-box가 없어 폰에서 답 칸·지문 단추가 카드 밖으로 넘쳤다 (2026-12-28) */
+.reading-question-wrapper, .reading-question-wrapper * { box-sizing: border-box; }
 .reading-question-wrapper {
     max-width: 650px;
     margin: 0 auto;

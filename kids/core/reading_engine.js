@@ -320,7 +320,7 @@
         const hintHtml = hintText ? `
             <div style="margin-bottom:14px;">
                 <button type="button" id="readingHintToggleBtn" class="reading-hint-toggle-btn ${isHintOpen ? 'active' : ''}" onclick="window.ReadingEngine.toggleHint()">
-                    💡 ${isHintOpen ? '이 문제의 결정적 단서 접기 🙈' : '이 문제의 결정적 단서 보기 (단락 힌트) 🔍'}
+                    ${hintToggleLabel()}
                 </button>
                 <div id="readingHintBox" class="reading-hint-box" style="display:${isHintOpen ? 'block' : 'none'};">
                     <div style="font-weight:bold; color:#059669; font-size:0.85rem; margin-bottom:4px;">✨ 지문 속 정답 단서:</div>
@@ -420,14 +420,21 @@
         if (isHintOpen) trackQuestion()?.hint(); // 단서를 열어 본 문항은 「힌트」로 센다 (문항기록)
         // 단서를 열 때만 힌트 음성 (fairy-engine.js)
         if (isHintOpen && typeof window.fairyHint === 'function') window.fairyHint();
+        syncHintView();
+    }
+
+    function hintToggleLabel() {
+        return `💡 ${isHintOpen ? '이 문제의 결정적 단서 접기 🙈' : '이 문제의 결정적 단서 보기 (단락 힌트) 🔍'}`;
+    }
+
+    // 단서 상자와 단추 글자를 isHintOpen에 맞춘다 (직접 열기·오답 때 저절로 열기 공용)
+    function syncHintView() {
         const box = document.getElementById('readingHintBox');
         const btn = document.getElementById('readingHintToggleBtn');
-        if (box) {
-            box.style.display = isHintOpen ? 'block' : 'none';
-        }
+        if (box) box.style.display = isHintOpen ? 'block' : 'none';
         if (btn) {
             btn.classList.toggle('active', isHintOpen);
-            btn.innerHTML = `💡 ${isHintOpen ? '이 문제의 결정적 단서 접기 🙈' : '이 문제의 결정적 단서 보기 (단락 힌트) 🔍'}`;
+            btn.textContent = hintToggleLabel();
         }
     }
 
@@ -552,8 +559,7 @@
             }
 
             isHintOpen = true;
-            const box = document.getElementById('readingHintBox');
-            if (box) box.style.display = 'block';
+            syncHintView();
 
             setTimeout(() => {
                 if (btn) btn.classList.remove('wrong');
@@ -604,12 +610,14 @@
             goNextSoon();
         } else {
             inputEl.classList.add('wrong');
-            if (typeof window.fairyEncourage === 'function') window.fairyEncourage();
-            if (typeof window.speakFairyTTS === 'function') window.speakFairyTTS("비슷했어요! 초성 힌트와 단락 단서를 다시 확인해 볼까요?");
+            if (typeof window.fairyEncourage === 'function') {
+                window.fairyEncourage();
+            } else if (typeof window.speakFairyTTS === 'function') {
+                window.speakFairyTTS("비슷했어요! 초성 힌트와 단락 단서를 다시 확인해 볼까요?");
+            }
 
             isHintOpen = true;
-            const box = document.getElementById('readingHintBox');
-            if (box) box.style.display = 'block';
+            syncHintView();
 
             setTimeout(() => {
                 inputEl.classList.remove('wrong');
