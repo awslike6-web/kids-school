@@ -249,6 +249,7 @@ window.SYSTEM_MAP_GENERATED = {
       {"name": "voca_common.js", "path": "kids-school-main/kids/common_space/voca_common.js", "domain": [], "docs": ["other_subjects_spec.md", "CORE_CATALOG.md", "core_catalog_archive.md"]},
       {"name": "voca_modal.js", "path": "kids-school-main/kids/common_space/voca_modal.js", "domain": [], "docs": ["CORE_CATALOG.md", "core_catalog_archive.md"]},
       {"name": "config.js", "path": "kids-school-main/kids/config.js", "domain": [], "docs": ["family_mail_spec.md", "family_quiz_spec.md", "gallery_archive_spec.md"]},
+      {"name": "answer-focus.js", "path": "kids-school-main/kids/core/answer-focus.js", "domain": [], "docs": ["korean_spec.md", "CORE_CATALOG.md"]},
       {"name": "bgm-player.js", "path": "kids-school-main/kids/core/bgm-player.js", "domain": [], "docs": ["bgm_system_spec.md", "CORE_CATALOG.md"]},
       {"name": "center-reading-audio.js", "path": "kids-school-main/kids/core/center-reading-audio.js", "domain": ["korean"], "docs": ["korean_spec.md", "CORE_CATALOG.md", "core_catalog_archive.md"]},
       {"name": "chat-memory.js", "path": "kids-school-main/kids/core/chat-memory.js", "domain": [], "docs": ["english_spec.md", "CORE_CATALOG.md", "core_catalog_archive.md"]},
