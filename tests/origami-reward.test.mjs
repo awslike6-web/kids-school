@@ -67,8 +67,8 @@ test('화면을 열면 멈추지 않고 하트 단계 단추 5개와 제목이 �
   assert.match(page.ids.get('currentOrigamiTitle').textContent, /하트/);
 });
 
-test('열두 작품을 모두 고를 수 있고, 도안 없는 인쇄 단추는 숨겨 둔다', () => {
-  assert.deepEqual([...html.matchAll(/data-model="(\w+)"( disabled)?/g)].map(m => [m[1], !!m[2]]), ['heart', 'dog', 'fortune', 'ttakji', 'top', 'star', 'hippo', 'hat', 'boat', 'frog', 'airplane', 'crane'].map(key => [key, false]));
+test('열세 작품을 모두 고를 수 있고, 도안 없는 인쇄 단추는 숨겨 둔다', () => {
+  assert.deepEqual([...html.matchAll(/data-model="(\w+)"( disabled)?/g)].map(m => [m[1], !!m[2]]), ['heart', 'dog', 'fortune', 'ttakji', 'top', 'star', 'balloon', 'hippo', 'hat', 'boat', 'frog', 'airplane', 'crane'].map(key => [key, false]));
   assert.match(html, /id="printPatternBtn"[^>]*display: none/);
 });
 
@@ -303,6 +303,15 @@ test('표창: 14단계를 접으면 보상이 나오고, 날릴 때마다 풍선
   assert.match(go(), /모두 터뜨렸어요/); assert.match(go(), /4개 남았어요/);
   await page.claim();
   assert.equal(JSON.parse(page.store.get('origami_reward_minseo')).ids.star, 'done');
+});
+
+test('풍선: 15단계를 접으면 보상이 나오고, 누르면 튀긴 횟수를 말한다', async () => {
+  const page = open(), { btn, desc, tap } = foldAll(page, 'balloon', 15);
+  assert.equal(btn.textContent, '통통 튀기기');
+  tap(180, 200); assert.equal(btn.disabled, true); page.wait(2500); assert.equal(btn.disabled, false); assert.match(desc(), /3번 튀었어요!$/);
+  btn.handlers.click(); page.wait(3300); assert.match(desc(), /5번 튀었어요! 신기록/);
+  await page.claim();
+  assert.equal(JSON.parse(page.store.get('origami_reward_minseo')).ids.balloon, 'done');
 });
 
 test('팽이: 12단계를 접으면 보상이 나오고, 돌리면 몇 바퀴인지 말한다', async () => {
