@@ -29,6 +29,9 @@
         if (text.includes("하교") || text.includes("학원") || text.includes("센터") || text.includes("수영") || text.includes("외부")) {
             return { num: 8, label: "하교 후", timeRange: "15:30~", display: "하교 후" };
         }
+        // 방학 시간표용 줄 (학교 교시와 맞지 않는 일정). 번호는 줄 순서라 교시 사이에 끼운다: 오전 < 1교시, 3교시 < 점심 < 4교시, 6교시 < 오후 < 방과후
+        const daypart = { "오전": 0.5, "점심": 3.5, "오후": 6.5, "저녁": 9 }[text];
+        if (daypart) return { num: daypart, label: text, timeRange: "", display: text };
         const match = text.match(/(\d)\s*교시(?:\s*\(([^)]+)\))?/);
         if (match) {
             const num = parseInt(match[1], 10);
@@ -65,6 +68,9 @@
         const periodDate = periodProp?.date || null;
         const alertDate = p["알림"]?.date || null;
         const customDate = p["날짜"]?.date || null;
+        // 고정 시간표 DB 「적용 기간」: 비면 학기 수업, 있으면 그 기간에만 쓰는 수업(방학 등). 끝이 비면 하루만
+        const validDate = p["적용 기간"]?.date || null;
+        const dayPart = iso => (iso ? String(iso).slice(0, 10) : null);
         let periodNum = typeof periodSlot.num === 'number' ? periodSlot.num : null;
         if (periodNum === null && periodDate?.start) {
             periodNum = inferPeriodNumFromDate(periodDate);
@@ -101,6 +107,8 @@
             isCompleted: p["완료"]?.checkbox || false,
             memo: (p["메모"]?.rich_text || []).map(t => t.plain_text).join("") || "",
             link: p["링크"]?.url || "",
+            validFrom: dayPart(validDate?.start),
+            validTo: dayPart(validDate?.end || validDate?.start),
             createdAt: page.created_time || null,
             pageContent: ""
         };
@@ -253,7 +261,8 @@
             const result = {
                 staticRows: staticRows || [],
                 overlayRows: overlayRows || [],
-                allRows: [...(staticRows || []), ...(overlayRows || [])]
+                // 기간이 있는 수업(방학 표시행 등)은 공지·띠배너로 새지 않게 staticRows에만 둔다
+                allRows: [...(staticRows || []).filter(row => !row.validFrom), ...(overlayRows || [])]
             };
 
             saveTimetableToCache(result);

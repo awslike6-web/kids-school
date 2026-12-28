@@ -271,10 +271,14 @@ test('시간표: 로비 전용 키, 오늘 받았으면 안 부름, []면 저장
   assert.equal(await sb.LobbyTodayPath.refreshStaticTimetable(TODAY), true);
   const saved = JSON.parse(st.getItem('MINMIN_TIMETABLE_STATIC_V1'));
   assert.ok(saved.savedAt > 0);
-  assert.deepEqual({ date: saved.date, rows: saved.rows }, { date: TODAY, rows: [{ child: '민서', dayOfWeek: '화요일', subject: '국어', periodNum: 2 }] });
+  assert.deepEqual({ date: saved.date, rows: saved.rows }, { date: TODAY, rows: [{ child: '민서', dayOfWeek: '화요일', subject: '국어', periodNum: 2, validFrom: null, validTo: null }] });
   assert.equal(refreshed, 1);
   assert.equal(await sb.LobbyTodayPath.refreshStaticTimetable(TODAY), false);
   assert.equal(fetches, 2);
+  // 「적용 기간」을 모르던 옛 저장본은 오늘 것이라도 다시 받는다
+  st.setItem('MINMIN_TIMETABLE_STATIC_V1', JSON.stringify({ date: TODAY, rows: [{ child: '민서', dayOfWeek: '화요일', subject: '국어', periodNum: 2 }] }));
+  assert.equal(await sb.LobbyTodayPath.refreshStaticTimetable(TODAY), true);
+  assert.equal(fetches, 3);
 });
 
 test('시간표 읽는 순서: 시간표 화면 캐시 → 로비 키 → 기본 시간표', () => {

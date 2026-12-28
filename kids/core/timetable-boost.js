@@ -88,8 +88,38 @@
         return sources.sort((a, b) => b.at - a.at).map(source => source.rows);
     }
 
+    /** 그 요일이 가리키는 날짜 'YYYY-MM-DD' (오늘부터 6일 뒤까지 중 하루, 기기 현지 시각) */
+    function dateForDay(dayName, now = new Date()) {
+        const ahead = (DAY_NAMES.indexOf(dayName) - now.getDay() + 7) % 7;
+        const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + ahead);
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    /** 그 날짜에 적용되는 기간 행 전부(표시행 포함). 하나라도 있으면 그날은 방학 시간표 (아이 칸이 비면 두 아이 모두) */
+    function seasonRows(rows, childName, dateStr) {
+        return (Array.isArray(rows) ? rows : []).filter(row => row && row.validFrom
+            && (!row.child || row.child === childName)
+            && row.validFrom <= dateStr && dateStr <= (row.validTo || row.validFrom));
+    }
+
+    /** 요일·교시·과목이 다 비고 이름과 기간만 있는 「겨울방학」 같은 표시행 */
+    function isSeasonMarker(row) {
+        return !row.dayOfWeek && !row.subject && typeof row.periodNum !== 'number';
+    }
+
+    /**
+     * 한 아이·한 요일의 방학 시간표. 방학이 아니면 null, 방학인데 수업이 없으면 빈 배열(학기 과목으로 되돌리지 않음).
+     * 요일 칸이 빈 수업은 월~금 매일. docs/timetable_diary_spec.md §1-3
+     */
+    function getSeasonLessons(rows, childName, dayName, now = new Date()) {
+        const active = seasonRows(rows, childName, dateForDay(dayName, now));
+        if (!active.length) return null;
+        return active.filter(row => !isSeasonMarker(row) && (row.dayOfWeek ? row.dayOfWeek === dayName : !['토요일', '일요일'].includes(dayName)));
+    }
+
     /**
      * 한 요일의 5대 교과 (교시 순, 중복 없음). docs/today_path_spec.md §4-1·§15-5
+     * - 그 요일의 날짜가 「적용 기간」 안이면 방학 시간표의 교과만(없으면 빈 배열).
      * - 출처를 차례로 보고, 그 학생 행이 있는 첫 출처만 쓴다(그날 교과가 없으면 빈 배열).
      * - 학생·요일·과목은 노션 select 원문과 정확히 같은 글자만 받는다(약속·상상 같은 통합교과는 버림).
      * - 어느 출처에도 그 학생 행이 없을 때만 코드 안 기본 시간표.
@@ -99,13 +129,21 @@
         const name = resolveChildName(childName);
         let mine = [];
         for (const rows of sources || []) {
-            mine = Array.isArray(rows) ? rows.filter(row => row && row.child === name) : [];
+            const season = getSeasonLessons(rows, name, dayName);
+            if (season) return pickSubjects(season);
+            mine = Array.isArray(rows) ? rows.filter(row => row && row.child === name && !row.validFrom) : [];
             if (mine.length) break;
         }
         if (mine.length === 0) return [...((DEFAULT_TIMETABLE[name] || {})[dayName] || [])];
-        const ordered = mine
-            .filter(row => row.dayOfWeek === dayName && TARGET_SUBJECTS.includes(row.subject))
-            .sort((a, b) => (Number(a.periodNum) || 0) - (Number(b.periodNum) || 0));
+        return pickSubjects(mine.filter(row => row.dayOfWeek === dayName));
+    }
+
+    /** 5대 교과만 교시 순으로 한 번씩 */
+    function pickSubjects(rows) {
+        const order = row => (typeof row.periodNum === 'number' ? row.periodNum : 24); // 시간 안 정한 수업은 맨 뒤
+        const ordered = rows
+            .filter(row => TARGET_SUBJECTS.includes(row.subject))
+            .sort((a, b) => order(a) - order(b));
         return [...new Set(ordered.map(row => row.subject))];
     }
 
@@ -188,6 +226,10 @@
     window.TimetableBoost = {
         STATIC_CACHE_KEY,
         getTargetDays,
+        dateForDay,
+        seasonRows,
+        isSeasonMarker,
+        getSeasonLessons,
         getSubjectsForDay,
         getTimetableSubjects,
         getSubjectBoostInfo

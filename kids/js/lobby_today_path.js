@@ -118,11 +118,12 @@
     if (!TB || !TB.STATIC_CACHE_KEY || typeof window.fetchTimetableFromNotion !== 'function') return false;
     try {
       const saved = JSON.parse(localStorage.getItem(TB.STATIC_CACHE_KEY) || 'null');
-      if (saved && saved.date === today) return false;
+      // 「적용 기간」을 모르던 옛 저장본이면 오늘 받았어도 다시 받는다 (방학 행을 학기 행으로 읽지 않게)
+      if (saved && saved.date === today && (saved.rows || []).every(r => 'validFrom' in r)) return false;
     } catch (e) {}
     const rows = await window.fetchTimetableFromNotion({ dbId: config().STATIC_TIMETABLE_DB_ID || '32ba27115b68828bbda201a1bdce12fc', fetchPageContent: false });
     if (!Array.isArray(rows) || !rows.length) return false;
-    const slim = rows.map(r => ({ child: r.child, dayOfWeek: r.dayOfWeek, subject: r.subject, periodNum: r.periodNum }));
+    const slim = rows.map(r => ({ child: r.child, dayOfWeek: r.dayOfWeek, subject: r.subject, periodNum: r.periodNum, validFrom: r.validFrom || null, validTo: r.validTo || null }));
     try { localStorage.setItem(TB.STATIC_CACHE_KEY, JSON.stringify({ date: today, savedAt: Date.now(), rows: slim })); } catch (e) { return false; }
     if (typeof window.__lobbyRefreshBoosts === 'function') window.__lobbyRefreshBoosts(); // 버프 배지도 새 시간표로
     return true;
