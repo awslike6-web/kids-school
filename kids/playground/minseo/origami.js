@@ -95,6 +95,16 @@
       poseText: ['모자 쓰기', '다른 친구 씌우기'],
       ...foldModel('hat')
     },
+    ttakji: {
+      id: 'ttakji',
+      name: '💥 힘센 딱지',
+      icon: '💥',
+      claimText: '💥 딱지 접기 성공! (보상 받기)',
+      tagline: '색종이 두 장으로 접어요. 다 접으면 딱지치기를 할 수 있어요!',
+      color: 'red',
+      poseText: ['딱지치기 준비', '내리치기'],
+      ...foldModel('ttakji')
+    },
     hippo: {
       id: 'hippo',
       name: '🦛 수다쟁이 하마',

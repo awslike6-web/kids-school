@@ -1,4 +1,4 @@
-// 종이접기 마지막 놀이 (window.OrigamiPlay): 동서남북 벌리기, 강아지 얼굴 그리기, 종이배 띄우기, 모자 쓰기, 하마 말하기.
+// 종이접기 마지막 놀이 (window.OrigamiPlay): 동서남북 벌리기, 강아지 얼굴 그리기, 종이배 띄우기, 모자 쓰기, 하마 말하기, 딱지치기.
 // 다 접은 종이를 입체로 세워 그리는 장면만 맡는다. 손가락·시간·단추는 origami-fold.js가 넘겨 준다. 약속은 docs/origami_spec.md §3.
 // 장면 하나 = { draw(v, state, step, e), act(v, step) → 움직이는 시간(ms), land(v), tap(v, step, q) → 처리했는지, pen: 손가락으로 그리는 장면인지 }
 // v = { ctx, cam, W, H, orbit, fly, toy(장면이 쓰는 기억. 단계를 옮기면 비워진다), project, unproject, drawPaper, inOrder, whole }
@@ -256,5 +256,58 @@
     act({ toy }, { lines }) { toy.n = ((toy.n ?? -1) + 1) % lines.length; toy.say = lines[toy.n]; toy.said = (toy.said || 0) + 1; return 700 + toy.say.length * 130; }
   };
 
-  window.OrigamiPlay = { fortune, face, boat, hat, hippo, mouth, petals, hull, boatParts, hatParts, jaws };
+  // ---------- 딱지치기 ----------
+  // 앞에 놓인 딱지(THERE)의 가장자리를 치면 뒤집히고, 가운데를 치면 꿈쩍하지 않는다. 바닥은 z = 0, 딱지의 반 변은 1/3이다.
+  const THERE = [0, .42], HOME = [0, -.52], HALF = 1 / 3, RIM = .15, HIT = .4, AUTO = [[0, .02], [.27, -.12], [-.25, .2], [.05, -.28]];
+  const RIVALS = [[[255, 196, 38], [24, 160, 98]], [[255, 128, 171], [64, 186, 213]], [[138, 86, 226], [255, 150, 40]], [[70, 80, 95], [200, 208, 216]]];
+  const ttakji = {
+    draw(v, state, step, e) {
+      const O = window.OrigamiEngine, { ctx, cam, fly, toy, W, H } = v, t = fly ? fly.t : 0, part = (a, b) => ease(clamp((t - a) / (b - a))), aim = toy.hit ?? AUTO[0];
+      cam.c = [0, lerp(0, .12, e), 0]; cam.s = lerp(cam.s, Math.min(W, H) * .52, e); cam.yaw = v.orbit[0] * e; cam.tilt = lerp(TILT, .68 + v.orbit[1] * .6, e);
+      const put = (faces, [x, y], z, turn, axis) => { const M = O.spin([0, 0], axis ?? [1, 0], turn); M[9] += x; M[10] += y; M[11] += z; return { faces, z, M, T: f => O.mul3(M, O.lift(f.m)) }; };
+      const rival = (who, x, z, turn, axis) => put(state.faces.map(f => ({ ...f, tint: RIVALS[who % RIVALS.length][f.sheet ? 1 : 0] })), [THERE[0] + x, THERE[1]], z, turn, axis);
+      // 내 딱지: 들어 올려(~.28) 내리치고(HIT) 튕겨 돌아온다
+      const spot = [THERE[0] + aim[0], THERE[1] + aim[1]], go = part(0, .28) - part(HIT, .72), z = t < HIT ? .72 * part(0, .28) * (1 - clamp((t - .28) / (HIT - .28)) ** 2) : Math.sin(PI * clamp((t - HIT) / .32)) * .35;
+      const mine = put(state.faces, HOME.map((p, i) => lerp(p * e, spot[i], go)), z + (t >= HIT && t < .72 ? .02 : 0), -.5 * Math.sin(PI * clamp(t / HIT)));
+      const k = clamp((t - HIT) / .42), hop = Math.sin(PI * k), next = fly && toy.gone ? 1 - part(.02, .26) : 0, rivals = [];
+      if (next && t < .2) rivals.push(rival(toy.gone.who, -1.7 * part(0, .2), 0, PI, toy.gone.axis));
+      rivals.push(toy.over ? rival(toy.who ?? 0, 0, 0, PI, toy.over) : rival(toy.who ?? 0, 1.7 * next, hop * (toy.win ? .62 : .05), toy.win ? PI * ease(k) : 0, axisOf(aim)));
+      ctx.save(); ctx.globalAlpha = e;
+      const floor = ({ M, z }) => { const P = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([x, y]) => { const q = O.at3(M, x * HALF, y * HALF); return v.project([q[0] + z * .12, q[1] - z * .08, 0]); }); ctx.beginPath(); trace(ctx, P); ctx.globalAlpha = e * lerp(.28, .1, clamp(z)); ctx.fillStyle = '#06263b'; ctx.fill(); };
+      [...rivals, mine].forEach(floor); ctx.globalAlpha = e;
+      const drawn = v.inOrder([...rivals, mine]);
+      for (const g of drawn) { ctx.globalAlpha = g === mine ? 1 : e; v.drawPaper([g], state.hinges); }
+      if (!fly && !toy.over) { // 노릴 곳
+        ctx.beginPath(); trace(ctx, [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([x, y]) => v.project([THERE[0] + x * .38, THERE[1] + y * .38, 0])));
+        ctx.globalAlpha = e; ctx.setLineDash([8, 8]); ctx.lineWidth = 3.5; ctx.strokeStyle = '#ffd23e'; ctx.stroke(); ctx.setLineDash([]);
+      }
+      const boom = (t - HIT) / .14; // 부딪친 자국
+      if (boom > 0 && boom < 1) {
+        const o = v.project([...spot, .05]); ctx.beginPath(); ctx.globalAlpha = 1 - boom; ctx.lineCap = 'round'; ctx.lineWidth = 5; ctx.strokeStyle = '#ffd23e';
+        for (let i = 0; i < 10; i++) { const a = i * PI / 5 + .2, r = cam.s * (.3 + .3 * boom); ctx.moveTo(o[0] + Math.cos(a) * r, o[1] + Math.sin(a) * r * .8); ctx.lineTo(o[0] + Math.cos(a) * (r + 16), o[1] + Math.sin(a) * (r + 16) * .8); }
+        ctx.stroke();
+      }
+      ctx.restore();
+    },
+    /** 누른 곳을 겨눌 자리로 기억한다. 딱지 밖이나 이미 뒤집힌 딱지를 누르면 단추와 같다. 내리치는 것은 act가 한다. */
+    tap(v, step, q) {
+      const { cam, toy } = v, [X, Y] = v.unproject(q).map((n, i) => n - cam.c[i]), c = Math.cos(cam.yaw), s = Math.sin(cam.yaw), p = [X * c + Y * s + cam.c[0] - THERE[0], Y * c - X * s + cam.c[1] - THERE[1]];
+      if (!toy.over && Math.max(...p.map(Math.abs)) < HALF + .1) toy.aim = p.map(n => Math.max(-HALF, Math.min(HALF, n)));
+      return false;
+    },
+    act({ toy }) {
+      toy.hit = toy.aim ?? AUTO[(toy.auto = (toy.auto ?? (toy.wins ? 0 : -1)) + 1) && 1 + (toy.auto - 1) % 3]; toy.aim = null; toy.say = '';
+      toy.gone = toy.over ? { who: toy.who ?? 0, axis: toy.over } : null; if (toy.over) { toy.who = (toy.who ?? 0) + 1; toy.over = null; }
+      toy.win = Math.max(...toy.hit.map(Math.abs)) > RIM;
+      return 2100;
+    },
+    land({ toy }) {
+      if (toy.win) { toy.over = axisOf(toy.hit); toy.wins = (toy.wins ?? 0) + 1; }
+      toy.say = toy.win ? `탁! 뒤집혔다! 딱지를 ${toy.wins}장 땄어요.` : '가운데를 치면 꿈쩍도 안 해요. 가장자리를 노려 보세요!'; toy.said = (toy.said || 0) + 1;
+    }
+  };
+  /** 친 자리의 반대쪽으로 넘어가는 축 */
+  const axisOf = ([x, y]) => { const d = Math.hypot(x, y) || 1; return [-y / d, x / d]; };
+
+  window.OrigamiPlay = { ttakji, fortune, face, boat, hat, hippo, mouth, petals, hull, boatParts, hatParts, jaws };
 })();
