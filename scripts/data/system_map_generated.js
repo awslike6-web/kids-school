@@ -367,6 +367,7 @@ window.SYSTEM_MAP_GENERATED = {
       {"name": "origami-engine.js", "path": "kids-school-main/kids/playground/minseo/origami-engine.js", "domain": [], "docs": ["homeschool_spec.md", "origami_spec.md", "CORE_CATALOG.md"]},
       {"name": "origami-fold.js", "path": "kids-school-main/kids/playground/minseo/origami-fold.js", "domain": [], "docs": ["homeschool_spec.md", "origami_spec.md", "CORE_CATALOG.md"]},
       {"name": "origami-folds.js", "path": "kids-school-main/kids/playground/minseo/origami-folds.js", "domain": [], "docs": ["homeschool_spec.md", "origami_spec.md", "CORE_CATALOG.md"]},
+      {"name": "origami-play.js", "path": "kids-school-main/kids/playground/minseo/origami-play.js", "domain": [], "docs": ["homeschool_spec.md", "origami_spec.md", "CORE_CATALOG.md"]},
       {"name": "origami.js", "path": "kids-school-main/kids/playground/minseo/origami.js", "domain": [], "docs": ["homeschool_spec.md", "origami_spec.md"]},
       {"name": "brawl_dps.js", "path": "kids-school-main/kids/playground/minsu/brawl_dps.js", "domain": [], "docs": ["homeschool_spec.md"]},
       {"name": "starr_drop_engine.js", "path": "kids-school-main/kids/playground/starr_drop_engine.js", "domain": [], "docs": ["homeschool_spec.md"]},
