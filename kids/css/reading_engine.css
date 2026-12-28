@@ -462,3 +462,6 @@
     border-radius: 10px;
 }
 
+/* 답 칸 아래 안내 메시지 (alert 창 대신) */
+.answer-msg { margin: 8px 0 0; font-weight: bold; font-size: 1.05rem; line-height: 1.5; color: #b45309; }
+.answer-msg:empty { display: none; }

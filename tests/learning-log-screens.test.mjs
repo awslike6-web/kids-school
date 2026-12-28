@@ -50,7 +50,7 @@ const read = (rel) => readFileSync(new URL(`../${rel}`, import.meta.url), 'utf8'
 function quizSandbox(extra = {}) {
   const sandbox = {
     console, Math: Object.assign(Object.create(Math), { random: makeSeedRng(9) }), parseInt, isNaN,
-    setTimeout: (fn) => fn(),
+    setTimeout: (fn) => fn(), clearTimeout() {},
     document: { readyState: 'complete', head: makeFakeElement('head'), body: makeFakeElement('body'),
       createElement: (t) => makeMiniEl(t), getElementById: () => null, querySelectorAll: () => [], addEventListener() {} },
     localStorage: { getItem: () => null, setItem() {} }, MutationObserver: class { observe() {} },
@@ -105,4 +105,52 @@ test('정밀 독해: 단서 글이 없는 문항은 틀려도 힌트로 세지 �
   sb.ReadingEngine.chooseAnswer(2);
   sb.ReadingEngine.chooseAnswer(0);
   assert.deepEqual(plainLog(sb.LearningLog), [{ subject: '국어', key: 'r:no-clue:0', firstTry: false, hinted: false, picks: ['다'] }]);
+});
+
+test('정밀 독해: 빈칸 안내는 화면 안에 띄우고, 맞힌 뒤 또 눌러도 보상은 한 번·문제는 하나만 넘어간다', async () => {
+  const byId = {}, awards = [], timers = [], alerts = [];
+  const sb = quizSandbox({ triggerAwardDispense: (n, type) => awards.push(type), alert: (m) => alerts.push(m) });
+  const cleared = [];
+  sb.setTimeout = (fn) => { timers.push(fn); return timers.length; };
+  sb.clearTimeout = (id) => cleared.push(id);
+  sb.document.getElementById = (id) => byId[id] || null;
+  vm.runInContext(read('kids/core/quiz-flow-controller.js'), sb);
+  vm.runInContext(read('kids/core/reading_engine.js'), sb);
+  const short = (question, answer) => ({ type: 'short', question, answer });
+  const passage = { id: 'short', title: '단답', track: '🏥 센터 독해', grade: '5-2', unit: '1단원', fullText: '한 줄.',
+    questions: [short('하나?', '해'), { question: '고르세요.', choices: ['가', '나', '다', '라'], answer: '가' }, short('셋?', '별')] };
+  sb.fetchReadingPassagesFromNotion = async () => [passage];
+  const container = makeMiniEl('div');
+  await sb.ReadingEngine.renderLobby(container, { subject: '국어', grade: '5-2' });
+  sb.ReadingEngine.startMission('short');
+  sb.ReadingEngine.startQuestions();
+  const input = byId.readingShortInput = Object.assign(makeMiniEl('input'), { focus() {} });
+  const msg = byId.readingShortMsg = makeMiniEl('p');
+  timers.length = 0;
+
+  input.value = '  '; sb.ReadingEngine.submitShortAnswer();
+  assert.match(msg.textContent, /정답을 입력/);
+  assert.deepEqual([alerts, awards, timers.length], [[], [], 0]);
+
+  input.value = '해';
+  sb.ReadingEngine.submitShortAnswer(); sb.ReadingEngine.submitShortAnswer();
+  assert.equal(msg.textContent, '');
+  assert.deepEqual([awards.length, timers.length], [1, 1]);
+  timers.shift()();
+  assert.match(container.innerHTML, /고르세요/);
+
+  timers.length = 0;
+  for (let i = 0; i < 4; i++) byId[`choiceBtn_${i}`] = makeMiniEl('button');
+  sb.ReadingEngine.chooseAnswer(0); sb.ReadingEngine.chooseAnswer(0); sb.ReadingEngine.chooseAnswer(1);
+  assert.deepEqual([awards.length, timers.length], [2, 1]);
+  timers.shift()();
+  assert.match(container.innerHTML, /셋\?/);
+
+  // 맞힌 직후 다른 지문을 열면 기다리던 넘김은 버리고, 새 지문은 바로 채점된다
+  input.value = '별'; sb.ReadingEngine.submitShortAnswer();
+  const waiting = timers.length;
+  sb.ReadingEngine.startMission('short'); sb.ReadingEngine.startQuestions();
+  assert.ok(cleared.includes(waiting));
+  input.value = '해'; sb.ReadingEngine.submitShortAnswer();
+  assert.equal(awards.length, 4);
 });

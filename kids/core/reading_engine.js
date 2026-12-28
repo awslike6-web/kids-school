@@ -162,6 +162,7 @@
      */
     async function renderReadingLobby(container, options = {}) {
         stopAudio();
+        cancelNext();
         currentStep = 0;
         activePassage = null;
         activeQuestionIdx = 0;
@@ -214,6 +215,7 @@
      */
     function startMission(passageId) {
         stopAudio();
+        cancelNext();
         activePassage = currentPassages.find(p => p.id === passageId);
         if (!activePassage) return;
         questionTrackId = ''; // 같은 지문을 다시 풀면 문항기록도 새로 센다
@@ -335,6 +337,7 @@
                 <div style="margin: 20px 0;">
                     ${chosungText ? `<div class="quiz-hint-box" style="margin-bottom:12px;">초성 힌트: ${chosungText}</div>` : ''}
                     <input type="text" id="readingShortInput" data-answer-input class="text-input-field" placeholder="정답을 입력하세요" style="width:100%; max-width:360px;" onkeypress="if(event.key==='Enter')window.ReadingEngine.submitShortAnswer()">
+                    <p id="readingShortMsg" class="answer-msg" role="status"></p>
                     <div style="margin-top:14px;">
                         <button class="reading-btn-primary" onclick="window.ReadingEngine.submitShortAnswer()">✅ 정답 확인</button>
                     </div>
@@ -496,7 +499,21 @@
         return questionTrack;
     }
 
+    // 맞힌 뒤 다음 문제를 기다리는 동안에는 다시 채점·보상하지 않는다 (객관식·단답 공용)
+    let isAdvancing = false, advanceTimer = null;
+    function cancelNext() { clearTimeout(advanceTimer); isAdvancing = false; } // 서가·다른 지문으로 옮기면 기다리던 넘김을 버린다
+    function goNextSoon() {
+        isAdvancing = true;
+        advanceTimer = setTimeout(() => {
+            isAdvancing = false;
+            isHintOpen = false;
+            activeQuestionIdx++;
+            renderQuestionStep();
+        }, 1200);
+    }
+
     function chooseAnswer(selectedIdx) {
+        if (isAdvancing) return;
         const q = activePassage.questions[activeQuestionIdx];
         const correctIdx = resolveAnswerIndex(q);
         const track = trackQuestion();
@@ -524,11 +541,7 @@
                 window.triggerAwardDispense(1, 'reading');
             }
 
-            setTimeout(() => {
-                isHintOpen = false;
-                activeQuestionIdx++;
-                renderQuestionStep();
-            }, 1200);
+            goNextSoon();
         } else {
             // 오답: 에러리스 학습 안내 & 힌트 자동 개방
             if (btn) btn.classList.add('wrong');
@@ -553,10 +566,12 @@
      */
     function submitShortAnswer() {
         const inputEl = document.getElementById('readingShortInput');
-        if (!inputEl) return;
+        if (!inputEl || isAdvancing) return;
         const userText = inputEl.value.trim();
+        const msgEl = document.getElementById('readingShortMsg'); // alert 창은 폰 자판을 내려 버려서 화면 안에 띄운다
+        if (msgEl) msgEl.textContent = userText ? '' : '정답을 입력해 주세요!';
         if (!userText) {
-            alert("정답을 입력해 주세요!");
+            inputEl.focus();
             return;
         }
 
@@ -586,11 +601,7 @@
                 window.triggerAwardDispense(1, 'reading');
             }
 
-            setTimeout(() => {
-                isHintOpen = false;
-                activeQuestionIdx++;
-                renderQuestionStep();
-            }, 1200);
+            goNextSoon();
         } else {
             inputEl.classList.add('wrong');
             if (typeof window.fairyEncourage === 'function') window.fairyEncourage();
