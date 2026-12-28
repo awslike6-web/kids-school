@@ -360,11 +360,12 @@
   }
 
   // -------------------------------------------------------------
-  // 6. 완성 보상: 작품마다 하루 한 번 (민수 다이아몬드·민서 하리보 젤리 2개 + 미술 경험치 2)
+  // 6. 완성 보상: 작품마다 하루 한 번, 모두 합쳐 하루 세 작품까지 (민수 다이아몬드·민서 하리보 젤리 2개 + 미술 경험치 2)
   //    지급은 미술방과 같은 ArtReward.createGiver가 하고, 여기서는 하루 장부만 맡는다.
   //    장부 origami_reward_{아이} = { day, ids: { 작품: 시작한 시각(넣는 중) | 'done' } } — 이 기기의 오늘 것만 본다.
   // -------------------------------------------------------------
   const REWARD_AMOUNT = 2;
+  const DAILY_MODELS = 3; // 하루에 보상을 주는 작품 수 (2개씩이므로 하루 최대 6개)
   const kstDay = () => new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Seoul' }).format(new Date()); // YYYY-MM-DD
 
   function readRewardBook(key, day) {
@@ -387,6 +388,10 @@
     // 넣는 중에 화면을 나가 끝을 못 본 것은 LEFT_MS가 지나면 다시 받을 수 있다
     if (state === 'done' || (state && Date.now() - state < ArtReward.LEFT_MS)) {
       return { given: false, text: '이 작품의 보상은 오늘 이미 받았어요. 내일 또 받을 수 있어요!' };
+    }
+    // 끝을 못 본 다른 작품도 받은 것으로 센다(그 작품은 위 규칙대로 다시 받을 수 있다)
+    if (Object.keys(ids).filter(id => id !== modelKey).length >= DAILY_MODELS) {
+      return { given: false, text: `오늘 종이접기 보상 ${DAILY_MODELS}번을 모두 받았어요. 접기는 계속할 수 있고, 보상은 내일 또 받을 수 있어요!` };
     }
     // 기다리기 전에 장부부터 적는다. 장부를 못 적으면 거듭 받을 수 있으므로 지급하지 않는다
     if (!saveRewardBook(key, day, { ...ids, [modelKey]: Date.now() })) return { given: false, text: '지금은 보상을 넣지 못했어요.' };

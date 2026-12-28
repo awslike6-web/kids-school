@@ -105,6 +105,39 @@ test('같은 작품은 하루 한 번만: 잇달아 누르거나 다시 들어�
   assert.equal(again.patches.length, 1);
 });
 
+test('하루 세 작품까지만: 네 번째 작품은 안 주고, 실패한 것은 세지 않고, 다음 날과 다른 아이는 새로 센다', async () => {
+  const day = '2026-12-27', now = Date.parse(`${day}T10:00:00+09:00`), book = ids => new Map([['origami_reward_minseo', JSON.stringify({ day, ids })]]);
+  const third = open({ now, store: book({ crane: 'done', frog: 'done' }) });
+  await third.claim();
+  assert.equal(third.patches.length, 1);
+  assert.deepEqual(JSON.parse(third.store.get('origami_reward_minseo')).ids, { crane: 'done', frog: 'done', heart: 'done' });
+
+  const fourth = open({ now, store: book({ crane: 'done', frog: 'done', airplane: 'done' }) });
+  await fourth.claim();
+  assert.equal(fourth.patches.length, 0);
+  assert.equal(fourth.drop.trophies + fourth.drop.drops, 0);
+  assert.equal(fourth.window.location.href, '');
+  assert.match(fourth.alerts[0], /보상 3번을 모두 받았어요/);
+  assert.equal(JSON.parse(fourth.store.get('origami_reward_minseo')).ids.heart, undefined);
+
+  const minsu = open({ now, user: 'son', name: '민수', store: fourth.store });
+  await minsu.claim();
+  assert.equal(minsu.patches.length, 1);
+  fourth.clock.now += 24 * 3600000;
+  await fourth.claim();
+  assert.equal(fourth.patches.length, 1);
+
+  // 지급이 실패하면 장부에서 지워져 자리를 차지하지 않는다
+  const broken = open({ now, store: book({ crane: 'done', frog: 'done' }) });
+  const grant = broken.window.MinminRewardGrant;
+  broken.window.MinminRewardGrant = { ...grant, grant: async () => { throw new Error('실패'); } };
+  await broken.claim();
+  assert.equal(JSON.parse(broken.store.get('origami_reward_minseo')).ids.heart, undefined);
+  broken.window.MinminRewardGrant = grant;
+  await broken.claim();
+  assert.equal(broken.patches.length, 1);
+});
+
 test('아이마다 따로 세고, 부모님 계정에는 아무것도 주지 않는다', async () => {
   const first = open();
   await first.claim();
