@@ -260,7 +260,7 @@ test('B1 reading_engine.js: 섞인 순서로 배지 번호를 그리되 data-cho
   const sandbox = {
     console,
     Math: Object.assign(Object.create(Math), { random: makeSeedRng(202) }),
-    setTimeout: (fn) => fn(),
+    setTimeout: (fn) => fn(), clearTimeout() {},
     parseInt,
     isNaN,
     document: {
