@@ -64,8 +64,7 @@
    */
   function split(state, step, op) {
     const line = foldLine(step.from, step.to), F = state.faces, byId = new Map(F.map((f, i) => [f.id, i]));
-    const D = F.map(f => placed(f).map(p => side(line, p)));
-    const pos = F.map((f, i) => half(f.poly, D[i], 1)), neg = F.map((f, i) => half(f.poly, D[i], -1));
+    const pos = F.map(f => half(f.poly, placed(f).map(p => side(line, p)), 1));
     const posNow = F.map((f, i) => pos[i] && pos[i].map(p => at(f.m, p)));
     const move = new Set();
     if (step.all) F.forEach((f, i) => pos[i] && move.add(i));
@@ -81,9 +80,15 @@
         for (let j = i + 1; j < F.length; j++) if (!move.has(j) && pos[j] && overlap(posNow[i], posNow[j])) todo.push(j);
       }
     }
+    return divide(state, line, move, op);
+  }
+  /** 고른 조각(move: faces의 자리 번호)만 선에서 나눈다. n 쪽 조각이 움직이는 묶음이 된다. */
+  function divide(state, line, move, op) {
+    const F = state.faces, byId = new Map(F.map((f, i) => [f.id, i])), D = F.map(f => placed(f).map(p => side(line, p)));
+    const pos = F.map((f, i) => half(f.poly, D[i], 1)), neg = F.map((f, i) => half(f.poly, D[i], -1));
     let next = state.next; const faces = [], parts = new Map(), moving = new Set(), hinges = [], marks = [];
     F.forEach((f, i) => {
-      if (!move.has(i)) { faces.push(f); return; }
+      if (!move.has(i) || !pos[i]) { faces.push(f); return; }
       if (!neg[i]) { faces.push(f); moving.add(f.id); return; }
       const a = { ...f, poly: neg[i] }, b = { ...f, id: next++, poly: pos[i] };
       faces.push(a, b); moving.add(b.id); parts.set(f.id, [a.id, b.id]);
@@ -106,10 +111,13 @@
     return { pre: { faces, hinges, next }, moving, line, marks };
   }
 
-  /** 양쪽을 한 번에 접는 단계의 반대쪽 (pair = 세로 가운데 선의 x, level = 가로 가운데 선의 y, turn = 가운데를 돌아 마주 보는 귀퉁이). 모두 없으면 그 단계 하나뿐이다. */
+  /** 양쪽을 한 번에 접는 단계의 반대쪽 (pair = 세로 가운데 선의 x, level = 가로 가운데 선의 y, turn = 한가운데 점을 돌아 마주 보는 귀퉁이, four = 네 귀퉁이). 모두 없으면 그 단계 하나뿐이다. */
   function sides(step) {
-    if (step.pair == null && step.level == null && !step.turn) return [step];
-    const flip = p => p && (step.turn ? [-p[0], -p[1]] : step.pair != null ? [2 * step.pair - p[0], p[1]] : [p[0], 2 * step.level - p[1]]);
+    const around = go => { const way = one => ({ ...one, from: go(one.from), to: go(one.to), grab: one.grab && go(one.grab), ...(one.lift && { lift: way(one.lift) }), ...(one.slit && { slit: way(one.slit) }) }); return way(step); };
+    if (step.four) return [[1, 0], [0, 1], [-1, 0], [0, -1]].map(([c, s]) => around(([x, y]) => [x * c - y * s, x * s + y * c]));
+    if (step.turn) { const [cx, cy] = step.turn; return [step, around(([x, y]) => [2 * cx - x, 2 * cy - y])]; }
+    if (step.pair == null && step.level == null) return [step];
+    const flip = p => p && (step.pair != null ? [2 * step.pair - p[0], p[1]] : [p[0], 2 * step.level - p[1]]);
     return [step, { ...step, from: flip(step.from), to: flip(step.to), grab: flip(step.grab) }];
   }
   /** 접는 화면용: 나눠 놓은 종이(pre)와 함께 움직일 묶음들(parts) */
@@ -311,41 +319,63 @@
   }
 
   // ---------- 두 장 끼우기 (딱지) ----------
-  /** 똑같이 접은 두 번째 종이(sheet: 2)를 옆으로 90도 돌려 맨 위에 겹친다 */
-  function add(state) {
-    const k = state.next, copy = state.faces.map(f => ({ ...f, id: f.id + k, sheet: 2, m: mul([0, 1, -1, 0, 0, 0], f.m) }));
-    return { faces: [...state.faces, ...copy], hinges: [...state.hinges, ...state.hinges.map(h => ({ ...h, a: h.a + k, b: h.b + k }))], next: 2 * k };
+  /** 둘째 종이(sheet: 2)를 to를 가운데로 90도 돌려 맨 위에 겹친다. 옆에 둔 종이(aside)가 있으면 그 위에, 없으면 지금 종이를 똑같이 하나 더 만들어 겹친다. */
+  function add(state, { to: [x, y] }) {
+    const under = state.aside ?? state, k = state.aside ? 0 : state.next;
+    const over = state.faces.map(f => ({ ...f, id: f.id + k, sheet: 2, m: mul([0, 1, -1, 0, x + y, y - x], f.m) }));
+    return { faces: [...under.faces, ...over], hinges: [...under.hinges, ...state.hinges.map(h => ({ ...h, a: h.a + k, b: h.b + k }))], next: state.next + k };
   }
-  /** 밑으로 끼워 접기: lift(접는 선과 겹)로 고른 끝을 살짝 든 채 접고, 그 끝을 접은 종이 위에 다시 덮는다. 자리는 0 그대로 · 1 접는 종이 · 2 들었다 덮는 끝. */
+  /** 지금까지 접은 종이를 옆에 두고(aside) 둘째 종이를 새로 꺼낸다 */
+  const fresh = state => ({ faces: sheet().faces.map(f => ({ ...f, id: state.next, sheet: 2 })), hinges: [], next: state.next + 1, aside: state });
+  /** 들어 올릴 끝. slit이 있으면 붙어 있는 겹의 한쪽만 휘어 드는 것이라, 그 선에서 나눈 n 쪽만 고른다(진짜 종이가 휘는 것을 납작한 조각으로 흉내 낸다). */
+  function liftCut(state, lift, op) {
+    if (!lift.slit) return split(state, lift, op);
+    const top = []; for (let i = state.faces.length - 1; i >= 0 && top.length < lift.ply; i--) if (near(placed(state.faces[i]), lift.grab) < EPS) top.push(i);
+    const first = divide(state, foldLine(lift.slit.from, lift.slit.to), new Set(top), op), F = first.pre.faces;
+    return divide(first.pre, foldLine(lift.from, lift.to), new Set(F.map((_, i) => i).filter(i => first.moving.has(F[i].id))), op);
+  }
+  /** 밑으로 끼워 접기: lift로 고른 끝을 살짝 든 채 접고, 그 끝을 접은 종이 위에 다시 덮는다. 자리는 0 그대로 · 1, 3 접는 종이 · 2, 4 들었다 덮는 끝(두 곳을 함께 끼우면 3, 4까지). */
   function weaveCut(state, step, op) {
-    const tip = split(state, step.lift, op), fold = split(tip.pre, { ...step, all: true }, op);
-    return { pre: fold.pre, fold, hold: tip.line, guides: [fold], zone: new Map(fold.pre.faces.map(f => [f.id, tip.moving.has(f.id) ? 2 : fold.moving.has(f.id) ? 1 : 0])) };
+    let pre = state; const folds = [], holds = [], zone = new Map();
+    for (const one of sides(step)) {
+      const tip = liftCut(pre, one.lift, op), fold = split(tip.pre, one.ply ? one : { ...one, all: true }, op); pre = fold.pre;
+      for (const id of fold.moving) zone.set(id, 2 * folds.length + 1);
+      for (const id of tip.moving) zone.set(id, 2 * folds.length + 2);
+      folds.push(fold); holds.push(tip.line);
+    }
+    for (const f of pre.faces) if (!zone.has(f.id)) zone.set(f.id, 0);
+    return { pre, folds, holds, guides: folds, zone };
   }
   function weave(state, step, op) {
-    const { fold, zone } = weaveCut(state, step, op), after = finish(fold, step, op), tip = f => zone.get(f.id) === 2;
+    const { pre, folds, zone } = weaveCut(state, step, op), after = folds.reduce((s, { moving, line }) => finish({ pre: s, moving, line }, step, op), pre), tip = f => zone.get(f.id) && zone.get(f.id) % 2 === 0;
     return { ...after, faces: [...after.faces.filter(f => !tip(f)), ...after.faces.filter(tip)] };
   }
-  /** 끼우는 도중(turn: 0~π) 세 자리. 4분의 3까지 접고 나머지에서 끝을 덮는다. 든 각도는 접히는 종이에 늘 닿지 않는 만큼이다. */
-  function weavePose({ fold, hold }, turn) {
+  /** 끼우는 도중(turn: 0~π) 자리마다의 움직임. 4분의 3까지 접고 나머지에서 끝을 덮는다. 든 각도는 접히는 종이에 늘 닿지 않는 만큼이다. */
+  function weavePose({ folds, holds }, turn) {
     const t = turn / Math.PI, a = Math.PI * Math.min(1, t / .75), up = 1.15 * Math.atan2(Math.SQRT2 * Math.sin(a / 2), Math.cos(a / 2)), down = Math.max(0, t / .25 - 3);
     const about = (l, angle) => spin(l.p, [l.n[1], -l.n[0]], angle);
-    return [spin([0, 0], [1, 0], 0), about(fold.line, a), about(hold, up * (1 - down))];
+    return [spin([0, 0], [1, 0], 0), ...folds.flatMap((fold, i) => [about(fold.line, a), about(holds[i], up * (1 - down))])];
   }
 
   function apply(state, step, op) {
+    const after = act(state, step, op);
+    return state.aside && step.t !== 'add' ? { ...after, aside: state.aside } : after;
+  }
+  function act(state, step, op) {
     if (step.t === 'fold') return sides(step).reduce((s, one) => finish(split(s, one, op), one, op), state);
     if (step.t === 'gather') return gather(state, step, op);
     if (step.t === 'petal') return petal(state, step, op);
     if (step.t === 'tuck') return tuck(state, step, op);
     if (step.t === 'open') return open(state, step, op);
     if (step.t === 'pull') return pull(state, step, op);
-    if (step.t === 'add') return add(state);
+    if (step.t === 'add') return add(state, step);
     if (step.t === 'weave') return weave(state, step, op);
     if (step.t === 'flip') return { ...state, faces: [...state.faces].reverse().map(f => ({ ...f, m: mul([-1, 0, 0, 1, 0, 0], f.m), up: !f.up })) };
     return state;
   }
-  /** 단계마다의 상태: 결과[i] = i번째 단계를 하기 전 */
-  function run(steps) { const out = [sheet(steps[0]?.diamond, steps[0]?.half)]; steps.forEach((s, i) => out.push(apply(out[i], s, i))); return out; }
+  /** 단계마다의 상태: 결과[i] = i번째 단계를 하기 전. fresh인 단계는 새 종이로 시작하고, 앞 단계를 마친 모습은 그 aside에 있다(done으로 꺼낸다). */
+  function run(steps) { const out = [sheet(steps[0]?.diamond, steps[0]?.half)]; steps.forEach((s, i) => { if (s.fresh) out[i] = fresh(out[i]); out.push(apply(out[i], s, i)); }); return out; }
+  const done = (steps, states, i) => steps[i + 1]?.fresh ? states[i + 1].aside : states[i + 1];
 
   // ---------- 3차원 (12칸: 회전 9 + 이동 3, 행 우선) ----------
   const at3 = (T, x, y, z = 0) => [T[0] * x + T[1] * y + T[2] * z + T[9], T[3] * x + T[4] * y + T[5] * z + T[10], T[6] * x + T[7] * y + T[8] * z + T[11]];
@@ -395,5 +425,5 @@
     return { T, group };
   }
 
-  window.OrigamiEngine = { sheet, split, cut, sides, gatherCut, gatherPose, petalCut, petalPose, tuckCut, openCut, openPose, weaveCut, weavePose, swing, partway, apply, run, placed, at, at3, mul3, lift, spin, carry, unfold, area, dist };
+  window.OrigamiEngine = { sheet, split, cut, sides, gatherCut, gatherPose, petalCut, petalPose, tuckCut, openCut, openPose, weaveCut, weavePose, swing, partway, apply, run, done, placed, at, at3, mul3, lift, spin, carry, unfold, area, dist };
 })();

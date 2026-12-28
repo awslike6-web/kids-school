@@ -95,6 +95,26 @@
       poseText: ['모자 쓰기', '다른 친구 씌우기'],
       ...foldModel('hat')
     },
+    star: {
+      id: 'star',
+      name: '🌟 빙글 표창',
+      icon: '🌟',
+      claimText: '🌟 표창 접기 성공! (보상 받기)',
+      tagline: '색종이 두 장을 서로 거울 모양으로 접어 끼워요. 다 접으면 풍선을 맞혀요!',
+      color: 'blue',
+      poseText: ['풍선 띄우기', '표창 날리기'],
+      ...foldModel('star')
+    },
+    top: {
+      id: 'top',
+      name: '🌀 뱅글 팽이',
+      icon: '🌀',
+      claimText: '🌀 팽이 접기 성공! (보상 받기)',
+      tagline: '몸통과 손잡이를 한 장씩 접어 끼워요. 다 접으면 팽이가 돌아요!',
+      color: 'green',
+      poseText: ['손잡이 끼우기', '팽이 돌리기'],
+      ...foldModel('top')
+    },
     ttakji: {
       id: 'ttakji',
       name: '💥 힘센 딱지',
@@ -229,7 +249,7 @@
     foldView = view;
     const done = view.s >= 1, pose = view.type === 'pose', last = view.idx === ORIGAMI_MODELS[currentModelKey].steps.length - 1;
     const btn = document.getElementById('foldPlayBtn');
-    btn.textContent = pose ? ORIGAMI_MODELS[currentModelKey].poseText[done ? 1 : 0] : done ? '다시 보기' : view.type === 'flip' ? '뒤집어 보기' : '접어 보기';
+    btn.textContent = pose ? ORIGAMI_MODELS[currentModelKey].poseText[done ? 1 : 0] : done ? '다시 보기' : view.type === 'flip' ? '뒤집어 보기' : view.type === 'stand' ? '세워 보기' : '접어 보기';
     btn.disabled = view.busy;
     document.getElementById('foldScrub').value = Math.round(view.s * 1000);
     document.getElementById('origamiCompleteArea').style.display = last && done ? 'block' : 'none';

@@ -67,8 +67,8 @@ test('화면을 열면 멈추지 않고 하트 단계 단추 5개와 제목이 �
   assert.match(page.ids.get('currentOrigamiTitle').textContent, /하트/);
 });
 
-test('열 작품을 모두 고를 수 있고, 도안 없는 인쇄 단추는 숨겨 둔다', () => {
-  assert.deepEqual([...html.matchAll(/data-model="(\w+)"( disabled)?/g)].map(m => [m[1], !!m[2]]), ['heart', 'dog', 'fortune', 'ttakji', 'hippo', 'hat', 'boat', 'frog', 'airplane', 'crane'].map(key => [key, false]));
+test('열두 작품을 모두 고를 수 있고, 도안 없는 인쇄 단추는 숨겨 둔다', () => {
+  assert.deepEqual([...html.matchAll(/data-model="(\w+)"( disabled)?/g)].map(m => [m[1], !!m[2]]), ['heart', 'dog', 'fortune', 'ttakji', 'top', 'star', 'hippo', 'hat', 'boat', 'frog', 'airplane', 'crane'].map(key => [key, false]));
   assert.match(html, /id="printPatternBtn"[^>]*display: none/);
 });
 
@@ -294,6 +294,24 @@ test('딱지: 8단계를 접으면 보상이 나오고, 가장자리를 치면 �
   assert.match(hit(() => btn.handlers.click()), /3장 땄어요/);
   await page.claim();
   assert.equal(JSON.parse(page.store.get('origami_reward_minseo')).ids.ttakji, 'done');
+});
+
+test('표창: 14단계를 접으면 보상이 나오고, 날릴 때마다 풍선이 하나씩 줄고 다 터뜨리면 새로 나온다', async () => {
+  const page = open(), { btn, desc } = foldAll(page, 'star', 14), go = () => { const n = page.window.spoken.length; btn.handlers.click(); assert.equal(btn.disabled, true); page.wait(2000); assert.equal(btn.disabled, false); assert.equal(page.window.spoken.length, n + 1); return desc(); };
+  assert.equal(btn.textContent, '표창 날리기');
+  for (const left of [4, 3, 2, 1]) assert.match(go(), new RegExp(`${left}개 남았어요`));
+  assert.match(go(), /모두 터뜨렸어요/); assert.match(go(), /4개 남았어요/);
+  await page.claim();
+  assert.equal(JSON.parse(page.store.get('origami_reward_minseo')).ids.star, 'done');
+});
+
+test('팽이: 12단계를 접으면 보상이 나오고, 돌리면 몇 바퀴인지 말한다', async () => {
+  const page = open(), { btn, desc, tap } = foldAll(page, 'top', 12);
+  assert.equal(btn.textContent, '팽이 돌리기');
+  tap(180, 200); assert.equal(btn.disabled, true); page.wait(3800); assert.equal(btn.disabled, false); assert.match(desc(), /12바퀴 돌았어요!$/);
+  btn.handlers.click(); page.wait(4500); assert.match(desc(), /18바퀴 돌았어요! 신기록/);
+  await page.claim();
+  assert.equal(JSON.parse(page.store.get('origami_reward_minseo')).ids.top, 'done');
 });
 
 test('하마: 7단계를 접으면 보상이 나오고, 톡 누를 때마다 다른 말을 읽어 준다', async () => {
