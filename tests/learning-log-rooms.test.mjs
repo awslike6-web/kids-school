@@ -11,7 +11,7 @@ const read = (rel) => readFileSync(new URL(`../${rel}`, import.meta.url), 'utf8'
 function fakeEl() {
   const handlers = {};
   return {
-    style: {}, value: '', innerHTML: '', textContent: '', children: [], disabled: false, hidden: false, type: '',
+    style: {}, dataset: {}, value: '', innerHTML: '', textContent: '', children: [], disabled: false, hidden: false, type: '',
     classList: { add() {}, remove() {}, toggle() {}, contains() { return false; } },
     appendChild(c) { this.children.push(c); return c; },
     setAttribute() {}, getAttribute() { return null; }, focus() {}, scrollIntoView() {},
@@ -94,11 +94,14 @@ test('사회 어휘: 틀린 뒤 건너뛰기는 「틀린 채 끝남」, 다음 
 
 test('과학 어휘: 입력이 틀리면 오답, 다시 입력해 맞히면 한 번 기록', async () => {
   const input = fakeEl();
-  const { sb } = sandbox(['kids/js/science_voca.js']);
+  let rewards = 0;
+  const { sb } = sandbox(['kids/js/science_voca.js'], { rewardQuizCorrect: async () => { rewards++; } });
   sb.document.getElementById = (id) => (id === 'scienceAnswerInput' ? input : null);
   sb.activeSectionData = [{ word: '증발', pageId: 'c-1' }]; sb.activeQuizIdx = 0;
   input.value = '응결'; await sb.verifyScienceVocaAnswer();
   input.value = '증발'; await sb.verifyScienceVocaAnswer();
+  await sb.verifyScienceVocaAnswer(); // 맞힌 뒤 한 번 더 눌러도 다시 채점하지 않는다
+  assert.equal(rewards, 1);
   assert.deepEqual(plainLog(sb.LearningLog), [{ subject: '과학', key: 'v:c-1', firstTry: false, hinted: false, picks: ['응결'] }]);
 });
 

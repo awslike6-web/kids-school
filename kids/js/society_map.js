@@ -50,10 +50,11 @@
             
             <div class="interactive-input-group" style="flex-direction:column; gap:5px; margin-bottom:12px;">
                 <label style="text-align:left; font-size: 0.9rem; font-weight:bold;">✍️ 요정 코코의 해설을 듣고 한 줄 탐방기를 남겨주세요!</label>
-                <div style="display:flex; gap:10px; width:100%;">
-                    <input type="text" class="text-input-field" id="mapJourneyInput" data-answer-input placeholder="이 아름다운 명소에 대해 느낀 생각을 자유롭게 남겨봐!" onkeypress="if(event.key==='Enter') window.SocietyMap.submitJourney()">
+                <div style="display:flex; flex-wrap:wrap; gap:10px; width:100%;">
+                    <input type="text" class="text-input-field" style="flex:1 1 220px; min-width:0;" id="mapJourneyInput" data-answer-input placeholder="이 아름다운 명소에 대해 느낀 생각을 자유롭게 남겨봐!" onkeypress="if(event.key==='Enter') window.SocietyMap.submitJourney()">
                     <button class="quiz-button" style="background:var(--mint);" onclick="window.SocietyMap.submitJourney()">탐방기 완성</button>
                 </div>
+                <p id="mapJourneyMsg" class="answer-msg" role="status"></p>
             </div>
             <div style="display:flex; flex-wrap:wrap; justify-content:center; gap:8px;">
                 <button class="quiz-button" style="background:#8b949e;" onclick="window.speakFairyTTS('${safeDesc}')">🔊 명소 해설 듣기</button>
@@ -72,30 +73,44 @@
         }
     }
 
+    // 답 칸 아래 메시지. alert 창은 폰 자판을 내려 버려서 쓰지 않는다 (2026-12-28)
+    function showJourneyMsg(text, tone) {
+        const el = document.getElementById('mapJourneyMsg');
+        if (!el) return;
+        el.textContent = text;
+        el.className = `answer-msg is-${tone}`;
+    }
+
+    const NEXT_DELAY_MS = 1200; // 완료 메시지를 읽을 시간
+
     /**
      * 한 줄 탐방기 등록 및 완료
      */
     async function submitJourney() {
         const input = document.getElementById('mapJourneyInput');
-        if (!input) return;
+        if (!input || input.dataset.solved) return; // 완료 뒤 다음 명소를 기다리는 동안 다시 제출하지 않는다
         const text = input.value.trim();
         if (text.length < 5) {
-            alert("한 줄 탐방기를 작성해주세요! (최소 5글자 이상)");
+            showJourneyMsg("한 줄 탐방기를 작성해주세요! (최소 5글자 이상)", 'retry');
+            input.focus();
             return;
         }
 
+        input.dataset.solved = '1';
+        window.AnswerFocus?.hold();
         if (typeof window.speakFairyTTS === 'function') {
             window.speakFairyTTS("멋진 탐방기네요! 참 잘했어요!");
         }
-        alert("📝 멋진 랜선 지리 탐방록 기록 완료!");
-        window.AnswerFocus?.hold();
+        showJourneyMsg("📝 멋진 랜선 지리 탐방록 기록 완료!", 'correct');
 
         const activeIdx = window.activeQuizIdx || 0;
-        if (typeof window.rewardQuizCorrect === 'function') {
-            await window.rewardQuizCorrect(activeIdx);
-        }
+        await Promise.all([
+            window.rewardQuizCorrect?.(activeIdx),
+            new Promise(resolve => setTimeout(resolve, NEXT_DELAY_MS))
+        ]);
 
-        if (typeof window.skipToNextQuiz === 'function') {
+        // 기다리는 사이 건너뛰기를 눌렀거나 창을 닫았으면 또 넘기지 않는다
+        if (input.offsetParent !== null && typeof window.skipToNextQuiz === 'function') {
             window.skipToNextQuiz('map');
         }
     }

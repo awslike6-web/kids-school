@@ -262,6 +262,7 @@
                 <input type="text" class="text-input-field" id="scienceAnswerInput" data-answer-input placeholder="정답 용어를 입력하세요!" onkeypress="if(event.key==='Enter') ScienceVoca.verifyAnswer()">
                 <button class="quiz-button" onclick="ScienceVoca.verifyAnswer()">정답 확인</button>
             </div>
+            <p id="scienceAnswerMsg" class="answer-msg" role="status"></p>
             <div style="margin-top: 14px; display:flex; justify-content:center;">
                 <button class="quiz-button" style="background:var(--accent);" onclick="skipToNextScienceQuiz()">건너뛰기 ⏩</button>
             </div>
@@ -277,10 +278,18 @@
         }
     }
 
+    // 답 칸 아래 메시지. alert 창은 폰 자판을 내려 버려서 쓰지 않는다 (2026-12-28)
+    function showAnswerMsg(text, tone) {
+        const el = document.getElementById("scienceAnswerMsg");
+        if (!el) return;
+        el.textContent = text;
+        el.className = `answer-msg is-${tone}`;
+    }
+
     // 💡 용어 정답 검증
     async function verifyScienceVocaAnswer() {
         const input = document.getElementById("scienceAnswerInput");
-        if (!input) return;
+        if (!input || input.dataset.solved) return; // 맞힌 뒤 다음 문제를 기다리는 동안 다시 채점하지 않는다
         const userVal = input.value.trim().replace(/\s+/g, '');
         const activeSectionData = window.activeSectionData || [];
         const activeQuizIdx = window.activeQuizIdx || 0;
@@ -295,17 +304,18 @@
             : null;
 
         if (userVal === answer) {
+            input.dataset.solved = '1';
+            window.AnswerFocus?.hold();
             track?.done();
             if (typeof playSoundEffect === 'function') playSoundEffect('correct');
             if (typeof speakFairyTTS === 'function') speakFairyTTS("정답이야! 잘했어!");
-            alert(`🎉 정답! [${currentItem.word}] 맞습니다!`);
-            window.AnswerFocus?.hold();
+            showAnswerMsg(`🎉 정답! [${currentItem.word}] 맞습니다!`, 'correct');
             if (typeof rewardQuizCorrect === 'function') {
                 await rewardQuizCorrect(activeQuizIdx);
             }
             if (typeof triggerQuizAdvance === 'function') {
                 triggerQuizAdvance({
-                    onAdvance: window.skipToNextScienceQuiz,
+                    onAdvance: () => { if (input.offsetParent !== null) window.skipToNextScienceQuiz(); }, // 그사이 건너뛰었거나 창을 닫았으면 또 넘기지 않는다
                     delayMs: 1200,
                     subject: '과학',
                     explanation: `<strong>${currentItem.word}</strong> : ${currentItem.meaning || currentItem.desc || ''}`
@@ -332,7 +342,7 @@
             }
 
             if (typeof speakFairyTTS === 'function') speakFairyTTS("힌트를 보고 다시 맞춰봐!");
-            alert("아쉬워요! 초성 힌트를 다시 확인해 보세요!");
+            showAnswerMsg("아쉬워요! 초성 힌트를 다시 확인해 보세요!", 'retry');
             input.value = "";
             input.focus();
         }
