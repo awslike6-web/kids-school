@@ -1,4 +1,4 @@
-// 종이접기 마지막 놀이 (window.OrigamiPlay): 동서남북 벌리기, 강아지 얼굴 그리기, 종이배 띄우기.
+// 종이접기 마지막 놀이 (window.OrigamiPlay): 동서남북 벌리기, 강아지 얼굴 그리기, 종이배 띄우기, 모자 쓰기, 하마 말하기.
 // 다 접은 종이를 입체로 세워 그리는 장면만 맡는다. 손가락·시간·단추는 origami-fold.js가 넘겨 준다. 약속은 docs/origami_spec.md §3.
 // 장면 하나 = { draw(v, state, step, e), act(v, step) → 움직이는 시간(ms), land(v), tap(v, step, q) → 처리했는지, pen: 손가락으로 그리는 장면인지 }
 // v = { ctx, cam, W, H, orbit, fly, toy(장면이 쓰는 기억. 단계를 옮기면 비워진다), project, unproject, drawPaper, inOrder, whole }
@@ -173,5 +173,88 @@
     ctx.globalAlpha = .8 * e; ctx.lineWidth = 2; ctx.strokeStyle = '#fff'; ctx.stroke(); ctx.restore();
   }
 
-  window.OrigamiPlay = { fortune, face, boat, mouth, petals, hull, boatParts };
+  // ---------- 모자 쓰기 ----------
+  // 다 접은 모자는 앞판과 뒤판이 비스듬한 두 변으로만 이어진 세모라서, 벌려 펴기의 네 자리(openPose)를 그대로 써서 벌린다.
+  const ROUND = 1.6, HEAD = [0, 0, -.8], SIZE = .42; // ROUND: 아래가 둥글게 벌어진 각도, HEAD·SIZE: 머리의 가운데와 반지름
+  const WEARERS = [
+    { say: '내 머리에 딱 맞아! 나는 용감한 장군이다!', skin: '#ffdcc0', ear: '#ffdcc0', hair: '#4a3328' },
+    { say: '곰돌이가 썼어요. 꿀 찾으러 출발!', skin: '#b97a45', ear: '#8f5a30', muzzle: '#f0d3ab' },
+    { say: '판다가 썼어요. 대나무 숲을 지키자!', skin: '#ffffff', ear: '#26323a', patch: '#26323a' },
+    { say: '원숭이가 썼어요. 우끼끼! 바나나 모자다!', skin: '#8a5a3c', ear: '#f3c79b', muzzle: '#f3c79b' }
+  ];
+  function hatParts(state, { apex, end }, turn) {
+    const O = window.OrigamiEngine, cut = O.openCut(state, { apex }, -1), face = O.spin(apex, [0, 1], turn / 2); // openPose가 옆으로 돌려 놓은 것을 앞으로 되돌린다
+    return { hinges: cut.pre.hinges, groups: O.openPose({ step: { apex, from: end } }, turn).map((T, z) => ({ zone: z, faces: cut.pre.faces.filter(f => cut.zone.get(f.id) === z), place: O.mul3(face, T) })) };
+  }
+  const hat = {
+    draw(v, state, step, e) {
+      const O = window.OrigamiEngine, { ctx, cam, fly, toy, W, H } = v, t = fly ? fly.t : 0, { c: mid } = v.box(state);
+      const stand = O.spin([0, 0], [1, 0], PI / 2 * e); stand[11] += Math.sin(t * PI) * .3;
+      const { groups, hinges } = hatParts(state, step, ROUND * e), panels = groups.map(g => ({ faces: g.faces, T: f => O.mul3(stand, O.mul3(g.place, O.lift(f.m))) }));
+      cam.c = [mid[0] * (1 - e), mid[1] * (1 - e), -.48 * e]; cam.s = lerp(cam.s, Math.min(W, H) * .6, e); cam.yaw = (.24 + v.orbit[0]) * e; cam.tilt = lerp(TILT, 1.36 + v.orbit[1] * .5, e);
+      const who = WEARERS[((toy.who ?? 0) + (t > .5 ? 1 : 0)) % WEARERS.length], o = v.project(HEAD);
+      const depth = g => { const P = g.faces.flatMap(f => f.poly.map(p => v.project(O.at3(g.T(f), p[0], p[1]))[2])); return P.reduce((a, b) => a + b, 0) / P.length; };
+      const order = v.inOrder(panels), behind = order.filter(g => depth(g) < o[2]);
+      v.drawPaper(behind, hinges);
+      ctx.save(); ctx.globalAlpha = clamp(e * 2.5 - 1.5); head(v, who, o, fly ? Math.abs(Math.cos(t * PI)) : 1); ctx.restore(); // 모자가 떠 있는 동안 작아졌다가 다른 친구로 바뀐다
+      v.drawPaper(order.filter(g => !behind.includes(g)), hinges);
+    },
+    act({ toy }) { toy.say = ''; return 1700; },
+    land({ toy }) { toy.who = ((toy.who ?? 0) + 1) % WEARERS.length; toy.say = WEARERS[toy.who].say; toy.said = (toy.said || 0) + 1; }
+  };
+  /** 동그란 머리. 눈·코·입은 공 위의 자리(옆 각도, 위 각도)라서 돌려 보면 함께 돈다. */
+  function head({ ctx, cam, project }, { skin, ear, muzzle, patch, hair }, o, grow) {
+    if (grow < .02) return;
+    const r = SIZE * grow, k = cam.s * 7 / (7 - o[2]), on = (az, el, far = 1) => project([HEAD[0] + r * far * Math.sin(az) * Math.cos(el), HEAD[1] - r * far * Math.cos(az) * Math.cos(el), HEAD[2] + r * far * Math.sin(el)]);
+    const disc = (p, size, color) => { ctx.beginPath(); ctx.arc(p[0], p[1], size * grow * k, 0, PI * 2); ctx.fillStyle = color; ctx.fill(); }, seen = p => p[2] > o[2];
+    const ears = [-1, 1].map(x => on(x * 1.5, .12, 1.02)); ears.filter(p => !seen(p)).forEach(p => disc(p, .1, ear)); // 먼 쪽 귀는 머리 뒤에
+    disc(o, SIZE, hair ?? skin); ctx.lineWidth = 1.5; ctx.strokeStyle = 'rgba(8,30,48,.25)'; ctx.stroke();
+    ctx.save(); ctx.clip();
+    if (hair && seen(on(0, -.3))) disc(on(0, -.3, .34), .37, skin);
+    if (muzzle && seen(on(0, -.35))) disc(on(0, -.4), .19, muzzle);
+    for (const x of [-1, 1]) {
+      const eye = on(x * .4, -.02), cheek = on(x * .62, -.36); if (patch && seen(eye)) disc(eye, .092, patch);
+      if (seen(eye)) { disc(eye, .048, patch ? '#fff' : INK); if (patch) disc(eye, .03, INK); }
+      if (seen(cheek)) disc(cheek, .05, 'rgba(255,120,120,.45)');
+    }
+    if (seen(on(0, -.3))) {
+      if (muzzle || patch) disc(on(0, -.24), .042, INK);
+      ctx.beginPath(); for (let i = -6; i <= 6; i++) { const p = on(i * .04, -.5 + i * i * .0035); if (i > -6) ctx.lineTo(p[0], p[1]); else ctx.moveTo(p[0], p[1]); }
+      ctx.lineWidth = .028 * k * grow; ctx.lineCap = 'round'; ctx.strokeStyle = INK; ctx.stroke();
+    }
+    ctx.restore();
+    ears.filter(seen).forEach(p => { disc(p, .1, ear); ctx.lineWidth = 1.5; ctx.strokeStyle = 'rgba(8,30,48,.25)'; ctx.stroke(); }); // 돌려서 앞으로 온 귀
+  }
+
+  // ---------- 하마 말하기 ----------
+  /** 지그재그로 접은 네 판(아래→위: 아래턱 바깥·아래턱 안·위턱 안·위턱 바깥)을 입(up·down)과 손가락 주머니(thick)만큼 벌린다. 입 안쪽 접힌 자리가 y = 0이다. */
+  function jaws(state, up, down, thick) {
+    const O = window.OrigamiEngine, n = state.faces.length / 4, turn = (y, a) => O.spin([0, y], [1, 0], a), top = turn(0, -up), low = turn(0, down);
+    return [O.mul3(low, turn(-.5, -thick * .6)), low, top, O.mul3(top, turn(-.5, thick))].map((place, i) => ({ faces: state.faces.slice(i * n, i * n + n), place, T: f => O.mul3(place, O.lift(f.m)) }));
+  }
+  const hippo = {
+    draw(v, state, step, e) {
+      const O = window.OrigamiEngine, { ctx, cam, fly, W, H } = v, { c: mid } = v.box(state), t = fly ? fly.t : 0;
+      const talk = fly ? Math.abs(Math.sin(t * fly.ms / 1000 * PI * 2.6)) * ease(clamp(Math.min(t, 1 - t) * 8)) : 0, wide = lerp(.08, .42, fly ? talk : .4) * e;
+      const plates = jaws(state, wide, wide * 1.35, .85 * e);
+      cam.c = [mid[0] * (1 - e), lerp(mid[1], -.22, e), .08 * e]; cam.s = lerp(cam.s, Math.min(W, H) * .74, e); cam.yaw = (.36 + v.orbit[0]) * e; cam.tilt = lerp(TILT, 1.12 + v.orbit[1] * .6, e);
+      ctx.save(); ctx.beginPath(); // 바닥 그림자
+      for (const g of plates) { const P = [[-.5, 0], [.5, 0], [.5, -.5], [-.5, -.5]].map(p => { const q = O.at3(g.place, ...p); return v.project([q[0], q[1], -.5]); }); trace(ctx, O.area(P) < 0 ? P.reverse() : P); }
+      ctx.globalAlpha = .15 * e; ctx.fillStyle = '#06263b'; ctx.fill(); ctx.restore();
+      for (const g of v.inOrder(plates)) {
+        v.drawPaper([g], state.hinges);
+        const at = plates.indexOf(g), on = (x, y) => v.project(O.at3(g.place, x, y)), above = O.area([on(0, 0), on(1, 0), on(0, 1)]) < 0; // 판의 윗면이 보이는지
+        const oval = (x, y, a, b, color) => { ctx.beginPath(); trace(ctx, Array.from({ length: 28 }, (_, i) => on(x + a * Math.cos(i * PI / 14), y + b * Math.sin(i * PI / 14)))); ctx.fillStyle = color; ctx.fill(); };
+        const tooth = x => { ctx.beginPath(); trace(ctx, [[x - .05, -.49], [x + .05, -.49], [x + .04, -.39], [x - .04, -.39]].map(p => on(...p))); ctx.fillStyle = '#fff'; ctx.fill(); };
+        ctx.save(); ctx.globalAlpha = e;
+        if (at === 3 && above) for (const x of [-1, 1]) { oval(x * .24, -.14, .105, .105, '#fff'); oval(x * .22, -.17, .055, .055, INK); oval(x * .15, -.41, .035, .045, INK); }
+        if (at === 1 && above) { oval(0, -.25, .2, .2, '#ff8fa8'); [-.36, .36].forEach(tooth); }
+        if (at === 2 && !above) [-.3, .3].forEach(tooth);
+        ctx.restore();
+      }
+    },
+    act({ toy }, { lines }) { toy.n = ((toy.n ?? -1) + 1) % lines.length; toy.say = lines[toy.n]; toy.said = (toy.said || 0) + 1; return 700 + toy.say.length * 130; }
+  };
+
+  window.OrigamiPlay = { fortune, face, boat, hat, hippo, mouth, petals, hull, boatParts, hatParts, jaws };
 })();

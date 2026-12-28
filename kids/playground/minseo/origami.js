@@ -85,6 +85,26 @@
       poseText: ['입체로 모으기', '몇 번 움직일까?'],
       ...foldModel('fortune')
     },
+    hat: {
+      id: 'hat',
+      name: '🎩 용감한 종이 모자',
+      icon: '🎩',
+      claimText: '🎩 종이 모자 접기 성공! (보상 받기)',
+      tagline: '노란 점을 잡아 끌면 종이가 접혀요. 다 접으면 모자를 써 봐요!',
+      color: 'red',
+      poseText: ['모자 쓰기', '다른 친구 씌우기'],
+      ...foldModel('hat')
+    },
+    hippo: {
+      id: 'hippo',
+      name: '🦛 수다쟁이 하마',
+      icon: '🦛',
+      claimText: '🦛 하마 접기 성공! (보상 받기)',
+      tagline: '노란 점을 잡아 끌면 종이가 접혀요. 다 접고 톡 누르면 하마가 말해요!',
+      color: 'purple',
+      poseText: ['입 벌리기', '하마야, 말해 줘'],
+      ...foldModel('hippo')
+    },
     boat: {
       id: 'boat',
       name: '⛵ 둥실둥실 종이배',
