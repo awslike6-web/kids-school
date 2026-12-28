@@ -536,3 +536,8 @@ body.theme--arcade .chart-ctrl-toolbar {
   text-align: center;
   font-family: 'Nanum Gothic', sans-serif;
 }
+
+/* 답 칸 아래 정답·안내 메시지 (alert 창 대신) */
+.answer-msg { margin: 10px 0 0; min-height: 1.5em; font-weight: bold; font-size: 1.05rem; line-height: 1.5; text-align: center; }
+.answer-msg.is-correct { color: #86efac; }
+.answer-msg.is-retry { color: #fcd34d; }

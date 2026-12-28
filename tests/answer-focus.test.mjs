@@ -188,3 +188,30 @@ test('엔터로 답하는 칸에는 data-answer-input이 있다', () => {
   walk(path.join(ROOT, 'kids'));
   assert.deepEqual(missing, []);
 });
+
+test('지도 탐방: 두 번 제출해도 한 번만 넘어가고, 기다리는 사이 건너뛰면 또 넘기지 않는다', async () => {
+  const play = async (during) => {
+    const input = { value: '바다가 참 넓다', dataset: {}, offsetParent: {}, focus() {} };
+    const msg = { textContent: '', className: '' };
+    const count = { rewards: 0, skips: 0 };
+    const win = {
+      activeQuizIdx: 0,
+      rewardQuizCorrect: async () => { count.rewards++; },
+      skipToNextQuiz: () => { count.skips++; },
+    };
+    const box = { window: win, setTimeout: (fn) => setTimeout(fn, 5), console, Promise,
+      document: { getElementById: (id) => ({ mapJourneyInput: input, mapJourneyMsg: msg }[id] || null) } };
+    vm.runInNewContext(read('kids/js/society_map.js'), box);
+    const waits = [win.submitMapJourney(), win.submitMapJourney()];
+    during(input);
+    await Promise.all(waits);
+    assert.match(msg.textContent, /기록 완료/);
+    return count;
+  };
+  assert.deepEqual(await play(() => {}), { rewards: 1, skips: 1 });
+  assert.deepEqual(await play((input) => { input.offsetParent = null; }), { rewards: 1, skips: 0 });
+});
+
+test('답을 치는 화면은 alert 창을 쓰지 않는다 (폰 자판이 내려감)', () => {
+  for (const rel of ['kids/js/science_voca.js', 'kids/js/society_map.js']) assert.doesNotMatch(read(rel), /\balert\(/, rel);
+});
