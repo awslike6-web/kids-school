@@ -417,7 +417,9 @@ function loadDivisionProblem(probIdx = 0) {
   const guideBox = document.getElementById('place-value-guide-box');
   guideBox.innerHTML = `💡 <strong>[${prob.dividend} ÷ ${prob.divisor}] 세로셈:</strong> ${prob.steps[0].desc}`;
 
+  const isSwitching = !!document.getElementById('q-tens'); // 화면을 처음 열 때는 아래쪽 칸에 커서를 넣지 않는다
   renderDivisionGrid(prob);
+  if (isSwitching) window.AnswerFocus?.to(document.getElementById('q-tens'));
   soundPop();
   speak(`${prob.dividend} 나누기 ${prob.divisor}을 모눈종이에 자릿수를 맞추어 계산해 보세요!`);
 }
@@ -435,10 +437,10 @@ function renderDivisionGrid(prob) {
       <div class="grid-cell"></div>
       <div class="grid-cell"></div>
       <div class="grid-cell">
-        <input type="text" class="grid-digit-input grid-input-step" id="q-tens" maxlength="1" placeholder="?">
+        <input type="text" data-answer-input="manual" inputmode="numeric" class="grid-digit-input grid-input-step" id="q-tens" maxlength="1" placeholder="?">
       </div>
       <div class="grid-cell">
-        <input type="text" class="grid-digit-input grid-input-step" id="q-ones" maxlength="1" placeholder="?">
+        <input type="text" data-answer-input="manual" inputmode="numeric" class="grid-digit-input grid-input-step" id="q-ones" maxlength="1" placeholder="?">
       </div>
       <div class="grid-cell"></div>
       <div class="grid-cell"></div>
@@ -455,7 +457,7 @@ function renderDivisionGrid(prob) {
       <div class="grid-cell"></div>
       <div class="grid-cell"></div>
       <div class="grid-cell cell-sub-line">
-        <input type="text" class="grid-digit-input grid-input-step" id="step1-prod-tens" maxlength="1" placeholder="?">
+        <input type="text" data-answer-input="manual" inputmode="numeric" class="grid-digit-input grid-input-step" id="step1-prod-tens" maxlength="1" placeholder="?">
       </div>
       <div class="grid-cell cell-sub-line"></div>
       <div class="grid-cell"></div>
@@ -465,10 +467,10 @@ function renderDivisionGrid(prob) {
       <div class="grid-cell"></div>
       <div class="grid-cell"></div>
       <div class="grid-cell">
-        <input type="text" class="grid-digit-input grid-input-step" id="step2-sub-tens" maxlength="1" placeholder="?">
+        <input type="text" data-answer-input="manual" inputmode="numeric" class="grid-digit-input grid-input-step" id="step2-sub-tens" maxlength="1" placeholder="?">
       </div>
       <div class="grid-cell">
-        <input type="text" class="grid-digit-input grid-input-step" id="step2-bring-ones" maxlength="1" placeholder="?">
+        <input type="text" data-answer-input="manual" inputmode="numeric" class="grid-digit-input grid-input-step" id="step2-bring-ones" maxlength="1" placeholder="?">
       </div>
       <div class="grid-cell"></div>
       <div class="grid-cell"></div>
@@ -477,10 +479,10 @@ function renderDivisionGrid(prob) {
       <div class="grid-cell"></div>
       <div class="grid-cell"></div>
       <div class="grid-cell cell-sub-line">
-        <input type="text" class="grid-digit-input grid-input-step" id="step3-prod-tens" maxlength="1" placeholder="?">
+        <input type="text" data-answer-input="manual" inputmode="numeric" class="grid-digit-input grid-input-step" id="step3-prod-tens" maxlength="1" placeholder="?">
       </div>
       <div class="grid-cell cell-sub-line">
-        <input type="text" class="grid-digit-input grid-input-step" id="step3-prod-ones" maxlength="1" placeholder="?">
+        <input type="text" data-answer-input="manual" inputmode="numeric" class="grid-digit-input grid-input-step" id="step3-prod-ones" maxlength="1" placeholder="?">
       </div>
       <div class="grid-cell"></div>
       <div class="grid-cell"></div>
@@ -490,7 +492,7 @@ function renderDivisionGrid(prob) {
       <div class="grid-cell"></div>
       <div class="grid-cell"></div>
       <div class="grid-cell">
-        <input type="text" class="grid-digit-input grid-input-step" id="step4-rem" maxlength="1" placeholder="?">
+        <input type="text" data-answer-input="manual" inputmode="numeric" class="grid-digit-input grid-input-step" id="step4-rem" maxlength="1" placeholder="?">
       </div>
       <div class="grid-cell"></div>
       <div class="grid-cell"></div>

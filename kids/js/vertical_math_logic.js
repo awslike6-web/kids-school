@@ -300,6 +300,42 @@ window.pressClear = function() {
   focusedInput.value = '';
 };
 
+// ⌨️ PC 자판으로도 세로셈 칸을 채운다. 숫자·엔터는 화면 숫자판과 같고(쓴 뒤 칸 이동도 같음),
+// 지우기는 보통 자판처럼 방금 쓴 칸을 지운다. 칸을 직접 눌러 고른 뒤라면 그 칸을 지운다
+const keyTyped = { cells: [], movedTo: null };
+
+function typeDigitKey(num) {
+  if (!focusedInput) return;
+  if (focusedInput !== keyTyped.movedTo) keyTyped.cells = [];
+  keyTyped.cells.push(focusedInput);
+  pressNum(num);
+  keyTyped.movedTo = focusedInput;
+}
+
+function eraseLastKey() {
+  const last = focusedInput && focusedInput === keyTyped.movedTo ? keyTyped.cells.pop() : null;
+  if (!last || !last.isConnected) { pressBackspace(); return; }
+  last.value = '';
+  setFocus(last);
+  keyTyped.movedTo = last;
+}
+
+document.addEventListener('keydown', (e) => {
+  if (e.ctrlKey || e.altKey || e.metaKey) return;
+  if (!document.getElementById('screen-game')?.classList.contains('active')) return;
+  if (e.target.closest?.('textarea, select, input:not(.grid-input)')) return; // 메모장 등 다른 칸에 쓰는 중
+
+  if (e.key === 'Enter') {
+    // 숫자판 밖의 단추(나가기·인쇄·다음 문제 등)에 커서가 있으면 그 단추의 엔터로 둔다
+    if (e.target.closest?.('button:not(.numpad-btn), a')) return;
+    if (!e.repeat && !window.AnswerFocus?.retryIfWrongOpen()) submitAnswer();
+  } else if (gameState.isAdvancing) return;
+  else if (/^[0-9]$/.test(e.key)) typeDigitKey(e.key);
+  else if (e.key === 'Backspace') eraseLastKey();
+  else return;
+  e.preventDefault();
+});
+
 const DIFFICULTY_LEVELS = {
   add: [
     { id: '1_1', label: '1자리 + 1자리', aLen: 1, bLen: 1 },

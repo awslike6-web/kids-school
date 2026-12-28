@@ -162,7 +162,7 @@
             // 💡 일반 낱말: 주관식 타이핑
             interactiveHtml = `
                 <div class="interactive-input-group">
-                    <input type="text" class="text-input-field" id="vocaAnswerInput" placeholder="정답 한글 낱말을 입력하세요!" onkeypress="if(event.key==='Enter') window.SocietyVoca.verifyAnswer()">
+                    <input type="text" class="text-input-field" id="vocaAnswerInput" data-answer-input placeholder="정답 한글 낱말을 입력하세요!" onkeypress="if(event.key==='Enter') window.SocietyVoca.verifyAnswer()">
                     <button class="quiz-button" onclick="window.SocietyVoca.verifyAnswer()">정답 확인</button>
                 </div>
             `;
@@ -340,6 +340,7 @@
 
         if (answer === correctTarget) {
             input.classList.add('correct-glow');
+            window.AnswerFocus?.hold();
             if (typeof window.speakFairyTTS === 'function') window.speakFairyTTS("정답이야! 아주 잘했어!");
             handleCorrect();
         } else {

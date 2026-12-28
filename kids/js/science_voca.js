@@ -259,7 +259,7 @@
             ${imageHtml}
             <div class="quiz-descr" style="font-size: 1.25rem; font-weight: bold; color: var(--text-main); margin-bottom:12px;">${currentItem.meaning || currentItem.desc}</div>
             <div class="interactive-input-group">
-                <input type="text" class="text-input-field" id="scienceAnswerInput" placeholder="정답 용어를 입력하세요!" onkeypress="if(event.key==='Enter') ScienceVoca.verifyAnswer()">
+                <input type="text" class="text-input-field" id="scienceAnswerInput" data-answer-input placeholder="정답 용어를 입력하세요!" onkeypress="if(event.key==='Enter') ScienceVoca.verifyAnswer()">
                 <button class="quiz-button" onclick="ScienceVoca.verifyAnswer()">정답 확인</button>
             </div>
             <div style="margin-top: 14px; display:flex; justify-content:center;">
@@ -271,11 +271,6 @@
         if (mediaUrl && typeof initCardZoomListeners === 'function') {
             initCardZoomListeners();
         }
-
-        setTimeout(() => {
-            const input = document.getElementById("scienceAnswerInput");
-            if (input) input.focus();
-        }, 100);
 
         if (typeof speakFairyTTS === 'function') {
             speakFairyTTS(currentItem.meaning || currentItem.desc);
@@ -304,6 +299,7 @@
             if (typeof playSoundEffect === 'function') playSoundEffect('correct');
             if (typeof speakFairyTTS === 'function') speakFairyTTS("정답이야! 잘했어!");
             alert(`🎉 정답! [${currentItem.word}] 맞습니다!`);
+            window.AnswerFocus?.hold();
             if (typeof rewardQuizCorrect === 'function') {
                 await rewardQuizCorrect(activeQuizIdx);
             }

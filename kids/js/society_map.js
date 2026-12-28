@@ -51,7 +51,7 @@
             <div class="interactive-input-group" style="flex-direction:column; gap:5px; margin-bottom:12px;">
                 <label style="text-align:left; font-size: 0.9rem; font-weight:bold;">✍️ 요정 코코의 해설을 듣고 한 줄 탐방기를 남겨주세요!</label>
                 <div style="display:flex; gap:10px; width:100%;">
-                    <input type="text" class="text-input-field" id="mapJourneyInput" placeholder="이 아름다운 명소에 대해 느낀 생각을 자유롭게 남겨봐!" onkeypress="if(event.key==='Enter') window.SocietyMap.submitJourney()">
+                    <input type="text" class="text-input-field" id="mapJourneyInput" data-answer-input placeholder="이 아름다운 명소에 대해 느낀 생각을 자유롭게 남겨봐!" onkeypress="if(event.key==='Enter') window.SocietyMap.submitJourney()">
                     <button class="quiz-button" style="background:var(--mint);" onclick="window.SocietyMap.submitJourney()">탐방기 완성</button>
                 </div>
             </div>
@@ -88,6 +88,7 @@
             window.speakFairyTTS("멋진 탐방기네요! 참 잘했어요!");
         }
         alert("📝 멋진 랜선 지리 탐방록 기록 완료!");
+        window.AnswerFocus?.hold();
 
         const activeIdx = window.activeQuizIdx || 0;
         if (typeof window.rewardQuizCorrect === 'function') {
