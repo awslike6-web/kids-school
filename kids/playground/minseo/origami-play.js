@@ -1,4 +1,4 @@
-// 종이접기 마지막 놀이 (window.OrigamiPlay): 동서남북 벌리기, 강아지 얼굴 그리기, 종이배 띄우기, 모자 쓰기, 하마 말하기, 딱지치기.
+// 종이접기 마지막 놀이 (window.OrigamiPlay): 동서남북 벌리기, 강아지 얼굴 그리기, 종이배 띄우기, 모자 쓰기, 하마 말하기, 딱지치기, 표창 날리기, 팽이 돌리기.
 // 다 접은 종이를 입체로 세워 그리는 장면만 맡는다. 손가락·시간·단추는 origami-fold.js가 넘겨 준다. 약속은 docs/origami_spec.md §3.
 // 장면 하나 = { draw(v, state, step, e), act(v, step) → 움직이는 시간(ms), land(v), tap(v, step, q) → 처리했는지, pen: 손가락으로 그리는 장면인지 }
 // v = { ctx, cam, W, H, orbit, fly, toy(장면이 쓰는 기억. 단계를 옮기면 비워진다), project, unproject, drawPaper, inOrder, whole }
@@ -309,5 +309,122 @@
   /** 친 자리의 반대쪽으로 넘어가는 축 */
   const axisOf = ([x, y]) => { const d = Math.hypot(x, y) || 1; return [-y / d, x / d]; };
 
-  window.OrigamiPlay = { ttakji, fortune, face, boat, hat, hippo, mouth, petals, hull, boatParts, hatParts, jaws };
+  // ---------- 표창 날리기 ----------
+  const BALLOONS = [[-.62, .7, .62], [.02, .8, .78], [.62, .7, .58], [-.34, .8, 1.2], [.38, .8, 1.16]], SKINS = ['#ff6b6b', '#ffd23e', '#4cc38a', '#b388ff', '#ff9f43'], REST = [0, -.5, 0], ROUND_BALLOON = .17;
+  const circle = (ctx, x, y, r, color) => { ctx.beginPath(); ctx.arc(x, y, r, 0, PI * 2); ctx.fillStyle = color; ctx.fill(); };
+  const big = (cam, z) => cam.s * 7 / (7 - z); // 깊이 z에서 길이 1이 화면에 보이는 크기
+  const star = {
+    draw(v, state, step, e) {
+      const O = window.OrigamiEngine, { ctx, cam, fly, toy, W, H } = v, t = fly ? fly.t : 0, c0 = v.box(state).c, popped = toy.popped ?? [], hit = t >= .5;
+      cam.c = [lerp(c0[0], 0, e), .1 * e, .42 * e]; cam.s = lerp(cam.s, Math.min(W, H) * .44, e); cam.yaw = v.orbit[0] * .5 * e; cam.tilt = lerp(TILT, 1.02 + v.orbit[1] * .4, e);
+      ctx.save(); ctx.globalAlpha = clamp(e * 2 - 1);
+      BALLOONS.forEach((p, i) => {
+        const o = v.project(p), r = ROUND_BALLOON * big(cam, o[2]);
+        if (popped.includes(i)) return;
+        if (fly && hit && i === toy.goal) { // 터지는 순간
+          const k = clamp((t - .5) / .16); if (k >= 1) return;
+          ctx.save(); ctx.globalAlpha *= 1 - k; ctx.lineCap = 'round'; ctx.lineWidth = 5; ctx.strokeStyle = SKINS[i]; ctx.beginPath();
+          for (let j = 0; j < 9; j++) { const a = j * PI * 2 / 9, s = r * (.7 + k); ctx.moveTo(o[0] + Math.cos(a) * s, o[1] + Math.sin(a) * s); ctx.lineTo(o[0] + Math.cos(a) * (s + 13), o[1] + Math.sin(a) * (s + 13)); }
+          ctx.stroke(); ctx.restore(); return;
+        }
+        ctx.beginPath(); ctx.moveTo(o[0], o[1] + r); ctx.quadraticCurveTo(o[0] + r * .3, o[1] + r * 1.6, o[0], o[1] + r * 2.1); ctx.lineWidth = 1.5; ctx.strokeStyle = 'rgba(8,30,48,.45)'; ctx.stroke();
+        ctx.beginPath(); trace(ctx, [[o[0], o[1] + r * .95], [o[0] - r * .16, o[1] + r * 1.18], [o[0] + r * .16, o[1] + r * 1.18]]); ctx.fillStyle = SKINS[i]; ctx.fill();
+        circle(ctx, o[0], o[1], r, SKINS[i]); circle(ctx, o[0] - r * .35, o[1] - r * .38, r * .2, 'rgba(255,255,255,.65)');
+      });
+      ctx.restore();
+      // 표창: 곧게 날아가 맞히고, 옆으로 둥글게 돌아온다
+      const goal = BALLOONS[toy.goal ?? 0], k = hit ? 1 - ease((t - .5) * 2) : t * 2, bend = hit ? Math.sin((t - .5) * PI * 2) * (goal[0] > 0 ? -.45 : .45) : 0;
+      const at = REST.map((n, i) => lerp(n, goal[i], fly ? k : 0)), a = ease(t) * PI * 12, c = Math.cos(a), s = Math.sin(a), M = [c, -s, 0, s, c, 0, 0, 0, 1, lerp(c0[0], at[0] + bend, e) - c * c0[0] + s * c0[1], lerp(c0[1], at[1], e) - s * c0[0] - c * c0[1], at[2] * e];
+      ctx.save(); ctx.globalAlpha = .16 * e * (1 - at[2] * .5); ctx.fillStyle = '#06263b'; ctx.beginPath();
+      trace(ctx, Array.from({ length: 24 }, (_, i) => v.project([lerp(c0[0], at[0] + bend, e) + .3 * Math.cos(i * PI / 12), lerp(c0[1], at[1], e) + .3 * Math.sin(i * PI / 12), -.05]))); ctx.fill(); ctx.restore();
+      v.drawPaper([{ faces: state.faces, T: f => O.mul3(M, O.lift(f.m)) }], state.hinges);
+    },
+    /** 누른 곳에 가까운 풍선을 겨눈다. 아무 풍선도 아니면 단추처럼 차례대로 맞힌다. */
+    tap({ project, cam, toy }, step, q) {
+      const near = BALLOONS.map((p, i) => { const o = project(p); return { i, d: Math.hypot(o[0] - q[0], o[1] - q[1]) / (ROUND_BALLOON * big(cam, o[2])) }; }).filter(b => b.d < 1.5 && !toy.popped?.includes(b.i)).sort((a, b) => a.d - b.d)[0];
+      toy.aim = near?.i;
+      return false;
+    },
+    act({ toy }) {
+      if (!toy.popped || toy.popped.length === BALLOONS.length) toy.popped = [];
+      toy.goal = toy.aim ?? BALLOONS.findIndex((_, i) => !toy.popped.includes(i)); toy.aim = null; toy.say = '';
+      return 1800;
+    },
+    land({ toy }) {
+      toy.popped.push(toy.goal); const left = BALLOONS.length - toy.popped.length;
+      toy.say = left ? `펑! 풍선이 ${left}개 남았어요.` : '모두 터뜨렸어요! 다시 날리면 새 풍선이 나와요.'; toy.said = (toy.said || 0) + 1;
+    }
+  };
+
+  // ---------- 팽이 ----------
+  // 손잡이: 세 번 방석 접기한 네모(귀퉁이 K가 상하좌우 1/2)를 가운데 O, 변의 가운데 M, 귀퉁이 K로 여덟 칸으로 보고, M을 안으로 모아 십자로 세운다.
+  const FLAT = .5, STOOD = .365, MOUTH = .25; // K까지의 거리(납작할 때·세웠을 때), 몸통 귀 밑 주머니의 입구
+  /** K가 r까지 모였을 때의 입체 자리. 세 변의 길이가 그대로다. */
+  function pinch(r) {
+    const h = Math.sqrt(Math.max(0, .25 - r * r)); if (h < 1e-6) return { O: [0, 0, 0], M: [.25, 0], K: [.5, 0] };
+    const low = (h * h - r * r) / (2 * h), k = r / h, a = 2 + k * k, b = -2 * k * (h - low), c = (h - low) ** 2 - .125, m = (-b - Math.sqrt(Math.max(0, b * b - 4 * a * c))) / (2 * a);
+    return { O: [0, 0, h], M: [m, low + k * m], K: [r, 0] };
+  }
+  const eighths = new WeakMap();
+  function cross(state, r) {
+    const O = window.OrigamiEngine, to = pinch(r), dir = (i, d) => [Math.round(Math.cos(i * PI / 4) * 1e9) / 1e9 * d, Math.round(Math.sin(i * PI / 4) * 1e9) / 1e9 * d], sign = i => [Math.sign(dir(i, 1)[0]), Math.sign(dir(i, 1)[1])];
+    if (!eighths.has(state)) {
+      let pre = state; for (const i of [0, 1, 2, 3]) pre = O.split(pre, { from: dir(i, 1), to: dir(i, -1), all: true }, -1).pre;
+      const sets = Array.from({ length: 8 }, () => []); for (const f of pre.faces) { const [x, y] = middle(f); sets[Math.floor((Math.atan2(y, x) + PI * 2) / (PI / 4)) % 8].push(f); }
+      eighths.set(state, { hinges: pre.hinges, sets });
+    }
+    const { hinges, sets } = eighths.get(state);
+    return { hinges, groups: sets.map((faces, i) => {
+      const k = i % 2 ? i + 1 : i, m = i % 2 ? i : i + 1, M = sign(m).map(n => n * to.M[0]), K = dir(k, to.K[0]), solid = [to.O, [...M, to.M[1]], [...K, to.K[1]]];
+      return { faces, solid, place: O.carry([[0, 0], sign(m).map(n => n * .25), dir(k, FLAT)], solid) };
+    }) };
+  }
+  /** 날개 끝이 들어간 몸통의 귀: 가운데 줄에서 반으로 나눠, 입구 한가운데가 날개 높이만큼 볼록하게 들린다(k: 0 납작 → 1 다 들림). 종이가 살짝 휘는 것을 납작한 조각으로 흉내 낸다. */
+  const lifted = new WeakMap();
+  function pocket(state, op, k) {
+    const O = window.OrigamiEngine;
+    if (!lifted.has(state)) {
+      let pre = state; for (const from of [[1, 0], [0, 1]]) pre = O.split(pre, { from, to: from.map(n => -n), all: true }, -1).pre;
+      const ids = new Set(pre.hinges.filter(h => h.op === op).flatMap(h => [h.a, h.b]));
+      const sets = Array.from({ length: 8 }, () => []); for (const f of pre.faces) if (ids.has(f.id)) { const [x, y] = middle(f); sets[Math.floor((Math.atan2(y, x) + PI * 2) / (PI / 4)) % 8].push(f); }
+      lifted.set(state, { hinges: pre.hinges, sets });
+    }
+    const { O: tip, K } = pinch(STOOD), high = tip[2] * (1 - MOUTH / K[0]) * k, { hinges, sets } = lifted.get(state);
+    return { hinges, groups: sets.map(faces => { const [x, y] = middle(faces[0]); return { faces, place: [1, 0, 0, 0, 1, 0, -Math.sign(x) * high / MOUTH, -Math.sign(y) * high / MOUTH, 1, 0, 0, 2 * high] }; }) };
+  }
+  const LOW = 1.0, topView = ({ cam, W, H, orbit }, e) => { cam.c = [0, 0, .1 * e]; cam.s = lerp(cam.s, Math.min(W, H) * .68, e); cam.yaw = (.42 + orbit[0]) * e; cam.tilt = lerp(TILT, LOW + orbit[1] * .7, e); };
+  const stand = {
+    draw(v, state, step, e) {
+      const O = window.OrigamiEngine, { groups, hinges } = cross(state, lerp(FLAT, STOOD, e));
+      topView(v, e);
+      v.drawPaper(v.inOrder(groups.map(g => ({ faces: g.faces, T: f => O.mul3(g.place, O.lift(f.m)) }))), hinges);
+    }
+  };
+  const top = {
+    draw(v, state, step, e) {
+      const O = window.OrigamiEngine, { ctx, fly, toy } = v, t = fly ? fly.t : 0, speed = fly ? (1 - t) * Math.min(1, t * 12) : 0, angle = fly ? toy.n * PI * 2 * (1 - (1 - t) ** 2) : 0;
+      topView(v, 1);
+      const sway = O.spin([0, 0], [Math.cos(angle * .13), Math.sin(angle * .13)], fly ? .09 * Math.sin(t * PI) ** .5 * (.35 + t) : 0), c = Math.cos(angle), s = Math.sin(angle), M = O.mul3(sway, [c, -s, 0, s, c, 0, 0, 0, 1, 0, 0, 0]);
+      const down = O.mul3(M, [1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, .42 * (e < .3 ? ease(e / .3) : 1 - ease(clamp((e - .4) / .45)))]), body = state.aside, ears = new Set(body.hinges.filter(h => h.op === step.ears).flatMap(h => [h.a, h.b]));
+      const ring = (r, z) => Array.from({ length: 40 }, (_, i) => v.project([r * Math.cos(i * PI / 20), r * Math.sin(i * PI / 20), z])), paper = list => [{ faces: list, T: f => O.mul3(M, O.lift(f.m)) }];
+      const { groups, hinges } = cross(state, STOOD), wings = () => v.drawPaper(v.inOrder(groups.map(g => ({ faces: g.faces, T: f => O.mul3(down, O.mul3(g.place, O.lift(f.m))) }))), hinges);
+      ctx.save(); const seen = clamp((e - .12) / .2), under = clamp((e - .85) / .15);
+      ctx.globalAlpha = .16 * seen; ctx.beginPath(); trace(ctx, ring(.46, -.09)); ctx.fillStyle = '#06263b'; ctx.fill();
+      ctx.globalAlpha = seen; v.drawPaper(paper(body.faces.filter(f => !under || !ears.has(f.id))), body.hinges); ctx.globalAlpha = 1;
+      wings();
+      if (under) { // 날개 끝은 귀 밑으로 들어가 있다: 귀를 덮어 그리고, 가운데에 선 부분만 다시 그린다
+        const flap = pocket(body, step.ears, under); v.drawPaper(v.inOrder(flap.groups.map(g => ({ faces: g.faces, T: f => O.mul3(M, O.mul3(g.place, O.lift(f.m))) }))), flap.hinges);
+        ctx.beginPath();
+        for (const { solid: [A, B, C] } of groups) { const mix = (p, q, k) => p.map((n, i) => lerp(n, q[i], k)), far = MOUTH / Math.hypot(C[0], C[1]), P = [A, B, mix(B, C, far), mix(A, C, far)].map(p => v.project(O.at3(down, ...p))); trace(ctx, O.area(P) < 0 ? P.reverse() : P); }
+        ctx.clip(); wings();
+      }
+      ctx.restore();
+      if (speed > .05) { ctx.save(); ctx.lineCap = 'round'; for (const [r, w] of [[.5, 4], [.42, 3], [.34, 2]]) { ctx.globalAlpha = speed * .5; ctx.lineWidth = w; ctx.strokeStyle = '#fff'; ctx.beginPath(); trace(ctx, ring(r, .01)); ctx.stroke(); } ctx.restore(); }
+    },
+    act({ toy }) { toy.turn = ((toy.turn ?? -1) + 1) % SPINS.length; toy.n = SPINS[toy.turn]; toy.say = ''; return 2200 + toy.n * 110; },
+    land({ toy }) { toy.say = `빙글빙글, ${toy.n}바퀴 돌았어요!${toy.best && toy.n > toy.best ? ' 신기록이에요!' : ''}`; toy.best = Math.max(toy.best ?? 0, toy.n); toy.said = (toy.said || 0) + 1; }
+  };
+  const SPINS = [12, 18, 9, 24, 15];
+
+  window.OrigamiPlay = { star, top, cross: stand, pinch, wings: cross, pocket, ttakji, fortune, face, boat, hat, hippo, mouth, petals, hull, boatParts, hatParts, jaws };
 })();

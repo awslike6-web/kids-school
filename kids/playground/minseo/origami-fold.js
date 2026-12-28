@@ -35,7 +35,7 @@
     /** 단계마다 보는 자리: 접기 전과 후의 종이가 다 들어오게 하고, 도중에 밖으로 나가는 접기는 그 자리까지 넣는다 */
     function frameOf(step, state, after, e) {
       const mix = (a, b, t) => ({ c: a.c.map((v, i) => lerp(v, b.c[i], t)), w: lerp(a.w, b.w, t), h: lerp(a.h, b.h, t) });
-      const ends = t => O.sides(O.partway(step, t)).map(way => way.to), view = mix(box(state, step.t === 'petal' ? [step.to] : step.t === 'pull' ? ends(1) : step.t === 'add' ? states[idx].faces.flatMap(O.placed).map(p => [p[0] + step.from[0], p[1] + step.from[1]]) : []), box(after), e);
+      const ends = t => O.sides(O.partway(step, t)).map(way => way.to), view = mix(box(step.t === 'add' ? state.aside ?? state : state, step.t === 'petal' ? [step.to] : step.t === 'pull' ? ends(1) : step.t === 'add' ? state.faces.flatMap(O.placed).map(p => p.map((v, i) => v + step.from[i] - step.to[i])) : []), box(after), e);
       if (step.t !== 'tuck' && step.t !== 'pull') return view;
       const reach = [.2, .4, .6, .8].flatMap(ends); // 끝이 허리를 돌며 지나는 자리
       return mix(view, box(state, reach), ease(clamp(Math.sin(PI * s) * 1.7)));
@@ -127,9 +127,9 @@
 
     // ---------- 한 단계 그리기 ----------
     function drawStep(time) {
-      const step = steps[idx], state = states[idx], after = states[idx + 1], e = ease(s);
+      const step = steps[idx], state = states[idx], after = O.done(steps, states, idx), e = ease(s);
       look(frameOf(step, state, after, e));
-      if (step.t === 'pose') return drawPose(state, step, e);
+      if (step.t === 'pose' || step.play) return drawPose(state, step, e);
       if (s >= 1) return drawPaper(whole(after), after.hinges);
       if (step.t === 'flip') {
         drawPaper(whole(state, O.spin([0, 0], [0, 1], PI * s)), state.hinges, Math.sin(PI * s));
@@ -137,8 +137,8 @@
         return;
       }
       if (step.t === 'add') { // 둘째 종이가 돌면서 와서 십자로 겹친다
-        const k = (1 - Math.cos(PI * s)) / 2, a = (k - 1) * PI / 2, [x, y] = step.from.map((v, i) => lerp(v, step.to[i], k)), R = [Math.cos(a), -Math.sin(a), 0, Math.sin(a), Math.cos(a), 0, 0, 0, 1, x, y, 0];
-        drawPaper([...whole(state), { faces: after.faces.slice(state.faces.length), T: f => O.mul3(R, O.lift(f.m)) }], after.hinges, Math.sin(PI * s));
+        const k = (1 - Math.cos(PI * s)) / 2, a = (k - 1) * PI / 2, c = Math.cos(a), n = Math.sin(a), [tx, ty] = step.to, [x, y] = step.from.map((v, i) => lerp(v, step.to[i], k)), R = [c, -n, 0, n, c, 0, 0, 0, 1, x - c * tx + n * ty, y - n * tx - c * ty, 0], under = state.aside ?? state;
+        drawPaper([...whole(under), { faces: after.faces.slice(under.faces.length), T: f => O.mul3(R, O.lift(f.m)) }], after.hinges, Math.sin(PI * s));
         if (s <= 0 && !drag) arrows(time);
         return;
       }
@@ -255,7 +255,7 @@
       wake();
     }
     function run(to) {
-      const step = steps[idx], base = step.crease ? 2600 : step.t === 'pose' ? 2200 : step.t === 'weave' ? 2600 : 1500;
+      const step = steps[idx], base = step.crease ? 2600 : step.t === 'pose' || step.play ? 2200 : step.t === 'weave' ? 2600 : 1500;
       play = { from: s, to, ms: Math.max(250, base * Math.abs(to - s) * (slow ? 2.4 : 1)) };
       report(); wake();
     }
