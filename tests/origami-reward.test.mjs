@@ -68,8 +68,8 @@ test('화면을 열면 멈추지 않고 하트를 접을 종이와 단계 단추
   assert.equal(page.window.spoken.length, 0);
 });
 
-test('열네 작품을 모두 고를 수 있고, 도안 없는 인쇄 단추는 숨겨 둔다', () => {
-  assert.deepEqual([...html.matchAll(/data-model="(\w+)"( disabled)?/g)].map(m => [m[1], !!m[2]]), ['heart', 'tulip', 'dog', 'fortune', 'ttakji', 'top', 'star', 'balloon', 'hippo', 'hat', 'boat', 'frog', 'airplane', 'crane'].map(key => [key, false]));
+test('열다섯 작품을 모두 고를 수 있고, 도안 없는 인쇄 단추는 숨겨 둔다', () => {
+  assert.deepEqual([...html.matchAll(/data-model="(\w+)"( disabled)?/g)].map(m => [m[1], !!m[2]]), ['heart', 'tulip', 'box', 'dog', 'fortune', 'ttakji', 'top', 'star', 'balloon', 'hippo', 'hat', 'boat', 'frog', 'airplane', 'crane'].map(key => [key, false]));
   assert.match(html, /id="printPatternBtn"[^>]*display: none/);
 });
 
@@ -316,6 +316,25 @@ test('튤립: 8단계를 접으면 보상이 나오고, 다섯 송이까지 한 
   for (const word of [/두 송이/, /세 송이/, /네 송이/, /꽃밭 완성/, /춤을 춰요/, /춤을 춰요/]) assert.match(go(), word);
   await page.claim();
   assert.equal(JSON.parse(page.store.get('origami_reward_minseo')).ids.tulip, 'done');
+});
+
+test('상자: 12단계를 접으면 보상이 나오고, 사탕을 세며 열 개를 채우면 쏟아지고 다시 담는다', async () => {
+  const page = open(), { btn, desc } = foldAll(page, 'box', 12), go = () => { btn.handlers.click(); assert.equal(btn.disabled, true); page.wait(2100); assert.equal(btn.disabled, false); return desc(); };
+  assert.equal(btn.textContent, '사탕 담기');
+  assert.equal(go(), '사탕 한 개! 아홉 개 더 담으면 열 개예요.'); for (let i = 2; i < 9; i++) go();
+  assert.equal(go(), '사탕 아홉 개! 한 개 더 담으면 열 개예요.'); assert.match(go(), /열 개! 상자가 가득/); assert.match(go(), /와르르/); assert.match(go(), /사탕 한 개!/);
+  await page.claim();
+  assert.equal(JSON.parse(page.store.get('origami_reward_minseo')).ids.box, 'done');
+});
+
+test('상자: 벽은 노란 점을 끌어서도 세우고, 조금만 끌면 되돌아간다', () => {
+  const page = open(), canvas = page.ids.get('foldCanvas'), scrub = page.ids.get('foldScrub'); page.pick('box');
+  for (let i = 1; i < 10; i++) page.ids.get('nextStepBtn').handlers.click(); page.wait(100); // 10단계: 위쪽 끝을 한가운데로
+  const drag = (from, to) => { for (const [type, y] of [['pointerdown', from], ['pointermove', to], ['pointerup', to]]) canvas.handlers[type]({ type, pointerId: 1, clientX: 180, clientY: y }); page.wait(2600); };
+  const top = [...Array(36).keys()].map(i => i * 5).find(y => { drag(y, y + 90); return scrub.value > 0; });
+  assert.ok(top != null, '잡히는 자리'); assert.equal(scrub.value, 1000);
+  page.ids.get('nextStepBtn').handlers.click(); page.ids.get('prevStepBtn').handlers.click(); page.wait(100);
+  drag(top + 5, top + 12); assert.equal(scrub.value, 0);
 });
 
 test('풍선: 15단계를 접으면 보상이 나오고, 누르면 튀긴 횟수를 말한다', async () => {

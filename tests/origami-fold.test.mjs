@@ -87,9 +87,9 @@ const inside = (P, p) => { const sign = Math.sign(O.area(P)); return P.every((a,
 
 const crane = window.ORIGAMI_FOLDS.crane, craneFolds = crane.map(st => st.fold), cranes = O.run(craneFolds);
 
-const [fortunes, dogs, boats, hats, hippos, ttakjis, stars, tops, balloons, hearts, tulips] = ['fortune', 'dog', 'boat', 'hat', 'hippo', 'ttakji', 'star', 'top', 'balloon', 'heart', 'tulip'].map(key => O.run(window.ORIGAMI_FOLDS[key].map(st => st.fold)));
+const [fortunes, dogs, boats, hats, hippos, ttakjis, stars, tops, balloons, hearts, tulips, boxes] = ['fortune', 'dog', 'boat', 'hat', 'hippo', 'ttakji', 'star', 'top', 'balloon', 'heart', 'tulip', 'box'].map(key => O.run(window.ORIGAMI_FOLDS[key].map(st => st.fold)));
 
-for (const [name, list, made, count] of [['개구리', frog, frogs, 14], ['종이학', crane, cranes, 21], ['동서남북', window.ORIGAMI_FOLDS.fortune, fortunes, 11], ['강아지', window.ORIGAMI_FOLDS.dog, dogs, 8], ['종이배', window.ORIGAMI_FOLDS.boat, boats, 14], ['모자', window.ORIGAMI_FOLDS.hat, hats, 9], ['하마', window.ORIGAMI_FOLDS.hippo, hippos, 8], ['딱지', window.ORIGAMI_FOLDS.ttakji, ttakjis, 10], ['표창', window.ORIGAMI_FOLDS.star, stars, 15], ['팽이', window.ORIGAMI_FOLDS.top, tops, 13], ['풍선', window.ORIGAMI_FOLDS.balloon, balloons, 16], ['하트', window.ORIGAMI_FOLDS.heart, hearts, 9], ['튤립', window.ORIGAMI_FOLDS.tulip, tulips, 9]]) test(`${name}: 단계마다 넓이가 그대로이고 찢어지지 않으며, 설명이 있고 잡는 점이 종이 가장자리에 있다`, () => {
+for (const [name, list, made, count] of [['개구리', frog, frogs, 14], ['종이학', crane, cranes, 21], ['동서남북', window.ORIGAMI_FOLDS.fortune, fortunes, 11], ['강아지', window.ORIGAMI_FOLDS.dog, dogs, 8], ['종이배', window.ORIGAMI_FOLDS.boat, boats, 14], ['모자', window.ORIGAMI_FOLDS.hat, hats, 9], ['하마', window.ORIGAMI_FOLDS.hippo, hippos, 8], ['딱지', window.ORIGAMI_FOLDS.ttakji, ttakjis, 10], ['표창', window.ORIGAMI_FOLDS.star, stars, 15], ['팽이', window.ORIGAMI_FOLDS.top, tops, 13], ['풍선', window.ORIGAMI_FOLDS.balloon, balloons, 16], ['하트', window.ORIGAMI_FOLDS.heart, hearts, 9], ['튤립', window.ORIGAMI_FOLDS.tulip, tulips, 9], ['상자', window.ORIGAMI_FOLDS.box, boxes, 13]]) test(`${name}: 단계마다 넓이가 그대로이고 찢어지지 않으며, 설명이 있고 잡는 점이 종이 가장자리에 있다`, () => {
   assert.equal(made.length, count);
   made.forEach((s, i) => { for (const sheet of new Set(s.faces.map(f => f.sheet))) sound(only(s, sheet), `${i}단계 뒤`, paper(made[0])); }); // 두 장이면 장마다
   const edge = (s, p) => s.faces.map(O.placed).some(P => P.some((a, i) => { const b = P[(i + 1) % P.length]; return Math.abs(O.dist(a, p) + O.dist(p, b) - O.dist(a, b)) < 1e-6; }));
@@ -100,7 +100,7 @@ for (const [name, list, made, count] of [['개구리', frog, frogs, 14], ['종�
 });
 
 test('모든 작품: 어느 단계에서도 종이가 접힌 자리를 뚫고 지나가지 않는다', () => {
-  for (const [name, list] of [['비행기', states], ['개구리', frogs], ['종이학', cranes], ['동서남북', fortunes], ['강아지', dogs], ['종이배', boats], ['모자', hats], ['하마', hippos], ['딱지', ttakjis], ['표창', stars], ['팽이', tops], ['풍선', balloons], ['하트', hearts], ['튤립', tulips]]) [...list, ...list.flatMap(s => s.aside ?? [])].forEach((s, i) => assert.deepEqual(crossings(s), [], `${name} ${i}단계 뒤`));
+  for (const [name, list] of [['비행기', states], ['개구리', frogs], ['종이학', cranes], ['동서남북', fortunes], ['강아지', dogs], ['종이배', boats], ['모자', hats], ['하마', hippos], ['딱지', ttakjis], ['표창', stars], ['팽이', tops], ['풍선', balloons], ['하트', hearts], ['튤립', tulips], ['상자', boxes]]) [...list, ...list.flatMap(s => s.aside ?? [])].forEach((s, i) => assert.deepEqual(crossings(s), [], `${name} ${i}단계 뒤`));
   const s = cranes[7], swapped = [...s.faces.slice(0, -3), ...s.faces.slice(-2), s.faces.at(-3)]; // 들린 세모를 옆 세모 앞으로 옮기면 뚫린다
   assert.ok(crossings({ ...s, faces: swapped }).length, '잘못된 겹침을 잡아낸다');
 });
@@ -181,7 +181,7 @@ test('종이학 날개: 두 날개만 움직이고 몸통 양쪽으로 똑같이
 });
 
 test('양쪽을 함께 접는 단계: 화면이 움직이는 묶음이 접고 난 모습과 같고, 양쪽이 겹치지 않는다', () => {
-  for (const [folds, made] of [[frogFolds, frogs], [craneFolds, cranes], ...[['fortune', fortunes], ['dog', dogs], ['boat', boats], ['hat', hats], ['hippo', hippos], ['ttakji', ttakjis], ['star', stars], ['top', tops], ['balloon', balloons], ['heart', hearts], ['tulip', tulips]].map(([key, made]) => [window.ORIGAMI_FOLDS[key].map(st => st.fold), made])]) folds.forEach((fold, i) => {
+  for (const [folds, made] of [[frogFolds, frogs], [craneFolds, cranes], ...[['fortune', fortunes], ['dog', dogs], ['boat', boats], ['hat', hats], ['hippo', hippos], ['ttakji', ttakjis], ['star', stars], ['top', tops], ['balloon', balloons], ['heart', hearts], ['tulip', tulips], ['box', boxes]].map(([key, made]) => [window.ORIGAMI_FOLDS[key].map(st => st.fold), made])]) folds.forEach((fold, i) => {
     if (fold.t !== 'fold' || ((fold.pair ?? fold.level) == null && !fold.turn && !fold.four)) return;
     const { pre, parts } = O.cut(made[i], fold, i), after = fold.crease ? null : O.done(folds, made, i);
     assert.equal(parts.length, fold.four ? 4 : 2);
@@ -332,6 +332,32 @@ test('튤립: 꽃은 첫 종이로 끝이 세 개, 줄기는 고른 색과 상�
   assert.ok(flower.faces.every(f => !f.sheet && !f.tint)); assert.ok(s.faces.every(f => f.sheet === 2 && f.tint?.length === 3));
   assert.deepEqual(flower.faces, O.done(window.ORIGAMI_FOLDS.tulip.map(st => st.fold), tulips, 1).faces);
   assert.ok(Math.abs(top(0) - D) < 1e-9); for (const x of [.2563 * D, -.2563 * D]) assert.ok(top(x) > D - Math.abs(x) + .1, '옆 꽃잎 끝이 가운데 꽃잎 밖으로 솟는다');
+});
+
+test('상자 벽 세우기: 세우는 내내 종이가 늘어나거나 찢어지지 않고, 다 세우면 안팎에 색만 보이는 상자가 된다', () => {
+  const s = boxes.at(-1), { boxed } = window.OrigamiPlay, C = Math.SQRT2 / 4, long = (a, b) => Math.hypot(...a.map((n, i) => n - b[i])), whole = s.faces.reduce((sum, f) => sum + Math.abs(O.area(f.poly)), 0);
+  for (const [side, ends] of [[0, [0, 0]], [.4, [0, 0]], [1, [0, 0]], [1, [.01, 0]], [1, [.5, 0]], [1, [1, 0]], [1, [1.3, 0]], [1, [1.8, 0]], [1, [2, 0]], [1, [2, .6]], [1, [2, 1.5]], [1, [2, 2]]]) {
+    const groups = boxed(s, side, ends), name = `${side} ${ends}`, spots = new Map(); let sum = 0;
+    for (const g of groups) for (const f of g.faces) {
+      sum += Math.abs(O.area(f.poly));
+      const M = O.mul3(g.place, O.lift(f.m)), P = f.poly.map(p => O.at3(M, ...p));
+      f.poly.forEach((p, i) => {
+        const k = (i + 1) % P.length; assert.ok(Math.abs(long(P[i], P[k]) - O.dist(p, f.poly[k])) < 1e-6, `${name} ${g.part} 길이`);
+        const key = `${f.id}:${p.map(n => Math.round(n * 1e4))}`, old = spots.get(key); // 같은 조각의 같은 자리는 어느 묶음에서도 한곳에 있다(겹침을 보이려고 띄운 틈만큼만 다르다)
+        if (old) assert.ok(long(old, P[i]) < .1 * C, `${name} ${g.part} 찢어짐 ${long(old, P[i]).toFixed(3)}`); else spots.set(key, P[i]);
+        assert.ok(P[i][2] > -1e-6, `${name} ${g.part} 바닥 아래`);
+      });
+    }
+    assert.ok(Math.abs(sum - whole) < 1e-4, `${name} 넓이 ${sum} ${whole}`);
+  }
+  // 벽을 세울 때 꺾이는 선은 모두 앞 단계에서 접어 둔 선이다: 자리를 나눠도 조각이 새로 잘리지 않는다
+  assert.equal(boxed(s, 1, [2, 2]).reduce((sum, g) => sum + g.faces.length, 0), s.faces.length);
+  const done = boxed(s, 1, [2, 2]);
+  for (const g of done) for (const f of g.faces) for (const p of f.poly) { const [x, y, z] = O.at3(O.mul3(g.place, O.lift(f.m)), ...p); assert.ok(Math.abs(x) < C + 1e-6 && Math.abs(y) < C + 1e-6 && z < C + 1e-6, `${g.part} 상자 밖`); }
+  for (const g of done.filter(g => ['wall', 'end', 'inner', 'tip'].includes(g.part))) { // 겉벽은 바깥, 안벽은 안쪽, 끝은 위쪽으로 색 면이 온다
+    const list = g.part === 'wall' || g.part === 'end' ? g.faces.filter(f => f.up) : g.faces, n = [2, 5, 8].map(i => g.place[i]), way = { wall: [-g.x, 0, 0], end: [0, -g.y, 0], inner: [0, g.y, 0], tip: [0, 0, -1] }[g.part];
+    assert.ok(list.length); for (const f of list) assert.ok(f.up && Math.abs(n[0] * way[0] + n[1] * way[1] + n[2] * way[2] - 1) < 1e-6, `${g.part} 색 면`);
+  }
 });
 
 test('풍선: 다 접으면 앞뒤가 같은 육각형이고, 네 끝이 저마다 주머니의 두 겹 밑에 끼워진다', () => {

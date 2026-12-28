@@ -34,6 +34,16 @@
       poseText: ['꽃 달기', '한 송이 더!'],
       ...foldModel('tulip')
     },
+    box: {
+      id: 'box',
+      name: '🎁 보물 상자',
+      icon: '🎁',
+      claimText: '🎁 상자 접기 성공! (보상 받기)',
+      tagline: '색종이 한 장으로 벽을 세워 진짜 상자를 만들어요. 다 접으면 사탕을 담아요!',
+      color: 'blue',
+      poseText: ['상자 놓기', '사탕 담기'],
+      ...foldModel('box')
+    },
     dog: {
       id: 'dog',
       name: '🐶 복슬복슬 강아지',
