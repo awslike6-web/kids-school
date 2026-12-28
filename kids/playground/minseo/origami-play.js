@@ -1,4 +1,4 @@
-// 종이접기 마지막 놀이 (window.OrigamiPlay): 동서남북 벌리기, 강아지 얼굴 그리기, 종이배 띄우기, 모자 쓰기, 하마 말하기, 딱지치기, 표창 날리기, 팽이 돌리기.
+// 종이접기 마지막 놀이 (window.OrigamiPlay): 동서남북 벌리기, 강아지 얼굴 그리기, 종이배 띄우기, 모자 쓰기, 하마 말하기, 딱지치기, 표창 날리기, 팽이 돌리기, 풍선 불기.
 // 다 접은 종이를 입체로 세워 그리는 장면만 맡는다. 손가락·시간·단추는 origami-fold.js가 넘겨 준다. 약속은 docs/origami_spec.md §3.
 // 장면 하나 = { draw(v, state, step, e), act(v, step) → 움직이는 시간(ms), land(v), tap(v, step, q) → 처리했는지, pen: 손가락으로 그리는 장면인지 }
 // v = { ctx, cam, W, H, orbit, fly, toy(장면이 쓰는 기억. 단계를 옮기면 비워진다), project, unproject, drawPaper, inOrder, whole }
@@ -426,5 +426,54 @@
   };
   const SPINS = [12, 18, 9, 24, 15];
 
-  window.OrigamiPlay = { star, top, cross: stand, pinch, wings: cross, pocket, ttakji, fortune, face, boat, hat, hippo, mouth, petals, hull, boatParts, hatParts, jaws };
+  // ---------- 풍선 ----------
+  // 다 접은 육각형(꼭대기 (0, 0), 구멍 (0, -1), 폭 1/2)을 한 변 1/2인 네모 풍선으로 부풀린다. 앞뒤 면에는 날개와 주머니가 함께 붙고, 속에 접혀 있던 양옆 면은 밖으로 펴진다.
+  const EDGE = .25, puffed = new WeakMap();
+  /** full: 0 납작 → 1 다 부풂. 위아래 한 겹씩을 묶음(윗면·옆면·아랫면 × 앞뒤 × 양옆)으로 나눠 놓일 자리를 정한다. 앞뒤 면은 크기가 그대로이고, 옆면의 위아래 세모만 부푸는 도중 많게는 29% 줄었다 돌아온다(진짜 종이가 우그러지는 것을 흉내). */
+  function puff(state, full) {
+    const O = window.OrigamiEngine;
+    if (!puffed.has(state)) {
+      let pre = state; for (const y of [-EDGE, -3 * EDGE]) pre = O.split(pre, { from: [0, y + EDGE], to: [0, y - EDGE], all: true }, -1).pre;
+      const sets = new Map(), sums = f => [0, 1].map(k => f.poly.reduce((sum, p) => sum + p[k], 0)), head = Math.sign(sums(state.faces.at(-1))[1]); // 종이의 위쪽 절반과 아래쪽 절반이 앞뒤로 나뉜다
+      for (const f of pre.faces) {
+        const [x, y] = middle(f), [u, w] = sums(f), front = Math.sign(w) === head ? 1 : -1, band = y > -EDGE ? 1 : y < -3 * EDGE ? -1 : 0;
+        const inner = Math.abs(u) > Math.abs(w) && f.poly.every(p => Math.abs(p[1]) <= EDGE + 1e-6 && Math.abs(p[0]) + Math.abs(p[1]) <= 1 + 1e-6), side = inner ? Math.sign(x) : 0, key = [front, band, side].join();
+        if (!sets.has(key)) sets.set(key, { front, band, side, faces: [] });
+        sets.get(key).faces.push(f);
+      }
+      puffed.set(state, { hinges: pre.hinges, sets: [...sets.values()] });
+    }
+    const { hinges, sets } = puffed.get(state), a = full * PI / 2, deep = EDGE * Math.sin(a), peak = EDGE * Math.cos(a), out = EDGE - peak;
+    return { hinges, groups: sets.map(({ front, band, side, faces }) => {
+      const rim = band < 0 ? -3 * EDGE : -EDGE, sx = side || 1, corner = [sx * EDGE, rim], flat = [corner, side ? [0, rim] : [-EDGE, rim], band ? [0, band > 0 ? 0 : -1] : [sx * EDGE, -3 * EDGE]];
+      const solid = [[...corner, front * deep], side ? [sx * out, rim, 0] : [-EDGE, rim, front * deep], band ? [0, rim + band * peak, 0] : [sx * EDGE, -3 * EDGE, front * deep]];
+      return { faces, side, place: O.carry(flat, solid) };
+    }) };
+  }
+  const BOUNCES = [3, 5, 4, 7, 6], FLOOR = -.95;
+  /** n번 튀는 동안의 높이(한 번마다 조금씩 낮아진다)와, 바닥에 닿은 정도 */
+  function bounce(n, t) {
+    const tall = Array.from({ length: n }, (_, i) => .42 * .76 ** i), long = tall.map(Math.sqrt), all = long.reduce((x, y) => x + y); let at = t * all;
+    for (let i = 0; i < n; i++) { if (at <= long[i] || i === n - 1) { const k = clamp(at / long[i]); return { up: tall[i] * 4 * k * (1 - k), hit: clamp(1 - Math.min(i ? k : 1, i < n - 1 ? 1 - k : 1) * 9) }; } at -= long[i]; }
+  }
+  const balloon = {
+    draw(v, state, step, e) {
+      const O = window.OrigamiEngine, { ctx, cam, fly, toy, W, H, orbit } = v, t = fly ? fly.t : 0, { up, hit } = fly ? bounce(toy.n, t) : { up: 0, hit: 0 }, blow = ease(clamp((e - .15) / .85)), c0 = v.box(state).c;
+      cam.c = [c0[0] * (1 - e), lerp(c0[1], -.38, e), 0]; cam.s = lerp(cam.s, Math.min(W, H) * .74, e);
+      const turn = O.mul3(O.spin([0, -.5], [1, 0], (.95 + orbit[1] * .8) * ease(clamp(e * 1.6 - .6))), O.spin([0, -.5], [0, 1], (.6 + orbit[0]) * blow + ease(t) * PI * 2)), q = hit * .1;
+      const M = O.mul3([1 + q, 0, 0, 0, 1 - q, 0, 0, 0, 1 + q, 0, up * e + FLOOR * q, 0], turn), { groups, hinges } = puff(state, blow);
+      const spot = v.project([0, FLOOR, 0]), wide = .34 * cam.s * (1 - up * .5);
+      ctx.save(); ctx.globalAlpha = .17 * blow * (1 - up * .8); ctx.fillStyle = '#06263b'; ctx.beginPath(); ctx.ellipse(spot[0], spot[1], wide, wide * .26, 0, 0, PI * 2); ctx.fill(); ctx.restore();
+      v.drawPaper(v.inOrder(groups.map(g => ({ faces: g.faces, T: f => O.mul3(M, O.mul3(g.place, O.lift(f.m))) }))), hinges);
+      if (e > 0 && e < 1) { // 구멍으로 들어가는 바람
+        const hole = v.project(O.at3(M, 0, -1 + .25 * blow, 0)); ctx.save(); ctx.lineCap = 'round'; ctx.lineWidth = 5; ctx.strokeStyle = '#fff'; const z = cam.s / 260; ctx.globalAlpha = Math.sin(e * PI) * .9;
+        for (let i = -1; i <= 1; i++) { const k = (e * 5 + (i + 1) / 3) % 1, y = hole[1] + (42 - k * 32) * z, x = hole[0] + i * 20 * (1.3 - k) * z; ctx.beginPath(); ctx.moveTo(x + i * 5 * z, y + 20 * z); ctx.quadraticCurveTo(x + (i * 5 + 6) * z, y + 10 * z, x, y); ctx.stroke(); }
+        ctx.restore();
+      }
+    },
+    act({ toy }) { toy.turn = ((toy.turn ?? -1) + 1) % BOUNCES.length; toy.n = BOUNCES[toy.turn]; toy.say = ''; return 900 + toy.n * 420; },
+    land({ toy }) { toy.say = `통통! ${toy.n}번 튀었어요!${toy.best && toy.n > toy.best ? ' 신기록이에요!' : ''}`; toy.best = Math.max(toy.best ?? 0, toy.n); toy.said = (toy.said || 0) + 1; }
+  };
+
+  window.OrigamiPlay = { balloon, puff, bounce, star, top, cross: stand, pinch, wings: cross, pocket, ttakji, fortune, face, boat, hat, hippo, mouth, petals, hull, boatParts, hatParts, jaws };
 })();

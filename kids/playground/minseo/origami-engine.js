@@ -117,8 +117,7 @@
     if (step.four) return [[1, 0], [0, 1], [-1, 0], [0, -1]].map(([c, s]) => around(([x, y]) => [x * c - y * s, x * s + y * c]));
     if (step.turn) { const [cx, cy] = step.turn; return [step, around(([x, y]) => [2 * cx - x, 2 * cy - y])]; }
     if (step.pair == null && step.level == null) return [step];
-    const flip = p => p && (step.pair != null ? [2 * step.pair - p[0], p[1]] : [p[0], 2 * step.level - p[1]]);
-    return [step, { ...step, from: flip(step.from), to: flip(step.to), grab: flip(step.grab) }];
+    return [step, around(([x, y]) => step.pair != null ? [2 * step.pair - x, y] : [x, 2 * step.level - y])];
   }
   /** 접는 화면용: 나눠 놓은 종이(pre)와 함께 움직일 묶음들(parts) */
   function cut(state, step, op) {

@@ -95,6 +95,16 @@
       poseText: ['모자 쓰기', '다른 친구 씌우기'],
       ...foldModel('hat')
     },
+    balloon: {
+      id: 'balloon',
+      name: '🎈 통통 종이 풍선',
+      icon: '🎈',
+      claimText: '🎈 풍선 접기 성공! (보상 받기)',
+      tagline: '색종이 한 장을 접고 바람을 후 불면 네모난 풍선이 돼요!',
+      color: 'red',
+      poseText: ['후! 불기', '통통 튀기기'],
+      ...foldModel('balloon')
+    },
     star: {
       id: 'star',
       name: '🌟 빙글 표창',
