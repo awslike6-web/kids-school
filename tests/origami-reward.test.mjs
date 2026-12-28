@@ -67,8 +67,8 @@ test('화면을 열면 멈추지 않고 하트 단계 단추 5개와 제목이 �
   assert.match(page.ids.get('currentOrigamiTitle').textContent, /하트/);
 });
 
-test('아홉 작품을 모두 고를 수 있고, 도안 없는 인쇄 단추는 숨겨 둔다', () => {
-  assert.deepEqual([...html.matchAll(/data-model="(\w+)"( disabled)?/g)].map(m => [m[1], !!m[2]]), ['heart', 'dog', 'fortune', 'hippo', 'hat', 'boat', 'frog', 'airplane', 'crane'].map(key => [key, false]));
+test('열 작품을 모두 고를 수 있고, 도안 없는 인쇄 단추는 숨겨 둔다', () => {
+  assert.deepEqual([...html.matchAll(/data-model="(\w+)"( disabled)?/g)].map(m => [m[1], !!m[2]]), ['heart', 'dog', 'fortune', 'ttakji', 'hippo', 'hat', 'boat', 'frog', 'airplane', 'crane'].map(key => [key, false]));
   assert.match(html, /id="printPatternBtn"[^>]*display: none/);
 });
 
@@ -281,6 +281,19 @@ test('강아지: 7단계를 접으면 종이 위에만 그림이 그려지고, �
   assert.equal(btn.disabled, false, '지우기는 기다리지 않는다');
   await page.claim();
   assert.equal(JSON.parse(page.store.get('origami_reward_minseo')).ids.dog, 'done');
+});
+
+test('딱지: 8단계를 접으면 보상이 나오고, 가장자리를 치면 뒤집혀 따고 가운데를 치면 그대로다', async () => {
+  const page = open(), { btn, desc, tap } = foldAll(page, 'ttakji', 9), hit = act => { const n = page.window.spoken.length; act(); assert.equal(btn.disabled, true); page.wait(2300); assert.equal(btn.disabled, false); assert.equal(page.window.spoken.length, n + 1, '한 번만 말한다'); return desc(); };
+  assert.equal(btn.textContent, '내리치기');
+  assert.match(hit(() => btn.handlers.click()), /가장자리를 노려/);
+  const r = page.ids.get('foldCanvas').getBoundingClientRect(), s = Math.min(r.width, r.height) * .52, at = (dx, dy) => [r.left + r.width / 2 + dx * s, r.top + r.height * .52 - (.3 + dy) * s * Math.cos(.68)];
+  assert.match(hit(() => tap(...at(0, 0))), /가장자리를 노려/, '가운데를 누르면 안 넘어간다');
+  assert.match(hit(() => tap(...at(.28, 0))), /1장 땄어요/, '오른쪽 가장자리');
+  assert.match(hit(() => tap(...at(0, 0))), /2장 땄어요/, '뒤집힌 딱지를 누르면 가운데여도 다음 딱지를 제대로 친다');
+  assert.match(hit(() => btn.handlers.click()), /3장 땄어요/);
+  await page.claim();
+  assert.equal(JSON.parse(page.store.get('origami_reward_minseo')).ids.ttakji, 'done');
 });
 
 test('하마: 7단계를 접으면 보상이 나오고, 톡 누를 때마다 다른 말을 읽어 준다', async () => {

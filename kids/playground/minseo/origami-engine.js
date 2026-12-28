@@ -106,10 +106,10 @@
     return { pre: { faces, hinges, next }, moving, line, marks };
   }
 
-  /** 양쪽을 한 번에 접는 단계의 반대쪽 (pair = 세로 가운데 선의 x, level = 가로 가운데 선의 y). 둘 다 없으면 그 단계 하나뿐이다. */
+  /** 양쪽을 한 번에 접는 단계의 반대쪽 (pair = 세로 가운데 선의 x, level = 가로 가운데 선의 y, turn = 가운데를 돌아 마주 보는 귀퉁이). 모두 없으면 그 단계 하나뿐이다. */
   function sides(step) {
-    if (step.pair == null && step.level == null) return [step];
-    const flip = p => p && (step.pair != null ? [2 * step.pair - p[0], p[1]] : [p[0], 2 * step.level - p[1]]);
+    if (step.pair == null && step.level == null && !step.turn) return [step];
+    const flip = p => p && (step.turn ? [-p[0], -p[1]] : step.pair != null ? [2 * step.pair - p[0], p[1]] : [p[0], 2 * step.level - p[1]]);
     return [step, { ...step, from: flip(step.from), to: flip(step.to), grab: flip(step.grab) }];
   }
   /** 접는 화면용: 나눠 놓은 종이(pre)와 함께 움직일 묶음들(parts) */
@@ -310,6 +310,28 @@
     return { faces, hinges: refold(faces, pre.hinges, op), next: pre.next, parts: new Map(faces.map((f, i) => [f.id, (i < half ? 0 : 4) + (parts.has(f.id) ? 2 : 0) + right(f)])) };
   }
 
+  // ---------- 두 장 끼우기 (딱지) ----------
+  /** 똑같이 접은 두 번째 종이(sheet: 2)를 옆으로 90도 돌려 맨 위에 겹친다 */
+  function add(state) {
+    const k = state.next, copy = state.faces.map(f => ({ ...f, id: f.id + k, sheet: 2, m: mul([0, 1, -1, 0, 0, 0], f.m) }));
+    return { faces: [...state.faces, ...copy], hinges: [...state.hinges, ...state.hinges.map(h => ({ ...h, a: h.a + k, b: h.b + k }))], next: 2 * k };
+  }
+  /** 밑으로 끼워 접기: lift(접는 선과 겹)로 고른 끝을 살짝 든 채 접고, 그 끝을 접은 종이 위에 다시 덮는다. 자리는 0 그대로 · 1 접는 종이 · 2 들었다 덮는 끝. */
+  function weaveCut(state, step, op) {
+    const tip = split(state, step.lift, op), fold = split(tip.pre, { ...step, all: true }, op);
+    return { pre: fold.pre, fold, hold: tip.line, guides: [fold], zone: new Map(fold.pre.faces.map(f => [f.id, tip.moving.has(f.id) ? 2 : fold.moving.has(f.id) ? 1 : 0])) };
+  }
+  function weave(state, step, op) {
+    const { fold, zone } = weaveCut(state, step, op), after = finish(fold, step, op), tip = f => zone.get(f.id) === 2;
+    return { ...after, faces: [...after.faces.filter(f => !tip(f)), ...after.faces.filter(tip)] };
+  }
+  /** 끼우는 도중(turn: 0~π) 세 자리. 4분의 3까지 접고 나머지에서 끝을 덮는다. 든 각도는 접히는 종이에 늘 닿지 않는 만큼이다. */
+  function weavePose({ fold, hold }, turn) {
+    const t = turn / Math.PI, a = Math.PI * Math.min(1, t / .75), up = 1.15 * Math.atan2(Math.SQRT2 * Math.sin(a / 2), Math.cos(a / 2)), down = Math.max(0, t / .25 - 3);
+    const about = (l, angle) => spin(l.p, [l.n[1], -l.n[0]], angle);
+    return [spin([0, 0], [1, 0], 0), about(fold.line, a), about(hold, up * (1 - down))];
+  }
+
   function apply(state, step, op) {
     if (step.t === 'fold') return sides(step).reduce((s, one) => finish(split(s, one, op), one, op), state);
     if (step.t === 'gather') return gather(state, step, op);
@@ -317,6 +339,8 @@
     if (step.t === 'tuck') return tuck(state, step, op);
     if (step.t === 'open') return open(state, step, op);
     if (step.t === 'pull') return pull(state, step, op);
+    if (step.t === 'add') return add(state);
+    if (step.t === 'weave') return weave(state, step, op);
     if (step.t === 'flip') return { ...state, faces: [...state.faces].reverse().map(f => ({ ...f, m: mul([-1, 0, 0, 1, 0, 0], f.m), up: !f.up })) };
     return state;
   }
@@ -371,5 +395,5 @@
     return { T, group };
   }
 
-  window.OrigamiEngine = { sheet, split, cut, sides, gatherCut, gatherPose, petalCut, petalPose, tuckCut, openCut, openPose, swing, partway, apply, run, placed, at, at3, mul3, lift, spin, carry, unfold, area, dist };
+  window.OrigamiEngine = { sheet, split, cut, sides, gatherCut, gatherPose, petalCut, petalPose, tuckCut, openCut, openPose, weaveCut, weavePose, swing, partway, apply, run, placed, at, at3, mul3, lift, spin, carry, unfold, area, dist };
 })();

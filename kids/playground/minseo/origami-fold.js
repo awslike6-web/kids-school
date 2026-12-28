@@ -5,6 +5,7 @@
   const PI = Math.PI, EYE = 7;            // EYE: 눈과 종이 사이 거리 (종이 반 변 = 1)
   const PLAIN = [252, 250, 244];          // 처음 위로 놓는 흰 면
   const COLORS = { red: [255, 90, 54], blue: [38, 104, 235], green: [24, 160, 98], purple: [138, 86, 226] };
+  const SECOND = { red: 'blue', blue: 'red', green: 'purple', purple: 'green' }; // 두 장으로 접는 작품의 둘째 종이 색
   const INK = '#0f2a3d', DOT = '#ffd23e', TILT = .42, GRAB = 64, TAP = 10, GUIDE_MS = 8000, SIDE = 1.92; // SIDE: 옆모습(살짝 앞쪽)으로 도는 각도
   const lerp = (a, b, t) => a + (b - a) * t, clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), ease = t => t * t * (3 - 2 * t);
   const mean = (list, value) => list.reduce((sum, x) => sum + value(x), 0) / list.length;
@@ -14,7 +15,7 @@
   function create(canvas, onChange) {
     const O = window.OrigamiEngine, ctx = canvas.getContext('2d'), calm = window.matchMedia('(prefers-reduced-motion: reduce)');
     let W = 0, H = 0, dpr = 1, frame = 0, cam = {}, steps = [], states = [], cuts = [], idx = 0, s = 0;
-    let play = null, fly = null, drag = null, toy = {}, orbit = [0, 0], facing = -1, color = COLORS.red, slow = false, guideFrom = null, standing = null;
+    let play = null, fly = null, drag = null, toy = {}, orbit = [0, 0], facing = -1, color = COLORS.red, second = COLORS.blue, slow = false, guideFrom = null, standing = null;
 
     // ---------- 눈으로 보는 자리 ----------
     function project(p) {
@@ -34,7 +35,7 @@
     /** 단계마다 보는 자리: 접기 전과 후의 종이가 다 들어오게 하고, 도중에 밖으로 나가는 접기는 그 자리까지 넣는다 */
     function frameOf(step, state, after, e) {
       const mix = (a, b, t) => ({ c: a.c.map((v, i) => lerp(v, b.c[i], t)), w: lerp(a.w, b.w, t), h: lerp(a.h, b.h, t) });
-      const ends = t => O.sides(O.partway(step, t)).map(way => way.to), view = mix(box(state, step.t === 'petal' ? [step.to] : step.t === 'pull' ? ends(1) : []), box(after), e);
+      const ends = t => O.sides(O.partway(step, t)).map(way => way.to), view = mix(box(state, step.t === 'petal' ? [step.to] : step.t === 'pull' ? ends(1) : step.t === 'add' ? states[idx].faces.flatMap(O.placed).map(p => [p[0] + step.from[0], p[1] + step.from[1]]) : []), box(after), e);
       if (step.t !== 'tuck' && step.t !== 'pull') return view;
       const reach = [.2, .4, .6, .8].flatMap(ends); // 끝이 허리를 돌며 지나는 자리
       return mix(view, box(state, reach), ease(clamp(Math.sin(PI * s) * 1.7)));
@@ -59,7 +60,7 @@
         for (let i = 0; i < list.length;) { // 접히지 않고 이어진 조각은 한 장으로 칠한다
           const part = [list[i++]];
           while (i < list.length && part.some(x => joined.has(`${x.f.id}-${list[i].f.id}`))) part.push(list[i++]);
-          const fill = css(part[0].front ? PLAIN : color, part[0].light);
+          const fill = css(part[0].front ? PLAIN : part[0].f.tint ?? (part[0].f.sheet ? second : color), part[0].light);
           ctx.save();
           ctx.beginPath(); part.forEach(x => trace(ccw(x.P)));
           ctx.shadowColor = 'rgba(8,30,48,.34)'; ctx.shadowBlur = (5 + lifted * 22) * dpr; ctx.shadowOffsetY = (2 + lifted * 12) * dpr;
@@ -135,11 +136,17 @@
         if (s <= 0 && !drag) arrows(time);
         return;
       }
-      const all = step.t === 'gather', petal = step.t === 'petal', opening = step.t === 'open', tuck = step.t === 'tuck' || step.t === 'pull';
-      const cut = cuts[idx] ||= opening ? O.openCut(state, step, idx) : step.t === 'pull' ? { guides: [] } : all ? O.gatherCut(state, step, idx) : petal ? O.petalCut(state, step) : tuck ? { guides: [O.tuckCut(state, step, idx)] } : O.cut(state, step, idx), angle = PI * (step.crease ? (s < .5 ? 2 * s : 2 - 2 * s) : s), fade = clamp(1 - s * 4);
+      if (step.t === 'add') { // 둘째 종이가 돌면서 와서 십자로 겹친다
+        const k = (1 - Math.cos(PI * s)) / 2, a = (k - 1) * PI / 2, [x, y] = step.from.map((v, i) => lerp(v, step.to[i], k)), R = [Math.cos(a), -Math.sin(a), 0, Math.sin(a), Math.cos(a), 0, 0, 0, 1, x, y, 0];
+        drawPaper([...whole(state), { faces: after.faces.slice(state.faces.length), T: f => O.mul3(R, O.lift(f.m)) }], after.hinges, Math.sin(PI * s));
+        if (s <= 0 && !drag) arrows(time);
+        return;
+      }
+      const all = step.t === 'gather', weave = step.t === 'weave', petal = step.t === 'petal', opening = step.t === 'open', tuck = step.t === 'tuck' || step.t === 'pull';
+      const cut = cuts[idx] ||= weave ? O.weaveCut(state, step, idx) : opening ? O.openCut(state, step, idx) : step.t === 'pull' ? { guides: [] } : all ? O.gatherCut(state, step, idx) : petal ? O.petalCut(state, step) : tuck ? { guides: [O.tuckCut(state, step, idx)] } : O.cut(state, step, idx), angle = PI * (step.crease ? (s < .5 ? 2 * s : 2 - 2 * s) : s), fade = clamp(1 - s * 4);
       if (s <= 0 || (tuck && s < .002)) drawPaper(whole(state), state.hinges); // 거의 안 돌았으면 접는 선이 등선과 겹친다
       else if (tuck) { const now = O.apply(state, O.partway(step, s), idx); drawPaper(whole(now), now.hinges); }
-      else if (all || petal || opening) drawPaper(gathering(cut, (all ? O.gatherPose : petal ? O.petalPose : O.openPose)(cut, angle)), cut.pre.hinges);
+      else if (all || petal || opening || weave) drawPaper(gathering(cut, (weave ? O.weavePose : all ? O.gatherPose : petal ? O.petalPose : O.openPose)(cut, angle)), cut.pre.hinges);
       else drawPaper(folding(cut, angle, step.back), cut.pre.hinges, step.back ? 0 : Math.sin(angle)); // 뒤로 접을 때 맨 위는 가만히 있는 종이다
       if (fade > 0) { (cut.parts ?? cut.guides).forEach(mark => foldMark(mark, fade)); if (s <= 0 && !drag) arrows(time); }
     }
@@ -248,7 +255,7 @@
       wake();
     }
     function run(to) {
-      const step = steps[idx], base = step.crease ? 2600 : step.t === 'pose' ? 2200 : 1500;
+      const step = steps[idx], base = step.crease ? 2600 : step.t === 'pose' ? 2200 : step.t === 'weave' ? 2600 : 1500;
       play = { from: s, to, ms: Math.max(250, base * Math.abs(to - s) * (slow ? 2.4 : 1)) };
       report(); wake();
     }
@@ -315,7 +322,7 @@
       act,
       scrub(t) { if (!steps.length) return; play = fly = drag = null; if (!scene()?.pen) toy = {}; s = clamp(t); report(); wake(); },
       setSlow(on) { slow = on; },
-      setColor(name) { color = COLORS[name] || COLORS.red; wake(); },
+      setColor(name) { color = COLORS[name] || COLORS.red; second = COLORS[SECOND[name] ?? 'blue']; wake(); },
       /** 종이 위 자리가 캔버스의 어디인지 (화면 점검용) */
       where: p => project([...p, 0])
     };
