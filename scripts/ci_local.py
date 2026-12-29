@@ -30,6 +30,7 @@ PY_UNITTESTS = [
     'scripts/test_register_voca.py',
     'scripts/test_register_curriculum.py',
     'scripts/test_register_classcard.py',
+    'scripts/test_register_timetable.py',
     'scripts/test_ci_local.py',
     'scripts/test_version_stamp.py',
 ]

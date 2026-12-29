@@ -22,12 +22,14 @@ scripts/generate_pwa_icons.py
 scripts/guarded_preview_server.py
 scripts/notion_auth.py  # kids-school 독립 minmin-notion X-Family-Key 인증 헬퍼
 scripts/register_classcard.py  # 영어 클래스카드 연습 카드 DB 등록·사용 켜고 끄기 (자료 scripts/data/classcard/*.json)
+scripts/register_timetable.py  # 고정 시간표 DB 등록 (학기·방학 수업, 자료는 관제탑 scratch/)
 scripts/register_curriculum.py  # 교재·사료 마스터 DB(CURRICULUM_DB) 문항 등록 (자료 scripts/data/curriculum/*.json)
 scripts/register_minseo_korean.py
 scripts/register_voca.py  # 과목 공용 VOCA_DB 어휘 등록 (자료 scripts/data/voca/*.json)
 scripts/society_quiz_generator.py
 scripts/spot_diff_align.py
 scripts/sync_agent_skills.py
+scripts/test_register_timetable.py  # register_timetable.py 회귀 시험 (노션 미접속)
 scripts/test_register_classcard.py  # register_classcard.py 회귀 시험 (가짜 통신)
 scripts/test_register_curriculum.py  # register_curriculum.py 회귀 시험 (가짜 통신)
 scripts/test_register_voca.py  # register_voca.py 회귀 시험 (가짜 통신)
