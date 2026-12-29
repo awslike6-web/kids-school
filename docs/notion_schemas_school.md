@@ -158,6 +158,7 @@
 | **소원권 개수** | `number` | - |
 | **수학 경험치** | `number` | - |
 | **수학 레벨** | `number` | - |
+| **숙제기록** | `rich_text` | 방학숙제 진행도 JSON `{"v":1,"r":{"5-1#2":["261227","261228",1]}}`(배운 날·숙제 책 한 날·보석 받음). `korean_homework_sync.js` 전용, 이 칸 하나만 PATCH. 2026-12-30 추가(사용자 승인), [`homework_sync_spec.md`](homework_sync_spec.md) §A |
 | **영어 경험치** | `number` | - |
 | **영어 레벨** | `number` | - |
 | **오늘 획득_과학** | `number` | - |

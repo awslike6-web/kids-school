@@ -222,6 +222,7 @@
   <h1 class="main-title"><span class="accent2">김s</span><br><span class="accent">공부방</span></h1>
   <p class="subtitle">누가 접속할까요?</p>
 
+  <p id="whoNote" hidden style="margin: 0 0 14px; font-family: 'Jua', sans-serif; color: #475569; word-break: keep-all;">시간이 지났어요. 누가 할지 골라 주세요.</p>
   <div class="profile-grid">
     <button class="profile-btn son" onclick="openMinsuModeModal()">
       <div class="profile-avatar">👦</div><div>오빠</div><div class="profile-role">민수</div>
@@ -326,6 +327,17 @@
   </div>
 </div>
 
+<!-- 부모님 폰에서 아이 얼굴을 눌렀을 때 (docs/homework_sync_spec.md §B) -->
+<div class="pw-overlay" id="parentAskOverlay" onclick="ParentDevice.closeAsk(event)">
+  <div class="pw-modal mode-modal-box" onclick="event.stopPropagation()">
+    <div class="pw-title" id="parentAskTitle" style="margin-bottom: 6px; color: var(--dark); font-weight: bold; font-size: 1.25rem;"></div>
+    <p style="font-size: 0.9rem; color: #64748b; margin-bottom: 14px; word-break: keep-all;">구경만 하면 기록과 보석이 남지 않아요.</p>
+    <button class="admin-btn dash" onclick="ParentDevice.pick('look')">👀 구경만 할래요</button>
+    <button class="admin-btn" id="parentAskChildBtn" style="margin-top: 10px; background: #f1f5f9; color: #334155; border: 1.5px solid #cbd5e1;" onclick="ParentDevice.pick('play')"></button>
+    <button class="key-btn del" style="margin-top: 14px; font-size: 0.95rem; height: auto; padding: 6px 14px;" onclick="ParentDevice.closeAsk()">← 닫기</button>
+  </div>
+</div>
+
 <div class="pw-overlay" id="pwOverlay" onclick="closePasswordModal(event)">
   <div class="pw-modal" id="pwModal" onclick="event.stopPropagation()">
     <div class="pw-title">부모님 비밀번호 입력</div>
@@ -378,10 +390,12 @@
       </div>
     </div>
     
+    <button type="button" id="parentDeviceBtn" role="switch" aria-checked="false" onclick="ParentDevice.toggle(currentAdminName)" style="margin-top: 12px; width: 100%; min-height: 48px; padding: 8px 12px; border-radius: 14px; border: 1.5px solid #cbd5e1; background: #f8fafc; color: #334155; font-family: 'Jua', sans-serif; font-size: 0.95rem; word-break: keep-all;"></button>
     <button class="key-btn del" style="margin-top:14px; font-size:0.95rem; height:auto; padding:6px 12px;" onclick="closeAdminModal()">← 취소하고 닫기</button>
   </div>
 </div>
 
+<script src="./kids/js/parent_device.js?v=143078a5"></script>
 <script>
 // 배경 애니메이션
 (function () {
@@ -397,7 +411,8 @@
 function isGuidedChild(key) {
   try { return JSON.parse(localStorage.getItem('MINMIN_APP_SETTINGS_' + key) || 'null')?.guidedMode === true; } catch (e) { return false; }
 }
-function openMinsuModeModal() {
+function openMinsuModeModal(sure) {
+  if (sure !== true && ParentDevice.ask('민수', name => lookAsParent(name, 'son', 'minsu'), () => openMinsuModeModal(true))) return;
   if (isGuidedChild('son')) return selectMinsuMode('lobby');
   document.getElementById('minsuModeOverlay').classList.add('active');
 }
@@ -417,7 +432,8 @@ function selectMinsuMode(mode) {
 }
 
 // 🌸 민서 모드 선택 모달 (5분 인형 연구실 vs 전체 로비)
-function openMinseoModeModal() {
+function openMinseoModeModal(sure) {
+  if (sure !== true && ParentDevice.ask('민서', name => lookAsParent(name, 'daughter', 'minseo'), () => openMinseoModeModal(true))) return;
   if (isGuidedChild('daughter')) return selectMinseoMode('lobby');
   document.getElementById('minseoModeOverlay').classList.add('active');
 }
@@ -447,8 +463,8 @@ function selectUser(key, name, targetUrl) {
 
 // 부모님 비밀번호 로직
 const PARENT_PASSWORD = "0711";
-// 부모 검수 모드는 비밀번호를 넣은 뒤 1시간만 유지한다 (로비가 시각을 보고 아이 이름으로 되돌림)
-const ADMIN_SESSION_KEY = 'MINMIN_ADMIN_SESSION_AT';
+// 부모 모드는 비밀번호를 넣은 뒤 1시간만 유지한다 (로비가 시각을 보고 첫 화면으로 보냄, 판단은 kids/js/parent_device.js)
+const ADMIN_SESSION_KEY = ParentDevice.SESSION_KEY;
 function markAdminSession() { localStorage.setItem(ADMIN_SESSION_KEY, String(Date.now())); }
 const MASTER_TOWER_URL = "https://master-tower.awslike6.workers.dev/";
 let pwBuffer = ""; 
@@ -469,6 +485,7 @@ function checkPassword() {
   if (pwBuffer === PARENT_PASSWORD) {
     closePasswordModal(); 
     resetExtraTools();
+    ParentDevice.renderSwitch();
     document.getElementById('adminWelcomeTitle').innerText = `${currentAdminName}, 어디로 이동할까요?`;
     document.getElementById('adminTowerBtn').style.display = currentAdminName === '아빠' ? 'flex' : 'none';
     document.getElementById('adminOverlay').classList.add('active');
@@ -521,11 +538,19 @@ function goMasterTower() {
 
 // 아이들 환경 검수 로비로 이동
 function goAdminTestLobby(childKey, childParam) {
+  markAdminSession();
+  enterChildLobbyAsParent(childKey, childParam);
+}
+// 부모님 폰의 「구경만 할래요」: 비밀번호를 넣지 않았으니 시각을 남기지 않는다 (작품 도장은 여전히 비밀번호가 있어야 한다)
+function lookAsParent(name, childKey, childParam) {
+  currentAdminName = name;
+  enterChildLobbyAsParent(childKey, childParam);
+}
+function enterChildLobbyAsParent(childKey, childParam) {
   // 아이들 테마 키(son/daughter)를 빌리되, 이름은 '아빠/엄마'로 장착!
   localStorage.setItem('currentUser', childKey); 
   localStorage.setItem('currentChild', childParam);
   localStorage.setItem('currentUserName', currentAdminName);
-  markAdminSession();
   location.href = `lobby.html?user=${childParam}`;
 }
 
@@ -540,6 +565,7 @@ document.addEventListener('keydown', function (e) {
 window.addEventListener('DOMContentLoaded', () => {
   const params = new URLSearchParams(window.location.search);
   const action = params.get('action');
+  if (params.get('who')) document.getElementById('whoNote').hidden = false;
   if (action === 'parent_auth') {
     setTimeout(() => {
       openPasswordModal('아빠');

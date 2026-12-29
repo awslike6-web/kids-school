@@ -57,6 +57,8 @@
 | `kids/core/quiz-feedback-overlay.js` | `promptQuizRetryOrSkip`, `getVocaCommonUrl`, `__quizLeaveGuard` | 오답 다시풀기·뜻풀이·보카사전 딥링크 모달·이탈 방지 가드 | `docs/core_catalog_archive.md` |
 | `kids/core/reading_engine.js` | `ReadingEngine` | 모바일 핀포인트 독해 뷰어·힌트·3단계 문제 엔진 | `docs/korean_spec.md` |
 | `kids/js/korean_homework.js` | `KoreanHomework` | 🎒 방학숙제 디딤돌: 회차별 먼저 배우기·숙제 책·다음 날 다시 만나기 화면 (민수 국어방) | `docs/korean_homework_vocab_spec.md` |
+| `kids/js/korean_homework_sync.js` | `KoreanHomeworkSync` (`create`, `merge`, `pack`, `parse`) | 방학숙제 진행도를 노션 「숙제기록」 칸과 합치기 (아이는 읽고 쓰기, 부모는 읽기만) | `docs/homework_sync_spec.md` |
+| `kids/core/inventory-note.js` | `InventoryNote.open({ child, prop })` → `read`, `write` | 인벤토리 아이 줄의 글자 칸 하나만 읽고 쓰는 공용 부품 | `docs/homework_sync_spec.md` |
 | `kids/js/storybook_engine.js` | `initStorybook`, `dispenseStorybookReward` | PC 양면 책 넘김·모바일 웹툰 동화 공통 뷰어 (`MinminRewardGrant` 완독 보상) | `kids-school-main/GEMINI.md` §3 |
 | `kids/core/unit_chip_bar.js` | `UnitChipBar` | 단원 선택 칩 바 및 특별 활동 `?grade=&unit=` 쿼리 바인딩 | `docs/english_spec.md`, `docs/society_spec.md` |
 | `kids/js/english_qwerty.js` · `kids/js/english_spell_tiles.js` | `EnglishQwerty`, `EnglishSpellTiles` (`mount`·`tokenize`) | 영어 철자 입력기 두 벌(폰 자판·글자 블럭), 같은 `mount` 계약. 클래스카드·단어퐁당 공용 | `docs/english_spec.md` §2-3·§2-4 |
@@ -83,6 +85,7 @@
 | 파일 경로 | 전역 / 핵심 API | 한 줄 역할 | 상세 문서 |
 | :--- | :--- | :--- | :--- |
 | `kids/js/lobby_controller.js` · `lobby_config.js` · `lobby_subject_hud.js` · `lobby_today_path.js` | `LobbyController` | 민수(사이버)/민서(슬라임) 듀얼 테마 로비·2대 탭·오늘의 길 HUD | `docs/homeschool_spec.md` |
+| `kids/js/parent_device.js` | `ParentDevice` (`state`, `leaveIfExpired`, `ask`, `toggle`) | 부모 모드 1시간 판단과 「이 기기는 부모님 폰」 (첫 화면·로비 공용) | `docs/homework_sync_spec.md` |
 | `kids/js/lobby_guided_mode.js` | `LobbyGuidedMode` (`sync`, `update`, `holdPlay`) | 아이별 안내 모드: 「오늘 할 일」 큰 버튼 + 접힌 놀이 서랍 (꺼지면 아무것도 그리지 않음) | `docs/today_path_spec.md` §17 |
 | `kids/js/lobby_guardian_bank.js` | `GuardianBank` | 로비 가디언 칸·정산 창의 🏦 시간 저금통(가디언 `/api/kid/status`, 가족 키, 도장·쿠폰·교환, 읽기 전용) | `docs/homeschool_spec.md` 「로비 시간 저금통」 |
 | `kids/subjects/quest/quest-mastery.js` · `quest-lesson.js` · `quest-runner.js` · `quest_engine.js` | `QuestMastery`(`creditPractice` 5분방 밖 정답 반영, `flushPending` 밀린 숙련도 다시 보내기), `QuestLesson`, `getParentQuestSettings`·`mergeParentQuestSettings`(부모 진도 = 이 기기 값 + 노션 학습설정, 진도판과 같은 규칙) | 5분 퀘스트 3·3·3 마스터리(은메달·금메달·녹슨 왕관)·에러리스 4대 UI·레슨 엔진 | `docs/quest_lesson_spec.md`, `.agent/skills/quest-engine-spec` |

@@ -307,7 +307,7 @@ test('연결: 세 화면이 필요한 부품을 차례대로 싣고, 부모 메�
     assert.match(order('kids/subjects/art/art.html', ['config', 'reward-grant', 'notion-reward', 'art-reward', 'art-stamp']), /ArtStamp\.connect\('minsu'\)\.check\(\)/);
     order('kids/common_space/art_stamp.html', ['config', 'art-reward', 'art-stamp', 'art-stamp-page']);
     assert.ok(read('index.html').includes("goAdminCustom('kids/common_space/art_stamp.html')"));
-    for (const key of ['MINMIN_ADMIN_SESSION_AT']) assert.ok(read('index.html').includes(key));
+    assert.ok(read('kids/js/parent_device.js').includes("SESSION_KEY = 'MINMIN_ADMIN_SESSION_AT'") && read('index.html').includes('ADMIN_SESSION_KEY = ParentDevice.SESSION_KEY'));
     assert.ok(read('kids/config.js').includes(`GALLERY_DB_ID: "${GALLERY}"`));
     for (const id of read('kids/subjects/art/js/art-studio-ui.js').matchAll(/\$\('(art\w+)'\)/g)) assert.ok(studioPage.includes(`id="${id[1]}"`), id[1]);
     for (const file of ['kids/common_space/art_stamp.html', 'kids/common_space/art-stamp-page.js', 'kids/common_space/art-stamp-page.css', 'kids/subjects/art/js/art-submit.js', 'kids/subjects/art/js/art-stamp.js']) {

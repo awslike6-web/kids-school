@@ -26,6 +26,7 @@ test('로비는 세 클래식 스크립트를 상대 경로·같은 버전·지�
   const at = url => assetTags(html, 'script').find(tag => tag.url === url)?.start ?? -1;
   assert.ok(at('./kids/core/study-log-store.js') >= 0 && at('./kids/core/study-log-store.js') < first.start);
   assert.ok(at('./kids/core/quick-uploader.js') > last.start);
+  assert.ok(at('./kids/js/parent_device.js') >= 0 && at('./kids/js/parent_device.js') < first.start, '부모 모드 판단이 먼저');
   for (const file of files) assert.ok(fs.existsSync(path.join(root, file)));
 });
 
@@ -96,7 +97,7 @@ function sandbox({ user = 'minsu', admin = '', configured = true, loader = true,
     createElement: tag => { log('createElement', tag); return element(`created:${tag}:${++created}`); },
     addEventListener: register('document')
   };
-  const location = { search: `?user=${user}` };
+  const location = { search: `?user=${user}`, replace: value => { location.href = value; } };
   let href = `https://school.invalid/lobby.html${location.search}`;
   Object.defineProperty(location, 'href', { enumerable: true, get: () => href,
     set: value => { href = String(value); log('navigate', href); } });
@@ -162,6 +163,7 @@ function sandbox({ user = 'minsu', admin = '', configured = true, loader = true,
   context.FAIRY_CORE_CHAIN = [...FAIRY_CORE_CHAIN]; // config.js가 먼저 실려 있는 상태 (묶음 C)
   context.window = context;
   vm.createContext(context);
+  vm.runInContext(read('kids/js/parent_device.js'), context); // 로비보다 먼저 실린다 (부모 모드 판단)
   return { context, trace, events, timers, requests, coreCallbacks, store, elements, boosts,
     initialNames: new Set(Object.keys(context)) };
 }
@@ -212,7 +214,7 @@ for (const options of [
 ]) {
   test(`${JSON.stringify(options)}: 초기 이벤트·학생·요청·코어 로드와 비공개 함수 비노출`, () => {
     const sb = load(options, false);
-    assert.deepEqual(sb.events.map(({ target, type }) => [target, type]), [['document', 'click'], ['document', 'keydown']]);
+    assert.deepEqual(sb.events.map(({ target, type }) => [target, type]), [['document', 'visibilitychange'], ['window', 'pageshow'], ['document', 'click'], ['document', 'keydown']]);
     assert.equal(sb.context.__activeLobbyUser, options.user);
     assert.equal(sb.requests.length, options.admin ? 0 : 1);
     assert.equal(sb.coreCallbacks.length, options.loader === false ? 0 : 1);
@@ -224,14 +226,30 @@ for (const options of [
   });
 }
 
-test('부모 검수 이름이 남아도 시각 기록이 없거나 1시간이 지나면 아이 이름으로 되돌린다', () => {
+test('부모 모드가 1시간 지났거나 시각이 없으면 아이로 몰래 바꾸지 않고 첫 화면으로 보낸다', () => {
   // '' = 시각 기록 없음(이 기능 전에 남은 검수 이름), 1시간 경과, 미래 시각(시계 오류), 1시간 이내
   for (const [stamp, admin] of [['', false], [String(clockNow - 3600000), false],
     [String(clockNow + 60000), false], [String(clockNow - 3599000), true]]) {
     const sb = load({ user: 'minsu', admin: '아빠', stored: { MINMIN_ADMIN_SESSION_AT: stamp } }, false);
-    assert.equal(sb.store.get('currentUserName'), admin ? '아빠' : '민수', String(stamp));
+    assert.equal(sb.store.get('currentUserName'), '아빠', String(stamp));
+    assert.equal(sb.context.location.href.endsWith('index.html?who=1'), !admin, String(stamp));
     assert.equal(sb.store.has('MINMIN_ADMIN_SESSION_AT'), admin, String(stamp));
-    assert.equal(sb.requests.length, admin ? 0 : 1, String(stamp));
+    assert.equal(sb.requests.length, 0, String(stamp));
+    if (!admin) assert.equal(sb.coreCallbacks.length, 0, '떠나는 화면은 코어를 싣지 않는다');
+  }
+});
+
+test('「부모님 폰」으로 정한 기기는 시각이 지나거나 없어도 부모로 남는다', () => {
+  for (const stamp of ['', String(clockNow - 86400000)]) {
+    const sb = load({ user: 'minsu', admin: '아빠', stored: { MINMIN_ADMIN_SESSION_AT: stamp, MINMIN_PARENT_DEVICE: '아빠' } }, false);
+    assert.equal(sb.store.get('currentUserName'), '아빠');
+    assert.equal(sb.requests.length, 0);
+    assert.match(sb.context.location.href, /lobby\.html/);
+  }
+  for (const [age, child] of [[60000, true], [3600000, false]]) {
+    const sb = load({ user: 'minsu', stored: { currentUserName: '민수', MINMIN_PARENT_DEVICE: '아빠', MINMIN_PARENT_DEVICE_CHILD_AT: String(clockNow - age) } }, false);
+    assert.equal(sb.store.get('currentUserName'), child ? '민수' : '아빠', '「민수가 할 거예요」도 1시간까지');
+    assert.equal(sb.context.location.href.endsWith('index.html?who=1'), !child);
   }
 });
 

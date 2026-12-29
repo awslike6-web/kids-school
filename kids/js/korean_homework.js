@@ -87,7 +87,7 @@
     return rounds.sort(function (a, b) { return a.unit.localeCompare(b.unit, 'ko', { numeric: true }); });
   }
 
-  // ---------- 진도 (기기 저장) ----------
+  // ---------- 진도 (기기 저장. 노션과 합치기는 korean_homework_sync.js) ----------
   function pad2(n) { return n < 10 ? '0' + n : String(n); }
   // 기기 시간대와 상관없이 한국 날짜 YYYY-MM-DD
   function kstDate(now) {
@@ -102,7 +102,9 @@
     function raw(k) { try { return storage ? storage.getItem(k) : null; } catch (e) { return null; } }
     var child = { son: 'minsu', daughter: 'minseo' }[raw('currentUser')] || '';
     var parent = ['아빠', '엄마', '어른', 'admin'].indexOf(raw('currentUserName')) !== -1;
+    if (parent && !child) child = raw('currentChild') === 'minseo' ? 'minseo' : 'minsu'; // 부모는 아이 것을 보기만 한다
     var keeps = Boolean(child) && !parent;
+    var holding = {}; // 보석을 주는 중인 회차. 지급이 접수될 때까지 노션에 「받음」으로 올리지 않는다
     var memory = {}; // 로그인이 없거나 저장이 안 되면 이 화면 안에서만
     function today() { return kstDate(o.now ? o.now() : undefined); }
     function all() {
@@ -136,8 +138,30 @@
       if (!keeps) return;
       try { storage.setItem(STORE_PREFIX + child, JSON.stringify(d)); } catch (e) { /* 다음에 다시 */ }
     }
+    // 노션에 올릴 몫
+    function shared(unit) {
+      var r = get(unit);
+      return { learn: r.learn || '', paper: r.paper || '', paid: Boolean(r.paid && !holding[unit]) };
+    }
+    // 노션과 합친 기록을 받아 적는다 (부모는 화면 안에서만) → 달라졌으면 true
+    function absorb(unit, rec) {
+      var d = all();
+      var was = get(unit);
+      var r = Object.assign({}, was);
+      ['learn', 'paper', 'paid'].forEach(function (k) { if (rec[k]) r[k] = rec[k]; });
+      if (rec.paid) delete r.owe;
+      if (JSON.stringify(r) === JSON.stringify(was)) return false;
+      d[unit] = r;
+      if (!keeps) { memory = d; return true; }
+      try { storage.setItem(STORE_PREFIX + child, JSON.stringify(d)); } catch (e) { keeps = false; memory = d; }
+      return true;
+    }
     return {
       child: child, parent: parent, pays: Boolean(child) && !parent, today: today, get: get,
+      shared: shared, absorb: absorb,
+      hold: function (unit, on) { if (on) holding[unit] = true; else delete holding[unit]; },
+      markOwe: function (unit) { return mark(unit, 'owe', true); }, // 노션을 못 읽어 미룬 보석 (이 기기에만)
+      unmarkOwe: function (unit) { unmark(unit, 'owe'); },
       markLearn: function (unit) { return mark(unit, 'learn', today()); },
       markPaper: function (unit) { return mark(unit, 'paper', today()); },
       markPaid: function (unit) { return mark(unit, 'paid', true); },
@@ -195,6 +219,10 @@
     var el = ui.el;
     var rounds = [];
     var words = []; // 국어 낱말 (다시 만나기 ✅용)
+    var sync = (opts && opts.sync) || (global.KoreanHomeworkSync ? global.KoreanHomeworkSync.open(store)
+      : function () { return Promise.resolve({ state: 'local', changed: false }); });
+    var synced = ''; // 마지막 결과: '' | 'ok' | 'local' | 'fail'
+    var paying = false; // 보석은 하나씩
     var redraw = null; // 낱말이 늦게 오면 다시 그릴 화면 (문제를 푸는 중에는 없음)
 
     function show(nodes, again) {
@@ -240,6 +268,7 @@
       var nodes = [];
       var grade = null;
       var card = null;
+      if (store.parent) nodes.push(ui.guide(parentText()));
       var today = store.parent ? [] : pickToday(rounds, stateOf);
       if (today.length) {
         card = ui.card('⭐ 오늘은 여기부터');
@@ -258,6 +287,21 @@
         card.appendChild(roundButton(round));
       });
       show(nodes, showList);
+      payOwed();
+    }
+    function parentText() {
+      var who = store.child === 'minseo' ? '민서' : '민수';
+      if (synced === 'fail') return '👀 지금은 ' + who + '의 진행도를 불러오지 못했어요. 나중에 다시 열어 주세요.';
+      return '👀 ' + who + '가 한 데까지 보여요. 여기서 풀어도 기록과 보석은 남지 않아요.';
+    }
+    // 노션과 진도를 맞춘다. 문제를 푸는 중이면(redraw 없음) 다시 그리지 않는다
+    function syncNow() {
+      return sync(rounds.map(function (r) { return r.unit; })).then(function (got) {
+        var news = got.changed || (store.parent && got.state !== synced);
+        synced = got.state;
+        if (news && redraw) redraw();
+        return got.state;
+      });
     }
 
     function stepCard(icon, title, state, text, buttons) {
@@ -283,6 +327,7 @@
         s.paperOpen && !s.paperDone ? [
           ui.button('다 했어요', 'mx-btn primary', function () {
             store.markPaper(round.unit);
+            syncNow();
             showRound(round); // 화면을 바꿀 때 소리를 멈추므로 칭찬은 그다음에
             call('fairyPraise');
           }),
@@ -341,14 +386,36 @@
       ask(0);
     }
 
-    // 회차마다 처음 한 번만. 지급 엔진이 없거나 실패하면 표시를 남기지 않아 다시 하면 받는다
+    // 회차마다 처음 한 번만, 어느 기기에서든. 노션을 읽어 다른 기기에서 받았는지 본 뒤 준다.
+    // 끊겨서 못 보면 미뤘다가(owe) 다음에 목록에서 준다. 칸이 없으면('local') 이 기기 기록만 보고 준다
     function payLearn(unit) {
-      if (!store.pays || typeof global.grantRewardAndShowUI !== 'function' || !store.markPaid(unit)) return;
-      var res = false;
-      try { res = global.grantRewardAndShowUI(LEARN_GEMS, false, 'korean'); } catch (e) { res = Promise.reject(e); }
-      Promise.resolve(res).then(function (ok) {
-        if (!ok && !global.MinminRewardGrant) store.unmarkPaid(unit); // 거짓이어도 지급 모듈이 있으면 상한이거나 대기열
-      }, function () { store.unmarkPaid(unit); });
+      var due = store.pays && !store.get(unit).paid && typeof global.grantRewardAndShowUI === 'function';
+      if (due) store.markOwe(unit);
+      if (!due || paying) { syncNow(); return Promise.resolve(false); }
+      paying = true;
+      return syncNow().then(function (state) {
+        if (state === 'fail') return false;
+        if (store.get(unit).paid) { store.unmarkOwe(unit); return false; }
+        store.hold(unit, true);
+        store.markPaid(unit); // 주는 사이에 화면이 닫혀도 이 기기에서 두 번 주지 않는다
+        store.unmarkOwe(unit);
+        var res;
+        try { res = global.grantRewardAndShowUI(LEARN_GEMS, false, 'korean'); } catch (e) { res = Promise.reject(e); }
+        return Promise.resolve(res).then(function (ok) {
+          return Boolean(ok || global.MinminRewardGrant); // 거짓이어도 지급 모듈이 있으면 상한이거나 대기열
+        }, function () { return false; }).then(function (done) {
+          store.hold(unit, false);
+          if (!done) { store.unmarkPaid(unit); store.markOwe(unit); return false; }
+          return syncNow().then(function () { return true; });
+        });
+      }).then(function (done) { paying = false; return done; }, function () { paying = false; return false; });
+    }
+    // 미뤄 둔 보석: 목록에 있을 때만 하나씩
+    function payOwed() {
+      if (!store.pays || paying || (synced !== 'ok' && synced !== 'local')) return;
+      var owed = rounds.filter(function (r) { var x = store.get(r.unit); return x.owe && !x.paid; })[0];
+      // 주었거나 다른 기기가 벌써 받은 것이면 다음 회차로. 표시가 남았으면(끊김·지급 실패) 멈춘다
+      if (owed) payLearn(owed.unit).then(function () { if (!store.get(owed.unit).owe && redraw === showList) payOwed(); });
     }
 
     var FAIL_EMPTY = '아직 준비된 회차가 없어요. 부모님께 알려 주세요.';
@@ -363,6 +430,13 @@
         rounds = got.rounds;
         showList();
         loadWords();
+        syncNow().then(function () { if (redraw === showList) payOwed(); });
+      });
+    }
+    // 화면을 켜 둔 채 다른 기기에서 했을 수 있으니 돌아오면 다시 맞춘다
+    if (typeof document !== 'undefined' && document && typeof document.addEventListener === 'function') {
+      document.addEventListener('visibilitychange', function () {
+        if (document.visibilityState === 'visible' && rounds.length && redraw) syncNow().then(function () { if (redraw === showList) payOwed(); });
       });
     }
     // 낱말은 ✅ 표시에만 쓴다. 늦거나 실패해도 화면은 그대로
