@@ -83,6 +83,7 @@ window.SYSTEM_MAP_GENERATED = {
       {"name": "notion_auth.py", "path": "kids-school-main/scripts/notion_auth.py", "domain": [], "docs": ["CORE_CATALOG.md"]},
       {"name": "register_classcard.py", "path": "kids-school-main/scripts/register_classcard.py", "domain": [], "docs": ["english_spec.md", "CORE_CATALOG.md", "core_catalog_archive.md"]},
       {"name": "register_curriculum.py", "path": "kids-school-main/scripts/register_curriculum.py", "domain": [], "docs": ["interactive_phase2_spec.md", "math_2-2_four_digit_spec.md", "math_2-2_length_spec.md"]},
+      {"name": "register_timetable.py", "path": "kids-school-main/scripts/register_timetable.py", "domain": ["timetable"], "docs": ["timetable_diary_spec.md"]},
       {"name": "spot_diff_align.py", "path": "kids-school-main/scripts/spot_diff_align.py", "domain": ["gallery"], "docs": ["gallery_archive_spec.md", "gallery_spot_diff_align_spec.md", "gallery_spot_diff_spec.md"]},
       {"name": "stamp_versions.mjs", "path": "kids-school-main/scripts/stamp_versions.mjs", "domain": [], "docs": ["bgm_system_spec.md", "family_bingo_spec.md", "gallery_3d_hall_spec.md"]},
       {"name": "study_usage_report.mjs", "path": "kids-school-main/scripts/study_usage_report.mjs", "domain": [], "docs": ["learning_log_math_rest_spec.md", "math_retry_kind_spec.md", "study_usage_report_spec.md"]},
