@@ -8425,7 +8425,7 @@
       "audio_file": "afa51df859f6482761e5db80.mp3",
       "spoken_text": "발 벗고 나서다",
       "sources": [
-        "book_48"
+        "book_49"
       ],
       "kinds": [
         "word"
@@ -8435,7 +8435,7 @@
       "audio_file": "83e33e37cd5cc7bc5493f40b.mp3",
       "spoken_text": "어떤 일을 마치 자기 일처럼 적극적으로 나서서 하다",
       "sources": [
-        "book_48"
+        "book_49"
       ],
       "kinds": [
         "meaning"
@@ -8445,7 +8445,7 @@
       "audio_file": "62fd85f19352220b94387476.mp3",
       "spoken_text": "귀가 얇다",
       "sources": [
-        "book_48"
+        "book_49"
       ],
       "kinds": [
         "word"
@@ -8455,7 +8455,7 @@
       "audio_file": "630607b91a5b1deee9902967.mp3",
       "spoken_text": "남의 말을 쉽게 믿고 잘 따르다",
       "sources": [
-        "book_48"
+        "book_49"
       ],
       "kinds": [
         "meaning"
@@ -8665,7 +8665,7 @@
       "audio_file": "c2660fa73a270883746aedf6.mp3",
       "spoken_text": "하늘의 별 따기",
       "sources": [
-        "book_47"
+        "book_49"
       ],
       "kinds": [
         "word"
@@ -8675,7 +8675,7 @@
       "audio_file": "5856abced8acf1a28876c6fa.mp3",
       "spoken_text": "이루기 매우 어려운 일이나 거의 불가능한 일을 이르는 말",
       "sources": [
-        "book_47"
+        "book_49"
       ],
       "kinds": [
         "meaning"
@@ -9220,6 +9220,216 @@
       "kinds": [
         "meaning"
       ]
+    },
+    "7b3c61cb43432e6079f2cb5e": {
+      "audio_file": "7b3c61cb43432e6079f2cb5e.mp3",
+      "spoken_text": "\"야호!\" 아빠와 산봉우리에 오른 민수는 신이 나 소리쳤어요. \"아빠, 저기 저 바위들 좀 보세요. 정말 멋져요. 천년만년이 지나도 저 바위는 저렇게 멋지게 남아 있겠죠?\" \"그럴 수도 있고 아닐 수도 있단다. 저 바위는 오랜 시간이 지나면 제자리에서 부서져서 우리가 밟고 있는 흙이 될 수도 있거든.\" \"네? 저렇게 큰 돌이 흙이 된다고요?\" \"저 돌도 작게 부서지고 성질이 변하면 흙이 될 수 있지.\" 아빠의 말씀을 들은 민수는 궁금한 점이 ㉮생겼습니다. \"아빠, 저렇게 큰 돌이 어떻게 작게 부서질 수 있나요?\" \"좋은 질문이네. 민수는 바위가 어떻게 해야 부서진다고 생각하니?\" \"제 생각에는 바위는 큰 망치 같은 것으로 쳐야 부서질 것 같아요.\" \"자, 살펴보도록 하자. 바위에는 여러 개의 틈이 있어. 우리가 걸터앉은 이 바위에도 이렇게 크고 작은 틈이 있는 걸 볼 수 있지?\" \"맞아요. 단단해 보이는 바위에 틈이 많이 있어요. 저쪽의 틈은 제 손이 들어갈 만큼 커요.\" 민수의 대답을 들은 아빠는 질문을 이어 가셨습니다. \"바위의 틈 사이로 스며든 물이 얼면 부피가 변한단다. 어떻게 변할까?\" \"과학책에서 보았는데 물이 얼음이 되면 부피가 커진다고 했어요.\" \"그렇지. 그렇게 부피가 커지면 바위의 틈은 어떻게 될까?\" \" 빈칸 \" \"그렇게 바위틈의 물이 얼었다 녹았다를 반복하면 바위의 틈이 점차 벌어져서 바위가 부서질 수 있는 것이란다. 그래서 옛날 조상님들은 이런 방법을 이용해서 큰 바위를 작게 쪼개어 사용하기도 했지.\" \"신기하네요. 오랜 시간이 걸리기는 해도 바위도 작게 깨져 돌이 되고, 돌이 깨져서 흙이 될 수 있다는 게 정말 신기해요.\" \"그렇지. 그러니 언젠가는 흙이 될 수 있는 저 바위의 멋진 모습을 기억해 두렴.\" 집에 돌아온 민수는 아빠가 말씀하신 내용을 책에서 찾아보았습니다. 빈칸 바위나 돌이 햇빛이나 공기, 물에 의해 제자리에서 점차 부서지는 것을 '풍화 작용'이라고 한다는 것을 알게 되었습니다.",
+      "sources": [
+        "book_49"
+      ],
+      "kinds": [
+        "passage"
+      ]
+    },
+    "befc0d424bba58a6a1401ead": {
+      "audio_file": "befc0d424bba58a6a1401ead.mp3",
+      "spoken_text": "바위를 흙으로 만드는 풍화 작용",
+      "sources": [
+        "book_49"
+      ],
+      "kinds": [
+        "title"
+      ]
+    },
+    "9da3157fbfadf7987eb3e489": {
+      "audio_file": "9da3157fbfadf7987eb3e489.mp3",
+      "spoken_text": "안녕! 방금 읽을 이야기는 바위를 흙으로 만드는 풍화 작용이에요. 편안하게 읽어보고 문제를 풀어봐요!",
+      "sources": [
+        "book_49"
+      ],
+      "kinds": [
+        "intro"
+      ]
+    },
+    "53610b139c322c0825db67d7": {
+      "audio_file": "53610b139c322c0825db67d7.mp3",
+      "spoken_text": "산봉우리",
+      "sources": [
+        "book_49"
+      ],
+      "kinds": [
+        "word"
+      ]
+    },
+    "49ef2abc453b9b0b2bc64824": {
+      "audio_file": "49ef2abc453b9b0b2bc64824.mp3",
+      "spoken_text": "산에서 뾰족하게 높이 솟은 부분",
+      "sources": [
+        "book_49"
+      ],
+      "kinds": [
+        "meaning"
+      ]
+    },
+    "82af9293d95c8ff403162901": {
+      "audio_file": "82af9293d95c8ff403162901.mp3",
+      "spoken_text": "틈",
+      "sources": [
+        "book_49"
+      ],
+      "kinds": [
+        "word"
+      ]
+    },
+    "b7c9c0ea4e052d339a887063": {
+      "audio_file": "b7c9c0ea4e052d339a887063.mp3",
+      "spoken_text": "벌어져 사이가 난 자리",
+      "sources": [
+        "book_49"
+      ],
+      "kinds": [
+        "meaning"
+      ]
+    },
+    "f77076a3295bda49aff110b9": {
+      "audio_file": "f77076a3295bda49aff110b9.mp3",
+      "spoken_text": "점차",
+      "sources": [
+        "book_49"
+      ],
+      "kinds": [
+        "word"
+      ]
+    },
+    "113dccaccd656598b05cc7d2": {
+      "audio_file": "113dccaccd656598b05cc7d2.mp3",
+      "spoken_text": "차례를 따라 조금씩",
+      "sources": [
+        "book_49"
+      ],
+      "kinds": [
+        "meaning"
+      ]
+    },
+    "67c83a3a2a7bfaedda606012": {
+      "audio_file": "67c83a3a2a7bfaedda606012.mp3",
+      "spoken_text": "제자리",
+      "sources": [
+        "book_49"
+      ],
+      "kinds": [
+        "word"
+      ]
+    },
+    "d0a2d7e9795cbafdf4c9a339": {
+      "audio_file": "d0a2d7e9795cbafdf4c9a339.mp3",
+      "spoken_text": "위치의 변화가 없는 같은 자리",
+      "sources": [
+        "book_49"
+      ],
+      "kinds": [
+        "meaning"
+      ]
+    },
+    "0964a3632c28aa3d9deb931c": {
+      "audio_file": "0964a3632c28aa3d9deb931c.mp3",
+      "spoken_text": "부피",
+      "sources": [
+        "book_49"
+      ],
+      "kinds": [
+        "word"
+      ]
+    },
+    "b23f9cdda415a15b9e31d8f3": {
+      "audio_file": "b23f9cdda415a15b9e31d8f3.mp3",
+      "spoken_text": "물건이 공간에서 차지하는 크기",
+      "sources": [
+        "book_49"
+      ],
+      "kinds": [
+        "meaning"
+      ]
+    },
+    "a62aa9dcfba206a0afc64e1e": {
+      "audio_file": "a62aa9dcfba206a0afc64e1e.mp3",
+      "spoken_text": "스며들다",
+      "sources": [
+        "book_49"
+      ],
+      "kinds": [
+        "word"
+      ]
+    },
+    "638d9aa8b5a16c7683c8123a": {
+      "audio_file": "638d9aa8b5a16c7683c8123a.mp3",
+      "spoken_text": "물이나 공기 같은 것이 속으로 배어들다",
+      "sources": [
+        "book_49"
+      ],
+      "kinds": [
+        "meaning"
+      ]
+    },
+    "19baab998a4dffeb6a243a1f": {
+      "audio_file": "19baab998a4dffeb6a243a1f.mp3",
+      "spoken_text": "작용",
+      "sources": [
+        "book_49"
+      ],
+      "kinds": [
+        "word"
+      ]
+    },
+    "1a452f9d5d83881643e398c0": {
+      "audio_file": "1a452f9d5d83881643e398c0.mp3",
+      "spoken_text": "어떠한 현상을 일으키거나 영향을 미침",
+      "sources": [
+        "book_49"
+      ],
+      "kinds": [
+        "meaning"
+      ]
+    },
+    "aee36b72e8f69531efac6604": {
+      "audio_file": "aee36b72e8f69531efac6604.mp3",
+      "spoken_text": "풍화",
+      "sources": [
+        "book_49"
+      ],
+      "kinds": [
+        "word"
+      ]
+    },
+    "f9a6b8f4b9e362f97fba2954": {
+      "audio_file": "f9a6b8f4b9e362f97fba2954.mp3",
+      "spoken_text": "지구의 표면을 구성하는 암석이 햇빛, 물, 공기, 생물 따위의 작용으로 점차 파괴되거나 분해되는 일",
+      "sources": [
+        "book_49"
+      ],
+      "kinds": [
+        "meaning"
+      ]
+    },
+    "7fcf4dcbc453fec97f7aabba": {
+      "audio_file": "7fcf4dcbc453fec97f7aabba.mp3",
+      "spoken_text": "낙숫물이 댓돌을 뚫는다",
+      "sources": [
+        "book_49"
+      ],
+      "kinds": [
+        "word"
+      ]
+    },
+    "69d0461a29d11323dd0272ed": {
+      "audio_file": "69d0461a29d11323dd0272ed.mp3",
+      "spoken_text": "작은 힘이라도 꾸준히 계속하면 큰일을 이룰 수 있음을 이르는 말",
+      "sources": [
+        "book_49"
+      ],
+      "kinds": [
+        "meaning"
+      ]
     }
   },
   "passages": {
@@ -9582,6 +9792,12 @@
       "audio_file": "dbdcab5e80dc2d5d989a0afe.mp3",
       "title": "소리를 다루는 직업, 음향 설계사",
       "order": 48
+    },
+    "book_49": {
+      "audio_hash": "7b3c61cb43432e6079f2cb5e",
+      "audio_file": "7b3c61cb43432e6079f2cb5e.mp3",
+      "title": "바위를 흙으로 만드는 풍화 작용",
+      "order": 49
     }
   },
   "settings": {
