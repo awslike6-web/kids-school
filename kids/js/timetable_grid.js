@@ -12,7 +12,8 @@ function renderWeeklyGrid() {
   const filterLabel = activeChildFilter === 'all' ? '민수 · 민서' : activeChildFilter;
   const filledCount = [...gridMap.values()].reduce((n, rows) => n + rows.length, 0);
 
-  subtitle.textContent = `${filterLabel} · 기본 정적 베이스 + 알림장 오버레이 가동 중`;
+  const seasonSummary = gridMap.season ? getSeasonSummary() : '';
+  subtitle.textContent = seasonSummary ? `🏖️ ${seasonSummary}` : `${filterLabel} · 기본 정적 베이스 + 알림장 오버레이 가동 중`;
 
   // 🌟 [이벤트 오버레이 ②] 요일 헤더 일일 전체 일정(🔴 단축수업/현장학습 등) 뱃지 바인딩
   const headDays = WEEKDAYS.map(day => {
@@ -36,6 +37,7 @@ function renderWeeklyGrid() {
       <th class="${dayClass}${isToday ? ' today-col' : ''}">
         <div class="day-header-wrap">
           <span class="day-name-label">${shortDay(day)}</span>
+          ${gridMap.season ? `<span class="day-season-label">${escapeHtml(getSeasonDayLabel(day))}</span>` : ''}
           ${dayEventsHtml}
         </div>
       </th>`;
@@ -58,6 +60,8 @@ function renderWeeklyGrid() {
         ${cells}
       </tr>`;
   }).join('');
+
+  const emptyRow = '<tr><td class="period-col"></td><td colspan="5" class="season-empty">🏖️ 등록된 방학 일정이 없어요</td></tr>';
 
   // 🌟 [모바일 2일 뷰포트] 오늘 요일 페어 판별 (0=일, 1=월, 2=화, 3=수, 4=목, 5=금, 6=토)
   const dayNum = new Date().getDay();
@@ -101,7 +105,7 @@ function renderWeeklyGrid() {
             ${headDays}
           </tr>
         </thead>
-        <tbody>${bodyRows}</tbody>
+        <tbody>${bodyRows || emptyRow}</tbody>
       </table>
     </div>`;
 

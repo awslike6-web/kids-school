@@ -541,7 +541,7 @@ function getKstTodayYMD(date = new Date()) {
   async function ensureTimetableBoost() {
     if (window.TimetableBoost) return;
     await Promise.race([
-      loadScriptOnce('../core/timetable-boost.js?v=82713b6c', 'timetable-boost.js'),
+      loadScriptOnce('../core/timetable-boost.js?v=fd371bba', 'timetable-boost.js'),
       new Promise(resolve => setTimeout(resolve, 3000))
     ]);
   }

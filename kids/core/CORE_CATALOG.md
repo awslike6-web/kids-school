@@ -66,7 +66,7 @@
 | `kids/subjects/science/js/science_lab_finish.js` | `ScienceLabFinish` | 과학 가상 실험실 18곳의 보석 지급(처음 한 번)·문항 기록·에러리스 한 문장 퀴즈 | `docs/science_spec.md` §5-7 |
 | `kids/js/science_acid_lab.js` · `kids/data/science_acid_data.js` | `ScienceAcidLab` (`init`·`indicatorResult`·`reactionResult`·`mixState`), `SCIENCE_ACID_DATA` | 6-1 1단원 「산과 염기」 가상 실험실 3곳의 화면과 자료(용액·지시약·색) | `docs/science_spec.md` §3 |
 | `kids/core/today-path.js` | `window.TodayPath` (`markDone`, `snapshot`, `guidedOn`, `guidedHref`, `guidedStatus`) | 로비 「오늘의 길」 과목별 완료 장부 단일 원천, 안내 모드 판정 | `docs/today_path_spec.md` |
-| `kids/core/timetable-boost.js` | `TimetableBoost` | 당일 시간표 과목 기준 1.2배 복습 경험치·일일 상한 부스트 계산 | `docs/timetable_diary_spec.md` |
+| `kids/core/timetable-boost.js` | `TimetableBoost` | 당일 시간표 과목 기준 1.2배 복습 경험치·일일 상한 부스트 계산, 방학 시간표(「적용 기간」) 판정 `getSeasonLessons` | `docs/timetable_diary_spec.md` |
 | `kids/core/screentime-tracker.js` | `window.ScreenTimeTracker` | 인벤토리 기반 스크린타임·일일 보상 누적 로컬 동기화 | `docs/core_catalog_archive.md` |
 | `kids/core/daily-diary-base.js` / `-forms.js` / `-submit.js` / `-sync.js` | `DailyDiary*` | 하루 마음일기 작성·폼·노션 제출·동기화 4분할 모듈 | `docs/archive/daily_diary_split_spec.md` |
 | `kids/core/quick-uploader.js` | `openQuickUploader`, `closeQuickUploader`, `sendQuickUpload` | 모바일 사진·작품 Worker `/api/upload-media` 퀵업로드 위젯 (`config.js` FamilyAuth 먼저 로드). 전송만 쓰려면 `data-send-only`와 `sendQuickUpload(payload)` | `docs/gallery_archive_spec.md` |

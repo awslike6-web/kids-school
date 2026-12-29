@@ -22,7 +22,8 @@ const DEFAULT_PERIODS = [
 const ALL_SPECIAL_PERIODS = {
   0: { num: 0, display: '🌅 0교시(아침)', label: '0교시(아침)', timeRange: '08:20~08:50' },
   7: { num: 7, display: '🎒 방과후', label: '방과후', timeRange: '14:40~15:30' },
-  8: { num: 8, display: '🚗 하교 후', label: '하교 후', timeRange: '15:30~' }
+  8: { num: 8, display: '🚗 하교 후', label: '하교 후', timeRange: '15:30~' },
+  24: { num: 24, display: '시간 안 정함', label: '시간 안 정함', timeRange: '' } // 방학 수업인데 교시 칸이 빈 행
 };
 
 const SUBJECT_COLORS = {
@@ -242,6 +243,8 @@ function getDayCssClass(dayName) {
 }
 
 function getClassDisplayName(row) {
+  // 방학 수업은 노션 「수업」 칸에 적은 이름 그대로 (과목은 색깔·보상에만)
+  if (row.validFrom && String(row.title || '').trim()) return String(row.title).trim();
   // 🎒 초등학생 시간표이므로 무조건 직관적이고 큼직한 [과목명] (국어, 수학, 체육 등)을 대표로 표시
   if (row.subject && String(row.subject).trim()) {
     return String(row.subject).trim();
@@ -384,7 +387,8 @@ function getSubjectOverlayItems(dayName, subjectName, childName) {
 }
 
 function getPeriodDefinitions(gridMap) {
-  const map = new Map(DEFAULT_PERIODS.map(p => [p.num, { ...p }]));
+  // 방학 칸이 섞이면 빈 1~6교시 줄은 빼고 수업이 있는 줄만
+  const map = new Map((gridMap?.season ? [] : DEFAULT_PERIODS).map(p => [p.num, { ...p }]));
 
   const sourceRows = gridMap ? [...gridMap.values()].flat() : allTimetableRows;
   for (const row of sourceRows) {
@@ -405,7 +409,50 @@ function getPeriodDefinitions(gridMap) {
     }
   }
 
+  // 방학 수업만 있는 줄에는 학기 시각(방과후 14:40 등)을 붙이지 않는다
+  if (gridMap?.season) {
+    for (const period of map.values()) {
+      if (sourceRows.every(row => row.periodNum !== period.num || row.validFrom)) period.timeRange = '';
+    }
+  }
   return [...map.values()].sort((a, b) => a.num - b.num);
+}
+
+function getGridChildren() {
+  return activeChildFilter === 'all' ? ['민수', '민서'] : [activeChildFilter];
+}
+
+/** 'YYYY-MM-DD' → '1/26' */
+function shortDate(dateStr) {
+  const [, m, d] = String(dateStr).split('-').map(Number);
+  return `${m}/${d}`;
+}
+
+/** 격자 부제에 쓸 방학 안내. 이번에 보이는 요일 중 방학이 없으면 빈 글자. 예: '민수 겨울방학 시간표 (12/24~1/26)' */
+function getSeasonSummary() {
+  const TB = window.TimetableBoost;
+  if (!TB?.seasonRows) return '';
+  return getGridChildren().map(child => {
+    const active = WEEKDAYS.flatMap(day => TB.seasonRows(staticTimetableRows, child, TB.dateForDay(day)));
+    if (!active.length) return '';
+    // 표시행(겨울방학)이 있으면 그 이름과 기간, 없으면 수업들이 걸친 전체 기간
+    const marker = active.find(TB.isSeasonMarker);
+    const span = marker ? [marker] : active;
+    const from = span.map(r => r.validFrom).sort()[0];
+    const to = span.map(r => r.validTo || r.validFrom).sort().pop();
+    return `${child} ${marker?.title || '방학'} 시간표 (${from === to ? `${shortDate(from)} 하루` : `${shortDate(from)}~${shortDate(to)}`})`;
+  }).filter(Boolean).join(' · ');
+}
+
+/** 방학이 보이는 주에만: 요일 칸의 날짜와 방학/학기 (두 아이가 다르면 방학인 아이 이름) */
+function getSeasonDayLabel(dayName) {
+  const TB = window.TimetableBoost;
+  if (!TB?.seasonRows) return '';
+  const date = TB.dateForDay(dayName);
+  const children = getGridChildren();
+  const off = children.filter(child => TB.seasonRows(staticTimetableRows, child, date).length);
+  const mode = !off.length ? '학기' : (off.length === children.length ? '방학' : `${off.join('·')} 방학`);
+  return `${shortDate(date)} ${mode}`;
 }
 
 /**
@@ -413,12 +460,31 @@ function getPeriodDefinitions(gridMap) {
  */
 function buildGridMap() {
   const map = new Map();
-  const childrenToInclude = activeChildFilter === 'all' ? ['민수', '민서'] : [activeChildFilter];
+  const childrenToInclude = getGridChildren();
+  const classCandidateRows = staticTimetableRows.length > 0 ? staticTimetableRows : allTimetableRows;
+
+  // 0. 방학(「적용 기간」이 그 요일 날짜를 포함)인 아이·요일은 기본·학기 수업 대신 기간 수업만 (같은 칸 2개면 둘 다)
+  const seasonDays = new Set();
+  for (const child of childrenToInclude) {
+    for (const day of WEEKDAYS) {
+      const lessons = window.TimetableBoost?.getSeasonLessons?.(classCandidateRows, child, day);
+      if (!lessons) continue;
+      seasonDays.add(`${child}:${day}`);
+      for (const row of lessons) {
+        const periodNum = typeof row.periodNum === 'number' ? row.periodNum : 24;
+        const key = `${day}:${periodNum}`;
+        if (!map.has(key)) map.set(key, []);
+        map.get(key).push({ ...row, child, dayOfWeek: day, periodNum, overlays: [] });
+      }
+    }
+  }
+  map.season = seasonDays.size > 0;
 
   // 1. 기본 정적 시간표(베이스) 탑재
   childrenToInclude.forEach(child => {
     const baseList = DEFAULT_BASE_TIMETABLE[child] || [];
     baseList.forEach(item => {
+      if (seasonDays.has(`${child}:${item.dayOfWeek}`)) return;
       const key = `${item.dayOfWeek}:${item.periodNum}`;
       if (!map.has(key)) map.set(key, []);
       map.get(key).push({
@@ -435,9 +501,9 @@ function buildGridMap() {
   });
 
   // 2. 노션 고정 시간표 DB(또는 전체 DB)에 등록된 정규 수업 반영 및 덮어쓰기
-  const classCandidateRows = staticTimetableRows.length > 0 ? staticTimetableRows : allTimetableRows;
   for (const row of classCandidateRows) {
     if (!isClassRow(row) || !matchesChildFilter(row)) continue;
+    if (row.validFrom || (row.child ? [row.child] : childrenToInclude).every(child => seasonDays.has(`${child}:${row.dayOfWeek}`))) continue;
     if (!WEEKDAYS.includes(row.dayOfWeek)) continue;
     const periodNum = typeof row.periodNum === 'number' ? row.periodNum : (typeof row.periodSlot?.num === 'number' ? row.periodSlot.num : null);
     if (periodNum === null || isNaN(periodNum) || periodNum < 0) continue;
@@ -478,7 +544,10 @@ function renderLessonCell(rows) {
     const color = SUBJECT_COLORS[row.subject] || '#A78BFA';
     const showChild = activeChildFilter === 'all' && row.child;
     const childClass = row.child === '민서' ? 'minseo' : 'minsu';
-    const hasMemo = row.memo && String(row.memo).trim();
+    const memoText = String(row.memo || '').trim();
+    // 방학 수업의 짧은 메모(10:00~11:00 등)는 과목 아래에 바로, 긴 메모는 지금처럼 ✉️
+    const inlineMemo = row.validFrom && memoText && memoText.length <= 14 ? memoText : '';
+    const hasMemo = memoText && !inlineMemo;
 
     const memoHtml = hasMemo ? `
       <span class="lesson-memo-container" onclick="event.stopPropagation(); toggleLessonTooltip(event, this);">
@@ -506,6 +575,7 @@ function renderLessonCell(rows) {
         <div class="lesson-name" style="color:${color}">
           ${escapeHtml(className)}${memoHtml}
         </div>
+        ${inlineMemo ? `<div class="lesson-time-note">${escapeHtml(inlineMemo)}</div>` : ''}
         ${showChild ? `<span class="lesson-child ${childClass}">${escapeHtml(row.child)}</span>` : ''}
         ${overlaysHtml}
       </div>`;
