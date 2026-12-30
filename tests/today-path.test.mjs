@@ -330,7 +330,6 @@ test('11. 연결 지점: 과목방 퀴즈 완주는 괄호 과목 대신 current
     ['kids/js/korean_mini_reading.js', /finished = true;\r?\n\s+window\.TodayPath\?\.markDone\(\{ subject: '국어', kind: 'reading' \}\)/]
   ];
   for (const [file, re] of hooks) assert.match(read(file), re, file);
-  assert.doesNotMatch(read('kids/core/notion-reward-quiz.js'), /TodayPath/);
 });
 
 test('12. 학습일지 조회: 정렬·쪽 넘김·실패/시간 초과는 null, 행 나누기는 리포트와 같음', async () => {

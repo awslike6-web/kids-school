@@ -131,6 +131,8 @@
 | 2026-12-21 | 0 (월말 점검) | 사용자 결정: H는 12-20에 끝남. 다음은 **방학 동안 K(옛 수학 화면 7개)**, L·M·N은 그 뒤. 2차 후보 표의 H 줄 참고 |
 | 2026-12-22 | K1 | 묶음 K 시작(사용자 승인). `addition_subtraction_concept.html`(583줄)은 어느 화면에서도 링크하지 않고 `addition_concept.html`·`subtraction_concept.html`이 10의 짝꿍·받아올림·받아내림·개념 퀴즈를 이미 맡아, 틀로 옮기지 않고 옛 주소를 `addition_concept.html`로 잇는 짧은 화면으로 바꿈. 박힌 퀴즈 12제는 등록하지 않음. 시험 `math-old-address.test.mjs`. 다음 차례: `clock_rules` → `shapes` → `number50` → `ranges_estimation` → `fractions_multiplication`(+`fractions_training` 합침) |
 | 2026-12-19 | J | 공부방 조감도 미등재 파일 14개(`four_line_print.js`·과학 구름/바람 실험실 JS·놀이터 4종·공부방 검증/유틸 스크립트 7종)를 `english_spec.md`·`science_spec.md`·`homeschool_spec.md`에 등재하고 `build_system_map.py` 갱신 |
+| 2026-12-30 | O (1~3) | 5분 퀘스트·미술 화면 2개·동화 보상만 쓰던 옛 사본 `notion-voca`·`notion-reward`·`-quiz`·`-discussion`(1,605줄)을 지우고 과목방과 같은 `notion-api-client`·`notion-cache-manager`·`notion-study-logger`로 바꿈. 사본에만 있던 「여러 단원 한 번에 받기」(`units`)를 공용으로 옮김. 어긋나 있던 낱말 저장 이름표(V12/V13)도 하나가 됨. 실제 단원 4가지에서 옛 방식과 같은 행. 시험 `notion-core-single.test.mjs`(옛 `notion-reward-split.test.mjs` 대신) |
+| 2026-12-30 | O (4) | 낱말 불러오기: 지난 저장분에 바뀐 행만 합쳐 먼저 쓰고, 전체는 앞뒤 두 갈래로 뒤에서 새로 받음(상세 `core_catalog_archive.md` 「낱말 빠르게 받기」). 네온 diff 검토 8개 중 2개 반영(다른 창이 새로 받은 전체를 덮어쓰지 않게, 새로 받기에 `dbId` 전달) |
 
 ---
 

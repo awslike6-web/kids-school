@@ -3,9 +3,8 @@
  * -----------------------------------------------------------
  * 학습일지 Upsert & 연속 학습 스트릭 단일 원천(study-log-store.js) 검증 (운영 노션 DB 무접촉, 모의 네트워크)
  * 1) KST 날짜·스트릭 계산 (가짜 기본값 없음, 월 경계, 끊김)
- * 2) 5분 퀘스트·용어사전 경로(notion-reward.js) : 1회차 POST → 2회차 PATCH 누적
- * 3) 파사드 경로(notion-study-logger.js)       : 1회차 POST → 2회차 PATCH 누적
- * 4) 로비 스트릭 노션 동기화 (연속이 끊긴 지점에서 페이지 넘김 중단) & 배지 숨김
+ * 2) 과목방·퀘스트 경로(notion-study-logger.js) : 1회차 POST → 2회차 PATCH 누적
+ * 3) 로비 스트릭 노션 동기화 (연속이 끊긴 지점에서 페이지 넘김 중단) & 배지 숨김
  * 실행: node scripts/verify_study_log_store.js
  * -----------------------------------------------------------
  */
@@ -131,7 +130,7 @@ const load = (sandbox, file) => vm.runInContext(fs.readFileSync(path.join(CORE, 
     assert(legacy.count === 0 && sb.localStorage.getItem('MINMIN_STREAK_V1_민수') === null, '구 캐시의 가짜 4일 값은 지우고 0일로 계산');
   }
 
-  // ---------- 2. 5분 퀘스트·용어사전 경로 (notion-reward.js) ----------
+  // ---------- 2. 과목방·퀘스트 경로 (notion-study-logger.js) ----------
   async function verifyUpsertPath(label, files) {
     console.log(`  ▶ ${label}`);
     const mock = makeMockNotion();
@@ -157,11 +156,10 @@ const load = (sandbox, file) => vm.runInContext(fs.readFileSync(path.join(CORE, 
     const streak = sb.StudyLogStore.getStreakData('민수');
     assert(streak.count >= 1 && streak.studiedToday, '전송 성공 후 오늘이 스트릭에 즉시 반영');
   }
-  await verifyUpsertPath('2. 5분 퀘스트·용어사전 경로 (notion-reward.js)', ['study-log-store.js', 'notion-reward.js', 'notion-reward-quiz.js', 'notion-reward-discussion.js']);
-  await verifyUpsertPath('3. 파사드 경로 (notion-study-logger.js)', ['study-log-store.js', 'notion-study-logger.js']);
+  await verifyUpsertPath('2. 과목방·퀘스트 경로 (notion-study-logger.js)', ['study-log-store.js', 'notion-study-logger.js']);
 
-  // ---------- 4. 로비 스트릭 노션 동기화 ----------
-  console.log('  ▶ 4. 로비 스트릭 노션 동기화 & 배지');
+  // ---------- 3. 로비 스트릭 노션 동기화 ----------
+  console.log('  ▶ 3. 로비 스트릭 노션 동기화 & 배지');
   {
     const sb0 = makeSandbox({ fetch: async () => ({ ok: false }) });
     load(sb0, 'study-log-store.js');

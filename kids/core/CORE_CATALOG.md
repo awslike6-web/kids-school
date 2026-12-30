@@ -32,15 +32,11 @@
 | 파일 경로 | 전역 / 핵심 API | 한 줄 역할 | 상세 문서 |
 | :--- | :--- | :--- | :--- |
 | `kids/core/notion-helper.js` | (파사드·자동 로더) | 노션 API·캐시·시간표·학습일지·보상 서브모듈 통합 로더 | `docs/core_catalog_archive.md` |
-| `kids/core/notion-api-client.js` | `window.NotionApiClient`, `fetchNotionPageBlocksPlainText` | Worker 프록시 통신, VOCA·독해·교재 조회, 지수 백오프 재시도 | `docs/core_catalog_archive.md` |
-| `kids/core/notion-cache-manager.js` | `syncAllNotionData`, `prefetchVocaData` | LocalStorage 1일 캐시(어휘 ALL 공유)·전체 최신화 토스트 | `docs/core_catalog_archive.md` |
+| `kids/core/notion-api-client.js` | `window.NotionApiClient`, `fetchNotionPageBlocksPlainText` | Worker 프록시 통신, VOCA(바뀐 낱말만 합치기·앞뒤 동시 받기)·독해·교재 조회, 지수 백오프 재시도 | `docs/core_catalog_archive.md` |
+| `kids/core/notion-cache-manager.js` | `syncAllNotionData`, `prefetchVocaData` | LocalStorage 1일 캐시(어휘 ALL 공유, 지난 저장분 `_loadVocaSnapshot`)·뒤에서 전체 새로 받기·전체 최신화 토스트 | `docs/core_catalog_archive.md` |
 | `kids/core/notion-timetable.js` | `window.NotionTimetable`, `fetchTimetableFromNotion` | 주간 시간표·알림장 파서·안정 정렬(`STABLE_SORTS`)·캐시 단일 원천 | `docs/timetable_diary_spec.md` |
-| `kids/core/notion-voca.js` | `fetchVocaFromNotion`, `fetchVocaMastery` | 과목·단원·학생별 VOCA_DB 조회·필터 헬퍼, 낱말 한 장의 지금 숙련도 읽기 | `docs/homeschool_spec.md` |
 | `kids/core/reward-grant.js` | `window.MinminRewardGrant` (`grant`, `flushQueue`, `toast`) | **보상 지급·오프라인 대기열 단일 원천** (`?force=true`, Web Locks, 복습 이월, `X-Family-Key`) | `docs/reward_grant_shared_spec.md` |
-| `kids/core/notion-reward.js` | `grantRewardAndShowUI`, `sendStudyLogToNotion`, `calculateLevelInfo` | 보상 직접 로드 1/3 (레벨 계산·학습일지·`reward-grant.js` 위임 껍데기) | `docs/archive/notion_reward_split_spec.md` |
-| `kids/core/notion-reward-quiz.js` | `initQuizRewardSession`, `rewardQuizCorrect`, `finalizeQuizRewardSession` | 보상 직접 로드 2/3 (퀴즈 보상 세션·미션 보상·STT 접속사 채점) | `docs/archive/notion_reward_split_spec.md` |
-| `kids/core/notion-reward-discussion.js` | `finalizeSentenceDiscussionSession` | 보상 직접 로드 3/3 (토론 보상·이탈 플러시·오답 안내·용어 정독 보상) | `docs/archive/notion_reward_split_spec.md` |
-| `kids/core/notion-study-logger.js` | `window.NotionStudyLogger` | `STUDY_LOG_DB` 학습일지 전송 진입점·보상 껍데기(`notion-helper.js` 경로) | `docs/reward_grant_shared_spec.md` |
+| `kids/core/notion-study-logger.js` | `window.NotionStudyLogger` (`grantRewardAndShowUI`, `sendStudyLogToNotion`, `calculateLevelInfo`) | `STUDY_LOG_DB` 학습일지 전송 진입점·보상 껍데기(`notion-helper.js`·퀘스트·미술·동화가 모두 이 한 벌) | `docs/reward_grant_shared_spec.md` |
 | `kids/core/study-log-store.js` | `window.StudyLogStore` (`upsertStudyLog`, `refreshStreak`, `renderStreakBadge`) | `STUDY_LOG_DB` 당일 Upsert 단일 원천·연속 학습 스트릭 배지 | `docs/core_catalog_archive.md` |
 | `kids/core/learning-log.js` | `window.LearningLog` (`attempt`, `question`, `itemTracker`, `flush`) | 문항 단위 정오답·힌트 기록 (`STUDY_LOG_DB` `문항기록` JSON v1) | `docs/learning_record_spec.md` |
 | `kids/core/study-activity.js` | `window.StudyActivity` (`flush`, `recordCorrect`, `recordLessonComplete`) | 가디언 연동 실제 활동시간·정답 계측기 (`kids-screen-guardian`과 동일 사본 유지) | `docs/core_catalog_archive.md` |

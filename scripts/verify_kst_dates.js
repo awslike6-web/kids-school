@@ -57,12 +57,6 @@ console.log(`🧪 [Verify] KST 날짜 계약 (고정 시각: UTC 2026-10-25 23:3
 }
 
 {
-  const sb = sandbox();
-  load(sb, 'kids/core/notion-voca.js');
-  assert(sb._getVocaCacheKey('민수', 'db').endsWith(`_${TODAY}`), `notion-voca(5분 퀘스트) 어휘 캐시 키 날짜 = ${TODAY}`);
-}
-
-{
   // parent_dashboard.js는 DOM 초기화 코드가 섞여 있어 날짜 헬퍼와 calcStreak만 떼어 실행
   const src = fs.readFileSync(path.join(ROOT, 'kids/js/parent_dashboard.js'), 'utf8');
   const pick = name => {

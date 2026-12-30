@@ -554,7 +554,7 @@ function getKstTodayYMD(date = new Date()) {
       await loadScriptOnce('../config.js?v=7a8f746e', '/config.js');
     }
     if (typeof window.calculateLevelInfo !== 'function') {
-      await loadScriptOnce('../core/notion-reward.js?v=a74c9921', 'notion-reward.js');
+      await loadScriptOnce('../core/notion-study-logger.js?v=0dcf420e', 'notion-study-logger.js');
     }
     if (!window.MinminRewardGrant) {
       await loadScriptOnce('../core/reward-grant.js?v=15fb604c', 'reward-grant.js');

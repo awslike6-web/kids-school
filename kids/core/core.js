@@ -4,7 +4,7 @@
 
 var requiredCores = [
     "study-activity.js?v=8832ec91",
-    "notion-helper.js?v=5c9ccc6a",
+    "notion-helper.js?v=2b0649c4",
     // 🧚 요정 묶음 순서는 config.js 한 벌 (묶음 C). core.js는 로비가 이름만으로 동적으로 싣던 파일이라,
     // 배포 직후 옛 config.js(FAIRY_CORE_CHAIN 없음) 캐시와 만나도 core.js 전체가 멈추지 않게 같은 순서의 이름으로 갈음한다
     // (카본 검토 2026-11-27). 갈음은 여기 한 곳만 — tests/fairy-chain.test.mjs가 공식 목록과 같은지 대조한다.
@@ -15,7 +15,7 @@ var requiredCores = [
     "daily-diary-submit.js?v=0bf77abb",
     "quiz-flow-controller.js?v=d62cde44",
     "answer-focus.js?v=4da2e61e",
-    "screentime-tracker.js?v=8ff321ea"
+    "screentime-tracker.js?v=64b9c712"
 ];
 
 // 글로벌 헬퍼 상태 정의 (공통 사용)
@@ -207,7 +207,7 @@ window.addEventListener("beforeunload", () => {
         return;
     }
 
-    // 💡 퀴즈 세션이 활성화되어 아직 미발행된 경우 notion-reward.js 플러시에 위임
+    // 💡 퀴즈 세션이 활성화되어 아직 미발행된 경우 quiz-feedback-overlay.js 플러시에 위임
     if (window.__quizRewardSession) {
         return;
     }

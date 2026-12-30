@@ -4,9 +4,8 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 const read = file => fs.readFileSync(new URL('../' + file, import.meta.url), 'utf8');
 const shared = read('kids/core/reward-grant.js');
-const sources = { reward: read('kids/core/notion-reward.js'), logger: read('kids/core/notion-study-logger.js') };
+const logger = read('kids/core/notion-study-logger.js');
 const oldLogger = read('tests/fixtures/reward-grant-shared/notion-study-logger.js');
-const fixture = fs.readFileSync(new URL('./fixtures/reward-grant-shared/notion-reward-before-split.js', import.meta.url), 'utf8');
 const QUEUE = 'MINMIN_REWARD_QUEUE_V1';
 const clone = value => JSON.parse(JSON.stringify(value));
 const initialProps = () => Object.fromEntries(Object.entries({
@@ -51,7 +50,7 @@ export function server() {
   return api;
 }
 
-export function sandbox({ api = server(), store = storage(), locks, old = false, boost, route = 'reward', preload = true, setup } = {}) {
+export function sandbox({ api = server(), store = storage(), locks, old = false, boost, preload = true, setup } = {}) {
   const events = new Map(), earned = [], synced = [], flow = [], alerts = [], timers = [];
   // 보상 말풍선(2026-11-06~)이 붙는 최소 문서: 말풍선 글자를 toasts에 모은다.
   const toasts = [], elements = {};
@@ -85,7 +84,7 @@ export function sandbox({ api = server(), store = storage(), locks, old = false,
   if (setup) setup(context);
   vm.createContext(context);
   if (!old && preload) vm.runInContext(shared, context);
-  vm.runInContext(old ? (route === 'logger' ? oldLogger : fixture.split('window.__sttSession = null;')[0]) : sources[route], context);
+  vm.runInContext(old ? oldLogger : logger, context);
   return {
     context, store, api, earned, synced, flow, alerts, timers, toasts,
     loadShared() { vm.runInContext(shared, context); },

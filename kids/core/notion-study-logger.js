@@ -18,7 +18,7 @@
         const source = document.currentScript?.src || Array.from(document.scripts).find(s => (s.src || '').includes('notion-study-logger.js'))?.src;
         if (!source) return;
         const script = document.createElement('script');
-        script.src = new URL('study-log-store.js?v=80cfe205', source).href;
+        script.src = new URL('study-log-store.js?v=a70f7aaa', source).href;
         script.async = false;
         document.head.appendChild(script);
     })();

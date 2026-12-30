@@ -302,9 +302,9 @@ test('연결: 세 화면이 필요한 부품을 차례대로 싣고, 부모 메�
         assert.deepEqual([...at].sort((a, b) => a - b), at, file);
         return html;
     };
-    const studioPage = order('kids/subjects/art/art_studio.html', ['config', 'reward-grant', 'notion-reward', 'quick-uploader', 'family-mail', 'art-reward', 'art-mission', 'art-stamp', 'art-submit', 'art-studio-ui']);
+    const studioPage = order('kids/subjects/art/art_studio.html', ['config', 'reward-grant', 'notion-study-logger', 'quick-uploader', 'family-mail', 'art-reward', 'art-mission', 'art-stamp', 'art-submit', 'art-studio-ui']);
     assert.match(studioPage, /quick-uploader\.js\?v=\w+" data-send-only>/);
-    assert.match(order('kids/subjects/art/art.html', ['config', 'reward-grant', 'notion-reward', 'art-reward', 'art-stamp']), /ArtStamp\.connect\('minsu'\)\.check\(\)/);
+    assert.match(order('kids/subjects/art/art.html', ['config', 'reward-grant', 'notion-study-logger', 'art-reward', 'art-stamp']), /ArtStamp\.connect\('minsu'\)\.check\(\)/);
     order('kids/common_space/art_stamp.html', ['config', 'art-reward', 'art-stamp', 'art-stamp-page']);
     assert.ok(read('index.html').includes("goAdminCustom('kids/common_space/art_stamp.html')"));
     assert.ok(read('kids/js/parent_device.js').includes("SESSION_KEY = 'MINMIN_ADMIN_SESSION_AT'") && read('index.html').includes('ADMIN_SESSION_KEY = ParentDevice.SESSION_KEY'));
