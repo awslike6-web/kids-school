@@ -165,6 +165,19 @@
     }
   }
 
+  // 가족 음성이 있는 책 목록 { 책ID: ['dad'] }. 키가 없거나 받지 못하면 빈 목록이고, 아이에게 알리지 않는다.
+  async function listBooks() {
+    const key = getFamilyKey();
+    if (!key || typeof fetch !== 'function') return {};
+    try {
+      const res = await fetch(`${getProxyBase()}/api/family-media/story-voice`, {
+        headers: { 'X-Family-Key': key }, cache: 'no-store', familyAuthSilent: true,
+      });
+      const data = res && res.ok ? await res.json() : null;
+      return (data && data.books && typeof data.books === 'object') ? data.books : {};
+    } catch { return {}; }
+  }
+
   function attach(book, hooks) {
     attachSeq += 1;
     const seq = attachSeq;
@@ -181,6 +194,7 @@
 
   window.StorybookVoice = {
     attach,
+    listBooks,
     resolveAudio,
     markFailed,
     getMode,

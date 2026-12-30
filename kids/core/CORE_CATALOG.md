@@ -58,7 +58,7 @@
 | `kids/js/vacation_record.js` · `lobby_vacation_plan.js` | `VacationRecord` (`mark`, `sync`, `set`) · `LobbyVacationPlan.mount` | 🗓️ 방학 계획: 영어 칸·받아쓰기 회차·수학 관을 노션 「방학기록」에 적고 로비 카드로 보이기 (부모는 고치기만) | `docs/vacation_plan_spec.md` |
 | `kids/subjects/math/js/arithmetic_goals.js` | `ArithmeticGoals` (`hit`, `show`) | ✅ 덧셈·뺄셈 탐험대: 활동마다 정한 횟수를 채우면 마침 표시와 방학 계획 신호 | `docs/vacation_plan_spec.md` §1-2 |
 | `kids/js/storybook_engine.js` | `initStorybook`, `dispenseStorybookReward` | PC 양면 책 넘김·모바일 웹툰 동화 공통 뷰어 (`MinminRewardGrant` 완독 보상) | `kids-school-main/GEMINI.md` §3 |
-| `kids/js/storybook_voice.js` | `window.StorybookVoice` (`attach`) | 동화책 아빠 목소리/원래 목소리 전환 및 미지원·실패 쪽 무중단 폴백 | `docs/korean_spec.md` §3 |
+| `kids/js/storybook_voice.js` | `window.StorybookVoice` (`attach`, `listBooks`) | 동화책 아빠 목소리/원래 목소리 전환 및 미지원·실패 쪽 무중단 폴백 | `docs/korean_spec.md` §3 |
 | `kids/core/unit_chip_bar.js` | `UnitChipBar` | 단원 선택 칩 바 및 특별 활동 `?grade=&unit=` 쿼리 바인딩 | `docs/english_spec.md`, `docs/society_spec.md` |
 | `kids/js/english_qwerty.js` · `kids/js/english_spell_tiles.js` | `EnglishQwerty`, `EnglishSpellTiles` (`mount`·`tokenize`) | 영어 철자 입력기 두 벌(폰 자판·글자 블럭), 같은 `mount` 계약. 클래스카드·단어퐁당 공용 | `docs/english_spec.md` §2-3·§2-4 |
 | `kids/core/grouped_list.js` | `GroupedList` | 단원·범주별 아코디언/그룹 리스트 공통 렌더러 | `docs/core_catalog_archive.md` |

@@ -373,3 +373,34 @@ test('목소리 단추가 없는 책의 폰 화면 배치는 바꾸지 않는다
   assert.doesNotMatch(css, /^\s*\.webtoon-sticky-bar\s*\{[^}]*position:\s*static/m);
   assert.match(css, /\.has-voice \.webtoon-sticky-bar/);
 });
+
+test('동화 목록: 책 번호가 실제 동화 자료의 책ID와 모두 맞고, 음성이 있는 책만 표시한다', async () => {
+  const read = (rel) => readFileSync(new URL(`../kids/${rel}`, import.meta.url), 'utf8');
+  const make = async (familyKey, fetchImpl) => {
+    const env = createStorybookEnv({ familyKey, fetchImpl });
+    vm.runInContext(read('js/korean_storybook.js'), env.sandbox);
+    const root = { innerHTML: '', marks: [], querySelectorAll() {
+      this.marks = [...this.innerHTML.matchAll(/data-voice-book="([^"]+)" hidden/g)].map((m) => ({ dataset: { voiceBook: m[1] }, hidden: true }));
+      return this.marks;
+    } };
+    const before = env.fetchCalls.length;
+    env.sandbox.KoreanStorybook.setTab('all');
+    env.sandbox.KoreanStorybook.renderLibrary(root);
+    await new Promise((r) => setTimeout(r, 0));
+    return { env, root, calls: env.fetchCalls.slice(before), shown: root.marks.filter((m) => !m.hidden).map((m) => m.dataset.voiceBook) };
+  };
+  const ok = async () => ({ ok: true, json: async () => ({ books: { korean_1_2_4_b1: ['dad'], korean_1_2_1_b2: ['other'] } }) });
+  const { env, root, calls, shown } = await make('fake-family-key', ok);
+  const realIds = env.sandbox.KoreanStorybook.catalog.map((book) => {
+    const file = read(`subjects/korean/${book.link}`).match(/data\/(story_[\w]+\.js)/)[1];
+    return read(`subjects/korean/data/${file}`).match(/\bid:\s*"([^"]+)"/)[1];
+  });
+  assert.deepEqual(root.marks.map((m) => m.dataset.voiceBook).sort(), [...realIds].sort());
+  assert.deepEqual(shown, ['korean_1_2_4_b1']);
+  assert.match(calls[0].url, /\/api\/family-media\/story-voice$/);
+
+  const noKey = await make('', ok);
+  assert.equal(noKey.calls.length, 0, '키가 없으면 묻지 않는다');
+  assert.deepEqual(noKey.shown, []);
+  assert.deepEqual((await make('fake-family-key', async () => { throw new Error('offline'); })).shown, []);
+});
