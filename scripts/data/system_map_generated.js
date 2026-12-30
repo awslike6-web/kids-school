@@ -210,6 +210,7 @@ window.SYSTEM_MAP_GENERATED = {
       {"name": "study_usage_report_spec.md", "path": "kids-school-main/docs/study_usage_report_spec.md", "domain": [], "docs": ["learning_settings_chunk_spec.md", "today_path_spec.md", "core_catalog_archive.md"]},
       {"name": "tactile_toys_spec.md", "path": "kids-school-main/docs/tactile_toys_spec.md", "domain": [], "docs": ["family_bingo_spec.md", "core_catalog_archive.md"]},
       {"name": "today_path_spec.md", "path": "kids-school-main/docs/today_path_spec.md", "domain": [], "docs": ["CORE_CATALOG.md", "core_catalog_archive.md"]},
+      {"name": "vacation_plan_spec.md", "path": "kids-school-main/docs/vacation_plan_spec.md", "domain": [], "docs": ["english_spec.md", "korean_spec.md", "CORE_CATALOG.md"]},
       {"name": "video_unit_spec.md", "path": "kids-school-main/docs/video_unit_spec.md", "domain": [], "docs": ["other_subjects_spec.md", "science_spec.md", "core_catalog_archive.md"]},
       {"name": "world_module_spec.md", "path": "kids-school-main/docs/world_module_spec.md", "domain": [], "docs": ["gallery_archive_spec.md", "homework_sync_spec.md", "core_catalog_archive.md"]}
     ],
@@ -328,6 +329,7 @@ window.SYSTEM_MAP_GENERATED = {
       {"name": "lobby_subject_hud.js", "path": "kids-school-main/kids/js/lobby_subject_hud.js", "domain": [], "docs": ["homeschool_spec.md", "learning_settings_chunk_spec.md", "today_path_spec.md"]},
       {"name": "lobby_tailwind_config.js", "path": "kids-school-main/kids/js/lobby_tailwind_config.js", "domain": [], "docs": ["core_catalog_archive.md"]},
       {"name": "lobby_today_path.js", "path": "kids-school-main/kids/js/lobby_today_path.js", "domain": [], "docs": ["today_path_spec.md", "CORE_CATALOG.md", "core_catalog_archive.md"]},
+      {"name": "lobby_vacation_plan.js", "path": "kids-school-main/kids/js/lobby_vacation_plan.js", "domain": [], "docs": ["vacation_plan_spec.md", "CORE_CATALOG.md"]},
       {"name": "math_factors_logic.js", "path": "kids-school-main/kids/js/math_factors_logic.js", "domain": ["math"], "docs": ["refactor_batches.md"]},
       {"name": "parent_dashboard.js", "path": "kids-school-main/kids/js/parent_dashboard.js", "domain": ["quest"], "docs": ["learning_settings_chunk_spec.md", "CORE_CATALOG.md", "core_catalog_archive.md"]},
       {"name": "parent_dashboard_render.js", "path": "kids-school-main/kids/js/parent_dashboard_render.js", "domain": ["quest"], "docs": ["learning_settings_chunk_spec.md", "CORE_CATALOG.md", "core_catalog_archive.md"]},
@@ -347,6 +349,7 @@ window.SYSTEM_MAP_GENERATED = {
       {"name": "system_map_view.js", "path": "kids-school-main/kids/js/system_map_view.js", "domain": [], "docs": ["homeschool_spec.md", "core_catalog_archive.md"]},
       {"name": "timetable_grid.js", "path": "kids-school-main/kids/js/timetable_grid.js", "domain": ["timetable"], "docs": ["timetable_diary_spec.md", "CORE_CATALOG.md", "core_catalog_archive.md"]},
       {"name": "timetable_notices.js", "path": "kids-school-main/kids/js/timetable_notices.js", "domain": ["timetable"], "docs": ["timetable_diary_spec.md", "CORE_CATALOG.md", "core_catalog_archive.md"]},
+      {"name": "vacation_record.js", "path": "kids-school-main/kids/js/vacation_record.js", "domain": [], "docs": ["vacation_plan_spec.md", "CORE_CATALOG.md", "notion_schemas_school.md"]},
       {"name": "vertical_math_grid.js", "path": "kids-school-main/kids/js/vertical_math_grid.js", "domain": ["math"], "docs": ["learning_log_math_rest_spec.md", "core_catalog_archive.md"]},
       {"name": "vertical_math_logic.js", "path": "kids-school-main/kids/js/vertical_math_logic.js", "domain": ["math"], "docs": ["core_catalog_archive.md"]},
       {"name": "baduk-engine.js", "path": "kids-school-main/kids/playground/family/baduk-engine.js", "domain": ["family"], "docs": ["family_baduk_spec.md", "CORE_CATALOG.md"]},
