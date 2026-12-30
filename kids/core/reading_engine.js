@@ -637,6 +637,7 @@
         }
 
         window.TodayPath?.markDone({ subject: activeSubject, kind: 'reading' }); // 🛤️ 오늘의 길 완료 신호
+        if (activeSubject === '영어') window.VacationRecord?.markPassage(activePassage); // 🗓️ 방학 계획
 
         // 노션 학습일지 자동 전송
         if (typeof window.sendStudyLogToNotion === 'function') {

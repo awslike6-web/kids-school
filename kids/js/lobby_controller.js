@@ -129,6 +129,8 @@
     if (window.LobbyGuidedMode) window.LobbyGuidedMode.sync(activeUserKey);
     // 🛤️ 오늘의 길 카드 (하루 한 번 편성·기기에 고정, docs/today_path_spec.md)
     if (window.LobbyTodayPath) window.LobbyTodayPath.mount(activeUserKey);
+    // 🗓️ 방학 계획 카드 (방학 시간표가 있는 동안만, docs/vacation_plan_spec.md)
+    if (window.LobbyVacationPlan) window.LobbyVacationPlan.mount(activeUserKey);
     // 🎵 프로필 전환 시 공간별 BGM 트랙·설정 즉시 갱신 (docs/bgm_system_spec.md)
     if (window.BgmPlayer && typeof window.BgmPlayer.refresh === 'function') window.BgmPlayer.refresh();
   }

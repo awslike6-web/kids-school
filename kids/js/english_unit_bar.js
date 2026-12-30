@@ -114,8 +114,23 @@
         return next;
     }
 
+    // english.html?grade=5-2&unit=L11&step=sound (로비 방학 계획 카드): 단원 목록을 받은 뒤 그 단원을 고르고 그 단계를 연다.
+    // 주소의 셋은 지워 새로 고침·뒤로 가기 때 다시 열리지 않게 한다 (docs/vacation_plan_spec.md §3)
+    const STEP_MISSION = { words: 'voca_pool', sound: 'stage2', sentence: 'stage4', story: 'stage5' };
+    async function openFromUrl() {
+        const url = new URL(window.location.href);
+        const [grade, unit, step] = ['grade', 'unit', 'step'].map(k => url.searchParams.get(k) || '');
+        if (!STEP_MISSION[step]) return;
+        ['grade', 'unit', 'step'].forEach(k => url.searchParams.delete(k));
+        window.history.replaceState(window.history.state, '', url.toString());
+        bar.selectGrade(bar._state().grades.indexOf(grade));
+        bar.selectUnit(bar._state().units.indexOf(unit));
+        if (bar.getPick().unit === unit) window.openMissionView(STEP_MISSION[step]);
+    }
+
     window.EnglishUnitBar = {
         init: async () => { const done = bar.init(); loadClasscardUnits(); return done; },
+        openFromUrl,
         render: bar.render,
         selectGrade: bar.selectGrade,
         selectUnit: bar.selectUnit,

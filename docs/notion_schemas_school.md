@@ -159,6 +159,7 @@
 | **수학 경험치** | `number` | - |
 | **수학 레벨** | `number` | - |
 | **숙제기록** | `rich_text` | 방학숙제 진행도 JSON `{"v":1,"r":{"5-1#2":["261227","261228",1]}}`(배운 날·숙제 책 한 날·보석 받음). `korean_homework_sync.js` 전용, 이 칸 하나만 PATCH. 2026-12-30 추가(사용자 승인), [`homework_sync_spec.md`](homework_sync_spec.md) §A |
+| **방학기록** | `rich_text` | 방학 계획 체크 JSON `{"v":1,"e":{"5-2#11":["261230","","",""]},"d":{"1-2#1":["261230"]},"m":{"n9":["261230"]}}`(영어 단원 칸·방학 받아쓰기 회차·수학 탐험관 관, 처음 마친 날). `vacation_record.js` 전용, 손으로 고치지 않는다 ([`vacation_plan_spec.md`](vacation_plan_spec.md)) |
 | **영어 경험치** | `number` | - |
 | **영어 레벨** | `number` | - |
 | **오늘 획득_과학** | `number` | - |

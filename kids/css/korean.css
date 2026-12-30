@@ -196,6 +196,13 @@ body.theme--slime .quiz-choice-btn:hover { background: #ff6b9d; color: #fff; }
     color: #9d174d;
     font-weight: bold;
 }
+.dictation-unit-name { font-size: 0.78rem; line-height: 1.3; color: #6b7280; margin-bottom: 4px; word-break: keep-all; }
+.dictation-dir-title { font-family: 'Jua', sans-serif; font-size: 1.4rem; color: #db2777; margin-bottom: 6px; }
+.dictation-dir-text { font-size: 0.9rem; color: #888; margin: 0 0 14px; }
+/* 방학 받아쓰기와 학교 회차를 나누는 두 단추 (docs/vacation_plan_spec.md §4) */
+.dictation-group-row { display: flex; gap: 8px; margin-bottom: 14px; }
+.dictation-group-btn { flex: 1 1 0; min-height: 48px; padding: 8px; border: 2px solid #fbcfe8; border-radius: 14px; background: #fff; color: #9d174d; font-family: 'Jua', sans-serif; font-size: 1.02rem; cursor: pointer; }
+.dictation-group-btn.is-active { background: #db2777; border-color: #db2777; color: #fff; }
 /* 받아쓰기 3단계 사다리 (어절 블록 → 글자 자석 → 직접 쓰기) */
 .dictation-card { border: 2.5px solid #fbcfe8; }
 .dictation-steps {

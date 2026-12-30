@@ -499,7 +499,18 @@
             </div>`;
     }
 
+    /** 모든 단계를 통과한 회차면 마지막으로 통과한 날(YYYY-MM-DD), 아니면 빈 글자 */
+    function completedOn(records, child) {
+        if (!ladder() || records.length === 0) return '';
+        const get = r => ladder().getState(child, r.id);
+        if (ladder().currentRound(records, id => ladder().getState(child, id)) !== null) return '';
+        return records.map(r => get(r).r || '').sort().pop();
+    }
+
     function renderUnitComplete(container) {
+        if (!session.practice) {
+            window.VacationRecord?.markDictation([{ unit: session.unit, grade: session.records[0]?.grade, day: completedOn(session.records, session.child) }]);
+        }
         const title = session.practice ? '연습을 모두 마쳤어요!' : '이 회차의 모든 단계를 통과했어요!';
         container.innerHTML = `
             <div class="dictation-done">
@@ -511,6 +522,64 @@
                     <button class="quiz-button is-reset" onclick="closeMissionView()">✅ 나가기</button>
                 </div>
             </div>`;
+    }
+
+    // ---------- 회차 고르기 ----------
+    const winterOf = unit => (window.VacationRecord ? window.VacationRecord.roundOf(unit) : null);
+    let requestedUnit = '';     // 로비 방학 계획 카드에서 바로 열 회차
+    let directoryGroup = '';    // 이 화면에서 마지막에 고른 묶음 (vacation | school)
+
+    /**
+     * 회차 고르기. 방학 받아쓰기는 학교 회차와 섞지 않고 따로 보여 준다 (docs/vacation_plan_spec.md §4)
+     * @param {object} o { grade, child, units: [{ unit, records }], onPick(unit), onBack() }
+     */
+    function renderUnitDirectory(container, o) {
+        const asked = o.units.find(u => u.unit === requestedUnit);
+        requestedUnit = '';
+        const winter = o.units.filter(u => winterOf(u.unit)).sort((a, b) => winterOf(a.unit).n - winterOf(b.unit).n);
+        const school = o.units.filter(u => !winterOf(u.unit));
+        const badges = new Map(o.units.map(u => [u.unit, unitBadge(u.records, o.child)]));
+        const finished = winter.map(u => ({ unit: u.unit, grade: o.grade, day: completedOn(u.records, o.child) })).filter(x => x.day);
+        if (finished.length > 0) window.VacationRecord.markDictation(finished);
+        if (asked) { o.onPick(asked.unit); return; }
+
+        const both = winter.length > 0 && school.length > 0;
+        const group = both ? (directoryGroup || (finished.length < winter.length ? 'vacation' : 'school')) : (winter.length > 0 ? 'vacation' : 'school');
+        const shown = group === 'vacation' ? winter : school;
+        const tab = (id, label) => `<button type="button" class="dictation-group-btn${group === id ? ' is-active' : ''}" aria-pressed="${group === id}" data-group="${id}">${label}</button>`;
+        container.innerHTML = `<div style="text-align:center; margin-bottom:20px;">
+            <div class="dictation-dir-title">✍️ ${group === 'vacation' ? '겨울방학 받아쓰기' : `[${escapeHtml(o.grade)}] 학교 받아쓰기`}</div>
+            <p class="dictation-dir-text">블록 → 자석 → 직접 쓰기로 한 단계씩 올라가요! 🍬</p>
+            ${both ? `<div class="dictation-group-row">${tab('vacation', '❄️ 겨울방학')}${tab('school', '🏫 학교 받아쓰기')}</div>` : ''}
+            <div class="dictation-unit-grid">${shown.map((u, i) => {
+                const w = winterOf(u.unit);
+                return `<div class="dictation-unit-card" role="button" tabindex="0" data-index="${i}">
+                    <div style="font-size:1.6rem; margin-bottom:4px;">🍬</div>
+                    <div class="dictation-unit-num">${escapeHtml(w ? `${w.n}회` : u.unit)}</div>
+                    ${w && w.name ? `<div class="dictation-unit-name">${escapeHtml(w.name)}</div>` : ''}
+                    <div class="dictation-unit-range">${badges.get(u.unit)}</div>
+                </div>`;
+            }).join('')}</div>
+            <button type="button" class="quiz-button" data-back style="background:#8b949e; width:100%; border-radius:14px; margin-top:15px;">⬅️ 처음으로 돌아가기</button>
+        </div>`;
+        container.querySelectorAll('[data-group]').forEach(b => { b.onclick = () => { directoryGroup = b.dataset.group; renderUnitDirectory(container, o); }; });
+        container.querySelectorAll('[data-index]').forEach(card => {
+            const pick = () => o.onPick(shown[Number(card.dataset.index)].unit);
+            card.onclick = pick;
+            card.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(); } };
+        });
+        container.querySelector('[data-back]').onclick = o.onBack;
+    }
+
+    /** korean.html?dictation=<단원 원문> 으로 들어왔으면 그 회차를 바로 연다. 주소의 값은 지운다 */
+    function openFromUrl() {
+        const url = new URL(window.location.href);
+        const unit = url.searchParams.get('dictation');
+        if (!unit) return;
+        url.searchParams.delete('dictation');
+        window.history.replaceState(window.history.state, '', url.toString());
+        requestedUnit = unit;
+        window.openMissionView('dictation');
     }
 
     /** 회차 고르기 카드에 보여 줄 진도 글자 */
@@ -533,6 +602,9 @@
         renderUI: renderDictationUI,
         renderRoundDone,
         unitBadge,
+        completedOn,
+        renderUnitDirectory,
+        openFromUrl,
         verify,
         tapChip,
         tapSpace,

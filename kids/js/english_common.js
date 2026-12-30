@@ -542,6 +542,7 @@ function promptEnglishWrong(onRetry) {
 async function finalizeEnglishMissionImmediately() {
     if (isCurrentEnglishMissionLogged) return;
     isCurrentEnglishMissionLogged = true;
+    window.VacationRecord?.markEnglish(activeSectionData, currentMissionType, selectedEnglishGrade); // 🗓️ 방학 계획 칸 (docs/vacation_plan_spec.md)
 
     try {
         const student = (currentProfile === 'daughter' || currentUserName === '민서' || localStorage.getItem('currentUser') === 'daughter' || localStorage.getItem('currentChild') === 'minseo') ? '민서' : '민수';
