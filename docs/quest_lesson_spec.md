@@ -40,7 +40,7 @@
 - **동화**: `kids/js/storybook_engine.js`(637줄)의 완독 카드(`webtoon-finish-card`)와 `showCompletionModal`. 책 데이터 `kids/subjects/{과목}/data/story_*.js`의 `window.STORY_BOOK`에는 VOCA 단원 연결 필드가 없다.
 - **시간 측정** (`kids/core/study-activity.js`): 실제 터치 후 90초까지만 시간이 쌓인다. 단, `#mainAudio`(동화 낭독)가 재생 중이면 10분까지 연장된다. → **동화가 가장 쉽게 시간이 쌓이는 곳**이라 민서가 동화로 몰린다. 5분방은 터치 시간 + 첫 시도 정답 2개당 1분.
 - **실제 측정 기록 점검(2026-10-29)**: 판과 판 사이에 4~10초 측정 공백이 있다(축하 화면·재진입·첫 터치 전). 측정 자체의 버그는 없음.
-- **학습일지** (`kids/core/study-log-store.js` 338줄, `notion-reward.js`의 `sendStudyLogToNotion`): 학생·과목·날짜별 1줄에 오답을 ` | `로 누적. 확인된 문제는 §5-6.
+- **학습일지** (`kids/core/study-log-store.js` 338줄, `notion-study-logger.js`의 `sendStudyLogToNotion`): 학생·과목·날짜별 1줄에 오답을 ` | `로 누적. 확인된 문제는 §5-6.
 
 ---
 
@@ -58,7 +58,7 @@
 | `kids/js/lobby_controller.js` | 민서 원터치 진입 (§5-3). **기존 상한 초과 파일이므로 순증 5줄 이내** | |
 | `kids/js/storybook_engine.js` | 완독 카드에 레슨 연결 버튼 (§5-4) | 추가 20줄 이내 |
 | `kids/core/study-log-store.js` | 오답 분할 저장·조회 실패 대기열 (§5-6 ①③) | 600줄 미만 |
-| `kids/core/notion-reward.js` → `notion-reward-quiz.js` → `notion-reward-discussion.js` | 보상 경로는 클래식 스크립트로 순서대로 로드. 오답만 있는 퀴즈 세션의 일지 기록 (§5-6 ④)은 `notion-reward-quiz.js` 담당 | 각각 443·450·448줄 (머리 주석 포함) |
+| `notion-cache-manager.js` → `notion-api-client.js` → `study-log-store.js` → `learning-log.js` → `reward-grant.js` → `notion-study-logger.js` (`kids/core/`) | 퀘스트의 노션 읽기·숙련도·학습일지·보상. 2026-12-30부터 과목방과 같은 공용 파일을 화면 태그로 순서대로 싣는다(옛 사본 `notion-voca`·`notion-reward*` 네 파일은 지움). 여러 단원은 `fetchVocaUnitFresh({units})` | 시험 `tests/notion-core-single.test.mjs` |
 | `kids/core/study-activity.js` | 레슨 완주 기록 `recordLessonComplete` (§6) | 추가 25줄 이내 |
 | 가디언 `learning/study-activity.js` | 위와 같은 변경. 두 사본이 지금도 다르므로 차이를 먼저 보고한다 (§6) | |
 | 가디언 `worker/src/study-measurement.js`, `index.js`, `time-bank.js`, `parent-client.js`, `worker/test/activity.test.js` | 레슨 완주 보너스 계산·적립·부모 화면 표시·시험 (§6) | |
@@ -151,7 +151,7 @@ QuestLesson.buildLesson({ child, items, subj, store, today, rng, mode: 'full' | 
 - 때: 로그인한 아이(`activeChild()`, 부모면 없음)의 화면(5분 퀘스트·국어방·받침 빙고)을 연 뒤 3초, 인터넷이 다시 이어졌을 때.
 - 멈춤: 연달아 3번 실패하면 다음에 열 때. 노션에서 지운 행(`{ gone: true }`)은 실패로 세지 않는다. 읽기가 6초를 넘으면 포기한다. 보내는 중 부모로 바뀌면 멈추고 표시를 남긴다.
 - 레슨 저장(`pushChanges`)과 한 줄로 서서 보낸다. 다른 탭이 새 값을 보낸 뒤 옛 값이 늦게 도착한 것이 보이면 다시 보낼 표시를 남긴다.
-- 읽기는 `fetchVocaMastery(pageId)`(`notion-voca.js`·`notion-api-client.js` 같은 계약). 시험: `tests/mastery-credit-flush.test.mjs`.
+- 읽기는 `fetchVocaMastery(pageId)`(`notion-api-client.js`). 시험: `tests/mastery-credit-flush.test.mjs`.
 
 ### 5-4. 동화 → 한입 레슨
 - `STORY_BOOK.questLink`가 있으면 완독 카드에 `[🌟 이 이야기로 3문제!]` 버튼을 추가한다. 주소는 §4-1 `from=storybook` 형식, 학생은 지금 보는 아이.

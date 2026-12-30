@@ -279,8 +279,8 @@ test('화면을 열면 로그인한 아이의 밀린 숙련도만 보내고, 부
   }
 });
 
-test('숙련도 읽기(fetchVocaMastery)는 캐시를 건너뛰고, 실패하면 null — 노션 파일 두 벌이 같은 계약', async () => {
-  for (const file of ['kids/core/notion-voca.js', 'kids/core/notion-api-client.js']) {
+test('숙련도 읽기(fetchVocaMastery)는 캐시를 건너뛰고, 실패하면 null', async () => {
+  for (const file of ['kids/core/notion-api-client.js']) {
     const src = readFileSync(new URL(`../${file}`, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
     const body = src.match(/^( *)async function fetchVocaMastery\(pageId\) \{[\s\S]*?\n\1\}\n/m)[0];
     const run = async (res) => {

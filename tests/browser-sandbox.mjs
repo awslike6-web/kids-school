@@ -14,7 +14,7 @@ export function loadBrowserScripts(files, { userName = '민수', fetch: mockFetc
   const store = { currentUserName: userName, currentChild: 'minsu' };
   const sandbox = {
     console: { log() {}, info() {}, warn() {}, error: console.error },
-    setTimeout, clearTimeout, Date, Math, JSON, fetch,
+    setTimeout, clearTimeout, AbortController, Date, Math, JSON, fetch,
     localStorage: storage || {
       getItem: (k) => store[k] ?? null,
       setItem: (k, v) => { store[k] = String(v); },

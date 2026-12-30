@@ -56,16 +56,6 @@ export function wrapper(owner) {
   };
 })();`;
 }
-export const extractedReward = text => adultNamesEdit(stampedLoaderEdit(replaceOnce(normalize(text), normalize(rewardBody), wrapper('notion-reward.js'))), { short: 1, chain: 1 });
-
-// 2026-11-24 승인 변경: 보상 껍데기의 공용 모듈 로더 배열('파일명.js', '?v=값')도 scripts/stamp_versions.mjs가 내용 해시로 찍는다
-// (기대값은 운영 파일의 해시에서 만든다 — 해시가 맞는지는 tests/version-stamps.test.mjs가 따로 검사)
-function stampedLoaderEdit(text) {
-  for (const [file, before] of [['study-activity.js', '20261030-lesson'], ['study-log-store.js', '20261121-learning'], ['learning-log.js', '20261121-learning']]) {
-    text = replaceOnce(text, `'${file}', '?v=${before}'`, `'${file}', '?v=${stampOfFile('kids/core/' + file)}'`);
-  }
-  return text;
-}
 export function extractedLogger(text) {
   text = replaceOnce(text, loggerBody, wrapper('notion-study-logger.js').split('\n').map(line => '    ' + line).join('\n'));
   text = replaceOnce(text, '//             INVENTORY_DB 보상 지급, 일일 상한선 체크, 소원권/경험치/레벨 연산', '//             보상은 공용 reward-grant.js로 위임, 기존 전역 API 유지');

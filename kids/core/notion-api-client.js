@@ -229,12 +229,16 @@ function getKstTodayYMD(date = new Date()) {
         return patchVocaPage(pageId, { "달성": { checkbox: isMastered } }, "VOCA 달성 상태 업데이트 실패");
     }
 
-    // 숙련도 Pull/Push (퀘스트 러너 전용 notion-voca.js와 같은 계약, 받아쓰기 사다리가 쓴다)
+    // 숙련도 Pull/Push (5분 퀘스트·받아쓰기 사다리가 쓴다). units는 여러 단원을 한 번에(그중 하나라도 들어 있으면) 받는다. 실패하면 null
     async function fetchVocaUnitFresh(options = {}) {
         const filters = [];
         if (options.studentName) filters.push({ property: "학생", multi_select: { contains: options.studentName } });
         if (options.subject) filters.push({ property: "과목", multi_select: { contains: options.subject } });
-        if (options.unit) filters.push({ property: "단원", rich_text: { contains: String(options.unit) } });
+        if (Array.isArray(options.units) && options.units.length > 0) {
+            filters.push({ or: options.units.map(u => ({ property: "단원", rich_text: { contains: String(u) } })) });
+        } else if (options.unit) {
+            filters.push({ property: "단원", rich_text: { contains: String(options.unit) } });
+        }
         const controller = new AbortController();
         const timer = setTimeout(() => controller.abort(), options.timeoutMs || 4000);
         let results = [];

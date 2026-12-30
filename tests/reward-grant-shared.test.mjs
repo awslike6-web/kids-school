@@ -4,14 +4,13 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 import { sandbox, entry, seed, rewardState } from './reward-grant-sandbox.mjs';
-import { beforeReward, beforeLogger, extractedReward, extractedLogger, sharedSource, normalize, version } from './reward-grant-approved-edits.mjs';
+import { beforeLogger, extractedLogger, sharedSource, normalize, version } from './reward-grant-approved-edits.mjs';
 import { stampOfFile } from '../scripts/stamp_versions.mjs';
 const read = file => fs.readFileSync(new URL('../' + file, import.meta.url), 'utf8');
 
-test('보상 본체와 두 껍데기는 고정 원문에 명시된 승인 변경만 적용하고 각각 600줄 이하', () => {
+test('보상 본체와 껍데기는 고정 원문에 명시된 승인 변경만 적용하고 각각 600줄 이하', () => {
   for (const [file, expected] of [
     ['reward-grant.js', sharedSource()],
-    ['notion-reward.js', extractedReward(beforeReward)],
     ['notion-study-logger.js', extractedLogger(beforeLogger)]
   ]) {
     const actual = read('kids/core/' + file);
@@ -22,25 +21,23 @@ test('보상 본체와 두 껍데기는 고정 원문에 명시된 승인 변경
 
 test('helper 로더와 직접 로더·러너가 새 버전을 참조한다 (버전 = 가리키는 파일의 내용 해시)', () => {
   assert.ok(read('kids/core/notion-helper.js').includes('notion-study-logger.js?v=' + stampOfFile('kids/core/notion-study-logger.js')));
-  for (const name of ['notion-reward.js', 'notion-study-logger.js']) {
-    assert.ok(read('kids/core/' + name).includes('reward-grant.js?v=' + version));
-  }
-  for (const name of ['notion-reward.js', 'notion-reward-quiz.js', 'notion-reward-discussion.js']) {
+  assert.ok(read('kids/core/notion-study-logger.js').includes('reward-grant.js?v=' + version));
+  for (const name of ['reward-grant.js', 'notion-study-logger.js']) {
     assert.ok(read('quest_runner.html').includes(name + '?v=' + stampOfFile('kids/core/' + name)), name);
   }
 });
 
-for (const route of ['reward', 'logger']) {
+for (const route of ['logger']) {
   test(`${route}: 기존 전역과 네임스페이스의 위임 API를 유지한다`, () => {
-    const sb = sandbox({ route });
+    const sb = sandbox();
     assert.equal(typeof sb.context.grantRewardAndShowUI, 'function');
-    if (route === 'logger') assert.equal(sb.context.NotionStudyLogger.grantRewardAndShowUI, sb.context.grantRewardAndShowUI);
+    assert.equal(sb.context.NotionStudyLogger.grantRewardAndShowUI, sb.context.grantRewardAndShowUI);
     assert.equal(typeof sb.context.calculateLevelInfo, 'function');
     assert.equal(typeof sb.context.sendStudyLogToNotion, 'function');
   });
   test(`${route}: 두 학습설정 동기화를 현재 학생에게만 적용한다`, async () => {
     const settings = [];
-    const sb = sandbox({ route, setup: ctx => { ctx.SettingsManager = { syncFromCloud: props => settings.push(JSON.stringify(props)) }; } });
+    const sb = sandbox({ setup: ctx => { ctx.SettingsManager = { syncFromCloud: props => settings.push(JSON.stringify(props)) }; } });
     const props = [{ plain_text: '{"영어":"auto"}' }];
     sb.api.pages['민수'].properties['학습설정'] = props;
     await sb.grant(3, true);
@@ -56,7 +53,7 @@ for (const route of ['reward', 'logger']) {
   for (const stage of ['tracker', 'global', 'storage']) {
     test(`${route}: 스크린타임 ${stage} 대체 경로는 PATCH 성공 뒤 한 번만 적용한다`, async () => {
       const globalCalls = [];
-      const sb = sandbox({ route });
+      const sb = sandbox();
       sb.context.recordDailyRewardEarned = (...args) => globalCalls.push(args);
       if (stage !== 'tracker') delete sb.context.ScreenTimeTracker.recordDailyRewardEarned;
       if (stage === 'storage') delete sb.context.recordDailyRewardEarned;
@@ -79,7 +76,7 @@ for (const route of ['reward', 'logger']) {
     for (const base of ['/kids-school/quest_runner.html', '/quest_runner.html']) {
       test(`${route}: 로비 주소 helper=${helper}, 경로=${base}`, async () => {
         const html = [];
-        const sb = sandbox({ route });
+        const sb = sandbox();
         sb.context.location = { pathname: base };
         sb.context.showRewardModal = text => html.push(text);
         sb.context.updateRewardModal = text => html.push(text);
@@ -105,7 +102,7 @@ for (const route of ['reward', 'logger']) {
     for (const modal of [true, false]) {
       test(`${route}: 대기열 안내 silent=${silent}, modal=${modal}`, async () => {
         const html = [];
-        const sb = sandbox({ route });
+        const sb = sandbox();
         if (modal) {
           sb.context.showRewardModal = text => html.push(text);
           sb.context.updateRewardModal = text => html.push(text);
@@ -122,7 +119,7 @@ for (const route of ['reward', 'logger']) {
   }
 
   test(`${route}: 대기열에 넣지 않은 실패에는 기존 실패 안내를 유지한다`, async () => {
-    const sb = sandbox({ route });
+    const sb = sandbox();
     sb.api.empty = true;
     assert.equal(await sb.grant(3, false), false);
     assert.deepEqual(sb.queue(), {});
@@ -130,7 +127,7 @@ for (const route of ['reward', 'logger']) {
   });
 
   test(`${route}: 대기열 저장 실패를 저장 성공으로 안내하지 않는다`, async () => {
-    const sb = sandbox({ route });
+    const sb = sandbox();
     const save = sb.store.setItem.bind(sb.store);
     sb.store.setItem = (key, value) => { if (key === 'MINMIN_REWARD_QUEUE_V1') throw Error('모의 용량 초과'); save(key, value); };
     sb.api.patchFailure = 'http';
@@ -142,7 +139,7 @@ for (const route of ['reward', 'logger']) {
   for (const daughter of [false, true]) {
     test(`${route}: ${daughter ? '민서' : '민수'} voca·부스트·소원권 성공 결과는 변경 전과 같다`, async () => {
       // 경험치 배수는 2026-11-24 승인 변경(소수점 몫 이월)으로 옛 반올림과 달라지므로 이 비교는 1.0배로, 이월은 아래 시험에서 따로
-      const options = { route, boost: () => ({ limit: 150, expMultiplier: 1.0 }) };
+      const options = { boost: () => ({ limit: 150, expMultiplier: 1.0 }) };
       const before = sandbox({ ...options, old: true }), after = sandbox(options);
       before.context.fetch = (url, opts) => before.api.fetch(opts.method === 'POST' && !url.includes('?') ? url + '?force=true' : url, opts);
       for (const sb of [before, after]) {
@@ -163,7 +160,7 @@ for (const route of ['reward', 'logger']) {
   }
 
   test(`${route}: 복습 1.2배 경험치는 반올림 대신 소수점 몫을 다음 지급에 더한다(길게 보면 정확히 1.2배)`, async () => {
-    const sb = sandbox({ route, boost: () => ({ limit: 150, expMultiplier: 1.2 }) });
+    const sb = sandbox({ boost: () => ({ limit: 150, expMultiplier: 1.2 }) });
     sb.store.setItem('MINMIN_CUMULATIVE_WEALTH_민수', '148');
     for (let i = 0; i < 5; i++) assert.equal(await sb.grant(3, true, 'voca'), true);
     const exps = sb.api.patches().map(p => (p.body?.properties || p.properties || p)['영어 경험치'].number);
@@ -176,8 +173,8 @@ for (const route of ['reward', 'logger']) {
     test(`${route}: ${mode} 자동 로드는 중복 삽입 없이 기다리고 최초 호출 맥락을 보존한다`, async () => {
       const injected = [], listeners = {};
       const existing = { src: 'https://example.invalid/kids/core/reward-grant.js?v=' + version, addEventListener: (type, fn) => { listeners[type] = fn; } };
-      const owner = { src: 'https://example.invalid/kids/core/notion-' + (route === 'reward' ? 'reward' : 'study-logger') + '.js' };
-      const sb = sandbox({ route, preload: false, setup(ctx) {
+      const owner = { src: 'https://example.invalid/kids/core/notion-study-logger.js' };
+      const sb = sandbox({ preload: false, setup(ctx) {
         ctx.StudyLogStore = {}; ctx.StudyActivity = {}; ctx.LearningLog = {}; // 공용 학습 모듈 세 개는 미리 있다고 둔다
         Object.assign(ctx.document, {
           currentScript: mode === 'current' ? owner : null,
@@ -205,9 +202,9 @@ for (const route of ['reward', 'logger']) {
 
   test(`${route}: 모듈 로드 실패는 false, 다음 호출은 다시 로드한다`, async () => {
     const scripts = [];
-    const sb = sandbox({ route, preload: false, setup(ctx) {
+    const sb = sandbox({ preload: false, setup(ctx) {
       ctx.StudyLogStore = {}; ctx.StudyActivity = {}; ctx.LearningLog = {}; // 공용 학습 모듈 세 개는 미리 있다고 둔다
-      ctx.document.currentScript = { src: 'https://example.invalid/kids/core/notion-' + (route === 'reward' ? 'reward' : 'study-logger') + '.js' };
+      ctx.document.currentScript = { src: 'https://example.invalid/kids/core/notion-study-logger.js' };
       ctx.document.createElement = () => ({});
       ctx.document.head = { appendChild: script => scripts.push(script) };
     } });

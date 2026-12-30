@@ -270,7 +270,7 @@ window.SYSTEM_MAP_DATA = {
       id: "mod_reward_grant", col: "module", domain: ["quest", "guardian", "math", "science", "society", "haru"], badge: "Reward Core",
       title: "reward-grant.js & study-log-store.js", path: "kids-school-main/kids/core/reward-grant.js",
       summary: "보상 지급·오프라인 재시도 대기열과 학습일지 Upsert 대기열의 단일 원천",
-      guardrails: ["보상 본체는 이 파일 한 벌, notion-reward.js는 위임 껍데기로 유지", "실패분은 대기열에 보존 후 재전송 (운영 DB 쓰기 시험은 사전 승인)"],
+      guardrails: ["보상 본체는 이 파일 한 벌, notion-study-logger.js는 위임 껍데기로 유지", "실패분은 대기열에 보존 후 재전송 (운영 DB 쓰기 시험은 사전 승인)"],
       agentPrompt: "reward-grant.js의 오프라인 대기열과 study-log-store.js의 재시도 흐름을 CORE_CATALOG.md §2 기준으로 점검해줘."
     },
     {

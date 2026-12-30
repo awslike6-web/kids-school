@@ -2,7 +2,7 @@
  * 📒 [Study Log Store] 학습일지 일일 Upsert + 연속 학습 스트릭 단일 원천 (study-log-store.js)
  * - 학습일지 쓰기: `{학생}_{KST YYYY-MM-DD}_{과목}` 키로 당일 1건만 유지 (있으면 PATCH 누적, 없으면 POST)
  * - 스트릭: 노션 STUDY_LOG_DB '입장' 날짜(KST)로 계산하고, 일지 전송 성공 즉시 로컬 캐시에 오늘을 반영
- * - notion-study-logger.js(파사드 경로)와 notion-reward.js(퀘스트·용어사전 경로)가 모두 이 모듈 하나만 호출한다
+ * - notion-study-logger.js(과목방·퀘스트·미술)가 이 모듈 하나만 호출한다
  */
 
 (function (window) {

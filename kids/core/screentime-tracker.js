@@ -98,7 +98,7 @@
     }
 
     /**
-     * 오늘 보상 획득 시 당일 합계 누적 (notion-reward.js에서 호출)
+     * 오늘 보상 획득 시 당일 합계 누적 (reward-grant.js에서 호출)
      */
     function recordDailyRewardEarned(amount, childName) {
         const name = childName || getCurrentChildName();

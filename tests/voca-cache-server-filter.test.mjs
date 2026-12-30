@@ -38,7 +38,7 @@ function setup() {
     const results = serverFiltered ? all.filter(p => p.properties.과목.multi_select[0].name === '사회') : all;
     return { ok: true, status: 200, json: async () => ({ results, has_more: false }) };
   };
-  const { sandbox } = loadBrowserScripts(['kids/core/notion-voca.js'], { storage, fetch });
+  const { sandbox } = loadBrowserScripts(['kids/core/notion-cache-manager.js', 'kids/core/notion-api-client.js'], { storage, fetch });
   const cacheKeys = () => [...storage._map.keys()].filter(k => k.includes('_VOCA_CACHE_'));
   return { sandbox, cacheKeys };
 }

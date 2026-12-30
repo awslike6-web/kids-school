@@ -175,7 +175,7 @@ async function finalizeQuizRewardSession(options = {}) {
     const isFullComplete = opts.isFullComplete || false;
     const subj = opts.subject || window.currentSubject || '국어';
 
-    // 1. 🏆 10문제 전량 완수 시 완주 보너스 대량 지급 (기본 +5💎/🍬, 내일 예습 부스트 과목은 +7 — 로비 안내·notion-reward-quiz.js와 같은 계산, 2026-11-23)
+    // 1. 🏆 10문제 전량 완수 시 완주 보너스 대량 지급 (기본 +5💎/🍬, 내일 예습 부스트 과목은 +7 — 로비 안내와 같은 계산, 2026-11-23)
     if (isFullComplete) {
         // 🛤️ 오늘의 길 완료 신호: opts.subject는 '국어(용어방)'처럼 괄호가 붙으므로 맵과 같은 window.currentSubject 우선 (today_path_spec §5-2)
         window.TodayPath?.markDone({ child: opts.childName, subject: window.TodayPath.subjectKey(window.currentSubject) ? window.currentSubject : opts.subject, kind: 'quiz' });

@@ -66,7 +66,7 @@ test('숙련도 문자열: 저장했다 다시 읽어도 같은 값 (count|silve
 
 test('VOCA_DB 숙련도·달성 전송이 스키마 도감과 일치', async () => {
   const schema = schemaOf('VOCA_DB');
-  const { sandbox, calls } = loadBrowserScripts(['kids/core/notion-voca.js']);
+  const { sandbox, calls } = loadBrowserScripts(['kids/core/notion-api-client.js']);
 
   assert.equal(await sandbox.updateVocaMasteryProgress('page1', '9|2026-10-15|2026-10-20', true), true);
   assert.equal(await sandbox.updateVocaMasteryProgress('page2', '5|2026-10-15|2026-10-16', false), true);
@@ -87,7 +87,7 @@ test('VOCA_DB 숙련도·달성 전송이 스키마 도감과 일치', async () 
 });
 
 test('관리자(엄마·아빠) 모드에서는 숙련도를 노션에 쓰지 않음', async () => {
-  const { sandbox, calls } = loadBrowserScripts(['kids/core/notion-voca.js'], { userName: '엄마' });
+  const { sandbox, calls } = loadBrowserScripts(['kids/core/notion-api-client.js'], { userName: '엄마' });
   assert.equal(await sandbox.updateVocaMasteryProgress('page1', '3||2026-10-16', null), true);
   assert.equal(calls.length, 0);
 });
