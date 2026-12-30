@@ -342,6 +342,7 @@ window.SYSTEM_MAP_GENERATED = {
       {"name": "society_storybook.js", "path": "kids-school-main/kids/js/society_storybook.js", "domain": ["society"], "docs": ["society_5-2_unit3_spec.md", "society_spec.md", "core_catalog_archive.md"]},
       {"name": "society_unit_bar.js", "path": "kids-school-main/kids/js/society_unit_bar.js", "domain": ["society"], "docs": ["society_spec.md", "core_catalog_archive.md"]},
       {"name": "society_voca.js", "path": "kids-school-main/kids/js/society_voca.js", "domain": ["society"], "docs": ["learning_record_spec.md", "quiz_choice_shuffle_spec.md", "society_spec.md"]},
+      {"name": "storybook_voice.js", "path": "kids-school-main/kids/js/storybook_voice.js", "domain": [], "docs": ["korean_spec.md", "CORE_CATALOG.md"]},
       {"name": "system_map_view.js", "path": "kids-school-main/kids/js/system_map_view.js", "domain": [], "docs": ["homeschool_spec.md", "core_catalog_archive.md"]},
       {"name": "timetable_grid.js", "path": "kids-school-main/kids/js/timetable_grid.js", "domain": ["timetable"], "docs": ["timetable_diary_spec.md", "CORE_CATALOG.md", "core_catalog_archive.md"]},
       {"name": "timetable_notices.js", "path": "kids-school-main/kids/js/timetable_notices.js", "domain": ["timetable"], "docs": ["timetable_diary_spec.md", "CORE_CATALOG.md", "core_catalog_archive.md"]},
@@ -660,5 +661,5 @@ window.SYSTEM_MAP_GENERATED = {
       {"name": "THEATER_DB", "path": "notion:THEATER_DB", "domain": [], "docs": []}
     ]
   },
-  "hidden": {"source": 77, "skill": 10, "module": 0, "pipe": 0, "db": 8}
+  "hidden": {"source": 78, "skill": 10, "module": 0, "pipe": 0, "db": 8}
 };
