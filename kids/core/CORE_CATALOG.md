@@ -32,8 +32,8 @@
 | 파일 경로 | 전역 / 핵심 API | 한 줄 역할 | 상세 문서 |
 | :--- | :--- | :--- | :--- |
 | `kids/core/notion-helper.js` | (파사드·자동 로더) | 노션 API·캐시·시간표·학습일지·보상 서브모듈 통합 로더 | `docs/core_catalog_archive.md` |
-| `kids/core/notion-api-client.js` | `window.NotionApiClient`, `fetchNotionPageBlocksPlainText` | Worker 프록시 통신, VOCA·독해·교재 조회, 지수 백오프 재시도 | `docs/core_catalog_archive.md` |
-| `kids/core/notion-cache-manager.js` | `syncAllNotionData`, `prefetchVocaData` | LocalStorage 1일 캐시(어휘 ALL 공유)·전체 최신화 토스트 | `docs/core_catalog_archive.md` |
+| `kids/core/notion-api-client.js` | `window.NotionApiClient`, `fetchNotionPageBlocksPlainText` | Worker 프록시 통신, VOCA(바뀐 낱말만 합치기·앞뒤 동시 받기)·독해·교재 조회, 지수 백오프 재시도 | `docs/core_catalog_archive.md` |
+| `kids/core/notion-cache-manager.js` | `syncAllNotionData`, `prefetchVocaData` | LocalStorage 1일 캐시(어휘 ALL 공유, 지난 저장분 `_loadVocaSnapshot`)·뒤에서 전체 새로 받기·전체 최신화 토스트 | `docs/core_catalog_archive.md` |
 | `kids/core/notion-timetable.js` | `window.NotionTimetable`, `fetchTimetableFromNotion` | 주간 시간표·알림장 파서·안정 정렬(`STABLE_SORTS`)·캐시 단일 원천 | `docs/timetable_diary_spec.md` |
 | `kids/core/reward-grant.js` | `window.MinminRewardGrant` (`grant`, `flushQueue`, `toast`) | **보상 지급·오프라인 대기열 단일 원천** (`?force=true`, Web Locks, 복습 이월, `X-Family-Key`) | `docs/reward_grant_shared_spec.md` |
 | `kids/core/notion-study-logger.js` | `window.NotionStudyLogger` (`grantRewardAndShowUI`, `sendStudyLogToNotion`, `calculateLevelInfo`) | `STUDY_LOG_DB` 학습일지 전송 진입점·보상 껍데기(`notion-helper.js`·퀘스트·미술·동화가 모두 이 한 벌) | `docs/reward_grant_shared_spec.md` |

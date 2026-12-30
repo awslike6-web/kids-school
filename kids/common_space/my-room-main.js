@@ -475,7 +475,7 @@
         }
         window.addEventListener('DOMContentLoaded', () => {
             const requiredCores = [
-                'notion-helper.js?v=1761ab61',
+                'notion-helper.js?v=2b0649c4',
                 ...FAIRY_CORE_CHAIN, // 🧚 요정 묶음 순서는 config.js 한 벌 (묶음 C)
                 'fairy-chatbot.js?v=bb696a92',
                 'screentime-tracker.js?v=64b9c712'

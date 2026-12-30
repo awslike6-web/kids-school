@@ -124,6 +124,93 @@ function getKstTodayYMD(date = new Date()) {
         return body;
     }
 
+    // 낱말 조회 한 번. 잠깐 막힌 것(429·502~504)은 두 번까지 쉬었다가 다시 묻는다. fresh면 Worker의 5분 저장분을 건너뛴다
+    async function queryVocaPage(dbId, body, { fresh = false, signal } = {}) {
+        for (let attempt = 0; ; attempt++) {
+            const response = await fetch(`${PROXY_URL}/v1/databases/${dbId}/query${fresh ? '?force=true' : ''}`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(body),
+                signal
+            });
+            if (response.ok) return response.json();
+            if (attempt >= 2 || ![429, 502, 503, 504].includes(response.status)) throw new Error(`노션 VOCA DB 통신 오류 (상태: ${response.status})`);
+            await new Promise(r => setTimeout(r, 800 * (attempt + 1)));
+        }
+    }
+
+    // 조건에 맞는 행 전부를 만든 순서로. 한 쪽을 넘으면 앞(먼저 만든 것)과 뒤(나중에 만든 것)에서 동시에 받다가 만나면 멈춘다 (2026-12-30, 2,966행 20.6초 → 절반 아래).
+    // 「만났다」 = 앞에서 받은 마지막 시각이 뒤에서 받은 마지막 시각보다 확실히 늦을 때. 같은 분에 만든 행이 많아도 빠지는 행이 없다.
+    async function queryAllVoca(dbId, body, opts) {
+        const first = await queryVocaPage(dbId, body, opts);
+        const head = first.results || [], tail = [];
+        if (!first.has_more) return head;
+        const madeAt = row => row ? Date.parse(row.created_time) : NaN;
+        let done = false, whole = null;
+        const walk = async (rows, direction, cursor) => {
+            try {
+                while (!done) {
+                    const data = await queryVocaPage(dbId, { ...body, sorts: [{ timestamp: "created_time", direction }], ...(cursor ? { start_cursor: cursor } : {}) }, opts);
+                    if (done) return;
+                    rows.push(...(data.results || []));
+                    cursor = data.has_more ? data.next_cursor : null;
+                    if (!cursor) whole = rows;
+                    if (!cursor || madeAt(head.at(-1)) > madeAt(tail.at(-1))) done = true;
+                    else await new Promise(r => setTimeout(r, 60)); // Rate limit 방어
+                }
+            } catch (e) { done = true; throw e; }
+        };
+        await Promise.all([walk(head, "ascending", first.next_cursor), walk(tail, "descending")]);
+        if (whole === head) return head;
+        tail.reverse();
+        if (whole === tail) return tail;
+        const seen = new Set(head.map(row => row.id));
+        return head.concat(tail.filter(row => !seen.has(row.id)));
+    }
+
+    // 지난 전체(ALL) 저장분에 그 뒤로 바뀐 행만 받아 합쳐 오늘 저장분으로 만든다 (약 0.5초). 저장분이 없거나 받기에 실패하면 null → 전체를 받는다.
+    // 노션에서 지운 행은 여기서 알 수 없어, 로비가 뒤에서 전체를 새로 받을 때 사라진다 (notion-cache-manager.js prefetchVocaData).
+    const DELTA_OVERLAP_MS = 12 * 3600000, DELTA_MAX_PAGES = 8, DELTA_TIMEOUT_MS = 6000;
+    const _freshening = new Map();
+    function freshenVocaSnapshot(dbId) {
+        if (!_freshening.has(dbId)) _freshening.set(dbId, runFreshen(dbId).finally(() => _freshening.delete(dbId)));
+        return _freshening.get(dbId);
+    }
+    async function runFreshen(dbId) {
+        const base = typeof window._loadVocaSnapshot === 'function' ? window._loadVocaSnapshot(dbId) : null;
+        if (!base) return null;
+        const syncedAt = Date.now();
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), DELTA_TIMEOUT_MS);
+        try {
+            // 받는 동안 바뀐 것과 기기 시계 차이를 덮으려고 12시간 겹쳐 묻는다
+            const body = { page_size: 100, sorts: STABLE_SORTS, filter: { timestamp: "last_edited_time", last_edited_time: { on_or_after: new Date(base.syncedAt - DELTA_OVERLAP_MS).toISOString() } } };
+            const changed = new Map();
+            for (let page = 1; ; page++) {
+                const data = await queryVocaPage(dbId, body, { fresh: true, signal: controller.signal });
+                for (const row of data.results || []) changed.set(row.id, parseVocaPage(row));
+                if (!data.has_more) break;
+                if (page >= DELTA_MAX_PAGES) return null; // 바뀐 것이 너무 많으면 전체를 받는 편이 낫다
+                body.start_cursor = data.next_cursor;
+            }
+            // 기다리는 사이 다른 창이나 새로고침이 전체를 새로 받아 두었으면 그것을 쓴다 (지운 낱말이 되살아나지 않게)
+            const latest = window._loadVocaSnapshot(dbId);
+            if (latest && latest.fullDate > base.fullDate) return latest.records;
+            const merged = base.records.map(record => {
+                const now = changed.get(record.id);
+                changed.delete(record.id);
+                return now || record;
+            }).concat([...changed.values()]);
+            window._saveVocaToCache('ALL', dbId, merged, { syncedAt, fullDate: base.fullDate });
+            return merged;
+        } catch (e) {
+            console.warn('[VOCA] 바뀐 낱말만 받기 실패 → 전체를 받습니다:', e);
+            return null;
+        } finally {
+            clearTimeout(timer);
+        }
+    }
+
     async function fetchVocaFromNotion(options = {}) {
         const dbId = options.dbId || VOCA_DB_ID;
         const forceRefresh = options.forceRefresh === true;
@@ -148,8 +235,10 @@ function getKstTodayYMD(date = new Date()) {
         // 1. 캐시 확인. 아이 캐시가 없으면 로비가 받아 둔 오늘의 전체(ALL) 캐시를 그 아이 행만(서버 학생 필터와 같게, 학생 칸 빈 행 제외) 걸러 쓴다 (2026-11-19)
         if (!forceRefresh && typeof window._loadVocaFromCache === 'function') {
             let cachedRecords = window._loadVocaFromCache(cacheTarget, dbId);
-            if (!(cachedRecords && cachedRecords.length) && cacheTarget !== 'ALL') {
-                cachedRecords = (window._loadVocaFromCache('ALL', dbId) || []).filter(r => Array.isArray(r.target) && r.target.some(t => String(t).trim() === cacheTarget));
+            if (!(cachedRecords && cachedRecords.length)) {
+                // 오늘 전체 저장분이 없으면 지난 저장분에 바뀐 것만 합쳐 쓴다 (2026-12-30)
+                const all = (cacheTarget !== 'ALL' && window._loadVocaFromCache('ALL', dbId)) || await freshenVocaSnapshot(dbId) || [];
+                cachedRecords = cacheTarget === 'ALL' ? all : all.filter(r => Array.isArray(r.target) && r.target.some(t => String(t).trim() === cacheTarget));
             }
             if (cachedRecords && cachedRecords.length > 0) {
                 return cachedRecords.filter(record => _matchesVocaRecord(record, queryOptions));
@@ -157,38 +246,16 @@ function getKstTodayYMD(date = new Date()) {
         }
 
         // 2. 노션 API 통신
-        let allResults = [];
-        let hasMore = true;
-        let nextCursor = undefined;
-
+        const syncedAt = Date.now();
         try {
-            while (hasMore) {
-                const bodyData = _buildVocaQueryBody(queryOptions);
-                if (nextCursor) bodyData.start_cursor = nextCursor;
-
-                const response = await fetch(`${PROXY_URL}/v1/databases/${dbId}/query`, {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify(bodyData)
-                });
-
-                if (!response.ok) throw new Error(`노션 VOCA DB 통신 오류 (상태: ${response.status})`);
-
-                const data = await response.json();
-                allResults = allResults.concat(data.results || []);
-                hasMore = data.has_more;
-                nextCursor = data.next_cursor;
-                if (hasMore) {
-                    await new Promise(r => setTimeout(r, 60)); // Rate limit 방어
-                }
-            }
-
+            // 하루 동안 쓸 저장분이 될 결과는 Worker의 5분 저장분을 건너뛴다 (방금 넣은 낱말이 하루 내내 빠지지 않게)
+            const allResults = await queryAllVoca(dbId, _buildVocaQueryBody(queryOptions), { fresh: !queryOptions.useServerFilter });
             const parsedRecords = allResults.map(parseVocaPage);
 
             // 캐시 저장 — 서버 필터(과목+영역만 받은 결과)는 아이 전체 캐시 자리에 넣지 않는다.
             // 넣으면 같은 날 다른 과목방(영어 등)이 그 일부만 보고 0개가 된다 (2026-11-06 발견).
             if (!queryOptions.useServerFilter && typeof window._saveVocaToCache === 'function') {
-                window._saveVocaToCache(cacheTarget, dbId, parsedRecords);
+                window._saveVocaToCache(cacheTarget, dbId, parsedRecords, { syncedAt, fullDate: getKstTodayYMD(new Date(syncedAt)) });
             }
 
             return parsedRecords.filter(record => _matchesVocaRecord(record, queryOptions));

@@ -39,7 +39,30 @@
         return null;
     }
 
-    function _saveVocaToCache(studentName, dbId, records) {
+    // 가장 최근의 전체(ALL) 저장분 { date, records, syncedAt, fullDate }. 날짜가 지난 것도 돌려준다 — 바뀐 낱말만 받아 합칠 바탕 (2026-12-30).
+    // 전체를 새로 받은 지(fullDate) 7일이 넘었거나 그 표시가 없는 옛 저장분은 쓰지 않는다.
+    const SNAPSHOT_MAX_DAYS = 7;
+    function _loadVocaSnapshot(dbId) {
+        try {
+            const prefix = `${VOCA_CACHE_PREFIX}${dbId}_ALL_`;
+            let latest = null;
+            for (let i = 0; i < localStorage.length; i++) {
+                const k = localStorage.key(i);
+                if (k && k.startsWith(prefix) && (!latest || k > latest)) latest = k;
+            }
+            if (!latest) return null;
+            const { records, syncedAt, fullDate } = JSON.parse(localStorage.getItem(latest));
+            const age = (Date.parse(kstTodayStr()) - Date.parse(fullDate)) / 86400000;
+            if (!Array.isArray(records) || records.length === 0 || !Number.isFinite(syncedAt) || !(age >= 0 && age <= SNAPSHOT_MAX_DAYS)) return null;
+            return { date: latest.slice(prefix.length), records, syncedAt, fullDate };
+        } catch (e) {
+            console.warn("[VOCA Cache] 지난 저장분 로드 오류:", e);
+            return null;
+        }
+    }
+
+    // meta: { syncedAt: 받기 시작한 시각(ms), fullDate: 전체를 새로 받은 날 } — 다음 날 바뀐 것만 받을 때 쓴다
+    function _saveVocaToCache(studentName, dbId, records, meta = {}) {
         try {
             if (!Array.isArray(records) || records.length === 0) return;
             const todayStr = kstTodayStr();
@@ -82,6 +105,8 @@
             localStorage.setItem(key, JSON.stringify({
                 date: todayStr,
                 timestamp: Date.now(),
+                syncedAt: meta.syncedAt,
+                fullDate: meta.fullDate,
                 records: slimRecords
             }));
         } catch (e) {
@@ -193,6 +218,21 @@
     // ----------------------------------------------------
     // 4. 백그라운드 프리패치 엔진 (논블로킹)
     // ----------------------------------------------------
+    // 오늘 저장분이 「지난 것 + 바뀐 것」이면 화면이 먼저 뜬 뒤(3초) 전체를 새로 받아 바꾼다: 노션에서 지운 낱말이 이때 사라진다.
+    // 받는 중에 화면을 나가면 다음에 로비·과목방을 열 때 다시 한다. 실패해도 오늘 저장분은 그대로 남는다.
+    const FULL_REFRESH_DELAY_MS = 3000;
+    let fullRefreshTimer = null;
+    function scheduleFullVocaRefresh(target, dbId) {
+        if (fullRefreshTimer || typeof window.fetchVocaFromNotion !== 'function') return;
+        const snapshot = _loadVocaSnapshot(dbId);
+        if (!snapshot || snapshot.date !== kstTodayStr() || snapshot.fullDate === snapshot.date) return;
+        fullRefreshTimer = setTimeout(async () => {
+            try { await window.fetchVocaFromNotion({ dbId, studentName: target, filterByStudent: false, forceRefresh: true }); }
+            catch (e) { console.warn('[VOCA Prefetch] 전체 새로 받기 지연:', e); }
+            fullRefreshTimer = null;
+        }, FULL_REFRESH_DELAY_MS);
+    }
+
     async function prefetchVocaData(studentName = null) {
         try {
             let target = (studentName || window.currentUserName || '민수').trim();
@@ -207,6 +247,7 @@
             const existing = _loadVocaFromCache('ALL', dbId);
             if (existing && existing.length > 0) {
                 console.log(`⚡ [VOCA Prefetch] 전체 단어 캐시가 이미 준비되어 있습니다 (${existing.length}건).`);
+                scheduleFullVocaRefresh(target, dbId);
                 return;
             }
 
@@ -214,6 +255,7 @@
             if (typeof window.fetchVocaFromNotion === 'function') {
                 await window.fetchVocaFromNotion({ studentName: target, filterByStudent: false, forceRefresh: false });
                 console.log(`✅ [VOCA Prefetch] ${target} 백그라운드 프리패치 완료!`);
+                scheduleFullVocaRefresh(target, dbId);
             }
         } catch (e) {
             console.warn(`⚠️ [VOCA Prefetch] 사전 동기화 지연:`, e);
@@ -301,6 +343,7 @@
     window.NotionCacheManager = {
         _getVocaCacheKey,
         _loadVocaFromCache,
+        _loadVocaSnapshot,
         _saveVocaToCache,
         clearVocaCache,
         _getReadingCacheKey,
@@ -317,6 +360,7 @@
 
     // 기존 단독 전역 바인딩 보존
     window._loadVocaFromCache = _loadVocaFromCache;
+    window._loadVocaSnapshot = _loadVocaSnapshot;
     window._saveVocaToCache = _saveVocaToCache;
     window.clearVocaCache = clearVocaCache;
     window._loadReadingFromCache = _loadReadingFromCache;

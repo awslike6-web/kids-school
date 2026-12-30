@@ -25,8 +25,8 @@ window.roomStartTime = window.roomStartTime || new Date();
 
     const submodules = [
         'study-activity.js?v=8832ec91', // foreground, idle, interval ledger
-        'notion-cache-manager.js?v=4fa80582', // ⚡ 캐시 & 프리패치 & syncAllNotionData
-        'notion-api-client.js?v=60ec4032',      // 🌐 Worker 통신 & VOCA/독해 쿼리·파서, 노션 페이지 본문 읽기
+        'notion-cache-manager.js?v=c71b1a01', // ⚡ 캐시 & 프리패치 & syncAllNotionData
+        'notion-api-client.js?v=5a15ffba',      // 🌐 Worker 통신 & VOCA/독해 쿼리·파서, 노션 페이지 본문 읽기
         'notion-timetable.js?v=66d2fab3',      // ⏰ 시간표 파서·조회·캐시 (한 벌, 2026-11-27 묶음 D — 예전엔 api-client 안에 사본이 있었음)
         'study-log-store.js?v=a70f7aaa', // 📒 학습일지 일일 Upsert & 연속 학습 스트릭 단일 원천
         'learning-log.js?v=5bd6036a', // 📒 문항 단위 학습 기록 (학습일지 행의 '문항기록' 칸)

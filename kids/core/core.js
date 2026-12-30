@@ -4,7 +4,7 @@
 
 var requiredCores = [
     "study-activity.js?v=8832ec91",
-    "notion-helper.js?v=1761ab61",
+    "notion-helper.js?v=2b0649c4",
     // 🧚 요정 묶음 순서는 config.js 한 벌 (묶음 C). core.js는 로비가 이름만으로 동적으로 싣던 파일이라,
     // 배포 직후 옛 config.js(FAIRY_CORE_CHAIN 없음) 캐시와 만나도 core.js 전체가 멈추지 않게 같은 순서의 이름으로 갈음한다
     // (카본 검토 2026-11-27). 갈음은 여기 한 곳만 — tests/fairy-chain.test.mjs가 공식 목록과 같은지 대조한다.
