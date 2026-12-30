@@ -42,6 +42,7 @@
   function say(text) { window.speakFairyTTS?.(text); }
   function praise() { window.fairyPraise?.(); }
   function hint() { window.fairyEncourage?.(); }
+  function goal(id) { window.ArithmeticGoals?.hit(id); } // 활동 하나를 끝까지 했다 (arithmetic_goals.js)
   function busy(scope, value) {
     scope.setAttribute('aria-busy', String(value));
     [...scope.querySelectorAll('button,select,input'), ...document.querySelectorAll('[data-panel]')].forEach(el => {
@@ -118,7 +119,7 @@
         await Promise.all(cars.map((car, i) => car.animate(subtract ? [{transform:'translateY(0)',opacity:1},{transform:`translateY(${i ? 45 : 0}px)`,opacity:i ? .15 : 1}] :
           [{transform:'translateX(0)'},{transform:`translateX(${i ? -24 : 24}px)`}], {duration:600}).finished.catch(() => {})));
       }
-      step++; busy(scope, false); render(); if (step === 2) praise();
+      step++; busy(scope, false); render(); if (step === 2) {praise(); goal('train');}
     };
     $('train-reset').onclick = () => {step = 0; render();};
     $('train-new').onclick = () => {
@@ -146,7 +147,7 @@
           $('partner-formula').textContent = `${n} + ${v} = 10`;
           $('partner-feedback').textContent = `팡! ${n}의 짝꿍은 ${v}! ${rounds}번 찾아냈어요.`;
           [...$('partner-choices').children].forEach(b => {b.disabled = true; if (Number(b.textContent) === v) b.classList.add('popped');});
-          praise();
+          praise(); goal('partner');
         } else { $('partner-feedback').textContent = `빈칸 ${10 - n}개를 파란 구슬로 채워 볼까요?`; hint(); }
       }, 'cpa-balloon'));
     }
@@ -220,7 +221,7 @@
           const t = ensureTrack();
           if (v === correct) {
             solved = true; t?.done(); btn.classList.add('is-correct'); rightBtn.classList.remove('cpa-glow');
-            $('quiz-feedback').textContent = '맞았어요! 구슬과 식을 잘 연결했어요.'; praise(); counter?.add();
+            $('quiz-feedback').textContent = '맞았어요! 구슬과 식을 잘 연결했어요.'; praise(); counter?.add(); goal('quiz');
           } else {
             t?.wrong(String(v));
             btn.disabled = true; btn.classList.add('is-off'); rightBtn.classList.add('cpa-glow');
@@ -252,10 +253,12 @@
       document.querySelectorAll('.cpa-panel').forEach(p => p.hidden = p.id !== b.dataset.panel);
       document.querySelectorAll('[data-panel]').forEach(tab => tab.setAttribute('aria-pressed', String(tab === b)));
       window.stopFairyTTS?.();
+      window.ArithmeticGoals?.show(b.dataset.panel.replace('panel-', ''));
       if (b.dataset.panel === 'panel-quiz') window.sayQuiz?.();
     });
+    window.ArithmeticGoals?.init(subtract);
     initTen(subtract); initTrain(subtract); initPartner(); initQuiz(subtract);
     window.initFairyAudio?.(); window.updateTtsToggleUi?.(); window.initFairyChat?.('MATH', subtract ? '뺄셈개념' : '덧셈개념');
   }
-  window.ArithmeticCPA = {additionPlan, subtractionPlan, threePlan, random, button, chips, frame, fly, moveTo, busy, say, praise, hint, initPage};
+  window.ArithmeticCPA = {additionPlan, subtractionPlan, threePlan, random, button, chips, frame, fly, moveTo, busy, say, praise, hint, goal, initPage};
 })();

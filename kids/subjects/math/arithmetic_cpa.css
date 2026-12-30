@@ -59,4 +59,6 @@ body {line-height:normal;}
 .cpa-app button.cpa-quiz-choice.cpa-glow {border-color:#d97706;box-shadow:0 0 0 4px #fde68a;}
 #panel-quiz .cpa-frame {max-width:240px;}
 @media (prefers-reduced-motion:reduce) {.cpa-app .cpa-quiz-choice.cpa-glow {transition:none;}}
-
+/* 활동마다 몇 번 하면 ✅인지 (arithmetic_goals.js) */
+.cpa-goal {margin:-8px 0 14px;padding:8px 14px;border-radius:12px;background:#f0fdf4;color:#166534;font-weight:700;text-align:center;}
+.cpa-goal[hidden] {display:none;}

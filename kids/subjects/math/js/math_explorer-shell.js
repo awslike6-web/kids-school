@@ -398,7 +398,7 @@
         var hadAll = full(isDone);
         var hadToday = full(isToday);
         update(function (d) { if (!isDone(tag)) d.done[tag] = today(); });
-        pay('labs', tag, 1); if (keeps && global.VacationRecord) global.VacationRecord.mark([{ g: 'm', c: o.key, i: idx }]); // 🗓️ 방학 계획 (실은 화면만)
+        if (o.reward !== false) pay('labs', tag, 1); if (keeps && global.VacationRecord) global.VacationRecord.mark([{ g: 'm', c: o.key, i: idx }]); // 🗓️ 방학 계획 (실은 화면만)
         return (!hadAll && full(isDone)) || (!hadToday && full(isToday));
       },
       payBonus: function () { return pay('bonus', 'all', 5); },

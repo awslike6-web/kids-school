@@ -326,6 +326,7 @@
         ui.hint(hintEl, '');
         var doneNow = typeof ctx.isDone === 'function' ? ctx.isDone() : false;
         if (!extra && !doneNow && typeof ctx.complete === 'function') ctx.complete();
+        if (typeof ctx.onRound === 'function') ctx.onRound(); // 오늘 이미 했어도 한 판을 마칠 때마다
         endBox.replaceChildren();
         endBox.appendChild(ui.doneBadge('빙고 완성! (' + poppedCount + '칸)'));
         // 함정 칩이 있던 판: 남은 함정 칸을 표시하고 바른 글자를 함께 보여 준다 (국어 받침 빙고 「달타 → 닳다」)

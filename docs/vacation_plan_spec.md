@@ -34,7 +34,7 @@
 - **자료가 없는 칸은 뺀다.** 어휘 기록과 지문 목록에서 있는 칸만 그 단원의 칸으로 삼는다. 지문 목록을 못 읽었으면 독해·코코 칸은 보이되 끝났는지 따질 때 넣지 않는다.
 
 ### 1-2. 민서 수학
-공용 틀 `math_explorer-shell.js`의 `markLab`에서 적는다. 대상은 `VacationRecord`를 실은 1학년 탐험관 일곱 화면(9까지의 수, 여러 가지 모양, 덧셈과 뺄셈, 비교하기, 50까지의 수, 100까지의 수, 시계와 규칙)뿐이다. 관 수는 `lobby_vacation_plan.js`의 표에 두고 시험이 화면과 맞는지 본다. 「덧셈 탐험대」「뺄셈 탐험대」는 마침 신호가 없어 넣지 않는다.
+공용 틀 `math_explorer-shell.js`의 `markLab`에서 적는다. 대상은 `VacationRecord`를 실은 1학년 탐험관 아홉 화면(9까지의 수, 여러 가지 모양, 덧셈과 뺄셈, 비교하기, 50까지의 수, 100까지의 수, 덧셈 탐험대, 뺄셈 탐험대, 시계와 규칙)뿐이다. 관 수는 `lobby_vacation_plan.js`의 표에 두고 시험이 화면과 맞는지 본다. 「덧셈 탐험대」「뺄셈 탐험대」는 관이 아니라 활동 탭이라 `arithmetic_goals.js`가 끝을 정한다(2026-12-30): 10 만들기(뺄셈은 두 방법 비교)·세 수 기차·짝꿍 풍선·그림 문장제(덧셈만) 3번, 10 빙고 한 판, 개념 퀴즈 6문제. 둘러보는 첫 탭은 세지 않는다. 횟수는 이번에 연 화면에서만 세고, 마친 표시(탭의 ✅)는 다른 탐험관과 같은 진도(`math_cpa_add|cpa_sub_progress_<아이>`)에 남는다. 보석은 새로 주지 않는다(`openProgress({ reward: false })`).
 
 ## 2. 저장
 - 노션 INVENTORY_DB 아이 줄의 「방학기록」(`rich_text`). 읽고 쓰기는 `InventoryNote`를 쓴다.
@@ -65,7 +65,7 @@
 - 카드에는 「3회」와 단원 이름을 나누어 적는다.
 
 ## 5. 파일
-`kids/js/vacation_record.js`(형식·저장) · `kids/js/lobby_vacation_plan.js`(카드) · 고침: `english_common.js` · `english_chat.js` · `english_unit_bar.js` · `english.html` · `kids/core/reading_engine.js` · `korean_common.js` · `korean_dictation.js` · `korean.html` · `math_explorer-shell.js` · 1학년 탐험관 일곱 화면 · `lobby.html` · `lobby_controller.js`
+`kids/js/vacation_record.js`(형식·저장) · `kids/js/lobby_vacation_plan.js`(카드) · 고침: `english_common.js` · `english_chat.js` · `english_unit_bar.js` · `english.html` · `kids/core/reading_engine.js` · `korean_common.js` · `korean_dictation.js` · `korean.html` · `math_explorer-shell.js` · 1학년 탐험관 아홉 화면 · `arithmetic_goals.js` · `lobby.html` · `lobby_controller.js`
 시험: `tests/vacation-plan.test.mjs`
 
 ## 6. 설계 검토 (2026-12-30, 네온 medium 2회)
