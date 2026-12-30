@@ -74,12 +74,8 @@ test('두 아이의 칸을 다 채워도 한 칸(1,900자)에 들어간다', () 
   const day = '270126';
   const minsu = { v: 1, e: {}, m: {} };
   for (const g of ['5-1#', '5-2#']) for (let i = 1; i <= 12; i += 1) minsu.e[g + i] = [day, day, day, day];
-  P.MATH_MINSU.forEach((m) => {
-    const row = minsu.m[m.key] || [];
-    while (row.length < m.lab) row.push('');
-    row[m.lab - 1] = day;
-    minsu.m[m.key] = row;
-  });
+  // 순서표에 없는 관도 마치면 적히므로 아홉 탐험관의 모든 관으로 잰다
+  P.MATH_MINSU.forEach((m) => { minsu.m[m.key] = unitPage(m.file, { child: 'minsu' }).config.labs.map(() => day); });
   const minseo = { v: 1, e: {}, d: {}, m: {} };
   for (let i = 1; i <= 12; i += 1) minseo.e['기초#' + i] = [day, day];
   for (let i = 1; i <= 16; i += 1) minseo.d['1-2#' + i] = [day];
@@ -221,7 +217,7 @@ test('민수 수학 13관: 같은 탐험관의 여러 관도 따로 세고 순�
 
   // 1번(add3 4관)을 오늘 마치면 1/13·오늘 완료, 다음은 2번(mul_by_one 6관)
   math = rowsOf({ child: 'minsu', rec: { v: 1, m: { add3: ['', '', '', '261230'] } } })[2];
-  assert.deepEqual([math.done, math.mark, math.text, math.href], [1, 'done', '3-1 곱셈 6관 · 생활 속 곱셈', 'kids/subjects/math/mul_by_one.html?tab=6']);
+  assert.deepEqual([math.done, math.mark, math.text, math.href], [1, 'done', '다음은 3-1 곱셈 6관 · 생활 속 곱셈', 'kids/subjects/math/mul_by_one.html?tab=6']);
 
   // 1~8번 완료(8번은 fractions_decimals 1관) → 9번은 같은 탐험관 2관
   const rec8 = {
@@ -243,15 +239,15 @@ test('민수 수학 13관: 같은 탐험관의 여러 관도 따로 세고 순�
   // 9번까지 완료 → 10번(fraction_group 1관), 10~11번 완료 → 12번(4관, 3관은 건너뜀), 12번 완료 → 13번(5관)
   rec8.m.fracdec3.push('261230');
   math = rowsOf({ child: 'minsu', rec: rec8 })[2];
-  assert.deepEqual([math.done, math.mark, math.text, math.href], [9, 'done', '3-2 분수 1관 · 묶음으로 분수 나타내기', 'kids/subjects/math/fraction_group.html?tab=1']);
+  assert.deepEqual([math.done, math.mark, math.text, math.href], [9, 'done', '다음은 3-2 분수 1관 · 묶음으로 분수 나타내기', 'kids/subjects/math/fraction_group.html?tab=1']);
 
   rec8.m.frac32 = ['261230', '261230'];
   math = rowsOf({ child: 'minsu', rec: rec8 })[2];
-  assert.deepEqual([math.done, math.text, math.href], [11, '3-2 분수 4관 · 대분수', 'kids/subjects/math/fraction_group.html?tab=4']);
+  assert.deepEqual([math.done, math.text, math.href], [11, '다음은 3-2 분수 4관 · 대분수', 'kids/subjects/math/fraction_group.html?tab=4']);
 
   rec8.m.frac32 = ['261230', '261230', '', '261230'];
   math = rowsOf({ child: 'minsu', rec: rec8 })[2];
-  assert.deepEqual([math.done, math.text, math.href], [12, '3-2 분수 5관 · 대분수 ↔ 가분수', 'kids/subjects/math/fraction_group.html?tab=5']);
+  assert.deepEqual([math.done, math.text, math.href], [12, '다음은 3-2 분수 5관 · 대분수 ↔ 가분수', 'kids/subjects/math/fraction_group.html?tab=5']);
 
   rec8.m.frac32 = ['261230', '261230', '', '261230', '261230'];
   math = rowsOf({ child: 'minsu', rec: rec8 })[2];

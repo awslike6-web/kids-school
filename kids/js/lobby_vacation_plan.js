@@ -120,10 +120,10 @@
   function unitRow(o) {
     const p = progress(o.rec, o.g, o.items, o.today);
     const next = nextOf(o.rec, o.g, o.items, o.pick, o.first);
-    // 수학 탐험관은 하루에 관 하나면 오늘 한 것으로 본다
+    // 수학 탐험관은 하루에 관 하나면 오늘 한 것으로 본다. single: 관 하나가 한 묶음(민수)이라 마친 날에는 다음 관을 「다음은」으로 알린다
     const todayDone = o.g === 'm' ? p.today : o.items.some(it => { const s = stateOf(o.rec, o.g, it); return s.done && s.last === o.today; });
     return { id: o.id, name: o.name, mark: todayDone ? 'done' : p.today ? 'half' : 'none', done: p.done, total: p.total, unit: o.unit, next,
-      text: next ? (todayDone && o.g !== 'm' ? `다음은 ${next.label}` : next.label) : (p.total && p.done === p.total ? '모두 마쳤어요!' : o.empty) };
+      text: next ? (todayDone && (o.g !== 'm' || o.single) ? `다음은 ${next.label}` : next.label) : (p.total && p.done === p.total ? '모두 마쳤어요!' : o.empty) };
   }
   // d = { child, rec, homework, voca, passages, pick, today(YYYY-MM-DD) } → 줄 세 개
   function rows(d) {
@@ -141,7 +141,7 @@
       english.href = `${ENGLISH}?grade=${encodeURIComponent(english.next.grade)}&unit=${encodeURIComponent(english.next.unit)}&step=${STEPS[step === undefined ? 0 : step]}`;
     }
     if (!minseo) {
-      const math = unitRow({ id: 'math', name: '수학', g: 'm', rec: d.rec, items: minsuMathItems(), today: short, first: true, unit: '관', empty: '' });
+      const math = unitRow({ id: 'math', name: '수학', g: 'm', rec: d.rec, items: minsuMathItems(), today: short, first: true, single: true, unit: '관', empty: '' });
       math.href = math.next ? math.next.href : 'kids/subjects/math/math.html';
       return [homeworkRow(d.homework, d.today), english, math];
     }
