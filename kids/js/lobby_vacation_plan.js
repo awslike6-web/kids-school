@@ -19,6 +19,22 @@
     { key: 'cpa_sub', file: 'subtraction_concept', name: '뺄셈 탐험대', labs: 5 },
     { key: 'clock', file: 'clock_rules', name: '시계와 규칙', labs: 4 }
   ];
+  // 민수 수학 13개 순서표: 한 번에 관 하나 (tests/vacation-plan.test.mjs가 화면과 맞는지 본다)
+  const MATH_MINSU = [
+    { key: 'add3', file: 'add_sub_three', unit: '3-1 덧셈과 뺄셈', lab: 4, title: '받아내림 두 번' },
+    { key: 'mul3', file: 'mul_by_one', unit: '3-1 곱셈', lab: 6, title: '생활 속 곱셈' },
+    { key: 'divide3', file: 'division_concept', unit: '3-1 나눗셈', lab: 1, title: '똑같이 나누기' },
+    { key: 'time2', file: 'time_clock', unit: '2-2 시각과 시간', lab: 3, title: '1시간은 60분' },
+    { key: 'mul32', file: 'mul_three_two', unit: '3-2 곱셈', lab: 5, title: '몇십몇 × 몇십몇' },
+    { key: 'div32', file: 'div_by_one', unit: '3-2 나눗셈', lab: 4, title: '내림이 있는 나눗셈' },
+    { key: 'muldiv', file: 'multiply_divide', unit: '4-1 곱셈과 나눗셈', lab: 2, title: '× 두 자리 수' },
+    { key: 'fracdec3', file: 'fractions_decimals', unit: '3-1 분수와 소수', lab: 1, title: '피자 분수' },
+    { key: 'fracdec3', file: 'fractions_decimals', unit: '3-1 분수와 소수', lab: 2, title: '분수의 이름' },
+    { key: 'frac32', file: 'fraction_group', unit: '3-2 분수', lab: 1, title: '묶음으로 분수 나타내기' },
+    { key: 'frac32', file: 'fraction_group', unit: '3-2 분수', lab: 2, title: '분수만큼은 얼마' },
+    { key: 'frac32', file: 'fraction_group', unit: '3-2 분수', lab: 4, title: '대분수' },
+    { key: 'frac32', file: 'fraction_group', unit: '3-2 분수', lab: 5, title: '대분수 ↔ 가분수' }
+  ];
   const ENGLISH = 'kids/subjects/english/english.html';
   const KOREAN = 'kids/subjects/korean/korean.html';
   const V = () => root.VacationRecord;
@@ -90,6 +106,10 @@
     return [...rounds.values()].sort((a, b) => a.n - b.n);
   }
   const mathItems = () => MATH.map(m => ({ code: m.key, need: Array.from({ length: m.labs }, (_, i) => i), label: m.name, href: `kids/subjects/math/${m.file}.html` }));
+  const minsuMathItems = () => MATH_MINSU.map((m, idx) => ({
+    code: m.key, need: [m.lab - 1], n: idx + 1, lab: m.lab, unit: m.unit, title: m.title,
+    label: `${m.unit} ${m.lab}관 · ${m.title}`, href: `kids/subjects/math/${m.file}.html?tab=${m.lab}`
+  }));
 
   function homeworkRow(rounds, today) {
     const all = Object.values(rounds || {});
@@ -121,7 +141,9 @@
       english.href = `${ENGLISH}?grade=${encodeURIComponent(english.next.grade)}&unit=${encodeURIComponent(english.next.unit)}&step=${STEPS[step === undefined ? 0 : step]}`;
     }
     if (!minseo) {
-      return [homeworkRow(d.homework, d.today), english, { id: 'math', name: '수학', mark: 'wait', text: '테스트 뒤에 정해요' }];
+      const math = unitRow({ id: 'math', name: '수학', g: 'm', rec: d.rec, items: minsuMathItems(), today: short, first: true, unit: '관', empty: '' });
+      math.href = math.next ? math.next.href : 'kids/subjects/math/math.html';
+      return [homeworkRow(d.homework, d.today), english, math];
     }
     const rounds = dictationRounds(d.voca, name);
     const korean = unitRow({ id: 'korean', name: '국어', g: 'd', rec: d.rec, items: rounds, today: short, first: true, unit: '회', empty: '받아쓰기 열기' });
@@ -229,6 +251,7 @@
     else box.appendChild(el('p', 'vp-note', '국어는 방학숙제 화면의 기록을 그대로 보여 줘서 여기서는 고치지 않아요.'));
     group('영어', 'e', englishUnits(d.voca, d.passages, NAMES[child]), i => CELL_NAMES[i]);
     if (child === 'minseo') group('수학', 'm', mathItems(), i => `${i + 1}관`);
+    else group('수학', 'm', minsuMathItems(), Object.assign((i, item) => `${item.n}. ${item.unit} ${item.lab}관 (${item.title})`, { one: true }));
     return box;
   }
   async function toggle(child, x, on) {
@@ -333,5 +356,5 @@
     root.addEventListener('pageshow', e => { if (e.persisted) again(); });
     root.document.addEventListener('visibilitychange', () => { if (root.document.visibilityState === 'visible') again(); });
   }
-  root.LobbyVacationPlan = { mount, MATH, season, nextOf, englishUnits, dictationRounds, rows };
+  root.LobbyVacationPlan = { mount, MATH, MATH_MINSU, season, nextOf, englishUnits, dictationRounds, rows };
 })(typeof window !== 'undefined' ? window : globalThis);
