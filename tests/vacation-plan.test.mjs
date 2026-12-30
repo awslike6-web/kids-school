@@ -254,6 +254,22 @@ test('민수 수학 13관: 같은 탐험관의 여러 관도 따로 세고 순�
   assert.deepEqual([math.done, math.text, math.href], [13, '모두 마쳤어요!', 'kids/subjects/math/math.html']);
 });
 
+test('민수 수학: 건너뛰거나 부모가 체크를 끈 관이 있으면 안 끝난 관 중 맨 앞이 먼저', () => {
+  const mathOf = (m) => rowsOf({ child: 'minsu', rec: { v: 1, m } })[2];
+  // 8번(분수와 소수 1관)만 먼저 했다 → 9번이 아니라 1번
+  let math = mathOf({ fracdec3: ['261229'] });
+  assert.deepEqual([math.done, math.mark, math.text, math.href], [1, 'none', '3-1 덧셈과 뺄셈 4관 · 받아내림 두 번', 'kids/subjects/math/add_sub_three.html?tab=4']);
+  math = mathOf({ fracdec3: ['261230'] });
+  assert.deepEqual([math.mark, math.text], ['done', '다음은 3-1 덧셈과 뺄셈 4관 · 받아내림 두 번'], '오늘 건너뛰어 했어도');
+  // 1~3번을 마친 뒤 부모가 1번을 껐다 → 4번이 아니라 1번, 다시 마치면 4번
+  const m = { add3: ['', '', '', ''], mul3: ['', '', '', '', '', '261228'], divide3: ['261229'] };
+  math = mathOf(m);
+  assert.deepEqual([math.done, math.href], [2, 'kids/subjects/math/add_sub_three.html?tab=4']);
+  m.add3[3] = '261230';
+  math = mathOf(m);
+  assert.deepEqual([math.done, math.href], [3, 'kids/subjects/math/time_clock.html?tab=3']);
+});
+
 test('민수 영어: 아무 기록이 없으면 골라 둔 단원, 그것도 없으면 안내', () => {
   assert.equal(rowsOf({ child: 'minsu', pick: '5-2#12' })[1].text, '5-2 12단원');
   const eng = rowsOf({ child: 'minsu' })[1];

@@ -119,7 +119,8 @@
   }
   function unitRow(o) {
     const p = progress(o.rec, o.g, o.items, o.today);
-    const next = nextOf(o.rec, o.g, o.items, o.pick, o.first);
+    // single(민수 수학)은 차례로 밟는 순서표라, 건너뛰었거나 부모가 체크를 끈 관이 있으면 늘 그 맨 앞부터
+    const next = o.single ? o.items.find(it => !stateOf(o.rec, o.g, it).done) || null : nextOf(o.rec, o.g, o.items, o.pick, o.first);
     // 수학 탐험관은 하루에 관 하나면 오늘 한 것으로 본다. single: 관 하나가 한 묶음(민수)이라 마친 날에는 다음 관을 「다음은」으로 알린다
     const todayDone = o.g === 'm' ? p.today : o.items.some(it => { const s = stateOf(o.rec, o.g, it); return s.done && s.last === o.today; });
     return { id: o.id, name: o.name, mark: todayDone ? 'done' : p.today ? 'half' : 'none', done: p.done, total: p.total, unit: o.unit, next,
