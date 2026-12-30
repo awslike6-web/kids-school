@@ -80,6 +80,25 @@ body {
   box-shadow: 0 2px 6px rgba(0,0,0,0.3);
 }
 
+/* 🎙️ 아빠 목소리 / 원래 목소리 선택 토글 */
+.voice-toggle-group {
+  display: inline-flex; background: #1e293b; padding: 3px; border-radius: 12px;
+  border: 1.5px solid #475569; gap: 3px; align-items: center;
+}
+.voice-toggle-btn {
+  min-height: 36px; padding: 5px 12px; border-radius: 9px; border: none;
+  font-family: 'Jua', sans-serif; font-size: 0.88rem; color: #cbd5e1;
+  background: transparent; cursor: pointer; transition: all 0.2s;
+  display: inline-flex; align-items: center; gap: 4px; white-space: nowrap;
+}
+.voice-toggle-btn.active {
+  background: var(--primary); color: #ffffff;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.35);
+}
+.btn-card-read.playing {
+  background: var(--primary); color: #ffffff; border-color: var(--primary);
+}
+
 /* ========================================================
    1. 📖 책 넘김 모드 (E-Book Spread Mode)
    ======================================================== */
@@ -241,9 +260,21 @@ body {
 }
 .btn-card-read:hover { background: #334155; color: #fff; }
 
+/* 목소리 단추가 있는 책만: 상단바가 높아져 막대를 가리므로 상단바는 흘려보내고 연속 낭독 막대를 맨 위에 붙인다 */
+.has-voice .top-bar { position: static; }
+.has-voice .webtoon-sticky-bar { top: 6px; }
+
 @media (max-width: 640px) {
   .top-bar { padding: 8px 12px; }
   .story-title { font-size: 1rem; }
+  .has-voice .top-bar { flex-wrap: wrap; gap: 8px; }
+  .has-voice .top-left { flex: 1 1 100%; min-width: 0; }
+  .has-voice .btn-back { white-space: nowrap; flex-shrink: 0; padding: 6px 10px; font-size: 0.85rem; }
+  .has-voice .story-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .voice-toggle-group { flex: 1 1 100%; justify-content: center; }
+  .voice-toggle-btn { flex: 1; justify-content: center; font-size: 0.85rem; padding: 6px 8px; }
+  .has-voice .view-mode-tabs { margin-left: auto; }
+  .has-voice .webtoon-sticky-bar { flex-wrap: wrap; gap: 8px; }
   .book-spread-img { max-height: 60vh; }
   .ebook-controls { justify-content: center; gap: 8px; }
   .btn-page-nav { padding: 8px 14px; font-size: 0.95rem; }
