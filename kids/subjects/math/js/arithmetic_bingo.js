@@ -187,6 +187,7 @@
     if (!panel) return;
     var mode = op === 'sub' ? 'sub' : 'add';
     var ctx = makeCtx(mode);
+    ctx.onRound = function () { if (global.ArithmeticGoals) global.ArithmeticGoals.hit('bingo'); };
     var ui = ctx.ui;
     panel.replaceChildren();
     panel.appendChild(ui.guide('판에 숫자를 놓고, 들리는 문제의 답을 터뜨려요!'));

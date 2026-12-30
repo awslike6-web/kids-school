@@ -15,6 +15,8 @@
     { key: 'cmp11', file: 'compare', name: '비교하기', labs: 7 },
     { key: 'n50', file: 'number50', name: '50까지의 수', labs: 4 },
     { key: 'n100', file: 'number100', name: '100까지의 수', labs: 7 },
+    { key: 'cpa_add', file: 'addition_concept', name: '덧셈 탐험대', labs: 6 },
+    { key: 'cpa_sub', file: 'subtraction_concept', name: '뺄셈 탐험대', labs: 5 },
     { key: 'clock', file: 'clock_rules', name: '시계와 규칙', labs: 4 }
   ];
   const ENGLISH = 'kids/subjects/english/english.html';

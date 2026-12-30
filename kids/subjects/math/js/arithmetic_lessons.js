@@ -80,7 +80,7 @@
         left.push(...moving); right = [];
       }
     }
-    stage++; running = false; C.busy(scope, false); render(); if (stage === 2) C.praise();
+    stage++; running = false; C.busy(scope, false); render(); if (stage === 2) {C.praise(); C.goal('strategy');}
   }
   function selectProblem(nextA, nextB) {
     if (running) return;
@@ -137,7 +137,7 @@
       if(ids.some(id=>$(id).value==='')){$('story-feedback').textContent='물음표 칸을 모두 골라 볼까요?';return;}
       const x=Number($('story-a').value),y=Number($('story-b').value),answer=Number($('story-result').value);
       if($('story-op').value==='+'&&((x===first&&y===second)||(x===second&&y===first))&&answer===first+second){
-        solved=true;$('story-check').disabled=true;$('story-feedback').textContent=x+' + '+y+' = '+answer+'. 사과는 모두 '+answer+'개예요!';C.praise();
+        solved=true;$('story-check').disabled=true;$('story-feedback').textContent=x+' + '+y+' = '+answer+'. 사과는 모두 '+answer+'개예요!';C.praise();C.goal('story');
       }else{
         $('story-feedback').textContent=$('story-op').value!=='+' ? '사과를 더 넣었어요. 모으는 기호를 골라 볼까요?' : '처음 '+first+'개와 더 넣은 '+second+'개를 모아 세어 봐요.';C.hint();
       }

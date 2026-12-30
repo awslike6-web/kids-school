@@ -218,7 +218,7 @@ test('민서 카드: 받아쓰기·영어·수학 세 줄, 처음에는 첫째�
   assert.deepEqual([kor.text, kor.total, kor.mark], ['받아쓰기 1회', 3, 'none']);
   assert.equal(new URL(kor.href, 'https://x/').searchParams.get('dictation'), '겨울방학 1회 (1. 기분을 말해요)');
   assert.deepEqual([eng.text, eng.cells.map((c) => c.name)], ['기초 1단원', ['단어', '소리']]);
-  assert.deepEqual([math.text, math.total, math.href], ['9까지의 수 · 0/7관', 7, 'kids/subjects/math/number9.html']);
+  assert.deepEqual([math.text, math.total, math.href], ['9까지의 수 · 0/7관', 9, 'kids/subjects/math/number9.html']);
   [kor, eng, math] = rowsOf({ child: 'minseo', rec: { v: 1, d: { '1-2#1': ['261228'], '1-2#2': ['261230'] }, e: { '기초#1': ['261229', '261230'] }, m: { clock: ['', '261230'] } } });
   assert.deepEqual([kor.text, kor.done, kor.mark], ['다음은 받아쓰기 10회', 2, 'done']);
   assert.deepEqual([eng.text, eng.done, eng.mark], ['다음은 기초 2단원', 1, 'done']);
@@ -226,11 +226,13 @@ test('민서 카드: 받아쓰기·영어·수학 세 줄, 처음에는 첫째�
   assert.equal(rowsOf({ child: 'minseo', rec: { v: 1, d: { '1-2#1': ['261228'], '1-2#2': ['261228'], '1-2#10': ['261228'] } } })[0].text, '모두 마쳤어요!');
 });
 
+const G = load(['kids/subjects/math/js/arithmetic_goals.js']).ArithmeticGoals;
 test('수학 표는 진짜 탐험관과 열쇠·관 수가 같고, 그 화면들은 방학 기록을 싣는다', () => {
   for (const m of P.MATH) {
-    const pg = unitPage(m.file, { child: 'minseo' });
-    assert.equal(pg.config.key, m.key, m.file);
-    assert.equal(pg.config.labs.length, m.labs, m.file);
+    const cpa = { addition_concept: false, subtraction_concept: true }[m.file];
+    const config = cpa === undefined ? unitPage(m.file, { child: 'minseo' }).config : { key: G.keyOf(cpa), labs: G.goalsOf(cpa) };
+    assert.equal(config.key, m.key, m.file);
+    assert.equal(config.labs.length, m.labs, m.file);
     const html = read(`${MATH}${m.file}.html`);
     assert.ok(html.indexOf('core/inventory-note.js') > 0 && html.indexOf('js/vacation_record.js') > html.indexOf('core/inventory-note.js'), m.file);
   }
@@ -246,6 +248,47 @@ test('탐험관에서 관을 마치면 그 관이 적히고, 부모는 적히지
   assert.deepEqual(got, [{ g: 'm', c: 'n9', i: 2 }]);
   finish('엄마');
   assert.equal(got.length, 1);
+});
+
+test('덧셈·뺄셈 탐험대: 정한 횟수를 채워야 한 관, 한 번만 적고 보석은 주지 않는다', () => {
+  const pg = unitPage('number9', { child: 'minseo' });
+  const got = [];
+  pg.win.VacationRecord = { mark: (items) => got.push(...plain(items)) };
+  const storage = storageOf({ currentUser: 'daughter', currentUserName: '민서' });
+  const tabs = {};
+  const open = () => {
+    const goals = G.goalsOf(true);
+    goals.forEach((g) => { tabs[g.id] = { dataset: {}, textContent: g.name }; });
+    const note = {};
+    return Object.assign(G.create({ goals, note, tabOf: (id) => tabs[id], progress: pg.win.MathExplorer.openProgress({ key: G.keyOf(true), labs: goals, storage, reward: false }) }), { note });
+  };
+  const page = open();
+  page.show('train');
+  page.hit('train'); page.hit('train');
+  assert.deepEqual(got, []);
+  assert.match(page.note.textContent, /지금 2번/);
+  for (let i = 0; i < 4; i += 1) page.hit('train');
+  assert.deepEqual(got, [{ g: 'm', c: 'cpa_sub', i: 1 }]);
+  assert.equal(tabs.train.textContent, '세 수 기차 ✅');
+  assert.match(page.note.textContent, /마쳤어요/);
+  page.hit('story');
+  assert.equal(got.length, 1, '뺄셈에는 문장제가 없다');
+  page.show('ten');
+  assert.equal(page.note.hidden, true);
+  assert.equal(pg.calls.grant, 0);
+  open();
+  assert.deepEqual([tabs.train.textContent, tabs.quiz.textContent], ['세 수 기차 ✅', '개념 퀴즈'], '다음에 열어도 ✅가 남는다');
+});
+
+test('덧셈·뺄셈 탐험대: 활동이 끝나는 자리마다 신호를 보낸다', () => {
+  const js = ['cpa', 'lessons', 'bingo'].map((f) => read(`${MATH}js/arithmetic_${f}.js`)).join('\n');
+  assert.match(read(`${MATH}js/math_bingo.js`), /ctx\.complete\(\);\s+if \(typeof ctx\.onRound === 'function'\) ctx\.onRound\(\);/, '오늘 이미 한 판 했어도 부른다');
+  for (const g of G.goalsOf(false)) assert.match(js, new RegExp(`(goal|hit)\\('${g.id}'\\)`), g.id);
+  for (const m of ['addition_concept', 'subtraction_concept']) {
+    const html = read(`${MATH}${m}.html`);
+    assert.ok(html.indexOf('js/arithmetic_goals.js') > html.indexOf('math_explorer-shell.js') && html.indexOf('js/arithmetic_goals.js') < html.indexOf('js/arithmetic_cpa.js'), m);
+    G.goalsOf(m === 'subtraction_concept').forEach((g) => assert.ok(html.includes(`data-panel="panel-${g.id}"`), g.id));
+  }
 });
 
 test('부르는 자리와 싣는 차례', () => {
