@@ -295,3 +295,81 @@ test('StorybookVoice가 없는 다른 책과 영어 이중언어 책은 기존�
   sandbox.setBookLang('kor');
   assert.equal(audio.src, 'kor_p1.mp3');
 });
+
+// ---- 실제 브라우저처럼 play()가 늦게 끝나는 경우 (2026-12-31 검토에서 화면으로 재현한 것) ----
+const dadUrl = (n) => `https://example.test/story-voice/p0${n}.mp3`;
+const dadFetch = async () => ({ ok: true, status: 200, json: async () => ({ pages: { 1: dadUrl(1), 2: dadUrl(2), 3: dadUrl(3) } }) });
+const named = (name) => Object.assign(new Error(name), { name });
+
+async function openDadBook(includeVoice = true) {
+  const env = createStorybookEnv({ pref: 'dad', fetchImpl: dadFetch, includeVoice });
+  env.srcSets = [];
+  let src = '';
+  Object.defineProperty(env.audio, 'src', { get: () => src, set: (v) => { src = v; env.srcSets.push(v); } });
+  env.pending = [];
+  env.audio.play = () => {
+    env.playLog.push(src); env.audio.paused = false;
+    return new Promise((resolve, reject) => env.pending.push({ resolve, reject }));
+  };
+  env.sandbox.initStorybook(SAMPLE_BOOK);
+  await flush();
+  return env;
+}
+
+test('멈췄다가 다시 누르면 소리를 새로 넣지 않고 멈춘 곳부터 잇는다 (목소리 부품이 없는 책도)', async () => {
+  for (const includeVoice of [true, false]) {
+    const { sandbox, srcSets, pending, playLog } = await openDadBook(includeVoice);
+    sandbox.toggleEbookAudio(); pending[0].resolve(); await flush();
+    const before = srcSets.length;
+    sandbox.toggleEbookAudio(); // 멈춤
+    sandbox.toggleEbookAudio(); // 다시
+    assert.equal(playLog.length, 2);
+    assert.equal(srcSets.length, before);
+  }
+});
+
+test('읽어 오는 중에 쪽을 넘기면 옛 쪽의 중단이 새 쪽을 실패로 만들거나 저절로 틀지 않는다', async () => {
+  const { sandbox, audio, pending, playLog } = await openDadBook();
+  sandbox.toggleEbookAudio();
+  sandbox.changePage(1);
+  pending[0].reject(named('AbortError')); await flush();
+  assert.equal(audio.src, dadUrl(2));
+  assert.equal(playLog.length, 1);
+  sandbox.changePage(-1);
+  assert.equal(audio.src, dadUrl(1));
+});
+
+test('누르지 않은 쪽의 음성을 못 읽어도 저절로 재생하지 않고, 누르면 원래 음성이 나온다', async () => {
+  const { sandbox, audio, pending, playLog } = await openDadBook();
+  audio.onerror(); await flush();
+  assert.equal(playLog.length, 0);
+  sandbox.toggleEbookAudio(); pending[0].reject(named('NotSupportedError')); await flush();
+  assert.deepEqual(playLog, [dadUrl(1), 'default_p1.mp3']);
+});
+
+test('실패가 오류 신호와 재생 거부로 두 번 와도 연속 낭독은 원래 음성으로 계속된다', async () => {
+  const { sandbox, document, audio, pending, playLog } = await openDadBook();
+  sandbox.setViewerMode('webtoon');
+  sandbox.toggleContinuousPlay();
+  audio.onerror();
+  pending[0].reject(named('NotSupportedError')); await flush();
+  pending[1].resolve(); await flush();
+  assert.deepEqual(playLog, [dadUrl(1), 'default_p1.mp3']);
+  assert.equal(document.getElementById('continuousText').textContent, '연속 낭독 중지');
+  audio.onended();
+  assert.equal(playLog[2], dadUrl(2));
+});
+
+test('브라우저가 자동 재생을 막은 것은 음성 실패로 치지 않는다', async () => {
+  const { sandbox, audio, pending, playLog } = await openDadBook();
+  sandbox.toggleEbookAudio(); audio.paused = true;
+  pending[0].reject(named('NotAllowedError')); await flush();
+  sandbox.toggleEbookAudio();
+  assert.deepEqual(playLog, [dadUrl(1), dadUrl(1)]);
+});
+
+test('목소리 단추가 없는 책의 폰 화면 배치는 바꾸지 않는다', () => {
+  const css = readFileSync(new URL('../kids/css/storybook_viewer.css', import.meta.url), 'utf8');
+  assert.doesNotMatch(css, /^\s*\.webtoon-sticky-bar\s*\{[^}]*position:\s*static/m);
+  assert.match(css, /\.has-voice \.webtoon-sticky-bar/);
+});

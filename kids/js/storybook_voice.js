@@ -59,6 +59,7 @@
     if (typeof document === 'undefined') return;
     const existing = document.getElementById('voiceToggleGroup');
     if (existing) existing.remove();
+    document.body.classList.toggle('has-voice', isAvailable()); // 폰에서 이 책만 상단바 배치를 바꾼다
     if (!isAvailable()) return;
 
     const topBar = document.querySelector('.top-bar');
@@ -173,10 +174,7 @@
     activeHooks = hooks || null;
     currentBookId = (book && typeof book.id === 'string') ? book.id.trim() : '';
 
-    if (typeof document !== 'undefined') {
-      const existing = document.getElementById('voiceToggleGroup');
-      if (existing) existing.remove();
-    }
+    renderToggleUi();
     if (!BOOK_ID_RE.test(currentBookId)) return Promise.resolve();
     return fetchBookVoice(currentBookId, seq);
   }

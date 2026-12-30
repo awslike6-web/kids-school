@@ -35,10 +35,8 @@ function getKstTodayYMD(date = new Date()) {
   let webtoonPlayIdx = 0;
   let audio = null;
   let currentLang = 'eng'; // 'eng' or 'kor'
-  let activeFallbackAudio = '';
-  let activePageNo = null;
-  let activePlayOnStarted = null;
-  let activePlayOnFinalFail = null;
+  let playReq = null; // 지금 재생 요청 하나 { page, fallback, onStarted, onFail }. 멈추거나 새로 틀면 옛 요청의 늦은 결과는 버린다
+  let loadedSrc = ''; // audio에 마지막으로 넣은 주소 (audio.src는 절대 주소로 바뀌어 비교할 수 없다)
 
   function isBilingualBook() {
     if (STORY_BOOK && (STORY_BOOK.bilingual || STORY_BOOK.isBilingual)) return true;
@@ -183,6 +181,7 @@ function getKstTodayYMD(date = new Date()) {
           setTimeout(() => showCompletionModal(), 1200);
         }
       } else {
+        resetAllWebtoonCardAudioButtons();
         if (isContinuousPlaying) {
           const currentCard = document.getElementById(`webtoonCard_${webtoonPlayIdx}`);
           if (currentCard) currentCard.style.borderColor = '#334155';
@@ -200,7 +199,7 @@ function getKstTodayYMD(date = new Date()) {
     };
 
     audio.onerror = () => {
-      if (tryFallbackToDefaultAudio()) return;
+      if (playReq) return failPlay(playReq);
       updateEbookAudioUI(false);
       updateContinuousUI(false);
     };
@@ -215,69 +214,65 @@ function getKstTodayYMD(date = new Date()) {
     return { src: baseSrc, isDad: false, fallback: '' };
   }
 
-  function tryFallbackToDefaultAudio() {
-    if (!audio || !activeFallbackAudio) return false;
-    const nextSrc = activeFallbackAudio;
-    const failedPage = activePageNo;
-    const onStarted = activePlayOnStarted;
-    const onFinalFail = activePlayOnFinalFail;
-    activeFallbackAudio = '';
-    if (window.StorybookVoice && typeof window.StorybookVoice.markFailed === 'function') {
-      window.StorybookVoice.markFailed(failedPage);
-    }
-    audio.src = nextSrc;
-    const p = audio.play();
-    if (p && typeof p.then === 'function') {
-      p.then(() => { if (onStarted) onStarted(); }).catch(() => { if (onFinalFail) onFinalFail(); });
-    }
-    return true;
+  function setAudioSrc(src) {
+    loadedSrc = src || '';
+    if (audio) audio.src = loadedSrc;
   }
 
-  function playItemAudio(item, lang, onStarted, onFinalFail) {
-    const resolved = resolveAudioWithVoice(item, lang);
-    if (!audio || !resolved.src) {
-      if (onFinalFail) onFinalFail();
+  function stopAudio() {
+    playReq = null;
+    if (audio) audio.pause();
+  }
+
+  function startPlay(req) {
+    playReq = req;
+    const p = audio.play();
+    if (p && typeof p.then === 'function') {
+      p.then(() => { if (playReq === req && req.onStarted) req.onStarted(); }).catch(err => failPlay(req, err));
+    }
+  }
+
+  // 실제로 못 읽은 소리만 원래 음성으로 바꾼다. 쪽 넘김·멈춤(AbortError)과 자동 재생 제한(NotAllowedError)은 음성 탓이 아니다
+  function failPlay(req, err) {
+    if (playReq !== req || err?.name === 'AbortError') return;
+    if (req.fallback && err?.name !== 'NotAllowedError') {
+      window.StorybookVoice.markFailed(req.page);
+      setAudioSrc(req.fallback);
+      startPlay({ ...req, fallback: '' });
       return;
     }
-    activeFallbackAudio = resolved.isDad ? resolved.fallback : '';
-    activePageNo = item ? item.page : null;
-    activePlayOnStarted = onStarted || null;
-    activePlayOnFinalFail = onFinalFail || null;
-    audio.src = resolved.src;
-    const p = audio.play();
-    if (p && typeof p.then === 'function') {
-      p.then(() => {
-        if (onStarted) onStarted();
-      }).catch(() => {
-        if (!tryFallbackToDefaultAudio() && onFinalFail) onFinalFail();
-      });
-    }
+    playReq = null;
+    if (req.onFail) req.onFail();
   }
 
-  function syncEbookAudioSrc(item) {
-    const resolved = resolveAudioWithVoice(item);
-    activeFallbackAudio = resolved.isDad ? resolved.fallback : '';
-    activePageNo = item ? item.page : null;
-    if (audio) audio.src = resolved.src || '';
-    return resolved;
+  // resume: 같은 소리가 이미 들어 있으면 멈춘 곳부터 잇는다
+  function playItemAudio(item, lang, onStarted, onFail, resume = false) {
+    const resolved = resolveAudioWithVoice(item, lang);
+    if (!audio || !resolved.src) {
+      if (onFail) onFail();
+      return;
+    }
+    playReq = null;
+    if (!resume || loadedSrc !== resolved.src) setAudioSrc(resolved.src);
+    startPlay({ page: item.page, fallback: resolved.isDad ? resolved.fallback : '', onStarted, onFail });
+  }
+
+  function playEbookPage(resume) {
+    playItemAudio(STORY_DATA[currentPageIndex], undefined, () => updateEbookAudioUI(true), () => updateEbookAudioUI(false), resume);
   }
 
   function handleVoiceReady() {
-    if (audio && audio.paused && STORY_DATA.length && currentMode === 'ebook') {
-      syncEbookAudioSrc(STORY_DATA[currentPageIndex]);
-    }
+    if (!audio || !audio.paused || !STORY_DATA.length || currentMode !== 'ebook') return;
+    const { src } = resolveAudioWithVoice(STORY_DATA[currentPageIndex]);
+    if (src !== loadedSrc) setAudioSrc(src);
   }
 
   function handleVoiceChanged() {
     if (!audio || !STORY_DATA.length) return;
     const wasPlaying = !audio.paused && !audio.ended;
     if (currentMode === 'ebook') {
-      const item = STORY_DATA[currentPageIndex];
-      if (wasPlaying) {
-        playItemAudio(item, undefined, () => updateEbookAudioUI(true), () => updateEbookAudioUI(false));
-      } else {
-        syncEbookAudioSrc(item);
-      }
+      if (wasPlaying) playEbookPage(false);
+      else handleVoiceReady();
     } else if (wasPlaying || isContinuousPlaying) {
       playWebtoonIndex(webtoonPlayIdx);
     }
@@ -285,7 +280,7 @@ function getKstTodayYMD(date = new Date()) {
 
   function setViewerMode(mode) {
     currentMode = mode;
-    if (audio) audio.pause();
+    stopAudio();
     updateEbookAudioUI(false);
     updateContinuousUI(false);
     isContinuousPlaying = false;
@@ -360,8 +355,9 @@ function getKstTodayYMD(date = new Date()) {
       nextBtn.textContent = (currentPageIndex === STORY_DATA.length - 1) ? '🎉 완독 축하 & 보상!' : '다음 장 ▶';
     }
 
-    const resolved = syncEbookAudioSrc(item);
-    if (audio) audio.pause();
+    const resolved = resolveAudioWithVoice(item);
+    stopAudio();
+    setAudioSrc(resolved.src);
     updateEbookAudioUI(false);
 
     const autoPlayEl = document.getElementById('autoPlayCheckbox');
@@ -370,15 +366,14 @@ function getKstTodayYMD(date = new Date()) {
     if (autoPlay && resolved.src) {
       setTimeout(() => {
         if (audio && currentMode === 'ebook' && currentPageIndex === pageIdxAtRender) {
-          playItemAudio(item, undefined, () => updateEbookAudioUI(true), () => updateEbookAudioUI(false));
+          playEbookPage(true);
         }
       }, 250);
     }
   }
 
   function changePage(dir) {
-    if (audio) audio.pause();
-    activeFallbackAudio = '';
+    stopAudio();
     if (currentPageIndex === STORY_DATA.length - 1 && dir === 1) {
       showCompletionModal();
       return;
@@ -391,10 +386,9 @@ function getKstTodayYMD(date = new Date()) {
   function toggleEbookAudio() {
     if (!audio || !STORY_DATA.length) return;
     if (audio.paused) {
-      const item = STORY_DATA[currentPageIndex];
-      playItemAudio(item, undefined, () => updateEbookAudioUI(true), () => updateEbookAudioUI(false));
+      playEbookPage(true);
     } else {
-      audio.pause();
+      stopAudio();
       updateEbookAudioUI(false);
     }
   }
@@ -553,7 +547,7 @@ function getKstTodayYMD(date = new Date()) {
 
   function toggleContinuousPlay() {
     if (isContinuousPlaying) {
-      if (audio) audio.pause();
+      stopAudio();
       updateContinuousUI(false);
     } else {
       updateContinuousUI(true);
