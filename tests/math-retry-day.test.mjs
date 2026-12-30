@@ -154,6 +154,22 @@ test('저절로 연 관은 마지막에 보던 관으로 기억하지 않고, �
   assert.equal(d.saved.math_k_tab_minsu, '1');
 });
 
+test('주소 ?tab=N이 오면 다시 만날 문제가 있어도 그 관을 먼저 열고 기억하지 않는다', () => {
+  const d = device({ remember: true });
+  d.open('2026-12-23').play('xooo'); // 1관에 다시 만날 문제 생성
+  const pg = page();
+  const replaced = [];
+  pg.win.URLSearchParams = URLSearchParams;
+  pg.win.location = { pathname: '/k.html', search: '?tab=2', hash: '' };
+  pg.win.history = { replaceState: (_s, _t, u) => replaced.push(u) };
+  pg.win.localStorage = { getItem: k => (k in d.saved ? d.saved[k] : null), setItem: (k, v) => { d.saved[k] = String(v); }, removeItem: k => { delete d.saved[k]; } };
+  pg.win.Date = class extends Date { constructor(...a) { super(...(a.length ? a : [2026, 11, 24, 0, 5])); } };
+  pg.win.MathExplorer.mount({ key: 'k', rememberTab: true, labs: [{ title: '1관', render() {} }, { title: '2관', render() {} }] });
+  assert.equal(pg.nodes.mxTabs.children.findIndex(b => b.cls.has('active')), 1);
+  assert.deepEqual(replaced, ['/k.html']);
+  assert.equal(d.saved.math_k_tab_minsu, undefined, '주소로 연 관은 마지막에 보던 관으로 기억하지 않는다');
+});
+
 test('살펴보기 안의 오답은 적지 않는다', () => {
   const pg = page(); let inner;
   pg.win.localStorage.setItem('currentUser', 'son');

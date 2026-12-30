@@ -265,25 +265,14 @@
     }
 
     return {
-      el: el,
-      svg: svgEl,
-      shuffle: shuffle,
-      arrange: arrangeChoices,
-      randInt: randInt,
-      josa: josa,
-      button: button,
-      hint: hint,
-      hintSteps: hintSteps,
-      choiceQuestion: choiceQuestion,
-      sequence: sequence,
+      el, svg: svgEl, shuffle, arrange: arrangeChoices, randInt, josa,
+      button, hint, hintSteps, choiceQuestion, sequence, fractions,
       card: function (title) {
         var card = el('section', 'mx-card');
         if (title) card.appendChild(el('h2', 'mx-title', title));
         return card;
       },
-      guide: function (text) {
-        return textEl('p', 'mx-guide', text);
-      },
+      guide: function (text) { return textEl('p', 'mx-guide', text); },
       concept: function (title, body) {
         var card = el('div', 'mx-card mx-concept');
         var head = el('div', 'mx-concept-head');
@@ -296,10 +285,7 @@
       // 아무 노드에나 분수 표기를 세로 분수로 채운다 (단원 화면용)
       fill: function (node, text) { return fillText(node, text, fractions); },
       fracNode: function (text) { return fillText(el('span', 'mx-frac-line'), text, true); },
-      fractions: fractions,
-      doneBadge: function (text) {
-        return el('div', 'mx-done', '✅ ' + (text || '이 관을 마쳤어요!'));
-      },
+      doneBadge: function (text) { return el('div', 'mx-done', '✅ ' + (text || '이 관을 마쳤어요!')); },
       board: function (viewBox, cls) {
         var wrap = el('div', cls ? 'mx-board ' + cls : 'mx-board');
         var s = svgEl('svg', { viewBox: viewBox });
@@ -503,7 +489,27 @@
       if (!cfg.rememberTab) return;
       try { global.localStorage.setItem(tabMemoryKey, String(idx)); } catch (e) { /* 기억 못 해도 진행 */ }
     }
+    function urlTab() {
+      var loc = global.location;
+      var USP = global.URLSearchParams || (typeof URLSearchParams === 'function' ? URLSearchParams : null);
+      if (!loc || !loc.search || !USP) return -1;
+      try {
+        var sp = new USP(loc.search);
+        if (!sp.has('tab')) return -1;
+        var raw = String(sp.get('tab') || '').trim();
+        sp.delete('tab');
+        // 카드에서 넘긴 관 번호는 연 뒤 주소에서 지워 새로 고침·뒤로 가기에 되풀이되지 않게 한다
+        if (global.history && typeof global.history.replaceState === 'function') {
+          var qs = sp.toString();
+          global.history.replaceState(null, '', (loc.pathname || '') + (qs ? '?' + qs : '') + (loc.hash || ''));
+        }
+        var n = /^\d+$/.test(raw) ? Number(raw) - 1 : -1;
+        return n >= 0 && n < total ? n : -1;
+      } catch (e) { return -1; }
+    }
     function savedTab() {
+      var fromUrl = urlTab();
+      if (fromUrl >= 0) return fromUrl;
       var due = global.MathDrill ? global.MathDrill.dueTab(progress) : -1; // 다시 만날 유형이 있는 관이 먼저
       if (due < 0 && !cfg.rememberTab) return progress.firstOpen(); // 기억하지 않는 화면은 아직 안 마친 첫 관부터
       var n = due;
@@ -583,17 +589,7 @@
   }
 
   global.MathExplorer = {
-    mount: mount,
-    openProgress: openProgress,
-    bonusText: bonusText,
-    makeUi: makeUi,
-    localDateKey: localDateKey,
-    shuffle: shuffle,
-    randInt: randInt,
-    josa: josa,
-    hasBatchim: hasBatchim,
-    fracParts: fracParts,
-    fracSpeech: fracSpeech,
-    josaFrac: josaFrac
+    mount, openProgress, bonusText, makeUi, localDateKey,
+    shuffle, randInt, josa, hasBatchim, fracParts, fracSpeech, josaFrac
   };
 })(typeof window !== 'undefined' ? window : globalThis);

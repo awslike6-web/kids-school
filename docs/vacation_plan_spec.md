@@ -6,7 +6,6 @@
 
 ## 0. 하지 않는 것
 - 새 보상(보석)을 주지 않는다. 하루에 할 양을 강제하거나 잠그지 않는다.
-- 민수 수학 줄은 「테스트 뒤에 정해요」 글만 둔다.
 - 방학 전에 한 것은 거슬러 세지 않는다. 받아쓰기만 통과한 날짜가 남아 있어 회차 목록을 열 때 함께 적는다.
 
 ## 1. 무엇을 하면 체크되나
@@ -15,7 +14,7 @@
 |---|---|---|---|
 | 민수 | 국어 | 방학숙제 1회 | 먼저 배우기 + 숙제 책 (「숙제기록」을 읽기만 함) |
 | 민수 | 영어 | 단원 하나 | 단어·소리·문장·독해나 코코 |
-| 민수 | 수학 | — | 테스트 뒤에 정함 |
+| 민수 | 수학 | 순서표의 관 하나 | 정해진 13개 관 (탐험관 9곳) |
 | 민서 | 국어 | 방학 받아쓰기 1회 | 그 회차의 모든 단계 통과 |
 | 민서 | 영어 | 단원 하나 | 단어·소리 (기초 단원에는 문장·지문이 없음) |
 | 민서 | 수학 | 1학년 탐험관 하나 | 탐험관 안의 관마다 한 칸 |
@@ -33,8 +32,10 @@
 - 단원 열쇠: 학기(`5-2`·`기초`) + 단원 `L11`·`11단원`·`5단원(심화)` → `5-2#11`. 그 밖의 단원(`L5_Adv`, `1일`, `1구간`)은 적지 않는다.
 - **자료가 없는 칸은 뺀다.** 어휘 기록과 지문 목록에서 있는 칸만 그 단원의 칸으로 삼는다. 지문 목록을 못 읽었으면 독해·코코 칸은 보이되 끝났는지 따질 때 넣지 않는다.
 
-### 1-2. 민서 수학
-공용 틀 `math_explorer-shell.js`의 `markLab`에서 적는다. 대상은 `VacationRecord`를 실은 1학년 탐험관 아홉 화면(9까지의 수, 여러 가지 모양, 덧셈과 뺄셈, 비교하기, 50까지의 수, 100까지의 수, 덧셈 탐험대, 뺄셈 탐험대, 시계와 규칙)뿐이다. 관 수는 `lobby_vacation_plan.js`의 표에 두고 시험이 화면과 맞는지 본다. 「덧셈 탐험대」「뺄셈 탐험대」는 관이 아니라 활동 탭이라 `arithmetic_goals.js`가 끝을 정한다(2026-12-30): 10 만들기(뺄셈은 두 방법 비교)·세 수 기차·짝꿍 풍선·그림 문장제(덧셈만) 3번, 10 빙고 한 판, 개념 퀴즈 6문제. 둘러보는 첫 탭은 세지 않는다. 횟수는 이번에 연 화면에서만 세고, 마친 표시(탭의 ✅)는 다른 탐험관과 같은 진도(`math_cpa_add|cpa_sub_progress_<아이>`)에 남는다. 보석은 새로 주지 않는다(`openProgress({ reward: false })`).
+### 1-2. 수학
+공용 틀 `math_explorer-shell.js`의 `markLab`에서 적는다.
+- **민서 수학**: `VacationRecord`를 실은 1학년 탐험관 아홉 화면(9까지의 수, 여러 가지 모양, 덧셈과 뺄셈, 비교하기, 50까지의 수, 100까지의 수, 덧셈 탐험대, 뺄셈 탐험대, 시계와 규칙). 관 수는 `lobby_vacation_plan.js`의 `MATH` 표에 두고 시험이 화면과 맞는지 본다. 「덧셈 탐험대」「뺄셈 탐험대」는 관이 아니라 활동 탭이라 `arithmetic_goals.js`가 끝을 정한다(2026-12-30): 10 만들기(뺄셈은 두 방법 비교)·세 수 기차·짝꿍 풍선·그림 문장제(덧셈만) 3번, 10 빙고 한 판, 개념 퀴즈 6문제. 둘러보는 첫 탭은 세지 않는다. 횟수는 이번에 연 화면에서만 세고, 마친 표시(탭의 ✅)는 다른 탐험관과 같은 진도(`math_cpa_add|cpa_sub_progress_<아이>`)에 남는다. 보석은 새로 주지 않는다(`openProgress({ reward: false })`).
+- **민수 수학**: `lobby_vacation_plan.js`의 `MATH_MINSU` 순서표 13개 관(탐험관 9곳: `add_sub_three` 4관, `mul_by_one` 6관, `division_concept` 1관, `time_clock` 3관, `mul_three_two` 5관, `div_by_one` 4관, `multiply_divide` 2관, `fractions_decimals` 1·2관, `fraction_group` 1·2·4·5관). 저장 형식은 민서와 같은 `m.<탐험관 key>[관번호-1]`이며, 순서표에 없는 관을 마쳐도 13개 완료 수에는 넣지 않는다. 카드에서 누르면 `?tab=<관번호>`로 그 관을 바로 열고 주소에서 `tab`을 지운다.
 
 ## 2. 저장
 - 노션 INVENTORY_DB 아이 줄의 「방학기록」(`rich_text`). 읽고 쓰기는 `InventoryNote`를 쓴다.
@@ -52,11 +53,11 @@
 ## 3. 카드
 - 자리: 안내 모드 버튼 아래, 오늘의 길 위. 안내 모드에서도 보인다.
 - 보이는 때: 고정 시간표(`MINMIN_TIMETABLE_STATIC_V1`)에 오늘이 「적용 기간」에 드는 그 아이 행이 있을 때. 방학 끝은 그 행들의 가장 늦은 날. 시간표가 아직 없으면 몇 초 뒤 다시 본다. 방학이 끝나면 저절로 사라진다.
-- 줄마다 오늘 표시(✅ 한 묶음을 끝냄, 민서 수학은 관 하나 · 🌱 조금 함 · ⬜ 아직), 다음에 할 것, 칸, 끝낸 수 / 모두를 보인다.
-- 다음에 할 것: 하다 만 것 중 가장 최근 → 가장 최근에 끝낸 것의 다음 → (영어) 영어방에서 골라 둔 단원 → 민서는 첫째, 민수는 「단원을 골라 시작해요」.
+- 줄마다 오늘 표시(✅ 한 묶음을 끝냄, 수학은 관 하나 · 🌱 조금 함 · ⬜ 아직), 다음에 할 것, 칸, 끝낸 수 / 모두를 보인다.
+- 다음에 할 것: 하다 만 것 중 가장 최근 → 가장 최근에 끝낸 것의 다음 → (영어) 영어방에서 골라 둔 단원 → 민서와 민수 수학은 첫째, 민수 영어는 「단원을 골라 시작해요」. 한 묶음을 마친 날에는 「다음은 …」으로 적는다(민서 수학은 탐험관 이름과 마친 관 수).
 - 방학숙제 전체 회차(34)는 교재의 회차 수라 카드의 표에 둔다. 받아쓰기·영어 단원 목록은 노션 어휘 기록에서 만든다.
-- 누르면 바로 그 자리로: 방학숙제 화면 · `english.html?grade=5-2&unit=L11&step=sound` · `korean.html?dictation=<단원 원문>` · 탐험관 화면. 두 방은 단원 목록을 다 받은 뒤 열고, 주소의 값은 지워 새로 고침·뒤로 가기 때 다시 열리지 않게 한다.
-- 부모 프로필이면 「✏️ 체크 고치기」. 민수 국어는 방학숙제 기록을 따르므로 여기서 고치지 않는다.
+- 누르면 바로 그 자리로: 방학숙제 화면 · `english.html?grade=5-2&unit=L11&step=sound` · `korean.html?dictation=<단원 원문>` · 탐험관 화면(민수 수학은 `?tab=<관번호>`). 두 방과 탐험관 주소의 값은 연 뒤 지워 새로 고침·뒤로 가기 때 다시 열리지 않게 한다.
+- 부모 프로필이면 「✏️ 체크 고치기」. 민수 국어는 방학숙제 기록을 따르므로 여기서 고치지 않고, 민수 수학 13개 관은 번호·단원·관 번호·관 이름으로 하나씩 켜고 끈다.
 - 돌아오면(`pageshow` persisted, `visibilitychange`) 새로 읽는다. 듣는 자리는 파일이 실릴 때 한 번만 단다. 늦게 온 답은 지금 보이는 아이와 같을 때만 그린다. 노션에서 온 글은 `textContent`로만 넣는다.
 
 ## 4. 방학 받아쓰기 따로 빼기
@@ -65,7 +66,7 @@
 - 카드에는 「3회」와 단원 이름을 나누어 적는다.
 
 ## 5. 파일
-`kids/js/vacation_record.js`(형식·저장) · `kids/js/lobby_vacation_plan.js`(카드) · 고침: `english_common.js` · `english_chat.js` · `english_unit_bar.js` · `english.html` · `kids/core/reading_engine.js` · `korean_common.js` · `korean_dictation.js` · `korean.html` · `math_explorer-shell.js` · 1학년 탐험관 아홉 화면 · `arithmetic_goals.js` · `lobby.html` · `lobby_controller.js`
+`kids/js/vacation_record.js`(형식·저장) · `kids/js/lobby_vacation_plan.js`(카드) · 고침: `english_common.js` · `english_chat.js` · `english_unit_bar.js` · `english.html` · `kids/core/reading_engine.js` · `korean_common.js` · `korean_dictation.js` · `korean.html` · `math_explorer-shell.js` · 1학년 탐험관 아홉 화면 · 민수 수학 탐험관 아홉 화면(`add_sub_three`·`mul_by_one`·`division_concept`·`time_clock`·`mul_three_two`·`div_by_one`·`multiply_divide`·`fractions_decimals`·`fraction_group`) · `arithmetic_goals.js` · `lobby.html` · `lobby_controller.js`
 시험: `tests/vacation-plan.test.mjs`
 
 ## 6. 설계 검토 (2026-12-30, 네온 medium 2회)

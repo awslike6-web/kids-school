@@ -72,8 +72,10 @@ test('글 형식: 모르는 열쇠는 남기고, 깨진 글과 다른 판은 덮
 
 test('두 아이의 칸을 다 채워도 한 칸(1,900자)에 들어간다', () => {
   const day = '270126';
-  const minsu = { v: 1, e: {} };
+  const minsu = { v: 1, e: {}, m: {} };
   for (const g of ['5-1#', '5-2#']) for (let i = 1; i <= 12; i += 1) minsu.e[g + i] = [day, day, day, day];
+  // 순서표에 없는 관도 마치면 적히므로 아홉 탐험관의 모든 관으로 잰다
+  P.MATH_MINSU.forEach((m) => { minsu.m[m.key] = unitPage(m.file, { child: 'minsu' }).config.labs.map(() => day); });
   const minseo = { v: 1, e: {}, d: {}, m: {} };
   for (let i = 1; i <= 12; i += 1) minseo.e['기초#' + i] = [day, day];
   for (let i = 1; i <= 16; i += 1) minseo.d['1-2#' + i] = [day];
@@ -193,17 +195,63 @@ test('영어 단원: 자료가 있는 칸만, 숫자 차례로. 지문을 모르
   assert.deepEqual(plain(P.englishUnits(voca, passages, '민서')).map((u) => u.code), ['기초#1', '기초#2', '기초#10']);
 });
 
-test('민수 카드: 국어는 배우기와 숙제 책을 다 마친 회차, 영어는 하다 만 단원의 다음 단계, 수학은 기다림', () => {
+test('민수 카드: 국어는 배우기와 숙제 책을 다 마친 회차, 영어는 하다 만 단원의 다음 단계, 수학은 13관 순서표', () => {
   const homework = { '5-1#1': { learn: '2026-12-27', paper: '2026-12-28' }, '5-1#2': { learn: '2026-12-30', paper: '' } };
   let [kor, eng, math] = rowsOf({ child: 'minsu', homework, rec: { v: 1, e: { '5-2#11': ['261230', ''] } } });
   assert.deepEqual([kor.mark, kor.done, kor.total], ['half', 1, 34]);
   assert.deepEqual([eng.mark, eng.done, eng.total, eng.text], ['half', 0, 4, '5-2 11단원']);
   assert.equal(eng.href, 'kids/subjects/english/english.html?grade=5-2&unit=L11&step=sound');
   assert.deepEqual(eng.cells.map((c) => c.on), [true, false, false, false]);
-  assert.deepEqual([math.mark, math.href], ['wait', undefined]);
+  assert.deepEqual([math.mark, math.done, math.total, math.unit, math.text, math.href], [
+    'none', 0, 13, '관', '3-1 덧셈과 뺄셈 4관 · 받아내림 두 번', 'kids/subjects/math/add_sub_three.html?tab=4'
+  ]);
   [kor, eng] = rowsOf({ child: 'minsu', homework: { '5-1#2': { learn: '2026-12-29', paper: '2026-12-30' } }, rec: { v: 1, e: { '5-2#11': ['261229', '261229', '261230', '261230'] } } });
   assert.equal(kor.mark, 'done');
   assert.deepEqual([eng.mark, eng.done, eng.text], ['done', 1, '다음은 5-2 12단원'], '끝낸 다음 단원으로');
+});
+
+test('민수 수학 13관: 같은 탐험관의 여러 관도 따로 세고 순서대로 넘어가며, 표에 없는 관은 세지 않는다', () => {
+  // 표에 없는 관(add3 1관, frac32 3관)을 마쳐도 0/13·오늘 미완료 그대로
+  let math = rowsOf({ child: 'minsu', rec: { v: 1, m: { add3: ['261230'], frac32: ['', '', '261230'] } } })[2];
+  assert.deepEqual([math.done, math.total, math.mark, math.href], [0, 13, 'none', 'kids/subjects/math/add_sub_three.html?tab=4']);
+
+  // 1번(add3 4관)을 오늘 마치면 1/13·오늘 완료, 다음은 2번(mul_by_one 6관)
+  math = rowsOf({ child: 'minsu', rec: { v: 1, m: { add3: ['', '', '', '261230'] } } })[2];
+  assert.deepEqual([math.done, math.mark, math.text, math.href], [1, 'done', '다음은 3-1 곱셈 6관 · 생활 속 곱셈', 'kids/subjects/math/mul_by_one.html?tab=6']);
+
+  // 1~8번 완료(8번은 fractions_decimals 1관) → 9번은 같은 탐험관 2관
+  const rec8 = {
+    v: 1,
+    m: {
+      add3: ['', '', '', '261225'],
+      mul3: ['', '', '', '', '', '261226'],
+      divide3: ['261226'],
+      time2: ['', '', '261227'],
+      mul32: ['', '', '', '', '261227'],
+      div32: ['', '', '', '261228'],
+      muldiv: ['', '261228'],
+      fracdec3: ['261229']
+    }
+  };
+  math = rowsOf({ child: 'minsu', rec: rec8 })[2];
+  assert.deepEqual([math.done, math.mark, math.text, math.href], [8, 'none', '3-1 분수와 소수 2관 · 분수의 이름', 'kids/subjects/math/fractions_decimals.html?tab=2']);
+
+  // 9번까지 완료 → 10번(fraction_group 1관), 10~11번 완료 → 12번(4관, 3관은 건너뜀), 12번 완료 → 13번(5관)
+  rec8.m.fracdec3.push('261230');
+  math = rowsOf({ child: 'minsu', rec: rec8 })[2];
+  assert.deepEqual([math.done, math.mark, math.text, math.href], [9, 'done', '다음은 3-2 분수 1관 · 묶음으로 분수 나타내기', 'kids/subjects/math/fraction_group.html?tab=1']);
+
+  rec8.m.frac32 = ['261230', '261230'];
+  math = rowsOf({ child: 'minsu', rec: rec8 })[2];
+  assert.deepEqual([math.done, math.text, math.href], [11, '다음은 3-2 분수 4관 · 대분수', 'kids/subjects/math/fraction_group.html?tab=4']);
+
+  rec8.m.frac32 = ['261230', '261230', '', '261230'];
+  math = rowsOf({ child: 'minsu', rec: rec8 })[2];
+  assert.deepEqual([math.done, math.text, math.href], [12, '다음은 3-2 분수 5관 · 대분수 ↔ 가분수', 'kids/subjects/math/fraction_group.html?tab=5']);
+
+  rec8.m.frac32 = ['261230', '261230', '', '261230', '261230'];
+  math = rowsOf({ child: 'minsu', rec: rec8 })[2];
+  assert.deepEqual([math.done, math.text, math.href], [13, '모두 마쳤어요!', 'kids/subjects/math/math.html']);
 });
 
 test('민수 영어: 아무 기록이 없으면 골라 둔 단원, 그것도 없으면 안내', () => {
@@ -235,6 +283,54 @@ test('수학 표는 진짜 탐험관과 열쇠·관 수가 같고, 그 화면들
     assert.equal(config.labs.length, m.labs, m.file);
     const html = read(`${MATH}${m.file}.html`);
     assert.ok(html.indexOf('core/inventory-note.js') > 0 && html.indexOf('js/vacation_record.js') > html.indexOf('core/inventory-note.js'), m.file);
+  }
+});
+
+test('민수 수학 13관 표는 진짜 탐험관과 열쇠·관 번호·관 이름이 같고, 9개 화면 모두 방학 기록을 싣는다', () => {
+  assert.equal(P.MATH_MINSU.length, 13);
+  const configs = new Map();
+  for (const m of P.MATH_MINSU) {
+    if (!configs.has(m.file)) configs.set(m.file, unitPage(m.file, { child: 'minsu' }).config);
+    const config = configs.get(m.file);
+    assert.equal(config.key, m.key, m.file);
+    const lab = config.labs[m.lab - 1];
+    assert.ok(lab, `${m.file} ${m.lab}관`);
+    assert.equal(lab.title, `${m.lab}관 ${m.title}`, `${m.file} ${m.lab}관`);
+    const html = read(`${MATH}${m.file}.html`);
+    assert.ok(html.indexOf('core/inventory-note.js') > 0 && html.indexOf('js/vacation_record.js') > html.indexOf('core/inventory-note.js'), m.file);
+    assert.ok(html.indexOf('js/vacation_record.js') < html.indexOf('math_explorer-shell.js'), m.file);
+  }
+});
+
+test('탐험관 주소 ?tab=N: 카드에서 오면 정해진 관을 바로 열고 주소에서 지우며, 잘못된 값은 평소대로 연다', () => {
+  const openAt = (search, { doneFirst = false, due = -1, rememberTab = false } = {}) => {
+    const pg = unitPage('add_sub_three', { child: 'minsu' });
+    const replaced = [];
+    pg.win.URLSearchParams = URLSearchParams;
+    pg.win.location = { pathname: '/kids/subjects/math/add_sub_three.html', search, hash: '#top' };
+    pg.win.history = { replaceState: (_s, _t, url) => replaced.push(url) };
+    if (doneFirst) {
+      pg.win.localStorage.setItem('currentUser', 'son');
+      pg.win.localStorage.setItem('currentUserName', '민수');
+      pg.win.localStorage.setItem('math_add3_progress_minsu', JSON.stringify({
+        v: 1, done: { '1관 받아올림 한 번': '2026-12-29' }, today: { d: '2026-12-30', labs: [], q: [], bonus: [] }, quiz: { solved: [], laps: 0 }
+      }));
+    }
+    if (due >= 0) pg.win.MathDrill.dueTab = () => due;
+    pg.mount({ ...pg.config, rememberTab });
+    const active = pg.nodes.mxTabs.children.findIndex((b) => b.cls.has('active'));
+    return { active, replaced };
+  };
+  // 카드에서 4관 요청 → 4관(인덱스 3)이 열리고 ?tab=4는 주소에서 지워진다
+  assert.deepEqual(openAt('?tab=4', { doneFirst: true, due: 1 }), { active: 3, replaced: ['/kids/subjects/math/add_sub_three.html#top'] });
+  // 다른 쿼리 파라미터가 있으면 tab만 지운다
+  assert.deepEqual(openAt('?foo=1&tab=4'), { active: 3, replaced: ['/kids/subjects/math/add_sub_three.html?foo=1#top'] });
+  // 그냥 열면 다시 만날 문제가 있는 관 → 없으면 안 마친 첫 관
+  assert.deepEqual(openAt('', { doneFirst: true, due: 2 }), { active: 2, replaced: [] });
+  assert.deepEqual(openAt('', { doneFirst: true }), { active: 1, replaced: [] });
+  // 없는 관 번호·숫자 아닌 값이 와도 깨지지 않고 평소대로 열리며 주소에서 tab을 지운다
+  for (const bad of ['?tab=0', '?tab=99', '?tab=-1', '?tab=abc', '?tab=1.5', '?tab=']) {
+    assert.deepEqual(openAt(bad, { doneFirst: true, due: 2 }), { active: 2, replaced: ['/kids/subjects/math/add_sub_three.html#top'] }, bad);
   }
 });
 
