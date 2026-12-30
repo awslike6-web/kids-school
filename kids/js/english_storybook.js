@@ -7,6 +7,18 @@
     'use strict';
 
     const STORY_BOOKS = [
+        {
+            id: "l12",
+            badge: "🌉 12단원 만화 동화",
+            title: "What Season Do You Like?",
+            koreanTitle: "계절 문장 다리 건너기",
+            desc: "초등 영어 5-2 12단원 (좋아하는 계절과 이유 말하기)",
+            keyExpr: "What season do you like? / I like summer because I can swim in the sea.",
+            url: "english_l12_storybook.html?mode=webtoon",
+            color: "#0369a1",
+            themeTagSon: "🌉 문장 다리 놓기",
+            themeTagDaughter: "🌸 사계절 이야기"
+        },
                         {
             id: "l10",
             badge: "⏰ 10단원 일러스트 동화",
