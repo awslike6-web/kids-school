@@ -1,0 +1,262 @@
+// 🗓️ 방학 기록(VacationRecord)과 로비 방학 계획 카드(LobbyVacationPlan) 시험 (docs/vacation_plan_spec.md)
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import vm from 'node:vm';
+import { read } from './split-rules.mjs';
+import { unitPage, MATH } from './explorer-page.mjs';
+
+const plain = (x) => JSON.parse(JSON.stringify(x));
+const NOW = Date.parse('2026-12-30T03:00:00Z');
+
+function storageOf(init = {}) {
+  const m = new Map(Object.entries(init));
+  return { getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, String(v)), removeItem: (k) => m.delete(k), map: m };
+}
+function load(files, extra = {}) {
+  const window = { ...extra };
+  vm.createContext(Object.assign(window, { window, console, setTimeout, clearTimeout, URL }));
+  for (const f of files) vm.runInContext(read(f), window, { filename: f });
+  return window;
+}
+const W = load(['kids/js/vacation_record.js', 'kids/js/lobby_vacation_plan.js']);
+const V = W.VacationRecord;
+const P = W.LobbyVacationPlan;
+
+// 노션 칸 흉내
+function cloudOf(text = '') {
+  const c = { text, down: false, writes: 0, eat: 0 };
+  c.note = () => ({
+    read: async () => { if (c.down) throw new Error('끊김'); return { state: 'ok', text: c.text }; },
+    write: async (t) => { if (c.down) throw new Error('끊김'); c.writes += 1; if (c.eat > 0) { c.eat -= 1; return; } c.text = t; }
+  });
+  return c;
+}
+const open = (cloud, { parent = false, storage = storageOf(), child = 'minsu' } = {}) =>
+  Object.assign(V.create({ child, parent, storage, note: cloud.note(), now: () => NOW, locks: null }), { storage });
+const pendingOf = (d) => JSON.parse(d.storage.getItem('vacation_record_pending_minsu') || '[]');
+const W1 = { g: 'e', c: '5-2#11', i: 0 };
+const S1 = { g: 'e', c: '5-2#11', i: 1 };
+
+test('단원 열쇠: 단원 이름 세 가지는 같은 열쇠, 심화·구간·모르는 학기는 적지 않는다', () => {
+  assert.equal(V.codeOf('5-2', 'L11'), '5-2#11');
+  assert.equal(V.codeOf('5-2', '11단원'), '5-2#11');
+  assert.equal(V.codeOf('5-1', '5단원(심화)'), '5-1#5');
+  assert.equal(V.codeOf('기초', 'L1'), '기초#1');
+  for (const [g, u] of [['5-2', 'L5_Adv'], ['5-2', '1일'], ['5-2', '1구간'], ['공통', 'L1'], ['', 'L1'], ['5-2', '']]) assert.equal(V.codeOf(g, u), '', `${g} ${u}`);
+  assert.deepEqual(plain(V.roundOf('겨울방학 3회 (2. 낱말을 정확하게 읽어요)')), { n: 3, name: '2. 낱말을 정확하게 읽어요' });
+  assert.equal(V.roundOf('3회 (2. 낱말)'), null);
+});
+
+test('영어 한 판: 단원이 모두 같을 때만, 학기는 고른 학기로', () => {
+  const r = (grade, level, grades = [grade]) => ({ grade, grades, level });
+  assert.deepEqual(plain(V.englishItem([r('5-2', 'L11'), r('5-2', 'L11')], 'voca_pool', '')), W1);
+  assert.deepEqual(plain(V.englishItem([r('5-1', 'L11', ['5-1', '5-2']), r('5-2', 'L11')], 'stage2', '5-2')), S1);
+  assert.equal(V.englishItem([r('5-2', 'L11'), r('5-2', 'L10')], 'voca_pool', '5-2'), null);
+  assert.equal(V.englishItem([r('5-2', 'L11')], 'stage3', '5-2'), null);
+  assert.equal(V.englishItem([], 'stage2', '5-2'), null);
+  assert.equal(V.passageCode({ grades: ['5-2'], unit: '7단원' }), '5-2#7');
+});
+
+test('글 형식: 모르는 열쇠는 남기고, 깨진 글과 다른 판은 덮어쓰지 않는다', async () => {
+  const cloud = cloudOf('{"v":1,"e":{},"z":{"나중":1}}');
+  await open(cloud).mark([W1]);
+  assert.deepEqual(JSON.parse(cloud.text), { v: 1, e: { '5-2#11': ['261230'] }, z: { 나중: 1 } });
+  for (const bad of ['{깨짐', '{"v":2}', '{"v":1,"e":[]}', '3']) {
+    const c = cloudOf(bad);
+    const d = open(c);
+    assert.equal((await d.mark([W1])).state, 'local');
+    assert.equal(c.text, bad);
+    assert.equal(pendingOf(d).length, 1, '못 올린 체크는 기기에 남는다');
+  }
+});
+
+test('두 아이의 칸을 다 채워도 한 칸(1,900자)에 들어간다', () => {
+  const day = '270126';
+  const minsu = { v: 1, e: {} };
+  for (const g of ['5-1#', '5-2#']) for (let i = 1; i <= 12; i += 1) minsu.e[g + i] = [day, day, day, day];
+  const minseo = { v: 1, e: {}, d: {}, m: {} };
+  for (let i = 1; i <= 12; i += 1) minseo.e['기초#' + i] = [day, day];
+  for (let i = 1; i <= 16; i += 1) minseo.d['1-2#' + i] = [day];
+  P.MATH.forEach((m) => { minseo.m[m.key] = Array(m.labs).fill(day); });
+  for (const rec of [minsu, minseo]) assert.ok(V.pack(rec).length < 1900, String(V.pack(rec).length));
+});
+
+test('아이가 마친 칸: 처음 날짜가 남고, 같은 칸을 다시 해도 쓰지 않는다', async () => {
+  const cloud = cloudOf('{"v":1,"e":{"5-2#11":["261228"]}}');
+  const d = open(cloud);
+  await d.sync();
+  assert.equal((await d.mark([W1])).state, 'ok');
+  assert.equal(cloud.writes, 0);
+  assert.equal(await d.mark([W1], true), null, '지난 일을 다시 알리면 묻지도 않는다');
+  await d.mark([S1]);
+  assert.deepEqual(JSON.parse(cloud.text).e['5-2#11'], ['261228', '261230']);
+  assert.deepEqual(pendingOf(d), []);
+});
+
+test('부모가 다른 기기에서 끈 칸을 아이가 다시 마치면 다시 적힌다', async () => {
+  const cloud = cloudOf();
+  const d = open(cloud);
+  await d.mark([W1]);
+  await open(cloud, { parent: true }).set(W1, false);
+  await d.mark([W1]);
+  assert.deepEqual(JSON.parse(cloud.text).e['5-2#11'], ['261230']);
+});
+
+test('끊기면 기기에 남았다가 다음에 올라간다', async () => {
+  const cloud = cloudOf();
+  cloud.down = true;
+  const d = open(cloud);
+  assert.equal((await d.mark([W1])).state, 'fail');
+  assert.equal(pendingOf(d).length, 1);
+  assert.deepEqual(plain(d.local().e['5-2#11']), ['261230'], '카드에는 바로 보인다');
+  cloud.down = false;
+  assert.equal((await open(cloud, { storage: d.storage }).sync()).state, 'ok');
+  assert.deepEqual(JSON.parse(cloud.text).e['5-2#11'], ['261230']);
+  assert.deepEqual(pendingOf(d), []);
+});
+
+test('쓴 것이 다른 기기에 덮였으면 한 번 더 쓰고, 그래도 없으면 남겨 둔다', async () => {
+  const once = cloudOf();
+  once.eat = 1;
+  const a = open(once);
+  await a.mark([W1]);
+  assert.deepEqual(JSON.parse(once.text).e['5-2#11'], ['261230']);
+  assert.deepEqual(pendingOf(a), []);
+  const always = cloudOf();
+  always.eat = 9;
+  const b = open(always);
+  await b.mark([W1]);
+  assert.equal(always.writes, 2);
+  assert.equal(pendingOf(b).length, 1);
+});
+
+test('한꺼번에 여러 칸을 마쳐도 하나도 빠지지 않는다', async () => {
+  const cloud = cloudOf();
+  const d = open(cloud);
+  await Promise.all([0, 1, 2, 3].map((i) => d.mark([{ g: 'e', c: '5-2#11', i }])));
+  assert.deepEqual(JSON.parse(cloud.text).e['5-2#11'], ['261230', '261230', '261230', '261230']);
+});
+
+test('부모: 풀어도 적지 않고, 고치기로만 켜고 끈다. 연달아 눌러도 섞이지 않는다', async () => {
+  const cloud = cloudOf('{"v":1,"e":{"5-2#11":["261228"]}}');
+  const storage = storageOf({ vacation_record_pending_minsu: JSON.stringify([{ ...S1, d: '261229' }]) });
+  const p = open(cloud, { parent: true, storage });
+  assert.equal(await p.mark([S1]), null);
+  await p.sync();
+  assert.equal(cloud.writes, 0, '부모가 열어도 쓰지 않는다');
+  await Promise.all([p.set(W1, false), p.set({ g: 'm', c: 'n9', i: 2 }, true), p.set(S1, false)]);
+  const rec = JSON.parse(cloud.text);
+  assert.equal(rec.e['5-2#11'][0], '');
+  assert.deepEqual(rec.m.n9, ['', '', '261230']);
+  assert.deepEqual(JSON.parse(storage.getItem('vacation_record_pending_minsu')), [], '끈 칸은 못 올린 목록에서도 빠진다');
+  assert.equal(await open(cloud).set(W1, true), null, '아이는 고치기를 못 쓴다');
+});
+
+test('이 화면의 아이로 적는다: 민서 방학 받아쓰기만, 통과한 날짜로', async () => {
+  const cloud = cloudOf();
+  const win = (init) => load(['kids/js/vacation_record.js'], { localStorage: storageOf(init), InventoryNote: { open: (o) => { win.child = o.child; return cloud.note(); } } }).VacationRecord;
+  const v = win({ currentUser: 'daughter', currentUserName: '민서' });
+  await v.markDictation([{ unit: '겨울방학 1회 (1. 기분을 말해요)', grade: '1-2', day: '2026-12-28' }, { unit: '1회 (1. 기분)', grade: '1-2', day: '2026-12-01' }, { unit: '겨울방학 2회', day: '2026-12-28' }]);
+  assert.equal(win.child, 'minseo');
+  assert.deepEqual(JSON.parse(cloud.text), { v: 1, d: { '1-2#1': ['261228'] } });
+  const before = cloud.text;
+  await win({ currentUser: 'daughter', currentUserName: '엄마' }).markPassage({ grades: ['기초'], unit: 'L1' });
+  assert.equal(cloud.text, before);
+});
+
+test('방학인가: 오늘이 기간에 드는 그 아이 행이 있을 때만', () => {
+  const rows = [{ child: '민수', validFrom: '2026-12-24', validTo: '2027-01-08' }, { child: '민수', validFrom: '2026-12-24', validTo: '2027-01-26' }, { child: '민서', validFrom: null, validTo: null }];
+  assert.equal(P.season(rows, '민수', '2026-12-30').left, 28);
+  assert.equal(P.season(rows, '민수', '2027-01-26').left, 1);
+  assert.equal(P.season(rows, '민수', '2027-01-27'), null);
+  assert.equal(P.season(rows, '민서', '2026-12-30'), null);
+  assert.equal(P.season(null, '민수', '2026-12-30'), undefined);
+});
+
+const voca = [];
+const add = (subject, grade, level, wordType, target) => voca.push({ subject: [subject], grade, grades: [grade], level, wordType, target: [target] });
+for (const u of ['L6', 'L5']) add('영어', '5-1', u, '단어', '민수');
+add('영어', '5-1', 'L6', '문장', '민수');
+for (const u of ['L11', 'L12']) { add('영어', '5-2', u, '단어', '민수'); add('영어', '5-2', u, '문장', '민수'); }
+for (const u of ['L1', 'L2', 'L10']) add('영어', '기초', u, '단어', '민서');
+for (const n of [2, 10, 1]) add('받아쓰기', '1-2', `겨울방학 ${n}회 (1. 기분을 말해요)`, '문장', '민서');
+add('받아쓰기', '1-2', '3회 (2. 낱말)', '문장', '민서');
+const passages = [{ grades: ['5-1'], unit: '6단원' }, { grades: ['5-2'], unit: '11단원' }];
+const base = { rec: { v: 1 }, homework: {}, voca, passages, pick: '', today: '2026-12-30' };
+const rowsOf = (over) => plain(P.rows({ ...base, ...over }));
+
+test('영어 단원: 자료가 있는 칸만, 숫자 차례로. 지문을 모르면 완료를 막지 않는다', () => {
+  const need = (p) => Object.fromEntries(plain(P.englishUnits(voca, p, '민수')).map((u) => [u.code, u.need]));
+  assert.deepEqual(need(passages), { '5-1#5': [0, 1], '5-1#6': [0, 1, 2, 3], '5-2#11': [0, 1, 2, 3], '5-2#12': [0, 1, 2] });
+  assert.deepEqual(Object.keys(need(passages)), ['5-1#5', '5-1#6', '5-2#11', '5-2#12']);
+  assert.deepEqual(plain(P.englishUnits(voca, null, '민수'))[3], { code: '5-2#12', grade: '5-2', unit: 'L12', need: [0, 1, 2], maybe: [3], label: '5-2 12단원' });
+  assert.deepEqual(plain(P.englishUnits(voca, passages, '민서')).map((u) => u.code), ['기초#1', '기초#2', '기초#10']);
+});
+
+test('민수 카드: 국어는 배우기와 숙제 책을 다 마친 회차, 영어는 하다 만 단원의 다음 단계, 수학은 기다림', () => {
+  const homework = { '5-1#1': { learn: '2026-12-27', paper: '2026-12-28' }, '5-1#2': { learn: '2026-12-30', paper: '' } };
+  let [kor, eng, math] = rowsOf({ child: 'minsu', homework, rec: { v: 1, e: { '5-2#11': ['261230', ''] } } });
+  assert.deepEqual([kor.mark, kor.done, kor.total], ['half', 1, 34]);
+  assert.deepEqual([eng.mark, eng.done, eng.total, eng.text], ['half', 0, 4, '5-2 11단원']);
+  assert.equal(eng.href, 'kids/subjects/english/english.html?grade=5-2&unit=L11&step=sound');
+  assert.deepEqual(eng.cells.map((c) => c.on), [true, false, false, false]);
+  assert.deepEqual([math.mark, math.href], ['wait', undefined]);
+  [kor, eng] = rowsOf({ child: 'minsu', homework: { '5-1#2': { learn: '2026-12-29', paper: '2026-12-30' } }, rec: { v: 1, e: { '5-2#11': ['261229', '261229', '261230', '261230'] } } });
+  assert.equal(kor.mark, 'done');
+  assert.deepEqual([eng.mark, eng.done, eng.text], ['done', 1, '다음은 5-2 12단원'], '끝낸 다음 단원으로');
+});
+
+test('민수 영어: 아무 기록이 없으면 골라 둔 단원, 그것도 없으면 안내', () => {
+  assert.equal(rowsOf({ child: 'minsu', pick: '5-2#12' })[1].text, '5-2 12단원');
+  const eng = rowsOf({ child: 'minsu' })[1];
+  assert.deepEqual([eng.text, eng.href, eng.mark], ['단원을 골라 시작해요', 'kids/subjects/english/english.html', 'none']);
+  assert.equal(rowsOf({ child: 'minsu', voca: [], homework: undefined })[1].total, 0, '어휘가 아직 안 왔어도 그려진다');
+});
+
+test('민서 카드: 받아쓰기·영어·수학 세 줄, 처음에는 첫째부터', () => {
+  let [kor, eng, math] = rowsOf({ child: 'minseo' });
+  assert.deepEqual([kor.text, kor.total, kor.mark], ['받아쓰기 1회', 3, 'none']);
+  assert.equal(new URL(kor.href, 'https://x/').searchParams.get('dictation'), '겨울방학 1회 (1. 기분을 말해요)');
+  assert.deepEqual([eng.text, eng.cells.map((c) => c.name)], ['기초 1단원', ['단어', '소리']]);
+  assert.deepEqual([math.text, math.total, math.href], ['9까지의 수 · 0/7관', 7, 'kids/subjects/math/number9.html']);
+  [kor, eng, math] = rowsOf({ child: 'minseo', rec: { v: 1, d: { '1-2#1': ['261228'], '1-2#2': ['261230'] }, e: { '기초#1': ['261229', '261230'] }, m: { clock: ['', '261230'] } } });
+  assert.deepEqual([kor.text, kor.done, kor.mark], ['다음은 받아쓰기 10회', 2, 'done']);
+  assert.deepEqual([eng.text, eng.done, eng.mark], ['다음은 기초 2단원', 1, 'done']);
+  assert.deepEqual([math.text, math.done, math.mark], ['시계와 규칙 · 1/4관', 0, 'done']);
+  assert.equal(rowsOf({ child: 'minseo', rec: { v: 1, d: { '1-2#1': ['261228'], '1-2#2': ['261228'], '1-2#10': ['261228'] } } })[0].text, '모두 마쳤어요!');
+});
+
+test('수학 표는 진짜 탐험관과 열쇠·관 수가 같고, 그 화면들은 방학 기록을 싣는다', () => {
+  for (const m of P.MATH) {
+    const pg = unitPage(m.file, { child: 'minseo' });
+    assert.equal(pg.config.key, m.key, m.file);
+    assert.equal(pg.config.labs.length, m.labs, m.file);
+    const html = read(`${MATH}${m.file}.html`);
+    assert.ok(html.indexOf('core/inventory-note.js') > 0 && html.indexOf('js/vacation_record.js') > html.indexOf('core/inventory-note.js'), m.file);
+  }
+});
+
+test('탐험관에서 관을 마치면 그 관이 적히고, 부모는 적히지 않는다', () => {
+  const pg = unitPage('number9', { child: 'minseo' });
+  const got = [];
+  pg.win.VacationRecord = { mark: (items) => got.push(...plain(items)) };
+  const labs = pg.config.labs;
+  const finish = (name) => pg.win.MathExplorer.openProgress({ key: 'n9', labs, storage: storageOf({ currentUser: 'daughter', currentUserName: name }) }).markLab(2);
+  finish('민서');
+  assert.deepEqual(got, [{ g: 'm', c: 'n9', i: 2 }]);
+  finish('엄마');
+  assert.equal(got.length, 1);
+});
+
+test('부르는 자리와 싣는 차례', () => {
+  assert.match(read('kids/js/english_common.js'), /VacationRecord\?\.markEnglish\(activeSectionData, currentMissionType, selectedEnglishGrade\)/);
+  assert.match(read('kids/js/english_chat.js'), /VacationRecord\?\.markPassage\(activePassage\)/);
+  assert.match(read('kids/core/reading_engine.js'), /activeSubject === '영어'\) window\.VacationRecord\?\.markPassage\(activePassage\)/);
+  for (const page of ['kids/subjects/english/english.html', 'kids/subjects/korean/korean.html', 'lobby.html']) {
+    const html = read(page);
+    assert.ok(html.indexOf('core/inventory-note.js') > 0 && html.indexOf('js/vacation_record.js') > html.indexOf('core/inventory-note.js'), page);
+  }
+  const lobby = read('lobby.html');
+  assert.ok(lobby.indexOf('js/lobby_vacation_plan.js') < lobby.indexOf('js/lobby_controller.js'));
+  for (const id of ['Minsu', 'Minseo']) assert.ok(lobby.indexOf(`vacationPlan${id}`) < lobby.indexOf(`todayPath${id}`), id);
+});

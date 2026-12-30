@@ -448,32 +448,14 @@ window.selectDynamicGrade = function(grade) {
 };
 
 function renderDynamicUnitUI(units, container) {
-    if (currentMissionType === 'dictation') {
-        const student = getKoreanStudentName();
-        let html = `<div style="text-align:center; margin-bottom:20px;">
-            <div style="font-family:'Jua', sans-serif; font-size:1.4rem; color:#db2777; margin-bottom:6px;">✍️ [${selectedKoreanGrade}] 오늘 숙제할 단원을 선택하세요!</div>
-            <p style="font-size:0.9rem; color:#888; margin-bottom:18px;">블록 → 자석 → 직접 쓰기로 한 단계씩 올라가요! 🍬</p>
-            <div class="dictation-unit-grid">`;
-        units.forEach(u => {
-            const unitRecords = allFetchedRecords.filter(r =>
-                (r.grade === selectedKoreanGrade || (r.grades && r.grades.includes(selectedKoreanGrade))) &&
-                String(r.level).trim() === u
-            );
-            const badge = window.KoreanDictation ? window.KoreanDictation.unitBadge(unitRecords, student) : '';
-            html += `
-                <div class="dictation-unit-card" onclick="selectDynamicUnit('${u}')">
-                    <div style="font-size:1.6rem; margin-bottom:4px;">🍬</div>
-                    <div class="dictation-unit-num">${u}</div>
-                    <div class="dictation-unit-range">${badge}</div>
-                </div>
-            `;
+    if (currentMissionType === 'dictation' && window.KoreanDictation) {
+        window.KoreanDictation.renderUnitDirectory(container, {
+            grade: selectedKoreanGrade,
+            child: getKoreanStudentName(),
+            units: units.map(u => ({ unit: u, records: allFetchedRecords.filter(r => koreanRecordInGrade(r) && String(r.level).trim() === u) })),
+            onPick: unit => selectDynamicUnit(unit),
+            onBack: () => openMissionView('dictation')
         });
-        html += `</div>
-            <div style="margin-top:15px;">
-                <button class="quiz-button" style="background:#8b949e; width:100%; border-radius:14px;" onclick="openMissionView(currentMissionType)">⬅️ 처음으로 돌아가기</button>
-            </div>
-        </div>`;
-        container.innerHTML = html;
         return;
     }
 

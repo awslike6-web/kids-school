@@ -59,6 +59,7 @@
 | `kids/js/korean_homework.js` | `KoreanHomework` | 🎒 방학숙제 디딤돌: 회차별 먼저 배우기·숙제 책·다음 날 다시 만나기 화면 (민수 국어방) | `docs/korean_homework_vocab_spec.md` |
 | `kids/js/korean_homework_sync.js` | `KoreanHomeworkSync` (`create`, `merge`, `pack`, `parse`) | 방학숙제 진행도를 노션 「숙제기록」 칸과 합치기 (아이는 읽고 쓰기, 부모는 읽기만) | `docs/homework_sync_spec.md` |
 | `kids/core/inventory-note.js` | `InventoryNote.open({ child, prop })` → `read`, `write` | 인벤토리 아이 줄의 글자 칸 하나만 읽고 쓰는 공용 부품 | `docs/homework_sync_spec.md` |
+| `kids/js/vacation_record.js` · `lobby_vacation_plan.js` | `VacationRecord` (`mark`, `sync`, `set`) · `LobbyVacationPlan.mount` | 🗓️ 방학 계획: 영어 칸·받아쓰기 회차·수학 관을 노션 「방학기록」에 적고 로비 카드로 보이기 (부모는 고치기만) | `docs/vacation_plan_spec.md` |
 | `kids/js/storybook_engine.js` | `initStorybook`, `dispenseStorybookReward` | PC 양면 책 넘김·모바일 웹툰 동화 공통 뷰어 (`MinminRewardGrant` 완독 보상) | `kids-school-main/GEMINI.md` §3 |
 | `kids/core/unit_chip_bar.js` | `UnitChipBar` | 단원 선택 칩 바 및 특별 활동 `?grade=&unit=` 쿼리 바인딩 | `docs/english_spec.md`, `docs/society_spec.md` |
 | `kids/js/english_qwerty.js` · `kids/js/english_spell_tiles.js` | `EnglishQwerty`, `EnglishSpellTiles` (`mount`·`tokenize`) | 영어 철자 입력기 두 벌(폰 자판·글자 블럭), 같은 `mount` 계약. 클래스카드·단어퐁당 공용 | `docs/english_spec.md` §2-3·§2-4 |

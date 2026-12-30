@@ -133,7 +133,7 @@
 <script src="../../core/fairy-chatbot.js?v=bb696a92"></script>
 <script src="../../core/subject_engine.js?v=df9e123c"></script>
 <script src="../../core/grouped_list.js?v=970256ba"></script>
-<script src="../../core/reading_engine.js?v=0fe928fa"></script>
+<script src="../../core/reading_engine.js?v=be11664e"></script>
 <script src="../../data/english-reading-data.js?v=d870a8cb"></script>
 <script src="../../js/four_line_print.js?v=fdd75ec8"></script>
 <script src="../../core/quiz-flow-controller.js?v=d62cde44"></script>
@@ -144,12 +144,13 @@
 <script src="../../js/english_qwerty.js?v=abe1f16f"></script>
 <script src="../../js/english_spell_tiles.js?v=eae7db4c"></script>
 <script src="../../js/english_voca.js?v=98545c31"></script>
-<script src="../../js/english_chat.js?v=b2d6476b"></script>
+<script src="../../js/english_chat.js?v=c9eff142"></script>
 <script src="data/english_unit_activities.js?v=70a95396"></script>
 <script src="../../core/unit_chip_bar.js?v=755926ea"></script>
 <script src="../../js/english_classcard_deck.js?v=49cd64dd"></script>
-<script src="../../js/english_unit_bar.js?v=c59ff33f"></script>
-<script src="../../js/english_common.js?v=0cf009ab"></script>
+<script src="../../js/english_unit_bar.js?v=28d55942"></script>
+<script src="../../js/english_common.js?v=921fccd8"></script>
+<script src="../../core/inventory-note.js?v=352ddeb7"></script> <script src="../../js/vacation_record.js?v=64890b26"></script>
 <script src="../../core/bgm-player.js?v=882192e8"></script>
 <script src="../../core/subject-room-hub.js?v=df2b70b1"></script>
 
@@ -163,7 +164,7 @@
     }
 
     if (window.EnglishUnitBar) {
-        window.EnglishUnitBar.init();
+        window.EnglishUnitBar.init().then(() => window.EnglishUnitBar.openFromUrl()); // 로비 방학 계획 카드에서 온 단계
     }
 
     if (window.SubjectRoomHub) {

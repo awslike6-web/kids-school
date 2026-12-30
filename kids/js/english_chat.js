@@ -132,6 +132,7 @@
                     }
                 );
                 sentenceHistory.push({ role: "assistant", content: reply });
+                window.VacationRecord?.markPassage(activePassage); // 🗓️ 방학 계획: 이 지문의 단원
 
                 if (typeof window.processDiscussionAiReply === 'function') {
                     await window.processDiscussionAiReply(reply, {
