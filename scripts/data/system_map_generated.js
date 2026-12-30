@@ -441,6 +441,7 @@ window.SYSTEM_MAP_GENERATED = {
       {"name": "angles_concept-practice.js", "path": "kids-school-main/kids/subjects/math/js/angles_concept-practice.js", "domain": ["math"], "docs": ["math_3-4_move_spec.md", "core_catalog_archive.md"]},
       {"name": "arithmetic_bingo.js", "path": "kids-school-main/kids/subjects/math/js/arithmetic_bingo.js", "domain": ["math"], "docs": ["math_1_bridge_spec.md", "core_catalog_archive.md"]},
       {"name": "arithmetic_cpa.js", "path": "kids-school-main/kids/subjects/math/js/arithmetic_cpa.js", "domain": ["math"], "docs": ["learning_log_math_rest_spec.md", "learning_record_spec.md", "math_1_bridge_spec.md"]},
+      {"name": "arithmetic_goals.js", "path": "kids-school-main/kids/subjects/math/js/arithmetic_goals.js", "domain": ["math"], "docs": ["vacation_plan_spec.md", "CORE_CATALOG.md"]},
       {"name": "arithmetic_lessons.js", "path": "kids-school-main/kids/subjects/math/js/arithmetic_lessons.js", "domain": ["math"], "docs": ["math_1_bridge_spec.md"]},
       {"name": "average_probability-chance.js", "path": "kids-school-main/kids/subjects/math/js/average_probability-chance.js", "domain": ["math"], "docs": ["math_5-2_move_spec.md"]},
       {"name": "average_probability-core.js", "path": "kids-school-main/kids/subjects/math/js/average_probability-core.js", "domain": ["math"], "docs": ["math_5-2_move_spec.md", "core_catalog_archive.md"]},
