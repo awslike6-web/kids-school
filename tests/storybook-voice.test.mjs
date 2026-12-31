@@ -80,10 +80,10 @@ function findById(root, id) {
   return null;
 }
 
-function createStorybookEnv({ familyKey = 'fake-family-key', pref = '', fetchImpl, includeVoice = true, failSrcs = new Set() } = {}) {
+function createStorybookEnv({ familyKey = 'fake-family-key', oldPref = '', fetchImpl, includeVoice = true, failSrcs = new Set() } = {}) {
   const store = {};
   if (familyKey) store.FAMILY_ACCESS_KEY = familyKey;
-  if (pref) store.storybook_voice_pref = pref;
+  if (oldPref) store.storybook_voice_pref = oldPref; // 2026-12-31 이전에 기기에 남은 선택
 
   const body = makeElement('body');
   const topBar = makeElement('div');
@@ -193,13 +193,13 @@ test('가족 키가 없으면 서버에 묻지 않고 단추도 안 보이며 �
 test('음성이 일부 쪽(1쪽)에만 있는 책: 1쪽은 아빠 음성, 2쪽은 원래 음성이 나온다', async () => {
   const dadP1 = 'https://minmin-notion.awslike6.workers.dev/api/family-media/s/1999999999/sig/media/story-voice/korean_1_2_4_b1/p01-aaaaaaaaaa.mp3';
   const { sandbox, document, audio, playLog, store } = createStorybookEnv({
-    pref: 'dad',
     fetchImpl: async () => ({ ok: true, status: 200, json: async () => ({ bookId: 'korean_1_2_4_b1', voice: 'dad', pages: { '1': dadP1 } }) }),
   });
   sandbox.initStorybook(SAMPLE_BOOK);
   await flush();
 
   assert.ok(document.getElementById('voiceToggleGroup'), '아빠 목소리 단추가 보여야 합니다');
+  document.getElementById('btnVoiceDad').click();
   assert.equal(document.getElementById('btnVoiceDad').getAttribute('aria-pressed'), 'true');
   assert.equal(audio.src, dadP1);
 
@@ -222,13 +222,13 @@ test('재생에 실패한 쪽은 오류 창 없이 즉시 원래 음성으로 �
   const badDadP1 = 'https://minmin-notion.awslike6.workers.dev/api/family-media/s/1999999999/sig/media/story-voice/korean_1_2_4_b1/p01-bbbbbbbbbb.mp3';
   const goodDadP2 = 'https://minmin-notion.awslike6.workers.dev/api/family-media/s/1999999999/sig/media/story-voice/korean_1_2_4_b1/p02-cccccccccc.mp3';
   const { sandbox, audio, playLog } = createStorybookEnv({
-    pref: 'dad',
     failSrcs: new Set([badDadP1]),
     fetchImpl: async () => ({ ok: true, status: 200, json: async () => ({ bookId: 'korean_1_2_4_b1', voice: 'dad', pages: { '1': badDadP1, '2': goodDadP2 } }) }),
   });
   sandbox.initStorybook(SAMPLE_BOOK);
   await flush();
 
+  sandbox.StorybookVoice.setMode('dad');
   // 웹툰 연속 낭독 시작: 1쪽 아빠 음성 실패 → 즉시 default_p1.mp3 폴백
   sandbox.setViewerMode('webtoon');
   sandbox.toggleContinuousPlay();
@@ -242,27 +242,35 @@ test('재생에 실패한 쪽은 오류 창 없이 즉시 원래 음성으로 �
   assert.equal(playLog[2], goodDadP2);
 });
 
-test('음성 목록이 늦게 도착해도 단추가 나타나고 대기 중인 오디오에 반영된다', async () => {
+test('책을 열면 예전에 아빠 목소리를 골랐던 기기에서도 원래 목소리로 시작하고, 단추 표시와 소리가 같다', async () => {
   let resolveFetch;
-  const dadP1 = 'https://minmin-notion.awslike6.workers.dev/api/family-media/s/1999999999/sig/media/story-voice/korean_1_2_4_b1/p01-dddddddddd.mp3';
-  const { sandbox, document, audio } = createStorybookEnv({
-    pref: 'dad',
-    fetchImpl: () => new Promise((r) => { resolveFetch = r; }),
-  });
+  const dad = (n) => `https://example.test/story-voice/p0${n}.mp3`;
+  const { sandbox, document, audio, playLog } = createStorybookEnv({ oldPref: 'dad', fetchImpl: () => new Promise((r) => { resolveFetch = r; }) });
+  const pressed = () => document.getElementById('btnVoiceDad').getAttribute('aria-pressed');
   sandbox.initStorybook(SAMPLE_BOOK);
   assert.equal(document.getElementById('voiceToggleGroup'), null);
-  assert.equal(audio.src, 'default_p1.mp3');
+  sandbox.toggleEbookAudio(); // 목록이 오기 전에 이미 원래 목소리가 나오는 중
 
-  resolveFetch({ ok: true, status: 200, json: async () => ({ bookId: 'korean_1_2_4_b1', voice: 'dad', pages: { '1': dadP1 } }) });
+  resolveFetch({ ok: true, status: 200, json: async () => ({ pages: { 1: dad(1), 2: dad(2) } }) });
   await flush();
-  assert.ok(document.getElementById('voiceToggleGroup'));
-  assert.equal(audio.src, dadP1);
+  assert.equal(pressed(), 'false');
+  sandbox.changePage(1);
+  sandbox.toggleEbookAudio();
+  await flush();
+  assert.deepEqual(playLog, ['default_p1.mp3', 'default_p2.mp3']);
+
+  document.getElementById('btnVoiceDad').click();
+  assert.equal(pressed(), 'true');
+  assert.equal(audio.src, dad(2));
+  sandbox.changePage(-1);
+  assert.equal(audio.src, dad(1), '고른 뒤에는 쪽을 넘겨도 아빠 목소리');
+  sandbox.initStorybook(SAMPLE_BOOK);
+  assert.equal(audio.src, 'default_p1.mp3', '책을 다시 열면 원래 목소리');
 });
 
-test('재생 중에 목소리를 바꾸면 즉시 새 목소리로 다시 재생하고 선택을 기기에 저장한다', async () => {
+test('재생 중에 목소리를 바꾸면 즉시 새 목소리로 다시 재생하고 선택을 기기에 저장하지 않는다', async () => {
   const dadP1 = 'https://minmin-notion.awslike6.workers.dev/api/family-media/s/1999999999/sig/media/story-voice/korean_1_2_4_b1/p01-eeeeeeeeee.mp3';
   const { sandbox, document, playLog, store } = createStorybookEnv({
-    pref: 'default',
     fetchImpl: async () => ({ ok: true, status: 200, json: async () => ({ bookId: 'korean_1_2_4_b1', voice: 'dad', pages: { '1': dadP1 } }) }),
   });
   sandbox.initStorybook(SAMPLE_BOOK);
@@ -275,7 +283,7 @@ test('재생 중에 목소리를 바꾸면 즉시 새 목소리로 다시 재생
   document.getElementById('btnVoiceDad').click();
   await flush();
   assert.equal(playLog[1], dadP1);
-  assert.equal(store.storybook_voice_pref, 'dad');
+  assert.equal('storybook_voice_pref' in store, false);
 });
 
 test('StorybookVoice가 없는 다른 책과 영어 이중언어 책은 기존과 똑같이 동작한다', async () => {
@@ -302,7 +310,7 @@ const dadFetch = async () => ({ ok: true, status: 200, json: async () => ({ page
 const named = (name) => Object.assign(new Error(name), { name });
 
 async function openDadBook(includeVoice = true) {
-  const env = createStorybookEnv({ pref: 'dad', fetchImpl: dadFetch, includeVoice });
+  const env = createStorybookEnv({ fetchImpl: dadFetch, includeVoice });
   env.srcSets = [];
   let src = '';
   Object.defineProperty(env.audio, 'src', { get: () => src, set: (v) => { src = v; env.srcSets.push(v); } });
@@ -313,6 +321,7 @@ async function openDadBook(includeVoice = true) {
   };
   env.sandbox.initStorybook(SAMPLE_BOOK);
   await flush();
+  env.sandbox.StorybookVoice?.setMode('dad');
   return env;
 }
 
@@ -372,4 +381,35 @@ test('목소리 단추가 없는 책의 폰 화면 배치는 바꾸지 않는다
   const css = readFileSync(new URL('../kids/css/storybook_viewer.css', import.meta.url), 'utf8');
   assert.doesNotMatch(css, /^\s*\.webtoon-sticky-bar\s*\{[^}]*position:\s*static/m);
   assert.match(css, /\.has-voice \.webtoon-sticky-bar/);
+});
+
+test('동화 목록: 책 번호가 실제 동화 자료의 책ID와 모두 맞고, 음성이 있는 책만 표시한다', async () => {
+  const read = (rel) => readFileSync(new URL(`../kids/${rel}`, import.meta.url), 'utf8');
+  const make = async (familyKey, fetchImpl) => {
+    const env = createStorybookEnv({ familyKey, fetchImpl });
+    vm.runInContext(read('js/korean_storybook.js'), env.sandbox);
+    const root = { innerHTML: '', marks: [], querySelectorAll() {
+      this.marks = [...this.innerHTML.matchAll(/data-voice-book="([^"]+)" hidden/g)].map((m) => ({ dataset: { voiceBook: m[1] }, hidden: true }));
+      return this.marks;
+    } };
+    const before = env.fetchCalls.length;
+    env.sandbox.KoreanStorybook.setTab('all');
+    env.sandbox.KoreanStorybook.renderLibrary(root);
+    await new Promise((r) => setTimeout(r, 0));
+    return { env, root, calls: env.fetchCalls.slice(before), shown: root.marks.filter((m) => !m.hidden).map((m) => m.dataset.voiceBook) };
+  };
+  const ok = async () => ({ ok: true, json: async () => ({ books: { korean_1_2_4_b1: ['dad'], korean_1_2_1_b2: ['other'] } }) });
+  const { env, root, calls, shown } = await make('fake-family-key', ok);
+  const realIds = env.sandbox.KoreanStorybook.catalog.map((book) => {
+    const file = read(`subjects/korean/${book.link}`).match(/data\/(story_[\w]+\.js)/)[1];
+    return read(`subjects/korean/data/${file}`).match(/\bid:\s*"([^"]+)"/)[1];
+  });
+  assert.deepEqual(root.marks.map((m) => m.dataset.voiceBook).sort(), [...realIds].sort());
+  assert.deepEqual(shown, ['korean_1_2_4_b1']);
+  assert.match(calls[0].url, /\/api\/family-media\/story-voice$/);
+
+  const noKey = await make('', ok);
+  assert.equal(noKey.calls.length, 0, '키가 없으면 묻지 않는다');
+  assert.deepEqual(noKey.shown, []);
+  assert.deepEqual((await make('fake-family-key', async () => { throw new Error('offline'); })).shown, []);
 });

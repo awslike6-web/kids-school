@@ -3,35 +3,25 @@
  * - 명세: docs/korean_spec.md §3
  * - 가족 키가 있는 기기에서만 백그라운드로 이 책의 아빠 음성 목록을 받는다.
  * - 키가 없거나 오프라인이거나 음성이 없는 책이면 조용히 숨고 원래 동화를 그대로 재생한다.
- * - 서명 주소는 기기(localStorage)에 저장하지 않고, 목소리 선택('dad' | 'default')만 기억한다.
+ * - 책을 열면 늘 원래 목소리로 시작하고, 누르면 그 책을 보는 동안만 바뀐다. 목소리 선택과 서명 주소는 기기에 저장하지 않는다.
  */
 (function () {
   'use strict';
 
   const DEFAULT_PROXY = 'https://minmin-notion.awslike6.workers.dev';
-  const PREF_KEY = 'storybook_voice_pref';
   const FAMILY_KEY_STORAGE = 'FAMILY_ACCESS_KEY';
   const BOOK_ID_RE = /^[a-z0-9_-]{1,64}$/;
 
   let currentBookId = '';
   let voicePages = null; // { "1": "https://.../s/.../p01-....mp3", ... } (메모리 전용)
   let failedPages = new Set();
-  let currentMode = readSavedMode();
+  let currentMode = 'default';
   let activeHooks = null;
   let attachSeq = 0;
 
   function safeStorageGet(key) {
     try { return (typeof localStorage !== 'undefined' && localStorage.getItem(key)) || ''; }
     catch { return ''; }
-  }
-
-  function safeStorageSet(key, val) {
-    try { if (typeof localStorage !== 'undefined') localStorage.setItem(key, val); }
-    catch { /* 저장소 제한 환경 무시 */ }
-  }
-
-  function readSavedMode() {
-    return safeStorageGet(PREF_KEY) === 'dad' ? 'dad' : 'default';
   }
 
   function getFamilyKey() {
@@ -111,7 +101,6 @@
     const next = mode === 'dad' ? 'dad' : 'default';
     const changed = next !== currentMode;
     currentMode = next;
-    safeStorageSet(PREF_KEY, next);
     if (next === 'dad') failedPages.clear();
     syncToggleUi();
     if (changed && activeHooks && typeof activeHooks.onVoiceChange === 'function') {
@@ -165,12 +154,25 @@
     }
   }
 
+  // 가족 음성이 있는 책 목록 { 책ID: ['dad'] }. 키가 없거나 받지 못하면 빈 목록이고, 아이에게 알리지 않는다.
+  async function listBooks() {
+    const key = getFamilyKey();
+    if (!key || typeof fetch !== 'function') return {};
+    try {
+      const res = await fetch(`${getProxyBase()}/api/family-media/story-voice`, {
+        headers: { 'X-Family-Key': key }, cache: 'no-store', familyAuthSilent: true,
+      });
+      const data = res && res.ok ? await res.json() : null;
+      return (data && data.books && typeof data.books === 'object') ? data.books : {};
+    } catch { return {}; }
+  }
+
   function attach(book, hooks) {
     attachSeq += 1;
     const seq = attachSeq;
     voicePages = null;
     failedPages = new Set();
-    currentMode = readSavedMode();
+    currentMode = 'default';
     activeHooks = hooks || null;
     currentBookId = (book && typeof book.id === 'string') ? book.id.trim() : '';
 
@@ -181,6 +183,7 @@
 
   window.StorybookVoice = {
     attach,
+    listBooks,
     resolveAudio,
     markFailed,
     getMode,
