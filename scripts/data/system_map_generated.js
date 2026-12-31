@@ -316,6 +316,7 @@ window.SYSTEM_MAP_GENERATED = {
       {"name": "korean_batchim_bingo.js", "path": "kids-school-main/kids/js/korean_batchim_bingo.js", "domain": ["korean"], "docs": ["korean_spec.md", "core_catalog_archive.md"]},
       {"name": "korean_homework.js", "path": "kids-school-main/kids/js/korean_homework.js", "domain": ["korean"], "docs": ["homework_sync_spec.md", "korean_homework_vocab_spec.md", "CORE_CATALOG.md"]},
       {"name": "korean_homework_sync.js", "path": "kids-school-main/kids/js/korean_homework_sync.js", "domain": ["korean"], "docs": ["homework_sync_spec.md", "CORE_CATALOG.md", "notion_schemas_school.md"]},
+      {"name": "korean_homework_words.js", "path": "kids-school-main/kids/js/korean_homework_words.js", "domain": ["korean"], "docs": ["korean_homework_vocab_spec.md", "CORE_CATALOG.md"]},
       {"name": "korean_storybook.js", "path": "kids-school-main/kids/js/korean_storybook.js", "domain": ["korean"], "docs": ["korean_spec.md", "core_catalog_archive.md"]},
       {"name": "korean_voca.js", "path": "kids-school-main/kids/js/korean_voca.js", "domain": ["korean"], "docs": ["korean_homework_vocab_spec.md", "korean_spec.md", "quiz_choice_shuffle_spec.md"]},
       {"name": "lobby_config.js", "path": "kids-school-main/kids/js/lobby_config.js", "domain": [], "docs": ["family_baduk_spec.md", "family_chess_spec.md", "family_janggi_spec.md"]},
@@ -661,5 +662,5 @@ window.SYSTEM_MAP_GENERATED = {
       {"name": "THEATER_DB", "path": "notion:THEATER_DB", "domain": [], "docs": []}
     ]
   },
-  "hidden": {"source": 78, "skill": 10, "module": 0, "pipe": 0, "db": 8}
+  "hidden": {"source": 80, "skill": 10, "module": 0, "pipe": 0, "db": 8}
 };
