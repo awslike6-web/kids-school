@@ -27,3 +27,12 @@ body.mx-theme-homework .mx-question, body.mx-theme-homework .mx-guide, .hw-round
 /* 먼저 배우기 */
 .hw-learn-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .hw-quit { display: block; margin: 4px auto 0; }
+
+/* 낱말 익히기: 낱말 카드와 떠올리기 */
+.hw-word, .hw-recall { margin-bottom: 10px; padding: 12px 14px; border: 2px solid var(--mx-soft); border-radius: 14px; background: #fff; word-break: keep-all; }
+.hw-word-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.hw-word-name { font-size: 1.3rem; color: var(--mx-strong); }
+.hw-word-mean { margin: 4px 0; font-size: 1.02rem; font-weight: 700; color: #1e293b; }
+.hw-word-ex { margin: 0; font-size: 0.95rem; color: #475569; }
+.hw-recall-btn { width: 100%; font-size: 1.15rem; letter-spacing: 2px; }
+body.mx-theme-homework .mx-question { white-space: pre-line; }

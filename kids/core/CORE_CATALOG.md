@@ -52,7 +52,8 @@
 | `kids/core/answer-focus.js` | `window.AnswerFocus` (`hold`, `to`, `retryIfWrongOpen`) | 문제가 바뀌어도 글자·숫자 답 칸에 커서(폰은 자판) 유지. 답 칸에 `data-answer-input`, 정답 처리 첫 줄에 `hold()` | `docs/korean_spec.md` §5-3-2 |
 | `kids/core/quiz-feedback-overlay.js` | `promptQuizRetryOrSkip`, `getVocaCommonUrl`, `__quizLeaveGuard` | 오답 다시풀기·뜻풀이·보카사전 딥링크 모달·이탈 방지 가드 | `docs/core_catalog_archive.md` |
 | `kids/core/reading_engine.js` | `ReadingEngine` | 모바일 핀포인트 독해 뷰어·힌트·3단계 문제 엔진 | `docs/korean_spec.md` |
-| `kids/js/korean_homework.js` | `KoreanHomework` | 🎒 방학숙제 디딤돌: 회차별 먼저 배우기·숙제 책·다음 날 다시 만나기 화면 (민수 국어방) | `docs/korean_homework_vocab_spec.md` |
+| `kids/js/korean_homework.js` | `KoreanHomework` | 🎒 방학숙제 디딤돌: 회차별 먼저 배우기·낱말 익히기·숙제 책·다음 날 다시 만나기 화면 (민수 국어방) | `docs/korean_homework_vocab_spec.md` |
+| `kids/js/korean_homework_words.js` | `KoreanHomeworkWords` (`start`, `wordsOf`, `questionOf`) | 📇 방학숙제 낱말 익히기: 숙제 책을 펴기 전 카드·뜻 보고 고르기·첫소리로 떠올리기 | `docs/korean_homework_vocab_spec.md` |
 | `kids/js/korean_homework_sync.js` | `KoreanHomeworkSync` (`create`, `merge`, `pack`, `parse`) | 방학숙제 진행도를 노션 「숙제기록」 칸과 합치기 (아이는 읽고 쓰기, 부모는 읽기만) | `docs/homework_sync_spec.md` |
 | `kids/core/inventory-note.js` | `InventoryNote.open({ child, prop })` → `read`, `write` | 인벤토리 아이 줄의 글자 칸 하나만 읽고 쓰는 공용 부품 | `docs/homework_sync_spec.md` |
 | `kids/js/vacation_record.js` · `lobby_vacation_plan.js` | `VacationRecord` (`mark`, `sync`, `set`) · `LobbyVacationPlan.mount` | 🗓️ 방학 계획: 영어 칸·받아쓰기 회차·수학 관을 노션 「방학기록」에 적고 로비 카드로 보이기 (부모는 고치기만) | `docs/vacation_plan_spec.md` |

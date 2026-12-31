@@ -1,5 +1,5 @@
 // 🎒 방학숙제 디딤돌 (국어 어휘, docs/korean_homework_vocab_spec.md)
-// 회차마다 세 칸: 🌱 먼저 배우기(3지선다) → 📖 숙제 책 풀기(종이) → 👋 다시 만나기(다음 날 5분 퀘스트)
+// 회차마다 네 칸: 🌱 먼저 배우기(3지선다) → 📇 낱말 익히기(korean_homework_words.js) → 📖 숙제 책 풀기(종이) → 👋 다시 만나기(다음 날 5분 퀘스트)
 // - 문항·회차 목록은 노션 CURRICULUM_DB에서만 읽는다: 과목=국어 · 구역=탐구퀴즈 · 단원이 「[방학숙제 」로 시작.
 // - 문제 화면과 2단계 힌트는 수학 탐험관 공용 부품(MathExplorer.makeUi, MathDrill)을 그대로 쓴다.
 // - 숙제 책의 문제와 답은 보여 주지 않는다.
@@ -163,17 +163,21 @@
       markOwe: function (unit) { return mark(unit, 'owe', true); }, // 노션을 못 읽어 미룬 보석 (이 기기에만)
       unmarkOwe: function (unit) { unmark(unit, 'owe'); },
       markLearn: function (unit) { return mark(unit, 'learn', today()); },
+      markWords: function (unit) { return mark(unit, 'words', today()); }, // 이 기기에만 (노션 「숙제기록」에는 칸이 없다)
       markPaper: function (unit) { return mark(unit, 'paper', today()); },
       markPaid: function (unit) { return mark(unit, 'paid', true); },
       unmarkPaid: function (unit) { unmark(unit, 'paid'); }
     };
   }
 
-  // 세 칸의 상태. again: 'closed' | 'tomorrow' | 'open' (부모는 모두 열어 봄)
-  function stepsOf(record, today, parent) {
+  // 네 칸의 상태. again: 'closed' | 'tomorrow' | 'open' (부모는 모두 열어 봄)
+  // words: 'ready' | 'wait'(불러오는 중) | 'none'(못 불러옴. 숙제 책을 막지 않는다)
+  function stepsOf(record, today, parent, words) {
     var r = record || {};
     var again = !r.paper ? 'closed' : (r.paper < today ? 'open' : 'tomorrow');
-    return { learnDone: Boolean(r.learn), paperOpen: Boolean(parent || r.learn), paperDone: Boolean(r.paper), again: parent ? 'open' : again };
+    var wordsDone = Boolean(r.words);
+    return { learnDone: Boolean(r.learn), wordsDone: wordsDone, wordsOpen: Boolean(parent || r.learn),
+      paperOpen: Boolean(parent || (r.learn && (wordsDone || r.paper || words === 'none'))), paperDone: Boolean(r.paper), again: parent ? 'open' : again };
   }
 
   function questUrl(unit, child) {
@@ -218,7 +222,8 @@
     var ui = global.MathExplorer.makeUi(say, function () { call('fairyPraise'); }, function () { call('fairyEncourage'); }, { hintSteps: 2 });
     var el = ui.el;
     var rounds = [];
-    var words = []; // 국어 낱말 (다시 만나기 ✅용)
+    var words = []; // 국어 낱말 (낱말 익히기, 다시 만나기 ✅)
+    var wordsState = global.KoreanHomeworkWords && typeof global.fetchVocaFromNotion === 'function' ? 'wait' : 'none';
     var sync = (opts && opts.sync) || (global.KoreanHomeworkSync ? global.KoreanHomeworkSync.open(store)
       : function () { return Promise.resolve({ state: 'local', changed: false }); });
     var synced = ''; // 마지막 결과: '' | 'ok' | 'local' | 'fail'
@@ -241,14 +246,20 @@
       if (!M || !store.child) return false;
       return metCount(words, unit, M.loadStore(store.child), M.parseMastery) >= MET_WORDS;
     }
+    function wordsFor(round) {
+      return global.KoreanHomeworkWords ? global.KoreanHomeworkWords.wordsOf(words, round.unit) : [];
+    }
     function stateOf(round) {
-      var s = stepsOf(store.get(round.unit), store.today(), store.parent);
+      var state = wordsState === 'ready' && !wordsFor(round).length ? 'none' : wordsState;
+      var s = stepsOf(store.get(round.unit), store.today(), store.parent, state);
+      s.words = state;
       s.met = s.paperDone && met(round.unit); // 용어방에서 먼저 맞혔어도 숙제 뒤에 ✅
       return s;
     }
     function nowText(s) {
-      if (s.learnDone && s.paperDone && s.met) return '세 칸을 모두 마쳤어요';
+      if (s.learnDone && s.paperDone && s.met) return '모두 마쳤어요';
       if (!s.learnDone) return '🌱 먼저 배우기부터';
+      if (!s.wordsDone && s.words !== 'none') return '📇 숙제에 나올 낱말 익히기';
       if (!s.paperDone) return '📖 숙제 책을 펴요';
       return s.again === 'open' ? '👋 낱말을 다시 만나요' : '👋 내일 다시 만나요';
     }
@@ -258,7 +269,7 @@
       var btn = ui.button('', 'mx-btn hw-round', function () { showRound(round); });
       btn.appendChild(el('span', 'hw-round-title', round.title));
       btn.appendChild(el('span', 'hw-round-now', nowText(s)));
-      var marks = el('span', 'hw-round-marks', [s.learnDone, s.paperDone, s.met].map(function (d) { return d ? '✅' : '⬜'; }).join(''));
+      var marks = el('span', 'hw-round-marks', (store.parent ? [s.learnDone, s.paperDone, s.met] : [s.learnDone, s.wordsDone, s.paperDone, s.met]).map(function (d) { return d ? '✅' : '⬜'; }).join(''));
       marks.setAttribute('aria-hidden', 'true');
       btn.appendChild(marks);
       return btn;
@@ -318,10 +329,21 @@
     function showRound(round) {
       var s = stateOf(round);
       var learn = stepCard('🌱', '먼저 배우기', s.learnDone ? 'done' : 'now',
-        s.learnDone ? '다 배웠어요. 언제든 다시 볼 수 있어요.' : '숙제에 나올 낱말의 비밀을 먼저 찾아요. ' + round.items.length + '문제예요.',
+        s.learnDone ? '다 배웠어요. 언제든 다시 볼 수 있어요.' : '낱말 속에 숨은 규칙을 먼저 찾아요. ' + round.items.length + '문제예요.',
         [ui.button(s.learnDone ? '다시 배우기' : '▶ 시작', s.learnDone ? 'mx-btn' : 'mx-btn primary', function () { startLearn(round); })]);
 
-      var paperText = !s.paperOpen ? '먼저 배우기를 마치면 열려요.'
+      var wordsText = !s.wordsOpen ? '먼저 배우기를 마치면 열려요.'
+        : s.words === 'wait' ? '낱말을 불러오는 중이에요…'
+          : s.words === 'none' ? '지금은 낱말을 불러오지 못했어요. 숙제 책부터 풀어도 돼요.'
+            : store.parent ? '숙제에 나올 낱말 ' + wordsFor(round).length + '개예요. 마쳤는지는 아이 기기에서만 보여요.'
+              : s.wordsDone ? '낱말을 다 익혔어요. 언제든 다시 볼 수 있어요.'
+                : s.paperDone ? '숙제 책을 풀 때 몰랐던 낱말이 있었나요? 여기서 익힐 수 있어요.'
+                  : '숙제에 나올 낱말 ' + wordsFor(round).length + '개를 뜻과 함께 익혀요. 모르는 낱말이 있어도 괜찮아요.';
+      var learned = s.wordsDone && !store.parent;
+      var wordStep = stepCard('📇', '낱말 익히기', learned ? 'done' : (s.wordsOpen && s.words === 'ready' ? 'now' : 'locked'), wordsText,
+        s.wordsOpen && s.words === 'ready' ? [ui.button(learned ? '다시 익히기' : '▶ 시작', learned ? 'mx-btn' : 'mx-btn primary', function () { startWords(round); })] : []);
+
+      var paperText = !s.paperOpen ? '낱말 익히기를 마치면 열려요.'
         : (s.paperDone ? '숙제 책까지 다 풀었어요!' : '숙제 책 ' + round.grade + '의 「' + round.title + '」를 펴고 풀어요.');
       var paper = stepCard('📖', '숙제 책 풀기', s.paperDone ? 'done' : (s.paperOpen ? 'now' : 'locked'), paperText,
         s.paperOpen && !s.paperDone ? [
@@ -331,7 +353,7 @@
             showRound(round); // 화면을 바꿀 때 소리를 멈추므로 칭찬은 그다음에
             call('fairyPraise');
           }),
-          ui.button('막혔어요', 'mx-btn', function () { startLearn(round); })
+          ui.button('막혔어요', 'mx-btn', function () { if (s.words === 'ready') startWords(round); else startLearn(round); })
         ] : []);
 
       var againText = { closed: '숙제 책을 다 풀면 다음 날 열려요.', tomorrow: '내일 열려요. 오늘은 여기까지!', open: '숙제에서 만난 낱말을 새 문장으로 다시 만나요.' }[s.again];
@@ -346,7 +368,20 @@
       head.appendChild(el('p', 'hw-book', '📗 숙제 책 ' + round.grade));
       head.appendChild(el('h2', 'mx-title', round.title));
       head.appendChild(ui.button('📚 다른 회차', 'mx-btn', showList));
-      show([head, learn, paper, again], function () { showRound(round); });
+      show([head, learn, wordStep, paper, again], function () { showRound(round); });
+    }
+
+    // 📇 낱말 익히기: 숙제 책을 펴기 전에 (보석은 먼저 배우기에서만)
+    function startWords(round) {
+      global.KoreanHomeworkWords.start({
+        ui: ui, words: wordsFor(round), show: show, say: say,
+        onQuit: function () { showRound(round); },
+        onDone: function () {
+          store.markWords(round.unit);
+          showRound(round); // 화면을 바꿀 때 소리를 멈추므로 칭찬은 그다음에
+          call('fairyPraise');
+        }
+      });
     }
 
     // 🌱 먼저 배우기: 문항을 제목(Q01…) 순서대로 한 번씩
@@ -439,14 +474,16 @@
         if (document.visibilityState === 'visible' && rounds.length && redraw) syncNow().then(function () { if (redraw === showList) payOwed(); });
       });
     }
-    // 낱말은 ✅ 표시에만 쓴다. 늦거나 실패해도 화면은 그대로
+    // 낱말이 늦으면 「불러오는 중」, 실패하면 숙제 책을 막지 않는다
     function loadWords() {
       if (typeof global.fetchVocaFromNotion !== 'function') return;
+      function settle(list) {
+        words = list || [];
+        wordsState = words.length && global.KoreanHomeworkWords ? 'ready' : 'none';
+        if (redraw) redraw();
+      }
       Promise.resolve(global.fetchVocaFromNotion({ subject: '국어', studentName: store.child === 'minseo' ? '민서' : '민수' }))
-        .then(function (list) {
-          words = list || [];
-          if (words.length && redraw) redraw();
-        }, function () {});
+        .then(settle, function () { settle([]); });
     }
     return load();
   }
