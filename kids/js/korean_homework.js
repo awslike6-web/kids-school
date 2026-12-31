@@ -141,14 +141,14 @@
     // 노션에 올릴 몫
     function shared(unit) {
       var r = get(unit);
-      return { learn: r.learn || '', paper: r.paper || '', paid: Boolean(r.paid && !holding[unit]) };
+      return { learn: r.learn || '', paper: r.paper || '', paid: Boolean(r.paid && !holding[unit]), words: r.words || '' };
     }
     // 노션과 합친 기록을 받아 적는다 (부모는 화면 안에서만) → 달라졌으면 true
     function absorb(unit, rec) {
       var d = all();
       var was = get(unit);
       var r = Object.assign({}, was);
-      ['learn', 'paper', 'paid'].forEach(function (k) { if (rec[k]) r[k] = rec[k]; });
+      ['learn', 'paper', 'paid', 'words'].forEach(function (k) { if (rec[k]) r[k] = rec[k]; });
       if (rec.paid) delete r.owe;
       if (JSON.stringify(r) === JSON.stringify(was)) return false;
       d[unit] = r;
@@ -163,7 +163,7 @@
       markOwe: function (unit) { return mark(unit, 'owe', true); }, // 노션을 못 읽어 미룬 보석 (이 기기에만)
       unmarkOwe: function (unit) { unmark(unit, 'owe'); },
       markLearn: function (unit) { return mark(unit, 'learn', today()); },
-      markWords: function (unit) { return mark(unit, 'words', today()); }, // 이 기기에만 (노션 「숙제기록」에는 칸이 없다)
+      markWords: function (unit) { return mark(unit, 'words', today()); },
       markPaper: function (unit) { return mark(unit, 'paper', today()); },
       markPaid: function (unit) { return mark(unit, 'paid', true); },
       unmarkPaid: function (unit) { unmark(unit, 'paid'); }
@@ -259,7 +259,7 @@
     function nowText(s) {
       if (s.learnDone && s.paperDone && s.met) return '모두 마쳤어요';
       if (!s.learnDone) return '🌱 먼저 배우기부터';
-      if (!s.wordsDone && s.words !== 'none') return '📇 숙제에 나올 낱말 익히기';
+      if (!s.paperDone && !s.wordsDone && s.words !== 'none') return '📇 숙제에 나올 낱말 익히기';
       if (!s.paperDone) return '📖 숙제 책을 펴요';
       return s.again === 'open' ? '👋 낱말을 다시 만나요' : '👋 내일 다시 만나요';
     }
@@ -269,7 +269,7 @@
       var btn = ui.button('', 'mx-btn hw-round', function () { showRound(round); });
       btn.appendChild(el('span', 'hw-round-title', round.title));
       btn.appendChild(el('span', 'hw-round-now', nowText(s)));
-      var marks = el('span', 'hw-round-marks', (store.parent ? [s.learnDone, s.paperDone, s.met] : [s.learnDone, s.wordsDone, s.paperDone, s.met]).map(function (d) { return d ? '✅' : '⬜'; }).join(''));
+      var marks = el('span', 'hw-round-marks', [s.learnDone, s.wordsDone, s.paperDone, s.met].map(function (d) { return d ? '✅' : '⬜'; }).join(''));
       marks.setAttribute('aria-hidden', 'true');
       btn.appendChild(marks);
       return btn;
@@ -334,14 +334,12 @@
 
       var wordsText = !s.wordsOpen ? '먼저 배우기를 마치면 열려요.'
         : s.words === 'wait' ? '낱말을 불러오는 중이에요…'
-          : s.words === 'none' ? '지금은 낱말을 불러오지 못했어요. 숙제 책부터 풀어도 돼요.'
-            : store.parent ? '숙제에 나올 낱말 ' + wordsFor(round).length + '개예요. 마쳤는지는 아이 기기에서만 보여요.'
-              : s.wordsDone ? '낱말을 다 익혔어요. 언제든 다시 볼 수 있어요.'
-                : s.paperDone ? '숙제 책을 풀 때 몰랐던 낱말이 있었나요? 여기서 익힐 수 있어요.'
-                  : '숙제에 나올 낱말 ' + wordsFor(round).length + '개를 뜻과 함께 익혀요. 모르는 낱말이 있어도 괜찮아요.';
-      var learned = s.wordsDone && !store.parent;
-      var wordStep = stepCard('📇', '낱말 익히기', learned ? 'done' : (s.wordsOpen && s.words === 'ready' ? 'now' : 'locked'), wordsText,
-        s.wordsOpen && s.words === 'ready' ? [ui.button(learned ? '다시 익히기' : '▶ 시작', learned ? 'mx-btn' : 'mx-btn primary', function () { startWords(round); })] : []);
+          : s.words === 'none' ? '지금은 낱말을 불러오지 못했어요.' + (s.paperDone ? ' 나중에 다시 열어 주세요.' : ' 숙제 책부터 풀어도 돼요.')
+            : s.wordsDone ? '낱말을 다 익혔어요. 언제든 다시 볼 수 있어요.'
+              : s.paperDone ? '숙제 책을 풀 때 몰랐던 낱말이 있었나요? 여기서 익힐 수 있어요.'
+                : '숙제에 나올 낱말 ' + wordsFor(round).length + '개를 뜻과 함께 익혀요. 모르는 낱말이 있어도 괜찮아요.';
+      var wordStep = stepCard('📇', '낱말 익히기', s.wordsDone ? 'done' : (s.wordsOpen && s.words === 'ready' ? 'now' : 'locked'), wordsText,
+        s.wordsOpen && s.words === 'ready' ? [ui.button(s.wordsDone ? '다시 익히기' : '▶ 시작', s.wordsDone ? 'mx-btn' : 'mx-btn primary', function () { startWords(round); })] : []);
 
       var paperText = !s.paperOpen ? '낱말 익히기를 마치면 열려요.'
         : (s.paperDone ? '숙제 책까지 다 풀었어요!' : '숙제 책 ' + round.grade + '의 「' + round.title + '」를 펴고 풀어요.');
@@ -378,6 +376,7 @@
         onQuit: function () { showRound(round); },
         onDone: function () {
           store.markWords(round.unit);
+          syncNow();
           showRound(round); // 화면을 바꿀 때 소리를 멈추므로 칭찬은 그다음에
           call('fairyPraise');
         }

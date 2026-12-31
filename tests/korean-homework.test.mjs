@@ -53,9 +53,9 @@ test('숙제 책은 낱말을 익힌 뒤에 열린다. 낱말을 못 불러오�
   const storage = memoryStorage({ currentUser: 'son', currentUserName: '민수' });
   const s = H.openStore({ storage });
   s.markWords(U1);
-  assert.deepEqual(plain(s.shared(U1)), { learn: '', paper: '', paid: false }, '노션 형식은 그대로');
+  assert.deepEqual(plain(s.shared(U1)), { learn: '', paper: '', paid: false, words: s.today() }, '노션에 올릴 몫에 들어간다');
   s.absorb(U1, { learn: day });
-  assert.ok(s.get(U1).words, '노션과 합쳐도 이 기기의 표시는 남는다');
+  assert.ok(s.get(U1).words, '노션에 아직 없어도 이 기기의 표시는 남는다');
 });
 
 test('낱말 익히기: 그 회차 낱말만 등록 순서대로, 네 개씩 묶는다', () => {

@@ -59,13 +59,13 @@ test('합치기: 순서를 바꿔도 같고, 이른 날짜와 「받음」이 �
   const a = { '5-1#1': { learn: '2026-12-28', paper: '', paid: true }, '5-1#2': { learn: '2026-12-29', paper: '', paid: false } };
   const b = { '5-1#1': { learn: '2026-12-27', paper: '2026-12-30', paid: false } };
   assert.deepEqual(plain(S.merge(a, b)), plain(S.merge(b, a)));
-  assert.deepEqual(plain(S.merge(a, b)['5-1#1']), { learn: '2026-12-27', paper: '2026-12-30', paid: true });
+  assert.deepEqual(plain(S.merge(a, b)['5-1#1']), { learn: '2026-12-27', paper: '2026-12-30', paid: true, words: '' });
   assert.deepEqual(plain(S.merge(S.merge(a, b), b)), plain(S.merge(a, b)));
 });
 
 test('글 형식: 되돌려 읽으면 같고, 34회차를 다 채워도 한 칸에 들어가고, 모르는 글은 덮지 않는다', () => {
   const full = {};
-  for (const g of ['5-1', '5-2']) for (let i = 1; i <= 17; i += 1) full[`${g}#${i}`] = { learn: '2026-12-27', paper: '2027-01-15', paid: true };
+  for (const g of ['5-1', '5-2']) for (let i = 1; i <= 17; i += 1) full[`${g}#${i}`] = { learn: '2026-12-27', paper: '2027-01-15', paid: true, words: '2026-12-28' };
   assert.ok(S.pack(full).length < 1800, String(S.pack(full).length));
   assert.deepEqual(plain(S.parse(S.pack(full))), full);
   assert.deepEqual(plain(S.parse('')), {});
@@ -338,4 +338,15 @@ test('부모 모드 상태: 아이면 빈 값, 시각이 없으면 풀림(이름
   assert.equal(back.w.went, 'index.html?who=1');
   assert.equal(back.storage.getItem('currentUserName'), '엄마');
   assert.equal(parentDevice({ currentUserName: '엄마', MINMIN_ADMIN_SESSION_AT: String(Date.now()) }).P.state(), 'on');
+});
+
+test('낱말 익힌 날: 이른 날이 남고, 넷째 값이 없는 옛 글도 읽으며, 없으면 쓰지 않는다', () => {
+  const old = '{"v":1,"r":{"5-1#3":["261230","261231",1]}}';
+  const read = S.parse(old);
+  assert.equal(read['5-1#3'].words, '');
+  assert.equal(S.pack(read), old, '낱말을 안 익힌 회차는 글이 그대로라 괜히 다시 올리지 않는다');
+  const merged = S.merge(read, { '5-1#3': { learn: '', paper: '', paid: false, words: '2027-01-01' } });
+  assert.equal(S.pack(merged), '{"v":1,"r":{"5-1#3":["261230","261231",1,"270101"]}}');
+  assert.equal(S.merge(merged, { '5-1#3': { words: '2026-12-31' } })['5-1#3'].words, '2026-12-31');
+  assert.deepEqual(plain(S.parse(S.pack(merged))), plain(merged));
 });
