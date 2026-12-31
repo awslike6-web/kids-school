@@ -509,14 +509,14 @@
     // 맞힌 뒤 다음 문제를 기다리는 동안에는 다시 채점·보상하지 않는다 (객관식·단답 공용)
     let isAdvancing = false, advanceTimer = null;
     function cancelNext() { clearTimeout(advanceTimer); isAdvancing = false; } // 서가·다른 지문으로 옮기면 기다리던 넘김을 버린다
-    function goNextSoon() {
+    function goNextSoon(waitMs = 1200) {
         isAdvancing = true;
         advanceTimer = setTimeout(() => {
             isAdvancing = false;
             isHintOpen = false;
             activeQuestionIdx++;
             renderQuestionStep();
-        }, 1200);
+        }, waitMs);
     }
 
     function chooseAnswer(selectedIdx) {
@@ -568,6 +568,23 @@
     }
 
     /**
+     * 단답 채점: 띄어쓰기·영어 대소문자·끝의 문장 부호는 보지 않는다 (폰 자판이 첫 글자를 바꾸거나 마침표를 붙여서).
+     * 대문자로 시작하는 정답을 소문자로 썼으면 맞게 하고 note로 바른 표기를 알려 준다.
+     */
+    function checkShortAnswer(q, userText) {
+        const normalize = v => {
+            const compact = String(v ?? '').replace(/\s+/g, '').toLowerCase();
+            return compact.replace(/[.!?。]+$/, '') || compact;
+        };
+        const user = normalize(userText);
+        const answers = (Array.isArray(q.answer) ? q.answer : [q.answer]).map(a => String(a ?? '').trim());
+        const matched = user ? answers.find(a => normalize(a) === user) : undefined;
+        if (matched === undefined) return { ok: false, note: '' };
+        const needsCapital = /^[A-Z]/.test(matched) && /^[a-z]/.test(String(userText).trim());
+        return { ok: true, note: needsCapital ? `맞았어요! 나라 이름이나 문장의 첫 글자는 대문자예요. 「${matched}」라고 써요.` : '' };
+    }
+
+    /**
      * ✍️ 단답형 주관식 제출
      */
     function submitShortAnswer() {
@@ -582,9 +599,7 @@
         }
 
         const q = activePassage.questions[activeQuestionIdx];
-        const correctAnswers = Array.isArray(q.answer) ? q.answer : [String(q.answer || "").trim()];
-
-        const isMatch = correctAnswers.some(ans => ans.replace(/\s+/g, '') === userText.replace(/\s+/g, ''));
+        const { ok: isMatch, note } = checkShortAnswer(q, userText);
         const track = trackQuestion();
         if (track) {
             if (isMatch) track.done();
@@ -607,7 +622,8 @@
                 window.triggerAwardDispense(1, 'reading');
             }
 
-            goNextSoon();
+            if (note && msgEl) msgEl.textContent = note;
+            goNextSoon(note ? 3500 : undefined); // 안내를 읽을 시간을 준다
         } else {
             inputEl.classList.add('wrong');
             if (typeof window.fairyEncourage === 'function') {
@@ -729,6 +745,7 @@
         closeBottomSheet,
         chooseAnswer,
         resolveAnswerIndex,
+        checkShortAnswer,
         submitShortAnswer,
         toggleTts,
         stopAudio,
