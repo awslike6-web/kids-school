@@ -210,7 +210,7 @@ window.SYSTEM_MAP_GENERATED = {
       {"name": "study_usage_report_spec.md", "path": "kids-school-main/docs/study_usage_report_spec.md", "domain": [], "docs": ["learning_settings_chunk_spec.md", "today_path_spec.md", "core_catalog_archive.md"]},
       {"name": "tactile_toys_spec.md", "path": "kids-school-main/docs/tactile_toys_spec.md", "domain": [], "docs": ["family_bingo_spec.md", "core_catalog_archive.md"]},
       {"name": "today_path_spec.md", "path": "kids-school-main/docs/today_path_spec.md", "domain": [], "docs": ["CORE_CATALOG.md", "core_catalog_archive.md"]},
-      {"name": "vacation_plan_spec.md", "path": "kids-school-main/docs/vacation_plan_spec.md", "domain": [], "docs": ["english_spec.md", "korean_spec.md", "CORE_CATALOG.md"]},
+      {"name": "vacation_plan_spec.md", "path": "kids-school-main/docs/vacation_plan_spec.md", "domain": [], "docs": ["english_spec.md", "korean_spec.md", "math_5-2_ranges_spec.md"]},
       {"name": "video_unit_spec.md", "path": "kids-school-main/docs/video_unit_spec.md", "domain": [], "docs": ["other_subjects_spec.md", "science_spec.md", "core_catalog_archive.md"]},
       {"name": "world_module_spec.md", "path": "kids-school-main/docs/world_module_spec.md", "domain": [], "docs": ["gallery_archive_spec.md", "homework_sync_spec.md", "core_catalog_archive.md"]}
     ],
