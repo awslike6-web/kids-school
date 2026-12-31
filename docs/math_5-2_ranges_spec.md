@@ -10,9 +10,18 @@
 | 관 | 살펴보기(옛 활동) | 연습 유형(기록 이름 `g:range-*`) |
 | :--- | :--- | :--- |
 | 1관 수의 범위 | 수직선 장면 여섯(20세 이상 … 60 초과 70 이하)과 수 카드 | `set-ge·gt·le·lt` 알맞은 수 모두 고르기 · `line` 수직선 읽기 · `life` 생활 장면에서 들어가는 수 |
-| 2관 반올림 언덕 | 자리 넷과 숫자 0~9를 골라 구슬 굴리기 | `int` 자연수 · `dec` 소수, 그리고 `look`(어느 자리를 볼까) 또는 `back`(반올림하면 280이 되는 수) |
-| 3관 올림·버림·반올림 | 배지 상자(올림)·지폐 바꾸기(버림)·관중 수(반올림), 수를 직접 넣기 | `up` · `down`(상자·돈·계산 중 하나씩) · `crowd` 반올림 |
+| 2관 올림 | 자리(십·백·천)를 골라 수를 가르고 결과 보기 | `up-num` 자리까지 나타내기 · `up-life` 생활 · `up-back` 거꾸로 |
+| 3관 버림 | 〃 | `down-num` · `down-life` · `down-back` |
+| 4관 반올림 언덕 | 자리 넷과 숫자 0~9를 골라 구슬 굴리기 | `int` 자연수 · `dec` 소수, 그리고 `look`(어느 자리를 볼까) 또는 `back`(반올림하면 280이 되는 수) |
+| 5관 올림·버림·반올림 | 배지 상자(올림)·지폐 바꾸기(버림)·관중 수(반올림), 수를 직접 넣기 | `up` · `down`(상자·돈·계산 중 하나씩) · `crowd` 반올림 |
 | 퀴즈 배틀 | 옛 퀴즈 섹션 | 노션 문제. 코드에 박혀 있던 10제는 노션에 이미 같은 것이 있어 지웠다 |
+
+2·3관은 2026-12-31에 더했다(민수 방학 숙제 1~4쪽과 같은 차례).
+- **자연수만** 나온다. 민수가 소수를 아직 배우지 않아서다. 소수의 올림·버림은 앱에 없다.
+- 한 판: 세 자리 수 → 네·다섯 자리 수 → 생활 또는 거꾸로(반반). 0이 든 수가 자주 나오고, 남는 수가 없어 그대로인 수도 가끔 나온다.
+- 올림·버림의 뜻은 접지 않고 늘 보인다. 틀리면 수를 자리에서 갈라 아래에 남는 수를 보여 준다(답은 적지 않음).
+- 옛 2·3관은 4·5관이 되었다. 진도 이름표(`id`)는 옛 제목을 그대로 써서 이미 받은 ✅가 남는다.
+- 방학 계획 카드의 「남는 날에 하기」가 `?tab=2`·`?tab=3`으로 연다([`vacation_plan_spec.md`](vacation_plan_spec.md) §3-1).
 
 옛 화면과 다른 점:
 
@@ -30,4 +39,4 @@
 
 ## 3. 파일
 
-`ranges_estimation.html`(껍데기) · `js/ranges_estimation-core.js`(`RangeCore`, 화면 없음) · `js/ranges_estimation-draw.js`(`RangeDraw`: 수직선·언덕) · `js/ranges_estimation-labs.js`(`RangeLabs`) · `kids/css/math_ranges_estimation.css` · 시험 `tests/math-ranges-estimation.test.mjs`.
+`ranges_estimation.html`(껍데기) · `js/ranges_estimation-core.js`(`RangeCore`, 화면 없음) · `js/ranges_estimation-draw.js`(`RangeDraw`: 수직선·언덕·자리 가르기) · `js/ranges_estimation-labs.js`(`RangeLabs`) · `kids/css/math_ranges_estimation.css` · 시험 `tests/math-ranges-estimation.test.mjs`.

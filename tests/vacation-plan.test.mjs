@@ -302,6 +302,26 @@ test('수학 표는 진짜 탐험관과 열쇠·관 수가 같고, 그 화면들
   }
 });
 
+test('민수 「남는 날에 하기」: 진짜 관과 맞고, 13관 수·오늘 표시·다음 할 것을 바꾸지 않는다', () => {
+  const config = unitPage('ranges_estimation', { child: 'minsu' }).config;
+  for (const m of P.MATH_EXTRA) {
+    assert.equal(config.key, m.key);
+    assert.equal(config.labs[m.lab - 1].title, `${m.lab}관 ${m.title}`);
+    assert.ok(!P.MATH_MINSU.some((x) => x.key === m.key));
+  }
+  const html = read(`${MATH}ranges_estimation.html`);
+  assert.ok(html.indexOf('core/inventory-note.js') > 0 && html.indexOf('js/vacation_record.js') > html.indexOf('core/inventory-note.js'));
+  assert.ok(html.indexOf('js/vacation_record.js') < html.indexOf('math_explorer-shell.js'));
+  const rec = { v: 1, m: { range52: ['', '261230'] } };
+  const math = rowsOf({ child: 'minsu', rec })[2];
+  assert.deepEqual([math.done, math.total, math.mark, math.text], [0, 13, 'none', '3-1 덧셈과 뺄셈 4관 · 받아내림 두 번']);
+  assert.deepEqual(plain(P.extras('minsu', rec)).map((x) => [x.title, x.done, x.paper, x.href]), [
+    ['올림', true, '1~2쪽', 'kids/subjects/math/ranges_estimation.html?tab=2'],
+    ['버림', false, '3~4쪽', 'kids/subjects/math/ranges_estimation.html?tab=3']
+  ]);
+  assert.equal(P.extras('minseo', rec).length, 0);
+});
+
 test('민수 수학 13관 표는 진짜 탐험관과 열쇠·관 번호·관 이름이 같고, 9개 화면 모두 방학 기록을 싣는다', () => {
   assert.equal(P.MATH_MINSU.length, 13);
   const configs = new Map();

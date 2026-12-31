@@ -60,13 +60,19 @@
 - 부모 프로필이면 「✏️ 체크 고치기」. 민수 국어는 방학숙제 기록을 따르므로 여기서 고치지 않고, 민수 수학 13개 관은 번호·단원·관 번호·관 이름으로 하나씩 켜고 끈다.
 - 돌아오면(`pageshow` persisted, `visibilitychange`) 새로 읽는다. 듣는 자리는 파일이 실릴 때 한 번만 단다. 늦게 온 답은 지금 보이는 아이와 같을 때만 그린다. 노션에서 온 글은 `textContent`로만 넣는다.
 
+### 3-1. 민수 「남는 날에 하기」 (2026-12-31)
+- 세 줄 아래에 접힌 칸으로 둔다. 13관을 마치고 더 하고 싶은 날에만 하는 것이라 **오늘 표시(✅·🌱), 13관 수, 「다음에 할 것」에 넣지 않는다.**
+- 표는 `MATH_EXTRA`: 5-2 수의 범위와 어림 2관 올림(수학 숙제 1~2쪽) · 3관 버림(3~4쪽). 앱에서 먼저 배우고 종이 숙제의 자연수 문제만 푼다(소수 문제는 건너뜀).
+- 저장은 다른 관과 같은 `m.range52[관번호-1]`. 부모의 「체크 고치기」에도 따로 묶여 나온다.
+- 숙제의 문제나 답은 적지 않고 쪽 번호만 둔다.
+
 ## 4. 방학 받아쓰기 따로 빼기
 - 받아쓰기 훈련소의 회차 고르기 위에 「❄️ 겨울방학」「🏫 학교 받아쓰기」 두 단추를 둔다. 한 번에 한 묶음만 보인다. 단원 이름이 「겨울방학 N회」인 것이 방학 묶음이다.
 - 처음에는 방학 회차가 다 끝나지 않았으면 방학 묶음, 다 끝났으면 학교 묶음. 방학 회차가 없으면 단추 없이 지금 화면 그대로다.
 - 카드에는 「3회」와 단원 이름을 나누어 적는다.
 
 ## 5. 파일
-`kids/js/vacation_record.js`(형식·저장) · `kids/js/lobby_vacation_plan.js`(카드) · 고침: `english_common.js` · `english_chat.js` · `english_unit_bar.js` · `english.html` · `kids/core/reading_engine.js` · `korean_common.js` · `korean_dictation.js` · `korean.html` · `math_explorer-shell.js` · 1학년 탐험관 아홉 화면 · 민수 수학 탐험관 아홉 화면(`add_sub_three`·`mul_by_one`·`division_concept`·`time_clock`·`mul_three_two`·`div_by_one`·`multiply_divide`·`fractions_decimals`·`fraction_group`) · `arithmetic_goals.js` · `lobby.html` · `lobby_controller.js`
+`kids/js/vacation_record.js`(형식·저장) · `kids/js/lobby_vacation_plan.js`(카드) · 고침: `english_common.js` · `english_chat.js` · `english_unit_bar.js` · `english.html` · `kids/core/reading_engine.js` · `korean_common.js` · `korean_dictation.js` · `korean.html` · `math_explorer-shell.js` · 1학년 탐험관 아홉 화면 · 민수 수학 탐험관 아홉 화면(`add_sub_three`·`mul_by_one`·`division_concept`·`time_clock`·`mul_three_two`·`div_by_one`·`multiply_divide`·`fractions_decimals`·`fraction_group`) · `ranges_estimation`(남는 날에 하기) · `arithmetic_goals.js` · `lobby.html` · `lobby_controller.js`
 시험: `tests/vacation-plan.test.mjs`
 
 ## 6. 설계 검토 (2026-12-30, 네온 medium 2회)

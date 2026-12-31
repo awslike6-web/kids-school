@@ -1,4 +1,4 @@
-// 5-2 수학 1단원 그림: 수의 범위 수직선·반올림 언덕 (RangeDraw) — docs/math_5-2_ranges_spec.md
+// 5-2 수학 1단원 그림: 수의 범위 수직선·반올림 언덕·자리 아래 가르기 (RangeDraw) — docs/math_5-2_ranges_spec.md
 (function (global) {
   'use strict';
 
@@ -82,7 +82,26 @@
     };
   }
 
-  function picture(ui, pic) { return pic.type === 'hill' ? hill(ui, pic.digit).wrap : line(ui, pic); }
+  // 구하려는 자리에서 수를 가른다: 6,0 | 83. 답은 적지 않고 아래에 남는 수만 보인다. o: { n, unit }
+  function split(ui, o) {
+    var C = global.RangeCore;
+    var text = C.comma(o.n);
+    var cut = text.length;
+    for (var left = String(o.unit).length - 1; left > 0; cut -= 1) if (text[cut - 1] !== ',') left -= 1;
+    var rest = o.n % o.unit;
+    var box = ui.el('div', 're-split');
+    var num = ui.el('p', 're-split-num');
+    num.appendChild(ui.el('span', 're-split-keep', text.slice(0, cut)));
+    num.appendChild(ui.el('span', 're-split-rest', text.slice(cut)));
+    box.appendChild(num);
+    box.appendChild(ui.el('p', 're-split-talk', C.PLACES[o.unit] + ' 아래에 ' + (rest ? C.josa(C.comma(rest), 'i') + ' 남아요' : '남는 수가 없어요')));
+    return box;
+  }
 
-  global.RangeDraw = { line: line, hill: hill, picture: picture };
+  function picture(ui, pic) {
+    if (pic.type === 'split') return split(ui, pic);
+    return pic.type === 'hill' ? hill(ui, pic.digit).wrap : line(ui, pic);
+  }
+
+  global.RangeDraw = { line: line, hill: hill, split: split, picture: picture };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -127,7 +127,7 @@
     };
   }
 
-  // ───────── 2관 반올림 ─────────
+  // ───────── 4관 반올림 (올림·버림과 같이 쓰는 도구 포함) ─────────
 
   var PLACES = { 10: '십의 자리', 100: '백의 자리', 1000: '천의 자리' };
   var ONES = { 1: '일의 자리', 10: '십의 자리', 100: '백의 자리', 1000: '천의 자리' };
@@ -235,7 +235,7 @@
     };
   }
 
-  // ───────── 3관 올림·버림·반올림 생활 ─────────
+  // ───────── 5관 올림·버림·반올림 생활 ─────────
 
   // 올림·버림이 반올림과 다른 답이 되는 수를 넉넉히 낸다 (way: up이면 아래 숫자가 작은 쪽, down이면 큰 쪽)
   function trap(digits, unit, way, rng) {
@@ -317,11 +317,105 @@
     ], unit, function (v) { return comma(v) + '명'; }, rng);
   }
 
+  // ───────── 2관 올림 · 3관 버림: 자연수만, 한 가지 방법만 ─────────
+
+  // 0이 섞인 수 (6,083처럼). 앞자리는 0이 아니고, 단위 아래에 남는 수가 있다. 어림한 답이 반올림과 다른 수를 넉넉히 낸다
+  function mixed(digits, unit, way, rng) {
+    for (var t = 0; t < 200; t += 1) {
+      var n = ri(1, 9, rng);
+      for (var i = 1; i < digits; i += 1) n = n * 10 + (rnd(rng) < 0.3 ? 0 : ri(1, 9, rng));
+      if (n % unit === 0 || down(n, unit) === 0) continue;
+      if (rnd(rng) < 0.3 || (way === 'up' ? below(n, unit) < 5 : below(n, unit) >= 5)) return n;
+    }
+    return digits === 3 ? 304 : digits === 4 ? 6083 : 24608;
+  }
+
+  function carryNum(way, digits, unit, rng) {
+    var isUp = way === 'up';
+    var n = mixed(digits, unit, way, rng);
+    var exact = digits > 3 && rnd(rng) < 0.12; // 가끔은 남는 수가 없어 그대로인 수
+    if (exact) n = down(n, unit);
+    var f = isUp ? up : down;
+    var ans = f(n, unit);
+    var cands = exact
+      ? [{ value: n + unit, mistake: 'exact' }, { value: n - unit, mistake: 'exact' }]
+      : [{ value: isUp ? down(n, unit) : up(n, unit), mistake: 'way' }, { value: isUp ? ans + unit : ans - unit, mistake: 'near' }];
+    if (!exact && isUp) cands.push({ value: n + unit, mistake: 'tail' });
+    if (!exact && unit > 10) cands.push({ value: f(n, unit / 10), mistake: 'place' });
+    if (unit < 1000) cands.push({ value: f(n, unit * 10), mistake: 'place' });
+    return numeric({
+      kind: way + '-num',
+      question: josa(comma(n), 'eul') + ' ' + (isUp ? '올림' : '버림') + '하여 ' + PLACES[unit] + '까지 나타내면?',
+      explain: exact
+        ? PLACES[unit] + ' 아래에 남는 수가 없어요. 그래서 ' + comma(n) + ' 그대로예요.'
+        : PLACES[unit] + ' 아래 수 ' + josa(comma(n % unit), 'eul') + ' ' + (isUp ? '올려요. ' : '버려요. ') + comma(n) + ' → ' + comma(ans),
+      pic: { type: 'split', n: n, unit: unit }
+    }, ans, exact ? cands : cands.filter(function (c) { return c.value !== n; }), unit, comma, rng);
+  }
+
+  // 묶음으로만 사거나 파는 장면: 답이 묶음 수가 아니라 낱개 수
+  function packStory(way, rng) {
+    var isUp = way === 'up';
+    var unit = pick([10, 100], rng);
+    var n = mixed(3, unit, way, rng);
+    var ans = isUp ? up(n, unit) : down(n, unit);
+    var u = isUp ? '장' : '개';
+    return numeric({
+      kind: way,
+      question: isUp
+        ? '색종이를 ' + unit + '장씩 묶어서만 팔아요. ' + n + '명에게 한 장씩 주려면 적어도 몇 장을 사야 할까요?'
+        : '쿠키 ' + n + '개를 한 봉지에 ' + unit + '개씩 담아 팔아요. 많아야 몇 개를 팔 수 있을까요?',
+      explain: isUp
+        ? down(n, unit) + '장만 사면 ' + n % unit + '장이 모자라요. 한 묶음을 더 사서 ' + ans + '장이에요.'
+        : '봉지를 다 채우지 못한 ' + n % unit + '개는 팔 수 없어요. 답은 ' + ans + '개예요.'
+    }, ans, [{ value: isUp ? down(n, unit) : up(n, unit), mistake: 'way' }, { value: isUp ? ans + unit : ans - unit, mistake: 'near' }], unit, function (v) { return v + u; }, rng);
+  }
+
+  function carryLife(way, rng) {
+    var p = pick([countStory, moneyStory, packStory], rng)(way, rng);
+    p.kind = way + '-life';
+    return p;
+  }
+
+  // 거꾸로: 올림(버림)하면 T가 되는 수. 정답 자리(작은·가운데·큰)를 먼저 고른다
+  function carryBack(way, rng) {
+    var isUp = way === 'up';
+    var word = isUp ? '올림' : '버림';
+    var unit = pick([10, 100, 1000], rng);
+    var T = (unit === 1000 ? ri(12, 88, rng) : ri(13, 89, rng)) * unit;
+    var lo = isUp ? T - unit + 1 : T;
+    var hi = isUp ? T : T + unit - 1;
+    var f = isUp ? up : down;
+    var rank = ri(0, 2, rng);
+    var gap = unit / 10 * 3;
+    var out = [];
+    for (var i = 0; i < 2; i += 1) out.push(i < rank ? lo - ri(i * gap + 1, i * gap + gap, rng) : hi + ri(i * gap + 1, i * gap + gap, rng));
+    var ans = ri(lo + 1, hi - 1, rng);
+    return {
+      kind: way + '-back',
+      question: word + '하여 ' + PLACES[unit] + '까지 나타내면 ' + comma(T) + '이 되는 수는?',
+      answerText: comma(ans),
+      wrongs: out.map(function (v) { return { token: comma(v), mistake: 'try' }; }),
+      explain: josa(comma(ans), 'eul') + ' ' + word + '하면 ' + comma(T) + '이에요. ' + josa(comma(out[0]), 'eun') + ' ' + comma(f(out[0], unit)) + '이 돼요.'
+    };
+  }
+
+  // 쉬운 것부터: 세 자리 수 → 네·다섯 자리 수 → 생활 또는 거꾸로
+  function carryRound(way, rng) {
+    return [
+      carryNum(way, 3, pick([10, 100], rng), rng),
+      carryNum(way, pick([4, 4, 5], rng), pick([10, 100, 1000], rng), rng),
+      rnd(rng) < 0.5 ? carryLife(way, rng) : carryBack(way, rng)
+    ];
+  }
+
   // ───────── 한 판·힌트 ─────────
 
   function makeRound(num, rng) {
     if (num === 1) return [makeSet(rng), makeLine(rng), makeLife(rng)];
-    if (num === 2) return rnd(rng) < 0.5 ? [makeLook(rng), makeInt(rng), makeDec(rng)] : [makeInt(rng), makeDec(rng), makeBack(rng)];
+    if (num === 2) return carryRound('up', rng);
+    if (num === 3) return carryRound('down', rng);
+    if (num === 4) return rnd(rng) < 0.5 ? [makeLook(rng), makeInt(rng), makeDec(rng)] : [makeInt(rng), makeDec(rng), makeBack(rng)];
     return S.shuffle([makeWay('up', rng), makeWay('down', rng), makeCrowd(rng)], rng);
   }
 
@@ -334,7 +428,18 @@
   var DEC_HINTS = { way: ROUND_HINTS.way, tail: '구하려는 자리 아래는 쓰지 않아요.', place: ROUND_HINTS.place, 'count-slip': ROUND_HINTS.way };
   var EDGE = '기준이 되는 수도 들어가는지 생각해 봐요.';
   var BETWEEN = '수직선에서 어느 두 수 사이인지 생각해 봐요.';
+  function carryHints(way) {
+    return {
+      way: way === 'up' ? '남는 수가 조금이라도 있으면 올려요.' : '남는 수가 많아도 버려요.',
+      tail: ROUND_HINTS.tail, place: ROUND_HINTS.place, near: '그 자리 숫자가 얼마나 달라지는지 다시 봐요.', 'count-slip': '그 자리 숫자가 얼마나 달라지는지 다시 봐요.',
+      exact: '아래에 남는 수가 있는지 먼저 봐요.'
+    };
+  }
   var HINTS = {
+    'up-num': carryHints('up'),
+    'down-num': carryHints('down'),
+    'up-back': { try: '고른 수를 직접 올림해 봐요.' },
+    'down-back': { try: '고른 수를 직접 버림해 봐요.' },
     line: { edge: '점의 속이 찼는지 비었는지 봐요.' },
     life: { edge: EDGE, small: '왼쪽 끝 수와 견주어 봐요.', big: '오른쪽 끝 수와 견주어 봐요.' },
     look: { same: '그 자리의 바로 아래를 봐야 해요.', far: '구하려는 자리에서 한 칸만 내려가요.' },
@@ -345,12 +450,14 @@
     down: { way: '다 채우지 못한 것까지 세지 않았나요?', place: ROUND_HINTS.place, near: BETWEEN, 'count-slip': BETWEEN },
     crowd: ROUND_HINTS
   };
+  HINTS['up-life'] = HINTS.up;
+  HINTS['down-life'] = HINTS.down;
   function hintsOf(p) {
     return HINTS[p.kind] || { edge: EDGE, way: '큰 쪽인지 작은 쪽인지 다시 봐요.' };
   }
 
   global.RangeCore = {
-    PREFIX: PREFIX, WORDS: WORDS, makeRound: makeRound, hintsOf: hintsOf,
+    PREFIX: PREFIX, WORDS: WORDS, PLACES: PLACES, mixed: mixed, makeRound: makeRound, hintsOf: hintsOf,
     up: up, down: down, round: round, below: below, comma: comma, dec: dec, josa: josa,
     rangeOf: rangeOf, band: band, inRange: inRange, phrase: phrase, meaning: meaning
   };

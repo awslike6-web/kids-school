@@ -2,6 +2,7 @@
 body.mx-theme-range { --mx-head-a: #e0f2fe; --mx-head-b: #fef3c7; --mx-line: #bae6fd; --mx-strong: #0c4a6e; --mx-sub: #b45309; --mx-accent: #0369a1; --mx-accent-dark: #075985; --mx-soft: #e0f2fe; --mx-softer: #f0f9ff; }
 
 .mx-theme-range .mx-why { margin: 10px 0; }
+.mx-theme-range .mx-algo + .mx-guide { margin-top: 10px; }
 .mx-theme-range .mx-btn[hidden] { display: none; }
 .mx-later-pic:not(:empty) { margin-top: 10px; }
 .re-chip-btn { border: 0; font: inherit; cursor: pointer; }
@@ -33,6 +34,14 @@ body.mx-theme-range { --mx-head-a: #e0f2fe; --mx-head-b: #fef3c7; --mx-line: #ba
 .mx-label.re-up { fill: #92400e; font-weight: 700; font-size: 14px; }
 .re-ball { transition: transform 0.7s ease-in; }
 .re-ball circle { fill: #6d28d9; stroke: #ffffff; stroke-width: 2; }
+
+/* 자리 아래 가르기 (올림·버림) */
+.re-split { margin: 8px 0; padding: 10px; border-radius: 14px; background: var(--mx-softer); text-align: center; }
+.re-split p { margin: 0; }
+.re-split-num { font-size: 1.7rem; font-weight: 700; color: var(--mx-strong); }
+.re-split-keep { padding: 0 4px; }
+.re-split-rest { padding: 0 6px; border-left: 3px dashed #d97706; border-bottom: 4px solid #dc2626; color: #b91c1c; }
+.re-split .re-split-talk { margin-top: 8px; font-weight: 700; }
 
 /* 살펴보기 */
 .re-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }

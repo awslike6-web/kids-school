@@ -1,4 +1,4 @@
-// 5-2 수의 범위와 어림 탐험관 시험 (docs/math_5-2_ranges_spec.md): 문제 만들기, 세 관·살펴보기·교과서 보기를 실제로 눌러 보기. 노션 미접속.
+// 5-2 수의 범위와 어림 탐험관 시험 (docs/math_5-2_ranges_spec.md): 문제 만들기, 다섯 관·살펴보기·교과서 보기를 실제로 눌러 보기. 노션 미접속.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -19,7 +19,21 @@ const fits = (text, v) => [...text.matchAll(/(\d+)(?: cm| kg| ℃|세)? (이상|
 function checkAnswer(p) {
   const q = p.question;
   const ans = p.answerText;
-  if (p.kind.startsWith('set')) {
+  if (/^(up|down)-/.test(p.kind)) {
+    const f = p.kind.startsWith('up') ? Math.ceil : Math.floor;
+    if (p.kind.endsWith('-back')) {
+      const T = num(q.match(/나타내면 ([\d,]+)이 되는/)[1]);
+      assert.equal(f(num(ans) / unitOf(q)) * unitOf(q), T);
+      p.wrongs.forEach(w => assert.notEqual(f(num(w.token) / unitOf(q)) * unitOf(q), T));
+    } else if (q.includes('몇 상자')) { const [n, k] = [...q.matchAll(/(\d+)개/g)].map(m => Number(m[1])); assert.equal(num(ans), f(n / k)); }
+    else {
+      const pack = q.match(/(\d+)(?:장|개)씩/);
+      const n = num(pack ? q.match(/(\d+)(?:명|개를)/)[1] : q.match(/([\d,]+)(?:원|[을를])/)[1]);
+      const u = pack ? Number(pack[1]) : unitOf(q) || 1000;
+      assert.equal(num(ans), f(n / u) * u, q);
+    }
+    assert.doesNotMatch(q + ans, /\d\.\d/, '자연수만');
+  } else if (p.kind.startsWith('set')) {
     const [from, to] = q.match(/^(\d+)부터 (\d+)까지/).slice(1).map(Number);
     const want = [];
     for (let v = from; v <= to; v += 1) if (fits(q, v)) want.push(v);
@@ -46,7 +60,7 @@ function checkAnswer(p) {
 
 test('문제: 정답이 맞고, 보기 셋이 서로 다르며, 첫 힌트가 있다', () => {
   const kinds = new Set();
-  for (let i = 0; i < 700; i += 1) for (const n of [1, 2, 3]) for (const p of C.makeRound(n)) {
+  for (let i = 0; i < 700; i += 1) for (const n of [1, 2, 3, 4, 5]) for (const p of C.makeRound(n)) {
     kinds.add(p.kind);
     checkAnswer(p);
     const all = [p.answerText, ...p.wrongs.map(w => w.token)];
@@ -55,13 +69,13 @@ test('문제: 정답이 맞고, 보기 셋이 서로 다르며, 첫 힌트가 �
     p.wrongs.forEach(w => assert.ok(C.hintsOf(p)[w.mistake], `${p.kind} ${w.mistake}`));
     assert.doesNotMatch(p.explain, /미만예요|이하이에요|[2459]이라|[013678]라 /);
   }
-  assert.deepEqual([...kinds].sort(), ['back', 'crowd', 'dec', 'down', 'int', 'life', 'line', 'look', 'set-ge', 'set-gt', 'set-le', 'set-lt', 'up']);
+  assert.deepEqual([...kinds].sort(), ['back', 'crowd', 'dec', 'down', 'down-back', 'down-life', 'down-num', 'int', 'life', 'line', 'look', 'set-ge', 'set-gt', 'set-le', 'set-lt', 'up', 'up-back', 'up-life', 'up-num']);
 });
 
 test('정답 자리: 크기 순서로 어느 한 자리에 몰리지 않는다', () => {
   const slot = {};
-  for (let i = 0; i < 3000; i += 1) for (const n of [1, 2, 3]) for (const p of C.makeRound(n)) {
-    if (!['life', 'int', 'dec', 'back', 'up', 'down', 'crowd'].includes(p.kind)) continue;
+  for (let i = 0; i < 3000; i += 1) for (const n of [1, 2, 3, 4, 5]) for (const p of C.makeRound(n)) {
+    if (/^(set|line|look)/.test(p.kind)) continue;
     const at = p.wrongs.filter(w => num(w.token) < num(p.answerText)).length;
     (slot[p.kind] ||= [0, 0, 0])[at] += 1;
   }
@@ -84,8 +98,8 @@ function open(i) {
   return { ...pg, list, box: pg.open(i) };
 }
 
-test('세 관: 문제 셋을 풀면 한 판이 끝나고 기록이 남는다', () => {
-  for (const i of [0, 1, 2]) {
+test('다섯 관: 문제 셋을 풀면 한 판이 끝나고 기록이 남는다', () => {
+  for (const i of [0, 1, 2, 3, 4]) {
     const { box, list, calls } = open(i);
     list.slice(0, 3).forEach(p => tap(box, p.answerText));
     assert.ok(has(box, '한 판 끝!'), `${i + 1}관`);
@@ -123,9 +137,9 @@ test('수직선 그림: 들어가는 끝은 속이 찬 점, 빠지는 끝은 빈
   assert.ok(!pg.calls.log.length, '살펴보기는 기록하지 않는다');
 });
 
-test('2관 살펴보기: 자리마다 고른 숫자로 반올림한 수를 보여 준다', () => {
+test('4관 살펴보기: 자리마다 고른 숫자로 반올림한 수를 보여 준다', () => {
   const pg = unitPage('ranges_estimation');
-  const box = pg.open(1);
+  const box = pg.open(3);
   tap(box, '🔍 언덕에서 굴려 보기');
   const big = () => box.all(e => e.cls.has('re-big'))[0].textContent;
   const digit = d => box.all(e => e.cls.has('re-digits'))[0].all(e => e.textContent === String(d))[0].click();
@@ -136,9 +150,9 @@ test('2관 살펴보기: 자리마다 고른 숫자로 반올림한 수를 보�
   }
 });
 
-test('3관 살펴보기: 상자는 올림, 지폐는 버림, 관중은 반올림. 틀린 입력은 안내만 한다', () => {
+test('5관 살펴보기: 상자는 올림, 지폐는 버림, 관중은 반올림. 틀린 입력은 안내만 한다', () => {
   const pg = unitPage('ranges_estimation');
-  const box = pg.open(2);
+  const box = pg.open(4);
   tap(box, '🔍 상자·지폐·관중 살펴보기');
   const bigs = () => box.all(e => e.cls.has('re-big')).map(e => e.textContent);
   assert.deepEqual(bigs(), ['📦 36상자가 있어야 해요', '💵 18,000원까지 바꿔요', '📰 약 25,000명이 왔어요']);
@@ -149,6 +163,54 @@ test('3관 살펴보기: 상자는 올림, 지폐는 버림, 관중은 반올림
   assert.equal(bigs()[0], '📦 4상자가 있어야 해요');
   assert.ok(has(box, '남는 배지가 없어요.'));
   for (const bad of ['', '0', '99999']) { input.value = bad; input.on.input(); assert.match(bigs()[0], /1부터 9,999까지/); }
+});
+
+test('2·3관: 한 가지 방법만, 자연수만 나온다. 0이 든 수와 남는 수가 없는 수도 나온다', () => {
+  for (const [n, way] of [[2, 'up'], [3, 'down']]) {
+    let zero = 0; let exact = 0; let flat = 0;
+    for (let i = 0; i < 1500; i += 1) {
+      const round = C.makeRound(n);
+      assert.equal(round.length, 3);
+      for (const p of round) {
+        assert.ok(p.kind.startsWith(way + '-'), p.kind);
+        if (!p.pic) continue;
+        if (/0[1-9]/.test(String(p.pic.n))) zero += 1;
+        if (p.pic.n % p.pic.unit === 0) exact += 1;
+        else if (C.round(p.pic.n, p.pic.unit) !== C[way](p.pic.n, p.pic.unit)) flat += 1;
+      }
+    }
+    assert.ok(zero > 300 && exact > 60 && flat > 1500, `${way} ${zero} ${exact} ${flat}`);
+  }
+});
+
+test('2·3관: 뜻이 늘 보이고, 틀리면 남는 수를 갈라 보여 주되 답은 적지 않는다', () => {
+  for (const [i, word] of [[1, '올림'], [2, '버림']]) {
+    const { box, list } = open(i);
+    assert.ok(has(box, `${word}: 구하려는 자리 아래 수를`));
+    tap(box, list[0].wrongs[0].token);
+    const pic = box.all(e => e.cls.has('re-split')).at(-1);
+    assert.match(pic.textContent, /아래에 .*(남아요|남는 수가 없어요)/);
+  }
+});
+
+test('자리 아래 가르기 그림과 살펴보기', () => {
+  const pg = unitPage('ranges_estimation');
+  const box = pg.open(1);
+  tap(box, '🔍 자리를 바꿔 살펴보기');
+  const part = c => box.all(e => e.cls.has(c))[0].textContent;
+  const seen = () => [part('re-split-keep'), part('re-split-rest'), part('re-split-talk'), part('re-big')];
+  assert.deepEqual(seen(), ['2,0', '45', '백의 자리 아래에 45가 남아요', '2,045 → 2,100']);
+  tap(box, '천의 자리까지');
+  assert.deepEqual(seen(), ['2,', '045', '천의 자리 아래에 45가 남아요', '2,045 → 3,000']);
+  tap(box, '십의 자리까지');
+  assert.deepEqual(seen(), ['2,04', '5', '십의 자리 아래에 5가 남아요', '2,045 → 2,050']);
+});
+
+test('관을 끼워 넣어도 옛 2·3관의 ✅ 이름표가 그대로다', () => {
+  const { config } = unitPage('ranges_estimation');
+  assert.deepEqual([...config.labs.map(l => l.title)], ['1관 수의 범위', '2관 올림', '3관 버림', '4관 반올림 언덕', '5관 올림·버림·반올림']);
+  assert.deepEqual([config.labs[3].id, config.labs[4].id], ['2관 반올림 언덕', '3관 올림·버림·반올림']);
+  assert.match(read(PAGE), /id="mxTotal">5</);
 });
 
 test('교과서 보기: 쪽을 넘기고 닫는다. 사진 13장이 모두 있다', () => {

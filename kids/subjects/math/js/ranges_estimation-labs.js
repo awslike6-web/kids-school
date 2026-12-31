@@ -1,4 +1,4 @@
-// 5-2 수학 1단원 수의 범위와 올림·버림·반올림: 1~3관·교과서 보기·퀴즈 배틀 (RangeLabs) — docs/math_5-2_ranges_spec.md
+// 5-2 수학 1단원 수의 범위와 올림·버림·반올림: 1~5관·교과서 보기·퀴즈 배틀 (RangeLabs) — docs/math_5-2_ranges_spec.md
 // 관마다 연습이 먼저(MathPracticeTab), 옛 화면의 수직선·언덕·생활 활동은 접힌 [🔍 살펴보기] 안에 있다
 (function (global) {
   'use strict';
@@ -82,7 +82,62 @@
     peek: { label: '🔍 수직선으로 살펴보기', render: renderLine }
   });
 
-  /* ── 2관 살펴보기: 반올림 언덕 ── */
+  /* ── 2관 올림 · 3관 버림: 자연수로 한 가지씩 (숙제와 같은 차례) ── */
+
+  var UNITS = [10, 100, 1000];
+
+  // 살펴보기: 자리를 골라 수를 가르고, 남는 수를 올리거나 버린 결과를 본다
+  function renderSplit(way) {
+    return function (box, ctx) {
+      var ui = ctx.ui;
+      var n = 2045;
+      var unit = 100;
+      var stage = ui.el('div');
+      var talk = live(ui, 're-talk re-big');
+      function show() {
+        stage.replaceChildren(DRAW.split(ui, { n: n, unit: unit }));
+        talk.textContent = C.comma(n) + ' → ' + C.comma(C[way](n, unit));
+      }
+      box.appendChild(chooser(ui, UNITS.map(function (u) { return C.PLACES[u] + '까지'; }), 1, function (i) { unit = UNITS[i]; show(); }));
+      box.appendChild(stage);
+      box.appendChild(talk);
+      box.appendChild(ui.button('🎲 다른 수로', 'mx-btn', function () { n = C.mixed(4, 1000, way); show(); }));
+      show();
+    };
+  }
+
+  function carryTab(o) {
+    return practiceTab({
+      num: o.num, title: o.title, icon: o.icon, sub: o.sub, say: o.say, steps: o.steps, why: o.why,
+      head: function (ui) { return ui.guide(o.mean); },
+      picture: DRAW.picture,
+      peek: { label: '🔍 자리를 바꿔 살펴보기', render: renderSplit(o.way) }
+    });
+  }
+
+  var tab2 = carryTab({
+    num: 2, way: 'up',
+    title: '2관 올림',
+    icon: '⬆️',
+    sub: '남으면 올려요',
+    say: '2관이에요. 구하려는 자리 아래에 남는 수가 있는지 볼까요?',
+    mean: '올림: 구하려는 자리 아래 수를 올려서 나타내는 방법',
+    steps: ['구하려는 자리 아래를 봐요 (2,045 → 백의 자리면 45)', '조금이라도 남으면 그 자리를 1 크게 해요', '아래는 모두 0으로 써요 (2,100)'],
+    why: ['⬆️ 언제 올림을 쓸까요', '물건을 모두 담거나 돈이 모자라지 않게 낼 때 써요. 1개만 남아도 상자가 하나 더 있어야 하니까 올려요.']
+  });
+
+  var tab3 = carryTab({
+    num: 3, way: 'down',
+    title: '3관 버림',
+    icon: '⬇️',
+    sub: '남아도 버려요',
+    say: '3관이에요. 구하려는 자리 아래에 남는 수는 버려 볼까요?',
+    mean: '버림: 구하려는 자리 아래 수를 버려서 나타내는 방법',
+    steps: ['구하려는 자리 아래를 봐요 (2,098 → 백의 자리면 98)', '아무리 많이 남아도 버려요', '아래는 모두 0으로 써요 (2,000)'],
+    why: ['⬇️ 언제 버림을 쓸까요', '다 찬 상자만 팔거나 동전을 지폐로 바꿀 때 써요. 9개가 남아도 10개가 안 되면 한 상자를 채울 수 없으니까 버려요.']
+  });
+
+  /* ── 4관 살펴보기: 반올림 언덕 ── */
 
   // make(숫자) → [원래 수, 반올림한 수]. 보는 자리의 숫자만 바뀐다
   var SCOPES = [
@@ -117,19 +172,19 @@
     show(false);
   }
 
-  var tab2 = practiceTab({
-    num: 2,
-    title: '2관 반올림 언덕',
+  var tab4 = practiceTab({
+    num: 4,
+    title: '4관 반올림 언덕',
     icon: '⛰️',
     sub: '5부터 올려요',
-    say: '2관이에요. 구하려는 자리 바로 아래 숫자를 살펴볼까요?',
+    say: '4관이에요. 구하려는 자리 바로 아래 숫자를 살펴볼까요?',
     steps: ['구하려는 자리 바로 아래 숫자를 봐요 (4,785 → 백의 자리면 8)', '0, 1, 2, 3, 4면 버려요', '5, 6, 7, 8, 9면 올려요 (4,800)'],
     why: ['⛰️ 왜 5부터 올릴까요', '0부터 9까지 숫자 열 개를 반으로 나누면 0, 1, 2, 3, 4와 5, 6, 7, 8, 9예요. 앞의 다섯은 버리고 뒤의 다섯은 올려서 가까운 쪽으로 나타내는 방법이 반올림이에요.'],
     picture: DRAW.picture,
     peek: { label: '🔍 언덕에서 굴려 보기', render: renderHill }
   });
 
-  /* ── 3관 살펴보기: 상자·지폐·관중 ── */
+  /* ── 5관 살펴보기: 상자·지폐·관중 ── */
 
   var SHOPS = [
     { icon: '🏅', name: '올림: 배지 상자', label: '배지 수', unit: '개', start: 352, max: 9999, sizes: [10, 100], sizeText: function (n) { return n + '개씩'; },
@@ -181,16 +236,20 @@
     });
   }
 
-  var tab3 = practiceTab({
-    num: 3,
-    title: '3관 올림·버림·반올림',
+  var tab5 = practiceTab({
+    num: 5,
+    title: '5관 올림·버림·반올림',
     icon: '📦',
     sub: '생활에서 쓰기',
-    say: '3관이에요. 남는 것을 어떻게 할지 생각하며 골라 볼까요?',
+    say: '5관이에요. 남는 것을 어떻게 할지 생각하며 골라 볼까요?',
     steps: ['올림: 남는 것도 모두 넣어야 할 때 (352 → 360)', '버림: 다 찬 것만 셀 때 (847 → 840)', '반올림: 가까운 수로 말할 때 (228 → 230)'],
     why: ['📦 언제 무엇을 쓸까요', '물건을 모두 담거나 돈이 모자라지 않게 낼 때는 올림을 써요. 다 찬 상자만 팔거나 지폐로 바꿀 때는 버림을 써요. 사람 수처럼 큰 수를 알기 쉽게 말할 때는 반올림을 써요.'],
     peek: { label: '🔍 상자·지폐·관중 살펴보기', render: renderShops }
   });
+
+  // 올림·버림 관을 끼워 넣기 전의 이름표. 이미 받은 ✅가 그대로 남는다
+  tab4.id = '2관 반올림 언덕';
+  tab5.id = '3관 올림·버림·반올림';
 
   /* ── 교과서 보기 ── */
 
@@ -226,7 +285,7 @@
   function start() {
     global.MathExplorer.mount({
       key: 'range52',
-      labs: [tab1, tab2, tab3],
+      labs: [tab1, tab2, tab3, tab4, tab5],
       quiz: global.MathExplorerQuiz.create({
         grade: '5-2',
         unit: '1. 수의 범위와 올림, 버림, 반올림',

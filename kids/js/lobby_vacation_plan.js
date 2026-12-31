@@ -35,6 +35,11 @@
     { key: 'frac32', file: 'fraction_group', unit: '3-2 분수', lab: 4, title: '대분수' },
     { key: 'frac32', file: 'fraction_group', unit: '3-2 분수', lab: 5, title: '대분수 ↔ 가분수' }
   ];
+  // 민수 「남는 날에 하기」: 13관과 따로 센다. 앱에서 먼저 배우고 종이 숙제의 그 쪽을 편다. paper = 수학 숙제 쪽
+  const MATH_EXTRA = [
+    { key: 'range52', file: 'ranges_estimation', unit: '5-2 수의 범위와 어림', lab: 2, title: '올림', paper: '1~2쪽' },
+    { key: 'range52', file: 'ranges_estimation', unit: '5-2 수의 범위와 어림', lab: 3, title: '버림', paper: '3~4쪽' }
+  ];
   const ENGLISH = 'kids/subjects/english/english.html';
   const KOREAN = 'kids/subjects/korean/korean.html';
   const V = () => root.VacationRecord;
@@ -106,10 +111,16 @@
     return [...rounds.values()].sort((a, b) => a.n - b.n);
   }
   const mathItems = () => MATH.map(m => ({ code: m.key, need: Array.from({ length: m.labs }, (_, i) => i), label: m.name, href: `kids/subjects/math/${m.file}.html` }));
-  const minsuMathItems = () => MATH_MINSU.map((m, idx) => ({
+  const labItems = table => table.map((m, idx) => ({
     code: m.key, need: [m.lab - 1], n: idx + 1, lab: m.lab, unit: m.unit, title: m.title,
-    label: `${m.unit} ${m.lab}관 · ${m.title}`, href: `kids/subjects/math/${m.file}.html?tab=${m.lab}`
+    label: `${m.unit} ${m.lab}관 · ${m.title}`, href: `kids/subjects/math/${m.file}.html?tab=${m.lab}`, paper: m.paper
   }));
+  const minsuMathItems = () => labItems(MATH_MINSU);
+  // 남는 날에 하기: 오늘 표시(✅🌱)와 13관 수에는 넣지 않는다
+  function extras(child, rec) {
+    if (child !== 'minsu') return [];
+    return labItems(MATH_EXTRA).map(item => ({ ...item, done: stateOf(rec, 'm', item).done }));
+  }
 
   function homeworkRow(rounds, today) {
     const all = Object.values(rounds || {});
@@ -166,6 +177,7 @@
   let editing = false;
   let busy = false;
   let notice = '';
+  let extraOpen = false; // 다시 그려도 펼친 채로 둔다
   const seen = {}; // 아이별로 이 화면에서 읽은 숙제기록·지문
 
   function el(tag, cls, text) {
@@ -198,6 +210,13 @@
       .vp-item>span{flex:1 0 100%}
       .vp-toggle[aria-pressed=true]{background:#16a34a;border-color:#16a34a;color:#fff}
       .vp-note{margin:8px 2px 0;font-size:.8rem;font-weight:700}
+      .vp-extra{margin-top:8px}
+      .vp-extra summary{display:flex;align-items:center;gap:8px;min-height:44px;padding:6px 10px;font-size:.88rem;font-weight:800;cursor:pointer}
+      .vp-extra summary::after{content:'▾'}
+      .vp-extra[open] summary::after{content:'▴'}
+      .vp-extra summary .vp-count{margin-left:auto}
+      .vp-extra .vp-note{margin:2px 10px 0}
+      .vp-sub{display:block;margin-top:2px;font-size:.8rem;font-weight:700}
       .vp-minsu{color:#e2e8f0;background:rgba(15,23,42,.85);border-color:rgba(34,211,238,.35)}
       .vp-minsu .vp-row{background:rgba(30,41,59,.85)}
       .vp-minsu .vp-left,.vp-minsu .vp-count{color:#67e8f9}
@@ -224,6 +243,28 @@
     node.append(mark, body);
     if (r.total) node.appendChild(el('span', 'vp-count', `⭐ ${r.done}/${r.total}${r.unit}`));
     return node;
+  }
+
+  function extraNode(items) {
+    const box = el('details', 'vp-extra');
+    box.open = extraOpen;
+    box.addEventListener('toggle', () => { extraOpen = box.open; });
+    const head = el('summary', '', '🌤️ 남는 날에 하기');
+    head.appendChild(el('span', 'vp-count', `⭐ ${items.filter(x => x.done).length}/${items.length}관`));
+    box.append(head, el('p', 'vp-note', '오늘 할 것을 마치고 더 하고 싶은 날에만 해요.'));
+    items.forEach(item => {
+      const row = el('a', 'vp-row');
+      row.href = item.href;
+      const mark = el('span', 'vp-mark', item.done ? '✅' : '📘');
+      mark.setAttribute('role', 'img');
+      mark.setAttribute('aria-label', item.done ? '마쳤어요' : '앱에서 먼저 배워요');
+      const body = el('span', 'vp-body');
+      body.append(el('span', 'vp-text', `수학 · ${item.title}`),
+        el('span', 'vp-sub', `${item.done ? '이제' : '마친 뒤'} 수학 숙제 ${item.paper} (소수 문제는 건너뛰어요)`));
+      row.append(mark, body);
+      box.appendChild(row);
+    });
+    return box;
   }
 
   // 부모만: 모든 칸을 켜고 끈다
@@ -253,6 +294,7 @@
     group('영어', 'e', englishUnits(d.voca, d.passages, NAMES[child]), i => CELL_NAMES[i]);
     if (child === 'minseo') group('수학', 'm', mathItems(), i => `${i + 1}관`);
     else group('수학', 'm', minsuMathItems(), Object.assign((i, item) => `${item.n}. ${item.unit} ${item.lab}관 (${item.title})`, { one: true }));
+    group('수학 · 남는 날에 하기', 'm', extras(child, d.rec), Object.assign((i, item) => `${item.unit} ${item.lab}관 (${item.title})`, { one: true }));
     return box;
   }
   async function toggle(child, x, on) {
@@ -299,6 +341,8 @@
     head.append(el('h2', '', '🗓️ 방학 계획'), el('span', 'vp-left', now.left === 1 ? '방학 마지막 날' : `방학 ${now.left}일 남음`));
     card.appendChild(head);
     rows(d).forEach(r => card.appendChild(rowNode(r)));
+    const more = extras(child, d.rec);
+    if (more.length) card.appendChild(extraNode(more));
     if (V().isParent()) {
       const btn = el('button', 'vp-edit-btn', editing ? '✏️ 체크 고치기 닫기' : '✏️ 체크 고치기');
       btn.type = 'button';
@@ -357,5 +401,5 @@
     root.addEventListener('pageshow', e => { if (e.persisted) again(); });
     root.document.addEventListener('visibilitychange', () => { if (root.document.visibilityState === 'visible') again(); });
   }
-  root.LobbyVacationPlan = { mount, MATH, MATH_MINSU, season, nextOf, englishUnits, dictationRounds, rows };
+  root.LobbyVacationPlan = { mount, MATH, MATH_MINSU, MATH_EXTRA, season, nextOf, englishUnits, dictationRounds, rows, extras };
 })(typeof window !== 'undefined' ? window : globalThis);
