@@ -286,6 +286,32 @@ test('재생 중에 목소리를 바꾸면 즉시 새 목소리로 다시 재생
   assert.equal('storybook_voice_pref' in store, false);
 });
 
+test('아빠와 민서 목소리가 함께 있으면 각각 골라 듣고, 한 목소리만 있으면 그 단추만 나온다', async () => {
+  const url = (who, n) => `https://example.test/${who}/p0${n}.mp3`;
+  const reply = (body) => async () => ({ ok: true, status: 200, json: async () => body });
+  const { sandbox, document, audio } = createStorybookEnv({
+    failSrcs: new Set([url('dad', 2)]),
+    fetchImpl: reply({ voices: { dad: { 1: url('dad', 1), 2: url('dad', 2) }, minseo: { 1: url('minseo', 1), 2: url('minseo', 2) }, mom: { 1: 'x' } }, pages: { 1: url('dad', 1) } }),
+  });
+  const buttons = (doc) => doc.getElementById('voiceToggleGroup').children.map((b) => b.id);
+  sandbox.initStorybook(SAMPLE_BOOK); await flush();
+  assert.deepEqual(buttons(document), ['btnVoiceDad', 'btnVoiceMinseo', 'btnVoiceDefault']);
+  assert.equal(audio.src, 'default_p1.mp3');
+  document.getElementById('btnVoiceMinseo').click();
+  assert.equal(audio.src, url('minseo', 1));
+  document.getElementById('btnVoiceDad').click();
+  assert.equal(audio.src, url('dad', 1));
+  assert.equal(document.getElementById('btnVoiceMinseo').getAttribute('aria-pressed'), 'false');
+  sandbox.changePage(1); sandbox.toggleEbookAudio(); await flush();
+  assert.equal(audio.src, 'default_p2.mp3', '아빠 음성이 실패한 쪽은 원래 목소리');
+  document.getElementById('btnVoiceMinseo').click(); await flush();
+  assert.equal(audio.src, url('minseo', 2), '아빠 음성의 실패가 민서 음성을 막지 않는다');
+
+  const only = createStorybookEnv({ fetchImpl: reply({ voices: { minseo: { 1: url('minseo', 1) } }, pages: {} }) });
+  only.sandbox.initStorybook(SAMPLE_BOOK); await flush();
+  assert.deepEqual(buttons(only.document), ['btnVoiceMinseo', 'btnVoiceDefault']);
+});
+
 test('StorybookVoice가 없는 다른 책과 영어 이중언어 책은 기존과 똑같이 동작한다', async () => {
   const { sandbox, audio, playLog } = createStorybookEnv({ includeVoice: false });
   const engBook = {
@@ -398,14 +424,15 @@ test('동화 목록: 책 번호가 실제 동화 자료의 책ID와 모두 맞�
     await new Promise((r) => setTimeout(r, 0));
     return { env, root, calls: env.fetchCalls.slice(before), shown: root.marks.filter((m) => !m.hidden).map((m) => m.dataset.voiceBook) };
   };
-  const ok = async () => ({ ok: true, json: async () => ({ books: { korean_1_2_4_b1: ['dad'], korean_1_2_1_b2: ['other'] } }) });
+  const ok = async () => ({ ok: true, json: async () => ({ books: { korean_1_2_4_b1: ['dad'], korean_1_2_1_b1: ['minseo'], korean_1_2_1_b2: ['other'] } }) });
   const { env, root, calls, shown } = await make('fake-family-key', ok);
   const realIds = env.sandbox.KoreanStorybook.catalog.map((book) => {
     const file = read(`subjects/korean/${book.link}`).match(/data\/(story_[\w]+\.js)/)[1];
     return read(`subjects/korean/data/${file}`).match(/\bid:\s*"([^"]+)"/)[1];
   });
   assert.deepEqual(root.marks.map((m) => m.dataset.voiceBook).sort(), [...realIds].sort());
-  assert.deepEqual(shown, ['korean_1_2_4_b1']);
+  assert.deepEqual(shown, ['korean_1_2_1_b1', 'korean_1_2_4_b1']);
+  assert.match(root.marks.find((m) => m.dataset.voiceBook === 'korean_1_2_1_b1').textContent, /민서 목소리$/);
   assert.match(calls[0].url, /\/api\/family-media\/story-voice$/);
 
   const noKey = await make('', ok);

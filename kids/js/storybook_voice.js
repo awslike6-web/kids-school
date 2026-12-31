@@ -1,7 +1,7 @@
 /**
- * 🎙️ storybook_voice.js — 동화책 아빠 목소리 / 원래 목소리 전환 모듈
+ * 🎙️ storybook_voice.js — 동화책 가족 목소리(아빠·민서) / 원래 목소리 전환 모듈
  * - 명세: docs/korean_spec.md §3
- * - 가족 키가 있는 기기에서만 백그라운드로 이 책의 아빠 음성 목록을 받는다.
+ * - 가족 키가 있는 기기에서만 백그라운드로 이 책의 가족 음성 목록을 받는다.
  * - 키가 없거나 오프라인이거나 음성이 없는 책이면 조용히 숨고 원래 동화를 그대로 재생한다.
  * - 책을 열면 늘 원래 목소리로 시작하고, 누르면 그 책을 보는 동안만 바뀐다. 목소리 선택과 서명 주소는 기기에 저장하지 않는다.
  */
@@ -13,8 +13,9 @@
   const BOOK_ID_RE = /^[a-z0-9_-]{1,64}$/;
 
   let currentBookId = '';
-  let voicePages = null; // { "1": "https://.../s/.../p01-....mp3", ... } (메모리 전용)
-  let failedPages = new Set();
+  const LABELS = { dad: '🎙️ 아빠 목소리', minseo: '🎀 민서 목소리' }; // 단추·표시 순서
+  let voices = {}; // { dad: { "1": "https://.../p01-....mp3" }, minseo: {...} } (메모리 전용)
+  let failedPages = new Set(); // "목소리:쪽"
   let currentMode = 'default';
   let activeHooks = null;
   let attachSeq = 0;
@@ -38,12 +39,16 @@
   }
 
   function isAvailable() {
-    return Boolean(voicePages && Object.keys(voicePages).length > 0);
+    return Object.keys(voices).length > 0;
   }
 
   function getMode() {
     return isAvailable() ? currentMode : 'default';
   }
+
+  // 이 책에 있는 가족 목소리 + 원래 목소리
+  const shownModes = () => [...Object.keys(LABELS).filter((v) => voices[v]), 'default'];
+  const buttonId = (mode) => `btnVoice${mode[0].toUpperCase()}${mode.slice(1)}`;
 
   function renderToggleUi() {
     if (typeof document === 'undefined') return;
@@ -61,22 +66,15 @@
     group.setAttribute('role', 'group');
     group.setAttribute('aria-label', '읽어 주는 목소리 선택');
 
-    const btnDad = document.createElement('button');
-    btnDad.id = 'btnVoiceDad';
-    btnDad.type = 'button';
-    btnDad.className = 'voice-toggle-btn';
-    btnDad.textContent = '🎙️ 아빠 목소리';
-    btnDad.addEventListener('click', () => setMode('dad'));
-
-    const btnDef = document.createElement('button');
-    btnDef.id = 'btnVoiceDefault';
-    btnDef.type = 'button';
-    btnDef.className = 'voice-toggle-btn';
-    btnDef.textContent = '🔊 원래 목소리';
-    btnDef.addEventListener('click', () => setMode('default'));
-
-    group.appendChild(btnDad);
-    group.appendChild(btnDef);
+    for (const mode of shownModes()) {
+      const btn = document.createElement('button');
+      btn.id = buttonId(mode);
+      btn.type = 'button';
+      btn.className = 'voice-toggle-btn';
+      btn.textContent = LABELS[mode] || '🔊 원래 목소리';
+      btn.addEventListener('click', () => setMode(mode));
+      group.appendChild(btn);
+    }
 
     const viewTabs = topBar.querySelector('.view-mode-tabs');
     if (viewTabs) topBar.insertBefore(group, viewTabs);
@@ -87,42 +85,48 @@
 
   function syncToggleUi() {
     if (typeof document === 'undefined') return;
-    const btnDad = document.getElementById('btnVoiceDad');
-    const btnDef = document.getElementById('btnVoiceDefault');
-    if (!btnDad || !btnDef) return;
-    const dadOn = currentMode === 'dad';
-    btnDad.classList.toggle('active', dadOn);
-    btnDef.classList.toggle('active', !dadOn);
-    btnDad.setAttribute('aria-pressed', dadOn ? 'true' : 'false');
-    btnDef.setAttribute('aria-pressed', dadOn ? 'false' : 'true');
+    for (const mode of shownModes()) {
+      const btn = document.getElementById(buttonId(mode));
+      if (!btn) continue;
+      btn.classList.toggle('active', mode === currentMode);
+      btn.setAttribute('aria-pressed', mode === currentMode ? 'true' : 'false');
+    }
   }
 
   function setMode(mode) {
-    const next = mode === 'dad' ? 'dad' : 'default';
+    const next = voices[mode] ? mode : 'default';
     const changed = next !== currentMode;
     currentMode = next;
-    if (next === 'dad') failedPages.clear();
+    if (next !== 'default') failedPages.clear();
     syncToggleUi();
     if (changed && activeHooks && typeof activeHooks.onVoiceChange === 'function') {
       activeHooks.onVoiceChange(next);
     }
   }
 
+  // isDad: 엔진과 맺은 이름. 「가족 목소리라서 실패하면 fallback으로 이어야 한다」는 뜻이며 민서 목소리도 true다
   function resolveAudio(item, fallbackSrc, lang) {
     const fallback = fallbackSrc || '';
-    if (!item || !isAvailable() || currentMode !== 'dad' || lang === 'eng') {
+    if (!item || !voices[currentMode] || lang === 'eng') {
       return { src: fallback, isDad: false, fallback: '' };
     }
     const pageKey = String(item.page);
-    const dadSrc = voicePages[pageKey];
-    if (typeof dadSrc === 'string' && dadSrc && !failedPages.has(pageKey)) {
-      return { src: dadSrc, isDad: true, fallback };
+    const familySrc = voices[currentMode][pageKey];
+    if (familySrc && !failedPages.has(`${currentMode}:${pageKey}`)) {
+      return { src: familySrc, isDad: true, fallback };
     }
     return { src: fallback, isDad: false, fallback: '' };
   }
 
   function markFailed(pageNo) {
-    if (pageNo != null) failedPages.add(String(pageNo));
+    if (pageNo != null) failedPages.add(`${currentMode}:${pageNo}`);
+  }
+
+  function cleanPages(pages) {
+    if (!pages || typeof pages !== 'object' || Array.isArray(pages)) return {};
+    return Object.fromEntries(Object.entries(pages)
+      .filter(([k, v]) => /^\d{1,3}$/.test(k) && typeof v === 'string' && v.trim())
+      .map(([k, v]) => [k, v.trim()]));
   }
 
   async function fetchBookVoice(bookId, seq) {
@@ -135,15 +139,14 @@
       });
       if (seq !== attachSeq || !res || !res.ok) return;
       const data = await res.json();
-      if (seq !== attachSeq || !data || !data.pages || typeof data.pages !== 'object' || Array.isArray(data.pages)) return;
-      const clean = {};
-      for (const [k, v] of Object.entries(data.pages)) {
-        if (/^\d{1,3}$/.test(k) && typeof v === 'string' && v.trim()) {
-          clean[k] = v.trim();
-        }
+      if (seq !== attachSeq || !data) return;
+      const found = {};
+      for (const voice of Object.keys(LABELS)) {
+        const pages = cleanPages(data.voices ? data.voices[voice] : (voice === 'dad' && data.pages));
+        if (Object.keys(pages).length) found[voice] = pages;
       }
-      if (Object.keys(clean).length === 0) return;
-      voicePages = clean;
+      if (!Object.keys(found).length) return;
+      voices = found;
       failedPages.clear();
       renderToggleUi();
       if (activeHooks && typeof activeHooks.onReady === 'function') {
@@ -154,7 +157,7 @@
     }
   }
 
-  // 가족 음성이 있는 책 목록 { 책ID: ['dad'] }. 키가 없거나 받지 못하면 빈 목록이고, 아이에게 알리지 않는다.
+  // 가족 음성이 있는 책 목록 { 책ID: ['dad', 'minseo'] }. 키가 없거나 받지 못하면 빈 목록이고, 아이에게 알리지 않는다.
   async function listBooks() {
     const key = getFamilyKey();
     if (!key || typeof fetch !== 'function') return {};
@@ -170,7 +173,7 @@
   function attach(book, hooks) {
     attachSeq += 1;
     const seq = attachSeq;
-    voicePages = null;
+    voices = {};
     failedPages = new Set();
     currentMode = 'default';
     activeHooks = hooks || null;
@@ -182,6 +185,7 @@
   }
 
   window.StorybookVoice = {
+    LABELS,
     attach,
     listBooks,
     resolveAudio,
