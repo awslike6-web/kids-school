@@ -167,13 +167,15 @@
     const voiceBookId = (book) => `korean_${book.id.replace(/_(\d+)$/, '_b$1')}`;
     let voiceBooks = null; // 한 번 받은 목록은 탭을 바꿔도 다시 쓴다
 
-    // 가족 음성이 있는 책 카드에만 「아빠 목소리」 표시를 켠다 (목록은 storybook_voice.js가 서버에서 받는다)
+    // 가족 음성이 있는 책 카드에만 「아빠 목소리」·「민서 목소리」 표시를 켠다 (목록은 storybook_voice.js가 서버에서 받는다)
     async function markVoiceBooks(root) {
       if (!window.StorybookVoice || typeof window.StorybookVoice.listBooks !== 'function') return;
       if (!voiceBooks || !Object.keys(voiceBooks).length) voiceBooks = await window.StorybookVoice.listBooks();
       root.querySelectorAll('[data-voice-book]').forEach((el) => {
         const voices = voiceBooks[el.dataset.voiceBook];
-        el.hidden = !(Array.isArray(voices) && voices.includes('dad'));
+        const names = Object.entries(window.StorybookVoice.LABELS || {}).filter(([v]) => Array.isArray(voices) && voices.includes(v)).map(([, label]) => label);
+        el.textContent = names.join(' · ');
+        el.hidden = !names.length;
       });
     }
 
@@ -194,7 +196,7 @@
                     <h4 style="font-family: 'Jua', sans-serif; font-size: 1.15rem; color: #f8fafc; margin-bottom: 4px;">
                         ${book.title}
                     </h4>
-                    <p data-voice-book="${voiceBookId(book)}" hidden style="width: fit-content; background: #f97316; color: white; padding: 3px 10px; border-radius: 12px; font-family: 'Jua', sans-serif; font-size: 0.85rem; margin-bottom: 6px;">🎙️ 아빠 목소리</p>
+                    <p data-voice-book="${voiceBookId(book)}" hidden style="width: fit-content; background: #f97316; color: white; padding: 3px 10px; border-radius: 12px; font-family: 'Jua', sans-serif; font-size: 0.85rem; margin-bottom: 6px;"></p>
                     <p style="font-size: 0.88rem; color: ${book.color}; font-weight: bold; margin-bottom: 8px;">
                         ${book.subtitle}
                     </p>
