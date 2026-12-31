@@ -189,6 +189,8 @@
     box-shadow: 0 4px 15px rgba(0,0,0,0.05);
     margin-bottom: 24px;
 }
+/* 초성 힌트: 방마다 글자색이 달라(영어방은 흰 글자) 흰 카드 위 색을 여기서 정한다 */
+.reading-question-card .quiz-hint-box { display: inline-block; padding: 5px 15px; background: #fff3cd; color: #856404; border: 1px solid #ffeeba; border-radius: 20px; font-size: 1.05rem; font-weight: bold; }
 .reading-q-title {
     font-size: 1.25rem;
     font-weight: bold;
