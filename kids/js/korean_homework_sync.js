@@ -1,6 +1,6 @@
 // 🎒 방학숙제 진행도 함께 보기 — 전역 KoreanHomeworkSync (docs/homework_sync_spec.md §A)
 // 기기 기록과 노션 「숙제기록」 칸을 합친다. 아이는 읽고 쓰고, 부모는 읽기만 한다.
-// 칸 형식: {"v":1,"r":{"5-1#2":["261227","261228",1]}} = 배운 날, 숙제 책 한 날, 보석 받음
+// 칸 형식: {"v":1,"r":{"5-1#2":["261227","261228",1,"261227"]}} = 배운 날, 숙제 책 한 날, 보석 받음, 낱말 익힌 날(없으면 뺀다)
 (function (global) {
   'use strict';
 
@@ -16,14 +16,14 @@
   function longDate(d) { return /^\d{6}$/.test(d || '') ? '20' + d.slice(0, 2) + '-' + d.slice(2, 4) + '-' + d.slice(4) : ''; }
   function earlier(a, b) { return a && b ? (a < b ? a : b) : (a || b || ''); }
 
-  // 기록 모양: { '<회차 열쇠>': { learn, paper, paid } }
+  // 기록 모양: { '<회차 열쇠>': { learn, paper, paid, words } }
   function merge(a, b) {
     var out = {};
     [a, b].forEach(function (side) {
       Object.keys(side || {}).forEach(function (code) {
         var r = side[code] || {};
         var was = out[code] || {};
-        out[code] = { learn: earlier(was.learn, r.learn), paper: earlier(was.paper, r.paper), paid: Boolean(was.paid || r.paid) };
+        out[code] = { learn: earlier(was.learn, r.learn), paper: earlier(was.paper, r.paper), paid: Boolean(was.paid || r.paid), words: earlier(was.words, r.words) };
       });
     });
     return out;
@@ -32,7 +32,9 @@
     var r = {};
     Object.keys(rounds).sort(function (a, b) { return a.localeCompare(b, 'ko', { numeric: true }); }).forEach(function (code) {
       var x = rounds[code];
-      if (x.learn || x.paper || x.paid) r[code] = [shortDate(x.learn), shortDate(x.paper), x.paid ? 1 : 0];
+      if (!x.learn && !x.paper && !x.paid && !x.words) return;
+      r[code] = [shortDate(x.learn), shortDate(x.paper), x.paid ? 1 : 0];
+      if (shortDate(x.words)) r[code].push(shortDate(x.words));
     });
     return JSON.stringify({ v: 1, r: r });
   }
@@ -45,7 +47,7 @@
     var out = {};
     Object.keys(d.r).forEach(function (code) {
       var x = d.r[code];
-      if (/^\d-\d#\d+$/.test(code) && Array.isArray(x)) out[code] = { learn: longDate(x[0]), paper: longDate(x[1]), paid: x[2] === 1 };
+      if (/^\d-\d#\d+$/.test(code) && Array.isArray(x)) out[code] = { learn: longDate(x[0]), paper: longDate(x[1]), paid: x[2] === 1, words: longDate(x[3]) };
     });
     return out;
   }
