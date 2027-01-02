@@ -198,7 +198,7 @@ test('한 판·빙고', () => {
 test('화면 파일: 실림 순서·상대 경로·인라인 없음·줄 수·대문 카드·퀴즈 3-2', () => {
   const file = 'kids/subjects/math/mul_three_two.html';
   const html = read(file);
-  const js = ['math_explorer-shell', 'math_squishy', 'math_explorer-quiz', 'math_explorer-ladder', 'base_ten-draw', 'math_bingo', 'mul_by_one-draw', 'mul_div-draw', 'mul_three_two-core', 'mul_three_two-labs'];
+  const js = ['math_explorer-shell', 'math_squishy', 'math_explorer-quiz', 'math_explorer-ladder', 'base_ten-draw', 'math_bingo', 'mul_by_one-draw', 'mul_div-draw', 'mul_three_two-core', 'math_solo', 'mul_three_two-labs'];
   assertLoadsInOrder(html, 'script', js.map((j) => `./js/${j}.js`), 'mul_three_two');
   assertLoadsInOrder(html, 'style', ['../../css/math_explorer.css', '../../css/math_muldiv.css', '../../css/math_mul_by_one.css', '../../css/math_mul_three_two.css'], 'mul_three_two');
   assertRelativeAssets(file, 'script', assetTags(html, 'script').map((t) => t.src));

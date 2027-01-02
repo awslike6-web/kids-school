@@ -56,6 +56,11 @@
 
   // 묶음 하나 { code, need: [칸 번호], maybe: [있는지 모르는 칸] } → 지금 상태
   function stateOf(rec, g, item) {
+    if (item.solo) { // 민수 수학의 혼자 풀기가 있는 관: 통과까지 해야 마친 것 (docs/math_solo_spec.md §6)
+      const s = V().soloOf(rec, item.code, item.need[0]);
+      const met = [s.practice, s.solo].filter(Boolean).sort();
+      return { days: met, last: met[met.length - 1] || '', done: s.done, owed: s.owed };
+    }
     const row = V().cellsOf(rec, g, item.code);
     const days = item.need.concat(item.maybe || []).map(i => row[i]).filter(Boolean).sort();
     return { days, last: days[days.length - 1] || '', done: item.need.length > 0 && item.need.every(i => row[i]) };
@@ -112,10 +117,17 @@
   }
   const mathItems = () => MATH.map(m => ({ code: m.key, need: Array.from({ length: m.labs }, (_, i) => i), label: m.name, href: `kids/subjects/math/${m.file}.html` }));
   const labItems = table => table.map((m, idx) => ({
-    code: m.key, need: [m.lab - 1], n: idx + 1, lab: m.lab, unit: m.unit, title: m.title,
+    code: m.key, need: [m.lab - 1], solo: V().SOLO[m.key] === m.lab, n: idx + 1, lab: m.lab, unit: m.unit, title: m.title,
     label: `${m.unit} ${m.lab}관 · ${m.title}`, href: `kids/subjects/math/${m.file}.html?tab=${m.lab}`, paper: m.paper
   }));
   const minsuMathItems = () => labItems(MATH_MINSU);
+  // 혼자 풀기 자리를 바로 여는 줄
+  const soloItem = item => ({ ...item, label: `${item.label} · ✍️ 혼자 풀기`, href: `${item.href}&solo=1` });
+  // 예전에 ✅가 켜졌지만 혼자 풀기는 아직인 관
+  function soloLeft(child, rec) {
+    if (child !== 'minsu') return [];
+    return minsuMathItems().filter(item => { const s = stateOf(rec, 'm', item); return s.owed && s.done; }).map(soloItem);
+  }
   // 남는 날에 하기: 오늘 표시(✅🌱)와 13관 수에는 넣지 않는다
   function extras(child, rec) {
     if (child !== 'minsu') return [];
@@ -131,9 +143,11 @@
   function unitRow(o) {
     const p = progress(o.rec, o.g, o.items, o.today);
     // single(민수 수학)은 차례로 밟는 순서표라, 건너뛰었거나 부모가 체크를 끈 관이 있으면 늘 그 맨 앞부터
-    const next = o.single ? o.items.find(it => !stateOf(o.rec, o.g, it).done) || null : nextOf(o.rec, o.g, o.items, o.pick, o.first);
+    const first = o.single ? o.items.find(it => !stateOf(o.rec, o.g, it).done) || null : null;
+    const next = o.single ? (first && stateOf(o.rec, o.g, first).owed ? soloItem(first) : first) : nextOf(o.rec, o.g, o.items, o.pick, o.first);
     // 수학 탐험관은 하루에 관 하나면 오늘 한 것으로 본다. single: 관 하나가 한 묶음(민수)이라 마친 날에는 다음 관을 「다음은」으로 알린다
-    const todayDone = o.g === 'm' ? p.today : o.items.some(it => { const s = stateOf(o.rec, o.g, it); return s.done && s.last === o.today; });
+    // 민수는 관을 마친 날만 ✅, 연습만 한 날은 🌱
+    const todayDone = o.single ? o.items.some(it => { const s = stateOf(o.rec, o.g, it); return s.done && s.days.includes(o.today); }) : o.g === 'm' ? p.today : o.items.some(it => { const s = stateOf(o.rec, o.g, it); return s.done && s.last === o.today; });
     return { id: o.id, name: o.name, mark: todayDone ? 'done' : p.today ? 'half' : 'none', done: p.done, total: p.total, unit: o.unit, next,
       text: next ? (todayDone && (o.g !== 'm' || o.single) ? `다음은 ${next.label}` : next.label) : (p.total && p.done === p.total ? '모두 마쳤어요!' : o.empty) };
   }
@@ -267,6 +281,18 @@
     return box;
   }
 
+  // ✍️ 혼자 풀기가 남은 관: 앞에서부터 하나만 보여 준다
+  function soloNode(items) {
+    const row = el('a', 'vp-row vp-solo');
+    row.href = items[0].href;
+    const mark = el('span', 'vp-mark', '✍️');
+    mark.setAttribute('aria-hidden', 'true');
+    const body = el('span', 'vp-body');
+    body.append(el('span', 'vp-text', `혼자 풀기 · ${items[0].unit} ${items[0].lab}관`), el('span', 'vp-sub', '보기 없이 세 문제, 내 힘으로 풀어 봐요'));
+    row.append(mark, body, el('span', 'vp-count', `${items.length}곳`));
+    return row;
+  }
+
   // 부모만: 모든 칸을 켜고 끈다
   function editNode(child, d) {
     const box = el('div');
@@ -294,6 +320,7 @@
     group('영어', 'e', englishUnits(d.voca, d.passages, NAMES[child]), i => CELL_NAMES[i]);
     if (child === 'minseo') group('수학', 'm', mathItems(), i => `${i + 1}관`);
     else group('수학', 'm', minsuMathItems(), Object.assign((i, item) => `${item.n}. ${item.unit} ${item.lab}관 (${item.title})`, { one: true }));
+    if (child === 'minsu') group('수학 · 혼자 풀기', 'm', minsuMathItems().filter(item => item.solo).map(item => ({ ...item, code: `solo_${item.code}`, solo: false })), Object.assign((i, item) => `${item.unit} ${item.lab}관 (${item.title})`, { one: true }));
     group('수학 · 남는 날에 하기', 'm', extras(child, d.rec), Object.assign((i, item) => `${item.unit} ${item.lab}관 (${item.title})`, { one: true }));
     return box;
   }
@@ -341,6 +368,8 @@
     head.append(el('h2', '', '🗓️ 방학 계획'), el('span', 'vp-left', now.left === 1 ? '방학 마지막 날' : `방학 ${now.left}일 남음`));
     card.appendChild(head);
     rows(d).forEach(r => card.appendChild(rowNode(r)));
+    const left = soloLeft(child, d.rec);
+    if (left.length) card.appendChild(soloNode(left));
     const more = extras(child, d.rec);
     if (more.length) card.appendChild(extraNode(more));
     if (V().isParent()) {
@@ -401,5 +430,5 @@
     root.addEventListener('pageshow', e => { if (e.persisted) again(); });
     root.document.addEventListener('visibilitychange', () => { if (root.document.visibilityState === 'visible') again(); });
   }
-  root.LobbyVacationPlan = { mount, MATH, MATH_MINSU, MATH_EXTRA, season, nextOf, englishUnits, dictationRounds, rows, extras };
+  root.LobbyVacationPlan = { mount, MATH, MATH_MINSU, MATH_EXTRA, season, nextOf, englishUnits, dictationRounds, rows, extras, soloLeft };
 })(typeof window !== 'undefined' ? window : globalThis);

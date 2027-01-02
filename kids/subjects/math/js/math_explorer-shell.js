@@ -434,7 +434,7 @@
         if (!progress.isLabDone(i)) return;
         btn.classList.add('done');
         var badge = btn.querySelector('.mx-tab-badge');
-        if (badge) badge.textContent = '✅';
+        if (badge) badge.textContent = (global.MathSolo && global.MathSolo.badge(cfg.key, i)) || '✅'; // ✍️ 혼자 풀기가 남은 관은 🌱 (docs/math_solo_spec.md)
       });
     }
 
@@ -472,7 +472,8 @@
         finale: function () { safeCall('fairyReward'); },
         progress: progress,
         revisit: global.MathDrill ? global.MathDrill.revisit(progress, tabIdx) : null,
-        complete: function () { markDone(tabIdx); },
+        complete: function () { markDone(tabIdx); if (global.MathSolo) global.MathSolo.opened(cfg.key, tabIdx); },
+        refresh: updateProgressUI,
         // 「이번에 연 화면에서 마쳤나」. 저장된 ✅로 바꾸면 다음 날 더 풀기로 열려 마침 신호가 다시 오지 않는다
         isDone: function () { return Boolean(doneNow[tabIdx]); },
         redraw: function () { selectTab(tabIdx, false); },
@@ -519,6 +520,7 @@
 
     function selectTab(idx, scroll) {
       if (global.MathDrill) global.MathDrill.leave();
+      if (global.MathSolo) global.MathSolo.leave();
       if (scroll) rememberTab(idx); // 저절로 연 관은 기억하지 않는다
       tabButtons.forEach(function (b, i) {
         b.classList.toggle('active', i === idx);
@@ -527,7 +529,9 @@
       container.replaceChildren();
       var tab = tabs[idx];
       if (tab && typeof tab.render === 'function') {
-        tab.render(container, makeCtx(idx));
+        var ctx = makeCtx(idx);
+        tab.render(container, ctx);
+        if (global.MathSolo && idx < total) global.MathSolo.attach(container, ctx, cfg.key, idx);
       } else {
         container.appendChild(el('div', 'mx-card', '이 관은 아직 준비 중이에요.'));
       }
