@@ -76,6 +76,7 @@ test('두 아이의 칸을 다 채워도 한 칸(1,900자)에 들어간다', () 
   for (const g of ['5-1#', '5-2#']) for (let i = 1; i <= 12; i += 1) minsu.e[g + i] = [day, day, day, day];
   // 순서표에 없는 관도 마치면 적히므로 아홉 탐험관의 모든 관으로 잰다
   P.MATH_MINSU.forEach((m) => { minsu.m[m.key] = unitPage(m.file, { child: 'minsu' }).config.labs.map(() => day); });
+  Object.entries(V.SOLO).forEach(([key, lab]) => { minsu.m['solo_' + key] = [...Array(lab - 1).fill(''), day]; });
   const minseo = { v: 1, e: {}, d: {}, m: {} };
   for (let i = 1; i <= 12; i += 1) minseo.e['기초#' + i] = [day, day];
   for (let i = 1; i <= 16; i += 1) minseo.d['1-2#' + i] = [day];
@@ -252,6 +253,49 @@ test('민수 수학 13관: 같은 탐험관의 여러 관도 따로 세고 순�
   rec8.m.frac32 = ['261230', '261230', '', '261230', '261230'];
   math = rowsOf({ child: 'minsu', rec: rec8 })[2];
   assert.deepEqual([math.done, math.text, math.href], [13, '모두 마쳤어요!', 'kids/subjects/math/math.html']);
+});
+
+test('혼자 풀기: 마친 것으로 보는 규칙 (예전 ✅는 그대로, 새 관은 통과까지)', () => {
+  const of = (practice, solo, key = 'add3', i = 3) => {
+    const m = {};
+    if (practice) m[key] = [...Array(i).fill(''), practice];
+    if (solo) m['solo_' + key] = [...Array(i).fill(''), solo];
+    const s = V.soloOf({ v: 1, m }, key, i);
+    return [s.need, s.done, s.owed];
+  };
+  assert.deepEqual(of('', ''), [true, false, false]);
+  assert.deepEqual(of('270102', ''), [true, true, true], '예전 ✅는 남고 혼자 풀기만 남는다');
+  assert.deepEqual(of('270103', ''), [true, false, true]);
+  assert.deepEqual(of('270103', '270104'), [true, true, false]);
+  assert.deepEqual(of('', '270104'), [true, false, false], '부모가 연습을 끄면 통과도 세지 않는다');
+  assert.deepEqual(of('270105', '', 'add3', 2), [false, true, false], '표에 없는 관은 평소대로');
+  assert.deepEqual(of('270105', '', 'div32', 3), [false, true, false]);
+  assert.deepEqual(plain(V.soloOf({ v: 1 }, 'toString', 0)).need, false);
+  for (const [key, lab] of Object.entries(V.SOLO)) assert.ok(P.MATH_MINSU.some((m) => m.key === key && m.lab === lab), key);
+});
+
+test('혼자 풀기: 연습만 한 날은 🌱이고 다음 할 것이 혼자 풀기, 통과한 날은 ✅', () => {
+  const on = (m, today) => plain(P.rows({ child: 'minsu', rec: { v: 1, m }, homework: {}, voca: [], passages: [], pick: '', today }))[2];
+  let math = on({ add3: ['', '', '', '270104'] }, '2027-01-04');
+  assert.deepEqual([math.mark, math.done, math.text, math.href], ['half', 0, '3-1 덧셈과 뺄셈 4관 · 받아내림 두 번 · ✍️ 혼자 풀기', 'kids/subjects/math/add_sub_three.html?tab=4&solo=1']);
+  math = on({ add3: ['', '', '', '270104'], solo_add3: ['', '', '', '270105'] }, '2027-01-05');
+  assert.deepEqual([math.mark, math.done, math.href], ['done', 1, 'kids/subjects/math/mul_by_one.html?tab=6']);
+  // 예전에 ✅가 켜진 관: 수는 그대로, 남은 줄로 따로. 오늘 통과하면 오늘 한 것
+  const old = { add3: ['', '', '', '261231'], divide3: ['270101'] };
+  assert.equal(on(old, '2027-01-04').done, 2);
+  assert.deepEqual(plain(P.soloLeft('minsu', { v: 1, m: old })).map((x) => x.href), ['kids/subjects/math/add_sub_three.html?tab=4&solo=1', 'kids/subjects/math/division_concept.html?tab=1&solo=1']);
+  assert.equal(on({ ...old, solo_divide3: ['270104'] }, '2027-01-04').mark, 'done');
+  assert.equal(P.soloLeft('minseo', { v: 1, m: old }).length, 0);
+});
+
+test('혼자 풀기: 부모가 연습을 끄면 통과도 함께 꺼지고, 통과만 끄면 연습은 남는다', async () => {
+  const text = JSON.stringify({ v: 1, m: { add3: ['', '', '', '270103'], solo_add3: ['', '', '', '270104'], mul3: ['', '', '', '', '', '270103'], solo_mul3: ['', '', '', '', '', '270104'] } });
+  const cloud = cloudOf(text);
+  const dad = open(cloud, { parent: true });
+  await dad.set({ g: 'm', c: 'add3', i: 3 }, false);
+  await dad.set({ g: 'm', c: 'solo_mul3', i: 5 }, false);
+  const { m } = JSON.parse(cloud.text);
+  assert.deepEqual([m.add3[3], m.solo_add3[3], m.mul3[5], m.solo_mul3[5]], ['', '', '270103', '']);
 });
 
 test('민수 수학: 건너뛰거나 부모가 체크를 끈 관이 있으면 안 끝난 관 중 맨 앞이 먼저', () => {

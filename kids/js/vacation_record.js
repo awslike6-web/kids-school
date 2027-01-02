@@ -7,6 +7,9 @@
   var STAGE_CELL = { voca_pool: 0, stage2: 1, stage4: 2 }; // 단어 · 소리 · 문장 (3 = 독해나 코코)
   var STORY = 3;
   var MAX_CELL = 19;
+  // ✍️ 혼자 풀기가 있는 민수 수학 관 (탐험관 열쇠: 관 번호). 통과한 날은 m.solo_<열쇠>에 적는다 (docs/math_solo_spec.md §4)
+  var SOLO = { add3: 4, mul3: 6, divide3: 1, time2: 3, mul32: 5 };
+  var SOLO_FROM = '270103'; // 이날 전에 연습을 마친 관은 ✅를 그대로 둔다
 
   // ----- 열쇠 -----
   // ('5-2', 'L11' | '11단원' | '5단원(심화)') → '5-2#11'. 그 밖의 단원은 빈 글자
@@ -43,6 +46,13 @@
     return Array.isArray(row) ? row : [];
   }
   function dayAt(rec, x) { var d = cellsOf(rec, x.g, x.c)[x.i]; return isDay(d) ? d : ''; }
+  // 관 하나: 연습과 혼자 풀기를 합쳐 마쳤는지 본다. i = 관 번호 - 1
+  function soloOf(rec, key, i) {
+    var need = Object.prototype.hasOwnProperty.call(SOLO, key) && SOLO[key] === i + 1;
+    var practice = dayAt(rec, { g: 'm', c: key, i: i });
+    var solo = need && practice ? dayAt(rec, { g: 'm', c: 'solo_' + key, i: i }) : '';
+    return { need: need, practice: practice, solo: solo, done: Boolean(practice) && (!need || Boolean(solo) || practice < SOLO_FROM), owed: need && Boolean(practice) && !solo };
+  }
   function put(rec, x, day) {
     var row = cellsOf(rec, x.g, x.c).slice();
     while (row.length <= x.i) row.push('');
@@ -105,11 +115,15 @@
       try {
         var rec = await read();
         if (!rec) return { state: 'local', rec: local() };
-        if (Boolean(dayAt(rec, x)) !== on) {
+        // 연습을 끄면 혼자 풀기 통과도 함께 끈다 (다시 연습했을 때 옛 통과가 되살아나지 않게)
+        var twin = { g: 'm', c: 'solo_' + x.c, i: x.i };
+        var both = !on && x.g === 'm' && SOLO[x.c] === x.i + 1 && Boolean(dayAt(rec, twin));
+        if (Boolean(dayAt(rec, x)) !== on || both) {
           put(rec, x, on ? shortDay(o.now()) : '');
+          if (both) put(rec, twin, '');
           await o.note.write(pack(rec));
         }
-        if (!on) dropPending([x]);
+        if (!on) dropPending([x, twin]);
         save(CACHE, pack(rec));
         return { state: 'ok', rec: rec };
       } catch (e) { return { state: 'fail', rec: local() }; }
@@ -179,6 +193,7 @@
 
   root.VacationRecord = {
     PROP: PROP, STORY: STORY, codeOf: codeOf, roundOf: roundOf, passageCode: passageCode, englishItem: englishItem,
+    SOLO: SOLO, soloOf: soloOf,
     parse: parse, pack: pack, cellsOf: cellsOf, shortDay: shortDay, create: create,
     mark: mark,
     markEnglish: function (records, stage, grade) { var x = englishItem(records, stage, grade); return x ? mark([x]) : Promise.resolve(null); },

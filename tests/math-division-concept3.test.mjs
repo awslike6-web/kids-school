@@ -228,7 +228,7 @@ test('2관 살펴보기: 가로와 세로로 다 묶어 본 뒤에 나눗셈식�
 
 test('화면 파일: 요정 엔진 → 공용 틀 → 단원 파일 순서, 상대 경로, 인라인 없음, 600줄 이하, 대문 카드 두 곳', () => {
   const html = read(PAGE);
-  const js = ['math_explorer-shell', 'math_squishy', 'math_explorer-quiz', 'math_explorer-ladder', 'math_practice-tab', 'math_choice-slots', 'division_concept-practice', 'division_concept-draw', 'division_concept-labs'];
+  const js = ['math_explorer-shell', 'math_squishy', 'math_explorer-quiz', 'math_explorer-ladder', 'math_practice-tab', 'math_choice-slots', 'division_concept-practice', 'division_concept-draw', 'math_solo', 'division_concept-labs'];
   assertLoadsInOrder(html, 'script', js.map((j) => `./js/${j}.js`), 'division_concept');
   const engine = assetTags(html, 'script').find((t) => t.url === '../../core/fairy-engine.js');
   assert.ok(engine && engine.start < html.indexOf('./js/math_explorer-shell.js'), '요정 엔진이 먼저');
