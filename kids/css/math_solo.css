@@ -26,3 +26,5 @@
 .ms-quit { margin-left: auto; }
 @media (max-width: 420px) { .ms-input { width: 68px; } .ms-fields { gap: 10px 5px; } }
 .ms-card [hidden] { display: none; }
+.ms-help { margin-top: 12px; padding: 12px 14px; border-radius: 14px; background: var(--mx-softer); color: var(--mx-ink); display: flex; flex-direction: column; align-items: stretch; gap: 8px; line-height: 1.6; }
+.ms-solve .ms-help { margin-top: 8px; padding: 10px 0 0; background: none; }

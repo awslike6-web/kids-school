@@ -433,6 +433,8 @@
         if (o.nextButton && typeof ctx.goNext === 'function' && ctx.hasNext && ctx.hasNext()) {
           row.appendChild(ctx.ui.button('다음 관 ▶', 'mx-btn', function () { ctx.goNext(); }));
         }
+        var back = backLink('mx-btn');
+        if (back) row.appendChild(back);
         roundEl.appendChild(row);
       });
     }
@@ -500,6 +502,22 @@
     wrap.appendChild(btn);
     return wrap;
   }
+
+  // 「✍️ 혼자 풀기」에서 막혀 온 화면이면 돌아가는 단추 (docs/math_solo_spec.md §9). 아니면 null
+  function backLink(cls) {
+    var back = null;
+    try { back = JSON.parse(global.sessionStorage.getItem('math_solo_back')); } catch (e) { back = null; }
+    var here = ((global.location && global.location.pathname) || '').split('/').pop().replace(/\.html$/, '');
+    if (!back || back.to !== here || /[?&]solo=1/.test(global.location.search) || !/^\w+\.html\?tab=\d+&solo=1$/.test(back.href)) return null;
+    var link = document.createElement('a');
+    link.className = cls;
+    link.href = back.href;
+    link.textContent = '↩ 혼자 풀기로 돌아가기';
+    return link;
+  }
+  var nav = global.document && document.querySelector && document.querySelector('.mx-ladder-links');
+  var backChip = nav && backLink('mx-chip green');
+  if (backChip) nav.insertBefore(backChip, nav.firstChild);
 
   // 식 한 줄 표시
   function expr(ui, text) {

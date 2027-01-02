@@ -3,235 +3,12 @@
 (function (global) {
   'use strict';
 
-  var MINUS = '\u2212';
-  var TIMES = '\u00D7';
-  var DIV = '\u00F7';
+  var P = global.MathSoloProblems;
   var PREFIX = { add3: 'add3', mul3: 'mul3', divide3: 'div3', time2: 'time2', mul32: 'mul32' };
 
-  var ADD_STORIES = [
-    { unit: '장', make: function (a, b) { return ['색종이가 ' + a + '장 있었어요. ' + b + '장을 썼어요.', '남은 색종이는 몇 장일까요?']; } },
-    { unit: '개', make: function (a, b) { return ['구슬이 ' + a + '개 있었어요. ' + b + '개를 친구에게 주었어요.', '남은 구슬은 몇 개일까요?']; } },
-    { unit: '권', make: function (a, b) { return ['도서관에 책이 ' + a + '권 있었어요. ' + b + '권을 빌려 갔어요.', '남은 책은 몇 권일까요?']; } }
-  ];
-  var MUL_STORIES = [
-    { unit: '개', make: function (a, b) { return ['귤이 한 상자에 ' + a + '개씩 있어요.', b + '상자에는 모두 몇 개일까요?']; } },
-    { unit: '개', make: function (a, b) { return ['사탕이 한 봉지에 ' + a + '개씩 있어요.', b + '봉지에는 모두 몇 개일까요?']; } },
-    { unit: '장', make: function (a, b) { return ['색종이가 한 묶음에 ' + a + '장씩 있어요.', b + '묶음에는 모두 몇 장일까요?']; } }
-  ];
-  var MUL32_STORIES = [
-    { unit: '명', make: function (a, b) { return ['한 반에 학생이 ' + a + '명씩 있어요.', b + '반에는 모두 몇 명일까요?']; } },
-    { unit: '쪽', make: function (a, b) { return ['책을 하루에 ' + a + '쪽씩 읽어요.', b + '일 동안 모두 몇 쪽을 읽을까요?']; } },
-    { unit: '장', make: function (a, b) { return ['색종이가 한 묶음에 ' + a + '장씩 있어요.', b + '묶음에는 모두 몇 장일까요?']; } }
-  ];
-
-  function rand(rng) { return typeof rng === 'function' ? rng() : Math.random(); }
-  function pick(list, rng) {
-    var i = Math.floor(rand(rng) * list.length);
-    return list[i < 0 ? 0 : (i >= list.length ? list.length - 1 : i)];
-  }
-  function pad2(n) { return n < 10 ? '0' + n : String(n); }
-  function toSpeak(s) {
-    return String(s || '')
-      .replace(/\u2212/g, ' 빼기 ')
-      .replace(/\u00D7/g, ' 곱하기 ')
-      .replace(/\u00F7/g, ' 나누기 ')
-      .replace(/\s+/g, ' ')
-      .replace(/^\s+|\s+$/g, '');
-  }
-  function cleanDigits(v) { return String(v === undefined || v === null ? '' : v).replace(/[^0-9]/g, ''); }
   function soloMap() { return (global.VacationRecord && global.VacationRecord.SOLO) || {}; }
   function isMinsu() { return (global.currentChild || 'minsu') === 'minsu'; }
   function isTarget(key, idx) { return isMinsu() && typeof idx === 'number' && soloMap()[key] === idx + 1; }
-
-  function subExplain(a, b, ans) {
-    var ao = a % 10, at = Math.floor(a / 10) % 10, ah = Math.floor(a / 100);
-    var bo = b % 10, bt = Math.floor(b / 10) % 10, bh = Math.floor(b / 100);
-    var b1 = ao < bo ? 1 : 0;
-    var oTop = ao + (b1 ? 10 : 0);
-    var tAfter = at - b1;
-    var b2 = tAfter < bt ? 1 : 0;
-    var tTop = tAfter + (b2 ? 10 : 0);
-    var hTop = ah - b2;
-    return [
-      '일의 자리: ' + oTop + ' ' + MINUS + ' ' + bo + ' = ' + (oTop - bo),
-      '십의 자리: ' + tTop + ' ' + MINUS + ' ' + bt + ' = ' + (tTop - bt),
-      '백의 자리: ' + hTop + ' ' + MINUS + ' ' + bh + ' = ' + (hTop - bh),
-      a + ' ' + MINUS + ' ' + b + ' = ' + ans
-    ];
-  }
-
-  // 식 하나(a 기호 b)짜리 문제. stories가 있으면 짧은 이야기로 낸다
-  function calc(kind, a, op, b, answer, explain, stories, rng) {
-    var st = stories ? pick(stories, rng) : null;
-    var pair = st ? st.make(a, b) : ['', a + ' ' + op + ' ' + b];
-    return {
-      kind: st ? 'story' : kind, note: pair[0], question: pair[1],
-      speak: toSpeak(pair[0] + ' ' + pair[1]),
-      fields: [{ before: st ? '' : '=', answer: answer, after: st ? st.unit : '' }],
-      explain: explain, expr: a + op + b, answerKey: String(answer)
-    };
-  }
-  // 곱을 둘로 나눠 더하는 풀이: [[a1, b1], [a2, b2]]
-  function mulExplain(parts, answer) {
-    var made = parts.map(function (x) { return x[0] * x[1]; });
-    return parts.map(function (x, i) { return x[0] + ' ' + TIMES + ' ' + x[1] + ' = ' + made[i]; })
-      .concat(made[0] + ' + ' + made[1] + ' = ' + answer);
-  }
-
-  function buildAdd3(slot, rng) {
-    var kind = slot === 1 ? pick(['sub-zero', 'sub-hundred'], rng) : 'sub-two';
-    var p = global.ThreeDigitCore.makeProblem(kind, rng);
-    return calc(kind, p.a, MINUS, p.b, p.answer, subExplain(p.a, p.b, p.answer), slot === 2 ? ADD_STORIES : null, rng);
-  }
-
-  function buildMul3(slot, rng) {
-    var kind = slot === 0 ? 'carry-ones' : (slot === 1 ? 'carry-both' : pick(['carry-both', 'carry-ones'], rng));
-    var p = global.MulOneCore.makeProblem(kind, rng);
-    var ones = p.a % 10;
-    return calc(kind, p.a, TIMES, p.b, p.answer, mulExplain([[p.a - ones, p.b], [ones, p.b]], p.answer), slot === 2 ? MUL_STORIES : null, rng);
-  }
-
-  function buildMul32(slot, rng) {
-    var p = global.MulBigCore.makeProblem('two-two', rng);
-    var ones = p.b % 10;
-    return calc('two-two', p.a, TIMES, p.b, p.answer, mulExplain([[p.a, p.b - ones], [p.a, ones]], p.answer), slot === 2 ? MUL32_STORIES : null, rng);
-  }
-
-  function buildDiv3(slot, rng) {
-    var core = global.DivConceptPractice;
-    var x;
-    if (slot === 0) {
-      x = core.numbers(2, 9, 7, 40, false, rng);
-      var q0 = x.n + '에서 ' + x.d + '씩 몇 번 빼면 0이 될까요?';
-      return {
-        kind: 'sub-count',
-        note: '',
-        question: q0,
-        speak: toSpeak(q0),
-        fields: [{ before: '', answer: x.q, after: '번' }],
-        explain: [x.d + ' ' + TIMES + ' ' + x.q + ' = ' + x.n, x.n + ' ' + DIV + ' ' + x.d + ' = ' + x.q],
-        expr: x.n + DIV + x.d,
-        answerKey: String(x.q)
-      };
-    }
-    x = core.numbers(2, 6, 9, 36, false, rng);
-    var share = slot === 1;
-    var note = share ? ('쿠키 ' + x.n + '개를 ' + x.d + '곳에 똑같이 나누어 놓아요.') : ('쿠키 ' + x.n + '개를 한 접시에 ' + x.d + '개씩 담아요.');
-    var q = share ? '한 곳에 몇 개씩 놓을지 나눗셈식으로 써요.' : '접시가 몇 개 필요할지 나눗셈식으로 써요.';
-    return {
-      kind: share ? 'share' : 'group',
-      note: note,
-      question: q,
-      speak: toSpeak(note + ' ' + q),
-      fields: share
-        ? [{ before: '', answer: x.n, after: '개 ' + DIV }, { before: '', answer: x.d, after: '곳 =' }, { before: '', answer: x.q, after: '개' }]
-        : [{ before: '', answer: x.n, after: '개 ' + DIV }, { before: '', answer: x.d, after: '개 =' }, { before: '', answer: x.q, after: '접시' }],
-      explain: [x.d + ' ' + TIMES + ' ' + x.q + ' = ' + x.n, x.n + ' ' + DIV + ' ' + x.d + ' = ' + x.q],
-      expr: x.n + DIV + x.d,
-      answerKey: x.n + '/' + x.d + '/' + x.q
-    };
-  }
-
-  function buildTime2(slot, rng) {
-    var core = global.TimeClockCore;
-    var p, tot, h, m, exp, i, toHour, note, q;
-    if (slot === 0) {
-      p = core.makeProblem('h-to-min', rng);
-      tot = p.h * 60 + p.m;
-      q = core.fmtDur(tot) + '은 몇 분일까요?';
-      exp = ['1시간은 60분이에요.'];
-      if (p.h > 1) exp.push(p.h + '시간은 ' + (p.h * 60) + '분이에요.');
-      exp.push((p.h * 60) + ' + ' + p.m + ' = ' + tot + '분');
-      return {
-        kind: 'h-to-min', note: '', question: q, speak: toSpeak(q),
-        fields: [{ before: '', answer: tot, after: '분' }],
-        explain: exp, expr: p.h + '시간' + p.m + '분', answerKey: String(tot)
-      };
-    }
-    if (slot === 1) {
-      p = core.makeProblem('min-to-h', rng);
-      h = Math.floor(p.min / 60);
-      m = p.min % 60;
-      q = p.min + '분은 몇 시간 몇 분일까요?';
-      exp = ['1시간은 60분이에요.'];
-      if (h > 1) exp.push(h + '시간은 ' + (h * 60) + '분이에요.');
-      exp.push(p.min + ' ' + MINUS + ' ' + (h * 60) + ' = ' + m);
-      exp.push(p.min + '분 = ' + h + '시간 ' + m + '분');
-      return {
-        kind: 'min-to-h', note: '', question: q, speak: toSpeak(q),
-        fields: [{ before: '', answer: h, after: '시간' }, { before: '', answer: m, after: '분' }],
-        explain: exp, expr: p.min + '분', answerKey: String(p.min)
-      };
-    }
-    p = null;
-    for (i = 0; i < 60; i += 1) {
-      var cand = core.makeProblem('elapsed', rng);
-      if (cand.dur < 60) { p = cand; break; }
-    }
-    if (!p) p = { sh: 2, sm: 40, eh: 3, em: 10, dur: 30 };
-    note = core.fmtTime(p.sh, p.sm) + '에 시작해서 ' + core.fmtTime(p.eh, p.em) + '에 끝났어요.';
-    q = '걸린 시간은 몇 분일까요?';
-    toHour = 60 - p.sm;
-    exp = ['1시간은 60분이에요.', core.fmtTime(p.sh, p.sm) + '부터 ' + p.eh + '시까지 ' + toHour + '분'];
-    if (p.em > 0) {
-      exp.push(p.eh + '시부터 ' + core.fmtTime(p.eh, p.em) + '까지 ' + p.em + '분');
-      exp.push(toHour + ' + ' + p.em + ' = ' + p.dur + '분');
-    }
-    return {
-      kind: 'elapsed', note: note, question: q, speak: toSpeak(note + ' ' + q),
-      fields: [{ before: '', answer: p.dur, after: '분' }],
-      explain: exp, expr: p.sh + ':' + pad2(p.sm) + '~' + p.eh + ':' + pad2(p.em), answerKey: String(p.dur)
-    };
-  }
-
-  function buildRaw(key, slot, rng) {
-    if (key === 'add3') return buildAdd3(slot, rng);
-    if (key === 'mul3') return buildMul3(slot, rng);
-    if (key === 'divide3') return buildDiv3(slot, rng);
-    if (key === 'time2') return buildTime2(slot, rng);
-    return buildMul32(slot, rng);
-  }
-
-  function makeOne(key, slot, avoid, rng) {
-    var skip = Array.isArray(avoid) ? avoid : [];
-    var p = null, i;
-    for (i = 0; i < 60; i += 1) {
-      p = buildRaw(key, slot, rng);
-      if (skip.indexOf(p.answerKey) === -1) return p;
-    }
-    return p;
-  }
-
-  function makeSet(key, rng) {
-    var out = [], avoid = [], i, p;
-    for (i = 0; i < 3; i += 1) {
-      p = makeOne(key, i, avoid, rng);
-      out.push(p);
-      avoid.push(p.answerKey);
-    }
-    return out;
-  }
-
-  function check(problem, values) {
-    var fields = problem && problem.fields ? problem.fields : [];
-    var vals = Array.isArray(values) ? values : [];
-    var i, s, allOk = fields.length > 0;
-    for (i = 0; i < fields.length; i += 1) {
-      s = cleanDigits(vals[i]);
-      if (s === '') return { empty: i, ok: false };
-      if (Number(s) !== Number(fields[i].answer)) allOk = false;
-    }
-    return { empty: -1, ok: allOk };
-  }
-
-  function formatWrong(prob, vals) {
-    var s;
-    if (prob.fields.length === 3) s = vals[0] + DIV + vals[1] + '=' + vals[2];
-    else if (prob.fields.length === 2) s = prob.expr + '=' + vals[0] + '시간' + vals[1] + '분';
-    else if (prob.fields[0].after === '분') s = prob.expr + '=' + vals[0] + '분';
-    else s = prob.expr + '=' + vals[0];
-    return s.slice(0, 20);
-  }
 
   var active = null, cardState = null;
   var localDone = {}, localOpened = {};
@@ -297,12 +74,20 @@
 
   function leave() {
     wantAutoOpen = false;
+    if (global.CalcMemo) global.CalcMemo.close();
     if (active) {
       if (active.timer) clearTimeout(active.timer);
       if (active.hadWrong) finishTracker(active);
       active = null;
     }
     cardState = null;
+  }
+
+  // 종이로 뽑아 푸는 길 (수학 문제 인쇄방, docs/math_solo_spec.md §10)
+  function paperLink(ui, key) {
+    var link = ui.el('a', 'mx-btn', '🖨️ 종이로 뽑기');
+    link.href = 'print_math.html?unit=' + key;
+    return link;
   }
 
   function renderCard(card, container, ctx, key, idx) {
@@ -314,11 +99,13 @@
       card.appendChild(ui.el('p', 'ms-note', '✅ 혼자 풀기까지 마쳤어요.'));
       var r1 = ui.el('div', 'mx-btn-row');
       r1.appendChild(ui.button('다시 풀어 보기', 'mx-btn', function () { startSolo(container, ctx, key, idx, true); }));
+      r1.appendChild(paperLink(ui, key));
       card.appendChild(r1);
     } else if (st.practiced) {
       card.appendChild(ui.el('p', 'ms-note', '보기 없이 세 문제를 혼자 힘으로 풀어 봐요.'));
       var r2 = ui.el('div', 'mx-btn-row');
       r2.appendChild(ui.button('✍️ 혼자 풀기 시작', 'mx-btn primary', function () { startSolo(container, ctx, key, idx, false); }));
+      r2.appendChild(paperLink(ui, key));
       card.appendChild(r2);
     } else {
       card.appendChild(ui.el('p', 'ms-note', '연습 한 판을 마치면 열려요.'));
@@ -349,6 +136,24 @@
       global.VacationRecord.mark([{ g: 'm', c: sess.key, i: sess.idx }, { g: 'm', c: 'solo_' + sess.key, i: sess.idx }]);
     }
     if (sess.ctx.refresh) sess.ctx.refresh();
+  }
+
+  // 막혔을 때: 쉬운 관으로 가는 길. 돌아올 자리는 이 탭에만 적어 둔다 (돌아가기 단추는 math_explorer-ladder.js backLink)
+  function helpBox(sess) {
+    var ui = sess.ctx.ui;
+    var box = ui.el('div', 'ms-help');
+    box.appendChild(ui.el('p', 'ms-line', '🧩 먼저 이걸 해 보면 쉬워져요. 하고 나서 다시 돌아와요.'));
+    P.helpOf(sess.key, sess.slot).forEach(function (x) {
+      box.appendChild(ui.button(x.label + ' ▶', 'mx-btn', function () {
+        var back = (global.location.pathname || '').split('/').pop() + '?tab=' + (sess.idx + 1) + '&solo=1';
+        try { global.sessionStorage.setItem('math_solo_back', JSON.stringify({ to: x.file, href: back })); } catch (e) {}
+        // 기기의 뒤로 가기로도 혼자 풀기로 돌아온다
+        if (global.history && global.history.replaceState) global.history.replaceState(null, '', back);
+        leave();
+        global.location.href = x.href;
+      }));
+    });
+    return box;
   }
 
   function renderProblem(sess) {
@@ -391,14 +196,14 @@
     function onSubmit() {
       if (sess.locked || sess.advancing || active !== sess) return;
       var raw = inputs.map(function (el) { return el.value; });
-      var res = check(prob, raw);
+      var res = P.check(prob, raw);
       if (res.empty >= 0) {
         msgEl.textContent = '빈 칸에 숫자를 써 주세요.';
         msgEl.hidden = false;
         if (inputs[res.empty]) inputs[res.empty].focus();
         return;
       }
-      var cleaned = raw.map(cleanDigits);
+      var cleaned = raw.map(P.cleanDigits);
       if (res.ok) {
         sess.advancing = true;
         finishTracker(sess);
@@ -436,7 +241,7 @@
       sess.tries += 1;
       sess.hadWrong = true;
       sess.lastWrong = attempt;
-      if (sess.tracker && !sess.trackerDone) sess.tracker.wrong(formatWrong(prob, cleaned));
+      if (sess.tracker && !sess.trackerDone) sess.tracker.wrong(P.formatWrong(prob, cleaned));
       if (sess.tries === 1) {
         msgEl.textContent = '아직 아니에요. 공책의 계산을 한 번만 더 살펴볼까요?';
         msgEl.hidden = false;
@@ -460,13 +265,16 @@
         solveEl.appendChild(ui.el('p', 'ms-line', '오늘은 여기까지 하고 연습을 한 판 더 해 봐도 좋아요.'));
       }
       solveEl.hidden = false;
+      stuckBtn.hidden = true;
+      if (!helpEl.hidden) helpEl.hidden = true;
+      solveEl.appendChild(helpBox(sess));
       actRow.appendChild(ui.button('새 문제 풀기', 'mx-btn primary', function () {
         if (active !== sess) return;
         var avoid = sess.seenKeys[sess.slot].slice();
         for (var j = 0; j < 3; j += 1) {
           if (j !== sess.slot) avoid.push(sess.problems[j].answerKey);
         }
-        sess.problems[sess.slot] = makeOne(sess.key, sess.slot, avoid);
+        sess.problems[sess.slot] = P.makeOne(sess.key, sess.slot, avoid);
         renderProblem(sess);
         show(sess.container, 'start');
       }));
@@ -488,11 +296,11 @@
         e.preventDefault();
         var nextEmpty = -1, k;
         for (k = fi + 1; k < inputs.length; k += 1) {
-          if (cleanDigits(inputs[k].value) === '') { nextEmpty = k; break; }
+          if (P.cleanDigits(inputs[k].value) === '') { nextEmpty = k; break; }
         }
         if (nextEmpty < 0) {
           for (k = 0; k < fi; k += 1) {
-            if (cleanDigits(inputs[k].value) === '') { nextEmpty = k; break; }
+            if (P.cleanDigits(inputs[k].value) === '') { nextEmpty = k; break; }
           }
         }
         if (nextEmpty >= 0) inputs[nextEmpty].focus();
@@ -514,17 +322,34 @@
     var actRow = ui.el('div', 'mx-btn-row');
     var submitBtn = ui.button('다 풀었어요', 'mx-btn primary', onSubmit);
     actRow.appendChild(submitBtn);
+    if (global.CalcMemo) {
+      actRow.appendChild(ui.button('📝 계산 연습장', 'mx-btn', function () {
+        global.CalcMemo.open({ about: (prob.note ? prob.note + ' ' : '') + prob.question });
+      }));
+    }
+    var stuckBtn = ui.button('🧩 막혔어요', 'mx-btn', function () {
+      if (sess.advancing) return;
+      if (sess.tracker && !sess.trackerDone) sess.tracker.hint();
+      stuckBtn.hidden = true;
+      helpEl.hidden = false;
+      show(helpEl);
+    });
+    actRow.appendChild(stuckBtn);
+    var helpEl = helpBox(sess);
+    helpEl.hidden = true;
     card.appendChild(actRow);
+    card.appendChild(helpEl);
     sess.container.appendChild(card);
   }
 
   function startSolo(container, ctx, key, idx, replay) {
+    try { global.sessionStorage.removeItem('math_solo_back'); } catch (e) {}
     wantAutoOpen = false;
     var ok = replay ? [false, false, false] : loadSaved(key, idx);
     var first = ok.indexOf(false);
     active = {
       container: container, ctx: ctx, key: key, idx: idx, replay: Boolean(replay),
-      ok: ok, slot: first >= 0 ? first : 0, problems: makeSet(key),
+      ok: ok, slot: first >= 0 ? first : 0, problems: P.makeSet(key),
       seenKeys: [[], [], []], solveCount: [0, 0, 0], timer: null
     };
     renderProblem(active);
@@ -593,7 +418,7 @@
   }
 
   global.MathSolo = {
-    makeSet: makeSet, makeOne: makeOne, check: check, isTarget: isTarget,
+    makeSet: P.makeSet, makeOne: P.makeOne, check: P.check, isTarget: isTarget,
     attach: attach, opened: opened, badge: badge, leave: leave
   };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -1,6 +1,7 @@
 // ✍️ 수학 혼자 풀기 (docs/math_solo_spec.md)
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import vm from 'node:vm';
 import { unitPage, read, MATH } from './explorer-page.mjs';
 
 const SOLO = { add3: ['add_sub_three', 4], mul3: ['mul_by_one', 6], divide3: ['division_concept', 1], time2: ['time_clock', 3], mul32: ['mul_three_two', 5] };
@@ -86,7 +87,7 @@ function open(key, { child = 'minsu', rec = null, search = '', storage = {}, par
   const box = pg.nodes.mxContainer;
   const btn = t => box.all(e => e.tag === 'button' && !e.hidden && e.textContent.includes(t))[0];
   const inputs = () => box.all(e => e.tag === 'input');
-  return { ...pg, app, box, btn, inputs, lab, get ctx() { return ctx; },
+  return { ...pg, app, box, btn, inputs, lab, get url() { return pg.url; }, get ctx() { return ctx; },
     flush: () => { timers.splice(0).forEach(f => f && f()); },
     badge: () => pg.nodes.mxTabs.children[lab - 1].querySelector('.mx-tab-badge').textContent,
     write: vals => { inputs().forEach((el, i) => { el.value = String(vals[i]); }); btn('다 풀었어요').click(); },
@@ -193,6 +194,38 @@ test('연습 칸이 비어 있어도 통과하면 연습까지 적는다', () =>
   assert.deepEqual(pg.pending().map(x => x.c), ['add3', 'solo_add3']);
 });
 
+test('막혔어요: 답을 알려 주지 않고 쉬운 관으로 보내며, 돌아올 자리를 적는다', () => {
+  const pg = open('add3', { rec: { add3: ['', '', '', '261231'] } });
+  const box = new Map();
+  pg.win.sessionStorage = { getItem: k => box.get(k) ?? null, setItem: (k, v) => box.set(k, v), removeItem: k => box.delete(k) };
+  pg.btn('혼자 풀기 시작').click();
+  const [ans] = read3(pg, 'add3');
+  pg.calls.log.length = 0;
+  pg.btn('막혔어요').click();
+  assert.deepEqual(pg.calls.log.map(x => x[0]), ['hint']);
+  assert.equal(pg.box.querySelector('.ms-help').textContent.includes(String(ans)), false);
+  pg.btn('받아내림 한 번 ▶').click();
+  assert.equal(pg.win.location.href, 'add_sub_three.html?tab=3');
+  assert.deepEqual(JSON.parse(box.get('math_solo_back')), { to: 'add_sub_three', href: 'x.html?tab=4&solo=1' });
+  assert.equal(pg.url, 'x.html?tab=4&solo=1', '기기의 뒤로 가기로도 돌아온다');
+});
+
+test('막혔을 때 가는 관: 진짜 있는 관이고 이름이 같으며, 지금 막힌 관이 아니다', () => {
+  const pages = {};
+  const P = unitPage('add_sub_three').win.MathSoloProblems;
+  for (const [key, [file, lab]] of Object.entries(SOLO)) for (let at = 0; at < 3; at += 1) {
+    const list = plain(P.helpOf(key, at));
+    assert.equal(list.length, 2);
+    for (const x of list) {
+      const labs = (pages[x.file] ||= unitPage(x.file).config.labs);
+      assert.equal(labs[x.tab - 1].title, `${x.tab}관 ${x.title}`);
+      assert.doesNotMatch(x.label, /undefined/);
+      assert.match(read(`${MATH}${x.file}.html`), /mx-ladder-links[\s\S]*math_explorer-ladder\.js/, '돌아가기 단추 자리');
+      if (key !== 'time2') assert.ok(x.file !== file || x.tab !== lab, key + ' 제자리로 보냄');
+    }
+  }
+});
+
 test('민서와 부품이 없는 화면은 그대로다. 부모는 풀 수 있지만 적히지 않는다', () => {
   const girl = open('time2', { child: 'minseo' });
   assert.equal(girl.box.querySelector('.ms-card'), null);
@@ -216,4 +249,28 @@ test('다섯 화면만 부품을 싣고, 표와 관이 맞는다', () => {
     assert.equal(unitPage(file).config.key, key);
     assert.match(read('kids/js/vacation_record.js'), new RegExp(`${key}: ${lab}\\b`));
   }
+});
+
+test('인쇄방: 고른 종류만, 정한 수만큼, 겹치지 않게 뽑고 모든 종류의 답이 맞는다', () => {
+  const file = `${MATH}print_math.html`;
+  const ctx = { console, Math, URLSearchParams };
+  ctx.window = ctx;
+  vm.createContext(ctx);
+  for (const m of read(file).matchAll(/<script src="\.\/(js\/[^?"]+)/g)) vm.runInContext(read(MATH + m[1]), ctx, { filename: m[1] });
+  const { UNITS, makeSheet, answerText } = ctx.MathPrint;
+  assert.deepEqual(plain(UNITS.map(u => u.key)).sort(), Object.keys(SOLO).sort(), '혼자 풀기 단원과 같다');
+  assert.equal(makeSheet([], 8).length, 0);
+  const pg = open('add3', { rec: { add3: ['', '', '', '261231'] } });
+  assert.match(pg.box.textContent, /종이로 뽑기/);
+  for (const unit of UNITS) unit.kinds.forEach((name, slot) => {
+    if (!name) return;
+    const list = makeSheet([{ key: unit.key, slot }], 24);
+    assert.equal(list.length, 24);
+    // 몇 분 → 몇 시간 몇 분은 낼 수 있는 문제가 일곱 가지다
+    assert.equal(new Set(list.slice(0, 7).map(p => p.expr)).size, 7, unit.key + slot + ' 첫 장에서 겹침');
+    for (const p of list) {
+      assert.ok(ctx.MathSoloProblems.check(p, p.fields.map(f => String(f.answer))).ok);
+      assert.doesNotMatch(answerText(p) + p.question, /undefined|NaN/);
+    }
+  });
 });

@@ -1,0 +1,133 @@
+/* 인쇄방 공용 모양: 머리글·고르는 칸·A4 종이·인쇄 규칙. 영어 공책 인쇄방(print_english.html)과 수학 문제 인쇄방(print_math.html)이 함께 쓴다.
+   폰 배치는 english-print-phone.css를 바로 뒤에 싣는다 */
+@import url('https://fonts.googleapis.com/css2?family=Jua&family=Nanum+Gothic:wght@400;700;800&display=swap');
+
+:root {
+    --blue-line: #a0c4ff;
+    --red-line: #ff8a8a;
+    --text-trace: #c0c0c0;
+    --text-korean: #333333;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Nanum Gothic', sans-serif; background: #f0f2f5; color: #333; }
+
+.header-bar { 
+    display: flex; justify-content: space-between; padding: 12px 30px; 
+    background: #fff; box-shadow: 0 2px 10px rgba(0,0,0,0.1); 
+    align-items: center; position: relative; z-index: 100;
+}
+.header-left { display: flex; align-items: center; gap: 15px; }
+.header-title { font-family: 'Jua', sans-serif; font-size: 1.5rem; color: #4a3352; }
+.nav-tabs { display: flex; gap: 8px; margin-left: 20px; }
+.nav-tab-btn {
+    padding: 6px 14px; border-radius: 8px; text-decoration: none;
+    font-family: 'Jua', sans-serif; font-size: 0.95rem; cursor: pointer; transition: all 0.2s;
+}
+.nav-tab-btn.active { background: #4D96FF; color: white; }
+.nav-tab-btn.inactive { background: #eef2f7; color: #666; }
+.nav-tab-btn.inactive:hover { background: #dfe7f2; color: #333; }
+.btn-print { 
+    padding: 10px 24px; background: linear-gradient(135deg, #4D96FF, #00D4FF); 
+    color: white; border: none; border-radius: 12px; 
+    font-family: 'Jua', sans-serif; font-size: 1.2rem; cursor: pointer; 
+    box-shadow: 0 4px 10px rgba(77, 150, 255, 0.3); transition: transform 0.2s;
+}
+.btn-print:hover { transform: scale(1.05); }
+.btn-back {
+    padding: 8px 16px; background: #e0e0e0; color: #555; border: none; border-radius: 10px;
+    font-family: 'Jua', sans-serif; font-size: 1rem; cursor: pointer; text-decoration: none;
+}
+
+.filter-panel {
+    display: flex; justify-content: center; gap: 20px; padding: 15px 30px;
+    background: #fff; margin: 0 auto 20px auto; box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+    max-width: 800px; border-radius: 0 0 16px 16px; align-items: center; flex-wrap: wrap;
+}
+.filter-group { display: flex; align-items: center; gap: 10px; font-family: 'Jua', sans-serif; font-size: 1.1rem; }
+.filter-group select {
+    padding: 8px 12px; border-radius: 8px; border: 2px solid #a0c4ff;
+    font-family: 'Nanum Gothic', sans-serif; font-size: 1rem; outline: none; cursor: pointer;
+}
+.word-count { background: #ff8a8a; color: white; padding: 6px 14px; border-radius: 20px; font-size: 1rem; }
+
+.picker-panel {
+    max-width: 900px; margin: 0 auto 20px auto; padding: 16px 20px;
+    background: #fff; border-radius: 14px; box-shadow: 0 3px 12px rgba(0,0,0,.07);
+}
+.picker-panel h3 { font-family: 'Jua', sans-serif; color: #4D96FF; margin-bottom: 12px; font-size: 1.1rem; }
+.picker-flex { display: flex; gap: 20px; flex-wrap: wrap; }
+.word-pool { flex: 1; min-width: 260px; max-height: 220px; overflow-y: auto;
+             border: 2px solid #eee; border-radius: 10px; padding: 8px; background: #fafafa; }
+.word-pool label { display: flex; align-items: center; gap: 8px; padding: 6px 8px;
+                   font-family: 'Nanum Gothic', sans-serif; font-size: 0.95rem; cursor: pointer; border-radius: 6px; }
+.word-pool label:hover { background: #f2f7ff; }
+.word-order { flex: 1; min-width: 260px; }
+.word-order strong { font-size: 0.9rem; color: #888; }
+#orderList { list-style: none; margin-top: 8px; max-height: 220px; overflow-y: auto; }
+#orderList li {
+    display: flex; align-items: center; gap: 8px; padding: 6px 10px; margin-bottom: 5px;
+    background: #f8faff; border: 1px solid #d7e6ff; border-radius: 8px;
+    font-family: 'Nanum Gothic', sans-serif; font-size: 0.95rem; cursor: grab;
+}
+#orderList li.dragging { opacity: .4; }
+#orderList li .w { flex: 1; }
+#orderList li button {
+    width: 28px; height: 26px; font-size: 0.8rem; border: none; border-radius: 6px;
+    background: #e0e0e0; cursor: pointer; font-family: 'Jua', sans-serif;
+}
+
+#print-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.a4-page {
+    width: 210mm;
+    min-height: 297mm;
+    margin: 0 auto 20px auto;
+    background: white;
+    padding: 8mm 12mm;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+    page-break-after: always;
+    position: relative;
+}
+.a4-page:last-child {
+    page-break-after: auto;
+}
+
+.page-title { 
+    text-align: center; font-family: 'Jua', sans-serif; font-size: 1.1rem; 
+    margin-bottom: 8px; color: #4a3352; border-bottom: 1.5px dashed var(--blue-line); padding-bottom: 4px;
+}
+
+/* 📏 4선지 배경·따라쓰기·행 레이아웃 스타일은 four_line_print.css 통합 규격 사용 */
+
+.loading {
+    text-align: center; padding: 50px; font-family: 'Jua', sans-serif; font-size: 1.5rem; color: #4D96FF;
+}
+
+@media print {
+    body { background: white; margin: 0; padding: 0; }
+    .no-print { display: none !important; }
+    #print-container { display: block; }
+    .a4-page { 
+        margin: 0; 
+        box-shadow: none; 
+        padding: 8mm 12mm; 
+        width: 210mm; 
+        height: 297mm; 
+        page-break-after: always;
+    }
+    .a4-page:last-child {
+        page-break-after: auto;
+    }
+    * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+    }
+    @page {
+        size: A4 portrait;
+        margin: 0;
+    }
+}

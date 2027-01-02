@@ -195,7 +195,7 @@ test('한 판·빙고·약속 시계', () => {
 test('화면 파일: 실림 순서·상대 경로·인라인 없음·줄 수·대문 카드·퀴즈 2-2', () => {
   const file = 'kids/subjects/math/time_clock.html';
   const html = read(file);
-  const js = ['math_explorer-shell', 'math_squishy', 'math_explorer-quiz', 'math_explorer-ladder', 'math_bingo', 'time_clock-core', 'time_clock-draw', 'math_solo', 'time_clock-labs'];
+  const js = ['math_explorer-shell', 'math_squishy', 'math_explorer-quiz', 'math_explorer-ladder', 'math_bingo', 'time_clock-core', 'time_clock-draw', 'math_solo-problems', 'math_solo', 'time_clock-labs'];
   assertLoadsInOrder(html, 'script', js.map((j) => `./js/${j}.js`), 'time_clock');
   assertLoadsInOrder(html, 'style', ['../../css/math_explorer.css', '../../css/math_time_clock.css'], 'time_clock');
   assertRelativeAssets(file, 'script', assetTags(html, 'script').map((t) => t.src));
