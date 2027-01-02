@@ -1,0 +1,154 @@
+/* 📝 계산 연습장 창 (kids/js/calc_memo.js 짝). 세로셈 본부와 수학 탐험관 「혼자 풀기」가 함께 쓴다.
+   색 이름(--card 등)이 없는 화면에서는 뒤의 기본색을 쓴다 */
+.calc-memo-modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(10, 10, 25, 0.75);
+  z-index: 9999;
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  backdrop-filter: blur(6px);
+  animation: fadeInModal 0.2s ease-out;
+}
+@keyframes fadeInModal {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.calc-memo-modal-content {
+  background: var(--card, #1e1b3a);
+  border: 2px solid var(--cyan, #00d4ff);
+  border-bottom: none;
+  border-radius: 24px 24px 0 0;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 620px;
+  padding: 16px 20px 24px 20px;
+  box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.6);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-height: 85vh;
+  animation: slideUpMemo 0.25s ease-out;
+}
+@keyframes slideUpMemo {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+.memo-modal-top-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.memo-close-btn {
+  border: none;
+  border-radius: 10px;
+  padding: 7px 12px;
+  background: #ef4444;
+  color: #fff;
+  font-family: 'Jua', sans-serif;
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition: 0.2s;
+}
+.memo-close-btn:hover {
+  background: #dc2626;
+}
+
+.memo-title {
+  font-family: 'Jua', sans-serif;
+  font-size: 1.15rem;
+  color: var(--cyan, #00d4ff);
+}
+
+.memo-tabs {
+  display: flex;
+  gap: 6px;
+}
+
+.memo-tab {
+  border: 2px solid var(--border, rgba(255,255,255,0.2));
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--white, #ffffff);
+  border-radius: 10px;
+  padding: 6px 10px;
+  font-family: 'Jua', sans-serif;
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.memo-tab.active {
+  border-color: var(--cyan, #00d4ff);
+  background: rgba(0, 212, 255, 0.15);
+  color: var(--cyan, #00d4ff);
+}
+
+.memo-text {
+  box-sizing: border-box;
+  width: 100%;
+  height: max(200px, 42vh);
+  resize: none;
+  border: 2px solid var(--border, rgba(255,255,255,0.2));
+  border-radius: 12px;
+  padding: 12px;
+  font-family: 'Gaegu', 'Jua', sans-serif;
+  font-size: 1.3rem;
+  line-height: 1.5;
+  background: #fff;
+  color: var(--dark, #2D2D4E);
+  outline: none;
+}
+.memo-text[hidden] { display: none; }
+
+.memo-text:focus {
+  border-color: var(--cyan, #00d4ff);
+  box-shadow: 0 0 0 2px rgba(0, 212, 255, 0.2);
+}
+
+.memo-draw-wrap {
+  flex: 1;
+  min-height: 220px;
+  border: 2px solid var(--border, rgba(255,255,255,0.2));
+  border-radius: 12px;
+  overflow: hidden;
+  background: #fff;
+  touch-action: none;
+}
+
+.memo-draw-wrap[hidden] {
+  display: none !important;
+}
+
+#memo-canvas {
+  display: block;
+  width: 100%;
+  height: max(200px, 42vh);
+  cursor: crosshair;
+  touch-action: none;
+}
+
+.memo-clear-btn {
+  border: none;
+  border-radius: 10px;
+  padding: 8px 10px;
+  background: rgba(255, 107, 157, 0.2);
+  border: 1px solid var(--pink, #ff6b9d);
+  color: var(--pink, #ff6b9d);
+  font-family: 'Jua', sans-serif;
+  font-size: 0.95rem;
+  cursor: pointer;
+}
+
+.memo-clear-btn:hover {
+  background: rgba(255, 107, 157, 0.35);
+}
+
+.memo-about { color: #ffffff; font-size: 1.1rem; font-weight: 700; line-height: 1.5; word-break: keep-all; }
+.memo-tab, .memo-clear-btn, .memo-close-btn { min-height: 44px; }
+
+@media (max-width: 600px) {
+  .calc-memo-modal-content { padding: 12px 14px 20px 14px; }
+}

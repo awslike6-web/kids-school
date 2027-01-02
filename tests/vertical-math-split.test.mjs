@@ -10,6 +10,7 @@ import { root, read, lineCount, assertLoadsInOrder, assertInlineHandlersDeclared
 
 const files = ['kids/js/vertical_math_logic.js', 'kids/js/vertical_math_grid.js'];
 const sources = files.map(read);
+const memo = 'kids/js/calc_memo.js'; // 계산 연습장 공용 부품. 세로셈보다 먼저 싣는다 (2027-01-02)
 const htmlPath = 'kids/subjects/math/vertical_math.html';
 const html = read(htmlPath);
 const header = '// kids/js/vertical_math_grid.js - vertical_math_logic.js 분리 2/2: 나눗셈 시뮬레이터·격자 그리기·채점·결과·인쇄 (vertical_math_logic.js 다음에 로드)';
@@ -30,7 +31,7 @@ test('둘째 파일은 지정 머리 주석으로 시작한다', () => {
     assert.equal(sources[1].slice(0, newline).replace(/\r$/, ''), header);
 });
 
-for (const file of files) {
+for (const file of [memo, ...files]) {
     test(`${file}: 실존·600줄 이하·독립 구문 분석`, () => {
         assert.ok(fs.existsSync(path.join(root, file)));
         assert.ok(lineCount(read(file)) <= 600);
@@ -39,7 +40,7 @@ for (const file of files) {
 }
 
 test('HTML은 상대 경로·같은 버전·클래식 스크립트로 한 번씩 연속 로드한다', () => {
-    assertLoadsInOrder(html, 'script', files.map(file => `../../${file.slice('kids/'.length)}`), '세로셈');
+    assertLoadsInOrder(html, 'script', [memo, ...files].map(file => `../../${file.slice('kids/'.length)}`), '세로셈');
     assert.doesNotMatch(html, /vertical_math_(?:logic|grid)\.js["']/);
 });
 
@@ -126,6 +127,7 @@ for (const prefilled of [false, true]) {
     const mode = prefilled ? '민서·기존 오답' : '민수·기본값';
     test(`${mode}: 첫 파일만 실행해도 뒤 파일·DOM·네트워크 접근이 없다`, () => {
         const sb = sandbox(prefilled);
+        vm.runInContext(read(memo), sb.context, { filename: memo });
         assert.doesNotThrow(() => vm.runInContext(sources[0], sb.context, { filename: files[0] }));
         const firstFile = [...globalFunctions, ...windowFunctions];
         assert.deepEqual(definedIn(sb, firstFile), firstFile, '첫 파일 공개 함수 누락');
@@ -144,13 +146,14 @@ for (const prefilled of [false, true]) {
 
     test(`${mode}: 순차 실행 뒤 공개 함수·HTML 호출 함수·이벤트·타이머가 갖춰진다`, () => {
         const split = sandbox(prefilled);
+        vm.runInContext(read(memo), split.context, { filename: memo });
         sources.forEach((source, index) => vm.runInContext(source, split.context, { filename: files[index] }));
         const all = [...globalFunctions, ...windowFunctions, ...gridFunctions, ...gridWindowFunctions];
         assert.deepEqual(definedIn(split, all), all, '공개 함수 누락');
         for (const name of [...windowFunctions, ...gridWindowFunctions]) {
             assert.equal(typeof split.context[name], 'function', `window.${name} 누락`);
         }
-        const missing = inlineHandlersDeclaredIn(html, sources).filter(name => typeof split.context[name] !== 'function');
+        const missing = inlineHandlersDeclaredIn(html, [read(memo), ...sources]).filter(name => typeof split.context[name] !== 'function');
         assert.deepEqual(missing, [], 'HTML이 부르는데 로드 뒤 없는 전역 함수');
         assert.deepEqual(split.registered, events);
         assert.deepEqual(split.timers, []);

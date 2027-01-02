@@ -277,6 +277,7 @@ h1, h2, h3, .mx-title, .mx-main-title, .mx-modal-title, .mx-tab-title { font-fam
 }
 
 .mx-formula .mx-arrow { color: var(--mx-sub); font-size: 0.95rem; }
+a.mx-btn { text-decoration: none; }
 .mx-chip { display: inline-block; padding: 2px 10px; border-radius: 10px; background: var(--mx-soft); color: var(--mx-strong); }
 .mx-chip.orange { background: #ffedd5; color: #9a3412; }
 .mx-chip.green { background: #d1fae5; color: #065f46; }

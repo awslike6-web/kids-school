@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>수학 문제 인쇄방 🖨️</title>
+<link rel="stylesheet" href="../../css/print_room.css?v=b9217734">
+<link rel="stylesheet" href="../../css/english-print-phone.css?v=600d22a5">
+<link rel="stylesheet" href="../../css/math_print.css?v=d88cb749">
+</head>
+<body>
+
+<div class="no-print header-bar">
+  <div class="header-left">
+    <a href="math.html" class="btn-back">🔙 수학 방으로</a>
+    <div class="header-title">수학 문제 인쇄방 🖨️</div>
+  </div>
+  <button class="btn-print" id="pmPrint" type="button">인쇄하기</button>
+</div>
+
+<div class="no-print picker-panel">
+  <h3>📋 종이로 풀 문제를 골라요</h3>
+  <div class="pm-units" id="pmUnits"></div>
+  <div class="pm-tools filter-group">
+    <label>문제 수
+      <select id="pmCount">
+        <option value="8">8문제 (1장)</option>
+        <option value="16">16문제 (2장)</option>
+        <option value="24">24문제 (3장)</option>
+      </select>
+    </label>
+    <button class="pm-again" id="pmAgain" type="button">🔄 다른 문제로 바꾸기</button>
+    <label class="pm-answer"><input type="checkbox" id="pmAnswer" checked> 정답지도 뽑기 (맨 뒤에 따로 나와요)</label>
+    <p class="pm-msg" id="pmMsg" role="status" hidden></p>
+  </div>
+</div>
+
+<div id="print-container"></div>
+
+<script src="./js/math_choice-slots.js?v=dc757ae1"></script>
+<script src="./js/add_sub_three-core.js?v=9fffe463"></script>
+<script src="./js/mul_by_one-core.js?v=c8813098"></script>
+<script src="./js/mul_three_two-core.js?v=9be0f5bf"></script>
+<script src="./js/division_concept-practice.js?v=826520f1"></script>
+<script src="./js/time_clock-core.js?v=26e026b1"></script>
+<script src="./js/math_solo-problems.js?v=7a79fa37"></script>
+<script src="./js/math_print.js?v=375e130b"></script>
+</body>
+</html>

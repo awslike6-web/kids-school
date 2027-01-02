@@ -221,7 +221,7 @@ test('한 판·빙고', () => {
 test('화면 파일: 실림 순서·상대 경로·인라인 없음·줄 수·대문 카드·퀴즈 3-1', () => {
   const file = 'kids/subjects/math/add_sub_three.html';
   const html = read(file);
-  const js = ['math_explorer-shell', 'math_squishy', 'math_explorer-quiz', 'math_explorer-ladder', 'base_ten-draw', 'math_column-draw', 'math_bingo', 'add_sub_three-core', 'math_solo', 'add_sub_three-labs'];
+  const js = ['math_explorer-shell', 'math_squishy', 'math_explorer-quiz', 'math_explorer-ladder', 'base_ten-draw', 'math_column-draw', 'math_bingo', 'add_sub_three-core', 'math_solo-problems', 'math_solo', 'add_sub_three-labs'];
   assertLoadsInOrder(html, 'script', js.map((j) => `./js/${j}.js`), 'add_sub_three');
   assertLoadsInOrder(html, 'style', ['../../css/math_explorer.css', '../../css/math_add_sub_three.css'], 'add_sub_three');
   assertRelativeAssets(file, 'script', assetTags(html, 'script').map((t) => t.src));
